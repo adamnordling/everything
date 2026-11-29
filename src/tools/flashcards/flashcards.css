@@ -459,3 +459,36 @@
         opacity: 1;
     }
 }
+
+.hotkey-cat-btn {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.hotkey-cat-btn.active {
+    background: var(--accent-brand-subtle);
+    border-color: var(--accent-brand);
+    color: var(--accent-brand);
+    font-weight: 700;
+}
+
+.hotkey-action-text {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.35;
+}
+
+.hotkey-note-text {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+}

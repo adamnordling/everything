@@ -88,8 +88,8 @@ export function initInlineSpeedtest(): void {
         if (isTesting) return;
         isTesting = true;
 
-        idleView.style.display = 'none';
-        activeView.style.display = 'flex';
+        idleView.classList.add('is-hidden');
+        activeView.classList.remove('is-hidden');
 
         // Clear values
         if (dlVal) dlVal.textContent = '--';

@@ -1,14 +1,3 @@
-export interface HotkeyItem {
-    action: string;
-    keys: string;
-    note?: string;
-}
-
-export interface HotkeyGroup {
-    category: string;
-    items: HotkeyItem[];
-}
-
 export interface IdeDetail {
     id: string;
     name: string;
@@ -27,7 +16,6 @@ export interface IdeDetail {
     debloatSettingsTitle?: string;
     debloatJsonSnippet?: string;
     keyTips: string[];
-    hotkeyGroups?: HotkeyGroup[];
 }
 
 export const IDE_TIER_DATABASE: IdeDetail[] = [
@@ -69,121 +57,6 @@ export const IDE_TIER_DATABASE: IdeDetail[] = [
             'Start with LazyVim: Install the LazyVim starter template to get LSP, Treesitter, formatting, git integration, and leader menus out of the box.',
             'Built-in Tutor: Run `:Tutor` directly inside Neovim for an interactive 20-minute hands-on drill.',
             'Relative Line Numbers: LazyVim enables `relativenumber` by default — jump 12 lines down instantly with `12j` or `12k` up.'
-        ],
-        hotkeyGroups: [
-            {
-                category: '1. Modes & Saving',
-                items: [
-                    {
-                        action: 'Return to Normal mode (from any mode)',
-                        keys: 'Esc / jk',
-                        note: 'Use Esc in all Vim setups'
-                    },
-                    { action: 'Insert before cursor', keys: 'i' },
-                    { action: 'Insert at start of current line', keys: 'I' },
-                    { action: 'Append after cursor', keys: 'a' },
-                    { action: 'Append at end of current line', keys: 'A' },
-                    { action: 'New line below & enter Insert mode', keys: 'o' },
-                    { action: 'New line above & enter Insert mode', keys: 'O' },
-                    { action: 'Visual character selection mode', keys: 'v' },
-                    { action: 'Visual full-line selection mode', keys: 'V' },
-                    { action: 'Visual Block (multi-line column edit)', keys: 'Ctrl + v' },
-                    { action: 'Save file (in Normal mode)', keys: ':w / Ctrl+s', note: 'Ctrl+s works in LazyVim' },
-                    { action: 'Save and quit current window', keys: ':wq / ZZ' },
-                    { action: 'Quit without saving changes', keys: ':q!' }
-                ]
-            },
-            {
-                category: '2. Basic & Word Motions',
-                items: [
-                    {
-                        action: 'Move Left / Down / Up / Right',
-                        keys: 'h / j / k / l',
-                        note: 'Keep fingers on home row'
-                    },
-                    { action: 'Jump forward to start of next word', keys: 'w', note: 'Use W to ignore punctuation' },
-                    { action: 'Jump backward to start of word', keys: 'b', note: 'Use B to ignore punctuation' },
-                    { action: 'Jump forward to end of word', keys: 'e' },
-                    { action: 'Start of line (column 0)', keys: '0' },
-                    { action: 'First non-blank character of line', keys: '^' },
-                    { action: 'End of current line', keys: '$' },
-                    { action: 'Jump to matching bracket ( { [ )', keys: '%' },
-                    { action: 'Jump to top of file', keys: 'gg' },
-                    { action: 'Jump to bottom of file', keys: 'G' },
-                    { action: 'Jump to specific line number (e.g. 42)', keys: '42G / :42' },
-                    { action: 'Scroll half-page down / up', keys: 'Ctrl+d / Ctrl+u' },
-                    { action: 'Center cursor line on screen', keys: 'zz' },
-                    {
-                        action: 'Jump forward to char "x" on line',
-                        keys: 'fx',
-                        note: 'tx stops 1 char before x; ; repeats'
-                    },
-                    { action: 'Jump back / forward in jump history', keys: 'Ctrl+o / Ctrl+i' }
-                ]
-            },
-            {
-                category: '3. Search & Replace',
-                items: [
-                    { action: 'Search forward for text', keys: '/pattern' },
-                    { action: 'Search backward for text', keys: '?pattern' },
-                    { action: 'Next / Previous search match', keys: 'n / N' },
-                    { action: 'Search word currently under cursor', keys: '* / #' },
-                    { action: 'Clear search highlight', keys: 'Esc / :noh', note: 'Esc clears highlights in LazyVim' },
-                    { action: 'Find & replace across whole file (confirm)', keys: ':%s/old/new/gc' }
-                ]
-            },
-            {
-                category: '4. Editing Operators (Verb + Motion)',
-                items: [
-                    { action: 'Delete character under cursor', keys: 'x' },
-                    { action: 'Delete entire line', keys: 'dd' },
-                    { action: 'Delete from cursor to end of line', keys: 'D / d$' },
-                    { action: 'Delete inside word (keeps spaces)', keys: 'diw', note: 'daw deletes word + space' },
-                    { action: 'Change inside quotes "..." (deletes & Inserts)', keys: 'ci"' },
-                    { action: 'Change inside parentheses (...)', keys: 'ci(' },
-                    { action: 'Change inside curly braces {...}', keys: 'ci{' },
-                    { action: 'Change from cursor to end of line', keys: 'C / c$' },
-                    { action: 'Yank (copy) entire line', keys: 'yy' },
-                    { action: 'Yank inside word / quotes', keys: 'yiw / yi"' },
-                    { action: 'Paste after / before cursor', keys: 'p / P' },
-                    { action: 'Undo last change', keys: 'u' },
-                    { action: 'Redo last undone change', keys: 'Ctrl + r' },
-                    { action: 'Repeat last edit command', keys: '.', note: 'One of Vim’s strongest keys' },
-                    { action: 'Indent / Unindent line', keys: '>> / <<' },
-                    {
-                        action: 'Toggle comment on line / selection',
-                        keys: 'gcc / gc',
-                        note: 'Built into Neovim 0.10+ & LazyVim'
-                    },
-                    { action: 'Move selected lines Up / Down (LazyVim)', keys: 'Alt+k / Alt+j' }
-                ]
-            },
-            {
-                category: '5. LazyVim <Space> Leader & LSP',
-                items: [
-                    {
-                        action: 'Open Which-Key shortcut cheat menu',
-                        keys: '<Space>',
-                        note: 'Wait 300ms to see all menus'
-                    },
-                    { action: 'Fuzzy find files in project', keys: '<Space> ff' },
-                    { action: 'Live grep (search text in all files)', keys: '<Space> sg' },
-                    { action: 'Toggle File Explorer (Neo-tree / Snacks)', keys: '<Space> e' },
-                    { action: 'Switch open buffers / recent files', keys: '<Space> fb / <Space> fr' },
-                    { action: 'Next / Previous buffer tab', keys: 'Shift+l / Shift+h' },
-                    { action: 'Close current buffer', keys: '<Space> bd' },
-                    { action: 'Split window vertically / horizontally', keys: '<Space> | / <Space> -' },
-                    { action: 'Move between window splits', keys: 'Ctrl + h/j/k/l' },
-                    { action: 'Go to Definition (LSP)', keys: 'gd' },
-                    { action: 'Find all References (LSP)', keys: 'gr' },
-                    { action: 'Show hover documentation (LSP)', keys: 'Shift + k' },
-                    { action: 'LSP Code Actions (quick fix / import)', keys: '<Space> ca' },
-                    { action: 'Rename symbol across project', keys: '<Space> cr' },
-                    { action: 'Next / Previous diagnostic error', keys: ']d / [d' },
-                    { action: 'Open LazyGit inside Neovim', keys: '<Space> gg' },
-                    { action: 'Open floating terminal', keys: '<Space> ft / Ctrl+/' }
-                ]
-            }
         ]
     },
 
@@ -327,24 +200,6 @@ export const IDE_TIER_DATABASE: IdeDetail[] = [
             'Indent Guides Clutter Fix: If deeply nested HTML looks like 25+ vertical lines, match `tab_size` to your Prettier `tabWidth` (4) or set `"indent_guides": { "enabled": false }`.',
             'Prevent Cut-Off Lines: Add `"soft_wrap": "editor_width"` when keeping both Left Explorer (260px) and Right Git Panel (360px) docked open.',
             'Disable Built-in AI Completely: Add `"disable_ai": true` at the top level if you want zero AI assistants or prompts.'
-        ],
-        hotkeyGroups: [
-            {
-                category: 'Zed Core & JetBrains Keymap (Windows / Linux)',
-                items: [
-                    { action: 'Command Palette (all actions)', keys: 'Ctrl + Shift + A' },
-                    { action: 'Quick Open File by Name', keys: 'Ctrl + Shift + N' },
-                    { action: 'Project-wide Text Search', keys: 'Ctrl + Shift + F' },
-                    { action: 'Toggle Left Project Explorer', keys: 'Alt + 1' },
-                    { action: 'Toggle Bottom Terminal', keys: 'Alt + F12 / Ctrl + `' },
-                    { action: 'Go to Definition / Declaration', keys: 'Ctrl + B / F12' },
-                    { action: 'Rename Symbol across project', keys: 'Shift + F6' },
-                    { action: 'Toggle Line Comment', keys: 'Ctrl + /' },
-                    { action: 'Multi-cursor: Add next occurrence', keys: 'Alt + J' },
-                    { action: 'Format Document manually', keys: 'Ctrl + Alt + L' },
-                    { action: 'Open Settings (settings.json)', keys: 'Ctrl + Alt + S' }
-                ]
-            }
         ]
     },
 
@@ -426,21 +281,6 @@ export const IDE_TIER_DATABASE: IdeDetail[] = [
             'Do Not Install Bracket Pair Colorizer: VS Code has native bracket coloring built in (`editor.bracketPairColorization.enabled: true`).',
             'Disable the Code Minimap: The minimap runs an extra canvas rendering loop on every keystroke. Disabling it saves CPU time.',
             'Prefer VSCodium: If you care about zero telemetry, download VSCodium (vscodium.com), which compiles the same core without Microsoft tracking.'
-        ],
-        hotkeyGroups: [
-            {
-                category: 'VS Code Essential Navigation (Windows / Linux)',
-                items: [
-                    { action: 'Command Palette', keys: 'Ctrl + Shift + P' },
-                    { action: 'Quick Open File', keys: 'Ctrl + P' },
-                    { action: 'Go to Symbol in File', keys: 'Ctrl + Shift + O' },
-                    { action: 'Toggle Sidebar / Terminal', keys: 'Ctrl+B / Ctrl+`' },
-                    { action: 'Add Cursor to Next Match', keys: 'Ctrl + D' },
-                    { action: 'Move Line Up / Down', keys: 'Alt + Up / Down' },
-                    { action: 'Quick Fix / Code Action', keys: 'Ctrl + .' },
-                    { action: 'Rename Symbol', keys: 'F2' }
-                ]
-            }
         ]
     },
 
@@ -536,19 +376,6 @@ export const IDE_TIER_DATABASE: IdeDetail[] = [
         keyTips: [
             'Exclude Generated Folders: Right-click `dist/`, `target/`, or `.venv/` -> Mark Directory as -> Excluded.',
             'Tune JVM Heap: On 32 GB+ RAM rigs, raise `-Xmx` to `4096m` to prevent garbage-collection micro-stutters.'
-        ],
-        hotkeyGroups: [
-            {
-                category: 'JetBrains Core Keymap (Windows / Linux)',
-                items: [
-                    { action: 'Search Everywhere (files, symbols, actions)', keys: 'Shift, Shift' },
-                    { action: 'Find Action', keys: 'Ctrl + Shift + A' },
-                    { action: 'Refactor / Rename Symbol', keys: 'Shift + F6' },
-                    { action: 'Show Context Actions / Quick Fix', keys: 'Alt + Enter' },
-                    { action: 'Go to Declaration / Usages', keys: 'Ctrl + B' },
-                    { action: 'Reformat Code', keys: 'Ctrl + Alt + L' }
-                ]
-            }
         ]
     }
 ];

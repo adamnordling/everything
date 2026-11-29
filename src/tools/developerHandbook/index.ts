@@ -241,68 +241,6 @@ export function initDeveloperHandbook(): void {
                           ? 'tier-a-minus'
                           : 'tier-b-plus';
 
-            const totalHotkeys = (ide.hotkeyGroups ?? []).reduce((sum, g) => sum + g.items.length, 0);
-
-            const hotkeysHtml =
-                ide.hotkeyGroups && ide.hotkeyGroups.length > 0
-                    ? `
-                        <div class="hotkey-accordion-box">
-                            <button type="button" class="hotkey-accordion-btn" data-hk-toggle="hk-body-${ide.id}">
-                                <span>Hotkey Guide &amp; Flashcard Trainer (${totalHotkeys} Keybinds)</span>
-                                <span class="hk-chevron">▸</span>
-                            </button>
-                            <div class="hotkey-trainer-body study-mode" id="hk-body-${ide.id}" style="display: none;">
-                                <div class="hotkey-toolbar">
-                                    <div class="hotkey-filter-row" data-hk-filters="${ide.id}">
-                                        <button type="button" class="hotkey-cat-btn active" data-cat="all">All (${totalHotkeys})</button>
-                                        ${ide.hotkeyGroups
-                                            .map(
-                                                (g, idx) =>
-                                                    `<button type="button" class="hotkey-cat-btn" data-cat="cat-${idx}">${escapeHtml(g.category)}</button>`
-                                            )
-                                            .join('')}
-                                    </div>
-                                    <div style="display: flex; gap: 6px; align-items: center;">
-                                        <button type="button" class="btn-action-pill" data-hk-mode="${ide.id}">
-                                            Reveal All
-                                        </button>
-                                        <button type="button" class="btn-action-pill" data-hk-reset="${ide.id}">
-                                            Blur All
-                                        </button>
-                                    </div>
-                                </div>
-                                <p style="font-size: 0.7rem; color: var(--text-muted); margin: 0;">
-                                    Flashcard mode: Try to recall the shortcut first, then click any card to unblur the answer.
-                                </p>
-                                ${ide.hotkeyGroups
-                                    .map(
-                                        (group, idx) => `
-                                    <div class="hotkey-group-block" data-hk-group="cat-${idx}">
-                                        <span class="hotkey-group-title">${escapeHtml(group.category)}</span>
-                                        <div class="hotkey-cards-grid">
-                                            ${group.items
-                                                .map(
-                                                    item => `
-                                                <button type="button" class="hotkey-flashcard" title="Click to reveal or hide shortcut">
-                                                    <div class="hotkey-question-col">
-                                                        <span class="hotkey-action-text">${escapeHtml(item.action)}</span>
-                                                        ${item.note ? `<span class="hotkey-note-text">${escapeHtml(item.note)}</span>` : ''}
-                                                    </div>
-                                                    <kbd class="hotkey-answer-kbd">${escapeHtml(item.keys)}</kbd>
-                                                </button>
-                                            `
-                                                )
-                                                .join('')}
-                                        </div>
-                                    </div>
-                                `
-                                    )
-                                    .join('')}
-                            </div>
-                        </div>
-                    `
-                    : '';
-
             card.innerHTML = `
                     <button type="button" class="ide-card-header-btn" data-target="ide-body-${ide.id}">
                         <div class="ide-title-badge-group">
@@ -380,7 +318,7 @@ export function initDeveloperHandbook(): void {
                             </div>
                         </div>
 
-                        ${hotkeysHtml}
+
 
                         ${
                             ide.debloatJsonSnippet
@@ -422,54 +360,6 @@ export function initDeveloperHandbook(): void {
                 btn.classList.toggle('open', !isOpen);
                 if (chevron) chevron.textContent = isOpen ? '▸' : '▾';
             });
-
-            // Hotkey Flashcard Collapse & Study Controls
-            const hkToggle = card.querySelector<HTMLButtonElement>(`[data-hk-toggle="hk-body-${ide.id}"]`);
-            const hkBody = card.querySelector<HTMLElement>(`#hk-body-${ide.id}`);
-            const hkChevron = hkToggle?.querySelector<HTMLElement>('.hk-chevron');
-
-            hkToggle?.addEventListener('click', () => {
-                if (!hkBody) return;
-                const isOpen = hkBody.style.display !== 'none';
-                hkBody.style.display = isOpen ? 'none' : 'flex';
-                if (hkChevron) hkChevron.textContent = isOpen ? '▸' : '▾';
-            });
-
-            if (hkBody) {
-                hkBody.querySelectorAll<HTMLButtonElement>('.hotkey-flashcard').forEach(fc => {
-                    fc.addEventListener('click', () => {
-                        fc.classList.toggle('revealed');
-                    });
-                });
-
-                const revealAllBtn = hkBody.querySelector<HTMLButtonElement>(`[data-hk-mode="${ide.id}"]`);
-                const blurAllBtn = hkBody.querySelector<HTMLButtonElement>(`[data-hk-reset="${ide.id}"]`);
-
-                revealAllBtn?.addEventListener('click', () => {
-                    hkBody.classList.remove('study-mode');
-                });
-
-                blurAllBtn?.addEventListener('click', () => {
-                    hkBody.classList.add('study-mode');
-                    hkBody.querySelectorAll<HTMLButtonElement>('.hotkey-flashcard').forEach(fc => {
-                        fc.classList.remove('revealed');
-                    });
-                });
-
-                hkBody.querySelectorAll<HTMLButtonElement>('.hotkey-cat-btn').forEach(catBtn => {
-                    catBtn.addEventListener('click', () => {
-                        hkBody.querySelectorAll('.hotkey-cat-btn').forEach(b => {
-                            b.classList.remove('active');
-                        });
-                        catBtn.classList.add('active');
-                        const selectedCat = catBtn.getAttribute('data-cat') ?? 'all';
-                        hkBody.querySelectorAll<HTMLElement>('.hotkey-group-block').forEach(block => {
-                            const blockCat = block.getAttribute('data-hk-group');
-                            block.style.display = selectedCat === 'all' || blockCat === selectedCat ? 'flex' : 'none';
-                        });
-                    });
-                });
-            }
 
             ideMount.appendChild(card);
         });

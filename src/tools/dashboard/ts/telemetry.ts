@@ -61,6 +61,14 @@ export function initSystemIntel(): void {
     const osText = document.getElementById('sys-os');
     const hudContainer = document.querySelector('.telemetry-vertical-hud');
 
+    const scheduleIdle = (task: () => void, timeout = 1500): void => {
+        if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(task, { timeout });
+        } else {
+            setTimeout(task, 120);
+        }
+    };
+
     // -------------------------------------------------------------------------
     // 1. SCOPED CLIPBOARD COPY
     // -------------------------------------------------------------------------
@@ -168,11 +176,10 @@ export function initSystemIntel(): void {
     inspectPowerProfile();
 
     // -------------------------------------------------------------------------
-    // 5. BRAVE SHIELDS DETECTION & LINKED FARBLE ENGINE
+    // 5. BRAVE SHIELDS DETECTION & LINKED FARBLE ENGINE (DEFERRED)
     // -------------------------------------------------------------------------
     let isBraveShielded = false;
 
-    // Detect Brave via official API or WebGL renderer override
     const detectBrave = async (): Promise<boolean> => {
         if (typeof nav.brave?.isBrave === 'function') {
             try {
@@ -189,55 +196,59 @@ export function initSystemIntel(): void {
         shieldTag.textContent = 'Brave Shield Active';
         shieldTag.classList.add('active-shield');
 
-        // Target all hardware metrics that Brave anti-fingerprinting farbles
         const farbleTargets = [physicalResText, cpuText, gpuText, audioText, multiMonText, refreshText];
         farbleTargets.forEach(el => el?.classList.add('is-farbled'));
 
-        // Linked hover pulse: hovering over the badge highlights the farbled metrics
+        if (multiMonText && !('isExtended' in window.screen)) {
+            multiMonText.textContent = 'Single / Shield Masked';
+        }
+
         shieldTag.addEventListener('mouseenter', () => hudContainer?.classList.add('pulse-farbled'));
         shieldTag.addEventListener('mouseleave', () => hudContainer?.classList.remove('pulse-farbled'));
         shieldTag.addEventListener('focus', () => hudContainer?.classList.add('pulse-farbled'));
         shieldTag.addEventListener('blur', () => hudContainer?.classList.remove('pulse-farbled'));
     };
 
-    if (gpuText) {
-        try {
-            const canvas = document.createElement('canvas');
-            const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-            if (gl && gl instanceof WebGLRenderingContext) {
-                const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-                if (dbg) {
-                    const unmasked = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) as string;
-                    if (unmasked.toLowerCase().includes('brave')) {
-                        isBraveShielded = true;
-                        gpuText.textContent = 'Brave Shield (Masked)';
+    scheduleIdle(() => {
+        if (gpuText) {
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                if (gl && gl instanceof WebGLRenderingContext) {
+                    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+                    if (dbg) {
+                        const unmasked = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) as string;
+                        if (unmasked.toLowerCase().includes('brave')) {
+                            isBraveShielded = true;
+                            gpuText.textContent = 'Brave Shield (Masked)';
+                        } else {
+                            const clean = unmasked
+                                .replace(/^ANGLE\s*\(/i, '')
+                                .replace(/\s*Direct3D.*$/i, '')
+                                .replace(/vs_\d+_\d+.*$/i, '')
+                                .replace(/,\s*/g, ' · ')
+                                .replace(/\)$/, '')
+                                .trim();
+                            gpuText.textContent = clean || unmasked;
+                        }
                     } else {
-                        const clean = unmasked
-                            .replace(/^ANGLE\s*\(/i, '')
-                            .replace(/\s*Direct3D.*$/i, '')
-                            .replace(/vs_\d+_\d+.*$/i, '')
-                            .replace(/,\s*/g, ' · ')
-                            .replace(/\)$/, '')
-                            .trim();
-                        gpuText.textContent = clean || unmasked;
+                        gpuText.textContent = 'Hardware Accelerated';
                     }
-                } else {
-                    gpuText.textContent = 'Hardware Accelerated';
                 }
+            } catch {
+                gpuText.textContent = 'Hardware Accelerated';
             }
-        } catch {
-            gpuText.textContent = 'Hardware Accelerated';
         }
-    }
 
-    void detectBrave().then(braveActive => {
-        if (braveActive || isBraveShielded) {
-            isBraveShielded = true;
-            applyShieldFarbleState();
-        } else if (shieldTag) {
-            shieldTag.textContent = 'Hardware Direct';
-            shieldTag.classList.remove('active-shield');
-        }
+        void detectBrave().then(braveActive => {
+            if (braveActive || isBraveShielded) {
+                isBraveShielded = true;
+                applyShieldFarbleState();
+            } else if (shieldTag) {
+                shieldTag.textContent = 'Hardware Direct';
+                shieldTag.classList.remove('active-shield');
+            }
+        });
     });
 
     // -------------------------------------------------------------------------
@@ -251,7 +262,6 @@ export function initSystemIntel(): void {
         const viewH = window.innerHeight;
         const scalingPct = Math.round(dpr * 100);
 
-        // Value remains clean without raw text pollution
         if (physicalResText) physicalResText.textContent = `${physW} × ${physH} (${scalingPct}% Scale)`;
         if (viewportText) viewportText.textContent = `${viewW} × ${viewH} CSS px`;
 
@@ -301,7 +311,7 @@ export function initSystemIntel(): void {
     window.addEventListener('focus', measureRefreshRate);
 
     // -------------------------------------------------------------------------
-    // 8. CPU CONCURRENCY + BENCHMARK
+    // 8. CPU CONCURRENCY + BENCHMARK (12ms CAP UNDER 50ms LONG-TASK THRESHOLD)
     // -------------------------------------------------------------------------
     if (cpuText) {
         const cores = nav.hardwareConcurrency;
@@ -313,7 +323,7 @@ export function initSystemIntel(): void {
             const t0 = performance.now();
             let ops = 0;
             let sink = 0;
-            while (performance.now() - t0 < 25) {
+            while (performance.now() - t0 < 12) {
                 sink += Math.sin(ops) * Math.cos(ops);
                 ops += 1000;
             }
@@ -323,11 +333,7 @@ export function initSystemIntel(): void {
             cpuBenchText.textContent = `${mops.toLocaleString()} Mops/s Index`;
         };
 
-        if ('requestIdleCallback' in window) {
-            window.requestIdleCallback(runBench, { timeout: 3000 });
-        } else {
-            setTimeout(runBench, 1500);
-        }
+        scheduleIdle(runBench, 3000);
     }
 
     // -------------------------------------------------------------------------
@@ -403,29 +409,31 @@ export function initSystemIntel(): void {
     void fetchNetworkInfo();
 
     // -------------------------------------------------------------------------
-    // 11. AUDIO SUBSYSTEM (SAFE PROBE)
+    // 11. AUDIO SUBSYSTEM (DEFERRED OFF CRITICAL PATH)
     // -------------------------------------------------------------------------
     if (audioText) {
-        try {
-            interface AudioWindow {
-                AudioContext?: typeof AudioContext;
-                webkitAudioContext?: typeof AudioContext;
-            }
-            const winAudio = window as unknown as AudioWindow;
-            const AudioContextClass = winAudio.AudioContext ?? winAudio.webkitAudioContext;
+        scheduleIdle(() => {
+            try {
+                interface AudioWindow {
+                    AudioContext?: typeof AudioContext;
+                    webkitAudioContext?: typeof AudioContext;
+                }
+                const winAudio = window as unknown as AudioWindow;
+                const AudioContextClass = winAudio.AudioContext ?? winAudio.webkitAudioContext;
 
-            if (AudioContextClass) {
-                const tempCtx = new AudioContextClass();
-                const khz = (tempCtx.sampleRate / 1000).toFixed(1);
-                const channels = tempCtx.destination.maxChannelCount;
-                audioText.textContent = `${khz} kHz · Stereo ${channels}.0`;
-                void tempCtx.close();
-            } else {
-                audioText.textContent = 'Audio API Blocked';
+                if (AudioContextClass) {
+                    const tempCtx = new AudioContextClass();
+                    const khz = (tempCtx.sampleRate / 1000).toFixed(1);
+                    const channels = tempCtx.destination.maxChannelCount;
+                    audioText.textContent = `${khz} kHz · Stereo ${channels}.0`;
+                    void tempCtx.close();
+                } else {
+                    audioText.textContent = 'Audio API Blocked';
+                }
+            } catch {
+                audioText.textContent = 'Sandboxed Audio';
             }
-        } catch {
-            audioText.textContent = 'Sandboxed Audio';
-        }
+        });
     }
 
     // -------------------------------------------------------------------------

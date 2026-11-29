@@ -24,14 +24,26 @@ function loadNavState(): NavState {
     try {
         const raw = localStorage.getItem(NAV_STORAGE_KEY);
         if (!raw) return { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };
-        const parsed = JSON.parse(raw) as Partial<NavState>;
+        const parsed: unknown = JSON.parse(raw);
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+            return { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };
+        }
+
+        const record = parsed as Record<string, unknown>;
+        const rawScroll = record['scrollY'];
+        const scrollY: Record<string, number> = {};
+        if (typeof rawScroll === 'object' && rawScroll !== null && !Array.isArray(rawScroll)) {
+            for (const [key, val] of Object.entries(rawScroll)) {
+                if (typeof val === 'number' && Number.isFinite(val)) {
+                    scrollY[key] = val;
+                }
+            }
+        }
+
         return {
-            view: typeof parsed.view === 'string' && VALID_VIEWS.has(parsed.view) ? parsed.view : 'dashboard',
-            scrollY:
-                typeof parsed.scrollY === 'object' && parsed.scrollY !== null && !Array.isArray(parsed.scrollY)
-                    ? parsed.scrollY
-                    : {},
-            lastActiveAt: typeof parsed.lastActiveAt === 'number' ? parsed.lastActiveAt : 0
+            view: typeof record['view'] === 'string' && VALID_VIEWS.has(record['view']) ? record['view'] : 'dashboard',
+            scrollY,
+            lastActiveAt: typeof record['lastActiveAt'] === 'number' ? record['lastActiveAt'] : 0
         };
     } catch {
         return { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };

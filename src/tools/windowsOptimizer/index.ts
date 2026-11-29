@@ -85,7 +85,7 @@ function getGpuGuidance(currentGpu: GpuModelSpec, profile: HardwareProfile): str
     const isAmd = currentGpu.family.startsWith('amd');
     const isIntelIgpu = currentGpu.family === 'intel-igpu';
 
-    let specificSettings = '';
+    let specificSettings: string;
     if (isOptimus) {
         specificSettings = `
             <li><strong>MANDATORY OPTIMUS INSTALL ORDER:</strong> Install your <strong>Intel/AMD iGPU driver FIRST</strong> ➔ Reboot (still offline) ➔ Then install <strong>${currentGpu.name}</strong> choosing <em>Custom ➔ Clean installation</em>.</li>
@@ -242,8 +242,10 @@ export function initWindowsOptimizer(): void {
             return;
         }
 
-        const [modelPart, biosPart] = raw.split('|');
-        const cleanModel = (modelPart ?? raw)
+        const pipeIdx = raw.indexOf('|');
+        const modelPart = pipeIdx >= 0 ? raw.slice(0, pipeIdx) : raw;
+        const biosPart = pipeIdx >= 0 ? raw.slice(pipeIdx + 1) : '';
+        const cleanModel = modelPart
             .replace(/to be filled by o\.e\.m\./gi, '')
             .replace(/system product name/gi, '')
             .replace(/default string/gi, '')
@@ -255,7 +257,7 @@ export function initWindowsOptimizer(): void {
         biosGoogleLink.href = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
 
         if (biosDetectedBadge) {
-            const biosVersion = biosPart?.replace(/bios:/i, '').trim() ?? '';
+            const biosVersion = biosPart.replace(/bios:/i, '').trim();
             if (biosVersion) {
                 biosDetectedBadge.textContent = `Your BIOS: ${biosVersion}`;
                 biosDetectedBadge.style.display = 'inline-flex';
