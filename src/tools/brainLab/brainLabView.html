@@ -1,0 +1,156 @@
+<div class="bl-container">
+    <!-- STICKY DAILY CIRCUIT HUD -->
+    <div class="card bl-hero-card">
+        <div class="bl-hero-top">
+            <div class="bl-title-group">
+                <div class="brand-icon-box bl-brand-icon">
+                    <svg
+                        width="19"
+                        height="19"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                    >
+                        <path
+                            d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54"
+                        ></path>
+                        <path
+                            d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54"
+                        ></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="bl-hero-heading">Brain Lab</h1>
+                    <p class="bl-hero-subtitle font-mono">
+                        Daily cognitive circuit · Speed math, visual processing (UFOV) &amp; working memory
+                    </p>
+                </div>
+            </div>
+
+            <div class="bl-stats-strip">
+                <span class="pill-badge" id="bl-streak-badge">Streak: 0d</span>
+                <span class="pill-badge" id="bl-progress-badge">Today: 0 / 3</span>
+                <span class="pill-badge font-mono" id="bl-circuit-timer">Circuit: 00:00</span>
+                <span class="pill-badge font-mono" id="bl-fastest-badge">Best Circuit: --</span>
+            </div>
+        </div>
+
+        <div class="bl-circuit-bar">
+            <div class="bl-jump-pills">
+                <button type="button" class="bl-jump-btn" data-jump="zetamac" id="bl-jump-zetamac">
+                    <span>1. Zetamac</span>
+                    <span class="bl-jump-status font-mono" id="bl-status-zetamac">Pending</span>
+                </button>
+                <button type="button" class="bl-jump-btn" data-jump="flash-focus" id="bl-jump-flash-focus">
+                    <span>2. Flash Focus</span>
+                    <span class="bl-jump-status font-mono" id="bl-status-flash-focus">Pending</span>
+                </button>
+                <button type="button" class="bl-jump-btn" data-jump="dual-n-back" id="bl-jump-dual-n-back">
+                    <span>3. Dual N-Back</span>
+                    <span class="bl-jump-status font-mono" id="bl-status-dual-n-back">Pending</span>
+                </button>
+            </div>
+
+            <label class="bl-autoadvance-label">
+                <input type="checkbox" id="bl-autoadvance-check" class="task-check-custom" checked />
+                <span>Auto-advance to next drill</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- CIRCUIT COMPLETE SUMMARY BANNER -->
+    <div class="card bl-complete-banner is-hidden" id="bl-complete-banner">
+        <div class="bl-complete-inner">
+            <span class="pill-badge is-complete">✓ DAILY CIRCUIT COMPLETE</span>
+            <span class="bl-complete-text font-mono" id="bl-complete-summary"></span>
+        </div>
+    </div>
+
+    <!-- MODULE 1: ZETAMAC -->
+    <section class="card bl-module-card" id="bl-section-zetamac">
+        <div class="bl-module-header">
+            <div>
+                <div class="bl-module-title-row">
+                    <span class="pill-badge">01 · SPEED ARITHMETIC</span>
+                    <h2 class="bl-module-title">Zetamac Pro</h2>
+                </div>
+                <p class="bl-module-desc">
+                    Rapid mental calculation with live PB pacing, per-operator speed breakdown &amp; custom ranges
+                </p>
+            </div>
+            <div class="bl-module-header-actions">
+                <span class="pill-badge" id="bl-badge-zetamac">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="flash-focus">Next: Flash Focus →</button>
+            </div>
+        </div>
+
+        <div id="bl-mount-zetamac"></div>
+
+        <div class="bl-guide-wrapper">
+            <button type="button" class="bl-guide-toggle" data-guide-target="bl-guide-zetamac">
+                <span>Mental Math Min-Max Guide (6 Quant Techniques)</span>
+                <span class="bl-chevron">▸</span>
+            </button>
+            <div class="bl-guide-body is-hidden" id="bl-guide-zetamac"></div>
+        </div>
+    </section>
+
+    <!-- MODULE 2: FLASH FOCUS -->
+    <section class="card bl-module-card" id="bl-section-flash-focus">
+        <div class="bl-module-header">
+            <div>
+                <div class="bl-module-title-row">
+                    <span class="pill-badge">02 · DIVIDED VISUAL SPEED (UFOV)</span>
+                    <h2 class="bl-module-title">Flash Focus</h2>
+                </div>
+                <p class="bl-module-desc">
+                    NIH ACTIVE-style central identification + peripheral detection under adaptive millisecond flashes
+                </p>
+            </div>
+            <div class="bl-module-header-actions">
+                <span class="pill-badge" id="bl-badge-flash-focus">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="dual-n-back">Next: Dual N-Back →</button>
+            </div>
+        </div>
+
+        <div id="bl-mount-flash-focus"></div>
+
+        <div class="bl-guide-wrapper">
+            <button type="button" class="bl-guide-toggle" data-guide-target="bl-guide-flash-focus">
+                <span>UFOV Science &amp; Soft-Gaze Technique Guide</span>
+                <span class="bl-chevron">▸</span>
+            </button>
+            <div class="bl-guide-body is-hidden" id="bl-guide-flash-focus"></div>
+        </div>
+    </section>
+
+    <!-- MODULE 3: DUAL N-BACK -->
+    <section class="card bl-module-card" id="bl-section-dual-n-back">
+        <div class="bl-module-header">
+            <div>
+                <div class="bl-module-title-row">
+                    <span class="pill-badge">03 · WORKING MEMORY UPDATING</span>
+                    <h2 class="bl-module-title">Dual N-Back</h2>
+                </div>
+                <p class="bl-module-desc">
+                    Track grid position (<kbd>A</kbd>) and letter (<kbd>L</kbd>) simultaneously N steps back
+                </p>
+            </div>
+            <div class="bl-module-header-actions">
+                <span class="pill-badge" id="bl-badge-dual-n-back">Pending</span>
+                <button type="button" class="btn-action-pill" id="bl-back-top-btn">↑ Top</button>
+            </div>
+        </div>
+
+        <div id="bl-mount-dual-n-back"></div>
+
+        <div class="bl-guide-wrapper">
+            <button type="button" class="bl-guide-toggle" data-guide-target="bl-guide-dual-n-back">
+                <span>Working Memory Strategy Guide</span>
+                <span class="bl-chevron">▸</span>
+            </button>
+            <div class="bl-guide-body is-hidden" id="bl-guide-dual-n-back"></div>
+        </div>
+    </section>
+</div>

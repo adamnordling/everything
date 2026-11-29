@@ -1,0 +1,259 @@
+import type { ModuleCallbacks } from '../../types';
+import { getFlashFocusGuideHtml } from './flashFocusGuide';
+
+const TOTAL_TRIALS = 10;
+const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
+
+export function mountFlashFocus(
+    container: HTMLElement,
+    guideMount: HTMLElement,
+    callbacks: ModuleCallbacks
+): { stop: () => void } {
+    guideMount.innerHTML = getFlashFocusGuideHtml();
+
+    let isRunning = false;
+    let timerId: number | undefined;
+    let trialIdx = 0;
+    let flashMs = 240;
+    let correctCount = 0;
+    let bestThreshold = 240;
+
+    let targetShape: 'diamond' | 'circle' = 'diamond';
+    let targetDir = 0;
+    let pickedShape: 'diamond' | 'circle' | null = null;
+
+    container.innerHTML = `
+        <div class="ff-shell">
+            <div class="zm-hud-bar">
+                <div class="zm-hud-stat">
+                    <span class="zm-hud-k">TRIAL</span>
+                    <span class="zm-hud-v font-mono" id="ff-trial">0 / ${TOTAL_TRIALS}</span>
+                </div>
+                <div class="zm-hud-stat">
+                    <span class="zm-hud-k">FLASH SPEED</span>
+                    <span class="zm-hud-v font-mono" id="ff-speed">240 ms</span>
+                </div>
+                <div class="zm-hud-stat">
+                    <span class="zm-hud-k">ACCURACY</span>
+                    <span class="zm-hud-v font-mono" id="ff-acc">100%</span>
+                </div>
+                <div class="zm-hud-stat">
+                    <span class="zm-hud-k">BEST THRESHOLD</span>
+                    <span class="zm-hud-v font-mono" id="ff-pb">--</span>
+                </div>
+            </div>
+
+            <div class="ff-stage" id="ff-stage">
+                <div class="ff-idle-view" id="ff-idle">
+                    <p class="zm-idle-copy">
+                        Spot the <strong>center shape</strong> (◆ or ●) and the <strong>outer ring dot</strong>
+                        simultaneously as the flash speeds up.
+                    </p>
+                    <button type="button" class="btn-action-primary" id="ff-start-btn">Start Flash Focus (10 Trials)</button>
+                </div>
+
+                <div class="ff-arena is-hidden" id="ff-arena">
+                    <div class="ff-ring" id="ff-ring">
+                        <div class="ff-center-box" id="ff-center">+</div>
+                        ${DIRS.map(
+                            (label, idx) => `
+                            <button
+                                type="button"
+                                class="ff-node ff-node-${idx}"
+                                data-dir="${idx}"
+                                aria-label="Direction ${label}"
+                            ></button>
+                        `
+                        ).join('')}
+                    </div>
+
+                    <div class="ff-prompt-panel is-hidden" id="ff-prompt-panel">
+                        <div class="ff-prompt-step" id="ff-step-label">1. Which center shape flashed?</div>
+                        <div class="ff-shape-btns" id="ff-shape-btns">
+                            <button type="button" class="btn-action-pill" data-shape="diamond">◆ Diamond</button>
+                            <button type="button" class="btn-action-pill" data-shape="circle">● Circle</button>
+                        </div>
+                    </div>
+                    <div class="ff-feedback font-mono" id="ff-feedback"></div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    const trialEl = container.querySelector<HTMLElement>('#ff-trial');
+    const speedEl = container.querySelector<HTMLElement>('#ff-speed');
+    const accEl = container.querySelector<HTMLElement>('#ff-acc');
+    const pbEl = container.querySelector<HTMLElement>('#ff-pb');
+
+    const idleEl = container.querySelector<HTMLElement>('#ff-idle');
+    const arenaEl = container.querySelector<HTMLElement>('#ff-arena');
+    const centerEl = container.querySelector<HTMLElement>('#ff-center');
+    const promptPanel = container.querySelector<HTMLElement>('#ff-prompt-panel');
+    const stepLabel = container.querySelector<HTMLElement>('#ff-step-label');
+    const shapeBtnsWrap = container.querySelector<HTMLElement>('#ff-shape-btns');
+    const feedbackEl = container.querySelector<HTMLElement>('#ff-feedback');
+    const startBtn = container.querySelector<HTMLButtonElement>('#ff-start-btn');
+    const nodes = container.querySelectorAll<HTMLButtonElement>('.ff-node');
+    const shapeBtns = container.querySelectorAll<HTMLButtonElement>('#ff-shape-btns button');
+
+    function refreshPb(): void {
+        const pb = callbacks.getState().pbs.flashFocusBestMs;
+        if (pbEl) pbEl.textContent = pb !== null ? `${pb} ms` : '--';
+    }
+
+    function updateHud(): void {
+        if (trialEl) trialEl.textContent = `${trialIdx} / ${TOTAL_TRIALS}`;
+        if (speedEl) speedEl.textContent = `${flashMs} ms`;
+        const pct = trialIdx > 0 ? Math.round((correctCount / trialIdx) * 100) : 100;
+        if (accEl) accEl.textContent = `${pct}%`;
+    }
+
+    function setNodesMode(mode: 'idle' | 'flash' | 'pick'): void {
+        nodes.forEach((n, idx) => {
+            n.classList.remove('is-target', 'is-distractor', 'is-pickable', 'is-correct', 'is-wrong');
+            n.disabled = mode !== 'pick';
+            if (mode === 'flash') {
+                if (idx === targetDir) n.classList.add('is-target');
+                else if (flashMs <= 190) n.classList.add('is-distractor');
+            } else if (mode === 'pick') {
+                n.classList.add('is-pickable');
+            }
+        });
+    }
+
+    function runNextTrial(): void {
+        if (!isRunning) return;
+        if (trialIdx >= TOTAL_TRIALS) {
+            finishSession();
+            return;
+        }
+
+        pickedShape = null;
+        targetShape = Math.random() < 0.5 ? 'diamond' : 'circle';
+        targetDir = Math.floor(Math.random() * 8);
+
+        promptPanel?.classList.add('is-hidden');
+        if (feedbackEl) feedbackEl.textContent = 'Focus on the center +';
+        if (centerEl) centerEl.textContent = '+';
+        setNodesMode('idle');
+
+        timerId = window.setTimeout(() => {
+            if (!isRunning) return;
+            if (centerEl) centerEl.textContent = targetShape === 'diamond' ? '◆' : '●';
+            setNodesMode('flash');
+
+            timerId = window.setTimeout(() => {
+                if (!isRunning) return;
+                if (centerEl) centerEl.textContent = '#';
+                setNodesMode('idle');
+
+                timerId = window.setTimeout(() => {
+                    if (!isRunning) return;
+                    if (centerEl) centerEl.textContent = '?';
+                    promptPanel?.classList.remove('is-hidden');
+                    shapeBtnsWrap?.classList.remove('is-hidden');
+                    if (stepLabel) stepLabel.textContent = '1. Which center shape flashed?';
+                    if (feedbackEl) feedbackEl.textContent = '';
+                }, 140);
+            }, flashMs);
+        }, 420);
+    }
+
+    function handleDirPick(dirIdx: number): void {
+        if (!isRunning || pickedShape === null) return;
+        trialIdx++;
+        const isCorrect = pickedShape === targetShape && dirIdx === targetDir;
+        setNodesMode('idle');
+
+        if (isCorrect) {
+            correctCount++;
+            bestThreshold = Math.min(bestThreshold, flashMs);
+            nodes[dirIdx]?.classList.add('is-correct');
+            if (feedbackEl) {
+                feedbackEl.textContent = `✓ Sharp! (${flashMs}ms)`;
+                feedbackEl.className = 'ff-feedback font-mono text-mint';
+            }
+            flashMs = Math.max(55, flashMs - 25);
+        } else {
+            nodes[targetDir]?.classList.add('is-correct');
+            if (dirIdx !== targetDir) nodes[dirIdx]?.classList.add('is-wrong');
+            if (feedbackEl) {
+                feedbackEl.textContent = `✕ Was ${targetShape === 'diamond' ? '◆' : '●'} + ${DIRS[targetDir]}`;
+                feedbackEl.className = 'ff-feedback font-mono text-rose';
+            }
+            flashMs = Math.min(480, flashMs + 35);
+        }
+
+        promptPanel?.classList.add('is-hidden');
+        updateHud();
+
+        timerId = window.setTimeout(() => {
+            runNextTrial();
+        }, 650);
+    }
+
+    function finishSession(): void {
+        isRunning = false;
+        window.clearTimeout(timerId);
+        arenaEl?.classList.add('is-hidden');
+        idleEl?.classList.remove('is-hidden');
+
+        const acc = Math.round((correctCount / TOTAL_TRIALS) * 100);
+        const state = callbacks.getState();
+        const prevBest = state.pbs.flashFocusBestMs;
+        const qualified = acc >= 60;
+        const isNewPb = qualified && (prevBest === null || bestThreshold < prevBest);
+        if (isNewPb) {
+            state.pbs.flashFocusBestMs = bestThreshold;
+            callbacks.persist();
+        }
+        refreshPb();
+
+        if (feedbackEl) {
+            feedbackEl.textContent = `Done: ${bestThreshold}ms threshold · ${acc}% accuracy`;
+        }
+        callbacks.onModuleComplete('flash-focus', bestThreshold, `${bestThreshold}ms (${acc}%)`, isNewPb);
+    }
+
+    shapeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (!isRunning) return;
+            pickedShape = btn.getAttribute('data-shape') === 'diamond' ? 'diamond' : 'circle';
+            shapeBtnsWrap?.classList.add('is-hidden');
+            if (stepLabel) stepLabel.textContent = '2. Click the outer ring dot position!';
+            setNodesMode('pick');
+        });
+    });
+
+    nodes.forEach(node => {
+        node.addEventListener('click', () => {
+            const idx = parseInt(node.getAttribute('data-dir') ?? '-1', 10);
+            if (idx >= 0) handleDirPick(idx);
+        });
+    });
+
+    startBtn?.addEventListener('click', () => {
+        window.clearTimeout(timerId);
+        isRunning = true;
+        trialIdx = 0;
+        flashMs = 240;
+        correctCount = 0;
+        bestThreshold = 240;
+        idleEl?.classList.add('is-hidden');
+        arenaEl?.classList.remove('is-hidden');
+        updateHud();
+        callbacks.onModuleStart('flash-focus');
+        runNextTrial();
+    });
+
+    refreshPb();
+
+    return {
+        stop: (): void => {
+            isRunning = false;
+            window.clearTimeout(timerId);
+            arenaEl?.classList.add('is-hidden');
+            idleEl?.classList.remove('is-hidden');
+        }
+    };
+}

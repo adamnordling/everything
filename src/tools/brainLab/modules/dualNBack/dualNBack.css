@@ -1,0 +1,74 @@
+.dnb-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dnb-controls-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.dnb-n-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.dnb-arena {
+    background: var(--bg-base);
+    border: 1px solid var(--border-bold);
+    border-radius: 8px;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.dnb-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 66px);
+    grid-template-rows: repeat(3, 66px);
+    gap: 8px;
+}
+
+.dnb-cell {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-bold);
+    border-radius: 8px;
+    transition:
+        background-color 0.12s ease,
+        border-color 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.dnb-cell.is-lit {
+    background: var(--accent-brand);
+    border-color: var(--accent-brand);
+    box-shadow: 0 0 14px var(--accent-brand-glow);
+}
+
+.dnb-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.dnb-match-btn {
+    padding: 7px 14px;
+    font-size: 0.76rem;
+}
+
+.dnb-match-btn.active {
+    background: var(--accent-brand);
+    border-color: var(--accent-brand);
+    color: #ffffff;
+}

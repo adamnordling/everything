@@ -5,7 +5,14 @@ const backdrop = $('#sidebar-backdrop');
 
 const NAV_STORAGE_KEY = 'everything_nav_state_v1';
 const INACTIVITY_LIMIT_MS = 10 * 60 * 1000; // 10 minutes
-const VALID_VIEWS = new Set(['dashboard', 'tool-youtube', 'tool-winopt', 'tool-handbook', 'tool-flashcards']);
+const VALID_VIEWS = new Set([
+    'dashboard',
+    'tool-youtube',
+    'tool-winopt',
+    'tool-handbook',
+    'tool-flashcards',
+    'tool-brainlab'
+]);
 
 interface NavState {
     view: string;
@@ -88,6 +95,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     const viewWinOpt = req('#view-tool-winopt');
     const viewHandbook = req('#view-tool-handbook');
     const viewFlashcards = req('#view-tool-flashcards');
+    const viewBrainLab = req('#view-tool-brainlab');
 
     navButtons.forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
@@ -98,6 +106,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     viewWinOpt.style.display = 'none';
     viewHandbook.style.display = 'none';
     viewFlashcards.style.display = 'none';
+    viewBrainLab.style.display = 'none';
 
     if (safeView === 'tool-youtube') {
         viewYoutube.style.display = 'flex';
@@ -115,6 +124,10 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
         viewFlashcards.style.display = 'flex';
         const { initFlashcards } = await import('../tools/flashcards/index');
         initFlashcards();
+    } else if (safeView === 'tool-brainlab') {
+        viewBrainLab.style.display = 'flex';
+        const { initBrainLab } = await import('../tools/brainLab/index');
+        initBrainLab();
     } else {
         viewDashboard.style.display = 'block';
     }
