@@ -23,14 +23,14 @@
                 <div>
                     <h1 class="bl-hero-heading">Brain Lab</h1>
                     <p class="bl-hero-subtitle font-mono">
-                        Daily cognitive circuit · Speed math, visual processing (UFOV) &amp; working memory
+                        Daily 7-stage cognitive circuit · Math, UFOV speed, working memory, inhibition &amp; CNS check
                     </p>
                 </div>
             </div>
 
             <div class="bl-stats-strip">
                 <span class="pill-badge" id="bl-streak-badge">Streak: 0d</span>
-                <span class="pill-badge" id="bl-progress-badge">Today: 0 / 3</span>
+                <span class="pill-badge" id="bl-progress-badge">Today: 0 / 7</span>
                 <span class="pill-badge font-mono" id="bl-circuit-timer">Circuit: 00:00</span>
                 <span class="pill-badge font-mono" id="bl-fastest-badge">Best Circuit: --</span>
             </div>
@@ -50,6 +50,22 @@
                     <span>3. Dual N-Back</span>
                     <span class="bl-jump-status font-mono" id="bl-status-dual-n-back">Pending</span>
                 </button>
+                <button type="button" class="bl-jump-btn" data-jump="spatial-grid" id="bl-jump-spatial-grid">
+                    <span>4. Spatial Grid</span>
+                    <span class="bl-jump-status font-mono" id="bl-status-spatial-grid">Pending</span>
+                </button>
+                <button type="button" class="bl-jump-btn" data-jump="stroop" id="bl-jump-stroop">
+                    <span>5. Stroop</span>
+                    <span class="bl-jump-status font-mono" id="bl-status-stroop">Pending</span>
+                </button>
+                <button type="button" class="bl-jump-btn" data-jump="reaction" id="bl-jump-reaction">
+                    <span>6. Reaction</span>
+                    <span class="bl-jump-status font-mono" id="bl-status-reaction">Pending</span>
+                </button>
+                <button type="button" class="bl-jump-btn" data-jump="wordle" id="bl-jump-wordle">
+                    <span>7. Wordle</span>
+                    <span class="bl-jump-status font-mono" id="bl-status-wordle">Pending</span>
+                </button>
             </div>
 
             <label class="bl-autoadvance-label">
@@ -62,12 +78,12 @@
     <!-- CIRCUIT COMPLETE SUMMARY BANNER -->
     <div class="card bl-complete-banner is-hidden" id="bl-complete-banner">
         <div class="bl-complete-inner">
-            <span class="pill-badge is-complete">✓ DAILY CIRCUIT COMPLETE</span>
+            <span class="pill-badge is-complete">✓ FULL 7/7 CIRCUIT COMPLETE</span>
             <span class="bl-complete-text font-mono" id="bl-complete-summary"></span>
         </div>
     </div>
 
-    <!-- MODULE 1: ZETAMAC -->
+    <!-- 1. ZETAMAC -->
     <section class="card bl-module-card" id="bl-section-zetamac">
         <div class="bl-module-header">
             <div>
@@ -84,9 +100,7 @@
                 <button type="button" class="btn-action-pill" data-jump="flash-focus">Next: Flash Focus →</button>
             </div>
         </div>
-
         <div id="bl-mount-zetamac"></div>
-
         <div class="bl-guide-wrapper">
             <button type="button" class="bl-guide-toggle" data-guide-target="bl-guide-zetamac">
                 <span>Mental Math Min-Max Guide (6 Quant Techniques)</span>
@@ -96,7 +110,7 @@
         </div>
     </section>
 
-    <!-- MODULE 2: FLASH FOCUS -->
+    <!-- 2. FLASH FOCUS -->
     <section class="card bl-module-card" id="bl-section-flash-focus">
         <div class="bl-module-header">
             <div>
@@ -113,9 +127,7 @@
                 <button type="button" class="btn-action-pill" data-jump="dual-n-back">Next: Dual N-Back →</button>
             </div>
         </div>
-
         <div id="bl-mount-flash-focus"></div>
-
         <div class="bl-guide-wrapper">
             <button type="button" class="bl-guide-toggle" data-guide-target="bl-guide-flash-focus">
                 <span>UFOV Science &amp; Soft-Gaze Technique Guide</span>
@@ -125,7 +137,7 @@
         </div>
     </section>
 
-    <!-- MODULE 3: DUAL N-BACK -->
+    <!-- 3. DUAL N-BACK -->
     <section class="card bl-module-card" id="bl-section-dual-n-back">
         <div class="bl-module-header">
             <div>
@@ -139,18 +151,122 @@
             </div>
             <div class="bl-module-header-actions">
                 <span class="pill-badge" id="bl-badge-dual-n-back">Pending</span>
-                <button type="button" class="btn-action-pill" id="bl-back-top-btn">↑ Top</button>
+                <button type="button" class="btn-action-pill" data-jump="spatial-grid">Next: Spatial Grid →</button>
             </div>
         </div>
-
         <div id="bl-mount-dual-n-back"></div>
-
         <div class="bl-guide-wrapper">
             <button type="button" class="bl-guide-toggle" data-guide-target="bl-guide-dual-n-back">
                 <span>Working Memory Strategy Guide</span>
                 <span class="bl-chevron">▸</span>
             </button>
             <div class="bl-guide-body is-hidden" id="bl-guide-dual-n-back"></div>
+        </div>
+    </section>
+
+    <!-- 4. SPATIAL GRID -->
+    <section class="card bl-module-card" id="bl-section-spatial-grid">
+        <div class="bl-module-header">
+            <div>
+                <div class="bl-module-title-row">
+                    <span class="pill-badge">04 · VISUOSPATIAL WORKING MEMORY</span>
+                    <h2 class="bl-module-title">Spatial Grid (Chimp &amp; Corsi)</h2>
+                </div>
+                <p class="bl-module-desc">
+                    Iconic spatial constellation snapshot &amp; sequential Corsi block-tapping memory span
+                </p>
+            </div>
+            <div class="bl-module-header-actions">
+                <span class="pill-badge" id="bl-badge-spatial-grid">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="stroop">Next: Stroop →</button>
+            </div>
+        </div>
+        <div id="bl-mount-spatial-grid"></div>
+        <div class="bl-guide-wrapper">
+            <button type="button" class="bl-guide-toggle" data-guide-target="bl-guide-spatial-grid">
+                <span>Spatial Chunking &amp; Memory Span Guide</span>
+                <span class="bl-chevron">▸</span>
+            </button>
+            <div class="bl-guide-body is-hidden" id="bl-guide-spatial-grid"></div>
+        </div>
+    </section>
+
+    <!-- 5. STROOP COLOR RUSH -->
+    <section class="card bl-module-card" id="bl-section-stroop">
+        <div class="bl-module-header">
+            <div>
+                <div class="bl-module-title-row">
+                    <span class="pill-badge">05 · EXECUTIVE INHIBITION</span>
+                    <h2 class="bl-module-title">Stroop Color Rush</h2>
+                </div>
+                <p class="bl-module-desc">
+                    Override automatic reading impulses &amp; measure your Stroop interference cost in ms
+                </p>
+            </div>
+            <div class="bl-module-header-actions">
+                <span class="pill-badge" id="bl-badge-stroop">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="reaction">Next: Reaction →</button>
+            </div>
+        </div>
+        <div id="bl-mount-stroop"></div>
+        <div class="bl-guide-wrapper">
+            <button type="button" class="bl-guide-toggle" data-guide-target="bl-guide-stroop">
+                <span>Executive Inhibition &amp; Task Switching Guide</span>
+                <span class="bl-chevron">▸</span>
+            </button>
+            <div class="bl-guide-body is-hidden" id="bl-guide-stroop"></div>
+        </div>
+    </section>
+
+    <!-- 6. CNS REACTION & VIGILANCE -->
+    <section class="card bl-module-card" id="bl-section-reaction">
+        <div class="bl-module-header">
+            <div>
+                <div class="bl-module-title-row">
+                    <span class="pill-badge">06 · CNS VIGILANCE (PVT)</span>
+                    <h2 class="bl-module-title">CNS Reaction &amp; Drift Check</h2>
+                </div>
+                <p class="bl-module-desc">
+                    Daily nervous-system readiness telemetry: median latency, spread &amp; Go/No-Go impulse control
+                </p>
+            </div>
+            <div class="bl-module-header-actions">
+                <span class="pill-badge" id="bl-badge-reaction">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="wordle">Next: Daily Word →</button>
+            </div>
+        </div>
+        <div id="bl-mount-reaction"></div>
+        <div class="bl-guide-wrapper">
+            <button type="button" class="bl-guide-toggle" data-guide-target="bl-guide-reaction">
+                <span>PVT Readiness &amp; Variance Science Guide</span>
+                <span class="bl-chevron">▸</span>
+            </button>
+            <div class="bl-guide-body is-hidden" id="bl-guide-reaction"></div>
+        </div>
+    </section>
+
+    <!-- 7. DAILY WORD (WORDLE) -->
+    <section class="card bl-module-card" id="bl-section-wordle">
+        <div class="bl-module-header">
+            <div>
+                <div class="bl-module-title-row">
+                    <span class="pill-badge">07 · LEXICAL CONSTRAINT LOGIC</span>
+                    <h2 class="bl-module-title">Daily Word (Wordle)</h2>
+                </div>
+                <p class="bl-module-desc">Deterministic daily 5-letter puzzle + Unlimited Practice &amp; Hard Mode</p>
+            </div>
+            <div class="bl-module-header-actions">
+                <span class="pill-badge" id="bl-badge-wordle">Pending</span>
+                <button type="button" class="btn-action-pill" id="bl-back-top-btn">↑ Top</button>
+            </div>
+        </div>
+        <div id="bl-mount-wordle"></div>
+        <div class="bl-guide-wrapper">
+            <button type="button" class="bl-guide-toggle" data-guide-target="bl-guide-wordle">
+                <span>Wordle Information-Theory Strategy Guide</span>
+                <span class="bl-chevron">▸</span>
+            </button>
+            <div class="bl-guide-body is-hidden" id="bl-guide-wordle"></div>
         </div>
     </section>
 </div>

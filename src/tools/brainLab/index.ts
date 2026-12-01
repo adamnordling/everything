@@ -1,11 +1,13 @@
 import template from './brainLabView.html?raw';
 import { mountDualNBack } from './modules/dualNBack/dualNBack';
 import { mountFlashFocus } from './modules/flashFocus/flashFocus';
+import { mountReaction } from './modules/reaction/reaction';
+import { mountSpatialGrid } from './modules/spatialGrid/spatialGrid';
+import { mountStroop } from './modules/stroop/stroop';
+import { mountWordle } from './modules/wordle/wordle';
 import { mountZetamac } from './modules/zetamac/zetamac';
-import { formatDurationMs, getTodayDateKey, loadBrainLabState, saveBrainLabState } from './storage';
+import { MODULE_ORDER, formatDurationMs, getTodayDateKey, loadBrainLabState, saveBrainLabState } from './storage';
 import type { BrainLabState, ModuleCallbacks, ModuleId } from './types';
-
-const ACTIVE_MODULES: ModuleId[] = ['zetamac', 'flash-focus', 'dual-n-back'];
 
 let isInitialized = false;
 
@@ -36,6 +38,14 @@ export function initBrainLab(): void {
     const ffGuideMount = document.getElementById('bl-guide-flash-focus');
     const dnbMount = document.getElementById('bl-mount-dual-n-back');
     const dnbGuideMount = document.getElementById('bl-guide-dual-n-back');
+    const sgMount = document.getElementById('bl-mount-spatial-grid');
+    const sgGuideMount = document.getElementById('bl-guide-spatial-grid');
+    const stMount = document.getElementById('bl-mount-stroop');
+    const stGuideMount = document.getElementById('bl-guide-stroop');
+    const rxMount = document.getElementById('bl-mount-reaction');
+    const rxGuideMount = document.getElementById('bl-guide-reaction');
+    const wdMount = document.getElementById('bl-mount-wordle');
+    const wdGuideMount = document.getElementById('bl-guide-wordle');
 
     let circuitAnchorMs: number | null =
         state.today.circuitElapsedMs > 0 && state.today.circuitFinishedAt === null
@@ -45,6 +55,10 @@ export function initBrainLab(): void {
     let zmHandle: { focusInput: () => void; stop: () => void } | null = null;
     let ffHandle: { stop: () => void } | null = null;
     let dnbHandle: { handleKey: (key: string) => boolean; stop: () => void } | null = null;
+    let sgHandle: { handleKey: (key: string) => boolean; stop: () => void } | null = null;
+    let stHandle: { handleKey: (key: string) => boolean; stop: () => void } | null = null;
+    let rxHandle: { handleKey: (key: string) => boolean; stop: () => void } | null = null;
+    let wdHandle: { handleKey: (key: string) => boolean; stop: () => void } | null = null;
 
     const persist = (): void => {
         saveBrainLabState(state);
@@ -61,8 +75,8 @@ export function initBrainLab(): void {
     };
 
     const scrollToNextPending = (currentId: ModuleId): void => {
-        const idx = ACTIVE_MODULES.indexOf(currentId);
-        const ordered = [...ACTIVE_MODULES.slice(idx + 1), ...ACTIVE_MODULES.slice(0, idx)];
+        const idx = MODULE_ORDER.indexOf(currentId);
+        const ordered = [...MODULE_ORDER.slice(idx + 1), ...MODULE_ORDER.slice(0, idx)];
         const nextPending = ordered.find(id => !state.today.completed[id]);
         if (nextPending) {
             scrollToModule(nextPending);
@@ -72,14 +86,14 @@ export function initBrainLab(): void {
     };
 
     const syncHud = (): void => {
-        const doneCount = ACTIVE_MODULES.filter(id => Boolean(state.today.completed[id])).length;
-        const allDone = doneCount === ACTIVE_MODULES.length;
+        const doneCount = MODULE_ORDER.filter(id => Boolean(state.today.completed[id])).length;
+        const allDone = doneCount === MODULE_ORDER.length;
 
         if (streakBadge) streakBadge.textContent = `Streak: ${state.streakDays}d`;
         if (progressBadge) {
             progressBadge.textContent = allDone
-                ? `✓ Today: ${doneCount} / ${ACTIVE_MODULES.length}`
-                : `Today: ${doneCount} / ${ACTIVE_MODULES.length}`;
+                ? `✓ Today: ${doneCount} / ${MODULE_ORDER.length}`
+                : `Today: ${doneCount} / ${MODULE_ORDER.length}`;
             progressBadge.classList.toggle('is-complete', allDone);
         }
         if (fastestBadge) {
@@ -110,7 +124,7 @@ export function initBrainLab(): void {
             }
         }
 
-        ACTIVE_MODULES.forEach(id => {
+        MODULE_ORDER.forEach(id => {
             const comp = state.today.completed[id];
             const isDone = Boolean(comp);
 
@@ -139,6 +153,10 @@ export function initBrainLab(): void {
             if (id !== 'zetamac') zmHandle?.stop();
             if (id !== 'flash-focus') ffHandle?.stop();
             if (id !== 'dual-n-back') dnbHandle?.stop();
+            if (id !== 'spatial-grid') sgHandle?.stop();
+            if (id !== 'stroop') stHandle?.stop();
+            if (id !== 'reaction') rxHandle?.stop();
+            if (id !== 'wordle') wdHandle?.stop();
 
             if (state.today.circuitFinishedAt === null && circuitAnchorMs === null) {
                 circuitAnchorMs = Date.now() - state.today.circuitElapsedMs;
@@ -156,7 +174,7 @@ export function initBrainLab(): void {
                 state.today.circuitElapsedMs = Math.max(1000, Date.now() - circuitAnchorMs);
             }
 
-            const allDone = ACTIVE_MODULES.every(m => Boolean(state.today.completed[m]));
+            const allDone = MODULE_ORDER.every(m => Boolean(state.today.completed[m]));
             if (allDone && state.today.circuitFinishedAt === null) {
                 state.today.circuitFinishedAt = Date.now();
                 circuitAnchorMs = null;
@@ -192,8 +210,19 @@ export function initBrainLab(): void {
     if (dnbMount && dnbGuideMount) {
         dnbHandle = mountDualNBack(dnbMount, dnbGuideMount, callbacks);
     }
+    if (sgMount && sgGuideMount) {
+        sgHandle = mountSpatialGrid(sgMount, sgGuideMount, callbacks);
+    }
+    if (stMount && stGuideMount) {
+        stHandle = mountStroop(stMount, stGuideMount, callbacks);
+    }
+    if (rxMount && rxGuideMount) {
+        rxHandle = mountReaction(rxMount, rxGuideMount, callbacks);
+    }
+    if (wdMount && wdGuideMount) {
+        wdHandle = mountWordle(wdMount, wdGuideMount, callbacks);
+    }
 
-    // Jump buttons
     stage.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach(btn => {
         btn.addEventListener('click', () => {
             const target = btn.getAttribute('data-jump') as ModuleId | null;
@@ -210,7 +239,6 @@ export function initBrainLab(): void {
         persist();
     });
 
-    // Collapsible guides
     stage.querySelectorAll<HTMLButtonElement>('[data-guide-target]').forEach(btn => {
         btn.addEventListener('click', () => {
             const targetId = btn.getAttribute('data-guide-target');
@@ -223,16 +251,29 @@ export function initBrainLab(): void {
         });
     });
 
-    // Forward A / L keyboard controls to Dual N-Back when Brain Lab is active
     window.addEventListener('keydown', (e: KeyboardEvent) => {
-        if (stage.style.display === 'none') return;
-        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-        if (dnbHandle?.handleKey(e.key)) {
+        if (stage.style.display === 'none' || e.repeat) return;
+        if (
+            e.target instanceof HTMLInputElement ||
+            e.target instanceof HTMLTextAreaElement ||
+            e.target instanceof HTMLSelectElement
+        ) {
+            return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const handled =
+            (dnbHandle?.handleKey(e.key) ?? false) ||
+            (sgHandle?.handleKey(e.key) ?? false) ||
+            (stHandle?.handleKey(e.key) ?? false) ||
+            (rxHandle?.handleKey(e.key) ?? false) ||
+            (wdHandle?.handleKey(e.key) ?? false);
+
+        if (handled) {
             e.preventDefault();
         }
     });
 
-    // Live circuit elapsed ticker
     window.setInterval(() => {
         if (stage.style.display === 'none') return;
         if (circuitAnchorMs !== null && state.today.circuitFinishedAt === null && timerBadge) {

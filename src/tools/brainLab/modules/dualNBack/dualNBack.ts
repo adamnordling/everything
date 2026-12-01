@@ -60,8 +60,8 @@ export function mountDualNBack(
                     <span class="zm-hud-v font-mono" id="dnb-step">0 / ${TOTAL_STEPS}</span>
                 </div>
                 <div class="zm-hud-stat">
-                    <span class="zm-hud-k">LETTER</span>
-                    <span class="zm-hud-v font-mono" id="dnb-letter">-</span>
+                    <span class="zm-hud-k">RULE</span>
+                    <span class="zm-hud-v font-mono" id="dnb-rule-badge">${nLevel}-Back</span>
                 </div>
                 <div class="zm-hud-stat">
                     <span class="zm-hud-k">POS HITS</span>
@@ -74,6 +74,11 @@ export function mountDualNBack(
             </div>
 
             <div class="dnb-arena">
+                <div class="dnb-stimulus-banner">
+                    <span class="dnb-stim-label font-mono">STIMULUS LETTER:</span>
+                    <span class="dnb-big-letter font-mono" id="dnb-letter">—</span>
+                </div>
+
                 <div class="dnb-grid" id="dnb-grid">
                     ${Array.from({ length: 9 })
                         .map((_, idx) => `<div class="dnb-cell" data-cell="${idx}"></div>`)
@@ -84,15 +89,17 @@ export function mountDualNBack(
                     <button type="button" class="btn-action-pill dnb-match-btn" id="dnb-pos-btn" disabled>
                         Position Match <kbd>A</kbd>
                     </button>
-                    <button type="button" class="btn-action-primary" id="dnb-start-btn">Start 2-Back</button>
+                    <button type="button" class="btn-action-primary" id="dnb-start-btn">Start ${nLevel}-Back</button>
                     <button type="button" class="btn-action-pill dnb-match-btn" id="dnb-let-btn" disabled>
                         Letter Match <kbd>L</kbd>
                     </button>
                 </div>
                 <div class="ff-feedback font-mono" id="dnb-status">
-                    Match if the grid square or letter equals the one <strong>${nLevel} steps ago</strong>.
+                    Compare the current square &amp; letter to <strong>${nLevel} steps ago</strong>. Press A or L on a match.
                 </div>
             </div>
+
+            <div class="zm-results-panel is-hidden" id="dnb-results-view"></div>
         </div>
     `;
 
@@ -100,6 +107,7 @@ export function mountDualNBack(
     const soundToggle = container.querySelector<HTMLInputElement>('#dnb-sound-toggle');
     const pbEl = container.querySelector<HTMLElement>('#dnb-pb');
     const stepEl = container.querySelector<HTMLElement>('#dnb-step');
+    const ruleBadgeEl = container.querySelector<HTMLElement>('#dnb-rule-badge');
     const letterEl = container.querySelector<HTMLElement>('#dnb-letter');
     const posScoreEl = container.querySelector<HTMLElement>('#dnb-pos-score');
     const letScoreEl = container.querySelector<HTMLElement>('#dnb-let-score');
@@ -108,12 +116,14 @@ export function mountDualNBack(
     const letBtn = container.querySelector<HTMLButtonElement>('#dnb-let-btn');
     const startBtn = container.querySelector<HTMLButtonElement>('#dnb-start-btn');
     const statusEl = container.querySelector<HTMLElement>('#dnb-status');
+    const resultsView = container.querySelector<HTMLElement>('#dnb-results-view');
 
     if (nSelect) nSelect.value = String(nLevel);
 
     function refreshPb(): void {
         const s = callbacks.getState().pbs;
         if (pbEl) pbEl.textContent = `Best: ${s.dualNBackMaxN}-Back (${s.dualNBackBestAcc}%)`;
+        if (ruleBadgeEl) ruleBadgeEl.textContent = `${nLevel}-Back`;
         if (startBtn && !isRunning) startBtn.textContent = `Start ${nLevel}-Back`;
     }
 
@@ -132,8 +142,8 @@ export function mountDualNBack(
             let letter: string = LETTERS[Math.floor(Math.random() * LETTERS.length)];
             if (i >= nLevel) {
                 const prev = list[i - nLevel];
-                if (Math.random() < 0.3) pos = prev.pos;
-                if (Math.random() < 0.3) letter = prev.letter;
+                if (Math.random() < 0.32) pos = prev.pos;
+                if (Math.random() < 0.32) letter = prev.letter;
             }
             list.push({ pos, letter });
         }
@@ -147,57 +157,60 @@ export function mountDualNBack(
         const isPosMatch = curr.pos === prev.pos;
         const isLetterMatch = curr.letter === prev.letter;
 
+        const feedbackNotes: string[] = [];
+
         if (isPosMatch) {
-            posTargets++;
-            if (posMatchPressed) posHits++;
+            posTargets += 1;
+            if (posMatchPressed) {
+                posHits += 1;
+                feedbackNotes.push('Pos ✓');
+            } else {
+                feedbackNotes.push('Missed Pos');
+            }
         } else if (posMatchPressed) {
-            posFalseAlarms++;
+            posFalseAlarms += 1;
+            feedbackNotes.push('Pos False Alarm');
         }
 
         if (isLetterMatch) {
-            letterTargets++;
-            if (letterMatchPressed) letterHits++;
+            letterTargets += 1;
+            if (letterMatchPressed) {
+                letterHits += 1;
+                feedbackNotes.push('Letter ✓');
+            } else {
+                feedbackNotes.push('Missed Letter');
+            }
         } else if (letterMatchPressed) {
-            letterFalseAlarms++;
+            letterFalseAlarms += 1;
+            feedbackNotes.push('Letter False Alarm');
         }
 
         if (posScoreEl) posScoreEl.textContent = `${posHits}/${posTargets}`;
         if (letScoreEl) letScoreEl.textContent = `${letterHits}/${letterTargets}`;
+
+        if (statusEl && feedbackNotes.length > 0) {
+            const hasErr = feedbackNotes.some(n => n.includes('Missed') || n.includes('False'));
+            statusEl.textContent = `Last step: ${feedbackNotes.join(' · ')}`;
+            statusEl.className = `ff-feedback font-mono ${hasErr ? 'text-rose' : 'text-mint'}`;
+        }
     }
 
-    function advanceStep(): void {
-        if (!isRunning) return;
-        if (currentIdx >= 0) scoreCurrentStep();
-
-        currentIdx++;
-        if (currentIdx >= TOTAL_STEPS) {
-            finishRun();
-            return;
-        }
-
-        posMatchPressed = false;
-        letterMatchPressed = false;
-        posBtn?.classList.remove('active');
-        letBtn?.classList.remove('active');
-
-        const stim = sequence[currentIdx];
+    function abortRun(): void {
+        isRunning = false;
+        window.clearTimeout(stepTimer);
+        window.clearTimeout(hideTimer);
         cells.forEach(c => {
             c.classList.remove('is-lit');
         });
-        cells[stim.pos]?.classList.add('is-lit');
-
-        if (stepEl) stepEl.textContent = `${currentIdx + 1} / ${TOTAL_STEPS}`;
-        if (letterEl) letterEl.textContent = stim.letter;
-        speakLetter(stim.letter);
-
-        hideTimer = window.setTimeout(() => {
-            cells.forEach(c => {
-                c.classList.remove('is-lit');
-            });
-            if (letterEl) letterEl.textContent = '·';
-        }, 950);
-
-        stepTimer = window.setTimeout(advanceStep, 2300);
+        if (letterEl) letterEl.textContent = '—';
+        if (stepEl) stepEl.textContent = `0 / ${TOTAL_STEPS}`;
+        if (posBtn) posBtn.disabled = true;
+        if (letBtn) letBtn.disabled = true;
+        if (statusEl) {
+            statusEl.textContent = `Compare the current square & letter to ${nLevel} steps ago. Press A or L on a match.`;
+            statusEl.className = 'ff-feedback font-mono';
+        }
+        refreshPb();
     }
 
     function finishRun(): void {
@@ -207,6 +220,7 @@ export function mountDualNBack(
         cells.forEach(c => {
             c.classList.remove('is-lit');
         });
+        if (letterEl) letterEl.textContent = '—';
         if (posBtn) posBtn.disabled = true;
         if (letBtn) letBtn.disabled = true;
 
@@ -215,6 +229,9 @@ export function mountDualNBack(
         const penalties = posFalseAlarms + letterFalseAlarms;
         const acc =
             totalPossible > 0 ? Math.max(0, Math.round(((totalHits - penalties * 0.5) / totalPossible) * 100)) : 100;
+
+        const posPct = posTargets > 0 ? Math.round((posHits / posTargets) * 100) : 100;
+        const letPct = letterTargets > 0 ? Math.round((letterHits / letterTargets) * 100) : 100;
 
         const state = callbacks.getState();
         const isNewPb =
@@ -227,11 +244,121 @@ export function mountDualNBack(
             callbacks.persist();
         }
 
+        const advice =
+            acc >= 85 && nLevel < 4
+                ? `Great mastery (≥85%)! Try ${nLevel + 1}-Back next.`
+                : acc < 50 && nLevel > 1
+                  ? `Heavy load (<50%) — drop to ${nLevel - 1}-Back to build flow.`
+                  : `Stay at ${nLevel}-Back until you clear ≥85%.`;
+
         if (statusEl) {
-            statusEl.textContent = `Finished ${nLevel}-Back · Accuracy: ${acc}% (False alarms: ${penalties})`;
+            statusEl.textContent = `Finished ${nLevel}-Back · ${acc}% accuracy`;
+            statusEl.className = 'ff-feedback font-mono text-mint';
         }
+
+        if (resultsView) {
+            resultsView.innerHTML = `
+                <div class="zm-results-header">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <strong style="font-size:0.92rem;">${nLevel}-Back Result: ${acc}% Accuracy</strong>
+                        ${isNewPb ? '<span class="pill-badge is-complete">★ NEW PERSONAL BEST</span>' : ''}
+                    </div>
+                    <button type="button" class="btn-action-pill highlight" id="dnb-retry-btn">Run Again</button>
+                </div>
+                <div class="zm-stats-quad">
+                    <div class="zm-stat-box">
+                        <span class="zm-hud-k">POSITION MATCH</span>
+                        <strong class="font-mono">${posHits}/${posTargets} (${posPct}%)</strong>
+                    </div>
+                    <div class="zm-stat-box">
+                        <span class="zm-hud-k">LETTER MATCH</span>
+                        <strong class="font-mono">${letterHits}/${letterTargets} (${letPct}%)</strong>
+                    </div>
+                    <div class="zm-stat-box">
+                        <span class="zm-hud-k">FALSE ALARMS</span>
+                        <strong class="font-mono">${penalties}</strong>
+                    </div>
+                    <div class="zm-stat-box">
+                        <span class="zm-hud-k">NEXT TARGET</span>
+                        <strong class="font-mono">${advice}</strong>
+                    </div>
+                </div>
+            `;
+            resultsView.classList.remove('is-hidden');
+            resultsView.querySelector<HTMLButtonElement>('#dnb-retry-btn')?.addEventListener('click', startRun);
+        }
+
         refreshPb();
         callbacks.onModuleComplete('dual-n-back', acc, `${nLevel}-Back (${acc}%)`, isNewPb);
+    }
+
+    function advanceStep(): void {
+        if (!isRunning) return;
+        if (currentIdx >= 0) scoreCurrentStep();
+
+        currentIdx += 1;
+        if (currentIdx >= TOTAL_STEPS) {
+            finishRun();
+            return;
+        }
+
+        posMatchPressed = false;
+        letterMatchPressed = false;
+        posBtn?.classList.remove('active');
+        letBtn?.classList.remove('active');
+
+        const canMatchNow = currentIdx >= nLevel;
+        if (posBtn) posBtn.disabled = !canMatchNow;
+        if (letBtn) letBtn.disabled = !canMatchNow;
+
+        if (!canMatchNow && statusEl) {
+            statusEl.textContent = `Memorize warm-up (${currentIdx + 1}/${nLevel}) — matches start on Step ${nLevel + 1}!`;
+            statusEl.className = 'ff-feedback font-mono';
+        } else if (currentIdx === nLevel && statusEl) {
+            statusEl.textContent = `Active! Compare NOW to Step 1 (Press A or L if matching)`;
+            statusEl.className = 'ff-feedback font-mono';
+        }
+
+        const stim = sequence[currentIdx];
+        cells.forEach(c => {
+            c.classList.remove('is-lit');
+        });
+        cells.item(stim.pos)?.classList.add('is-lit');
+
+        if (stepEl) stepEl.textContent = `${currentIdx + 1} / ${TOTAL_STEPS}`;
+        if (letterEl) letterEl.textContent = stim.letter;
+        speakLetter(stim.letter);
+
+        hideTimer = window.setTimeout(() => {
+            cells.forEach(c => {
+                c.classList.remove('is-lit');
+            });
+            if (letterEl) letterEl.textContent = '·';
+        }, 1050);
+
+        stepTimer = window.setTimeout(advanceStep, 2400);
+    }
+
+    function startRun(): void {
+        window.clearTimeout(stepTimer);
+        window.clearTimeout(hideTimer);
+        isRunning = true;
+        sequence = buildSequence();
+        currentIdx = -1;
+        posHits = 0;
+        posTargets = 0;
+        posFalseAlarms = 0;
+        letterHits = 0;
+        letterTargets = 0;
+        letterFalseAlarms = 0;
+
+        resultsView?.classList.add('is-hidden');
+        if (posScoreEl) posScoreEl.textContent = '0/0';
+        if (letScoreEl) letScoreEl.textContent = '0/0';
+        if (startBtn) startBtn.textContent = 'Stop';
+
+        callbacks.onModuleStart('dual-n-back');
+        advanceStep();
     }
 
     function triggerPosMatch(): void {
@@ -247,8 +374,12 @@ export function mountDualNBack(
     }
 
     nSelect?.addEventListener('change', () => {
-        if (isRunning) finishRun();
+        if (isRunning) abortRun();
         nLevel = parseInt(nSelect.value, 10) || 2;
+        if (statusEl) {
+            statusEl.textContent = `Compare the current square & letter to ${nLevel} steps ago. Press A or L on a match.`;
+            statusEl.className = 'ff-feedback font-mono';
+        }
         refreshPb();
     });
 
@@ -261,37 +392,10 @@ export function mountDualNBack(
 
     startBtn?.addEventListener('click', () => {
         if (isRunning) {
-            isRunning = false;
-            window.clearTimeout(stepTimer);
-            window.clearTimeout(hideTimer);
-            cells.forEach(c => {
-                c.classList.remove('is-lit');
-            });
-            if (posBtn) posBtn.disabled = true;
-            if (letBtn) letBtn.disabled = true;
-            refreshPb();
+            abortRun();
             return;
         }
-
-        isRunning = true;
-        sequence = buildSequence();
-        currentIdx = -1;
-        posHits = 0;
-        posTargets = 0;
-        posFalseAlarms = 0;
-        letterHits = 0;
-        letterTargets = 0;
-        letterFalseAlarms = 0;
-
-        if (posScoreEl) posScoreEl.textContent = '0/0';
-        if (letScoreEl) letScoreEl.textContent = '0/0';
-        if (posBtn) posBtn.disabled = false;
-        if (letBtn) letBtn.disabled = false;
-        if (startBtn) startBtn.textContent = 'Stop';
-        if (statusEl) statusEl.textContent = `Running ${nLevel}-Back... Press A (Pos) or L (Letter) on matches.`;
-
-        callbacks.onModuleStart('dual-n-back');
-        advanceStep();
+        startRun();
     });
 
     refreshPb();
@@ -299,6 +403,10 @@ export function mountDualNBack(
     return {
         handleKey: (key: string): boolean => {
             if (!isRunning) return false;
+            if (key === 'Escape') {
+                abortRun();
+                return true;
+            }
             const lower = key.toLowerCase();
             if (lower === 'a') {
                 triggerPosMatch();
@@ -311,15 +419,7 @@ export function mountDualNBack(
             return false;
         },
         stop: (): void => {
-            isRunning = false;
-            window.clearTimeout(stepTimer);
-            window.clearTimeout(hideTimer);
-            cells.forEach(c => {
-                c.classList.remove('is-lit');
-            });
-            if (posBtn) posBtn.disabled = true;
-            if (letBtn) letBtn.disabled = true;
-            refreshPb();
+            if (isRunning) abortRun();
         }
     };
 }

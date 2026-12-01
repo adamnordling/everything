@@ -1,6 +1,10 @@
 @import './modules/zetamac/zetamac.css';
 @import './modules/flashFocus/flashFocus.css';
 @import './modules/dualNBack/dualNBack.css';
+@import './modules/spatialGrid/spatialGrid.css';
+@import './modules/stroop/stroop.css';
+@import './modules/reaction/reaction.css';
+@import './modules/wordle/wordle.css';
 
 .font-mono {
     font-family: var(--font-mono);
@@ -17,6 +21,60 @@
     box-sizing: border-box;
 }
 
+/* Scope shared helper controls inside Brain Lab so it never depends on other tool CSS */
+.bl-container .preset-chip-btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.bl-container .preset-chip-btn:hover {
+    border-color: var(--accent-brand);
+    color: var(--accent-brand);
+}
+
+.bl-container .preset-chip-btn.active {
+    background: var(--accent-brand-subtle);
+    border-color: var(--accent-brand);
+    color: var(--accent-brand);
+    font-weight: 700;
+}
+
+.bl-container .select-studio {
+    background: var(--bg-base);
+    border: 1px solid var(--border-bold);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 5px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    outline: none;
+}
+
+.bl-container .feature-toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-primary);
+}
+
+.bl-container .feature-toggle-label .task-check-custom {
+    margin-right: 0;
+}
+
+/* STICKY CIRCUIT HEADER */
 .bl-hero-card {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-subtle);
@@ -96,12 +154,12 @@
 .bl-jump-btn {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     background: var(--bg-base);
     border: 1px solid var(--border-subtle);
     border-radius: 6px;
-    padding: 5px 10px;
-    font-size: 0.76rem;
+    padding: 4px 9px;
+    font-size: 0.74rem;
     font-weight: 700;
     color: var(--text-primary);
     cursor: pointer;
@@ -118,7 +176,7 @@
 }
 
 .bl-jump-status {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     color: var(--text-muted);
 }
 
@@ -135,6 +193,10 @@
     font-weight: 600;
     color: var(--text-secondary);
     cursor: pointer;
+}
+
+.bl-autoadvance-label .task-check-custom {
+    margin-right: 0;
 }
 
 .bl-complete-banner {
@@ -157,7 +219,7 @@
     color: var(--text-primary);
 }
 
-/* MODULE CONTAINER CARDS */
+/* MODULE CARDS */
 .bl-module-card {
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
@@ -166,7 +228,7 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-    scroll-margin-top: 120px;
+    scroll-margin-top: 135px;
 }
 
 .bl-module-card.is-done-section {
@@ -211,6 +273,106 @@
 .bl-muted-note {
     font-size: 0.72rem;
     color: var(--text-muted);
+}
+
+/* SHARED MODULE TOOLBARS, HUDS & RESULTS */
+.zm-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 8px 12px;
+}
+
+.zm-live-pb {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--accent-brand);
+}
+
+.zm-hud-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+    gap: 8px;
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+.zm-hud-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.zm-hud-k {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+}
+
+.zm-hud-v {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.zm-idle-copy {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin: 0;
+    max-width: 540px;
+    line-height: 1.5;
+}
+
+.ff-feedback {
+    font-size: 0.78rem;
+    font-weight: 700;
+    min-height: 20px;
+}
+
+.zm-results-panel {
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.zm-results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.zm-stats-quad {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+}
+
+.zm-stat-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
 /* SHARED GUIDE ACCORDION & CARDS */

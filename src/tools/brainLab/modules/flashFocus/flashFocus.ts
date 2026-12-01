@@ -77,6 +77,8 @@ export function mountFlashFocus(
                     <div class="ff-feedback font-mono" id="ff-feedback"></div>
                 </div>
             </div>
+
+            <div class="zm-results-panel is-hidden" id="ff-results-view"></div>
         </div>
     `;
 
@@ -93,6 +95,7 @@ export function mountFlashFocus(
     const shapeBtnsWrap = container.querySelector<HTMLElement>('#ff-shape-btns');
     const feedbackEl = container.querySelector<HTMLElement>('#ff-feedback');
     const startBtn = container.querySelector<HTMLButtonElement>('#ff-start-btn');
+    const resultsView = container.querySelector<HTMLElement>('#ff-results-view');
     const nodes = container.querySelectorAll<HTMLButtonElement>('.ff-node');
     const shapeBtns = container.querySelectorAll<HTMLButtonElement>('#ff-shape-btns button');
 
@@ -133,7 +136,10 @@ export function mountFlashFocus(
         targetDir = Math.floor(Math.random() * 8);
 
         promptPanel?.classList.add('is-hidden');
-        if (feedbackEl) feedbackEl.textContent = 'Focus on the center +';
+        if (feedbackEl) {
+            feedbackEl.textContent = 'Focus on the center +';
+            feedbackEl.className = 'ff-feedback font-mono';
+        }
         if (centerEl) centerEl.textContent = '+';
         setNodesMode('idle');
 
@@ -161,22 +167,22 @@ export function mountFlashFocus(
 
     function handleDirPick(dirIdx: number): void {
         if (!isRunning || pickedShape === null) return;
-        trialIdx++;
+        trialIdx += 1;
         const isCorrect = pickedShape === targetShape && dirIdx === targetDir;
         setNodesMode('idle');
 
         if (isCorrect) {
-            correctCount++;
+            correctCount += 1;
             bestThreshold = Math.min(bestThreshold, flashMs);
-            nodes[dirIdx]?.classList.add('is-correct');
+            nodes.item(dirIdx)?.classList.add('is-correct');
             if (feedbackEl) {
                 feedbackEl.textContent = `✓ Sharp! (${flashMs}ms)`;
                 feedbackEl.className = 'ff-feedback font-mono text-mint';
             }
             flashMs = Math.max(55, flashMs - 25);
         } else {
-            nodes[targetDir]?.classList.add('is-correct');
-            if (dirIdx !== targetDir) nodes[dirIdx]?.classList.add('is-wrong');
+            nodes.item(targetDir)?.classList.add('is-correct');
+            if (dirIdx !== targetDir) nodes.item(dirIdx)?.classList.add('is-wrong');
             if (feedbackEl) {
                 feedbackEl.textContent = `✕ Was ${targetShape === 'diamond' ? '◆' : '●'} + ${DIRS[targetDir]}`;
                 feedbackEl.className = 'ff-feedback font-mono text-rose';
@@ -190,6 +196,21 @@ export function mountFlashFocus(
         timerId = window.setTimeout(() => {
             runNextTrial();
         }, 650);
+    }
+
+    function startSession(): void {
+        window.clearTimeout(timerId);
+        isRunning = true;
+        trialIdx = 0;
+        flashMs = 240;
+        correctCount = 0;
+        bestThreshold = 240;
+        resultsView?.classList.add('is-hidden');
+        idleEl?.classList.add('is-hidden');
+        arenaEl?.classList.remove('is-hidden');
+        updateHud();
+        callbacks.onModuleStart('flash-focus');
+        runNextTrial();
     }
 
     function finishSession(): void {
@@ -209,9 +230,38 @@ export function mountFlashFocus(
         }
         refreshPb();
 
-        if (feedbackEl) {
-            feedbackEl.textContent = `Done: ${bestThreshold}ms threshold · ${acc}% accuracy`;
+        if (resultsView) {
+            resultsView.innerHTML = `
+                <div class="zm-results-header">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <strong style="font-size:0.92rem;">Threshold: ${bestThreshold} ms (${acc}% accuracy)</strong>
+                        ${isNewPb ? '<span class="pill-badge is-complete">★ NEW PERSONAL BEST</span>' : ''}
+                    </div>
+                    <button type="button" class="btn-action-pill highlight" id="ff-retry-btn">Run Again</button>
+                </div>
+                <div class="zm-stats-quad">
+                    <div class="zm-stat-box">
+                        <span class="zm-hud-k">BEST FLASH</span>
+                        <strong class="font-mono">${bestThreshold} ms</strong>
+                    </div>
+                    <div class="zm-stat-box">
+                        <span class="zm-hud-k">CORRECT TRIALS</span>
+                        <strong class="font-mono">${correctCount} / ${TOTAL_TRIALS}</strong>
+                    </div>
+                    <div class="zm-stat-box">
+                        <span class="zm-hud-k">ACCURACY</span>
+                        <strong class="font-mono">${acc}%</strong>
+                    </div>
+                    <div class="zm-stat-box">
+                        <span class="zm-hud-k">PB QUALIFIED</span>
+                        <strong class="font-mono">${qualified ? 'Yes (≥60%)' : 'Need ≥60%'}</strong>
+                    </div>
+                </div>
+            `;
+            resultsView.classList.remove('is-hidden');
+            resultsView.querySelector<HTMLButtonElement>('#ff-retry-btn')?.addEventListener('click', startSession);
         }
+
         callbacks.onModuleComplete('flash-focus', bestThreshold, `${bestThreshold}ms (${acc}%)`, isNewPb);
     }
 
@@ -232,19 +282,7 @@ export function mountFlashFocus(
         });
     });
 
-    startBtn?.addEventListener('click', () => {
-        window.clearTimeout(timerId);
-        isRunning = true;
-        trialIdx = 0;
-        flashMs = 240;
-        correctCount = 0;
-        bestThreshold = 240;
-        idleEl?.classList.add('is-hidden');
-        arenaEl?.classList.remove('is-hidden');
-        updateHud();
-        callbacks.onModuleStart('flash-focus');
-        runNextTrial();
-    });
+    startBtn?.addEventListener('click', startSession);
 
     refreshPb();
 
