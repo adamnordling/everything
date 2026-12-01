@@ -61,7 +61,23 @@ export type VisualKind =
               | 'term-clear'
               | 'term-kill'
               | 'tmux-split'
-              | 'tmux-detach';
+              | 'tmux-detach'
+              | 'vim-jump-list'
+              | 'vim-register-clip'
+              | 'vim-blackhole'
+              | 'vim-macro'
+              | 'vim-marks'
+              | 'vim-search-replace'
+              | 'vim-block-insert'
+              | 'vim-splits'
+              | 'vim-screen-hml'
+              | 'vim-paragraph'
+              | 'vim-join-lines'
+              | 'vim-indent'
+              | 'vim-counts'
+              | 'vim-tutor'
+              | 'vim-diagnostics'
+              | 'vim-reselect';
       }
     | {
           type: 'diagram';
@@ -100,7 +116,11 @@ export type VisualKind =
               | 'wslc-run'
               | 'wslc-mount'
               | 'multistage'
-              | 'cmd-entry';
+              | 'cmd-entry'
+              | 'vim-modes-diag'
+              | 'vim-grammar-diag'
+              | 'vim-textobj-diag'
+              | 'vim-buffers-diag';
       };
 
 export interface FlashcardItem {

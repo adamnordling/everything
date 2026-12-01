@@ -272,6 +272,13 @@
     max-width: 100%;
     display: flex;
     justify-content: center;
+    transition: none;
+}
+
+.fc-hero-flashcard.flipped .fc-visual-mount {
+    transition:
+        filter 0.2s ease,
+        opacity 0.2s ease;
 }
 
 .fc-visual-svg {
@@ -281,6 +288,7 @@
     height: auto;
     display: block;
 }
+
 /* Hide concept answer diagrams until flipped so they don't spoil the answer */
 .fc-hero-flashcard.hide-visual-unflipped:not(.flipped) .fc-visual-mount {
     filter: blur(8px);
@@ -303,6 +311,11 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
     max-width: 100%;
+    /* Instant snap back to blurred when unflipping so next card NEVER flashes unblurred */
+    transition: none;
+}
+
+.fc-hero-flashcard.flipped .fc-card-answer-box {
     transition:
         filter 0.2s ease,
         opacity 0.2s ease;
@@ -310,7 +323,7 @@
 
 .fc-hero-flashcard:not(.flipped) .fc-card-answer-box {
     filter: blur(8px);
-    opacity: 0.4;
+    opacity: 0.35;
     user-select: none;
 }
 
@@ -420,6 +433,10 @@
     border-radius: 6px;
     background: var(--bg-elevated);
     color: var(--text-primary);
+    transition: none;
+}
+
+.fc-grid-item.revealed .fc-grid-answer {
     transition: filter 0.2s ease;
 }
 

@@ -273,8 +273,10 @@ export function initFlashcards(): void {
             const isCardDone = doneSet.has(card.id);
 
             cardSurface?.classList.toggle('flipped', isFlipped);
-            // Hotkeys show visual cue on front; concept diagrams reveal on flip so they don't spoil the answer
             cardSurface?.classList.toggle('hide-visual-unflipped', !card.isHotkey);
+            if (!isFlipped && cardSurface) {
+                void cardSurface.offsetWidth;
+            }
 
             if (cardTopicEl) {
                 cardTopicEl.textContent = isCardDone ? `${card.topic} · ✓` : card.topic;
