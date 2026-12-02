@@ -174,15 +174,15 @@ export function mountFlashFocus(
         if (isCorrect) {
             correctCount += 1;
             bestThreshold = Math.min(bestThreshold, flashMs);
-            nodes.item(dirIdx)?.classList.add('is-correct');
+            nodes.item(dirIdx).classList.add('is-correct');
             if (feedbackEl) {
                 feedbackEl.textContent = `✓ Sharp! (${flashMs}ms)`;
                 feedbackEl.className = 'ff-feedback font-mono text-mint';
             }
             flashMs = Math.max(55, flashMs - 25);
         } else {
-            nodes.item(targetDir)?.classList.add('is-correct');
-            if (dirIdx !== targetDir) nodes.item(dirIdx)?.classList.add('is-wrong');
+            nodes.item(targetDir).classList.add('is-correct');
+            if (dirIdx !== targetDir) nodes.item(dirIdx).classList.add('is-wrong');
             if (feedbackEl) {
                 feedbackEl.textContent = `✕ Was ${targetShape === 'diamond' ? '◆' : '●'} + ${DIRS[targetDir]}`;
                 feedbackEl.className = 'ff-feedback font-mono text-rose';

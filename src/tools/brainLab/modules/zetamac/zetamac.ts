@@ -339,8 +339,8 @@ export function mountZetamac(
 
         for (let attempt = 0; attempt < 8; attempt++) {
             const op = ops[Math.floor(Math.random() * ops.length)];
-            let prompt = '';
-            let answer = 0;
+            let prompt: string;
+            let answer: number;
 
             if (op === '+') {
                 const a = randInt(cfg.addMinA, cfg.addMaxA);
@@ -439,25 +439,24 @@ export function mountZetamac(
         let slowestOp: OpSymbol | null = null;
         let slowestAvg = 0;
 
-        const opRowsHtml = opsOrder
-            .map(op => {
-                const items = solved.filter(s => s.op === op);
-                if (items.length === 0) return '';
-                const opAvg = Math.round(items.reduce((sum, i) => sum + i.elapsedMs, 0) / items.length);
-                if (opAvg > slowestAvg) {
-                    slowestAvg = opAvg;
-                    slowestOp = op;
-                }
-                return `
-                    <div class="zm-op-chip">
-                        <span class="zm-op-sym">${op}</span>
-                        <span class="font-mono">${items.length} solved</span>
-                        <span class="font-mono text-muted">${(opAvg / 1000).toFixed(2)}s avg</span>
-                    </div>
-                `;
-            })
-            .filter(Boolean)
-            .join('');
+        const opChunks: string[] = [];
+        for (const op of opsOrder) {
+            const items = solved.filter(s => s.op === op);
+            if (items.length === 0) continue;
+            const opAvg = Math.round(items.reduce((sum, i) => sum + i.elapsedMs, 0) / items.length);
+            if (opAvg > slowestAvg) {
+                slowestAvg = opAvg;
+                slowestOp = op;
+            }
+            opChunks.push(`
+                        <div class="zm-op-chip">
+                            <span class="zm-op-sym">${op}</span>
+                            <span class="font-mono">${items.length} solved</span>
+                            <span class="font-mono text-muted">${(opAvg / 1000).toFixed(2)}s avg</span>
+                        </div>
+                    `);
+        }
+        const opRowsHtml = opChunks.join('');
 
         const slowestThree = [...solved].sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 3);
 
@@ -646,7 +645,7 @@ export function mountZetamac(
             });
             currentStreak = qHadMistake ? 1 : currentStreak + 1;
             arenaEl?.classList.remove('zm-flash-ok');
-            arenaEl?.offsetWidth;
+            arenaEl?.getBoundingClientRect();
             arenaEl?.classList.add('zm-flash-ok');
 
             spawnNextQuestion();

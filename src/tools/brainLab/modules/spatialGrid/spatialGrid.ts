@@ -174,7 +174,7 @@ export function mountSpatialGrid(
         sequenceCells.forEach((cellIdx, orderIdx) => {
             if (orderIdx < recallCursor) return;
             const cell = cells.item(cellIdx);
-            if (!cell) return;
+
             cell.classList.remove('is-numbered', 'is-lit');
             cell.classList.add('is-masked');
             cell.textContent = '';
@@ -209,7 +209,7 @@ export function mountSpatialGrid(
                     () => {
                         if (!isRunning) return;
                         const cell = cells.item(cellIdx);
-                        if (!cell) return;
+
                         cell.classList.add('is-lit');
                         cell.textContent = String(stepIdx + 1);
 
@@ -249,7 +249,7 @@ export function mountSpatialGrid(
         // Chimp & Chimp Flash modes
         sequenceCells.forEach((cellIdx, orderIdx) => {
             const cell = cells.item(cellIdx);
-            if (!cell) return;
+
             cell.classList.add('is-numbered');
             cell.textContent = String(orderIdx + 1);
             cell.disabled = mode === 'chimp-flash';
@@ -352,7 +352,6 @@ export function mountSpatialGrid(
 
         const targetCellIdx = expectedOrder[recallCursor];
         const clickedCell = cells.item(cellIdx);
-        if (!clickedCell) return;
 
         totalClicks += 1;
 
@@ -404,7 +403,7 @@ export function mountSpatialGrid(
 
             sequenceCells.forEach((seqCellIdx, orderIdx) => {
                 const revealCell = cells.item(seqCellIdx);
-                if (!revealCell || revealCell.classList.contains('is-correct')) return;
+                if (revealCell.classList.contains('is-correct')) return;
                 revealCell.classList.remove('is-masked', 'is-pickable');
                 revealCell.classList.add('is-missed-reveal');
                 revealCell.textContent = String(orderIdx + 1);

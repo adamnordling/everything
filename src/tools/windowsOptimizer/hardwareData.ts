@@ -22,6 +22,21 @@ export type MoboPlatformId =
     | 'oem-laptop-amd'
     | 'oem-generic';
 
+export interface ExactHardwareSpecs {
+    form?: string;
+    model?: string;
+    os?: string;
+    mobo?: string;
+    bios?: string;
+    serial?: string;
+    cpu?: string;
+    gpu?: string;
+    ram?: string;
+    disk?: string;
+    net?: string;
+    capturedAt?: number;
+}
+
 export interface HardwareProfile {
     os: 'win10' | 'win11';
     formFactor: FormFactor;
@@ -39,6 +54,8 @@ export interface HardwareProfile {
     ramId: string;
     storage: StorageType;
     network: NetworkType;
+    rawSpecInput?: string;
+    exactSpecs?: ExactHardwareSpecs;
 }
 
 export interface MoboPlatformSpec {

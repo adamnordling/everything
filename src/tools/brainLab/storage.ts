@@ -67,12 +67,18 @@ export function loadBrainLabState(): BrainLabState {
             return fallback;
         }
         const rec = parsed as Partial<BrainLabState>;
+        const rawPbs: unknown = rec.pbs;
+        const pbsObj =
+            typeof rawPbs === 'object' && rawPbs !== null && !Array.isArray(rawPbs)
+                ? (rawPbs as Partial<BrainLabState['pbs']>)
+                : {};
+        const rawZeta: unknown = pbsObj.zetamacByPreset;
         const pbs: BrainLabState['pbs'] = {
             ...fallback.pbs,
-            ...(typeof rec.pbs === 'object' && rec.pbs !== null ? rec.pbs : {}),
+            ...pbsObj,
             zetamacByPreset:
-                typeof rec.pbs?.zetamacByPreset === 'object' && rec.pbs.zetamacByPreset !== null
-                    ? rec.pbs.zetamacByPreset
+                typeof rawZeta === 'object' && rawZeta !== null && !Array.isArray(rawZeta)
+                    ? (rawZeta as Record<string, number>)
                     : {}
         };
 

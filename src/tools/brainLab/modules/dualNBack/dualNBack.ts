@@ -323,7 +323,7 @@ export function mountDualNBack(
         cells.forEach(c => {
             c.classList.remove('is-lit');
         });
-        cells.item(stim.pos)?.classList.add('is-lit');
+        cells.item(stim.pos).classList.add('is-lit');
 
         if (stepEl) stepEl.textContent = `${currentIdx + 1} / ${TOTAL_STEPS}`;
         if (letterEl) letterEl.textContent = stim.letter;

@@ -331,7 +331,7 @@ export function mountStroop(
                 feedbackEl.className = 'ff-feedback font-mono text-mint';
             }
             arenaEl?.classList.remove('zm-flash-ok');
-            arenaEl?.offsetWidth;
+            arenaEl?.getBoundingClientRect();
             arenaEl?.classList.add('zm-flash-ok');
 
             const remaining = Math.max(0, Math.ceil((DURATION_SEC * 1000 - (performance.now() - startedAt)) / 1000));

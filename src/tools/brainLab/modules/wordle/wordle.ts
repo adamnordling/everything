@@ -224,7 +224,7 @@ export function mountWordle(
         const activeRow = rows?.item(guesses.length);
         if (!activeRow) return;
         activeRow.classList.remove('is-shake');
-        activeRow.offsetWidth;
+        activeRow.getBoundingClientRect();
         activeRow.classList.add('is-shake');
     }
 

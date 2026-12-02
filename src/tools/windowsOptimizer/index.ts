@@ -1,5 +1,6 @@
 import {
     type HardwareProfile,
+    type ExactHardwareSpecs,
     type GpuModelSpec,
     type MoboPlatformId,
     type MoboPlatformSpec,
@@ -25,6 +26,10 @@ import template from './windowsView.html?raw';
 import { copyText } from '../../core/dom';
 
 const STORAGE_KEY = 'everything_winopt_profile_v11';
+
+function escapeHtml(text: string): string {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 
 function getCpuGuidance(profile: HardwareProfile): string {
     const moboPlatform = MOBO_PLATFORMS.find(m => m.id === profile.mobo) ?? MOBO_PLATFORMS[0];
@@ -210,6 +215,11 @@ export function initWindowsOptimizer(): void {
     const formSelect = document.getElementById('winopt-form-select') as HTMLSelectElement | null;
     const storageSelect = document.getElementById('winopt-storage-select') as HTMLSelectElement | null;
     const networkSelect = document.getElementById('winopt-network-select') as HTMLSelectElement | null;
+
+    const exactStatusBadge = document.getElementById('winopt-exact-status-badge');
+    const exactSpecsList = document.getElementById('winopt-exact-specs-list');
+    const exactCopyBtn = document.getElementById('winopt-exact-copy-btn');
+    const exactClearBtn = document.getElementById('winopt-exact-clear-btn');
 
     let profile: HardwareProfile = {
         os: 'win10',
@@ -541,148 +551,429 @@ export function initWindowsOptimizer(): void {
         `;
     }
     function renderPhase6(): void {
+        const mount = document.getElementById('p6-steps-mount');
+        if (!mount) return;
+
         const isLaptop = profile.formFactor === 'laptop';
+        const isWin11 = profile.os === 'win11';
         const currentRam = RAM_DATABASE.find(r => r.id === profile.ramId) ?? RAM_DATABASE[0];
         const { initMB, maxMB, badgeText, explanation } = getPagefileRecommendation(currentRam, profile.storage);
 
-        // 1. Dynamic Power Script (Laptop preserves Hibernate + DC battery life; Desktop disables Hibernate)
-        const powerMount = document.getElementById('p6-power-mount');
-        if (powerMount) {
-            const powerCmd = isLaptop
-                ? 'powercfg -restoredefaultschemes; powercfg /change monitor-timeout-ac 10; powercfg /change standby-timeout-ac 30; powercfg /setacvalueindex SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 0; powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0; reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power" /v HiberbootEnabled /t REG_DWORD /d 0 /f; powercfg /setactive SCHEME_CURRENT'
-                : 'powercfg -restoredefaultschemes; powercfg /change monitor-timeout-ac 15; powercfg /change standby-timeout-ac 0; powercfg /change disk-timeout-ac 0; powercfg /setacvalueindex SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 0; powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0; powercfg /hibernate off; powercfg /setactive SCHEME_CURRENT';
+        let stepNum = 1;
+        const nextStep = (): number => stepNum++;
 
-            const powerRevert = isLaptop
-                ? 'powercfg -restoredefaultschemes; reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power" /v HiberbootEnabled /t REG_DWORD /d 1 /f'
-                : 'powercfg -restoredefaultschemes; powercfg /hibernate on';
-
-            powerMount.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <strong style="color:var(--text-primary);">Step 1: Calibrated Balanced Power (${isLaptop ? 'Laptop AC-Safe' : 'Desktop'}):</strong>
-                    <span class="pill-badge" style="font-size:0.65rem;">${isLaptop ? 'Preserves Battery & Hibernate' : 'Silent Idle, Peak Boost'}</span>
-                </div>
-                <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45; margin:4px 0 0 0;">
-                    ${
-                        isLaptop
-                            ? 'Tunes <strong>AC plugged-in</strong> PCIe &amp; USB suspend to zero latency while leaving unplugged battery (DC) savings untouched. Disables Fast Startup (<code>HiberbootEnabled=0</code>) while keeping low-battery Hibernation active.'
-                            : 'Sets Balanced mode so CPU clocks stay cool at idle while disabling PCIe ASPM, USB selective suspend, and Hibernation (reclaiming 16–32 GB SSD space). Uses a 15-min display sleep timeout (OLED-safe).'
-                    }
-                </p>
-                <div class="terminal-code-window" style="margin-top:6px;">
+        const renderTerminal = (title: string, cmd: string, btnLabel = 'Copy'): string => `
+                <div class="terminal-code-window" style="margin-top: 6px;">
                     <div class="terminal-bar">
-                        <div class="terminal-badge"><span class="terminal-dot"></span><span>PowerShell (Admin)</span></div>
-                        <button type="button" class="btn-action-pill copy-btn-trigger" data-copy='${powerCmd}'>Copy</button>
+                        <div class="terminal-badge">
+                            <span class="terminal-dot"></span>
+                            <span class="terminal-title">${escapeHtml(title)}</span>
+                        </div>
+                        <button type="button" class="btn-action-pill copy-btn-trigger" data-copy="${escapeHtml(cmd)}">${escapeHtml(btnLabel)}</button>
                     </div>
-                    <pre class="terminal-code-body"><code>${powerCmd}</code></pre>
+                    <pre class="terminal-code-body"><code>${escapeHtml(cmd)}</code></pre>
                 </div>
-                <div class="revert-box" style="margin-top:6px;">
+            `;
+
+        const renderRevert = (textHtml: string, copyCmd?: string, btnLabel = 'Copy Revert'): string => `
+                <div class="revert-box" style="margin-top: 6px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
                         <span class="revert-title">How to Revert / Undo:</span>
-                        <button type="button" class="btn-text-link copy-btn-trigger" data-copy='${powerRevert}'>Copy Revert</button>
+                        ${
+                            copyCmd
+                                ? `<button type="button" class="btn-text-link copy-btn-trigger" data-copy="${escapeHtml(copyCmd)}">${escapeHtml(btnLabel)}</button>`
+                                : ''
+                        }
                     </div>
-                    <span class="revert-text"><code>${powerRevert}</code></span>
+                    <span class="revert-text">${textHtml}</span>
                 </div>
             `;
-        }
 
-        // 2. Dynamic Network Adapter (Ethernet vs Wi-Fi)
-        const netMount = document.getElementById('p6-network-mount');
-        if (netMount) {
-            const showEth = profile.network === 'ethernet' || profile.network === 'both';
-            const showWifi = profile.network === 'wifi' || profile.network === 'both';
+        // ---------------------------------------------------------------------
+        // STEP 1: POWER PLAN, ZERO AUTO-SLEEP & LAPTOP LID-CLOSE CONTROL
+        // ---------------------------------------------------------------------
+        const powerApplyCmd = isLaptop
+            ? 'powercfg -restoredefaultschemes; powercfg /change monitor-timeout-ac 0; powercfg /change monitor-timeout-dc 0; powercfg /change standby-timeout-ac 0; powercfg /change standby-timeout-dc 0; powercfg /change disk-timeout-ac 0; powercfg /change disk-timeout-dc 0; powercfg /change hibernate-timeout-ac 0; powercfg /change hibernate-timeout-dc 0; powercfg /setacvalueindex SCHEME_CURRENT 4f971e89-eebd-4455-a8de-9e59040e7347 5ca83367-6e45-459f-a27b-476b1d01c936 0; powercfg /setdcvalueindex SCHEME_CURRENT 4f971e89-eebd-4455-a8de-9e59040e7347 5ca83367-6e45-459f-a27b-476b1d01c936 0; powercfg /setacvalueindex SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 0; powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0; reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power" /v HiberbootEnabled /t REG_DWORD /d 0 /f; powercfg /setactive SCHEME_CURRENT'
+            : 'powercfg -restoredefaultschemes; powercfg /change monitor-timeout-ac 0; powercfg /change standby-timeout-ac 0; powercfg /change disk-timeout-ac 0; powercfg /change hibernate-timeout-ac 0; powercfg /setacvalueindex SCHEME_CURRENT 501a4d13-42af-4429-9fd1-a8218c268e20 ee12f906-d277-404b-b6da-e5fa1a576df5 0; powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0; powercfg /hibernate off; powercfg /setactive SCHEME_CURRENT';
 
-            netMount.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <strong style="color:var(--text-primary);">Step 3: Network Adapter Optimization (${profile.network.toUpperCase()}):</strong>
-                    <span class="pill-badge" style="font-size:0.65rem;">Device Manager</span>
+        const powerRevertCmd = isLaptop
+            ? 'powercfg -restoredefaultschemes; reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power" /v HiberbootEnabled /t REG_DWORD /d 1 /f'
+            : 'powercfg -restoredefaultschemes; powercfg /hibernate on';
+
+        const step1Html = `
+                <div class="step-content-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="color:var(--text-primary);">Step ${nextStep()}: Calibrated Balanced Power &amp; Zero Auto-Sleep (${isLaptop ? 'Laptop · Lid Do Nothing' : 'Desktop'})</strong>
+                        <span class="pill-badge" style="font-size:0.65rem;">${isLaptop ? 'Never Sleeps · Lid = Do Nothing' : 'Never Sleeps · Silent Idle'}</span>
+                    </div>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45; margin:4px 0 0 0;">
+                        <strong>Why use it:</strong> Balanced mode lets CPU cores idle quietly and boost within ~1 ms under load without "Ultimate Performance" heat, while disabling PCIe ASPM &amp; USB selective suspend on AC eliminates GPU/mouse hitching. Sets display, disk, sleep, and hibernate idle timers to <strong>0 (Never)</strong> so Windows never sleeps on a timer.
+                        ${
+                            isLaptop
+                                ? '<br/><strong>Laptop Lid &amp; Power Rules:</strong> Sets <strong>Lid Close Action = Do Nothing</strong> on both Plugged-In (AC) and Battery (DC) so closing the lid never sleeps or turns off your laptop, disables Fast Startup (<code>HiberbootEnabled=0</code>), and keeps manual hibernation intact.'
+                                : '<br/><strong>Desktop Rule:</strong> Disables hibernation (<code>powercfg /hibernate off</code>) to reclaim 16–32 GB of SSD space and avoid Fast Startup kernel-state leaks.'
+                        }
+                    </p>
+                    ${renderTerminal(`PowerShell (Admin) · ${isLaptop ? 'Laptop' : 'Desktop'} Power & Zero-Sleep Script`, powerApplyCmd)}
+                    ${renderRevert(`Restores default Windows Balanced timers${isLaptop ? ', sleep-on-lid-close, and Fast Startup' : ' and re-enables Hibernation'}: <code>${escapeHtml(powerRevertCmd)}</code>`, powerRevertCmd)}
                 </div>
-                <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45; margin:4px 0 0 0;">
-                    Press <kbd>Win</kbd> + <kbd>X</kbd> ➔ <strong>Device Manager</strong> ➔ <em>Network adapters</em> ➔ Right-click your active adapter ➔ <strong>Properties ➔ Advanced</strong>:
-                </p>
-                <ul class="clean-bullet-list" style="margin-top:6px;">
-                    ${
-                        showEth
-                            ? `
-                        <li><strong>Ethernet — Energy Efficient Ethernet (EEE) / Green Ethernet:</strong> Set to <strong>Disabled</strong> (prevents transceiver sleep jitter).</li>
-                        <li><strong>Ethernet — Interrupt Moderation:</strong> Set to <strong>Enabled</strong> (or <em>Low</em> for competitive FPS).</li>
-                        <li><strong>Ethernet — Receive Side Scaling (RSS):</strong> Set to <strong>Enabled</strong>.</li>
-                    `
-                            : ''
-                    }
-                    ${
-                        showWifi
-                            ? `
-                        <li><strong>Wi-Fi — Preferred Band:</strong> Set to <strong>Prefer 5 GHz</strong> (or 6 GHz) to avoid congested 2.4 GHz ping spikes.</li>
-                        <li><strong>Wi-Fi — Roaming Aggressiveness:</strong> Set to <strong>Lowest</strong> or <strong>Medium-Low</strong> so your laptop doesn&apos;t drop packets scanning APs mid-game.</li>
-                        <li><strong>Wi-Fi — MIMO Power Save Mode:</strong> Set to <strong>No SMPS</strong> (when plugged in).</li>
-                        <li><strong>Wi-Fi — Power Management Tab:</strong> Uncheck <em>&ldquo;Allow the computer to turn off this device to save power&rdquo;</em> if experiencing random disconnects.</li>
-                    `
-                            : ''
-                    }
-                </ul>
             `;
-        }
 
-        // 3. Dynamic Pagefile
-        const badgeEl = document.getElementById('p6-pagefile-badge');
-        const descEl = document.getElementById('p6-pagefile-desc');
-        const codeEl = document.getElementById('p6-pagefile-code');
-        const copyBtn = document.getElementById('p6-pagefile-copy-btn');
-
-        const pagefileCmd = `Get-CimInstance Win32_ComputerSystem | Set-CimInstance -Property @{AutomaticManagedPagefile=$False}; Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management" -Name "PagingFiles" -Value @("C:\\pagefile.sys ${initMB} ${maxMB}") -Type MultiString; Write-Host "Pagefile set to ${initMB}-${maxMB}MB on C:. Restart PC to apply." -ForegroundColor Green`;
-
-        if (badgeEl) badgeEl.textContent = badgeText;
-        if (descEl) descEl.textContent = explanation;
-        if (codeEl) codeEl.textContent = pagefileCmd;
-        if (copyBtn) copyBtn.setAttribute('data-copy', pagefileCmd);
-
-        // 4. Dynamic Step 9 Tiles (Browser HWA, Polling, OEM Bloatware Replacement)
-        const hwaMount = document.getElementById('p6-hwa-mount');
-        if (hwaMount) {
-            hwaMount.innerHTML = isLaptop
-                ? `
-                    <strong style="color:var(--text-primary);">App Hardware Acceleration (Laptop Safe):</strong>
-                    <p style="font-size:0.73rem; margin:4px 0 0 0; color:var(--text-secondary); line-height:1.45;">
-                        • <strong>Chrome / Edge / Brave:</strong> Keep Hardware Acceleration <strong>ON</strong>! Turning it off on a laptop forces 1080p/4K video onto your CPU, draining battery and causing thermal throttling.<br/>
-                        • <strong>Discord / Spotify:</strong> Toggle Hardware Acceleration <strong>OFF</strong> only inside Discord/Spotify if experiencing frame drops while gaming.
+        // ---------------------------------------------------------------------
+        // STEP 2: MSI MODE UTILITY V3
+        // ---------------------------------------------------------------------
+        const step2Html = `
+                <div class="step-content-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="color:var(--text-primary);">Step ${nextStep()}: MSI (Message Signaled Interrupts) Mode Utility v3</strong>
+                        <a href="https://forums.guru3d.com/threads/windows-line-based-vs-message-signaled-based-interrupts-msi-tool.378044/" target="_blank" rel="noopener" class="link-chip">Download MSI Tool v3 ↗</a>
+                    </div>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45; margin:4px 0 0 0;">
+                        <strong>Why use it:</strong> Legacy line-based interrupts force devices to share IRQ lines, creating hardware interrupt queues and micro-stutters under heavy GPU/network load. MSI assigns dedicated direct interrupt vectors.
                     </p>
-                `
-                : `
-                    <strong style="color:var(--text-primary);">App Hardware Acceleration (Desktop Gaming):</strong>
-                    <p style="font-size:0.73rem; margin:4px 0 0 0; color:var(--text-secondary); line-height:1.45;">
-                        When gaming at 98% GPU load on mismatched-Hz multi-monitor setups, background GPU video streams can hitch DWM:<br/>
-                        • <strong>Discord &amp; Spotify:</strong> Set Hardware Acceleration <strong>OFF</strong>.<br/>
-                        • <strong>Browsers:</strong> Test <strong>OFF</strong> if dual-monitor streams stutter during games.
+                    <ul class="clean-bullet-list" style="margin-top:4px;">
+                        <li>Right-click <code>MSI_util_v3.exe</code> ➔ <strong>Run as Administrator</strong>.</li>
+                        <li>Locate your <strong>Graphics Card</strong>: Check <strong>MSI</strong> and set <strong>Interrupt Priority</strong> to <strong>High</strong> (or Undefined).</li>
+                        <li>Locate your <strong>Network Adapter</strong> (and NVMe controller if shown): Check <strong>MSI</strong>.</li>
+                        <li>Click <strong>Apply</strong> at top right and reboot.</li>
+                    </ul>
+                    ${renderRevert('Open <code>MSI_util_v3.exe</code> as Admin, uncheck MSI for the device, set Interrupt Priority back to <strong>Undefined</strong>, click <strong>Apply</strong>, and reboot.')}
+                </div>
+            `;
+
+        // ---------------------------------------------------------------------
+        // STEP 3: NETWORK ADAPTER HARDWARE OPTIMIZATION
+        // ---------------------------------------------------------------------
+        const showEth = profile.network === 'ethernet' || profile.network === 'both';
+        const showWifi = profile.network === 'wifi' || profile.network === 'both';
+        const step3Html = `
+                <div class="step-content-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="color:var(--text-primary);">Step ${nextStep()}: Network Adapter Hardware Optimization (${profile.network.toUpperCase()})</strong>
+                        <span class="pill-badge" style="font-size:0.65rem;">Device Manager</span>
+                    </div>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45; margin:4px 0 0 0;">
+                        <strong>Why use it:</strong> Green power-saving modes sleep the network transceiver between packet bursts, while aggressive Wi-Fi roaming scans nearby APs mid-game, causing 5–30 ms ping spikes. Press <kbd>Win</kbd> + <kbd>X</kbd> ➔ <strong>Device Manager</strong> ➔ <em>Network adapters</em> ➔ Right-click adapter ➔ <strong>Properties ➔ Advanced</strong>:
                     </p>
-                `;
-        }
-
-        const pollingMount = document.getElementById('p6-polling-mount');
-        if (pollingMount) {
-            pollingMount.innerHTML = `
-                <strong style="color:var(--text-primary);">Mouse Polling Rate (${isLaptop ? '1,000 Hz Max' : '1,000 Hz vs 4K/8K Hz'}):</strong>
-                <p style="font-size:0.73rem; margin:4px 0 0 0; color:var(--text-secondary); line-height:1.45;">
-                    ${
-                        isLaptop
-                            ? 'Use <strong>500–1,000 Hz</strong> on laptops. 4K/8KHz mice trigger constant CPU Core 0 interrupts, reducing battery life and hurting FPS on mobile CPUs.'
-                            : '<strong>1,000 Hz</strong> is the stability sweet spot. 4K/8KHz polling can drop FPS by 15–30% on 6–8 core CPUs in DX11 games.'
-                    }
-                </p>
+                    <ul class="clean-bullet-list" style="margin-top:4px;">
+                        ${
+                            showEth
+                                ? `
+                            <li><strong>Ethernet — Energy Efficient Ethernet (EEE) / Green Ethernet:</strong> Set to <strong>Disabled</strong>.</li>
+                            <li><strong>Ethernet — Interrupt Moderation:</strong> Set to <strong>Enabled</strong> (or <em>Low</em> for competitive FPS).</li>
+                            <li><strong>Ethernet — Receive Side Scaling (RSS):</strong> Set to <strong>Enabled</strong>.</li>
+                        `
+                                : ''
+                        }
+                        ${
+                            showWifi
+                                ? `
+                            <li><strong>Wi-Fi — Preferred Band:</strong> Set to <strong>Prefer 5 GHz</strong> (or 6 GHz) to avoid 2.4 GHz congestion.</li>
+                            <li><strong>Wi-Fi — Roaming Aggressiveness:</strong> Set to <strong>Lowest</strong> or <strong>Medium-Low</strong>.</li>
+                            <li><strong>Wi-Fi — MIMO Power Save Mode:</strong> Set to <strong>No SMPS</strong>.</li>
+                            <li><strong>Wi-Fi — Power Management Tab:</strong> Uncheck <em>&ldquo;Allow the computer to turn off this device to save power&rdquo;</em>.</li>
+                        `
+                                : ''
+                        }
+                    </ul>
+                    ${renderRevert(`In Device Manager ➔ Adapter Properties ➔ Advanced, restore defaults (${showEth ? 'EEE = Enabled, Interrupt Moderation = Enabled' : ''}${showEth && showWifi ? '; ' : ''}${showWifi ? 'Preferred Band = No Preference, Roaming = Medium, Power Management box checked' : ''}).`)}
+                </div>
             `;
-        }
 
-        const oemMount = document.getElementById('p6-oem-bloat-mount');
-        if (oemMount) {
-            oemMount.innerHTML = `
-                <strong style="color:var(--text-primary);">Replace Heavy OEM Control Software:</strong>
-                <p style="font-size:0.73rem; margin:4px 0 0 0; color:var(--text-secondary); line-height:1.45;">
-                    OEM suites install 5–10 background services. Uninstall them and use lightweight open-source tools instead:<br/>
-                    • <strong>Lenovo:</strong> <strong>Lenovo Legion Toolkit</strong> (also works on many IdeaPad/LOQ models for thermal &amp; 80% battery cap).<br/>
-                    • <strong>ASUS Laptops:</strong> <strong>G-Helper</strong> (replaces Armoury Crate completely).<br/>
-                    • <strong>Desktop Fans/RGB:</strong> <strong>FanControl</strong> + <strong>OpenRGB</strong>.
-                </p>
+        // ---------------------------------------------------------------------
+        // STEP 4: MMCSS NETWORK, GAME SCHEDULER & CPU THROTTLING (DYNAMIC)
+        // ---------------------------------------------------------------------
+        const mmcssBaseApply =
+            'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile" /v NetworkThrottlingIndex /t REG_DWORD /d 4294967295 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile" /v SystemResponsiveness /t REG_DWORD /d 0 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "Affinity" /t REG_DWORD /d 0 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "Background Only" /t REG_SZ /d "False" /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "Clock Rate" /t REG_DWORD /d 10000 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "GPU Priority" /t REG_DWORD /d 8 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "Priority" /t REG_DWORD /d 6 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "Scheduling Category" /t REG_SZ /d "High" /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "SFIO Priority" /t REG_SZ /d "High" /f';
+
+        const mmcssApplyCmd = isLaptop
+            ? mmcssBaseApply
+            : `${mmcssBaseApply}; reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling" /v PowerThrottlingOff /t REG_DWORD /d 1 /f`;
+
+        const mmcssBaseRevert =
+            'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile" /v NetworkThrottlingIndex /t REG_DWORD /d 10 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile" /v SystemResponsiveness /t REG_DWORD /d 20 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "GPU Priority" /t REG_DWORD /d 8 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "Priority" /t REG_DWORD /d 2 /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "Scheduling Category" /t REG_SZ /d "Medium" /f; reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games" /v "SFIO Priority" /t REG_SZ /d "Normal" /f';
+
+        const mmcssRevertCmd = isLaptop
+            ? mmcssBaseRevert
+            : `${mmcssBaseRevert}; reg delete "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling" /v PowerThrottlingOff /f`;
+
+        const step4Html = `
+                <div class="step-content-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="color:var(--text-primary);">Step ${nextStep()}: MMCSS Network, Game Scheduler &amp; Power Throttling (${isLaptop ? 'Laptop Safe' : 'Desktop'})</strong>
+                        <span class="pill-badge" style="font-size:0.65rem;">Scheduler &amp; Network Queue</span>
+                    </div>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45; margin:4px 0 0 0;">
+                        <strong>Why use it:</strong> Disables Windows MMCSS 20% multimedia network throttling (<code>NetworkThrottlingIndex=0xFFFFFFFF</code>), removes the 20% background CPU reservation (<code>SystemResponsiveness=0</code>), and elevates <code>Tasks\\Games</code> CPU, GPU, and Storage I/O priority (<code>Priority=6</code>, <code>GPU Priority=8</code>, <code>High</code>).
+                        ${
+                            isLaptop
+                                ? ' <em>(<code>PowerThrottlingOff</code> is intentionally omitted on Laptops to preserve EcoQoS battery efficiency when unplugged.)</em>'
+                                : ' On Desktops, also sets <code>PowerThrottlingOff=1</code> so Windows never throttles background Discord/OBS/audio threads into low-clock Efficiency Mode.'
+                        }
+                    </p>
+                    ${renderTerminal(`PowerShell (Admin) · MMCSS & Game Priority${isLaptop ? '' : ' + PowerThrottlingOff'}`, mmcssApplyCmd)}
+                    ${renderRevert(`Restores stock MMCSS defaults (<code>Index=10</code>, <code>Responsiveness=20</code>, <code>Tasks\\Games=Medium/Normal</code>)${isLaptop ? '' : ' and removes <code>PowerThrottlingOff</code>'}: <code>${escapeHtml(mmcssRevertCmd)}</code>`, mmcssRevertCmd)}
+                </div>
             `;
-        }
+
+        // ---------------------------------------------------------------------
+        // STEP 5: DISABLE GAME DVR BACKGROUND RECORDING
+        // ---------------------------------------------------------------------
+        const gameDvrApplyCmd =
+            'reg add "HKCU\\System\\GameConfigStore" /v GameDVR_Enabled /t REG_DWORD /d 0 /f; reg add "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR" /v AppCaptureEnabled /t REG_DWORD /d 0 /f; reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR" /v AllowGameDVR /t REG_DWORD /d 0 /f';
+        const gameDvrRevertCmd =
+            'reg add "HKCU\\System\\GameConfigStore" /v GameDVR_Enabled /t REG_DWORD /d 1 /f; reg add "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR" /v AppCaptureEnabled /t REG_DWORD /d 1 /f; reg delete "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR" /v AllowGameDVR /f';
+
+        const step5Html = `
+                <div class="step-content-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="color:var(--text-primary);">Step ${nextStep()}: Disable Game DVR Background Recording</strong>
+                        <span class="pill-badge" style="font-size:0.65rem;">GPU Encoder</span>
+                    </div>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45; margin:4px 0 0 0;">
+                        <strong>Why use it:</strong> Windows Game DVR silently records background replay clips using your GPU video encoder and VRAM bandwidth. Disabling it frees encoder headroom without removing Xbox Game Bar (which Dual-CCD X3D CPUs still need for core parking).
+                    </p>
+                    ${renderTerminal('PowerShell (Admin) · Disable Game DVR Capture', gameDvrApplyCmd)}
+                    ${renderRevert(`Re-enables Windows background game capture: <code>${escapeHtml(gameDvrRevertCmd)}</code>`, gameDvrRevertCmd)}
+                </div>
+            `;
+
+        // ---------------------------------------------------------------------
+        // STEP 6 (WINDOWS 11 ONLY): GLOBAL TIMER RESOLUTION & WINDOWED FLIP
+        // ---------------------------------------------------------------------
+        const win11TimerApply =
+            'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel" /v GlobalTimerResolutionRequests /t REG_DWORD /d 1 /f';
+        const win11TimerRevert =
+            'reg delete "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel" /v GlobalTimerResolutionRequests /f';
+
+        const step6Win11Html = isWin11
+            ? `
+                <div class="step-content-box" style="border-left: 3px solid var(--accent-brand);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="color:var(--text-primary);">Step ${nextStep()}: Windows 11 Global Timer Resolution &amp; Windowed Optimizations</strong>
+                        <span class="pill-badge" style="font-size:0.65rem;">Windows 11 Exclusive</span>
+                    </div>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45; margin:4px 0 0 0;">
+                        <strong>Why use it:</strong> Windows 11 isolates high-precision timer requests (0.5 ms / 1 ms) per-process, causing background helpers or older engines to fall back to 15.6 ms ticks and micro-stutter. Setting <code>GlobalTimerResolutionRequests = 1</code> restores system-wide timer sharing (reboot required). Also verify in <strong>Win+I ➔ Display ➔ Graphics ➔ Default graphics settings</strong> that <strong>Optimizations for windowed games</strong> and <strong>Variable refresh rate</strong> stay <strong>ON</strong> for Flip-Model borderless latency.
+                    </p>
+                    ${renderTerminal('PowerShell (Admin) · Windows 11 Global Timer Resolution', win11TimerApply)}
+                    ${renderRevert(`Restores Windows 11 default per-process timer isolation: <code>${escapeHtml(win11TimerRevert)}</code>`, win11TimerRevert)}
+                </div>
+            `
+            : '';
+
+        // ---------------------------------------------------------------------
+        // STEP 7: FOREGROUND CPU QUANTUM SCHEDULING (Win32PrioritySeparation)
+        // ---------------------------------------------------------------------
+        const prioApplyCmd =
+            'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl" /v Win32PrioritySeparation /t REG_DWORD /d 38 /f';
+        const prioRevertCmd =
+            'reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl" /v Win32PrioritySeparation /t REG_DWORD /d 2 /f';
+
+        const step7Html = `
+                <div class="step-content-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="color:var(--text-primary);">Step ${nextStep()}: Foreground CPU Quantum Scheduling (Win32PrioritySeparation)</strong>
+                        <span class="pill-badge" style="font-size:0.65rem;">0x26 (38) · Programs</span>
+                    </div>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45; margin:4px 0 0 0;">
+                        <strong>Why use it:</strong> Controls CPU thread time-slice (quantum) length and foreground priority boost. Setting <code>38</code> (<code>0x26</code> hex) explicitly enforces <strong>Short, Variable quantums with High Foreground Boost</strong> (matching Windows Performance Options ➔ <em>Programs</em>) instead of SKU auto-defaults. <em>(Competitive players also test <code>42</code> / <code>0x2A</code> for Short, Fixed quantums.)</em>
+                    </p>
+                    ${renderTerminal('PowerShell (Admin) · Set Win32PrioritySeparation = 0x26 (38)', prioApplyCmd)}
+                    ${renderRevert(`Restores stock Windows client default (<code>2</code>): <code>${escapeHtml(prioRevertCmd)}</code>`, prioRevertCmd)}
+                </div>
+            `;
+
+        // ---------------------------------------------------------------------
+        // STEP 8: 0ms VISUAL EFFECTS, TRANSPARENCY & DESKTOP SNAPPINESS
+        // ---------------------------------------------------------------------
+        const uiApplyCmd =
+            'reg add "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" /v EnableTransparency /t REG_DWORD /d 0 /f; reg add "HKCU\\Control Panel\\Desktop" /v MenuShowDelay /t REG_SZ /d 10 /f; reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control" /v WaitToKillServiceTimeout /t REG_SZ /d 3000 /f';
+        const uiRevertCmd =
+            'reg add "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" /v EnableTransparency /t REG_DWORD /d 1 /f; reg add "HKCU\\Control Panel\\Desktop" /v MenuShowDelay /t REG_SZ /d 400 /f; reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control" /v WaitToKillServiceTimeout /t REG_SZ /d 5000 /f';
+
+        const step8Html = `
+                <div class="step-content-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="color:var(--text-primary);">Step ${nextStep()}: 0ms Visual Effects, Transparency &amp; Desktop Snappiness</strong>
+                        <span class="pill-badge" style="font-size:0.65rem;">DWM &amp; UI Latency</span>
+                    </div>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45; margin:4px 0 0 0;">
+                        <strong>Why use it:</strong> Strips sluggish window fade/slide animations without ruining ClearType fonts, disables DWM Acrylic/Mica blur (<code>EnableTransparency=0</code>, saving GPU composition cycles—especially noticeable on laptops &amp; iGPUs), removes the 400 ms submenu hover delay (<code>MenuShowDelay=10</code>), and trims stuck-service shutdown hang time to <code>3000 ms</code> safely (without risking unsaved work).
+                    </p>
+                    <div style="display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+                        <span style="font-size:0.74rem; color:var(--text-muted); font-family:var(--font-mono);">1. GUI Effects:</span>
+                        <span style="font-size:0.74rem; color:var(--text-primary);">Press <kbd>Win</kbd> + <kbd>R</kbd> ➔</span>
+                        <button type="button" class="btn-action-pill copy-btn-trigger" data-copy="SystemPropertiesPerformance" style="font-family:var(--font-mono); font-size:0.72rem;">SystemPropertiesPerformance</button>
+                    </div>
+                    <div class="latency-grid" style="margin-top:6px;">
+                        <div class="latency-item" style="border-left:3px solid var(--accent-rose);">
+                            <strong style="color:var(--accent-rose);">A. One-Click Strip:</strong>
+                            <p style="font-size:0.72rem; margin:4px 0 0 0; color:var(--text-secondary); line-height:1.4;">
+                                Select <strong>&ldquo;Adjust for best performance&rdquo;</strong> to uncheck all 17 fade, shadow, and slide animations.
+                            </p>
+                        </div>
+                        <div class="latency-item" style="border-left:3px solid var(--accent-brand);">
+                            <strong style="color:var(--accent-brand);">B. Re-Check ONLY These 3:</strong>
+                            <p style="font-size:0.72rem; margin:4px 0 0 0; color:var(--text-secondary); line-height:1.4;">
+                                ☑ <strong>Smooth edges of screen fonts</strong><br/>
+                                ☑ <strong>Show thumbnails instead of icons</strong><br/>
+                                ☑ <strong>Show window contents while dragging</strong>
+                            </p>
+                        </div>
+                    </div>
+                    ${renderTerminal('PowerShell (Admin) · 2. Disable Transparency, 10ms Menu Delay & 3s Service Wait', uiApplyCmd)}
+                    ${renderRevert(`In <code>SystemPropertiesPerformance</code> choose <strong>&ldquo;Let Windows choose what's best&rdquo;</strong>, then run: <code>${escapeHtml(uiRevertCmd)}</code>`, uiRevertCmd)}
+                </div>
+            `;
+
+        // ---------------------------------------------------------------------
+        // STEP 9: AUTOMATED STATIC PAGEFILE (DYNAMIC RAM + STORAGE)
+        // ---------------------------------------------------------------------
+        const pagefileApplyCmd = `Get-CimInstance Win32_ComputerSystem | Set-CimInstance -Property @{AutomaticManagedPagefile=$False}; Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management" -Name "PagingFiles" -Value @("C:\\pagefile.sys ${initMB} ${maxMB}") -Type MultiString; Write-Host "Pagefile set to ${initMB}-${maxMB}MB on C:. Restart PC to apply." -ForegroundColor Green`;
+        const pagefileRevertCmd =
+            "Get-CimInstance Win32_ComputerSystem | Set-CimInstance -Property @{AutomaticManagedPagefile=$True}; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'PagingFiles' -ErrorAction SilentlyContinue";
+
+        const step9Html = `
+                <div class="step-content-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="color:var(--text-primary);">Step ${nextStep()}: Automated Static Pagefile (${profile.storage.toUpperCase()})</strong>
+                        <span class="pill-badge" style="font-size:0.65rem;">${escapeHtml(badgeText)}</span>
+                    </div>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45; margin:4px 0 0 0;">
+                        <strong>Why use it:</strong> Windows dynamic pagefile resizing triggers background disk I/O allocations during RAM spikes. Locking a static range eliminates fragmentation while keeping virtual memory commit headroom safe.<br/>
+                        <strong>Calibrated Profile:</strong> ${escapeHtml(explanation)}
+                    </p>
+                    ${renderTerminal('PowerShell (Admin) · Configure Static Pagefile (Reboot to Apply)', pagefileApplyCmd)}
+                    ${renderRevert(`Restores Windows automatic pagefile management: <code>${escapeHtml(pagefileRevertCmd)}</code>`, pagefileRevertCmd, 'Restore Auto Pagefile')}
+                </div>
+            `;
+
+        // ---------------------------------------------------------------------
+        // STEP 10: CORE ISOLATION / HVCI LATENCY AUDIT (DYNAMIC OS NOTE)
+        // ---------------------------------------------------------------------
+        const hvciApplyCmd =
+            '$k="HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity"; $hv=(Get-ItemProperty -Path $k -ErrorAction SilentlyContinue).Enabled; if($hv -eq 1){ Set-ItemProperty -Path $k -Name "Enabled" -Value 0 -Type DWord; Write-Host "HVCI was ENABLED. Disabled for bare-metal gaming latency. Restart PC to apply." -ForegroundColor Yellow } else { Write-Host "HVCI is already OFF. Maximum bare-metal performance active." -ForegroundColor Green }';
+        const hvciRevertCmd =
+            'Set-ItemProperty -Path "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity" -Name "Enabled" -Value 1 -Type DWord';
+
+        const step10Html = `
+                <div class="step-content-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="color:var(--text-primary);">Step ${nextStep()}: Core Isolation &amp; Memory Integrity (HVCI) Latency Audit</strong>
+                        <span class="pill-badge" style="font-size:0.65rem;">${isWin11 ? 'Often ON by Default in Win11' : 'Usually OFF in Win10'}</span>
+                    </div>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.45; margin:4px 0 0 0;">
+                        <strong>Why use it:</strong> Hypervisor-Protected Code Integrity (HVCI) runs kernel drivers inside a virtualized VBS container, imposing a 3–8% CPU overhead on 1% low FPS. ${isWin11 ? 'Fresh Windows 11 installs frequently turn HVCI ON automatically on modern CPUs.' : 'Windows 10 usually leaves HVCI OFF, so this acts as a quick verification check.'}
+                    </p>
+                    ${renderTerminal('PowerShell (Admin) · Audit & Disable HVCI', hvciApplyCmd, 'Copy Audit Script')}
+                    ${renderRevert(`Re-enables hypervisor memory integrity (reboot required): <code>${escapeHtml(hvciRevertCmd)}</code>`, hvciRevertCmd, 'Enable HVCI')}
+                </div>
+            `;
+
+        // ---------------------------------------------------------------------
+        // STEP 11: SUBSYSTEM, AUDIO & STORAGE POLISH GRID
+        // ---------------------------------------------------------------------
+        const ntfsApplyCmd = 'fsutil behavior set disable8dot3 1; fsutil behavior set disablelastaccess 1';
+        const ntfsRevertCmd = 'fsutil behavior set disable8dot3 0; fsutil behavior set disablelastaccess 0';
+        const maintApplyCmd =
+            'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance" /v MaintenanceDisabled /t REG_DWORD /d 1 /f';
+        const maintRevertCmd =
+            'reg delete "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance" /v MaintenanceDisabled /f';
+
+        const step11Html = `
+                <div class="step-content-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <strong style="color:var(--text-primary);">Step ${nextStep()}: Targeted Subsystem, Audio &amp; Background Polish</strong>
+                        <span class="pill-badge" style="font-size:0.65rem;">Fine-Tuning Grid</span>
+                    </div>
+
+                    <div class="latency-grid" style="margin-top:6px;">
+                        <!-- AUDIO -->
+                        <div class="latency-item">
+                            <strong style="color:var(--text-primary);">Audio Resampling Alignment (48,000 Hz):</strong>
+                            <p style="font-size:0.73rem; margin:4px 0 0 0; color:var(--text-secondary); line-height:1.45;">
+                                <strong>Why:</strong> Almost all games output 48 kHz audio; matching your playback device avoids Windows software resampling jitter.<br/>
+                                Press <kbd>Win</kbd> + <kbd>R</kbd> ➔ <code>mmsys.cpl</code> ➔ Properties ➔ Advanced ➔ <strong>24-bit, 48000 Hz</strong>.
+                            </p>
+                            ${renderRevert('Open <code>mmsys.cpl</code> ➔ Properties ➔ Advanced ➔ click <strong>Restore Defaults</strong>.')}
+                        </div>
+
+                        <!-- NTFS -->
+                        <div class="latency-item">
+                            <strong style="color:var(--text-primary);">Disable NTFS 8.3 Names &amp; LastAccess:</strong>
+                            <p style="font-size:0.73rem; margin:4px 0 4px 0; color:var(--text-secondary); line-height:1.4;">
+                                <strong>Why:</strong> Stops Windows from writing legacy MS-DOS short filenames and access timestamps on every file read.
+                            </p>
+                            ${renderTerminal('PowerShell (Admin) · NTFS Tweaks', ntfsApplyCmd)}
+                            ${renderRevert(`<code>${ntfsRevertCmd}</code>`, ntfsRevertCmd)}
+                        </div>
+
+                        <!-- STORAGE TRIM / DE-INDEX -->
+                        <div class="latency-item">
+                            <strong style="color:var(--text-primary);">${profile.storage === 'hdd' ? 'HDD Defrag &amp; Game De-Indexing' : 'NVMe/SSD TRIM &amp; Game De-Indexing'}:</strong>
+                            <p style="font-size:0.73rem; margin:4px 0 0 0; color:var(--text-secondary); line-height:1.45;">
+                                ${
+                                    profile.storage === 'hdd'
+                                        ? '<strong>Why:</strong> Search indexing thrashes mechanical drive heads during level loads. Open <em>Indexing Options</em> ➔ Modify ➔ uncheck game folders. Keep scheduled defrag ON for HDDs.'
+                                        : '<strong>Why:</strong> Verifies SSD TRIM is active (<code>0</code> = active) and keeps search daemons out of game folders. Run <code>fsutil behavior query DisableDeleteNotify</code>, and uncheck game drives in <em>Indexing Options</em>.'
+                                }
+                            </p>
+                            ${renderRevert('Re-open <em>Indexing Options</em> ➔ Modify and re-check any excluded folders.')}
+                        </div>
+
+                        <!-- AUTO MAINTENANCE (DESKTOP) -->
+                        ${
+                            !isLaptop
+                                ? `
+                            <div class="latency-item">
+                                <strong style="color:var(--text-primary);">Disable Automatic Background Maintenance:</strong>
+                                <p style="font-size:0.73rem; margin:4px 0 4px 0; color:var(--text-secondary); line-height:1.4;">
+                                    <strong>Why:</strong> Stops Windows from kicking off background maintenance/Defender/defrag jobs unexpectedly during idle moments on desktops.
+                                </p>
+                                ${renderTerminal('PowerShell (Admin) · Disable Auto Maintenance', maintApplyCmd)}
+                                ${renderRevert(`<code>${escapeHtml(maintRevertCmd)}</code>`, maintRevertCmd)}
+                            </div>
+                        `
+                                : ''
+                        }
+
+                        <!-- HARDWARE ACCELERATION -->
+                        <div class="latency-item">
+                            <strong style="color:var(--text-primary);">App Hardware Acceleration (${isLaptop ? 'Laptop Safe' : 'Desktop Gaming'}):</strong>
+                            <p style="font-size:0.73rem; margin:4px 0 0 0; color:var(--text-secondary); line-height:1.45;">
+                                ${
+                                    isLaptop
+                                        ? '<strong>Keep Browser HWA ON:</strong> Turning off Chrome/Edge/Brave acceleration on laptops forces video decoding onto CPU, draining battery and overheating.<br/><strong>Discord / Spotify:</strong> Turn HWA <strong>OFF</strong> only if you notice frame drops while gaming.'
+                                        : '<strong>Why:</strong> At 98% GPU load on mismatched-Hz monitors, background video compositing can hitch DWM.<br/>• <strong>Discord &amp; Spotify:</strong> Set HWA <strong>OFF</strong>.<br/>• <strong>Browsers:</strong> Test <strong>OFF</strong> if dual-monitor streams stutter.'
+                                }
+                            </p>
+                        </div>
+
+                        <!-- MOUSE POLLING & OEM BLOAT -->
+                        <div class="latency-item">
+                            <strong style="color:var(--text-primary);">Mouse Polling &amp; Lightweight OEM Replacements:</strong>
+                            <p style="font-size:0.73rem; margin:4px 0 0 0; color:var(--text-secondary); line-height:1.45;">
+                                • <strong>Mouse Polling:</strong> ${isLaptop ? 'Cap at <strong>500–1,000 Hz</strong> on laptops (4K/8KHz floods Core 0 and drains battery).' : '<strong>1,000 Hz</strong> is the stability sweet spot (4K/8KHz can drop DX11 FPS by 15–30%).'}<br/>
+                                • <strong>Replace OEM Suites:</strong> Use <strong>Lenovo Legion Toolkit</strong> (Lenovo), <strong>G-Helper</strong> (ASUS laptops), or <strong>FanControl + OpenRGB</strong> (Desktops).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+        mount.innerHTML =
+            step1Html +
+            step2Html +
+            step3Html +
+            step4Html +
+            step5Html +
+            step6Win11Html +
+            step7Html +
+            step8Html +
+            step9Html +
+            step10Html +
+            step11Html;
     }
 
     function populateMoboSelect(): void {
@@ -711,10 +1002,29 @@ export function initWindowsOptimizer(): void {
     populateRamSelect();
 
     if (osSelect) osSelect.value = profile.os;
+    if (formSelect) formSelect.value = profile.formFactor;
     if (moboSelect) moboSelect.value = profile.mobo;
     if (cpuSelect) cpuSelect.value = profile.cpu;
     if (gpuSelect) gpuSelect.value = profile.gpuId;
     if (ramSelect) ramSelect.value = profile.ramId;
+    if (storageSelect) storageSelect.value = profile.storage;
+    if (networkSelect) networkSelect.value = profile.network;
+
+    if (parseInput && profile.rawSpecInput) {
+        parseInput.value = profile.rawSpecInput;
+    }
+    if (parseStatus && profile.exactSpecs) {
+        parseStatus.textContent = '✓ Restored saved hardware profile';
+        parseStatus.style.color = 'var(--accent-brand)';
+    }
+    if (biosPasteInput && profile.exactSpecs) {
+        const modelOrMobo = profile.exactSpecs.model ?? profile.exactSpecs.mobo ?? '';
+        const biosPart = profile.exactSpecs.bios ? ` | BIOS: ${profile.exactSpecs.bios}` : '';
+        if (modelOrMobo) {
+            biosPasteInput.value = `${modelOrMobo}${biosPart}`.trim();
+            updateBiosLookupLink();
+        }
+    }
 
     function save(): void {
         try {
@@ -724,17 +1034,160 @@ export function initWindowsOptimizer(): void {
         }
     }
 
+    function buildSetupSummaryText(): string {
+        if (profile.rawSpecInput) return profile.rawSpecInput;
+        const currentGpu = GPU_DATABASE.find(g => g.id === profile.gpuId) ?? GPU_DATABASE[0];
+        const currentRam = RAM_DATABASE.find(r => r.id === profile.ramId) ?? RAM_DATABASE[0];
+        const currentMobo = MOBO_PLATFORMS.find(m => m.id === profile.mobo) ?? MOBO_PLATFORMS[0];
+        return `FORM: ${profile.formFactor} | OS: ${profile.os.toUpperCase()} | MOBO: ${currentMobo.name} | CPU: ${profile.cpu} | GPU: ${currentGpu.name} | RAM: ${currentRam.name} | DISK: ${profile.storage.toUpperCase()} | NET: ${profile.network.toUpperCase()}`;
+    }
+
+    function renderExactSetupCard(): void {
+        if (!exactSpecsList || !exactStatusBadge) return;
+
+        const specs = profile.exactSpecs;
+        const hasExact = Boolean(
+            specs && (specs.cpu || specs.gpu || specs.mobo || specs.ram || specs.model || specs.serial || specs.bios)
+        );
+
+        exactStatusBadge.textContent = hasExact ? '✓ Hardware Verified' : 'Manual Profile';
+        exactStatusBadge.classList.toggle('is-verified', hasExact);
+        exactClearBtn?.classList.toggle('is-hidden', !hasExact);
+
+        const rows: Array<{ k: string; v: string; warn?: boolean }> = [];
+
+        if (hasExact && specs) {
+            const formAndModel = [specs.form, specs.model].filter(Boolean).join(' · ');
+            if (formAndModel) rows.push({ k: 'SYSTEM', v: formAndModel });
+            if (specs.mobo) rows.push({ k: 'MOTHERBOARD', v: specs.mobo });
+            if (specs.bios) rows.push({ k: 'BIOS', v: specs.bios });
+            if (specs.serial) rows.push({ k: 'SERIAL', v: specs.serial });
+            if (specs.os) rows.push({ k: 'OS BUILD', v: specs.os });
+            if (specs.cpu) rows.push({ k: 'CPU', v: specs.cpu });
+            if (specs.gpu) rows.push({ k: 'GPU', v: specs.gpu });
+            if (specs.ram) {
+                rows.push({
+                    k: 'MEMORY',
+                    v: specs.ram,
+                    warn: specs.ram.toUpperCase().includes('SINGLE-CHANNEL')
+                });
+            }
+            if (specs.disk) rows.push({ k: 'STORAGE', v: specs.disk });
+            if (specs.net) rows.push({ k: 'NETWORK', v: specs.net });
+
+            exactSpecsList.innerHTML =
+                rows
+                    .map(
+                        r => `
+                    <div class="exact-spec-row">
+                        <span class="exact-spec-k">${escapeHtml(r.k)}</span>
+                        <span class="exact-spec-v${r.warn ? ' warn' : ''}">${escapeHtml(r.v)}</span>
+                    </div>
+                `
+                    )
+                    .join('') +
+                (!specs.serial || !specs.bios
+                    ? '<div class="exact-setup-hint">Tip: Re-run the updated Hardware Detective script below to also capture exact BIOS version &amp; Serial Number.</div>'
+                    : '');
+            return;
+        }
+
+        const currentGpu = GPU_DATABASE.find(g => g.id === profile.gpuId) ?? GPU_DATABASE[0];
+        const currentRam = RAM_DATABASE.find(r => r.id === profile.ramId) ?? RAM_DATABASE[0];
+        const currentMobo = MOBO_PLATFORMS.find(m => m.id === profile.mobo) ?? MOBO_PLATFORMS[0];
+        const cpuLabel = cpuSelect?.selectedOptions[0]?.textContent ?? profile.cpu;
+
+        rows.push({
+            k: 'FORM / OS',
+            v: `${profile.formFactor === 'laptop' ? 'Laptop / Notebook' : 'Desktop PC'} · ${profile.os === 'win11' ? 'Windows 11' : 'Windows 10'}`
+        });
+        rows.push({ k: 'PLATFORM', v: currentMobo.name });
+        rows.push({ k: 'CPU ARCH', v: cpuLabel });
+        rows.push({ k: 'GPU', v: currentGpu.name });
+        rows.push({
+            k: 'MEMORY',
+            v: currentRam.name,
+            warn: currentRam.channels === 'single'
+        });
+        rows.push({
+            k: 'DISK / NET',
+            v: `${profile.storage.toUpperCase()} · ${profile.network.toUpperCase()}`
+        });
+
+        exactSpecsList.innerHTML =
+            rows
+                .map(
+                    r => `
+                <div class="exact-spec-row">
+                    <span class="exact-spec-k">${escapeHtml(r.k)}</span>
+                    <span class="exact-spec-v${r.warn ? ' warn' : ''}">${escapeHtml(r.v)}</span>
+                </div>
+            `
+                )
+                .join('') +
+            '<div class="exact-setup-hint">Run Hardware Detective below and paste output to lock in exact model, BIOS &amp; serial numbers.</div>';
+    }
+
+    exactCopyBtn?.addEventListener('click', () => {
+        copyText(buildSetupSummaryText(), exactCopyBtn);
+    });
+
+    exactClearBtn?.addEventListener('click', () => {
+        delete profile.exactSpecs;
+        delete profile.rawSpecInput;
+        if (parseInput) parseInput.value = '';
+        if (parseStatus) parseStatus.textContent = '';
+        save();
+        renderExactSetupCard();
+    });
+
+    function parseSpecSegments(raw: string): ExactHardwareSpecs {
+        const specs: ExactHardwareSpecs = { capturedAt: Date.now() };
+        const parts = raw.split('|');
+        for (const segment of parts) {
+            const colonIdx = segment.indexOf(':');
+            if (colonIdx === -1) continue;
+            const key = segment.slice(0, colonIdx).trim().toLowerCase();
+            const val = segment.slice(colonIdx + 1).trim();
+            if (!val) continue;
+
+            if (key === 'form') specs.form = val;
+            else if (key === 'model') specs.model = val;
+            else if (key === 'os') specs.os = val;
+            else if (key === 'mobo') specs.mobo = val;
+            else if (key === 'bios') specs.bios = val;
+            else if (key === 'serial') specs.serial = val;
+            else if (key === 'cpu') specs.cpu = val;
+            else if (key === 'gpu') specs.gpu = val;
+            else if (key === 'ram') specs.ram = val;
+            else if (key === 'disk') specs.disk = val;
+            else if (key === 'net') specs.net = val;
+        }
+        return specs;
+    }
+
     function parseHardwareString(raw: string): void {
-        const text = raw.toLowerCase().replace(/\^/g, ' ');
+        const trimmedRaw = raw.trim();
+        const text = trimmedRaw.toLowerCase().replace(/\^/g, ' ');
+        const parsedSpecs = parseSpecSegments(trimmedRaw);
+
         let detectedMobo = false;
         let detectedCpu = false;
         let detectedGpu = false;
         let detectedRam = false;
 
+        const formField = (parsedSpecs.form ?? '').toLowerCase();
+        const diskField = (parsedSpecs.disk ?? '').toLowerCase();
+        const netField = (parsedSpecs.net ?? '').toLowerCase();
+        const osField = (parsedSpecs.os ?? '').toLowerCase();
+        const cpuField = (parsedSpecs.cpu ?? '').toLowerCase() || text;
+        const gpuField = (parsedSpecs.gpu ?? '').toLowerCase() || text;
+        const ramField = (parsedSpecs.ram ?? '').toLowerCase() || text;
+
         // 1. FORM FACTOR, STORAGE & NETWORK
-        if (text.includes('form: laptop')) {
+        if (formField.includes('laptop')) {
             profile.formFactor = 'laptop';
-        } else if (text.includes('form: desktop')) {
+        } else if (formField.includes('desktop')) {
             profile.formFactor = 'desktop';
         } else if (
             /lnvnb|ideapad|thinkpad|legion|inspiron|xps|latitude|vivobook|zenbook|\d{4}[uh]\b|\bhx\b|\bhs\b/.test(text)
@@ -744,48 +1197,57 @@ export function initWindowsOptimizer(): void {
             profile.formFactor = 'desktop';
         }
 
-        if (text.includes('disk: hdd') && !text.includes('nvme') && !text.includes('ssd')) {
+        if (diskField.includes('hdd') && !diskField.includes('nvme') && !diskField.includes('ssd')) {
             profile.storage = 'hdd';
-        } else if (text.includes('sata-ssd') && !text.includes('nvme')) {
+        } else if (diskField.includes('sata-ssd') && !diskField.includes('nvme')) {
             profile.storage = 'sata-ssd';
+        } else if (text.includes('disk: hdd') && !text.includes('nvme') && !text.includes('ssd')) {
+            profile.storage = 'hdd';
         } else {
             profile.storage = 'nvme';
         }
 
-        if (text.includes('net: wi-fi') && text.includes('ethernet')) {
+        const netSource = netField || text;
+        const hasWifi = /wi-fi|wireless|802\.11|wlan/.test(netSource);
+        const hasEth = netSource.includes('ethernet');
+        if (hasWifi && hasEth) {
             profile.network = 'both';
-        } else if (text.includes('net: wi-fi')) {
+        } else if (hasWifi) {
             profile.network = 'wifi';
-        } else if (text.includes('net: ethernet')) {
+        } else if (hasEth) {
             profile.network = 'ethernet';
         } else {
             profile.network = profile.formFactor === 'laptop' ? 'wifi' : 'ethernet';
         }
 
         // 2. CPU ARCHITECTURE
-        if (/7900x3d|7950x3d|9900x3d|9950x3d/.test(text)) {
+        if (/7900x3d|7950x3d|9900x3d|9950x3d/.test(cpuField)) {
             profile.cpu = 'amd-x3d-dual';
             detectedCpu = true;
-        } else if (/5700x3d|5800x3d|7800x3d|9800x3d|x3d/.test(text)) {
+        } else if (/5700x3d|5800x3d|7800x3d|9800x3d|x3d/.test(cpuField)) {
             profile.cpu = 'amd-x3d-single';
             detectedCpu = true;
         } else if (
-            text.includes('ryzen') ||
-            text.includes('threadripper') ||
-            (text.includes('amd') && !text.includes('radeon'))
+            cpuField.includes('ryzen') ||
+            cpuField.includes('threadripper') ||
+            (cpuField.includes('amd') && !cpuField.includes('radeon'))
         ) {
             profile.cpu = 'amd-standard';
             detectedCpu = true;
-        } else if (text.includes('core(tm) ultra') || text.includes('core ultra')) {
+        } else if (cpuField.includes('core(tm) ultra') || cpuField.includes('core ultra')) {
             profile.cpu = 'intel-core-ultra';
             detectedCpu = true;
-        } else if (text.includes('13th gen') || text.includes('14th gen') || /i[3579]-1[34]\d{2,3}/.test(text)) {
+        } else if (
+            cpuField.includes('13th gen') ||
+            cpuField.includes('14th gen') ||
+            /i[3579]-1[34]\d{2,3}/.test(cpuField)
+        ) {
             profile.cpu = 'intel-raptor';
             detectedCpu = true;
-        } else if (text.includes('12th gen') || /i[3579]-12\d{2,3}/.test(text)) {
+        } else if (cpuField.includes('12th gen') || /i[3579]-12\d{2,3}/.test(cpuField)) {
             profile.cpu = 'intel-alder';
             detectedCpu = true;
-        } else if (text.includes('intel') || /i[3579]-/.test(text) || text.includes('xeon')) {
+        } else if (cpuField.includes('intel') || /i[3579]-/.test(cpuField) || cpuField.includes('xeon')) {
             profile.cpu = 'intel-legacy';
             detectedCpu = true;
         }
@@ -847,12 +1309,10 @@ export function initWindowsOptimizer(): void {
         }
 
         // 4. GPU & HYBRID OPTIMUS DETECTION
-        const gpuSectionMatch = /gpu:\s*([^|]+)/i.exec(text);
-        const gpuText = gpuSectionMatch?.[1] ?? text;
         const hasDedicated = /nvidia|geforce|rtx|gtx|mx\d{3}|radeon rx|intel\(r\) arc a\d|intel\(r\) arc b\d/.test(
-            gpuText
+            gpuField
         );
-        const hasIntegrated = /uhd graphics|hd graphics|iris|vega|680m|780m|890m|radeon\(tm\) graphics/.test(gpuText);
+        const hasIntegrated = /uhd graphics|hd graphics|iris|vega|680m|780m|890m|radeon\(tm\) graphics/.test(gpuField);
         profile.hasHybridIgpu = hasDedicated && hasIntegrated;
 
         let bestMatch: GpuModelSpec | null = null;
@@ -860,7 +1320,7 @@ export function initWindowsOptimizer(): void {
         for (const gpu of GPU_DATABASE) {
             if (hasDedicated && (gpu.family === 'intel-igpu' || gpu.family === 'amd-igpu')) continue;
             for (const kw of gpu.keywords) {
-                if (gpuText.includes(kw) && kw.length > longestLen) {
+                if (gpuField.includes(kw) && kw.length > longestLen) {
                     bestMatch = gpu;
                     longestLen = kw.length;
                 }
@@ -872,9 +1332,10 @@ export function initWindowsOptimizer(): void {
         }
 
         // 5. RAM DETECTION
-        const ramMatch = /(\d+)\s*gb\s*(?:lp)?(ddr[345])\s*@\s*(\d+)\s*mhz/i.exec(text);
-        const isSingleStick = text.includes('single-channel') || text.includes('1 stick');
-        const isQuadSticks = text.includes('4 sticks');
+        const ramMatch = /(\d+)\s*gb\s*(?:lp)?(ddr[345])\s*@\s*(\d+)\s*mhz/i.exec(ramField);
+        const isSingleStick =
+            ramField.includes('single-channel') || ramField.includes('1 stick') || ramField.includes('(1/');
+        const isQuadSticks = ramField.includes('4 sticks') || ramField.includes('(4/');
 
         if (ramMatch?.[1] && ramMatch[2] && ramMatch[3]) {
             const totalGb = parseInt(ramMatch[1], 10);
@@ -901,11 +1362,34 @@ export function initWindowsOptimizer(): void {
             }
         }
 
-        // 6. RECOMMENDED OS ALIGNMENT
-        if (profile.cpu === 'intel-alder' || profile.cpu === 'intel-raptor' || profile.cpu === 'intel-core-ultra') {
+        // 6. OS ALIGNMENT (Prefer detected OS if provided in script output)
+        if (osField.includes('windows 11')) {
+            profile.os = 'win11';
+        } else if (osField.includes('windows 10')) {
+            profile.os = 'win10';
+        } else if (
+            profile.cpu === 'intel-alder' ||
+            profile.cpu === 'intel-raptor' ||
+            profile.cpu === 'intel-core-ultra'
+        ) {
             profile.os = 'win11';
         } else if (profile.gpuId.includes('1070') || profile.gpuId.includes('1080') || profile.gpuId.includes('1060')) {
             profile.os = 'win10';
+        }
+
+        // 7. PERSIST EXACT HARDWARE SPECS & RAW INPUT
+        if (detectedCpu || detectedGpu || detectedRam || detectedMobo || Object.keys(parsedSpecs).length > 1) {
+            profile.rawSpecInput = trimmedRaw;
+            profile.exactSpecs = parsedSpecs;
+        }
+
+        if (biosPasteInput) {
+            const modelOrMobo = parsedSpecs.model ?? parsedSpecs.mobo ?? '';
+            const biosPart = parsedSpecs.bios ? ` | BIOS: ${parsedSpecs.bios}` : '';
+            if (modelOrMobo) {
+                biosPasteInput.value = `${modelOrMobo}${biosPart}`.trim();
+                updateBiosLookupLink();
+            }
         }
 
         if (osSelect) osSelect.value = profile.os;
@@ -934,7 +1418,7 @@ export function initWindowsOptimizer(): void {
                 .join(' · ');
             parseStatus.textContent =
                 detectedCpu || detectedGpu || detectedRam
-                    ? `✓ Auto-Matched: ${hits}`
+                    ? `✓ Auto-Matched & Saved: ${hits}`
                     : 'Could not match hardware string. Select manually.';
             parseStatus.style.color =
                 detectedCpu || detectedGpu || detectedRam ? 'var(--accent-brand)' : 'var(--accent-rose)';
@@ -1471,6 +1955,7 @@ export function initWindowsOptimizer(): void {
     }
 
     function renderAll(): void {
+        renderExactSetupCard();
         renderAdvisoryBanner();
         renderPhase1();
         renderPhase2();

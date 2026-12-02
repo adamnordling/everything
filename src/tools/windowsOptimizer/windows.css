@@ -41,12 +41,131 @@
     flex-shrink: 0;
 }
 
-.winopt-profile-selectors {
+.winopt-hero-workbench {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-    gap: 10px;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 16px;
+    align-items: stretch;
     width: 100%;
     min-width: 0;
+}
+
+@media (max-width: 960px) {
+    .winopt-hero-workbench {
+        grid-template-columns: 1fr;
+    }
+}
+
+.winopt-profile-selectors {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    width: 100%;
+    min-width: 0;
+    align-content: start;
+}
+
+@media (max-width: 560px) {
+    .winopt-profile-selectors {
+        grid-template-columns: 1fr;
+    }
+}
+
+.winopt-exact-setup-card {
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.exact-setup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.exact-setup-title {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.exact-setup-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.exact-setup-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+}
+
+.exact-spec-row {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+
+.exact-spec-row:hover {
+    background: var(--bg-hover);
+}
+
+.exact-spec-k {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.exact-spec-v {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.exact-spec-v.warn {
+    color: var(--accent-rose);
+    font-weight: 700;
+}
+
+.exact-setup-hint {
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border-subtle);
+    font-size: 0.69rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.pill-badge.is-verified {
+    background: rgba(16, 185, 129, 0.14);
+    color: var(--accent-mint);
+    font-weight: 800;
 }
 
 .selector-field {

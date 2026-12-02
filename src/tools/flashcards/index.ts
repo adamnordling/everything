@@ -275,7 +275,7 @@ export function initFlashcards(): void {
             cardSurface?.classList.toggle('flipped', isFlipped);
             cardSurface?.classList.toggle('hide-visual-unflipped', !card.isHotkey);
             if (!isFlipped && cardSurface) {
-                void cardSurface.offsetWidth;
+                cardSurface.getBoundingClientRect();
             }
 
             if (cardTopicEl) {
