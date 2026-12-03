@@ -7,6 +7,18 @@
         padding: 0;
     }
 
+    ::selection {
+        background: rgba(180, 201, 228, 0.28);
+        color: #ffffff;
+    }
+
+    html.drawer-scroll-lock,
+    html.drawer-scroll-lock body {
+        overflow: hidden;
+        height: 100%;
+        overscroll-behavior: none;
+    }
+
     html,
     body {
         overflow-x: hidden;

@@ -73,11 +73,13 @@ function saveNavState(touchActivity: boolean): void {
 export function closeMobileDrawer(): void {
     sidebar?.classList.remove('drawer-open');
     backdrop?.classList.remove('active');
+    document.documentElement.classList.remove('drawer-scroll-lock');
 }
 
 export function openMobileDrawer(): void {
     sidebar?.classList.add('drawer-open');
     backdrop?.classList.add('active');
+    document.documentElement.classList.add('drawer-scroll-lock');
 }
 
 export async function switchView(targetView: string, restoreScroll = false): Promise<void> {
@@ -162,6 +164,20 @@ export function initRouter(): void {
 
     window.addEventListener('keydown', (e: KeyboardEvent) => {
         if (e.key === 'Escape' && sidebar?.classList.contains('drawer-open')) {
+            closeMobileDrawer();
+        }
+    });
+
+    backdrop?.addEventListener(
+        'touchmove',
+        (e: TouchEvent): void => {
+            e.preventDefault();
+        },
+        { passive: false }
+    );
+
+    window.addEventListener('resize', (): void => {
+        if (window.innerWidth > 1024 && sidebar?.classList.contains('drawer-open')) {
             closeMobileDrawer();
         }
     });

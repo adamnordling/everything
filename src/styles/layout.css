@@ -10,6 +10,29 @@
         background: transparent;
     }
 
+    /* LOCK TEXT DRAGGING */
+
+    .app-sidebar,
+    .mobile-top-bar,
+    .app-workstation-footer,
+    #view-dashboard {
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    #view-dashboard input,
+    #view-dashboard textarea,
+    #view-dashboard .telemetry-vertical-hud,
+    #view-dashboard .st-active-view,
+    #view-dashboard .telemetry-ping {
+        -webkit-user-select: text;
+        user-select: text;
+    }
+
+    .mobile-tools-toggle-btn {
+        display: none;
+    }
+
     /* UNIFIED 2-COLUMN DASHBOARD GRID */
     .dashboard-stage-grid {
         display: grid;
@@ -85,6 +108,7 @@
     /* MOBILE TOP BAR */
     .mobile-top-bar {
         display: none;
+        position: relative;
         width: 100%;
         height: 56px;
         background: var(--bg-mobile-bar);
@@ -112,9 +136,13 @@
     }
 
     .mobile-brand {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
         display: flex;
         align-items: center;
         gap: 10px;
+        pointer-events: none;
     }
 
     .mobile-actions {
@@ -138,6 +166,7 @@
     .sidebar-backdrop.active {
         display: block !important;
         pointer-events: auto !important;
+        touch-action: none;
     }
 
     /* SIDEBAR */
@@ -248,6 +277,7 @@
         display: flex;
         flex-direction: column;
         gap: 3px;
+        overscroll-behavior: contain;
     }
 
     .nav-section-title {
@@ -700,9 +730,78 @@
             flex-direction: column !important;
             gap: 22px;
         }
+
+        .telemetry-vertical-hud {
+            max-height: none !important;
+            overflow-y: visible !important;
+            padding-right: 0 !important;
+            padding-bottom: 0 !important;
+            -webkit-mask-image: none !important;
+            mask-image: none !important;
+        }
     }
 
     @media (max-width: 768px) {
+        /* 5. MOBILE COLLAPSIBLE DROPDOWN (With gap below Routine) */
+        .mobile-tools-toggle-btn {
+            order: 5 !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: var(--bg-inner-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--card-radius);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition:
+                background 0.15s ease,
+                border-color 0.15s ease;
+        }
+
+        .mobile-tools-toggle-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-bold);
+        }
+
+        #view-dashboard:not(.mobile-tools-open) .telemetry-block,
+        #view-dashboard:not(.mobile-tools-open) .converter-stacked-module {
+            display: none !important;
+        }
+
+        /* 6. TELEMETRY HUD */
+        .telemetry-block {
+            order: 6 !important;
+            padding-bottom: 10px !important;
+            border-bottom: none !important;
+        }
+
+        /* 7. TIME CONVERTER */
+        .converter-stacked-module {
+            order: 7 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+            background: transparent !important;
+            border: none !important;
+            border-top: 1px solid var(--line-layout) !important;
+            border-radius: 0 !important;
+            padding: 10px 0 0 0 !important;
+        }
+        .telemetry-vertical-hud {
+            max-height: none;
+            overflow-y: visible;
+            padding-right: 0;
+            padding-bottom: 0;
+            -webkit-mask-image: none;
+            mask-image: none;
+        }
+
         .app-workstation-footer {
             padding: 20px 0 16px 0;
         }
@@ -802,6 +901,7 @@
             width: 280px !important;
             max-width: 85vw !important;
             height: 100vh !important;
+            height: 100dvh !important;
             z-index: 1001 !important;
             transform: translateX(-100%);
             transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
@@ -896,29 +996,32 @@
         }
 
         /* 4. DEADLINES, TASKS, HABITS */
+        /* 4. DEADLINES, TASKS, WATER, ROUTINE */
         .deadlines-agenda-item,
         .tasks-agenda-item,
+        .water-agenda-item,
         .habits-agenda-item {
             order: 4 !important;
         }
 
-        /* 5. TIME CONVERTER */
-        .converter-stacked-module {
+        /* 5. TELEMETRY HUD */
+        .telemetry-block {
             order: 5 !important;
+            padding-bottom: 10px !important;
+            border-bottom: none !important;
+        }
+
+        /* 6. TIME CONVERTER (Under Telemetry, same clean style as desktop) */
+        .converter-stacked-module {
+            order: 6 !important;
             display: flex !important;
             flex-direction: column !important;
             gap: 8px !important;
-            background: var(--bg-surface) !important;
-            border: 1px solid var(--border-subtle) !important;
-            border-radius: var(--card-radius) !important;
-            padding: 12px 14px !important;
-        }
-
-        /* 6. TELEMETRY HUD */
-        .telemetry-block {
-            order: 6 !important;
-            padding-bottom: 14px !important;
-            border-bottom: none !important;
+            background: transparent !important;
+            border: none !important;
+            border-top: 1px solid var(--line-layout) !important;
+            border-radius: 0 !important;
+            padding: 10px 0 0 0 !important;
         }
 
         /* 7. HIDE SCRATCHPAD ON MOBILE */

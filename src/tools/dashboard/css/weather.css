@@ -153,10 +153,14 @@
 .hourly-strip {
     display: flex;
     gap: 8px;
+    width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
     padding-bottom: 6px;
     margin-top: 6px;
-    min-height: 64px; /* Pre-allocates 24-hr strip space so API arrival doesn't shift the page */
+    min-height: 64px;
     contain: layout;
     scrollbar-width: thin;
     scrollbar-color: var(--border-bold) transparent;
@@ -296,5 +300,7 @@
     /* Bottom: Full-width 24-Hour Trajectory */
     .weather-block > div:last-child {
         grid-area: trajectory !important;
+        min-width: 0 !important;
+        width: 100% !important;
     }
 }

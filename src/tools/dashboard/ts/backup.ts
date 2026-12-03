@@ -11,6 +11,7 @@ const BACKUP_KEYS = [
     'everything_winopt_profile_v11',
     'everything_dev_handbook_v10',
     'everything_brainlab_v1',
+    'everything_water_v1',
     'wx_lat',
     'wx_lon',
     'wx_city',

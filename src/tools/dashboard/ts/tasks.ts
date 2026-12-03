@@ -1,11 +1,12 @@
 // =============================================================================
-// DEADLINES, DAILY TASKS & HABIT ROUTINE ENGINE
+// DEADLINES, TASKS & ROUTINE ENGINE
 // =============================================================================
 
 export interface Deadline {
     id: string;
     title: string;
     dueDate: string; // YYYY-MM-DD
+    dueTime?: string; // Optional HH:MM
 }
 
 export interface DailyTask {
@@ -18,7 +19,10 @@ export interface RoutineHabit {
     id: string;
     title: string;
     history: Record<string, boolean>; // 'YYYY-MM-DD': true/false
+    completedAt?: Record<string, number>; // 'YYYY-MM-DD': epoch ms
 }
+
+type DeadlineUrgency = 'overdue' | 'critical' | 'soon' | 'upcoming' | 'normal';
 
 const SVG = {
     grip: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="7 9 12 4 17 9"></polyline><polyline points="7 15 12 20 17 15"></polyline></svg>`,
@@ -33,13 +37,196 @@ function generateId(): string {
     return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateStr: string) => void } {
+function getTodayKey(now = new Date()): string {
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function formatClockTime(epochMs: number): string {
+    const d = new Date(epochMs);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function formatElapsedSpan(ms: number): string {
+    const totalMins = Math.max(0, Math.round(ms / 60000));
+    if (totalMins < 1) return '<1m';
+    const hrs = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+    if (hrs > 0) return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
+    return `${totalMins}m`;
+}
+
+function getDeadlineTimestamp(item: Deadline): number {
+    const [y, m, d] = item.dueDate.split('-').map(Number);
+    if (!y || !m || !d) return Date.now();
+    if (item.dueTime && /^\d{2}:\d{2}$/.test(item.dueTime)) {
+        const [hh, mm] = item.dueTime.split(':').map(Number);
+        return new Date(y, m - 1, d, hh, mm, 0).getTime();
+    }
+    return new Date(y, m - 1, d, 23, 59, 59).getTime();
+}
+
+function getDeadlineBadgeInfo(item: Deadline): { text: string; urgency: DeadlineUrgency } {
+    const targetMs = getDeadlineTimestamp(item);
+    const now = new Date();
+    const diffMs = targetMs - now.getTime();
+    const hasTime = Boolean(item.dueTime && /^\d{2}:\d{2}$/.test(item.dueTime));
+
+    if (diffMs < 0) {
+        const agoMs = Math.abs(diffMs);
+        if (hasTime && agoMs < 86400000) {
+            const h = Math.floor(agoMs / 3600000);
+            const m = Math.floor((agoMs % 3600000) / 60000);
+            return { text: h > 0 ? `Overdue ${h}h` : `Overdue ${Math.max(1, m)}m`, urgency: 'overdue' };
+        }
+        const daysAgo = Math.max(1, Math.floor(agoMs / 86400000));
+        return { text: daysAgo === 1 ? 'Overdue 1d' : `Overdue ${daysAgo}d`, urgency: 'overdue' };
+    }
+
+    if (hasTime) {
+        const totalMins = Math.ceil(diffMs / 60000);
+        const totalHours = Math.floor(totalMins / 60);
+        const remMins = totalMins % 60;
+
+        if (totalHours < 6) {
+            return {
+                text: totalHours > 0 ? `in ${totalHours}h ${remMins}m` : `in ${Math.max(1, remMins)}m`,
+                urgency: 'critical'
+            };
+        }
+        if (totalHours <= 24) {
+            return { text: `in ${totalHours}h ${remMins}m`, urgency: 'soon' };
+        }
+        if (totalHours <= 72) {
+            const d = Math.floor(totalHours / 24);
+            const h = totalHours % 24;
+            return { text: h > 0 ? `${d}d ${h}h left` : `${d}d left`, urgency: 'upcoming' };
+        }
+        const days = Math.floor(totalHours / 24);
+        return { text: `${days}d left`, urgency: 'normal' };
+    }
+
+    // Date-only deadline
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const [y, m, d] = item.dueDate.split('-').map(Number);
+    const dueStart = new Date(y, m - 1, d).getTime();
+    const diffDays = Math.round((dueStart - todayStart) / 86400000);
+
+    if (diffDays === 0) return { text: 'Due Today', urgency: 'critical' };
+    if (diffDays === 1) return { text: 'Tomorrow', urgency: 'soon' };
+    if (diffDays <= 3) return { text: `${diffDays}d left`, urgency: 'upcoming' };
+    return { text: `${diffDays}d left`, urgency: 'normal' };
+}
+
+function parseInsertedDeadlines(raw: string): Deadline[] {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+
+    if (trimmed.startsWith('[')) {
+        try {
+            const parsed: unknown = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) {
+                const out: Deadline[] = [];
+                for (const entry of parsed) {
+                    if (typeof entry !== 'object' || entry === null) continue;
+                    const rec = entry as Partial<Deadline>;
+                    if (
+                        typeof rec.title === 'string' &&
+                        rec.title.trim() &&
+                        typeof rec.dueDate === 'string' &&
+                        /^\d{4}-\d{2}-\d{2}$/.test(rec.dueDate)
+                    ) {
+                        out.push({
+                            id: generateId(),
+                            title: rec.title.trim(),
+                            dueDate: rec.dueDate,
+                            dueTime:
+                                typeof rec.dueTime === 'string' && /^\d{2}:\d{2}$/.test(rec.dueTime)
+                                    ? rec.dueTime
+                                    : undefined
+                        });
+                    }
+                }
+                return out;
+            }
+        } catch {
+            // Fallback to line parsing
+        }
+    }
+
+    const lines = trimmed.split(/\r?\n/);
+    const out: Deadline[] = [];
+    for (const line of lines) {
+        const clean = line.trim();
+        if (!clean) continue;
+        const pipeParts = clean.split('|').map(p => p.trim());
+        if (pipeParts.length >= 2 && /^\d{4}-\d{2}-\d{2}$/.test(pipeParts[1])) {
+            out.push({
+                id: generateId(),
+                title: pipeParts[0] || 'Deadline',
+                dueDate: pipeParts[1],
+                dueTime: pipeParts[2] && /^\d{2}:\d{2}$/.test(pipeParts[2]) ? pipeParts[2] : undefined
+            });
+            continue;
+        }
+        const dateMatch = /(\d{4}-\d{2}-\d{2})/.exec(clean);
+        if (dateMatch) {
+            const timeMatch = /\b(\d{2}:\d{2})\b/.exec(clean);
+            const title = clean
+                .replace(dateMatch[1], '')
+                .replace(timeMatch?.[1] ?? '', '')
+                .replace(/[|,-]+$/, '')
+                .trim();
+            if (title) {
+                out.push({
+                    id: generateId(),
+                    title,
+                    dueDate: dateMatch[1],
+                    dueTime: timeMatch?.[1]
+                });
+            }
+        }
+    }
+    return out;
+}
+
+function parseInsertedRoutine(raw: string): string[] {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+    if (trimmed.startsWith('[')) {
+        try {
+            const parsed: unknown = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) {
+                return parsed.map(item => (typeof item === 'string' ? item.trim() : '')).filter(Boolean);
+            }
+        } catch {
+            // Fallback to line splitting below
+        }
+    }
+    return trimmed
+        .split(/\r?\n|,/)
+        .map(line => line.replace(/^[-*•\d.)\s]+/, '').trim())
+        .filter(Boolean);
+}
+
+export function initTasks(
+    onDataChanged?: () => void,
+    onMidnightRollover?: () => void
+): { setDeadlineDate: (dateStr: string) => void } {
     // 1. DEADLINES
     const dForm = document.getElementById('deadline-form') as HTMLFormElement | null;
     const dTitle = document.getElementById('deadline-input-title') as HTMLInputElement | null;
     const dDate = document.getElementById('deadline-input-date') as HTMLInputElement | null;
+    const dTime = document.getElementById('deadline-input-time') as HTMLInputElement | null;
     const dStream = document.getElementById('deadlines-stream');
     const dEmpty = document.getElementById('deadlines-empty');
+
+    const dCopyBtn = document.getElementById('deadline-copy-btn');
+    const dInsertToggleBtn = document.getElementById('deadline-insert-toggle-btn');
+    const dInsertBox = document.getElementById('deadline-insert-box');
+    const dInsertInput = document.getElementById('deadline-insert-input') as HTMLTextAreaElement | null;
+    const dInsertAppendBtn = document.getElementById('deadline-insert-append-btn');
+    const dInsertReplaceBtn = document.getElementById('deadline-insert-replace-btn');
+    const dInsertCancelBtn = document.getElementById('deadline-insert-cancel-btn');
 
     let deadlines: Deadline[] = [];
     const savedDeadlines = localStorage.getItem('everything_deadlines_v2');
@@ -50,6 +237,10 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
             deadlines = [];
         }
     }
+
+    const persistDeadlines = (): void => {
+        localStorage.setItem('everything_deadlines_v2', JSON.stringify(deadlines));
+    };
 
     function renderDeadlines(): void {
         if (!dStream || !dEmpty) return;
@@ -63,29 +254,35 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
         }
 
         dEmpty.style.display = 'none';
-        deadlines.sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
+        deadlines.sort((a, b) => getDeadlineTimestamp(a) - getDeadlineTimestamp(b));
 
         deadlines.forEach(item => {
-            const row = document.createElement('div');
-            row.className = 'deadline-row';
+            const { text: badgeText, urgency } = getDeadlineBadgeInfo(item);
 
-            const daysLeft = Math.ceil((new Date(item.dueDate).getTime() - Date.now()) / 86400000);
-            const badgeText = daysLeft < 0 ? 'Overdue' : daysLeft === 0 ? 'Due Today' : `${daysLeft}d left`;
+            const row = document.createElement('div');
+            row.className = `deadline-row urgency-${urgency}`;
 
             const contentDiv = document.createElement('div');
+            contentDiv.className = 'deadline-info-left';
+
             const titleSpan = document.createElement('span');
-            titleSpan.style.fontWeight = '600';
+            titleSpan.className = 'deadline-title-text';
             titleSpan.textContent = item.title;
 
+            const whenLabel = item.dueTime ? `${item.dueDate} · ${item.dueTime}` : item.dueDate;
             const metaSpan = document.createElement('span');
-            metaSpan.style.fontFamily = 'var(--font-mono)';
-            metaSpan.style.fontSize = '0.75rem';
-            metaSpan.style.color = 'var(--text-muted)';
-            metaSpan.style.marginLeft = '8px';
-            metaSpan.textContent = `(${item.dueDate} · ${badgeText})`;
+            metaSpan.className = 'deadline-when-text';
+            metaSpan.textContent = whenLabel;
 
             contentDiv.appendChild(titleSpan);
             contentDiv.appendChild(metaSpan);
+
+            const rightGroup = document.createElement('div');
+            rightGroup.className = 'deadline-right-group';
+
+            const badge = document.createElement('span');
+            badge.className = `deadline-urgency-pill urgency-${urgency}`;
+            badge.textContent = badgeText;
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
@@ -93,36 +290,87 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
             delBtn.setAttribute('aria-label', 'Delete deadline');
             delBtn.innerHTML = SVG.delete;
 
-            delBtn.addEventListener('click', () => {
+            delBtn.addEventListener('click', (): void => {
                 deadlines = deadlines.filter(d => d.id !== item.id);
-                localStorage.setItem('everything_deadlines_v2', JSON.stringify(deadlines));
+                persistDeadlines();
                 renderDeadlines();
                 if (onDataChanged) onDataChanged();
             });
 
+            rightGroup.appendChild(badge);
+            rightGroup.appendChild(delBtn);
+
             row.appendChild(contentDiv);
-            row.appendChild(delBtn);
+            row.appendChild(rightGroup);
             dStream.appendChild(row);
         });
     }
 
-    dForm?.addEventListener('submit', e => {
+    dForm?.addEventListener('submit', (e: SubmitEvent): void => {
         e.preventDefault();
         if (!dTitle?.value || !dDate?.value) return;
+        const timeVal = dTime?.value.trim();
         deadlines.push({
             id: generateId(),
             title: dTitle.value.trim(),
-            dueDate: dDate.value
+            dueDate: dDate.value,
+            dueTime: timeVal ? timeVal : undefined
         });
-        localStorage.setItem('everything_deadlines_v2', JSON.stringify(deadlines));
+        persistDeadlines();
         renderDeadlines();
         if (onDataChanged) onDataChanged();
         dTitle.value = '';
+        if (dTime) dTime.value = '';
+    });
+
+    dCopyBtn?.addEventListener('click', (): void => {
+        if (deadlines.length === 0) return;
+        const exportArr = deadlines.map(d => ({
+            title: d.title,
+            dueDate: d.dueDate,
+            ...(d.dueTime ? { dueTime: d.dueTime } : {})
+        }));
+        void navigator.clipboard.writeText(JSON.stringify(exportArr));
+        const orig = dCopyBtn.textContent;
+        dCopyBtn.textContent = '✓ Copied!';
+        window.setTimeout((): void => {
+            dCopyBtn.textContent = orig;
+        }, 1400);
+    });
+
+    dInsertToggleBtn?.addEventListener('click', (): void => {
+        if (!dInsertBox) return;
+        const hidden = dInsertBox.classList.toggle('is-hidden');
+        if (!hidden) dInsertInput?.focus();
+    });
+
+    dInsertCancelBtn?.addEventListener('click', (): void => {
+        dInsertBox?.classList.add('is-hidden');
+    });
+
+    const applyInsertedDeadlines = (replaceAll: boolean): void => {
+        if (!dInsertInput) return;
+        const parsed = parseInsertedDeadlines(dInsertInput.value);
+        if (parsed.length === 0) return;
+        deadlines = replaceAll ? parsed : [...deadlines, ...parsed];
+        persistDeadlines();
+        dInsertInput.value = '';
+        dInsertBox?.classList.add('is-hidden');
+        renderDeadlines();
+        if (onDataChanged) onDataChanged();
+    };
+
+    dInsertAppendBtn?.addEventListener('click', (): void => {
+        applyInsertedDeadlines(false);
+    });
+
+    dInsertReplaceBtn?.addEventListener('click', (): void => {
+        applyInsertedDeadlines(true);
     });
 
     renderDeadlines();
 
-    // 2. DAILY TASKS (Clean initial state)
+    // 2. TASKS
     const tForm = document.getElementById('daily-task-form') as HTMLFormElement | null;
     const tInput = document.getElementById('daily-task-input') as HTMLInputElement | null;
     const tStream = document.getElementById('daily-task-stream');
@@ -144,7 +392,7 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
         if (dailyTasks.length === 0) {
             const emptyNotice = document.createElement('div');
             emptyNotice.className = 'empty-state-notice';
-            emptyNotice.textContent = 'No daily tasks logged. Add your first task above.';
+            emptyNotice.textContent = 'No tasks logged. Add your first task above.';
             tStream.appendChild(emptyNotice);
             return;
         }
@@ -158,7 +406,16 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
             check.className = 'task-check-custom';
             check.checked = task.isDone;
 
-            check.addEventListener('change', () => {
+            const toggleTask = (): void => {
+                task.isDone = !task.isDone;
+                localStorage.setItem('everything_tasks_v2', JSON.stringify(dailyTasks));
+                renderTasks();
+            };
+
+            check.addEventListener('click', (e: MouseEvent): void => {
+                e.stopPropagation();
+            });
+            check.addEventListener('change', (): void => {
                 task.isDone = check.checked;
                 localStorage.setItem('everything_tasks_v2', JSON.stringify(dailyTasks));
                 renderTasks();
@@ -175,10 +432,15 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
             del.className = 'icon-action-btn btn-delete';
             del.innerHTML = SVG.delete;
 
-            del.addEventListener('click', () => {
+            del.addEventListener('click', (e: MouseEvent): void => {
+                e.stopPropagation();
                 dailyTasks = dailyTasks.filter(t => t.id !== task.id);
                 localStorage.setItem('everything_tasks_v2', JSON.stringify(dailyTasks));
                 renderTasks();
+            });
+
+            row.addEventListener('click', (): void => {
+                toggleTask();
             });
 
             row.appendChild(check);
@@ -188,7 +450,7 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
         });
     }
 
-    tForm?.addEventListener('submit', e => {
+    tForm?.addEventListener('submit', (e: SubmitEvent): void => {
         e.preventDefault();
         if (!tInput?.value) return;
         dailyTasks.push({
@@ -203,10 +465,20 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
 
     renderTasks();
 
-    // 3. MORNING ROUTINES (Clean initial state)
+    // 3. ROUTINE (Resets at 00:00, tracks timestamps & total time, syncs Calendar heatmap)
     const habitForm = document.getElementById('habit-add-form') as HTMLFormElement | null;
     const habitInput = document.getElementById('habit-add-input') as HTMLInputElement | null;
     const hStream = document.getElementById('habits-stream');
+    const summaryBar = document.getElementById('routine-summary-bar');
+
+    const copyRoutineBtn = document.getElementById('routine-copy-btn');
+    const insertToggleBtn = document.getElementById('routine-insert-toggle-btn');
+    const refreshRoutineBtn = document.getElementById('routine-refresh-btn');
+    const insertBox = document.getElementById('routine-insert-box');
+    const insertTextarea = document.getElementById('routine-insert-input') as HTMLTextAreaElement | null;
+    const insertAppendBtn = document.getElementById('routine-insert-append-btn');
+    const insertReplaceBtn = document.getElementById('routine-insert-replace-btn');
+    const insertCancelBtn = document.getElementById('routine-insert-cancel-btn');
 
     let habits: RoutineHabit[] = [];
     const savedHabits = localStorage.getItem('everything_habits_v2');
@@ -218,6 +490,84 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
         }
     }
 
+    const persistHabits = (): void => {
+        localStorage.setItem('everything_habits_v2', JSON.stringify(habits));
+        if (onDataChanged) onDataChanged();
+    };
+
+    let lastDragEndAt = 0;
+
+    function startRoutineDrag(e: PointerEvent, sourceIdx: number, card: HTMLElement): void {
+        if (!hStream) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const cards = Array.from(hStream.querySelectorAll<HTMLElement>('.habit-item-card'));
+        const rects = cards.map(c => c.getBoundingClientRect());
+        if (sourceIdx < 0 || sourceIdx >= rects.length) return;
+
+        const gapPx = cards.length > 1 ? Math.max(0, rects[1].top - rects[0].bottom) : 3;
+        const cardSpan = rects[sourceIdx].height + gapPx;
+        const startY = e.clientY;
+        const initialCenterY = (rects[sourceIdx].top + rects[sourceIdx].bottom) / 2;
+        let targetIdx = sourceIdx;
+
+        card.classList.add('is-dragging');
+        hStream.classList.add('is-drag-sorting');
+
+        const onMove = (ev: PointerEvent): void => {
+            const deltaY = ev.clientY - startY;
+            card.style.transform = `translateY(${deltaY}px) scale(1.01)`;
+
+            const dragCenter = initialCenterY + deltaY;
+            let nextTarget = sourceIdx;
+            for (let i = 0; i < rects.length; i++) {
+                const mid = (rects[i].top + rects[i].bottom) / 2;
+                if (i < sourceIdx && dragCenter < mid) {
+                    nextTarget = Math.min(nextTarget, i);
+                } else if (i > sourceIdx && dragCenter > mid) {
+                    nextTarget = Math.max(nextTarget, i);
+                }
+            }
+            targetIdx = nextTarget;
+
+            cards.forEach((other, i) => {
+                if (i === sourceIdx) return;
+                if (targetIdx > sourceIdx && i > sourceIdx && i <= targetIdx) {
+                    other.style.transform = `translateY(-${cardSpan}px)`;
+                } else if (targetIdx < sourceIdx && i >= targetIdx && i < sourceIdx) {
+                    other.style.transform = `translateY(${cardSpan}px)`;
+                } else {
+                    other.style.transform = '';
+                }
+            });
+        };
+
+        const onEnd = (): void => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onEnd);
+            window.removeEventListener('pointercancel', onEnd);
+
+            lastDragEndAt = Date.now();
+            card.classList.remove('is-dragging');
+            hStream.classList.remove('is-drag-sorting');
+            cards.forEach(c => {
+                c.style.transform = '';
+            });
+
+            if (targetIdx !== sourceIdx && sourceIdx >= 0 && sourceIdx < habits.length) {
+                const moved = habits.splice(sourceIdx, 1)[0];
+                habits.splice(targetIdx, 0, moved);
+                persistHabits();
+            }
+            renderHabits();
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+    }
+
     function renderHabits(): void {
         if (!hStream) return;
         hStream.innerHTML = '';
@@ -225,23 +575,40 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
         if (habits.length === 0) {
             const emptyNotice = document.createElement('div');
             emptyNotice.className = 'empty-state-notice';
-            emptyNotice.textContent = 'No routines configured yet. Create one above.';
+            emptyNotice.textContent = 'No routine items configured yet. Create one above or click Insert.';
             hStream.appendChild(emptyNotice);
+            summaryBar?.classList.add('is-hidden');
             return;
         }
 
         const now = new Date();
         const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const todayKey = getTodayKey(now);
 
         const pastDays = [1, 2, 3].map(offset => {
             const d = new Date(now.getTime() - offset * 86400000);
-            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-            return { key, label: `${days[d.getDay()]} ${d.getDate()}` };
+            return { key: getTodayKey(d), label: `${days[d.getDay()]} ${d.getDate()}` };
         });
 
-        const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const timedEntries = habits
+            .map(h => ({ id: h.id, title: h.title, ts: h.completedAt?.[todayKey] }))
+            .filter((x): x is { id: string; title: string; ts: number } => typeof x.ts === 'number')
+            .sort((a, b) => a.ts - b.ts);
 
-        habits.forEach(habit => {
+        const deltaById = new Map<string, number>();
+        let slowestTitle = '';
+        let slowestDeltaMs = -1;
+
+        for (let i = 1; i < timedEntries.length; i++) {
+            const deltaMs = timedEntries[i].ts - timedEntries[i - 1].ts;
+            deltaById.set(timedEntries[i].id, deltaMs);
+            if (deltaMs > slowestDeltaMs) {
+                slowestDeltaMs = deltaMs;
+                slowestTitle = timedEntries[i].title;
+            }
+        }
+
+        habits.forEach((habit, index) => {
             const card = document.createElement('div');
             card.className = 'habit-item-card';
 
@@ -250,16 +617,42 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
 
             const grip = document.createElement('span');
             grip.className = 'habit-drag-grip';
+            grip.title = 'Drag to reorder';
             grip.innerHTML = SVG.grip;
+            grip.addEventListener('pointerdown', (e: PointerEvent): void => {
+                startRoutineDrag(e, index, card);
+            });
+            grip.addEventListener('click', (e: MouseEvent): void => {
+                e.stopPropagation();
+            });
 
             const check = document.createElement('input');
             check.type = 'checkbox';
             check.className = 'task-check-custom';
             check.checked = habit.history[todayKey] ?? false;
 
-            check.addEventListener('change', () => {
-                habit.history[todayKey] = check.checked;
-                localStorage.setItem('everything_habits_v2', JSON.stringify(habits));
+            const setHabitChecked = (checked: boolean): void => {
+                habit.history[todayKey] = checked;
+                if (!habit.completedAt) habit.completedAt = {};
+                if (checked) {
+                    habit.completedAt[todayKey] = Date.now();
+                } else {
+                    const nextTimes = { ...habit.completedAt };
+                    const remaining: Record<string, number> = {};
+                    for (const [k, v] of Object.entries(nextTimes)) {
+                        if (k !== todayKey) remaining[k] = v;
+                    }
+                    habit.completedAt = remaining;
+                }
+                persistHabits();
+                renderHabits();
+            };
+
+            check.addEventListener('click', (e: MouseEvent): void => {
+                e.stopPropagation();
+            });
+            check.addEventListener('change', (): void => {
+                setHabitChecked(check.checked);
             });
 
             const title = document.createElement('span');
@@ -267,15 +660,27 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
             title.style.fontSize = '0.88rem';
             title.textContent = habit.title;
 
+            const completedTs = habit.completedAt?.[todayKey];
+            const timeBadge = document.createElement('span');
+            if ((habit.history[todayKey] ?? false) && typeof completedTs === 'number') {
+                const deltaMs = deltaById.get(habit.id);
+                timeBadge.className = 'routine-time-badge';
+                timeBadge.textContent =
+                    typeof deltaMs === 'number'
+                        ? `${formatClockTime(completedTs)} (+${formatElapsedSpan(deltaMs)})`
+                        : formatClockTime(completedTs);
+            }
+
             const editBtn = document.createElement('button');
             editBtn.type = 'button';
             editBtn.className = 'icon-action-btn';
             editBtn.innerHTML = SVG.edit;
-            editBtn.addEventListener('click', () => {
+            editBtn.addEventListener('click', (e: MouseEvent): void => {
+                e.stopPropagation();
                 const next = prompt('Edit routine title:', habit.title);
                 if (next && next.trim()) {
                     habit.title = next.trim();
-                    localStorage.setItem('everything_habits_v2', JSON.stringify(habits));
+                    persistHabits();
                     renderHabits();
                 }
             });
@@ -284,15 +689,17 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
             delBtn.type = 'button';
             delBtn.className = 'icon-action-btn btn-delete';
             delBtn.innerHTML = SVG.delete;
-            delBtn.addEventListener('click', () => {
+            delBtn.addEventListener('click', (e: MouseEvent): void => {
+                e.stopPropagation();
                 habits = habits.filter(h => h.id !== habit.id);
-                localStorage.setItem('everything_habits_v2', JSON.stringify(habits));
+                persistHabits();
                 renderHabits();
             });
 
             topRow.appendChild(grip);
             topRow.appendChild(check);
             topRow.appendChild(title);
+            if (timeBadge.textContent) topRow.appendChild(timeBadge);
             topRow.appendChild(editBtn);
             topRow.appendChild(delBtn);
 
@@ -306,40 +713,150 @@ export function initTasks(onDataChanged?: () => void): { setDeadlineDate: (dateS
                 pill.className = `history-badge ${isDone ? 'done' : 'missed'}`;
                 pill.textContent = `${isDone ? '✓' : '✕'} ${day.label}`;
 
-                pill.addEventListener('click', () => {
+                pill.addEventListener('click', (e: MouseEvent): void => {
+                    e.stopPropagation();
                     habit.history[day.key] = !isDone;
-                    localStorage.setItem('everything_habits_v2', JSON.stringify(habits));
+                    persistHabits();
                     renderHabits();
                 });
 
                 badgesRow.appendChild(pill);
             });
 
+            // Click anywhere on the routine card (except grip/pen/X/past-day pills) toggles today's check
+            card.addEventListener('click', (): void => {
+                if (Date.now() - lastDragEndAt < 200) return;
+                setHabitChecked(!(habit.history[todayKey] ?? false));
+            });
+
             card.appendChild(topRow);
             card.appendChild(badgesRow);
             hStream.appendChild(card);
         });
+
+        if (summaryBar) {
+            const doneCount = habits.filter(h => h.history[todayKey] ?? false).length;
+            if (timedEntries.length === 0) {
+                summaryBar.classList.add('is-hidden');
+            } else {
+                const firstTs = timedEntries[0].ts;
+                const lastTs = timedEntries[timedEntries.length - 1].ts;
+                const totalDuration = formatElapsedSpan(lastTs - firstTs);
+                const allDone = doneCount === habits.length;
+
+                summaryBar.classList.remove('is-hidden');
+                summaryBar.classList.toggle('is-complete', allDone);
+
+                if (allDone) {
+                    const slowestNote =
+                        slowestTitle && slowestDeltaMs >= 60000
+                            ? ` · Longest: ${slowestTitle} (${formatElapsedSpan(slowestDeltaMs)})`
+                            : '';
+                    summaryBar.textContent = `✓ Routine complete · ${formatClockTime(firstTs)} → ${formatClockTime(lastTs)} · Total: ${totalDuration}${slowestNote}`;
+                } else {
+                    summaryBar.textContent = `${doneCount}/${habits.length} done · Started ${formatClockTime(firstTs)}${timedEntries.length > 1 ? ` · Elapsed: ${totalDuration}` : ''}`;
+                }
+            }
+        }
     }
 
-    habitForm?.addEventListener('submit', e => {
+    habitForm?.addEventListener('submit', (e: SubmitEvent): void => {
         e.preventDefault();
         if (!habitInput?.value) return;
         habits.push({
             id: generateId(),
             title: habitInput.value.trim(),
-            history: {}
+            history: {},
+            completedAt: {}
         });
-        localStorage.setItem('everything_habits_v2', JSON.stringify(habits));
+        persistHabits();
         renderHabits();
         habitInput.value = '';
     });
 
+    copyRoutineBtn?.addEventListener('click', (): void => {
+        if (habits.length === 0) return;
+        const arrText = JSON.stringify(habits.map(h => h.title));
+        void navigator.clipboard.writeText(arrText);
+        const orig = copyRoutineBtn.textContent;
+        copyRoutineBtn.textContent = '✓ Copied!';
+        window.setTimeout((): void => {
+            copyRoutineBtn.textContent = orig;
+        }, 1400);
+    });
+
+    insertToggleBtn?.addEventListener('click', (): void => {
+        if (!insertBox) return;
+        const hidden = insertBox.classList.toggle('is-hidden');
+        if (!hidden) insertTextarea?.focus();
+    });
+
+    insertCancelBtn?.addEventListener('click', (): void => {
+        insertBox?.classList.add('is-hidden');
+    });
+
+    const applyInsertedRoutine = (replaceAll: boolean): void => {
+        if (!insertTextarea) return;
+        const titles = parseInsertedRoutine(insertTextarea.value);
+        if (titles.length === 0) return;
+        const nextItems: RoutineHabit[] = titles.map(t => ({
+            id: generateId(),
+            title: t,
+            history: {},
+            completedAt: {}
+        }));
+        habits = replaceAll ? nextItems : [...habits, ...nextItems];
+        persistHabits();
+        insertTextarea.value = '';
+        insertBox?.classList.add('is-hidden');
+        renderHabits();
+    };
+
+    insertAppendBtn?.addEventListener('click', (): void => {
+        applyInsertedRoutine(false);
+    });
+
+    insertReplaceBtn?.addEventListener('click', (): void => {
+        applyInsertedRoutine(true);
+    });
+
+    refreshRoutineBtn?.addEventListener('click', (): void => {
+        const todayKey = getTodayKey();
+        habits.forEach(habit => {
+            habit.history[todayKey] = false;
+            if (habit.completedAt) {
+                const kept: Record<string, number> = {};
+                for (const [k, v] of Object.entries(habit.completedAt)) {
+                    if (k !== todayKey) kept[k] = v;
+                }
+                habit.completedAt = kept;
+            }
+        });
+        persistHabits();
+        renderHabits();
+    });
+
     renderHabits();
+
+    // Refresh live deadline countdowns every 60s + midnight reset at 00:00
+    let activeDateKey = getTodayKey();
+    const tickMinuteAndMidnight = (): void => {
+        const nowKey = getTodayKey();
+        if (nowKey !== activeDateKey) {
+            activeDateKey = nowKey;
+            renderHabits();
+            if (onMidnightRollover) onMidnightRollover();
+        }
+        renderDeadlines();
+    };
+    window.setInterval(tickMinuteAndMidnight, 30000);
+    document.addEventListener('visibilitychange', (): void => {
+        if (document.visibilityState === 'visible') tickMinuteAndMidnight();
+    });
 
     return {
         setDeadlineDate(dateStr: string): void {
             if (dDate) dDate.value = dateStr;
-            // Removed dTitle?.focus() so it never steals focus or scrolls
         }
     };
 }

@@ -556,6 +556,16 @@
                                         </div>
                                     </div>
 
+                                    <button
+                                        type="button"
+                                        class="mobile-tools-toggle-btn"
+                                        id="mobile-tools-toggle"
+                                        aria-expanded="false"
+                                    >
+                                        <span>System Telemetry, Speedtest &amp; Time Converter</span>
+                                        <span class="mobile-tools-chevron" aria-hidden="true">▸</span>
+                                    </button>
+
                                     <!-- B: WORKSTATION TELEMETRY -->
                                     <div class="dash-block telemetry-block">
                                         <div class="telemetry-top-bar">
@@ -1025,6 +1035,7 @@
                                 </div>
 
                                 <!-- 2. DEADLINES (DIRECTLY UNDER CALENDAR) -->
+                                <!-- 2. DEADLINES (DIRECTLY UNDER CALENDAR) -->
                                 <div class="agenda-item deadlines-agenda-item">
                                     <div class="dash-block-header">
                                         <div class="dash-header-title">
@@ -1041,25 +1052,83 @@
                                             </svg>
                                             <span>Deadlines</span>
                                         </div>
+                                        <div class="routine-toolbar">
+                                            <button
+                                                type="button"
+                                                class="btn-text-link"
+                                                id="deadline-copy-btn"
+                                                title="Copy deadlines as JSON array"
+                                            >
+                                                Copy
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn-text-link"
+                                                id="deadline-insert-toggle-btn"
+                                                title="Insert deadlines array"
+                                            >
+                                                Insert
+                                            </button>
+                                        </div>
                                     </div>
 
-                                    <form id="deadline-form" class="deadline-input-row">
-                                        <input
-                                            type="text"
-                                            id="deadline-input-title"
-                                            class="input-field"
-                                            placeholder="New deadline..."
-                                            aria-label="New deadline title"
-                                            required
-                                        />
-                                        <input
-                                            type="date"
-                                            id="deadline-input-date"
-                                            class="input-field"
-                                            aria-label="Deadline target due date"
-                                            required
-                                        />
-                                        <button type="submit" class="btn-action-primary">Add</button>
+                                    <div class="routine-insert-box is-hidden" id="deadline-insert-box">
+                                        <textarea
+                                            id="deadline-insert-input"
+                                            class="input-field routine-insert-area"
+                                            rows="2"
+                                            placeholder="Paste JSON array or lines like: Barber | 2026-12-03 | 18:00"
+                                            aria-label="Paste deadlines array"
+                                        ></textarea>
+                                        <div class="routine-insert-actions">
+                                            <button
+                                                type="button"
+                                                class="btn-action-pill"
+                                                id="deadline-insert-append-btn"
+                                            >
+                                                Append
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn-action-pill highlight"
+                                                id="deadline-insert-replace-btn"
+                                            >
+                                                Replace All
+                                            </button>
+                                            <button type="button" class="btn-text-link" id="deadline-insert-cancel-btn">
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <form id="deadline-form" class="deadline-form-stack">
+                                        <div class="deadline-row-top">
+                                            <input
+                                                type="text"
+                                                id="deadline-input-title"
+                                                class="input-field"
+                                                placeholder="New deadline..."
+                                                aria-label="New deadline title"
+                                                required
+                                            />
+                                            <button type="submit" class="btn-action-primary">Add</button>
+                                        </div>
+                                        <div class="deadline-row-meta">
+                                            <input
+                                                type="date"
+                                                id="deadline-input-date"
+                                                class="input-field"
+                                                aria-label="Deadline target due date"
+                                                required
+                                            />
+                                            <input
+                                                type="time"
+                                                id="deadline-input-time"
+                                                class="input-field"
+                                                aria-label="Optional deadline time"
+                                                title="Optional time (e.g. 18:00)"
+                                            />
+                                        </div>
                                     </form>
 
                                     <div class="deadlines-stream" id="deadlines-stream">
@@ -1070,17 +1139,18 @@
                                 </div>
 
                                 <!-- 3. DAILY TASKS -->
+                                <!-- 3. TASKS -->
                                 <div class="agenda-item tasks-agenda-item">
                                     <div class="dash-block-header">
-                                        <span class="agenda-section-title">DAILY TASKS</span>
+                                        <span class="agenda-section-title">TASKS</span>
                                     </div>
                                     <form id="daily-task-form" class="task-input-form">
                                         <input
                                             type="text"
                                             id="daily-task-input"
                                             class="input-field"
-                                            placeholder="Add daily task..."
-                                            aria-label="New daily task description"
+                                            placeholder="Add task..."
+                                            aria-label="New task description"
                                             required
                                         />
                                         <button type="submit" class="btn-action-primary">+ Task</button>
@@ -1088,23 +1158,144 @@
                                     <div class="task-rows-stream" id="daily-task-stream"></div>
                                 </div>
 
-                                <!-- 4. MORNING ROUTINE -->
+                                <!-- 4. WATER TRACKER (ABOVE ROUTINE) -->
+                                <div class="agenda-item water-agenda-item">
+                                    <div class="dash-block-header">
+                                        <span class="agenda-section-title">WATER</span>
+                                        <div class="water-goal-controls">
+                                            <label for="water-goal-input" class="water-goal-label">Goal:</label>
+                                            <input
+                                                type="number"
+                                                id="water-goal-input"
+                                                class="input-field water-goal-input"
+                                                min="0.5"
+                                                max="10"
+                                                step="0.25"
+                                                value="4.0"
+                                                aria-label="Daily water goal in liters"
+                                            />
+                                            <span class="water-unit-text">L</span>
+                                            <span class="water-oz-hint" id="water-oz-hint">(135 oz)</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="water-actions-row">
+                                        <div class="water-pour-group">
+                                            <button
+                                                type="button"
+                                                class="btn-action-pill water-pour-btn"
+                                                id="water-add-330"
+                                            >
+                                                + 0.33L
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn-action-pill water-pour-btn"
+                                                id="water-add-500"
+                                            >
+                                                + 0.50L
+                                            </button>
+                                        </div>
+                                        <div class="water-util-group">
+                                            <span class="pill-badge water-progress-pill" id="water-progress-badge"
+                                                >0.00 / 4.00 L</span
+                                            >
+                                            <button
+                                                type="button"
+                                                class="btn-text-link"
+                                                id="water-undo-btn"
+                                                title="Undo last glass"
+                                            >
+                                                Undo
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="icon-action-btn btn-delete"
+                                                id="water-reset-btn"
+                                                title="Reset today's water"
+                                            >
+                                                &times;
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="water-glasses-grid" id="water-glasses-grid"></div>
+                                </div>
+
+                                <!-- 5. ROUTINE -->
                                 <div class="agenda-item habits-agenda-item">
                                     <div class="dash-block-header">
-                                        <span class="agenda-section-title">MORNING ROUTINE</span>
+                                        <span class="agenda-section-title">ROUTINE</span>
+                                        <div class="routine-toolbar">
+                                            <button
+                                                type="button"
+                                                class="btn-text-link"
+                                                id="routine-copy-btn"
+                                                title="Copy routine as shareable JSON array"
+                                            >
+                                                Copy
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn-text-link"
+                                                id="routine-insert-toggle-btn"
+                                                title="Insert routine array from clipboard or friend"
+                                            >
+                                                Insert
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn-text-link"
+                                                id="routine-refresh-btn"
+                                                title="Uncheck all routine items for today"
+                                            >
+                                                Refresh All
+                                            </button>
+                                        </div>
                                     </div>
+
+                                    <div class="routine-insert-box is-hidden" id="routine-insert-box">
+                                        <textarea
+                                            id="routine-insert-input"
+                                            class="input-field routine-insert-area"
+                                            rows="2"
+                                            placeholder='Paste array e.g. ["Drink water", "Stretch", "Shower"] or one per line...'
+                                            aria-label="Paste routine array"
+                                        ></textarea>
+                                        <div class="routine-insert-actions">
+                                            <button
+                                                type="button"
+                                                class="btn-action-pill"
+                                                id="routine-insert-append-btn"
+                                            >
+                                                Append
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn-action-pill highlight"
+                                                id="routine-insert-replace-btn"
+                                            >
+                                                Replace All
+                                            </button>
+                                            <button type="button" class="btn-text-link" id="routine-insert-cancel-btn">
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    </div>
+
                                     <form id="habit-add-form" class="habit-input-form">
                                         <input
                                             type="text"
                                             id="habit-add-input"
                                             class="input-field"
-                                            placeholder="Add routine habit..."
-                                            aria-label="New routine habit title"
+                                            placeholder="Add routine item..."
+                                            aria-label="New routine item title"
                                             required
                                         />
-                                        <button type="submit" class="btn-action-primary">+ Habit</button>
+                                        <button type="submit" class="btn-action-primary">+ Item</button>
                                     </form>
                                     <div class="habits-container" id="habits-stream"></div>
+                                    <div class="routine-summary-bar is-hidden" id="routine-summary-bar"></div>
                                 </div>
                             </div>
                         </div>

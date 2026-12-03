@@ -180,6 +180,306 @@
     color: var(--accent-rose);
 }
 
+/* WATER TRACKER */
+.water-agenda-item {
+    min-height: 118px;
+    contain: layout;
+}
+
+.water-goal-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.water-goal-input {
+    width: 52px;
+    padding: 3px 5px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+}
+
+.water-unit-text,
+.water-oz-hint {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+}
+
+.water-actions-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.water-pour-group,
+.water-util-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.water-pour-btn.active {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: var(--border-bold);
+    color: var(--text-primary);
+}
+
+.water-progress-pill {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+}
+
+.water-progress-pill.is-complete {
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--accent-mint);
+}
+
+.water-glasses-grid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.water-glass-btn {
+    background: transparent;
+    border: none;
+    padding: 2px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+        transform 0.12s ease,
+        background 0.12s ease;
+}
+
+.water-glass-btn:hover {
+    background: var(--bg-hover);
+    transform: translateY(-1px);
+}
+
+.water-glass-svg {
+    width: 26px;
+    height: 34px;
+    display: block;
+}
+
+/* ROUTINE TOOLBAR, INSERT BOX, TIMESTAMPS & TOTAL DURATION */
+.routine-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.routine-insert-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding: 8px;
+    background: var(--bg-inner-glass);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+}
+
+.routine-insert-area {
+    width: 100%;
+    resize: vertical;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 1.4;
+}
+
+.routine-insert-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.routine-time-badge {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--accent-mint);
+    margin-right: 4px;
+    white-space: nowrap;
+}
+
+.routine-summary-bar {
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--bg-inner-glass);
+    border: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.routine-summary-bar.is-complete {
+    background: rgba(52, 211, 153, 0.12);
+    border-color: rgba(52, 211, 153, 0.35);
+    color: var(--accent-mint);
+}
+
+/* DEADLINE 2-ROW FORM & URGENCY WARNINGS */
+.deadline-form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+    width: 100%;
+    min-width: 0;
+}
+
+.deadline-row-top {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+.deadline-row-meta {
+    display: grid;
+    grid-template-columns: 1fr 112px;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+#deadline-input-date,
+#deadline-input-time {
+    width: 100%;
+    padding: 6px 8px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+}
+
+.deadline-info-left {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+}
+
+.deadline-title-text {
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.deadline-when-text {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.deadline-right-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.deadline-urgency-pill {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.deadline-urgency-pill.urgency-normal {
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+}
+
+.deadline-urgency-pill.urgency-upcoming {
+    background: rgba(251, 191, 36, 0.12);
+    color: var(--accent-amber);
+}
+
+.deadline-urgency-pill.urgency-soon {
+    background: rgba(251, 191, 36, 0.22);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: var(--accent-amber);
+}
+
+.deadline-urgency-pill.urgency-critical,
+.deadline-urgency-pill.urgency-overdue {
+    background: rgba(251, 113, 133, 0.22);
+    border: 1px solid rgba(251, 113, 133, 0.5);
+    color: var(--accent-rose);
+}
+
+.deadline-row.urgency-critical,
+.deadline-row.urgency-overdue {
+    background: rgba(251, 113, 133, 0.08);
+    border-left: 2px solid var(--accent-rose);
+    padding-left: 8px;
+}
+
+.deadline-row.urgency-soon {
+    background: rgba(251, 191, 36, 0.06);
+    border-left: 2px solid var(--accent-amber);
+    padding-left: 8px;
+}
+
+.task-card-row,
+.habit-item-card {
+    cursor: pointer;
+}
+
+.habit-drag-grip {
+    color: var(--text-muted);
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    padding: 6px 8px 6px 2px;
+    margin-left: -2px;
+    margin-right: 4px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.habit-drag-grip:active {
+    cursor: grabbing;
+    color: var(--text-primary);
+}
+
+.habits-container.is-drag-sorting .habit-item-card:not(.is-dragging) {
+    transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.habit-item-card.is-dragging {
+    position: relative;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--border-bold);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: none;
+}
+
 /* COMPACT MOBILE FINE-TUNING */
 @media (max-width: 480px) {
     .deadline-input-row,

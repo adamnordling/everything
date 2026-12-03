@@ -3,11 +3,21 @@ import { initSystemIntel } from './telemetry';
 import { initCalendar, getDayInfo } from './calendar';
 import { initWeather } from './weather';
 import { initTasks } from './tasks';
+import { initWater } from './water';
 import { initScratchpad } from './scratchpad';
 import { initBackup } from './backup';
 import { initInlineSpeedtest } from './speedtest';
 
 export function initDashboard(): void {
+    const mobileToolsToggle = document.getElementById('mobile-tools-toggle');
+    const viewDashboard = document.getElementById('view-dashboard');
+    mobileToolsToggle?.addEventListener('click', (): void => {
+        if (!viewDashboard) return;
+        const isOpen = viewDashboard.classList.toggle('mobile-tools-open');
+        mobileToolsToggle.setAttribute('aria-expanded', String(isOpen));
+        const chevron = mobileToolsToggle.querySelector('.mobile-tools-chevron');
+        if (chevron) chevron.textContent = isOpen ? '▾' : '▸';
+    });
     initClockAndConverter();
 
     try {
@@ -19,9 +29,10 @@ export function initDashboard(): void {
     initInlineSpeedtest();
 
     let reRenderCalendar: (() => void) | null = null;
+    const refreshWater = initWater();
     const taskHandlers = initTasks(() => {
         if (reRenderCalendar) reRenderCalendar();
-    });
+    }, refreshWater);
 
     const intelHoliday = document.getElementById('intel-holiday-name');
     const intelNameday = document.getElementById('intel-nameday-text');
@@ -44,10 +55,14 @@ export function initDashboard(): void {
         }
 
         if (intelNameday) {
-            intelNameday.textContent =
-                info.holidayName || activeDeadlines.length > 0
-                    ? `· Name Day: ${info.namedays}`
-                    : `Name Day: ${info.namedays}`;
+            if (info.namedays) {
+                intelNameday.textContent =
+                    info.holidayName || activeDeadlines.length > 0
+                        ? `· Name Day: ${info.namedays}`
+                        : `Name Day: ${info.namedays}`;
+            } else {
+                intelNameday.textContent = info.holidayName || activeDeadlines.length > 0 ? '' : 'No name day';
+            }
         }
 
         if (intelCountdown) {

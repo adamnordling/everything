@@ -1,12 +1,119 @@
 // =============================================================================
-// WEATHER SUITE WITH CUSTOM COORDINATES (ZERO LOCATION POPUPS)
+// WEATHER SUITE WITH ACCURATE WMO CONDITIONS, DAY/NIGHT ICONS & WORLD MAP
 // =============================================================================
 
 const SVG_WX = {
-    sun: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>`,
-    cloudSun: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M12 2v2"></path><path d="M4.93 4.93l1.41 1.41"></path><path d="M20 12h2"></path><path d="M17.66 17.66l1.41 1.41"></path><path d="M2 12h2"></path><path d="M19.07 4.93l-1.41 1.41"></path><path d="M15.5 17a4.5 4.5 0 1 0-8.9-1.5A3.5 3.5 0 1 0 5 21h12a3 3 0 0 0 .5-6z" stroke="#38bdf8"></path></svg>`,
-    cloud: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>`,
-    rain: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M16 13v8"></path><path d="M8 13v8"></path><path d="M12 15v8"></path><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"></path></svg>`
+    sun: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.5" fill="#fbbf24" stroke="#fbbf24" stroke-width="1.5"/>
+        <g stroke="#fbbf24" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="2.2" x2="12" y2="4.2"/>
+            <line x1="12" y1="19.8" x2="12" y2="21.8"/>
+            <line x1="2.2" y1="12" x2="4.2" y2="12"/>
+            <line x1="19.8" y1="12" x2="21.8" y2="12"/>
+            <line x1="5.1" y1="5.1" x2="6.5" y2="6.5"/>
+            <line x1="17.5" y1="17.5" x2="18.9" y2="18.9"/>
+            <line x1="18.9" y1="5.1" x2="17.5" y2="6.5"/>
+            <line x1="6.5" y1="17.5" x2="5.1" y2="18.9"/>
+        </g>
+    </svg>`,
+
+    moon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z" fill="#e2e8f0" stroke="#e2e8f0" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="17.5" cy="6.5" r="1" fill="#fde68a"/>
+        <circle cx="20" cy="9.5" r="0.7" fill="#e2e8f0"/>
+    </svg>`,
+
+    cloudSun: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="16" cy="8.5" r="3.6" fill="#fbbf24"/>
+        <g stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round">
+            <line x1="16" y1="2.8" x2="16" y2="3.8"/>
+            <line x1="21.7" y1="8.5" x2="20.7" y2="8.5"/>
+            <line x1="20" y1="4.5" x2="19.2" y2="5.3"/>
+            <line x1="12" y1="4.5" x2="12.8" y2="5.3"/>
+        </g>
+        <path d="M16.5 19H7.2a4.2 4.2 0 0 1-.4-8.38A5.2 5.2 0 0 1 16.9 12a3.5 3.5 0 0 1-.4 7z" fill="#cbd5e1" stroke="#f8fafc" stroke-width="1.2"/>
+    </svg>`,
+
+    cloudMoon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M19.2 10.6A4.5 4.5 0 0 1 14 4.8a4.5 4.5 0 1 0 5.2 5.8z" fill="#fde68a"/>
+        <path d="M16.5 19H7.2a4.2 4.2 0 0 1-.4-8.38A5.2 5.2 0 0 1 16.9 12a3.5 3.5 0 0 1-.4 7z" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.2"/>
+    </svg>`,
+
+    overcast: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M18.5 14H10a3.2 3.2 0 0 1-.3-6.38A4 4 0 0 1 17.5 8.5a2.8 2.8 0 0 1 1 5.5z" fill="#64748b" opacity="0.85"/>
+        <path d="M16.5 19H7.2a4.2 4.2 0 0 1-.4-8.38A5.2 5.2 0 0 1 16.9 12a3.5 3.5 0 0 1-.4 7z" fill="#cbd5e1" stroke="#f1f5f9" stroke-width="1.2"/>
+    </svg>`,
+
+    fog: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M17.5 13H7a3.6 3.6 0 0 1-.4-7.18A4.6 4.6 0 0 1 15.6 7a3.2 3.2 0 0 1 1.9 6z" fill="#cbd5e1" opacity="0.9"/>
+        <g stroke="#94a3b8" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="16" x2="20" y2="16"/>
+            <line x1="6" y1="19.5" x2="18" y2="19.5"/>
+        </g>
+    </svg>`,
+
+    drizzle: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M17.5 14.5H7a3.8 3.8 0 0 1-.4-7.58A4.8 4.8 0 0 1 16 8a3.3 3.3 0 0 1 1.5 6.5z" fill="#cbd5e1"/>
+        <g stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round">
+            <line x1="8.5" y1="17.2" x2="7.8" y2="19"/>
+            <line x1="12.5" y1="17.2" x2="11.8" y2="19"/>
+            <line x1="16.5" y1="17.2" x2="15.8" y2="19"/>
+        </g>
+    </svg>`,
+
+    rain: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M17.5 14H7a3.8 3.8 0 0 1-.4-7.58A4.8 4.8 0 0 1 16 7.5a3.3 3.3 0 0 1 1.5 6.5z" fill="#cbd5e1"/>
+        <g stroke="#38bdf8" stroke-width="2" stroke-linecap="round">
+            <line x1="8.5" y1="16.5" x2="7" y2="20.5"/>
+            <line x1="12.5" y1="16.5" x2="11" y2="20.5"/>
+            <line x1="16.5" y1="16.5" x2="15" y2="20.5"/>
+        </g>
+    </svg>`,
+
+    heavyRain: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M17.5 13.5H7a3.8 3.8 0 0 1-.4-7.58A4.8 4.8 0 0 1 16 7a3.3 3.3 0 0 1 1.5 6.5z" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.1"/>
+        <g stroke="#0ea5e9" stroke-width="2.1" stroke-linecap="round">
+            <line x1="7.5" y1="15.8" x2="5.8" y2="20.8"/>
+            <line x1="11.2" y1="15.8" x2="9.5" y2="20.8"/>
+            <line x1="14.9" y1="15.8" x2="13.2" y2="20.8"/>
+            <line x1="18.4" y1="15.8" x2="16.7" y2="20.8"/>
+        </g>
+    </svg>`,
+
+    sleet: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M17.5 13.5H7a3.8 3.8 0 0 1-.4-7.58A4.8 4.8 0 0 1 16 7a3.3 3.3 0 0 1 1.5 6.5z" fill="#cbd5e1"/>
+        <line x1="8.5" y1="16" x2="7.2" y2="20" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+        <g stroke="#f8fafc" stroke-width="1.4" stroke-linecap="round">
+            <line x1="15.5" y1="16" x2="15.5" y2="20.5"/>
+            <line x1="13.5" y1="17.2" x2="17.5" y2="19.3"/>
+            <line x1="17.5" y1="17.2" x2="13.5" y2="19.3"/>
+        </g>
+    </svg>`,
+
+    snow: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M17.5 13.5H7a3.8 3.8 0 0 1-.4-7.58A4.8 4.8 0 0 1 16 7a3.3 3.3 0 0 1 1.5 6.5z" fill="#e2e8f0"/>
+        <g stroke="#e0f2fe" stroke-width="1.4" stroke-linecap="round">
+            <line x1="8.2" y1="16" x2="8.2" y2="20.4"/>
+            <line x1="6.3" y1="17.1" x2="10.1" y2="19.3"/>
+            <line x1="10.1" y1="17.1" x2="6.3" y2="19.3"/>
+            <line x1="15.8" y1="16" x2="15.8" y2="20.4"/>
+            <line x1="13.9" y1="17.1" x2="17.7" y2="19.3"/>
+            <line x1="17.7" y1="17.1" x2="13.9" y2="19.3"/>
+        </g>
+        <circle cx="12" cy="20.5" r="1.1" fill="#ffffff"/>
+    </svg>`,
+
+    thunder: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M17.5 13.5H7a3.8 3.8 0 0 1-.4-7.58A4.8 4.8 0 0 1 16 7a3.3 3.3 0 0 1 1.5 6.5z" fill="#64748b" stroke="#cbd5e1" stroke-width="1.1"/>
+        <polygon points="13 13 9.5 18 12.2 18 11 22 15.5 16.5 12.6 16.5 13 13" fill="#fbbf24" stroke="#f59e0b" stroke-width="0.6" stroke-linejoin="round"/>
+    </svg>`,
+
+    thunderHail: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M17.5 13.5H7a3.8 3.8 0 0 1-.4-7.58A4.8 4.8 0 0 1 16 7a3.3 3.3 0 0 1 1.5 6.5z" fill="#64748b" stroke="#cbd5e1" stroke-width="1.1"/>
+        <polygon points="12.5 13 9 17.5 11.5 17.5 10.5 21.5 14.8 16.2 12.1 16.2 12.5 13" fill="#fbbf24"/>
+        <circle cx="7" cy="19.5" r="1.2" fill="#e0f2fe"/>
+        <circle cx="17" cy="19.5" r="1.2" fill="#e0f2fe"/>
+    </svg>`
 };
 
 interface LeafletMapInstance {
@@ -31,7 +138,6 @@ function loadLeafletOnDemand(): Promise<void> {
     if (leafletLoadingPromise) return leafletLoadingPromise;
 
     leafletLoadingPromise = new Promise((resolve, reject) => {
-        // 1. Inject CSS
         const link = document.createElement('link');
         link.rel = 'stylesheet';
         link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
@@ -39,7 +145,6 @@ function loadLeafletOnDemand(): Promise<void> {
         link.crossOrigin = '';
         document.head.appendChild(link);
 
-        // 2. Inject Script
         const script = document.createElement('script');
         script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
         script.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
@@ -88,6 +193,20 @@ export function initWeather(): void {
     let locName = localStorage.getItem('wx_city') || 'Stockholm, SE';
 
     if (locPill) locPill.textContent = locName;
+
+    if (hourlyStrip) {
+        hourlyStrip.addEventListener(
+            'wheel',
+            (e: WheelEvent): void => {
+                if (hourlyStrip.scrollWidth <= hourlyStrip.clientWidth) return;
+                if (e.deltaY !== 0 || e.deltaX !== 0) {
+                    e.preventDefault();
+                    hourlyStrip.scrollLeft += e.deltaY + e.deltaX;
+                }
+            },
+            { passive: false }
+        );
+    }
 
     let leafletMap: LeafletMapInstance | null = null;
     let leafletMarker: LeafletMarkerInstance | null = null;
@@ -199,17 +318,19 @@ export function initWeather(): void {
     async function fetchForecast(): Promise<void> {
         try {
             const res = await fetch(
-                `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,surface_pressure&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset&timezone=auto`
+                `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,surface_pressure,is_day&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset&timezone=auto`
             );
             if (!res.ok) throw new Error();
 
             interface WxResponse {
                 current: {
+                    time?: string;
                     temperature_2m: number;
                     relative_humidity_2m: number;
                     weather_code: number;
                     wind_speed_10m: number;
                     surface_pressure?: number;
+                    is_day?: number;
                 };
                 daily: {
                     time: string[];
@@ -220,7 +341,12 @@ export function initWeather(): void {
                     sunrise: string[];
                     sunset: string[];
                 };
-                hourly: { time: string[]; temperature_2m: number[]; weather_code: number[] };
+                hourly: {
+                    time: string[];
+                    temperature_2m: number[];
+                    weather_code: number[];
+                    is_day?: number[];
+                };
             }
 
             const data = (await res.json()) as WxResponse;
@@ -240,10 +366,12 @@ export function initWeather(): void {
             const uv = data.daily.uv_index_max[0] ?? 1;
             if (uvEl) uvEl.textContent = `${uv.toFixed(1)} (${uv <= 2 ? 'Low' : uv <= 5 ? 'Moderate' : 'High'})`;
 
-            const condition = getConditionInfo(data.current.weather_code);
+            const isDayNow = data.current.is_day !== 0;
+            const condition = getConditionInfo(data.current.weather_code, isDayNow);
             if (condLabel) condLabel.textContent = condition.name;
-            if (condPill)
+            if (condPill) {
                 condPill.innerHTML = `${condition.svg} <span style="font-weight:600;">${condition.name}</span>`;
+            }
 
             if (sunDot && data.daily.sunrise[0] && data.daily.sunset[0]) {
                 const sr = new Date(data.daily.sunrise[0]).getTime();
@@ -266,12 +394,13 @@ export function initWeather(): void {
                     if (!dateStr) continue;
                     const [yr, mo, da] = dateStr.split('-').map(Number);
                     const d = new Date(yr, mo - 1, da);
-                    const info = getConditionInfo(data.daily.weather_code[i] ?? 0);
+                    const info = getConditionInfo(data.daily.weather_code[i] ?? 0, true);
                     const max = Math.round(data.daily.temperature_2m_max[i] ?? 0);
                     const min = Math.round(data.daily.temperature_2m_min[i] ?? 0);
 
                     const col = document.createElement('div');
                     col.className = 'day-mini-card';
+                    col.title = info.name;
                     col.innerHTML = `
                         <span style="font-size:0.7rem; font-family:var(--font-mono); font-weight:700;">${i === 0 ? 'Today' : dayNames[d.getDay()]}</span>
                         <div>${info.svg}</div>
@@ -283,16 +412,23 @@ export function initWeather(): void {
 
             if (hourlyStrip) {
                 hourlyStrip.innerHTML = '';
-                const nowH = new Date().getHours();
-                for (let i = nowH; i < nowH + 24; i++) {
+                const currentHourPrefix = data.current.time ? data.current.time.slice(0, 13) : '';
+                const matchedIdx = currentHourPrefix
+                    ? data.hourly.time.findIndex(t => t.startsWith(currentHourPrefix))
+                    : -1;
+                const startIdx = matchedIdx >= 0 ? matchedIdx : new Date().getHours();
+
+                for (let i = startIdx; i < startIdx + 24; i++) {
                     const timeStr = data.hourly.time[i];
                     if (!timeStr) continue;
                     const hDate = new Date(timeStr);
-                    const info = getConditionInfo(data.hourly.weather_code[i] ?? 0);
+                    const hourIsDay = data.hourly.is_day ? data.hourly.is_day[i] !== 0 : true;
+                    const info = getConditionInfo(data.hourly.weather_code[i] ?? 0, hourIsDay);
                     const temp = Math.round(data.hourly.temperature_2m[i] ?? 0);
 
                     const chip = document.createElement('div');
                     chip.className = 'hour-chip';
+                    chip.title = info.name;
                     chip.innerHTML = `
                         <span style="font-size:0.65rem; color:var(--text-muted);">${String(hDate.getHours()).padStart(2, '0')}:00</span>
                         <div>${info.svg}</div>
@@ -309,10 +445,62 @@ export function initWeather(): void {
     void fetchForecast();
 }
 
-function getConditionInfo(code: number): { name: string; svg: string } {
-    if (code === 0) return { name: 'Clear Sky', svg: SVG_WX.sun };
-    if (code <= 3) return { name: 'Partly Cloudy', svg: SVG_WX.cloudSun };
-    if (code <= 48) return { name: 'Overcast', svg: SVG_WX.cloud };
-    if (code <= 67) return { name: 'Rain', svg: SVG_WX.rain };
-    return { name: 'Showers', svg: SVG_WX.rain };
+function getConditionInfo(code: number, isDay = true): { name: string; svg: string } {
+    switch (code) {
+        case 0:
+            return { name: 'Clear Sky', svg: isDay ? SVG_WX.sun : SVG_WX.moon };
+        case 1:
+            return { name: 'Mainly Clear', svg: isDay ? SVG_WX.cloudSun : SVG_WX.cloudMoon };
+        case 2:
+            return { name: 'Partly Cloudy', svg: isDay ? SVG_WX.cloudSun : SVG_WX.cloudMoon };
+        case 3:
+            return { name: 'Overcast', svg: SVG_WX.overcast };
+        case 45:
+            return { name: 'Fog', svg: SVG_WX.fog };
+        case 48:
+            return { name: 'Freezing Fog', svg: SVG_WX.fog };
+        case 51:
+            return { name: 'Light Drizzle', svg: SVG_WX.drizzle };
+        case 53:
+            return { name: 'Drizzle', svg: SVG_WX.drizzle };
+        case 55:
+            return { name: 'Dense Drizzle', svg: SVG_WX.drizzle };
+        case 56:
+        case 57:
+            return { name: 'Freezing Drizzle', svg: SVG_WX.sleet };
+        case 61:
+            return { name: 'Light Rain', svg: SVG_WX.rain };
+        case 63:
+            return { name: 'Rain', svg: SVG_WX.rain };
+        case 65:
+            return { name: 'Heavy Rain', svg: SVG_WX.heavyRain };
+        case 66:
+        case 67:
+            return { name: 'Freezing Rain', svg: SVG_WX.sleet };
+        case 71:
+            return { name: 'Light Snow', svg: SVG_WX.snow };
+        case 73:
+            return { name: 'Snowfall', svg: SVG_WX.snow };
+        case 75:
+            return { name: 'Heavy Snow', svg: SVG_WX.snow };
+        case 77:
+            return { name: 'Snow Grains', svg: SVG_WX.snow };
+        case 80:
+            return { name: 'Light Showers', svg: SVG_WX.rain };
+        case 81:
+            return { name: 'Rain Showers', svg: SVG_WX.rain };
+        case 82:
+            return { name: 'Heavy Showers', svg: SVG_WX.heavyRain };
+        case 85:
+            return { name: 'Light Snow Showers', svg: SVG_WX.snow };
+        case 86:
+            return { name: 'Snow Showers', svg: SVG_WX.snow };
+        case 95:
+            return { name: 'Thunderstorm', svg: SVG_WX.thunder };
+        case 96:
+        case 99:
+            return { name: 'Thunderstorm & Hail', svg: SVG_WX.thunderHail };
+        default:
+            return { name: 'Cloudy', svg: SVG_WX.overcast };
+    }
 }

@@ -47,13 +47,14 @@
 .calendar-days-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 1px;
-    min-height: 174px; /* Pre-allocates 6 rows of 28px + gap to eliminate CLS */
+    gap: 3px;
+    min-height: 177px;
     contain: layout;
 }
 
 .cal-cell {
-    height: 28px;
+    height: 27px;
+    background: transparent;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -69,6 +70,33 @@
 
 .cal-cell:hover {
     background-color: var(--bg-hover);
+}
+
+/* ROUTINE PROGRESS HEATMAP (BORDER + SOFT CENTER GLOW) */
+.cal-cell.routine-tier-1 {
+    border: 1px solid rgba(52, 211, 153, 0.36);
+    background-color: rgba(52, 211, 153, 0.06);
+}
+
+.cal-cell.routine-tier-2 {
+    border: 1px solid rgba(52, 211, 153, 0.58);
+    background-color: rgba(52, 211, 153, 0.11);
+}
+
+.cal-cell.routine-tier-3 {
+    border: 1px solid rgba(52, 211, 153, 0.8);
+    background-color: rgba(52, 211, 153, 0.17);
+}
+
+.cal-cell.routine-tier-4 {
+    border: 1.5px solid #34d399;
+    background-color: rgba(52, 211, 153, 0.24);
+    box-shadow: inset 0 0 8px rgba(52, 211, 153, 0.16);
+}
+
+/* Keep clicked day clear while preserving any green routine wash inside */
+.cal-cell.active-day {
+    border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
 }
 
 /* Red Days */
@@ -175,4 +203,16 @@ html.dark-theme .cal-cell.outside-month {
 
 #intel-countdown-badge {
     flex-shrink: 0;
+}
+
+.cal-cell {
+    background: transparent;
+}
+
+.cal-cell.is-today:not(.active-day) {
+    border: 1px solid rgba(255, 255, 255, 0.38);
+}
+
+#cal-days-grid:focus {
+    outline: none;
 }

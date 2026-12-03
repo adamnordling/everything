@@ -1,5 +1,5 @@
 // =============================================================================
-// SWEDISH CALENDAR & THEME DAYS ENGINE (ENGLISH INTERFACE)
+// SWEDISH CALENDAR, VERIFIED NAME DAYS (2022-2027) & KEYBOARD/WHEEL ENGINE
 // =============================================================================
 
 export interface SwedishDayIntel {
@@ -7,14 +7,15 @@ export interface SwedishDayIntel {
     isKlamdag: boolean;
     isFlagDay: boolean;
     holidayName: string | null;
-    namedays: string;
+    namedays: string | null;
 }
 
 // -----------------------------------------------------------------------------
-// 1. COMPLETE SVENSKA AKADEMIENS NAMNSDAGAR (ALL 365 DAYS)
+// 1. OFFICIAL SVENSKA AKADEMIENS NAMNSDAGAR (2022–2026 BASELINE)
+//    Note: Jan 1, Feb 2, Feb 29, Jun 24, Nov 1, Dec 25 & Dec 28 have NO personal
+//    name day in the Swedish almanac and intentionally return null.
 // -----------------------------------------------------------------------------
-const SWEDISH_NAMNSDAGAR: Record<string, string> = {
-    '01-01': 'Nyårsdagen',
+const SWEDISH_NAMNSDAGAR: Record<string, string | undefined> = {
     '01-02': 'Svea',
     '01-03': 'Alfred, Alfrida',
     '01-04': 'Rut',
@@ -32,7 +33,7 @@ const SWEDISH_NAMNSDAGAR: Record<string, string> = {
     '01-16': 'Hjalmar, Helmer',
     '01-17': 'Anton, Tony',
     '01-18': 'Hilda, Hildur',
-    '01-19': 'Henrik',
+    '01-19': 'Henrik, Henry',
     '01-20': 'Fabian, Sebastian',
     '01-21': 'Agnes, Agneta',
     '01-22': 'Vincent, Viktor',
@@ -42,12 +43,11 @@ const SWEDISH_NAMNSDAGAR: Record<string, string> = {
     '01-26': 'Bodil, Boel',
     '01-27': 'Göte, Göta',
     '01-28': 'Karl, Karla',
-    '01-29': 'Valter, Vilma',
-    '01-30': 'Gunhild, Gunilla',
+    '01-29': 'Diana',
+    '01-30': 'Gunilla, Gunhild',
     '01-31': 'Ivar, Joar',
 
     '02-01': 'Max, Maximilian',
-    '02-02': 'Kyndelsmässodagen',
     '02-03': 'Disa, Hjördis',
     '02-04': 'Ansgar, Anselm',
     '02-05': 'Agata, Agda',
@@ -73,8 +73,7 @@ const SWEDISH_NAMNSDAGAR: Record<string, string> = {
     '02-25': 'Sigvard, Sivert',
     '02-26': 'Torgny, Torkel',
     '02-27': 'Lage',
-    '02-28': 'Maria',
-    '02-29': 'Skottdagen',
+    '02-28': 'Maria, Maja',
 
     '03-01': 'Albin, Elvira',
     '03-02': 'Ernst, Erna',
@@ -87,7 +86,7 @@ const SWEDISH_NAMNSDAGAR: Record<string, string> = {
     '03-09': 'Torbjörn, Torleif',
     '03-10': 'Edla, Ada',
     '03-11': 'Edvin, Egon',
-    '03-12': 'Viktoria',
+    '03-12': 'Viktoria, Regina',
     '03-13': 'Greger',
     '03-14': 'Matilda, Maud',
     '03-15': 'Kristoffer, Christel',
@@ -106,14 +105,14 @@ const SWEDISH_NAMNSDAGAR: Record<string, string> = {
     '03-28': 'Malkolm, Morgan',
     '03-29': 'Jonas, Jens',
     '03-30': 'Holger, Holmfrid',
-    '03-31': 'Ester',
+    '03-31': 'Ester, Noa',
 
     '04-01': 'Harald, Hervor',
     '04-02': 'Gudmund, Ingemund',
     '04-03': 'Ferdinand, Nanna',
     '04-04': 'Marianne, Marlene',
     '04-05': 'Irene, Irja',
-    '04-06': 'Vilhelm, Helmi',
+    '04-06': 'Vilhelm, William',
     '04-07': 'Irma, Irmelin',
     '04-08': 'Nadja, Tanja',
     '04-09': 'Otto, Ottilia',
@@ -194,7 +193,6 @@ const SWEDISH_NAMNSDAGAR: Record<string, string> = {
     '06-21': 'Alf, Alvar',
     '06-22': 'Paulina, Paula',
     '06-23': 'Adolf, Alice',
-    '06-24': 'Johannes Döparens dag',
     '06-25': 'David, Salomon',
     '06-26': 'Rakel, Lea',
     '06-27': 'Selma, Fingal',
@@ -230,7 +228,7 @@ const SWEDISH_NAMNSDAGAR: Record<string, string> = {
     '07-26': 'Jesper, Jasmine',
     '07-27': 'Marta',
     '07-28': 'Botvid, Seved',
-    '07-29': 'Olof',
+    '07-29': 'Olof, Olle',
     '07-30': 'Algot',
     '07-31': 'Helena, Elin',
 
@@ -272,7 +270,7 @@ const SWEDISH_NAMNSDAGAR: Record<string, string> = {
     '09-04': 'Gisela',
     '09-05': 'Adela, Heidi',
     '09-06': 'Lilian, Lilly',
-    '09-07': 'Regina, Roy',
+    '09-07': 'Kevin, Roy',
     '09-08': 'Alma, Hulda',
     '09-09': 'Anita, Annette',
     '09-10': 'Tord, Turid',
@@ -329,8 +327,7 @@ const SWEDISH_NAMNSDAGAR: Record<string, string> = {
     '10-30': 'Elsa, Isabella',
     '10-31': 'Edit, Edgar',
 
-    '11-01': 'Allhelgonadagen',
-    '11-02': 'Tobias',
+    '11-02': 'Tobias, Tim',
     '11-03': 'Hubert, Hugo',
     '11-04': 'Sverker',
     '11-05': 'Eugen, Eugenia',
@@ -362,7 +359,7 @@ const SWEDISH_NAMNSDAGAR: Record<string, string> = {
 
     '12-01': 'Oskar, Ossian',
     '12-02': 'Beata, Beatrice',
-    '12-03': 'Lydia',
+    '12-03': 'Lydia, Cornelia',
     '12-04': 'Barbara, Barbro',
     '12-05': 'Sven',
     '12-06': 'Nikolaus, Niklas',
@@ -384,171 +381,84 @@ const SWEDISH_NAMNSDAGAR: Record<string, string> = {
     '12-22': 'Natanael, Jonatan',
     '12-23': 'Adam',
     '12-24': 'Eva',
-    '12-25': 'Juldagen',
     '12-26': 'Stefan, Staffan',
     '12-27': 'Johannes, Johan',
-    '12-28': 'Värnlösa barns dag',
     '12-29': 'Natalia, Natalie',
     '12-30': 'Abel, Set',
     '12-31': 'Sylvester'
 };
 
-// -----------------------------------------------------------------------------
-// 2. MASSIVE SWEDISH TEMADAGAR & TRADITIONS DATABASE
-// -----------------------------------------------------------------------------
-// -----------------------------------------------------------------------------
-// 2. MASSIVE SWEDISH TEMADAGAR & TRADITIONS DATABASE
-// -----------------------------------------------------------------------------
-const SWEDISH_THEME_DAYS: Record<string, { name: string; isFlagDay: boolean } | undefined> = {
-    '01-01': { name: 'Nyårsdagen · Internationella pizzadagen', isFlagDay: true },
-    '01-02': { name: 'Världsdagen för introverta', isFlagDay: false },
-    '01-03': { name: 'J.R.R. Tolkien-dagen', isFlagDay: false },
-    '01-04': { name: 'Punktskriftens dag', isFlagDay: false },
-    '01-05': { name: 'Trettondagsafton', isFlagDay: false },
-    '01-06': { name: 'Trettondedag jul', isFlagDay: false },
-    '01-07': { name: 'Temadagens dag', isFlagDay: false },
-    '01-13': { name: 'Tjugondag Knut (Julgransplundring)', isFlagDay: false },
-    '01-15': { name: 'Tulpanens dag', isFlagDay: false },
-    '01-16': { name: 'Het och stark mat-dagen', isFlagDay: false },
-    '01-19': { name: 'Popcorndagen', isFlagDay: false },
-    '01-21': { name: 'Kramens dag', isFlagDay: false },
-    '01-22': { name: 'Vinets dag', isFlagDay: false },
-    '01-24': { name: 'Internationella utbildningsdagen', isFlagDay: false },
-    '01-27': { name: 'Förintelsens minnesdag', isFlagDay: false },
-    '01-28': { name: 'Konungens namnsdag', isFlagDay: true },
-    '01-29': { name: 'Veganska pizzadagen', isFlagDay: false },
-    '01-30': { name: 'Croissantens dag', isFlagDay: false },
-
-    '02-01': { name: 'Vegetariska dagen', isFlagDay: false },
-    '02-02': { name: 'Internationella våtmarksdagen', isFlagDay: false },
-    '02-03': { name: 'Morotskakans dag', isFlagDay: false },
-    '02-04': { name: 'Världscancerdagen', isFlagDay: false },
-    '02-05': { name: 'Nutelladagen', isFlagDay: false },
-    '02-06': { name: 'Samernas nationaldag', isFlagDay: true },
-    '02-09': { name: 'Äppelknyckardagen', isFlagDay: false },
-    '02-12': { name: 'Darwindagen', isFlagDay: false },
-    '02-14': { name: "Alla hjärtans dag (Valentine's Day)", isFlagDay: false },
-    '02-15': { name: 'Geléhallonens dag', isFlagDay: false },
-    '02-18': { name: 'Fotens dag', isFlagDay: false },
-    '02-21': { name: 'Internationella modersmålsdagen', isFlagDay: false },
-    '02-24': { name: 'Sverigefinnarnas dag', isFlagDay: false },
-    '02-25': { name: 'Grapefruktens dag', isFlagDay: false },
-    '02-27': { name: 'Internationella isbjörnsdagen', isFlagDay: false },
-
-    '03-01': { name: 'Pannkaksdagen', isFlagDay: false },
-    '03-03': { name: 'Mandelbiskvins dag', isFlagDay: false },
-    '03-08': { name: 'Internationella kvinnodagen', isFlagDay: false },
-    '03-09': { name: 'Tomatsåsens dag', isFlagDay: false },
-    '03-12': { name: 'Kronprinsessans namnsdag', isFlagDay: true },
-    '03-13': { name: 'Mazarindagen', isFlagDay: false },
-    '03-14': { name: 'Pi-dagen (Matematikdagen)', isFlagDay: false },
-    '03-17': { name: "Saint Patrick's Day", isFlagDay: false },
-    '03-20': { name: 'Vårdagjämningen · Internationella glädjedagen', isFlagDay: false },
-    '03-21': { name: 'Rocka sockorna · Världspoesidagen', isFlagDay: false },
-    '03-22': { name: 'Världsvattendagen', isFlagDay: false },
-    '03-23': { name: 'Världsmeteorologidagen', isFlagDay: false },
-    '03-25': { name: 'Våffeldagen', isFlagDay: false },
-    '03-31': { name: 'World Backup Day', isFlagDay: false },
-
-    '04-01': { name: 'Första april (April Fools)', isFlagDay: false },
-    '04-04': { name: 'Morotsdagen', isFlagDay: false },
-    '04-07': { name: 'Världshälsodagen', isFlagDay: false },
-    '04-08': { name: 'Romernas internationella dag', isFlagDay: false },
-    '04-09': { name: 'Gin & Tonic-dagen', isFlagDay: false },
-    '04-12': { name: 'Lakritsdagen', isFlagDay: false },
-    '04-14': { name: 'Tiburtiusdagen (Sommarens början)', isFlagDay: false },
-    '04-20': { name: 'Polkagrisens dag', isFlagDay: false },
-    '04-22': { name: 'Jordens dag (Earth Day)', isFlagDay: false },
-    '04-23': { name: 'Världsbokdagen', isFlagDay: false },
-    '04-28': { name: 'Arbetsmiljödagen', isFlagDay: false },
-    '04-29': { name: 'Svenska friluftsdagen · Dansens dag', isFlagDay: false },
-    '04-30': { name: 'Valborgsmässoafton · Konungens födelsedag', isFlagDay: true },
-
-    '05-01': { name: 'Första maj', isFlagDay: true },
-    '05-04': { name: 'Star Wars-dagen (May the 4th)', isFlagDay: false },
-    '05-05': { name: 'Internationella kebabdagen', isFlagDay: false },
-    '05-08': { name: 'Coca-Cola-dagen', isFlagDay: false },
-    '05-09': { name: 'Europadagen', isFlagDay: false },
-    '05-11': { name: 'Chokladbollens dag', isFlagDay: false },
-    '05-13': { name: 'Barnens dag', isFlagDay: false },
-    '05-14': { name: 'Teckenspråkets dag', isFlagDay: false },
-    '05-15': { name: 'Kardemummabullens dag', isFlagDay: false },
-    '05-17': { name: 'Norges nationaldag (17 maj)', isFlagDay: false },
-    '05-20': { name: 'Världsbidagen', isFlagDay: false },
-    '05-22': { name: 'Picknickens dag', isFlagDay: false },
-    '05-25': { name: 'Handduksdagen (Nörddagen)', isFlagDay: false },
-    '05-27': { name: 'Muffinsdagen', isFlagDay: false },
-    '05-28': { name: 'Internationella hamburgardagen', isFlagDay: false },
-    '05-29': { name: 'Veterandagen', isFlagDay: true },
-
-    '06-01': { name: 'Mjölkens dag', isFlagDay: false },
-    '06-05': { name: 'Världsmiljödagen', isFlagDay: false },
-    '06-06': { name: 'Sveriges nationaldag', isFlagDay: true },
-    '06-08': { name: 'Världshavsdagen', isFlagDay: false },
-    '06-14': { name: 'Internationella blodgivardagen', isFlagDay: false },
-    '06-18': { name: 'Internationella sushi-dagen', isFlagDay: false },
-    '06-21': { name: 'Sommarsolståndet (Årets längsta dag)', isFlagDay: false },
-
-    '07-06': { name: 'Internationella kyssdagen', isFlagDay: false },
-    '07-13': { name: 'Paltdagen', isFlagDay: false },
-    '07-14': { name: 'Kronprinsessans födelsedag', isFlagDay: true },
-    '07-15': { name: 'Ölets dag', isFlagDay: false },
-    '07-23': { name: 'Varmkorvens dag', isFlagDay: false },
-    '07-29': { name: 'Lasagnens dag', isFlagDay: false },
-
-    '08-08': { name: 'Drottningens namnsdag', isFlagDay: true },
-    '08-13': { name: 'Vänsterhäntas dag', isFlagDay: false },
-    '08-19': { name: 'Luftballongens dag', isFlagDay: false },
-    '08-20': { name: 'Honungens dag', isFlagDay: false },
-    '08-23': { name: 'Köttbullens dag', isFlagDay: false },
-    '08-28': { name: 'Kräftskivedagen', isFlagDay: false },
-
-    '09-01': { name: 'Svampens dag', isFlagDay: false },
-    '09-11': { name: 'Kebabens dag', isFlagDay: false },
-    '09-12': { name: 'Kaffebullens dag', isFlagDay: false },
-    '09-19': { name: 'Internationella piratdagen', isFlagDay: false },
-    '09-22': { name: 'Bilfria dagen', isFlagDay: false },
-    '09-23': { name: 'Höstdagjämningen', isFlagDay: false },
-    '09-25': { name: 'Äpplets dag', isFlagDay: false },
-    '09-26': { name: 'Lösgodisets dag · Europeiska språkdagen', isFlagDay: false },
-    '09-29': { name: 'Kaffets dag', isFlagDay: false },
-
-    '10-01': { name: 'Internationella vegetariska dagen', isFlagDay: false },
-    '10-04': { name: 'Kanelbullens dag', isFlagDay: false },
-    '10-10': { name: 'Grötens dag', isFlagDay: false },
-    '10-11': { name: 'Äppelmustens dag', isFlagDay: false },
-    '10-14': { name: 'Räkmackans dag', isFlagDay: false },
-    '10-16': { name: 'Världsbröddagen', isFlagDay: false },
-    '10-24': { name: 'FN-dagen', isFlagDay: true },
-    '10-25': { name: 'Världspastadagen', isFlagDay: false },
-    '10-31': { name: 'Halloween', isFlagDay: false },
-
-    '11-06': { name: 'Gustav Adolfsdagen', isFlagDay: true },
-    '11-07': { name: 'Kladdkakans dag', isFlagDay: false },
-    '11-10': { name: 'Mårtensafton', isFlagDay: false },
-    '11-11': { name: 'Chokladens dag', isFlagDay: false },
-    '11-13': { name: 'Smörgåstårtans dag', isFlagDay: false },
-    '11-14': { name: 'Ostkakans dag', isFlagDay: false },
-    '11-18': { name: 'Vodkans dag', isFlagDay: false },
-    '11-19': { name: 'Internationella mansdagen', isFlagDay: false },
-    '11-20': { name: 'Barnkonventionens dag', isFlagDay: false },
-    '11-22': { name: 'Wienerbrödets dag', isFlagDay: false },
-    '11-30': { name: 'Kåldolmens dag', isFlagDay: false },
-
-    '12-01': { name: 'Brandvarnardagen', isFlagDay: false },
-    '12-09': { name: 'Pepparkakans dag', isFlagDay: false },
-    '12-10': { name: 'Nobeldagen', isFlagDay: true },
-    '12-13': { name: 'Lucia', isFlagDay: false },
-    '12-21': { name: 'Vintersolståndet (Årets kortaste dag)', isFlagDay: false },
-    '12-23': { name: 'Drottningens födelsedag', isFlagDay: true },
-    '12-24': { name: 'Julafton (Christmas Eve)', isFlagDay: false },
-    '12-25': { name: 'Juldagen (Christmas Day)', isFlagDay: true },
-    '12-26': { name: 'Annandag jul (Boxing Day)', isFlagDay: false },
-    '12-31': { name: "Nyårsafton (New Year's Eve)", isFlagDay: false }
+// Official 2027 Swedish Academy Additions
+const SWEDISH_NAMNSDAGAR_2027_ADDITIONS: Record<string, string | undefined> = {
+    '01-24': 'Erika, Eira',
+    '06-05': 'Bo, Mio',
+    '07-30': 'Algot, Vilgot',
+    '10-20': 'Sibylla, Cassandra',
+    '10-29': 'Viola, Flora',
+    '12-19': 'Isak, Zackarias'
 };
 
 // -----------------------------------------------------------------------------
-// 3. ASTRONOMICAL EASTER & MOVABLE OCCASIONS
+// 2. SWEDISH FLAG DAYS, TRADITIONS & CULTURAL DAYS (IN ENGLISH)
+// -----------------------------------------------------------------------------
+const SWEDISH_SPECIAL_DAYS: Record<string, { name: string; isFlagDay: boolean } | undefined> = {
+    '01-01': { name: "New Year's Day", isFlagDay: true },
+    '01-05': { name: 'Twelfth Night', isFlagDay: false },
+    '01-06': { name: 'Epiphany', isFlagDay: false },
+    '01-13': { name: "St. Knut's Day (End of Christmas)", isFlagDay: false },
+    '01-27': { name: 'Holocaust Remembrance Day', isFlagDay: false },
+    '01-28': { name: "King's Name Day", isFlagDay: true },
+
+    '02-02': { name: 'Candlemas', isFlagDay: false },
+    '02-06': { name: 'Sámi National Day', isFlagDay: true },
+    '02-14': { name: "Valentine's Day", isFlagDay: false },
+    '02-24': { name: 'Sweden Finns Day', isFlagDay: false },
+    '02-29': { name: 'Leap Day', isFlagDay: false },
+
+    '03-08': { name: "International Women's Day", isFlagDay: false },
+    '03-12': { name: "Crown Princess's Name Day", isFlagDay: true },
+    '03-14': { name: 'Pi Day', isFlagDay: false },
+    '03-20': { name: 'Vernal Equinox', isFlagDay: false },
+    '03-25': { name: 'Waffle Day', isFlagDay: false },
+
+    '04-01': { name: "April Fools' Day", isFlagDay: false },
+    '04-22': { name: 'Earth Day', isFlagDay: false },
+    '04-30': { name: "Walpurgis Night · King's Birthday", isFlagDay: true },
+
+    '05-01': { name: "International Workers' Day (May Day)", isFlagDay: true },
+    '05-09': { name: 'Europe Day', isFlagDay: false },
+    '05-29': { name: "Veterans' Day", isFlagDay: true },
+
+    '06-06': { name: 'National Day of Sweden', isFlagDay: true },
+    '06-21': { name: 'Summer Solstice', isFlagDay: false },
+    '06-24': { name: "St. John's Day", isFlagDay: false },
+
+    '07-14': { name: "Crown Princess's Birthday", isFlagDay: true },
+
+    '08-08': { name: "Queen's Name Day", isFlagDay: true },
+
+    '09-23': { name: 'Autumn Equinox', isFlagDay: false },
+
+    '10-04': { name: 'Cinnamon Bun Day', isFlagDay: false },
+    '10-24': { name: 'United Nations Day', isFlagDay: true },
+    '10-31': { name: 'Halloween', isFlagDay: false },
+
+    '11-01': { name: "All Saints' Day (Traditional Date)", isFlagDay: false },
+    '11-06': { name: 'Gustavus Adolphus Day', isFlagDay: true },
+
+    '12-10': { name: 'Nobel Day', isFlagDay: true },
+    '12-13': { name: "St. Lucia's Day", isFlagDay: false },
+    '12-21': { name: 'Winter Solstice', isFlagDay: false },
+    '12-23': { name: "Queen's Birthday", isFlagDay: true },
+    '12-24': { name: 'Christmas Eve', isFlagDay: false },
+    '12-25': { name: 'Christmas Day', isFlagDay: true },
+    '12-26': { name: 'Boxing Day', isFlagDay: false },
+    '12-28': { name: "Holy Innocents' Day", isFlagDay: false },
+    '12-31': { name: "New Year's Eve", isFlagDay: false }
+};
+
+// -----------------------------------------------------------------------------
+// 3. ASTRONOMICAL EASTER & MOVABLE SWEDISH HOLIDAYS (IN ENGLISH)
 // -----------------------------------------------------------------------------
 function getEasterSunday(year: number): Date {
     const a = year % 19;
@@ -568,8 +478,12 @@ function getEasterSunday(year: number): Date {
     return new Date(year, month - 1, day);
 }
 
-function formatDateKey(d: Date): string {
+function formatMonthDayKey(d: Date): string {
     return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function formatFullDateStr(d: Date): string {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 interface DynamicHolidays {
@@ -581,97 +495,90 @@ function computeDynamicHolidaysForYear(year: number): DynamicHolidays {
     const redDays = new Map<string, string>();
     const specialDays = new Map<string, { name: string; isFlagDay: boolean }>();
 
-    // Fixed Röda Dagar
-    redDays.set('01-01', 'Nyårsdagen');
-    redDays.set('01-06', 'Trettondedag jul');
-    redDays.set('05-01', 'Första maj');
-    redDays.set('06-06', 'Sveriges nationaldag');
-    redDays.set('12-24', 'Julafton');
-    redDays.set('12-25', 'Juldagen');
-    redDays.set('12-26', 'Annandag jul');
-    redDays.set('12-31', 'Nyårsafton');
+    // Fixed Swedish Red Days & De-Facto Bank Holidays (Julafton/Nyårsafton)
+    redDays.set('01-01', "New Year's Day");
+    redDays.set('01-06', 'Epiphany');
+    redDays.set('05-01', "International Workers' Day");
+    redDays.set('06-06', 'National Day of Sweden');
+    redDays.set('12-24', 'Christmas Eve');
+    redDays.set('12-25', 'Christmas Day');
+    redDays.set('12-26', 'Boxing Day');
+    redDays.set('12-31', "New Year's Eve");
 
     const easter = getEasterSunday(year);
     const addDays = (base: Date, days: number): Date => new Date(base.getTime() + days * 86400000);
 
-    // Easter cycle
-    const fettisdagen = addDays(easter, -47);
-    specialDays.set(formatDateKey(fettisdagen), { name: 'Fettisdagen (Semlans dag)', isFlagDay: false });
+    const shroveTuesday = addDays(easter, -47);
+    specialDays.set(formatMonthDayKey(shroveTuesday), { name: 'Shrove Tuesday (Semla Day)', isFlagDay: false });
 
-    const skartorsdag = addDays(easter, -3);
-    specialDays.set(formatDateKey(skartorsdag), { name: 'Skärtorsdagen', isFlagDay: false });
+    const maundyThursday = addDays(easter, -3);
+    specialDays.set(formatMonthDayKey(maundyThursday), { name: 'Maundy Thursday', isFlagDay: false });
 
-    const langfredag = addDays(easter, -2);
-    redDays.set(formatDateKey(langfredag), 'Långfredagen');
+    const goodFriday = addDays(easter, -2);
+    redDays.set(formatMonthDayKey(goodFriday), 'Good Friday');
 
-    const paskafton = addDays(easter, -1);
-    specialDays.set(formatDateKey(paskafton), { name: 'Påskafton', isFlagDay: false });
+    const easterEve = addDays(easter, -1);
+    specialDays.set(formatMonthDayKey(easterEve), { name: 'Easter Eve', isFlagDay: false });
 
-    redDays.set(formatDateKey(easter), 'Påskdagen');
-    specialDays.set(formatDateKey(easter), { name: 'Påskdagen', isFlagDay: true });
+    redDays.set(formatMonthDayKey(easter), 'Easter Sunday');
+    specialDays.set(formatMonthDayKey(easter), { name: 'Easter Sunday', isFlagDay: true });
 
-    const annandagPask = addDays(easter, 1);
-    redDays.set(formatDateKey(annandagPask), 'Annandag påsk');
+    const easterMonday = addDays(easter, 1);
+    redDays.set(formatMonthDayKey(easterMonday), 'Easter Monday');
 
-    const kristiHimmelsfard = addDays(easter, 39); // Always Thursday
-    redDays.set(formatDateKey(kristiHimmelsfard), 'Kristi himmelsfärdsdag');
+    const ascensionDay = addDays(easter, 39);
+    redDays.set(formatMonthDayKey(ascensionDay), 'Ascension Day');
 
-    const pingstafton = addDays(easter, 48);
-    specialDays.set(formatDateKey(pingstafton), { name: 'Pingstafton', isFlagDay: false });
+    const pentecostEve = addDays(easter, 48);
+    specialDays.set(formatMonthDayKey(pentecostEve), { name: 'Pentecost Eve', isFlagDay: false });
 
-    const pingstdagen = addDays(easter, 49); // Always Sunday
-    redDays.set(formatDateKey(pingstdagen), 'Pingstdagen');
-    specialDays.set(formatDateKey(pingstdagen), { name: 'Pingstdagen', isFlagDay: true });
+    const whitSunday = addDays(easter, 49);
+    redDays.set(formatMonthDayKey(whitSunday), 'Whit Sunday (Pentecost)');
+    specialDays.set(formatMonthDayKey(whitSunday), { name: 'Whit Sunday (Pentecost)', isFlagDay: true });
 
-    // Fössta tossdan i mars (First Thursday of March)
-    const mar1 = new Date(year, 2, 1);
-    const firstThursDay = 1 + ((4 - mar1.getDay() + 7) % 7);
-    const fosstaTossda = new Date(year, 2, firstThursDay);
-    specialDays.set(formatDateKey(fosstaTossda), { name: 'Fössta tossdan i mars (Massipantåta)', isFlagDay: false });
-
-    // Mors dag (Last Sunday in May)
+    // Mother's Day (Last Sunday in May)
     for (let day = 31; day >= 25; day--) {
         const testD = new Date(year, 4, day);
         if (testD.getDay() === 0) {
-            specialDays.set(formatDateKey(testD), { name: "Mors dag (Mother's Day)", isFlagDay: false });
+            specialDays.set(formatMonthDayKey(testD), { name: "Mother's Day", isFlagDay: false });
             break;
         }
     }
 
-    // Fars dag (Second Sunday in November)
+    // Father's Day (Second Sunday in November)
     let sundayCount = 0;
     for (let day = 1; day <= 14; day++) {
         const testD = new Date(year, 10, day);
         if (testD.getDay() === 0) {
             sundayCount++;
             if (sundayCount === 2) {
-                specialDays.set(formatDateKey(testD), { name: "Fars dag (Father's Day)", isFlagDay: false });
+                specialDays.set(formatMonthDayKey(testD), { name: "Father's Day", isFlagDay: false });
                 break;
             }
         }
     }
 
-    // Midsommar (Saturday between June 20 and June 26)
+    // Midsummer (Saturday between June 20 and June 26)
     for (let day = 20; day <= 26; day++) {
         const testD = new Date(year, 5, day);
         if (testD.getDay() === 6) {
-            redDays.set(formatDateKey(testD), 'Midsommardagen');
-            specialDays.set(formatDateKey(testD), { name: 'Midsommardagen', isFlagDay: true });
+            redDays.set(formatMonthDayKey(testD), 'Midsummer Day');
+            specialDays.set(formatMonthDayKey(testD), { name: 'Midsummer Day', isFlagDay: true });
 
-            const afton = addDays(testD, -1);
-            redDays.set(formatDateKey(afton), 'Midsommarafton');
-            specialDays.set(formatDateKey(afton), { name: 'Midsommarafton', isFlagDay: false });
+            const eve = addDays(testD, -1);
+            redDays.set(formatMonthDayKey(eve), 'Midsummer Eve');
+            specialDays.set(formatMonthDayKey(eve), { name: 'Midsummer Eve', isFlagDay: false });
             break;
         }
     }
 
-    // Alla helgons dag (Saturday between October 31 and November 6)
+    // All Saints' Day (Saturday between October 31 and November 6)
     for (let day = 31; day <= 37; day++) {
         const testD = day === 31 ? new Date(year, 9, 31) : new Date(year, 10, day - 31);
         if (testD.getDay() === 6) {
-            redDays.set(formatDateKey(testD), 'Alla helgons dag');
-            const afton = addDays(testD, -1);
-            specialDays.set(formatDateKey(afton), { name: 'Allhelgonaafton', isFlagDay: false });
+            redDays.set(formatMonthDayKey(testD), "All Saints' Day");
+            const eve = addDays(testD, -1);
+            specialDays.set(formatMonthDayKey(eve), { name: "All Saints' Eve", isFlagDay: false });
             break;
         }
     }
@@ -696,12 +603,12 @@ function getHolidaysForYear(year: number): DynamicHolidays {
 export function isRedDayDate(d: Date): boolean {
     if (d.getDay() === 0) return true;
     const data = getHolidaysForYear(d.getFullYear());
-    return data.redDays.has(formatDateKey(d));
+    return data.redDays.has(formatMonthDayKey(d));
 }
 
 export function getDayInfo(d: Date): SwedishDayIntel {
     const y = d.getFullYear();
-    const key = formatDateKey(d);
+    const key = formatMonthDayKey(d);
     const data = getHolidaysForYear(y);
 
     const isSunday = d.getDay() === 0;
@@ -710,34 +617,25 @@ export function getDayInfo(d: Date): SwedishDayIntel {
 
     // Bridge Day (Klämdag) Detection
     let isKlamdag = false;
-    let klamdagNote = '';
-    const dayOfWeek = d.getDay();
-
     if (!isRedDay) {
-        if (dayOfWeek === 5) {
-            const thurs = new Date(d.getTime() - 86400000);
-            if (isRedDayDate(thurs)) {
-                isKlamdag = true;
-                klamdagNote = 'Bridge Day (Klämdag)';
-            }
-        } else if (dayOfWeek === 1) {
-            const tues = new Date(d.getTime() + 86400000);
-            if (isRedDayDate(tues)) {
-                isKlamdag = true;
-                klamdagNote = 'Bridge Day (Klämdag)';
-            }
+        const dow = d.getDay();
+        if (dow === 5 && isRedDayDate(new Date(d.getTime() - 86400000))) {
+            isKlamdag = true;
+        } else if (dow === 1 && isRedDayDate(new Date(d.getTime() + 86400000))) {
+            isKlamdag = true;
         }
     }
 
-    const specialEntry = data.specialDays.get(key) ?? SWEDISH_THEME_DAYS[key];
-    const isFlagDay = specialEntry !== undefined && specialEntry.isFlagDay;
-    const namedays = SWEDISH_NAMNSDAGAR[key] ?? 'No name day';
+    const specialEntry = data.specialDays.get(key) ?? SWEDISH_SPECIAL_DAYS[key];
+    const isFlagDay = Boolean(specialEntry?.isFlagDay);
+    const namedays =
+        (y >= 2027 ? SWEDISH_NAMNSDAGAR_2027_ADDITIONS[key] : undefined) ?? SWEDISH_NAMNSDAGAR[key] ?? null;
 
     let headline: string | null = null;
     if (holidayFromMap !== null) {
         headline = isFlagDay ? `${holidayFromMap} 🇸🇪` : holidayFromMap;
     } else if (isKlamdag) {
-        headline = klamdagNote;
+        headline = 'Bridge Day';
     } else if (specialEntry !== undefined) {
         headline = isFlagDay ? `${specialEntry.name} 🇸🇪` : specialEntry.name;
     }
@@ -752,10 +650,11 @@ export function getDayInfo(d: Date): SwedishDayIntel {
 }
 
 // -----------------------------------------------------------------------------
-// 5. CALENDAR COMPONENT INITIALIZER (ENGLISH UI + IMMEDIATE INITIAL RENDER)
+// 5. CALENDAR COMPONENT (WHEEL MONTH SCROLL + KEYBOARD ARROWS + TODAY RING)
 // -----------------------------------------------------------------------------
 export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: string[]) => void): () => void {
     const grid = document.getElementById('cal-days-grid');
+    const calendarBox = document.querySelector<HTMLElement>('.calendar-agenda-item');
     const headerTitle = document.getElementById('cal-header-title');
     const prevBtn = document.getElementById('cal-prev');
     const nextBtn = document.getElementById('cal-next');
@@ -778,16 +677,11 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
     const monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     const viewDate = new Date();
+    viewDate.setDate(1);
     let selectedDate = new Date();
+    selectedDate.setHours(0, 0, 0, 0);
 
-    function render(): void {
-        if (!grid || !headerTitle) return;
-        grid.innerHTML = '';
-
-        const y = viewDate.getFullYear();
-        const m = viewDate.getMonth();
-        headerTitle.textContent = `${months[m]} ${y}`;
-
+    function loadDeadlineMap(): Record<string, string[] | undefined> {
         const deadlineMap: Record<string, string[] | undefined> = {};
         const saved = localStorage.getItem('everything_deadlines_v2');
         if (saved) {
@@ -802,71 +696,168 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
                 // Ignore parse errors
             }
         }
+        return deadlineMap;
+    }
+
+    function loadRoutineMap(): Record<string, { done: number; total: number } | undefined> {
+        const map: Record<string, { done: number; total: number } | undefined> = {};
+        const saved = localStorage.getItem('everything_habits_v2');
+        if (!saved) return map;
+        try {
+            const parsed: unknown = JSON.parse(saved);
+            if (!Array.isArray(parsed) || parsed.length === 0) return map;
+            const total = parsed.length;
+            for (const item of parsed) {
+                if (typeof item !== 'object' || item === null) continue;
+                const hist = (item as { history?: Record<string, boolean> }).history;
+                if (!hist || typeof hist !== 'object') continue;
+                for (const [dateKey, isDone] of Object.entries(hist)) {
+                    if (!isDone) continue;
+                    const entry = map[dateKey] ?? { done: 0, total };
+                    entry.done += 1;
+                    map[dateKey] = entry;
+                }
+            }
+        } catch {
+            // Ignore parse errors
+        }
+        return map;
+    }
+
+    function notifySelection(deadlineMap?: Record<string, string[] | undefined>): void {
+        const map = deadlineMap ?? loadDeadlineMap();
+        const dateStr = formatFullDateStr(selectedDate);
+        const dayDeadlines = map[dateStr] ?? [];
+
+        if (selectedLabel) {
+            selectedLabel.textContent = `${monthsShort[selectedDate.getMonth()]} ${selectedDate.getDate()}, ${selectedDate.getFullYear()}`;
+        }
+
+        onSelectDate(dateStr, dayDeadlines);
+
+        window.dispatchEvent(
+            new CustomEvent('calendar-date-selected', {
+                detail: {
+                    year: selectedDate.getFullYear(),
+                    month: selectedDate.getMonth() + 1,
+                    day: selectedDate.getDate(),
+                    dateStr
+                }
+            })
+        );
+    }
+
+    function selectAndRender(nextDate: Date, focusGrid = false): void {
+        selectedDate = new Date(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate());
+        viewDate.setFullYear(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+        const map = loadDeadlineMap();
+        render(map);
+        notifySelection(map);
+        if (focusGrid && grid) {
+            grid.focus({ preventScroll: true });
+        }
+    }
+
+    function render(existingMap?: Record<string, string[] | undefined>): void {
+        if (!grid || !headerTitle) return;
+        grid.innerHTML = '';
+
+        const y = viewDate.getFullYear();
+        const m = viewDate.getMonth();
+        headerTitle.textContent = `${months[m]} ${y}`;
+
+        const deadlineMap = existingMap ?? loadDeadlineMap();
+        const routineMap = loadRoutineMap();
+        const today = new Date();
+        const todayStr = formatFullDateStr(today);
+        const selectedStr = formatFullDateStr(selectedDate);
 
         const firstDayIdx = (new Date(y, m, 1).getDay() + 6) % 7;
         const daysInCurrent = new Date(y, m + 1, 0).getDate();
         const daysInPrev = new Date(y, m, 0).getDate();
 
-        // Prev month filler
+        // Leading previous-month cells (clickable!)
         for (let i = firstDayIdx; i > 0; i--) {
-            const cell = document.createElement('div');
+            const dayNum = daysInPrev - i + 1;
+            const prevDate = new Date(y, m - 1, dayNum);
+            const cell = document.createElement('button');
+            cell.type = 'button';
             cell.className = 'cal-cell outside-month';
-            cell.textContent = String(daysInPrev - i + 1);
+            cell.tabIndex = -1;
+            cell.textContent = String(dayNum);
+            cell.addEventListener('click', (): void => {
+                selectAndRender(prevDate, true);
+            });
             grid.appendChild(cell);
         }
 
-        // Current month
+        // Current month days
         for (let i = 1; i <= daysInCurrent; i++) {
-            const cell = document.createElement('div');
-            cell.className = 'cal-cell';
-            cell.textContent = String(i);
-
             const thisDate = new Date(y, m, i);
-            const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+            const dateStr = formatFullDateStr(thisDate);
             const intel = getDayInfo(thisDate);
+            const dayDeadlines = deadlineMap[dateStr] ?? [];
+
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'cal-cell';
+            cell.tabIndex = -1;
+            cell.textContent = String(i);
 
             if (intel.isRedDay) {
                 cell.classList.add('red-day');
             } else if (intel.isKlamdag) {
                 cell.classList.add('klam-day');
-                cell.title = 'Bridge Day (Klämdag)';
+                cell.title = 'Bridge Day';
             }
 
             if (intel.isFlagDay) {
                 cell.classList.add('flag-day');
             }
 
-            const dayDeadlines = deadlineMap[dateStr] || [];
             if (dayDeadlines.length > 0) {
                 cell.classList.add('has-deadline');
                 cell.title = `Deadlines: ${dayDeadlines.join(', ')}`;
             }
 
-            if (selectedDate.getDate() === i && selectedDate.getMonth() === m && selectedDate.getFullYear() === y) {
+            const rStats = routineMap[dateStr];
+            if (rStats && rStats.total > 0 && rStats.done > 0) {
+                const pct = Math.min(100, Math.round((rStats.done / rStats.total) * 100));
+                const tier = pct >= 100 ? 4 : pct >= 70 ? 3 : pct >= 40 ? 2 : 1;
+                cell.classList.add(`routine-tier-${tier}`);
+                const routineNote = `Routine: ${rStats.done}/${rStats.total} (${pct}%)`;
+                cell.title = cell.title ? `${cell.title} · ${routineNote}` : routineNote;
+            }
+
+            if (dateStr === todayStr) {
+                cell.classList.add('is-today');
+            }
+
+            if (dateStr === selectedStr) {
                 cell.classList.add('active-day');
             }
 
-            cell.addEventListener('click', () => {
-                selectedDate = new Date(y, m, i);
-                render();
-                if (selectedLabel) {
-                    selectedLabel.textContent = `${monthsShort[m]} ${i}, ${y}`;
-                }
-                onSelectDate(dateStr, dayDeadlines);
-
-                // Notify Time Converter of the selected target date
-                window.dispatchEvent(
-                    new CustomEvent('calendar-date-selected', {
-                        detail: {
-                            year: y,
-                            month: m + 1,
-                            day: i,
-                            dateStr
-                        }
-                    })
-                );
+            cell.addEventListener('click', (): void => {
+                selectAndRender(thisDate, true);
             });
 
+            grid.appendChild(cell);
+        }
+
+        // Trailing next-month cells to complete the week row (clickable!)
+        const totalRendered = firstDayIdx + daysInCurrent;
+        const remainder = totalRendered % 7;
+        const trailingCount = remainder === 0 ? 0 : 7 - remainder;
+        for (let i = 1; i <= trailingCount; i++) {
+            const nextDate = new Date(y, m + 1, i);
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'cal-cell outside-month';
+            cell.tabIndex = -1;
+            cell.textContent = String(i);
+            cell.addEventListener('click', (): void => {
+                selectAndRender(nextDate, true);
+            });
             grid.appendChild(cell);
         }
 
@@ -875,37 +866,73 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
         }
     }
 
-    prevBtn?.addEventListener('click', () => {
-        viewDate.setDate(1);
-        viewDate.setMonth(viewDate.getMonth() - 1);
-        render();
-    });
-    nextBtn?.addEventListener('click', () => {
-        viewDate.setDate(1);
-        viewDate.setMonth(viewDate.getMonth() + 1);
-        render();
-    });
-
-    // 1. Initial Render
-    render();
-
-    // 2. Immediately trigger callback for TODAY on boot (removes default "Working Day")
-    const todayY = selectedDate.getFullYear();
-    const todayM = String(selectedDate.getMonth() + 1).padStart(2, '0');
-    const todayD = String(selectedDate.getDate()).padStart(2, '0');
-    const todayStr = `${todayY}-${todayM}-${todayD}`;
-
-    let initialDeadlines: string[] = [];
-    const savedInitial = localStorage.getItem('everything_deadlines_v2');
-    if (savedInitial) {
-        try {
-            const list = JSON.parse(savedInitial) as Array<{ title: string; dueDate: string }>;
-            initialDeadlines = list.filter(d => d.dueDate === todayStr).map(d => d.title);
-        } catch {
-            initialDeadlines = [];
-        }
+    if (grid) {
+        grid.tabIndex = 0;
+        grid.setAttribute('aria-label', 'Interactive Calendar Grid. Use arrow keys to change date.');
     }
-    onSelectDate(todayStr, initialDeadlines);
 
-    return render;
+    const shiftMonth = (delta: number): void => {
+        viewDate.setDate(1);
+        viewDate.setMonth(viewDate.getMonth() + delta);
+        render();
+    };
+
+    prevBtn?.addEventListener('click', (): void => {
+        shiftMonth(-1);
+        grid?.focus({ preventScroll: true });
+    });
+
+    nextBtn?.addEventListener('click', (): void => {
+        shiftMonth(1);
+        grid?.focus({ preventScroll: true });
+    });
+
+    // Mouse wheel while hovering Calendar flips months smoothly (with trackpad throttle)
+    let lastWheelAt = 0;
+    calendarBox?.addEventListener(
+        'wheel',
+        (e: WheelEvent): void => {
+            const primaryDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+            if (Math.abs(primaryDelta) < 4) return;
+            e.preventDefault();
+
+            const now = performance.now();
+            if (now - lastWheelAt < 160) return;
+            lastWheelAt = now;
+
+            shiftMonth(primaryDelta > 0 ? 1 : -1);
+        },
+        { passive: false }
+    );
+
+    // Arrow key navigation when Calendar has focus (auto-rolls into next/prev month!)
+    calendarBox?.addEventListener('keydown', (e: KeyboardEvent): void => {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+        if (e.key.toLowerCase() === 't' || e.key === 'Home') {
+            e.preventDefault();
+            selectAndRender(new Date(), true);
+            return;
+        }
+
+        let deltaDays: number;
+        if (e.key === 'ArrowRight') deltaDays = 1;
+        else if (e.key === 'ArrowLeft') deltaDays = -1;
+        else if (e.key === 'ArrowDown') deltaDays = 7;
+        else if (e.key === 'ArrowUp') deltaDays = -7;
+        else return;
+
+        e.preventDefault();
+        const next = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + deltaDays);
+        selectAndRender(next, true);
+    });
+
+    // Initial Render & Boot Notification for Today
+    const initialMap = loadDeadlineMap();
+    render(initialMap);
+    notifySelection(initialMap);
+
+    return (): void => {
+        render();
+    };
 }
