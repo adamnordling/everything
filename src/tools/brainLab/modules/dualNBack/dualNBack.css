@@ -68,11 +68,10 @@
 }
 
 .dnb-match-btn.active {
-    background: var(--accent-brand);
-    border-color: var(--accent-brand);
+    background: rgba(255, 255, 255, 0.22);
+    border-color: #ffffff;
     color: #ffffff;
 }
-
 .dnb-shell {
     display: flex;
     flex-direction: column;

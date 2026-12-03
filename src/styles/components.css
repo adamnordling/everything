@@ -26,13 +26,14 @@
     }
 
     .btn-action-pill.highlight {
-        background: var(--accent-brand);
-        border-color: var(--accent-brand);
+        background: rgba(255, 255, 255, 0.14);
+        border-color: var(--border-bold);
         color: #ffffff;
     }
 
     .btn-action-pill.highlight:hover {
-        background: var(--accent-brand-hover);
+        background: rgba(255, 255, 255, 0.24);
+        border-color: #ffffff;
         color: #ffffff;
     }
 
@@ -275,5 +276,96 @@
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
         border: 0;
+    }
+
+    /* Frosted Glass Backdrop on all Sub-Tool Cards */
+    .studio-hero-card,
+    .studio-block,
+    .technical-masterclass-card,
+    .winopt-hero,
+    .winopt-step-card,
+    .spec-scanner-card,
+    .handbook-hero,
+    .handbook-bootstrapper-card,
+    .tree-card,
+    .inspector-card,
+    .ide-guide-card,
+    .fc-hero-card,
+    .fc-sidebar-card,
+    .fc-stage-card,
+    .bl-hero-card,
+    .bl-module-card,
+    .bl-complete-banner {
+        background: var(--bg-surface);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--border-subtle);
+        box-shadow: var(--card-shadow);
+    }
+
+    /* Crisp Primary Action Button on Frosted Glass */
+    .btn-action-primary {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid var(--border-bold);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.78rem;
+        padding: 6px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+    }
+
+    .btn-action-primary:hover {
+        background: rgba(255, 255, 255, 0.24);
+        border-color: #ffffff;
+    }
+
+    /* Tool hero icons & Speedtest button match the crisp white-line aesthetic */
+    .bl-brand-icon,
+    .studio-brand-icon,
+    .handbook-brand-icon,
+    .fc-brand-icon,
+    .winopt-brand-icon {
+        background: var(--bg-inner-glass) !important;
+        border: 1px solid var(--border-bold) !important;
+        color: var(--text-primary) !important;
+        box-shadow: none !important;
+    }
+
+    .btn-st-start {
+        background: rgba(255, 255, 255, 0.14) !important;
+        border: 1px solid var(--border-bold) !important;
+        color: var(--text-primary) !important;
+    }
+
+    .btn-st-start:hover {
+        background: rgba(255, 255, 255, 0.24) !important;
+        border-color: var(--edge-tick) !important;
+    }
+
+    /* Light GPU blur only on outer tool cards (no heavy nested blur lag) */
+    .bl-hero-card,
+    .bl-module-card,
+    .bl-complete-banner,
+    .studio-hero-card,
+    .studio-block,
+    .technical-masterclass-card,
+    .winopt-hero,
+    .winopt-step-card,
+    .spec-scanner-card,
+    .handbook-hero,
+    .handbook-bootstrapper-card,
+    .tree-card,
+    .inspector-card,
+    .ide-guide-card,
+    .fc-hero-card,
+    .fc-sidebar-card,
+    .fc-stage-card {
+        background: var(--bg-surface);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--border-subtle);
     }
 }

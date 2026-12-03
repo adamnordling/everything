@@ -1,11 +1,9 @@
-import { applyInitialTheme, initTheme } from './core/theme';
 import { initRouter } from './core/router';
+import { initAmbientBackground } from './core/ambientBg';
 import { initDashboard } from './tools/dashboard/ts/index';
 
-applyInitialTheme();
-
 document.addEventListener('DOMContentLoaded', () => {
-    initTheme();
+    initAmbientBackground();
     initRouter();
     initDashboard();
 });

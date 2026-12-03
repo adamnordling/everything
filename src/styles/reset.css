@@ -20,9 +20,19 @@
         text-rendering: optimizeLegibility;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        background-color: var(--bg-base);
+        background-color: var(--bg-canvas);
         color: var(--text-primary);
         min-height: 100vh;
+    }
+
+    .ambient-bg-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        pointer-events: none;
+        display: block;
     }
 
     button,

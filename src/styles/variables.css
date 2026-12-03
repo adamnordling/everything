@@ -1,38 +1,59 @@
 @layer base {
     :root {
-        /* Canvas Surfaces */
-        --bg-base: #ffffff;
-        --bg-surface: #ffffff;
-        --bg-card: #ffffff;
-        --bg-elevated: #f4f6fb;
-        --bg-subtle: #f9fafd;
-        --bg-hover: #f3f5fd;
+        /* =========================================================
+           OPACITY & LINE KNOBS (0.0 -> 1.0)
+           ========================================================= */
+        --op-sidebar: 0; /* 0 = matches background */
+        --op-main-scrim: 0; /* 0 = matches background */
+        --op-footer: 0; /* 0 = matches background */
+        --op-tool-card: 0.38; /* Brain Lab / Handbook / YT / Playbook cards */
+        --op-inner-glass: 0.07; /* White crystal lift for inner boxes */
+        --op-layout-lines: 0.1; /* 0 = hide layout lines | 0.15 = show lines */
+        --op-edge-ticks: 0; /* 0 = hide short white ticks | 0.90 = show */
+        --op-mobile-bar: 0;
+        --op-mobile-drawer: 0; /* Controls open mobile hamburger menu opacity (0.0 -> 1.0) */
+        --bg-mobile-drawer: rgba(8, 16, 36, var(--op-mobile-drawer));
+        --bg-mobile-bar: rgba(6, 10, 22, var(--op-mobile-bar));
 
-        /* Hairlines */
-        --border-subtle: #edf0f5;
-        --border-bold: #e0e4ed;
+        --bg-canvas: #0e1d3b;
+        --glass-blur: blur(14px);
 
-        /* Typography - WCAG 2.1 AA compliant (>= 4.5:1 ratio on light surfaces) */
-        --text-primary: #111827;
-        --text-secondary: #4b5563; /* 7.0:1 contrast on white */
-        --text-muted: #59647a; /* 4.9:1 contrast on white (Passes AA!) */
+        --bg-sidebar: rgba(6, 10, 22, var(--op-sidebar));
+        --bg-main-scrim: rgba(6, 10, 22, var(--op-main-scrim));
+        --bg-footer: rgba(6, 10, 22, var(--op-footer));
+        --bg-surface: rgba(8, 13, 25, var(--op-tool-card));
+        --bg-glass-strong: rgba(8, 13, 25, 0.86);
+        --bg-inner-glass: rgba(255, 255, 255, var(--op-inner-glass));
 
-        /* Accents */
-        --accent-brand: #4351e8; /* 4.7:1 contrast on white */
-        --accent-brand-hover: #3742c7;
-        --accent-brand-glow: rgba(67, 81, 232, 0.14);
-        --accent-brand-subtle: #eef1fe;
+        --bg-card: rgba(255, 255, 255, 0.05);
+        --bg-base: rgba(255, 255, 255, 0.055);
+        --bg-elevated: rgba(255, 255, 255, 0.085);
+        --bg-subtle: rgba(255, 255, 255, 0.04);
+        --bg-hover: rgba(255, 255, 255, 0.13);
 
-        --accent-indigo: #4351e8;
-        --accent-periwinkle: #6765e8;
-        --accent-mint: #059669; /* 4.6:1 contrast on white */
-        --accent-emerald: #059669;
-        --accent-amber: #b45309; /* 4.8:1 contrast on white */
-        --accent-sky: #0369a1; /* 4.9:1 contrast on white */
-        --accent-rose: #be123c; /* 5.1:1 contrast on white */
-        --accent-violet: #6d28d9;
+        --border-subtle: rgba(255, 255, 255, 0.15);
+        --border-bold: rgba(255, 255, 255, 0.28);
+        --line-layout: rgba(255, 255, 255, var(--op-layout-lines));
+        --edge-tick: rgba(255, 255, 255, var(--op-edge-ticks));
 
-        /* Fonts */
+        --text-primary: #ffffff;
+        --text-secondary: #e2e8f0;
+        --text-muted: #a8b7cc;
+
+        --accent-brand: #b4c9e4;
+        --accent-brand-hover: #d3e1f2;
+        --accent-brand-glow: rgba(180, 201, 228, 0.2);
+        --accent-brand-subtle: rgba(255, 255, 255, 0.12);
+
+        --accent-indigo: #a5b4fc;
+        --accent-periwinkle: #c7d2fe;
+        --accent-mint: #34d399;
+        --accent-emerald: #34d399;
+        --accent-amber: #fbbf24;
+        --accent-sky: #38bdf8;
+        --accent-rose: #fb7185;
+        --accent-violet: #c084fc;
+
         --font-sans:
             system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
         --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
@@ -42,42 +63,7 @@
         --card-shadow-hover: none;
     }
 
-    /* Dark Mode */
-    html.dark-theme {
-        --bg-base: #0c0f17;
-        --bg-surface: #0c0f17;
-        --bg-card: #0c0f17;
-        --bg-elevated: #161a26;
-        --bg-subtle: #111420;
-        --bg-hover: #181d2c;
-
-        --border-subtle: rgba(255, 255, 255, 0.08);
-        --border-bold: rgba(255, 255, 255, 0.14);
-
-        --text-primary: #f9fafb;
-        --text-secondary: #cbd5e1;
-        --text-muted: #94a3b8; /* 5.5:1 contrast on #0c0f17 */
-
-        --accent-brand: #818cf8;
-        --accent-brand-hover: #6366f1;
-        --accent-brand-glow: rgba(129, 140, 248, 0.2);
-        --accent-brand-subtle: rgba(129, 140, 248, 0.12);
-
-        --accent-indigo: #818cf8;
-        --accent-periwinkle: #a5b4fc;
-        --accent-mint: #34d399;
-        --accent-emerald: #34d399;
-        --accent-amber: #fbbf24;
-        --accent-sky: #38bdf8;
-        --accent-rose: #fb7185;
-        --accent-violet: #c084fc;
-    }
-
-    /* Add accessible indicator colors */
     .text-accessible-green {
-        color: #047857; /* 5.1:1 on white, passes AA & AAA large text */
-    }
-    html.dark-theme .text-accessible-green {
-        color: #34d399; /* 10.5:1 on #0c0f17 */
+        color: #34d399;
     }
 }

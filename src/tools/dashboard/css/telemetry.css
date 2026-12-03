@@ -195,6 +195,33 @@ html.dark-theme .telemetry-ping {
     grid-template-columns: 1fr 1fr;
     gap: 4px 20px;
     min-width: 0;
+    max-height: 205px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    padding-right: 6px;
+    padding-bottom: 18px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+}
+
+.telemetry-vertical-hud::-webkit-scrollbar {
+    width: 4px;
+}
+
+.telemetry-vertical-hud::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.telemetry-vertical-hud::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+}
+
+.telemetry-vertical-hud::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4);
 }
 
 @media (max-width: 1900px) {
@@ -371,7 +398,7 @@ html.dark-theme .telemetry-ping {
 
 /* THE SPEED TEST CARD */
 .speedtest-embedded-box {
-    background: var(--bg-surface);
+    background: var(--bg-inner-glass);
     border: 1px solid var(--border-subtle);
     border-radius: var(--card-radius);
     padding: 10px 14px;
@@ -383,7 +410,7 @@ html.dark-theme .telemetry-ping {
     flex: 1 1 310px;
     box-sizing: border-box;
     position: relative;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    box-shadow: none;
 }
 
 /* IDLE STATE */

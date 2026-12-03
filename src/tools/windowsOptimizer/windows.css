@@ -314,9 +314,9 @@
 }
 
 .link-chip-large.highlight {
-    border-color: var(--accent-brand);
+    border-color: var(--border-bold);
     color: #ffffff;
-    background: var(--accent-brand);
+    background: rgba(255, 255, 255, 0.16);
 }
 
 .link-chip {

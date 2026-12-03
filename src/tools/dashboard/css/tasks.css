@@ -105,8 +105,8 @@
 }
 
 .task-check-custom:checked {
-    background: var(--accent-brand);
-    border-color: var(--accent-brand);
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.8);
 }
 
 .task-check-custom:checked::after {

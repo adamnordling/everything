@@ -182,8 +182,9 @@
     cursor: pointer;
 }
 
-.btn-format-cycle:hover {
-    background: var(--accent-brand);
+.btn-format-cycle:hover,
+.btn-tz-date:hover {
+    background: rgba(255, 255, 255, 0.22);
     color: #ffffff;
 }
 
