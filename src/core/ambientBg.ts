@@ -26,7 +26,7 @@ function buildCrispGrainTile(): HTMLCanvasElement {
         data[i] = clamped;
         data[i + 1] = clamped;
         data[i + 2] = clamped;
-        data[i + 3] = 42;
+        data[i + 3] = 40;
     }
 
     tCtx.putImageData(img, 0, 0);
@@ -65,51 +65,74 @@ function buildPaintedBuffer(sessionSeed: number): HTMLCanvasElement {
 
     const rand = createPrng(sessionSeed);
 
-    pCtx.fillStyle = '#0e1d3b';
+    // Core Deep Blue Base
+    pCtx.fillStyle = '#0e2144';
     pCtx.fillRect(0, 0, pw, ph);
     pCtx.filter = 'blur(20px)';
 
-    const palette = [
-        { color: '#1b478f', weight: 0.28 },
-        { color: '#2b5ea8', weight: 0.22 },
-        { color: '#091326', weight: 0.18 },
-        { color: '#b83520', weight: 0.16 },
-        { color: '#cf4c2d', weight: 0.08 },
-        { color: '#c4d5eb', weight: 0.08 }
-    ];
+    // Calm Cobalt Anchor along Sidebar
+    drawPainterlyStroke(pCtx, pw * 0.1, ph * 0.45, pw * 0.22, ph * 0.65, (rand() - 0.5) * 0.35, '#122e63', 0.85);
 
-    const pickColor = (): string => {
-        const r = rand();
-        let acc = 0;
-        for (const item of palette) {
-            acc += item.weight;
-            if (r <= acc) return item.color;
-        }
-        return palette[0].color;
-    };
-
-    drawPainterlyStroke(pCtx, pw * 0.1, ph * 0.45, pw * 0.22, ph * 0.65, (rand() - 0.5) * 0.4, '#122c5e', 0.85);
-
-    for (let i = 0; i < 30; i++) {
-        const x = (0.12 + rand() * 0.92) * pw;
-        const y = rand() * ph;
-        const rx = (0.07 + rand() * 0.22) * pw;
-        const ry = (0.14 + rand() * 0.42) * ph;
-        const rot = (rand() - 0.5) * Math.PI;
-        drawPainterlyStroke(pCtx, x, y, rx, ry, rot, pickColor(), 0.45 + rand() * 0.42);
-    }
-
-    for (let i = 0; i < 6; i++) {
-        const isRed = i % 2 === 0;
+    // 1. Majority Blue Paint Strokes (~68% core blue coverage)
+    const blues = ['#194691', '#265eb5', '#2f6bc4', '#133570'];
+    for (let i = 0; i < 16; i++) {
+        const col = blues[Math.floor(rand() * blues.length)];
         drawPainterlyStroke(
             pCtx,
-            (0.2 + rand() * 0.78) * pw,
+            (0.08 + rand() * 0.9) * pw,
             rand() * ph,
-            (0.05 + rand() * 0.12) * pw,
-            (0.12 + rand() * 0.26) * ph,
-            (rand() - 0.5) * 1.4,
-            isRed ? '#c23922' : '#dce8f7',
-            isRed ? 0.52 : 0.26
+            (0.09 + rand() * 0.22) * pw,
+            (0.16 + rand() * 0.4) * ph,
+            (rand() - 0.5) * Math.PI,
+            col,
+            0.42 + rand() * 0.32
+        );
+    }
+
+    // 2. Subtle Light-Black Shadow Pockets (kept light so it never gets muddy)
+    const darks = ['#070b16', '#0c1324'];
+    for (let i = 0; i < 4; i++) {
+        const col = darks[Math.floor(rand() * darks.length)];
+        drawPainterlyStroke(
+            pCtx,
+            (0.2 + rand() * 0.7) * pw,
+            rand() * ph,
+            (0.08 + rand() * 0.15) * pw,
+            (0.14 + rand() * 0.28) * ph,
+            (rand() - 0.5) * Math.PI,
+            col,
+            0.25 + rand() * 0.15
+        );
+    }
+
+    // 3. Organic Burnt-Red / Terracotta Paint Splashes ("here and there")
+    const reds = ['#ba3722', '#cf4c2d', '#a32b19'];
+    for (let i = 0; i < 5; i++) {
+        const col = reds[Math.floor(rand() * reds.length)];
+        drawPainterlyStroke(
+            pCtx,
+            (0.22 + rand() * 0.74) * pw,
+            rand() * ph,
+            (0.06 + rand() * 0.14) * pw,
+            (0.13 + rand() * 0.28) * ph,
+            (rand() - 0.5) * Math.PI,
+            col,
+            0.38 + rand() * 0.18
+        );
+    }
+
+    // 4. Luminous Misty-White Paint Wisps (spaced across zones so they look crisp on desktop & mobile without blinding text)
+    const whiteZones = [0.22, 0.42, 0.64, 0.82];
+    for (const zx of whiteZones) {
+        drawPainterlyStroke(
+            pCtx,
+            (zx + (rand() - 0.5) * 0.1) * pw,
+            (0.18 + rand() * 0.64) * ph,
+            (0.045 + rand() * 0.065) * pw,
+            (0.13 + rand() * 0.22) * ph,
+            (rand() - 0.5) * 1.1,
+            '#dce9f8',
+            0.22 + rand() * 0.1
         );
     }
 
@@ -148,7 +171,13 @@ export function initAmbientBackground(): void {
 
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(cachedPaint, 0, 0, w, h);
+
+        const scale = Math.max(w / cachedPaint.width, h / cachedPaint.height);
+        const drawW = cachedPaint.width * scale;
+        const drawH = cachedPaint.height * scale;
+        const offsetX = (w - drawW) * 0.4;
+        const offsetY = (h - drawH) * 0.5;
+        ctx.drawImage(cachedPaint, offsetX, offsetY, drawW, drawH);
 
         const pattern = ctx.createPattern(cachedGrain, 'repeat');
         if (pattern) {
