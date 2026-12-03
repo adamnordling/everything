@@ -3,26 +3,31 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>404 — Page Not Found | Everything</title>
         <meta
             name="description"
             content="The requested page could not be found. Return to Everything developer suite homepage."
         />
-        <meta name="theme-color" content="#0c0f17" />
-        <title>404 — Page Not Found | Everything</title>
-        <link rel="icon" type="image/x-icon" href="/favicons/favicon.ico" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="theme-color" content="#0e1d3b" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
         <style>
             :root {
-                --bg: #0c0f17;
-                --card: #161a26;
-                --text: #f9fafb;
-                --muted: #94a3b8;
-                --accent: #818cf8;
-                --border: rgba(255, 255, 255, 0.12);
+                --text: #ffffff;
+                --text-sec: #dbe4f0;
+                --muted: #a8b7cc;
+                --border: rgba(255, 255, 255, 0.16);
+                --border-bold: rgba(255, 255, 255, 0.28);
+                --glass: rgba(8, 13, 25, 0.48);
+                --inner: rgba(255, 255, 255, 0.07);
+                --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
             }
 
-            * {
+            *,
+            *::before,
+            *::after {
                 box-sizing: border-box;
                 margin: 0;
                 padding: 0;
@@ -30,111 +35,228 @@
 
             body {
                 min-height: 100vh;
+                min-height: 100dvh;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                background-color: var(--bg);
+                background-color: #0e1d3b;
                 color: var(--text);
-                font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-                text-align: center;
-                padding: 24px;
-                line-height: 1.6;
+                font-family: var(--font-sans);
+                padding: 20px;
+                line-height: 1.5;
+                position: relative;
+                overflow-x: hidden;
+            }
+
+            /* Painterly blurred backdrop */
+            body::before {
+                content: '';
+                position: fixed;
+                inset: -80px;
+                z-index: 0;
+                pointer-events: none;
+                background-color: #0e1d3b;
+                background-image:
+                    radial-gradient(at 14% 22%, rgba(27, 71, 143, 0.92) 0px, transparent 52%),
+                    radial-gradient(at 84% 24%, rgba(194, 57, 34, 0.78) 0px, transparent 48%),
+                    radial-gradient(at 48% 58%, rgba(9, 19, 38, 0.85) 0px, transparent 52%),
+                    radial-gradient(at 24% 68%, rgba(220, 232, 247, 0.24) 0px, transparent 42%),
+                    radial-gradient(at 20% 90%, rgba(18, 44, 94, 0.9) 0px, transparent 55%),
+                    radial-gradient(at 82% 84%, rgba(207, 76, 45, 0.62) 0px, transparent 50%);
+                filter: blur(48px);
+            }
+
+            /* Crisp 1:1 grain overlay */
+            body::after {
+                content: '';
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                pointer-events: none;
+                opacity: 0.16;
+                mix-blend-mode: overlay;
+                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+                background-size: 200px 200px;
             }
 
             .error-card {
-                background-color: var(--card);
+                position: relative;
+                z-index: 1;
+                background: var(--glass);
+                -webkit-backdrop-filter: blur(22px) saturate(135%);
+                backdrop-filter: blur(22px) saturate(135%);
                 border: 1px solid var(--border);
                 border-radius: 12px;
-                padding: 40px 28px;
+                padding: 36px 28px;
                 max-width: 460px;
                 width: 100%;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+                text-align: center;
+            }
+
+            .brand-lockup {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 24px;
+                color: var(--text);
+                text-decoration: none;
+            }
+
+            .brand-divider {
+                width: 1.5px;
+                height: 20px;
+                background: var(--text);
+                opacity: 0.85;
+            }
+
+            .brand-title {
+                font-size: 1.05rem;
+                font-weight: 700;
+                letter-spacing: -0.025em;
             }
 
             .error-code {
-                font-size: 4.5rem;
+                font-size: clamp(3.6rem, 12vw, 4.75rem);
                 font-weight: 800;
-                color: var(--accent);
-                font-family: ui-monospace, monospace;
+                font-family: var(--font-mono);
+                letter-spacing: -0.04em;
                 line-height: 1;
-                margin-bottom: 12px;
+                margin-bottom: 10px;
+                color: var(--text);
             }
 
             h1 {
-                font-size: 1.35rem;
+                font-size: 1.25rem;
                 font-weight: 700;
-                margin-bottom: 8px;
+                margin-bottom: 6px;
             }
 
             p {
-                color: var(--muted);
-                font-size: 0.88rem;
+                color: var(--text-sec);
+                font-size: 0.86rem;
                 margin-bottom: 24px;
             }
 
             .search-form {
                 display: flex;
                 gap: 8px;
-                margin-bottom: 24px;
+                margin-bottom: 18px;
             }
 
             .search-input {
                 flex: 1;
-                background: #0c0f17;
+                min-width: 0;
+                background: var(--inner);
                 border: 1px solid var(--border);
                 color: var(--text);
-                padding: 10px 14px;
+                padding: 9px 12px;
                 border-radius: 6px;
-                font-size: 0.88rem;
+                font-size: 0.84rem;
                 outline: none;
             }
 
+            .search-input::placeholder {
+                color: var(--muted);
+            }
+
             .search-input:focus {
-                border-color: var(--accent);
+                border-color: var(--border-bold);
+                background: rgba(255, 255, 255, 0.11);
             }
 
-            .search-btn {
-                background: var(--card);
-                border: 1px solid var(--border);
-                color: var(--text);
-                padding: 10px 16px;
-                border-radius: 6px;
-                font-weight: 600;
-                font-size: 0.85rem;
-                cursor: pointer;
-            }
-
-            .search-btn:hover {
-                background: rgba(255, 255, 255, 0.08);
-            }
-
-            .home-btn {
+            .btn-glass {
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                background-color: var(--accent);
-                color: #ffffff;
-                font-weight: 700;
-                font-size: 0.88rem;
-                text-decoration: none;
-                padding: 10px 24px;
+                gap: 6px;
+                background: rgba(255, 255, 255, 0.14);
+                border: 1px solid var(--border-bold);
+                color: var(--text);
+                padding: 9px 18px;
                 border-radius: 6px;
-                transition: opacity 0.2s;
+                font-family: var(--font-mono);
+                font-size: 0.78rem;
+                font-weight: 700;
+                text-decoration: none;
+                cursor: pointer;
+                transition: all 0.15s ease;
             }
 
-            .home-btn:hover {
-                opacity: 0.9;
+            .btn-glass:hover {
+                background: rgba(255, 255, 255, 0.24);
+                border-color: #ffffff;
+            }
+
+            .home-btn {
+                width: 100%;
+                padding: 11px 20px;
+            }
+
+            @media (max-width: 480px) {
+                body {
+                    padding: 14px;
+                }
+                .error-card {
+                    padding: 28px 18px;
+                }
+                .search-form {
+                    flex-direction: column;
+                }
             }
 
             @media print {
-                .search-form, .home-btn {
+                body::before,
+                body::after,
+                .search-form,
+                .home-btn {
                     display: none;
+                }
+                body {
+                    background: #ffffff;
+                    color: #000000;
+                }
+                .error-card {
+                    border: 1px solid #cccccc;
+                    background: #ffffff;
                 }
             }
         </style>
     </head>
     <body>
         <main class="error-card" aria-labelledby="error-heading">
+            <a href="/" rel="home" class="brand-lockup" aria-label="Everything Home">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <polygon
+                        points="12 2.5 2.5 7.2 12 12 21.5 7.2 12 2.5"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linejoin="round"
+                        fill="currentColor"
+                        fill-opacity="0.18"
+                    ></polygon>
+                    <polyline
+                        points="2.5 12 12 16.8 21.5 12"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    ></polyline>
+                    <polyline
+                        points="2.5 16.8 12 21.5 21.5 16.8"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    ></polyline>
+                    <path
+                        d="M20 2.5L20.5 4L22 4.5L20.5 5L20 6.5L19.5 5L18 4.5L19.5 4L20 2.5Z"
+                        fill="currentColor"
+                    ></path>
+                </svg>
+                <span class="brand-divider" aria-hidden="true"></span>
+                <span class="brand-title">Everything</span>
+            </a>
+
             <div class="error-code" aria-hidden="true">404</div>
             <h1 id="error-heading">Page Not Found</h1>
             <p>The requested utility tool or route does not exist.</p>
@@ -143,6 +265,7 @@
                 action="https://github.com/adamnordling/everything"
                 method="get"
                 target="_blank"
+                rel="noopener"
                 class="search-form"
                 role="search"
             >
@@ -150,14 +273,14 @@
                     type="search"
                     name="q"
                     class="search-input"
-                    placeholder="Search tools or repository..."
-                    aria-label="Search tools or repository"
+                    placeholder="Search repository..."
+                    aria-label="Search repository"
                 />
-                <button type="submit" class="search-btn">Search</button>
+                <button type="submit" class="btn-glass">Search</button>
             </form>
 
             <nav aria-label="Error recovery navigation">
-                <a href="/" rel="home" class="home-btn">Return to Everything Suite</a>
+                <a href="/" rel="home" class="btn-glass home-btn">&larr; Return to Everything Suite</a>
             </nav>
         </main>
     </body>

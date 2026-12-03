@@ -11,32 +11,37 @@
         <meta name="author" content="Adam Nordling" />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://everything.adamnordling.se/privacy.html" />
-        <meta name="theme-color" content="#0c0f17" />
-        <link rel="icon" type="image/x-icon" href="/favicons/favicon.ico" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="theme-color" content="#0e1d3b" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
         <style>
             :root {
-                --bg: #0c0f17;
-                --card: #161a26;
-                --text: #f9fafb;
-                --text-muted: #94a3b8;
-                --accent: #818cf8;
-                --border: rgba(255, 255, 255, 0.12);
-                --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+                --text: #ffffff;
+                --text-sec: #dbe4f0;
+                --muted: #a8b7cc;
+                --accent: #b4c9e4;
+                --border: rgba(255, 255, 255, 0.16);
+                --border-bold: rgba(255, 255, 255, 0.28);
+                --glass: rgba(8, 13, 25, 0.52);
+                --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
             }
 
-            * {
+            *,
+            *::before,
+            *::after {
                 box-sizing: border-box;
                 margin: 0;
                 padding: 0;
             }
 
-            html, body {
+            html,
+            body {
                 height: 100%;
-                background-color: var(--bg);
+                background-color: #0e1d3b;
                 color: var(--text);
-                font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                font-family: var(--font-sans);
                 line-height: 1.6;
             }
 
@@ -44,20 +49,54 @@
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                padding: 16px;
+                padding: 20px;
+                position: relative;
+                overflow-x: hidden;
+            }
+
+            body::before {
+                content: '';
+                position: fixed;
+                inset: -80px;
+                z-index: 0;
+                pointer-events: none;
+                background-color: #0e1d3b;
+                background-image:
+                    radial-gradient(at 14% 22%, rgba(27, 71, 143, 0.92) 0px, transparent 52%),
+                    radial-gradient(at 84% 24%, rgba(194, 57, 34, 0.78) 0px, transparent 48%),
+                    radial-gradient(at 48% 58%, rgba(9, 19, 38, 0.85) 0px, transparent 52%),
+                    radial-gradient(at 24% 68%, rgba(220, 232, 247, 0.24) 0px, transparent 42%),
+                    radial-gradient(at 20% 90%, rgba(18, 44, 94, 0.9) 0px, transparent 55%),
+                    radial-gradient(at 82% 84%, rgba(207, 76, 45, 0.62) 0px, transparent 50%);
+                filter: blur(48px);
+            }
+
+            body::after {
+                content: '';
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                pointer-events: none;
+                opacity: 0.16;
+                mix-blend-mode: overlay;
+                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+                background-size: 200px 200px;
             }
 
             .policy-modal-card {
-                background-color: var(--card);
+                position: relative;
+                z-index: 1;
+                background: var(--glass);
+                -webkit-backdrop-filter: blur(22px) saturate(135%);
+                backdrop-filter: blur(22px) saturate(135%);
                 border: 1px solid var(--border);
                 border-radius: 12px;
                 max-width: 780px;
                 width: 100%;
-                height: calc(100dvh - 32px);
-                max-height: 840px;
+                height: calc(100dvh - 40px);
+                max-height: 820px;
                 display: flex;
                 flex-direction: column;
-                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
                 overflow: hidden;
             }
 
@@ -67,20 +106,45 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
+                gap: 12px;
                 flex-shrink: 0;
-                background: var(--card);
+            }
+
+            .header-left {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                min-width: 0;
+            }
+
+            .brand-lockup {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                color: var(--text);
+                text-decoration: none;
+                font-weight: 700;
+                font-size: 0.92rem;
+                width: fit-content;
+            }
+
+            .brand-divider {
+                width: 1.5px;
+                height: 16px;
+                background: var(--text);
+                opacity: 0.85;
             }
 
             .header-info h1 {
-                font-size: 1.25rem;
-                font-weight: 700;
+                font-size: 1.15rem;
+                font-weight: 800;
                 color: var(--text);
                 letter-spacing: -0.02em;
             }
 
             .header-info p {
-                font-size: 0.78rem;
-                color: var(--text-muted);
+                font-size: 0.74rem;
+                color: var(--muted);
                 font-family: var(--font-mono);
                 margin-top: 2px;
             }
@@ -89,36 +153,47 @@
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                width: 32px;
-                height: 32px;
-                background: transparent;
+                width: 34px;
+                height: 34px;
+                background: rgba(255, 255, 255, 0.08);
                 border: 1px solid var(--border);
                 border-radius: 6px;
-                color: var(--text-muted);
+                color: var(--text-sec);
                 text-decoration: none;
                 font-size: 1rem;
+                flex-shrink: 0;
                 transition: all 0.15s ease;
             }
 
             .header-close-btn:hover {
                 color: var(--text);
-                border-color: var(--accent);
-                background: rgba(255, 255, 255, 0.05);
+                border-color: #ffffff;
+                background: rgba(255, 255, 255, 0.18);
             }
 
             .policy-body {
                 flex: 1;
                 overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
                 overscroll-behavior: contain;
-                padding: 24px;
+                padding: 22px 24px;
                 scrollbar-width: thin;
-                scrollbar-color: var(--border) transparent;
+                scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+            }
+
+            .policy-body::-webkit-scrollbar {
+                width: 5px;
+            }
+
+            .policy-body::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.25);
+                border-radius: 999px;
             }
 
             .policy-section {
-                margin-bottom: 24px;
+                margin-bottom: 20px;
                 padding-bottom: 16px;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             }
 
             .policy-section:last-child {
@@ -128,17 +203,25 @@
             }
 
             h2 {
-                font-size: 0.96rem;
+                font-size: 0.94rem;
                 font-weight: 700;
                 color: var(--accent);
-                margin-bottom: 8px;
+                margin-bottom: 6px;
             }
 
-            p, li {
-                color: var(--text-muted);
-                font-size: 0.88rem;
-                margin-bottom: 8px;
+            p {
+                color: var(--text-sec);
+                font-size: 0.86rem;
                 line-height: 1.6;
+            }
+
+            code {
+                font-family: var(--font-mono);
+                font-size: 0.78rem;
+                background: rgba(255, 255, 255, 0.08);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                padding: 1px 5px;
+                border-radius: 4px;
             }
 
             .policy-footer {
@@ -147,93 +230,174 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 10px;
                 flex-shrink: 0;
-                background: var(--card);
             }
 
             .back-btn {
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
-                background-color: var(--accent);
+                background: rgba(255, 255, 255, 0.14);
+                border: 1px solid var(--border-bold);
                 color: #ffffff;
-                font-size: 0.84rem;
+                font-family: var(--font-mono);
+                font-size: 0.78rem;
                 font-weight: 700;
                 text-decoration: none;
-                padding: 8px 16px;
+                padding: 8px 14px;
                 border-radius: 6px;
-                transition: opacity 0.15s ease;
+                transition: all 0.15s ease;
             }
 
             .back-btn:hover {
-                opacity: 0.9;
+                background: rgba(255, 255, 255, 0.24);
+                border-color: #ffffff;
             }
 
             .footer-meta {
                 font-family: var(--font-mono);
-                font-size: 0.75rem;
-                color: var(--text-muted);
+                font-size: 0.74rem;
+                color: var(--muted);
             }
 
-            @media (max-width: 540px) {
-                body { padding: 8px; }
-                .policy-modal-card { height: calc(100dvh - 16px); }
-                .policy-header { padding: 14px 16px; }
-                .policy-body { padding: 16px; }
-                .policy-footer { padding: 12px 16px; }
+            @media (max-width: 600px) {
+                body {
+                    padding: 10px;
+                }
+                .policy-modal-card {
+                    height: calc(100dvh - 20px);
+                }
+                .policy-header {
+                    padding: 14px 16px;
+                }
+                .policy-body {
+                    padding: 16px;
+                }
+                .policy-footer {
+                    padding: 12px 16px;
+                }
+                .footer-meta {
+                    display: none;
+                }
+                .back-btn {
+                    width: 100%;
+                    justify-content: center;
+                }
             }
 
             @media print {
-                .policy-header, .policy-footer { display: none; }
-                .policy-modal-card { border: none; height: auto; max-height: none; }
-                .policy-body { overflow: visible; }
+                body::before,
+                body::after,
+                .header-close-btn,
+                .policy-footer {
+                    display: none;
+                }
+                body {
+                    background: #ffffff;
+                    color: #000000;
+                    padding: 0;
+                }
+                .policy-modal-card {
+                    border: none;
+                    background: #ffffff;
+                    height: auto;
+                    max-height: none;
+                }
+                .policy-body {
+                    overflow: visible;
+                }
+                h2,
+                p {
+                    color: #000000;
+                }
             }
         </style>
     </head>
     <body>
         <main class="policy-modal-card">
             <header class="policy-header">
-                <div class="header-info">
-                    <h1>Privacy Policy, Terms &amp; Security</h1>
-                    <p>GDPR · Article 13 · WCAG 2.1 Level AA</p>
+                <div class="header-left">
+                    <a href="/" class="brand-lockup" aria-label="Everything Home">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <polygon
+                                points="12 2.5 2.5 7.2 12 12 21.5 7.2 12 2.5"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linejoin="round"
+                                fill="currentColor"
+                                fill-opacity="0.18"
+                            ></polygon>
+                            <polyline
+                                points="2.5 12 12 16.8 21.5 12"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            ></polyline>
+                            <polyline
+                                points="2.5 16.8 12 21.5 21.5 16.8"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            ></polyline>
+                        </svg>
+                        <span class="brand-divider" aria-hidden="true"></span>
+                        <span>Everything</span>
+                    </a>
+                    <div class="header-info">
+                        <h1>Privacy Policy, Terms &amp; Security</h1>
+                        <p>GDPR &middot; Article 13 &middot; WCAG 2.1 Level AA</p>
+                    </div>
                 </div>
-                <a href="/" class="header-close-btn" aria-label="Close and return to Everything Suite">✕</a>
+                <a href="/" class="header-close-btn" aria-label="Close and return to Everything Suite">&times;</a>
             </header>
 
             <div class="policy-body" id="policy-scroll-container">
                 <section class="policy-section">
                     <h2>1. Data Controller Identity &amp; Contact Details</h2>
                     <p>
-                        The Data Controller for Everything Suite is Adam Nordling. Inquiries can be submitted via
-                        GitHub Security Advisory or LinkedIn.
+                        The Data Controller for Everything Suite is Adam Nordling. Inquiries can be submitted via GitHub
+                        Security Advisory or LinkedIn.
                     </p>
                 </section>
 
                 <section class="policy-section">
                     <h2>2. Local-First Architecture &amp; Zero Tracking</h2>
                     <p>
-                        Everything is built as a client-side utility suite. It employs <strong>zero tracking cookies, zero remote analytics scripts, and zero advertising beacons</strong>. All user state (scratchpad buffers, habit trackers, deadlines) persists solely in the browser's <code>localStorage</code> sandbox and never leaves your device.
+                        Everything is built as a client-side utility suite. It employs
+                        <strong
+                            >zero tracking cookies, zero remote analytics scripts, and zero advertising beacons</strong
+                        >. All user state (scratchpad buffers, water tracker, routine logs, deadlines) persists solely
+                        in your browser&apos;s <code>localStorage</code> sandbox and never leaves your device.
                     </p>
                 </section>
 
                 <section class="policy-section">
                     <h2>3. Legal Basis for Processing (GDPR Art. 6)</h2>
                     <p>
-                        Connection metadata is processed ephemerally on Cloudflare Edge servers strictly under legitimate interests (Article 6(1)(f) GDPR) for real-time edge routing and DDoS mitigation. Connection logs are discarded immediately.
+                        Connection metadata is processed ephemerally on Cloudflare Edge servers strictly under
+                        legitimate interests (Article 6(1)(f) GDPR) for real-time edge routing and DDoS mitigation.
+                        Connection logs are discarded immediately.
                     </p>
                 </section>
 
                 <section class="policy-section">
                     <h2>4. Data Subject Rights</h2>
                     <p>
-                        Visitors hold full data subject rights under GDPR Articles 15–22. Because Everything does not store your data on external servers, clearing your browser's site data completely erases all personal state.
+                        Visitors hold full data subject rights under GDPR Articles 15&ndash;22. Because Everything does
+                        not store your data on external servers, clearing your browser&apos;s site data completely
+                        erases all personal state.
                     </p>
                 </section>
 
                 <section class="policy-section">
                     <h2>5. Terms of Service &amp; MIT License</h2>
                     <p>
-                        All source code and documentation are distributed under the MIT License. The software is provided "as is", without warranty of any kind.
+                        All source code and documentation are distributed under the MIT License. The software is
+                        provided &quot;as is&quot;, without warranty of any kind.
                     </p>
                 </section>
 
@@ -247,7 +411,7 @@
 
             <footer class="policy-footer">
                 <a href="/" class="back-btn">&larr; Return to Everything Suite</a>
-                <span class="footer-meta">Zero Cookies · 100% Client-Side</span>
+                <span class="footer-meta">Zero Cookies &middot; 100% Client-Side</span>
             </footer>
         </main>
     </body>
