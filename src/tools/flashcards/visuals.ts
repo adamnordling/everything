@@ -56,6 +56,289 @@ function renderCursorLine(v: Extract<VisualKind, { type: 'cursor-line' }>): stri
 
 function renderUiScene(scene: Extract<VisualKind, { type: 'ui-scene' }>['scene']): string {
     switch (scene) {
+        case 'tab-move':
+        case 'tab-duplicate': {
+            const isDup = scene === 'tab-duplicate';
+            const msg = isDup ? 'Clone Tab [1] -> [1*]' : 'Slide Tab  <--  [Tab]  -->';
+            return wrapSvg(
+                `
+                    <rect x="14" y="14" width="292" height="64" rx="6" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
+                    <rect x="24" y="20" width="64" height="18" rx="4" fill="var(--bg-elevated)"/>
+                    <rect class="fc-svg-pulse-box" x="96" y="20" width="70" height="18" rx="4" fill="var(--accent-brand-subtle)" stroke="var(--accent-brand)"/>
+                    <text x="131" y="33" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--accent-brand)">${isDup ? 'Tab 1*' : '◀ Tab ▶'}</text>
+                    <rect x="174" y="20" width="64" height="18" rx="4" fill="var(--bg-elevated)"/>
+                    <text x="160" y="61" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="var(--text-primary)">${esc(msg)}</text>
+                `,
+                msg
+            );
+        }
+
+        case 'omnibox-www':
+        case 'omnibox-newtab':
+        case 'omnibox-del-suggest': {
+            const msg =
+                scene === 'omnibox-www'
+                    ? 'github  ->  https://www.github.com'
+                    : scene === 'omnibox-newtab'
+                      ? 'URL  ->  Opens in New Tab'
+                      : 'Drop Down [x]  ->  Purge Entry';
+            const col = scene === 'omnibox-del-suggest' ? 'var(--accent-rose)' : 'var(--accent-mint)';
+            return wrapSvg(
+                `
+                    <rect x="16" y="14" width="288" height="26" rx="5" fill="var(--bg-surface)" stroke="${col}"/>
+                    <text x="26" y="31" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="${col}">${esc(msg)}</text>
+                    <rect x="24" y="45" width="272" height="32" rx="4" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
+                    <text x="34" y="65" font-family="ui-monospace, monospace" font-size="9.5" fill="var(--text-muted)">Omnibox Instant Keyboard Action</text>
+                `,
+                msg
+            );
+        }
+
+        case 'find-page':
+        case 'zoom-page': {
+            const isZoom = scene === 'zoom-page';
+            return wrapSvg(
+                isZoom
+                    ? `
+                        <rect x="18" y="16" width="284" height="60" rx="6" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
+                        <rect x="30" y="28" width="66" height="36" rx="4" fill="var(--bg-elevated)" stroke="var(--border-bold)"/>
+                        <text x="63" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="var(--text-muted)">75%</text>
+                        <rect class="fc-svg-pulse-box" x="116" y="23" width="88" height="46" rx="5" fill="var(--accent-brand-subtle)" stroke="var(--accent-brand)"/>
+                        <text x="160" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="var(--accent-brand)">100%</text>
+                        <rect x="224" y="28" width="66" height="36" rx="4" fill="var(--bg-elevated)" stroke="var(--border-bold)"/>
+                        <text x="257" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="var(--text-primary)">150%</text>
+                    `
+                    : `
+                        <rect x="18" y="14" width="284" height="64" rx="6" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
+                        <rect x="176" y="20" width="118" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--accent-amber)"/>
+                        <text x="184" y="34" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="var(--accent-amber)">Find: query [2/7]</text>
+                        <rect class="fc-svg-pulse-box" x="34" y="50" width="54" height="16" rx="3" fill="rgba(245,158,11,0.25)" stroke="var(--accent-amber)"/>
+                        <text x="38" y="62" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="var(--text-primary)">query</text>
+                        <text x="98" y="62" font-family="ui-monospace, monospace" font-size="9.5" fill="var(--text-muted)">Enter ▾ / Shift+Enter ▴</text>
+                    `,
+                isZoom ? 'Page zoom levels' : 'Find in page bar'
+            );
+        }
+
+        case 'bookmark-add':
+        case 'bookmark-mgr': {
+            const isMgr = scene === 'bookmark-mgr';
+            const title = isMgr ? 'Bookmarks Bar / Manager / History / Downloads' : 'Bookmark Page / All Open Tabs';
+            return wrapSvg(
+                `
+                    <rect x="18" y="16" width="284" height="60" rx="6" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
+                    <polygon class="fc-svg-pulse-box" points="48,26 52,35 62,36 55,43 57,53 48,48 39,53 41,43 34,36 44,35" fill="var(--accent-amber)" opacity="0.28" stroke="var(--accent-amber)" stroke-width="1.5"/>
+                    <text x="76" y="42" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="var(--text-primary)">${esc(title)}</text>
+                    <text x="76" y="58" font-family="ui-monospace, monospace" font-size="9" fill="var(--text-muted)">${isMgr ? 'Instant Library &amp; File Access' : 'Save to Folder [Done]'}</text>
+                `,
+                title
+            );
+        }
+
+        case 'devtools-mobile':
+        case 'devtools-dock': {
+            return wrapSvg(
+                `
+                    <rect x="18" y="12" width="114" height="68" rx="6" fill="var(--bg-surface)" stroke="var(--accent-mint)"/>
+                    <rect x="30" y="20" width="90" height="50" rx="3" fill="var(--bg-elevated)" stroke="var(--border-bold)"/>
+                    <text x="75" y="49" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="var(--accent-mint)">390 × 844</text>
+                    <rect x="144" y="12" width="158" height="68" rx="6" fill="var(--bg-surface)" stroke="var(--accent-brand)"/>
+                    <text x="223" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--accent-brand)">DEVTOOLS DOCK</text>
+                    <text x="223" y="52" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="var(--text-secondary)">Mobile View / Dock Side</text>
+                `,
+                'DevTools responsive mobile toolbar and dock toggle'
+            );
+        }
+
+        case 'browser-task-mgr':
+        case 'browser-profile':
+        case 'focus-bars':
+        case 'page-source':
+        case 'fullscreen-f11': {
+            const labelMap: Record<string, string> = {
+                'browser-task-mgr': 'Tab CPU & Memory Monitor (Kill Heavy Tabs)',
+                'browser-profile': 'Switch Browser User Profile Menu',
+                'focus-bars': 'Cycle Focus: Page <-> Address Bar <-> Bookmarks',
+                'page-source': 'view-source: | Save HTML | Print / PDF',
+                'fullscreen-f11': '[   Fullscreen Immersive / Caret F7   ]'
+            };
+            const msg = labelMap[scene] ?? scene;
+            return wrapSvg(
+                `
+                    <rect class="fc-svg-pulse-box" x="16" y="20" width="288" height="52" rx="6" fill="var(--bg-surface)" stroke="var(--accent-brand)"/>
+                    <text x="160" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="var(--text-primary)">${esc(msg)}</text>
+                `,
+                msg
+            );
+        }
+
+        case 'win-snap-z': {
+            return wrapSvg(
+                `
+                    <rect x="16" y="14" width="66" height="64" rx="4" fill="var(--bg-surface)" stroke="var(--border-bold)"/>
+                    <rect x="86" y="14" width="66" height="64" rx="4" fill="var(--bg-surface)" stroke="var(--border-bold)"/>
+                    <rect class="fc-svg-pulse-box" x="168" y="14" width="66" height="30" rx="4" fill="var(--accent-brand-subtle)" stroke="var(--accent-brand)"/>
+                    <rect x="168" y="48" width="66" height="30" rx="4" fill="var(--bg-surface)" stroke="var(--border-bold)"/>
+                    <rect x="238" y="14" width="66" height="64" rx="4" fill="var(--bg-surface)" stroke="var(--border-bold)"/>
+                `,
+                'Windows 11 Snap Layouts grid'
+            );
+        }
+
+        case 'win-monitor-move': {
+            return wrapSvg(
+                `
+                    <rect x="16" y="16" width="124" height="60" rx="5" fill="var(--bg-surface)" stroke="var(--border-bold)"/>
+                    <text x="78" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="var(--text-muted)">Monitor 1</text>
+                    <text x="160" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="800" fill="var(--accent-brand)">⇄</text>
+                    <rect class="fc-svg-pulse-box" x="180" y="16" width="124" height="60" rx="5" fill="var(--accent-brand-subtle)" stroke="var(--accent-brand)"/>
+                    <text x="242" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="var(--accent-brand)">Monitor 2 [Win]</text>
+                `,
+                'Move window across monitors'
+            );
+        }
+
+        case 'win-taskbar-num': {
+            return wrapSvg(
+                `
+                    <rect x="16" y="48" width="288" height="28" rx="5" fill="var(--bg-surface)" stroke="var(--border-bold)"/>
+                    <rect class="fc-svg-pulse-box" x="26" y="53" width="38" height="18" rx="3" fill="var(--accent-brand-subtle)" stroke="var(--accent-brand)"/>
+                    <text x="45" y="65" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--accent-brand)">[1]</text>
+                    <rect x="72" y="53" width="38" height="18" rx="3" fill="var(--bg-elevated)"/>
+                    <text x="91" y="65" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="var(--text-secondary)">[2]</text>
+                    <rect x="118" y="53" width="38" height="18" rx="3" fill="var(--bg-elevated)"/>
+                    <text x="137" y="65" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="var(--text-secondary)">[3]</text>
+                    <text x="160" y="34" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="var(--text-primary)">Launch / Focus Pinned Taskbar Slot 1..9</text>
+                `,
+                'Taskbar pinned slot shortcuts'
+            );
+        }
+
+        case 'win-run-msc':
+        case 'win-run-cpl':
+        case 'win-run-folders':
+        case 'win-run-admin-tools':
+        case 'win-run-env': {
+            const subtitleMap: Record<string, string> = {
+                'win-run-msc': 'devmgmt.msc | diskmgmt.msc | services.msc',
+                'win-run-cpl': 'appwiz.cpl | ncpa.cpl | mmsys.cpl',
+                'win-run-folders': 'shell:startup | %localappdata% | %temp%',
+                'win-run-admin-tools': 'regedit | resmon | eventvwr.msc | msinfo32',
+                'win-run-env': 'sysdm.cpl | Performance | Env Variables'
+            };
+            const sub = subtitleMap[scene] ?? 'Windows Run Command';
+            return wrapSvg(
+                `
+                    <rect x="18" y="12" width="284" height="68" rx="6" fill="var(--bg-surface)" stroke="var(--accent-brand)"/>
+                    <rect x="18" y="12" width="284" height="20" rx="6" fill="var(--accent-brand-subtle)"/>
+                    <text x="28" y="25" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--accent-brand)">Run (Win+R)</text>
+                    <rect class="fc-svg-pulse-box" x="28" y="39" width="264" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--border-bold)"/>
+                    <text x="160" y="57" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="var(--text-primary)">${esc(sub)}</text>
+                `,
+                sub
+            );
+        }
+
+        case 'win-lock-settings':
+        case 'win-alt-tab':
+        case 'win-emoji':
+        case 'win-voice-game':
+        case 'win-explorer-ops':
+        case 'win-explorer-path': {
+            const labelMap: Record<string, string> = {
+                'win-lock-settings': 'Lock PC | Settings | Quick Panel | Display',
+                'win-alt-tab': 'Switch Windows (Alt+Tab) / Clear Clutter',
+                'win-emoji': 'Emoji, Symbols & Special Characters Panel',
+                'win-voice-game': 'Voice Dictation Mic | Game Bar Overlay',
+                'win-explorer-ops': 'Rename [F2] | Props | Permanent Delete',
+                'win-explorer-path': 'New Folder | Preview | Copy Full Path'
+            };
+            const msg = labelMap[scene] ?? scene;
+            return wrapSvg(
+                `
+                    <rect class="fc-svg-pulse-box" x="16" y="20" width="288" height="52" rx="6" fill="var(--bg-surface)" stroke="var(--accent-brand)"/>
+                    <text x="160" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="var(--text-primary)">${esc(msg)}</text>
+                `,
+                msg
+            );
+        }
+
+        case 'term-bg-fg': {
+            return wrapSvg(
+                `
+                    <rect x="16" y="20" width="84" height="52" rx="5" fill="var(--bg-surface)" stroke="var(--accent-amber)"/>
+                    <text x="58" y="43" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--accent-amber)">Paused [Z]</text>
+                    <text x="58" y="58" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="var(--text-muted)">SIGTSTP</text>
+                    <text x="112" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="var(--text-muted)">➔</text>
+                    <rect class="fc-svg-pulse-box" x="124" y="20" width="84" height="52" rx="5" fill="var(--bg-surface)" stroke="var(--accent-sky)"/>
+                    <text x="166" y="43" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--accent-sky)">Background</text>
+                    <text x="166" y="58" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="var(--text-muted)">job &amp; [1]</text>
+                    <text x="220" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="var(--text-muted)">➔</text>
+                    <rect x="232" y="20" width="72" height="52" rx="5" fill="rgba(16,185,129,0.14)" stroke="var(--accent-mint)"/>
+                    <text x="268" y="43" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--accent-mint)">Foregrnd</text>
+                    <text x="268" y="58" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="var(--text-secondary)">Active</text>
+                `,
+                'Background and foreground job control'
+            );
+        }
+
+        case 'tmux-sessions':
+        case 'tmux-windows':
+        case 'tmux-zoom-copy': {
+            const isWin = scene === 'tmux-windows';
+            const isZoom = scene === 'tmux-zoom-copy';
+            return wrapSvg(
+                isWin
+                    ? `
+                        <rect x="16" y="14" width="288" height="64" rx="5" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
+                        <text x="160" y="42" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="var(--text-primary)">Create / Cycle / Rename Tmux Windows</text>
+                        <rect x="16" y="58" width="288" height="20" rx="4" fill="var(--accent-mint)" opacity="0.22"/>
+                        <text x="28" y="72" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--accent-mint)">[dev]  0:zsh   1:nvim*   2:server</text>
+                    `
+                    : isZoom
+                      ? `
+                        <rect class="fc-svg-pulse-box" x="16" y="14" width="288" height="64" rx="5" fill="var(--accent-brand-subtle)" stroke="var(--accent-brand)"/>
+                        <text x="160" y="42" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="var(--accent-brand)">[ FULLSCREEN PANE ZOOM / SCROLL ]</text>
+                        <text x="160" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="var(--text-secondary)">Toggle zoom temporarily or browse pane buffer</text>
+                    `
+                      : `
+                        <rect x="16" y="16" width="288" height="60" rx="6" fill="var(--bg-surface)" stroke="var(--accent-mint)"/>
+                        <text x="160" y="40" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="var(--accent-mint)">Session [dev]: 3 windows (attached)</text>
+                        <text x="160" y="58" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="var(--text-secondary)">Create · Attach · List Persistent Sessions</text>
+                    `,
+                'Tmux workspace management'
+            );
+        }
+
+        case 'term-editor':
+        case 'term-last-arg':
+        case 'term-htop':
+        case 'term-cd-nav':
+        case 'term-tail-follow':
+        case 'term-disk-df':
+        case 'term-find-rg':
+        case 'term-tar':
+        case 'term-systemd': {
+            const labelMap: Record<string, string> = {
+                'term-editor': 'Edit Long Command in $EDITOR -> Run on Save',
+                'term-last-arg': 'Reuse Last Argument / Repeat with sudo',
+                'term-htop': 'CPU/RAM Live Monitor & Process Killer',
+                'term-cd-nav': 'Jump Home (~) / Prev (-) / List All (-lah)',
+                'term-tail-follow': 'Live Stream Log Lines as App Writes...',
+                'term-disk-df': 'Filesystem Free Space & Folder Usage',
+                'term-find-rg': 'Locate File Paths & Grep Codebase Text',
+                'term-tar': 'Create / Extract Compressed .tar.gz Archive',
+                'term-systemd': 'Service Status / Restart + Live Journal Logs'
+            };
+            const msg = labelMap[scene] ?? scene;
+            return wrapSvg(
+                `
+                    <rect class="fc-svg-pulse-box" x="16" y="20" width="288" height="52" rx="6" fill="var(--bg-surface)" stroke="var(--accent-mint)"/>
+                    <text x="160" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="var(--text-primary)">${esc(msg)}</text>
+                `,
+                msg
+            );
+        }
         case 'tab-new-close':
         case 'tab-reopen':
         case 'tab-cycle':
@@ -440,6 +723,80 @@ function renderUiScene(scene: Extract<VisualKind, { type: 'ui-scene' }>['scene']
 
 function renderDiagram(diagram: Extract<VisualKind, { type: 'diagram' }>['diagram']): string {
     switch (diagram) {
+        case 'linux-pipes': {
+            return wrapSvg(
+                `
+                    <rect x="16" y="20" width="76" height="52" rx="5" fill="var(--bg-surface)" stroke="var(--accent-brand)"/>
+                    <text x="54" y="44" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="var(--accent-brand)">stdout(1)</text>
+                    <text x="54" y="58" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="var(--accent-rose)">stderr(2)</text>
+                    <text x="114" y="49" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="800" fill="var(--text-muted)">| / &gt;</text>
+                    <rect x="136" y="20" width="168" height="52" rx="5" fill="var(--bg-surface)" stroke="var(--accent-mint)"/>
+                    <text x="220" y="42" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="var(--accent-mint)">&gt; Write   &gt;&gt; Append</text>
+                    <text x="220" y="58" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="var(--text-secondary)">2&gt;&amp;1 Merge · &amp;&amp; If OK</text>
+                `,
+                'Linux stream redirection and pipes'
+            );
+        }
+
+        case 'linux-chmod': {
+            return wrapSvg(
+                `
+                    <rect x="18" y="16" width="86" height="60" rx="5" fill="var(--bg-surface)" stroke="var(--accent-mint)"/>
+                    <text x="61" y="38" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="var(--accent-mint)">Owner (7)</text>
+                    <text x="61" y="56" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="var(--text-primary)">rwx (4+2+1)</text>
+                    <rect x="117" y="16" width="86" height="60" rx="5" fill="var(--bg-surface)" stroke="var(--accent-brand)"/>
+                    <text x="160" y="38" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="var(--accent-brand)">Group (5)</text>
+                    <text x="160" y="56" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="var(--text-primary)">r-x (4+0+1)</text>
+                    <rect x="216" y="16" width="86" height="60" rx="5" fill="var(--bg-surface)" stroke="var(--border-bold)"/>
+                    <text x="259" y="38" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="800" fill="var(--text-secondary)">Public (5)</text>
+                    <text x="259" y="56" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="var(--text-primary)">r-x (4+0+1)</text>
+                `,
+                'Unix octal file permissions rwx'
+            );
+        }
+
+        case 'linux-symlink': {
+            return wrapSvg(
+                `
+                    <rect x="18" y="22" width="110" height="48" rx="6" fill="var(--accent-brand-subtle)" stroke="var(--accent-brand)" stroke-dasharray="4 2"/>
+                    <text x="73" y="44" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="var(--accent-brand)">Symlink Shortcut</text>
+                    <text x="73" y="58" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="var(--text-secondary)">ln -s target link</text>
+                    <text x="160" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="800" fill="var(--accent-mint)">➔</text>
+                    <rect x="192" y="22" width="110" height="48" rx="6" fill="var(--bg-surface)" stroke="var(--accent-mint)"/>
+                    <text x="247" y="44" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="var(--accent-mint)">Real Target</text>
+                    <text x="247" y="58" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="var(--text-muted)">/opt/app/bin</text>
+                `,
+                'Symbolic link pointer to target'
+            );
+        }
+
+        case 'linux-ports': {
+            return wrapSvg(
+                `
+                    <rect x="18" y="14" width="284" height="64" rx="5" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
+                    <text x="30" y="32" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--accent-mint)">LISTEN   0.0.0.0:3000   pid=4120 (node)</text>
+                    <text x="30" y="49" font-family="ui-monospace, monospace" font-size="9.5" fill="var(--text-secondary)">LISTEN   127.0.0.1:5432 pid=892  (postgres)</text>
+                    <text x="30" y="66" font-family="ui-monospace, monospace" font-size="9" fill="var(--accent-brand)">HTTP/2 200 OK · curl -I inspection</text>
+                `,
+                'Active listening socket ports and HTTP headers'
+            );
+        }
+
+        case 'linux-ssh-tunnel': {
+            return wrapSvg(
+                `
+                    <rect x="16" y="20" width="94" height="52" rx="5" fill="var(--bg-surface)" stroke="var(--accent-brand)"/>
+                    <text x="63" y="43" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--accent-brand)">localhost:8080</text>
+                    <text x="63" y="58" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="var(--text-muted)">Your Browser</text>
+                    <rect x="116" y="34" width="88" height="24" rx="12" fill="rgba(16,185,129,0.14)" stroke="var(--accent-mint)"/>
+                    <text x="160" y="49" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800" fill="var(--accent-mint)">SSH Tunnel</text>
+                    <rect x="210" y="20" width="94" height="52" rx="5" fill="var(--bg-surface)" stroke="var(--border-bold)"/>
+                    <text x="257" y="43" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--text-primary)">Remote :80</text>
+                    <text x="257" y="58" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="var(--text-muted)">Private Server</text>
+                `,
+                'Encrypted SSH local port forwarding tunnel'
+            );
+        }
         case 'vim-modes-diag': {
             return wrapSvg(
                 `
