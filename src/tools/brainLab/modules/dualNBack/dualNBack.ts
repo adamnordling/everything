@@ -13,7 +13,13 @@ export function mountDualNBack(
     container: HTMLElement,
     guideMount: HTMLElement,
     callbacks: ModuleCallbacks
-): { handleKey: (key: string) => boolean; stop: () => void } {
+): {
+    focusStart: () => void;
+    start: () => void;
+    isActive: () => boolean;
+    handleKey: (key: string) => boolean;
+    stop: () => void;
+} {
     guideMount.innerHTML = getDualNBackGuideHtml();
 
     let nLevel = callbacks.getState().pbs.dualNBackMaxN || 2;
@@ -356,6 +362,7 @@ export function mountDualNBack(
         if (posScoreEl) posScoreEl.textContent = '0/0';
         if (letScoreEl) letScoreEl.textContent = '0/0';
         if (startBtn) startBtn.textContent = 'Stop';
+        startBtn?.blur();
 
         callbacks.onModuleStart('dual-n-back');
         advanceStep();
@@ -401,6 +408,9 @@ export function mountDualNBack(
     refreshPb();
 
     return {
+        focusStart: (): void => {
+            startBtn?.focus({ preventScroll: true });
+        },
         handleKey: (key: string): boolean => {
             if (!isRunning) return false;
             if (key === 'Escape') {

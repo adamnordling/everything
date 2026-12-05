@@ -9,7 +9,9 @@ export const MODULE_ORDER: ModuleId[] = [
     'spatial-grid',
     'stroop',
     'reaction',
-    'wordle'
+    'wordle',
+    'aim-precision',
+    'type-racer'
 ];
 
 export function getTodayDateKey(date = new Date()): string {
@@ -31,7 +33,7 @@ export function createDefaultState(): BrainLabState {
         streakDays: 0,
         lastCompletedDate: null,
         fastestCircuitMs: null,
-        autoAdvance: true,
+        autoAdvance: false,
         pbs: {
             zetamacByPreset: {},
             flashFocusBestMs: null,
@@ -41,7 +43,11 @@ export function createDefaultState(): BrainLabState {
             stroopBest: 0,
             reactionBestMedianMs: null,
             wordleWins: 0,
-            wordleStreak: 0
+            wordleStreak: 0,
+            aimBestScore: 0,
+            aimBestAvgMs: null,
+            typeRacerBestWpm: 0,
+            typeRacerBestByMode: {}
         },
         today: {
             date: today,
@@ -73,12 +79,17 @@ export function loadBrainLabState(): BrainLabState {
                 ? (rawPbs as Partial<BrainLabState['pbs']>)
                 : {};
         const rawZeta: unknown = pbsObj.zetamacByPreset;
+        const rawTypeModes: unknown = pbsObj.typeRacerBestByMode;
         const pbs: BrainLabState['pbs'] = {
             ...fallback.pbs,
             ...pbsObj,
             zetamacByPreset:
                 typeof rawZeta === 'object' && rawZeta !== null && !Array.isArray(rawZeta)
                     ? (rawZeta as Record<string, number>)
+                    : {},
+            typeRacerBestByMode:
+                typeof rawTypeModes === 'object' && rawTypeModes !== null && !Array.isArray(rawTypeModes)
+                    ? (rawTypeModes as Record<string, number>)
                     : {}
         };
 
@@ -107,7 +118,7 @@ export function loadBrainLabState(): BrainLabState {
             streakDays,
             lastCompletedDate,
             fastestCircuitMs: typeof rec.fastestCircuitMs === 'number' ? rec.fastestCircuitMs : null,
-            autoAdvance: typeof rec.autoAdvance === 'boolean' ? rec.autoAdvance : true,
+            autoAdvance: typeof rec.autoAdvance === 'boolean' ? rec.autoAdvance : false,
             pbs,
             today: todayState,
             wordleDaily

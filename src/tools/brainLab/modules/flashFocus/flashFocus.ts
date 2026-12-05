@@ -8,7 +8,13 @@ export function mountFlashFocus(
     container: HTMLElement,
     guideMount: HTMLElement,
     callbacks: ModuleCallbacks
-): { stop: () => void } {
+): {
+    focusStart: () => void;
+    start: () => void;
+    isActive: () => boolean;
+    handleKey: (key: string) => boolean;
+    stop: () => void;
+} {
     guideMount.innerHTML = getFlashFocusGuideHtml();
 
     let isRunning = false;
@@ -199,6 +205,7 @@ export function mountFlashFocus(
     }
 
     function startSession(): void {
+        startBtn?.blur();
         window.clearTimeout(timerId);
         isRunning = true;
         trialIdx = 0;
@@ -287,11 +294,42 @@ export function mountFlashFocus(
     refreshPb();
 
     return {
+        focusStart: (): void => {
+            startBtn?.focus({ preventScroll: true });
+        },
+        start: (): void => {
+            if (!isRunning) startSession();
+        },
+        isActive: (): boolean => isRunning,
+        handleKey: (key: string): boolean => {
+            if (!isRunning) return false;
+            if (key === 'Escape') {
+                finishSession(false);
+                return true;
+            }
+            const lower = key.toLowerCase();
+            if (phase === 'pick-shape') {
+                if (lower === '1' || lower === 'f' || lower === 'arrowleft') {
+                    pickShape('diamond');
+                    return true;
+                }
+                if (lower === '2' || lower === 'j' || lower === 'arrowright') {
+                    pickShape('circle');
+                    return true;
+                }
+                return false;
+            }
+            if (phase === 'pick-dir') {
+                const dirIdx = KEY_TO_DIR[lower];
+                if (dirIdx !== undefined) {
+                    handleDirPick(dirIdx);
+                    return true;
+                }
+            }
+            return false;
+        },
         stop: (): void => {
-            isRunning = false;
-            window.clearTimeout(timerId);
-            arenaEl?.classList.add('is-hidden');
-            idleEl?.classList.remove('is-hidden');
+            if (isRunning) finishSession(false);
         }
     };
 }

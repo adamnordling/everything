@@ -225,6 +225,14 @@
     justify-content: center;
     user-select: none;
     transition: background-color 0.12s ease;
+    touch-action: manipulation;
+    transition:
+        background-color 0.08s ease,
+        transform 0.06s ease;
+}
+
+.wd-key:active {
+    transform: scale(0.93);
 }
 
 .wd-key:hover {
@@ -255,7 +263,11 @@
     opacity: 0.6;
 }
 
+/* Replace @media (max-width: 480px) at bottom of wordle.css */
 @media (max-width: 480px) {
+    .wd-arena {
+        padding: 12px 8px;
+    }
     .wd-row {
         grid-template-columns: repeat(5, 42px);
     }
@@ -264,8 +276,14 @@
         height: 42px;
         font-size: 1.15rem;
     }
+    .wd-kb-row {
+        gap: 3px;
+    }
     .wd-key {
-        height: 38px;
-        font-size: 0.7rem;
+        height: 46px;
+        font-size: 0.72rem;
+    }
+    .wd-key.is-wide {
+        font-size: 0.64rem;
     }
 }

@@ -43,7 +43,13 @@ export function mountStroop(
     container: HTMLElement,
     guideMount: HTMLElement,
     callbacks: ModuleCallbacks
-): { handleKey: (key: string) => boolean; stop: () => void } {
+): {
+    focusStart: () => void;
+    start: () => void;
+    isActive: () => boolean;
+    handleKey: (key: string) => boolean;
+    stop: () => void;
+} {
     guideMount.innerHTML = getStroopGuideHtml();
 
     let mode: StroopMode = 'classic';
@@ -365,6 +371,7 @@ export function mountStroop(
     }
 
     function startSession(): void {
+        startBtn?.blur();
         window.clearInterval(timerId);
         window.clearTimeout(lockoutTimer);
         isRunning = true;
@@ -438,6 +445,13 @@ export function mountStroop(
     updateLiveHud(DURATION_SEC);
 
     return {
+        focusStart: (): void => {
+            startBtn?.focus({ preventScroll: true });
+        },
+        start: (): void => {
+            if (!isRunning) startSession();
+        },
+        isActive: (): boolean => isRunning,
         handleKey: (key: string): boolean => {
             if (!isRunning) return false;
             if (key === 'Escape') {

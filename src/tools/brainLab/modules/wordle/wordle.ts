@@ -109,7 +109,13 @@ export function mountWordle(
     container: HTMLElement,
     guideMount: HTMLElement,
     callbacks: ModuleCallbacks
-): { handleKey: (key: string) => boolean; stop: () => void } {
+): {
+    activate: () => void;
+    isActive: () => boolean;
+    resetToday: () => void;
+    handleKey: (key: string) => boolean;
+    stop: () => void;
+} {
     guideMount.innerHTML = getWordleGuideHtml();
 
     let lang: WordleLang = 'en';
@@ -291,7 +297,9 @@ export function mountWordle(
             .join('');
 
         keyboardEl.querySelectorAll<HTMLButtonElement>('[data-wd-key]').forEach(btn => {
-            btn.addEventListener('click', e => {
+            btn.addEventListener('pointerdown', (e: PointerEvent) => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                e.preventDefault();
                 e.stopPropagation();
                 activateWordle();
                 const k = btn.getAttribute('data-wd-key') ?? '';
@@ -607,7 +615,7 @@ export function mountWordle(
 
     activateBtn?.addEventListener('click', () => {
         activateWordle();
-        arenaEl?.focus();
+        arenaEl?.focus({ preventScroll: true });
     });
 
     arenaEl?.addEventListener('click', () => {
@@ -621,6 +629,31 @@ export function mountWordle(
     renderBoard();
 
     return {
+        activate: (): void => {
+            activateWordle();
+            arenaEl?.focus({ preventScroll: true });
+        },
+        isActive: (): boolean => isKeyboardActive,
+        resetToday: (): void => {
+            dailyMap.en = undefined;
+            dailyMap.sv = undefined;
+            try {
+                localStorage.removeItem(DAILY_BY_LANG_KEY);
+            } catch {
+                // Ignore storage errors
+            }
+            callbacks.getState().wordleDaily = null;
+            if (mode === 'daily') {
+                loadDailyState();
+            } else {
+                startUnlimitedGame();
+            }
+            isKeyboardActive = false;
+            showMessage('');
+            renderBoard();
+            syncKeyboardBanner();
+            refreshPb();
+        },
         handleKey: (key: string): boolean => processKey(key),
         stop: (): void => {
             isKeyboardActive = false;

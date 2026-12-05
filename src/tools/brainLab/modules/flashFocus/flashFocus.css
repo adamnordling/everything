@@ -154,3 +154,28 @@
     font-weight: 700;
     min-height: 20px;
 }
+
+.ff-node-key {
+    display: none;
+    font-size: 0.66rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    pointer-events: none;
+}
+
+.ff-node.is-pickable .ff-node-key {
+    display: inline;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .ff-node.is-pickable .ff-node-key {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .ff-node {
+        width: 34px;
+        height: 34px;
+    }
+}

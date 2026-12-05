@@ -13,7 +13,13 @@ export function mountSpatialGrid(
     container: HTMLElement,
     guideMount: HTMLElement,
     callbacks: ModuleCallbacks
-): { handleKey: (key: string) => boolean; stop: () => void } {
+): {
+    focusStart: () => void;
+    start: () => void;
+    isActive: () => boolean;
+    handleKey: (key: string) => boolean;
+    stop: () => void;
+} {
     guideMount.innerHTML = getSpatialGridGuideHtml();
 
     let mode: SpatialMode = 'chimp';
@@ -437,6 +443,7 @@ export function mountSpatialGrid(
 
     function startSession(): void {
         clearAllTimers();
+        startBtn?.blur();
         isRunning = true;
         currentSpan = START_SPAN;
         maxClearedSpan = 0;
@@ -505,6 +512,13 @@ export function mountSpatialGrid(
     updateHud();
 
     return {
+        focusStart: (): void => {
+            startBtn?.focus({ preventScroll: true });
+        },
+        start: (): void => {
+            if (!isRunning) startSession();
+        },
+        isActive: (): boolean => isRunning,
         handleKey: (key: string): boolean => {
             if (!isRunning) return false;
             if (key === 'Escape') {

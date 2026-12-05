@@ -32,7 +32,13 @@ export function mountReaction(
     container: HTMLElement,
     guideMount: HTMLElement,
     callbacks: ModuleCallbacks
-): { handleKey: (key: string) => boolean; stop: () => void } {
+): {
+    focusStart: () => void;
+    start: () => void;
+    isActive: () => boolean;
+    handleKey: (key: string) => boolean;
+    stop: () => void;
+} {
     guideMount.innerHTML = getReactionGuideHtml();
 
     let mode: ReactionMode = 'simple';
@@ -280,6 +286,7 @@ export function mountReaction(
     }
 
     function scheduleNextTrial(): void {
+        singlePad?.blur();
         if (!isRunning) return;
         if (trialIdx >= totalTrials) {
             finishSession(true);
@@ -455,6 +462,7 @@ export function mountReaction(
 
     function startSession(): void {
         clearTimers();
+        startBtn?.blur();
         isRunning = true;
         trialIdx = 0;
         totalTrials = TRIAL_COUNTS[mode];
@@ -535,6 +543,13 @@ export function mountReaction(
     syncModeUi();
 
     return {
+        focusStart: (): void => {
+            startBtn?.focus({ preventScroll: true });
+        },
+        start: (): void => {
+            if (!isRunning) startSession();
+        },
+        isActive: (): boolean => isRunning,
         handleKey: (key: string): boolean => {
             if (!isRunning) return false;
             if (key === 'Escape') {

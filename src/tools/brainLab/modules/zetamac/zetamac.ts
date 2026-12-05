@@ -2,7 +2,7 @@ import type { ModuleCallbacks } from '../../types';
 import { getZetamacGuideHtml } from './zetamacGuide';
 
 type OpSymbol = '+' | '-' | '×' | '÷';
-type PresetId = 'classic' | 'sprint' | 'quant' | 'warmup' | 'custom';
+type PresetId = 'warmup' | 'classic' | 'sprint' | 'quant' | 'custom';
 
 interface ZetamacConfig {
     preset: PresetId;
@@ -36,6 +36,21 @@ interface SolvedRecord {
 }
 
 const PRESETS: Record<Exclude<PresetId, 'custom'>, Omit<ZetamacConfig, 'preset'>> = {
+    warmup: {
+        durationSec: 60,
+        enableAdd: true,
+        enableSub: true,
+        enableMul: true,
+        enableDiv: true,
+        addMinA: 2,
+        addMaxA: 50,
+        addMinB: 2,
+        addMaxB: 50,
+        mulMinA: 2,
+        mulMaxA: 12,
+        mulMinB: 2,
+        mulMaxB: 20
+    },
     classic: {
         durationSec: 120,
         enableAdd: true,
@@ -80,21 +95,6 @@ const PRESETS: Record<Exclude<PresetId, 'custom'>, Omit<ZetamacConfig, 'preset'>
         mulMaxA: 29,
         mulMinB: 12,
         mulMaxB: 99
-    },
-    warmup: {
-        durationSec: 60,
-        enableAdd: true,
-        enableSub: true,
-        enableMul: true,
-        enableDiv: true,
-        addMinA: 2,
-        addMaxA: 50,
-        addMinB: 2,
-        addMaxB: 50,
-        mulMinA: 2,
-        mulMaxA: 12,
-        mulMinB: 2,
-        mulMaxB: 20
     }
 };
 
@@ -112,11 +112,12 @@ export function mountZetamac(
     container: HTMLElement,
     guideMount: HTMLElement,
     callbacks: ModuleCallbacks
-): { focusInput: () => void; stop: () => void } {
+): { focusInput: () => void; start: () => void; isActive: () => boolean; stop: () => void } {
     guideMount.innerHTML = getZetamacGuideHtml();
 
     let cfg: ZetamacConfig = { preset: 'classic', ...PRESETS.classic };
     let isRunning = false;
+    let rangesOpen = false;
     let timerId: number | undefined;
     let startTimestamp = 0;
     let currentQ: QuestionItem | null = null;
@@ -130,16 +131,22 @@ export function mountZetamac(
             <!-- PRESET & CONFIG BAR -->
             <div class="zm-toolbar">
                 <div class="zm-presets" id="zm-presets">
-                    <button type="button" class="preset-chip-btn active" data-preset="classic">Classic (120s)</button>
-                    <button type="button" class="preset-chip-btn" data-preset="sprint">Sprint (60s)</button>
-                    <button type="button" class="preset-chip-btn" data-preset="quant">Quant Pro (120s)</button>
-                    <button type="button" class="preset-chip-btn" data-preset="warmup">Warmup (60s)</button>
-                    <button type="button" class="preset-chip-btn" data-preset="custom">Custom Ranges</button>
+                    <button type="button" class="preset-chip-btn" data-preset="warmup">1. Warmup (60s)</button>
+                    <button type="button" class="preset-chip-btn active" data-preset="classic">2. Classic (120s)</button>
+                    <button type="button" class="preset-chip-btn" data-preset="sprint">3. Sprint (60s)</button>
+                    <button type="button" class="preset-chip-btn" data-preset="quant">4. Quant Pro (120s)</button>
+                    <button type="button" class="preset-chip-btn" data-preset="custom">Custom</button>
                 </div>
-                <div class="zm-live-pb" id="zm-preset-pb">Preset PB: --</div>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span class="zm-live-pb" id="zm-preset-pb">Preset PB: --</span>
+                    <button type="button" class="btn-action-pill" id="zm-toggle-ranges-btn">Show Ranges ▾</button>
+                </div>
             </div>
 
-            <!-- CUSTOM RANGE DRAWER -->
+            <!-- ALWAYS-VISIBLE ACTIVE RANGE SUMMARY -->
+            <div class="zm-range-summary font-mono" id="zm-range-summary"></div>
+
+            <!-- EXPANDABLE RANGES DRAWER (FOR ANY PRESET) -->
             <div class="zm-custom-panel is-hidden" id="zm-custom-panel">
                 <div class="zm-custom-grid">
                     <label class="zm-range-row">
@@ -178,6 +185,7 @@ export function mountZetamac(
                             <option value="120" selected>120s</option>
                             <option value="300">300s</option>
                         </select>
+                        <span class="bl-muted-note">Editing any range switches to Custom</span>
                     </label>
                 </div>
             </div>
@@ -244,6 +252,8 @@ export function mountZetamac(
 
     const presetBtns = container.querySelectorAll<HTMLButtonElement>('#zm-presets .preset-chip-btn');
     const presetPbEl = container.querySelector<HTMLElement>('#zm-preset-pb');
+    const toggleRangesBtn = container.querySelector<HTMLButtonElement>('#zm-toggle-ranges-btn');
+    const rangeSummaryEl = container.querySelector<HTMLElement>('#zm-range-summary');
     const customPanel = container.querySelector<HTMLElement>('#zm-custom-panel');
 
     const opAddEl = container.querySelector<HTMLInputElement>('#zm-op-add');
@@ -287,8 +297,23 @@ export function mountZetamac(
         return state.pbs.zetamacByPreset[cfg.preset] ?? 0;
     }
 
+    function syncInputsFromConfig(): void {
+        if (opAddEl) opAddEl.checked = cfg.enableAdd;
+        if (opSubEl) opSubEl.checked = cfg.enableSub;
+        if (opMulEl) opMulEl.checked = cfg.enableMul;
+        if (opDivEl) opDivEl.checked = cfg.enableDiv;
+        if (addMinAEl) addMinAEl.value = String(cfg.addMinA);
+        if (addMaxAEl) addMaxAEl.value = String(cfg.addMaxA);
+        if (addMinBEl) addMinBEl.value = String(cfg.addMinB);
+        if (addMaxBEl) addMaxBEl.value = String(cfg.addMaxB);
+        if (mulMinAEl) mulMinAEl.value = String(cfg.mulMinA);
+        if (mulMaxAEl) mulMaxAEl.value = String(cfg.mulMaxA);
+        if (mulMinBEl) mulMinBEl.value = String(cfg.mulMinB);
+        if (mulMaxBEl) mulMaxBEl.value = String(cfg.mulMaxB);
+        if (durationSelect) durationSelect.value = String(cfg.durationSec);
+    }
+
     function syncConfigFromInputs(): void {
-        if (cfg.preset !== 'custom') return;
         const nextAdd = opAddEl?.checked ?? true;
         const nextSub = opSubEl?.checked ?? true;
         const nextMul = opMulEl?.checked ?? true;
@@ -326,6 +351,15 @@ export function mountZetamac(
         }
         if (startBtn) {
             startBtn.textContent = `Start Speed Math (${cfg.durationSec}s)`;
+        }
+        if (rangeSummaryEl) {
+            const addParts = [cfg.enableAdd ? '+' : '', cfg.enableSub ? '−' : ''].filter(Boolean).join('/');
+            const mulParts = [cfg.enableMul ? '×' : '', cfg.enableDiv ? '÷' : ''].filter(Boolean).join('/');
+            const segs: string[] = [];
+            if (addParts) segs.push(`${addParts}: (${cfg.addMinA}–${cfg.addMaxA}) & (${cfg.addMinB}–${cfg.addMaxB})`);
+            if (mulParts) segs.push(`${mulParts}: (${cfg.mulMinA}–${cfg.mulMaxA}) × (${cfg.mulMinB}–${cfg.mulMaxB})`);
+            segs.push(`${cfg.durationSec}s`);
+            rangeSummaryEl.textContent = `Active Ranges: ${segs.join('  ·  ')}`;
         }
     }
 
@@ -420,7 +454,7 @@ export function mountZetamac(
         if (questionTextEl) questionTextEl.textContent = currentQ.prompt;
         if (answerInput) {
             answerInput.value = '';
-            answerInput.focus();
+            answerInput.focus({ preventScroll: true });
         }
     }
 
@@ -449,15 +483,14 @@ export function mountZetamac(
                 slowestOp = op;
             }
             opChunks.push(`
-                        <div class="zm-op-chip">
-                            <span class="zm-op-sym">${op}</span>
-                            <span class="font-mono">${items.length} solved</span>
-                            <span class="font-mono text-muted">${(opAvg / 1000).toFixed(2)}s avg</span>
-                        </div>
-                    `);
+                <div class="zm-op-chip">
+                    <span class="zm-op-sym">${op}</span>
+                    <span class="font-mono">${items.length} solved</span>
+                    <span class="font-mono text-muted">${(opAvg / 1000).toFixed(2)}s avg</span>
+                </div>
+            `);
         }
         const opRowsHtml = opChunks.join('');
-
         const slowestThree = [...solved].sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 3);
 
         resultsView.innerHTML = `
@@ -567,7 +600,18 @@ export function mountZetamac(
         }, 100);
     }
 
-    // Event bindings
+    function setRangesDrawerOpen(open: boolean): void {
+        rangesOpen = open;
+        customPanel?.classList.toggle('is-hidden', !rangesOpen);
+        if (toggleRangesBtn) {
+            toggleRangesBtn.textContent = rangesOpen ? 'Hide Ranges ▴' : 'Show Ranges ▾';
+        }
+    }
+
+    toggleRangesBtn?.addEventListener('click', () => {
+        setRangesDrawerOpen(!rangesOpen);
+    });
+
     presetBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             if (isRunning) finishRun(false);
@@ -581,11 +625,11 @@ export function mountZetamac(
             cfg.preset = nextPreset;
 
             if (nextPreset === 'custom') {
-                customPanel?.classList.remove('is-hidden');
+                setRangesDrawerOpen(true);
                 syncConfigFromInputs();
             } else {
-                customPanel?.classList.add('is-hidden');
                 cfg = { preset: nextPreset, ...PRESETS[nextPreset] };
+                syncInputsFromConfig();
             }
             refreshIdleLabels();
         });
@@ -607,6 +651,10 @@ export function mountZetamac(
         durationSelect
     ].forEach(el => {
         el?.addEventListener('change', () => {
+            cfg.preset = 'custom';
+            presetBtns.forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-preset') === 'custom');
+            });
             syncConfigFromInputs();
             refreshIdleLabels();
         });
@@ -656,16 +704,21 @@ export function mountZetamac(
         }
     });
 
+    syncInputsFromConfig();
     refreshIdleLabels();
 
     return {
         focusInput: (): void => {
             if (isRunning) {
-                answerInput?.focus();
+                answerInput?.focus({ preventScroll: true });
             } else {
-                startBtn?.focus();
+                startBtn?.focus({ preventScroll: true });
             }
         },
+        start: (): void => {
+            if (!isRunning) startRun();
+        },
+        isActive: (): boolean => isRunning,
         stop: (): void => {
             if (isRunning) finishRun(false);
         }

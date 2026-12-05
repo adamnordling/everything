@@ -1,4 +1,13 @@
-export type ModuleId = 'zetamac' | 'flash-focus' | 'dual-n-back' | 'spatial-grid' | 'stroop' | 'reaction' | 'wordle';
+export type ModuleId =
+    | 'zetamac'
+    | 'flash-focus'
+    | 'dual-n-back'
+    | 'spatial-grid'
+    | 'stroop'
+    | 'reaction'
+    | 'wordle'
+    | 'aim-precision'
+    | 'type-racer';
 
 export interface ModuleCompletion {
     score: number;
@@ -23,6 +32,10 @@ export interface BrainLabPbs {
     reactionBestMedianMs: number | null;
     wordleWins: number;
     wordleStreak: number;
+    aimBestScore: number;
+    aimBestAvgMs: number | null;
+    typeRacerBestWpm: number;
+    typeRacerBestByMode: Record<string, number>;
 }
 
 export interface BrainLabTodayState {

@@ -1,13 +1,35 @@
 import template from './brainLabView.html?raw';
+import { mountAimPrecision } from './modules/aimPrecision/aimPrecision';
 import { mountDualNBack } from './modules/dualNBack/dualNBack';
 import { mountFlashFocus } from './modules/flashFocus/flashFocus';
 import { mountReaction } from './modules/reaction/reaction';
 import { mountSpatialGrid } from './modules/spatialGrid/spatialGrid';
 import { mountStroop } from './modules/stroop/stroop';
+import { mountTypeRacer } from './modules/typeRacer/typeRacer';
 import { mountWordle } from './modules/wordle/wordle';
 import { mountZetamac } from './modules/zetamac/zetamac';
 import { MODULE_ORDER, formatDurationMs, getTodayDateKey, loadBrainLabState, saveBrainLabState } from './storage';
 import type { BrainLabState, ModuleCallbacks, ModuleId } from './types';
+
+const MODULE_LABELS: Record<ModuleId, string> = {
+    zetamac: '01 · Zetamac',
+    'flash-focus': '02 · Flash Focus',
+    'dual-n-back': '03 · Dual N-Back',
+    'spatial-grid': '04 · Spatial Grid',
+    stroop: '05 · Stroop',
+    reaction: '06 · Reaction',
+    wordle: '07 · Wordle',
+    'aim-precision': '08 · Aim Precision',
+    'type-racer': '09 · TypeRacer'
+};
+
+interface StandardDrillHandle {
+    focusStart: () => void;
+    start: () => void;
+    isActive: () => boolean;
+    handleKey: (key: string) => boolean;
+    stop: () => void;
+}
 
 let isInitialized = false;
 
@@ -28,9 +50,18 @@ export function initBrainLab(): void {
     const progressBadge = document.getElementById('bl-progress-badge');
     const timerBadge = document.getElementById('bl-circuit-timer');
     const fastestBadge = document.getElementById('bl-fastest-badge');
-    const autoAdvanceCheck = document.getElementById('bl-autoadvance-check') as HTMLInputElement | null;
+    const highscoresBtn = document.getElementById('bl-highscores-btn');
+    const highscoresPanel = document.getElementById('bl-highscores-panel');
+    const hsMetaEl = document.getElementById('bl-hs-meta');
+    const hsGridEl = document.getElementById('bl-hs-grid');
+    const closeHsBtn = document.getElementById('bl-close-hs-btn');
+    const dailyRunBtn = document.getElementById('bl-daily-run-btn');
+    const dailyStatusPill = document.getElementById('bl-daily-status-pill');
     const completeBanner = document.getElementById('bl-complete-banner');
     const completeSummary = document.getElementById('bl-complete-summary');
+    const summaryGrid = document.getElementById('bl-summary-grid');
+    const resetTodayBtn = document.getElementById('bl-reset-today-btn');
+    const resetTodayTopBtn = document.getElementById('bl-reset-today-top-btn');
 
     const zmMount = document.getElementById('bl-mount-zetamac');
     const zmGuideMount = document.getElementById('bl-guide-zetamac');
@@ -46,43 +77,222 @@ export function initBrainLab(): void {
     const rxGuideMount = document.getElementById('bl-guide-reaction');
     const wdMount = document.getElementById('bl-mount-wordle');
     const wdGuideMount = document.getElementById('bl-guide-wordle');
+    const apMount = document.getElementById('bl-mount-aim-precision');
+    const apGuideMount = document.getElementById('bl-guide-aim-precision');
+    const trMount = document.getElementById('bl-mount-type-racer');
+    const trGuideMount = document.getElementById('bl-guide-type-racer');
 
-    let circuitAnchorMs: number | null =
-        state.today.circuitElapsedMs > 0 && state.today.circuitFinishedAt === null
-            ? Date.now() - state.today.circuitElapsedMs
-            : null;
+    const runCtrl = {
+        dailyRunActive: false,
+        highscoresOpen: false,
+        currentModuleId: 'zetamac' as ModuleId,
+        advanceTimer: undefined as number | undefined,
+        circuitAnchorMs:
+            state.today.circuitElapsedMs > 0 && state.today.circuitFinishedAt === null
+                ? Date.now() - state.today.circuitElapsedMs
+                : (null as number | null)
+    };
 
-    let zmHandle: { focusInput: () => void; stop: () => void } | null = null;
-    let ffHandle: { stop: () => void } | null = null;
-    let dnbHandle: { handleKey: (key: string) => boolean; stop: () => void } | null = null;
-    let sgHandle: { handleKey: (key: string) => boolean; stop: () => void } | null = null;
-    let stHandle: { handleKey: (key: string) => boolean; stop: () => void } | null = null;
-    let rxHandle: { handleKey: (key: string) => boolean; stop: () => void } | null = null;
-    let wdHandle: { handleKey: (key: string) => boolean; stop: () => void } | null = null;
+    let zmHandle: { focusInput: () => void; start: () => void; isActive: () => boolean; stop: () => void } | null =
+        null;
+    let ffHandle: StandardDrillHandle | null = null;
+    let dnbHandle: StandardDrillHandle | null = null;
+    let sgHandle: StandardDrillHandle | null = null;
+    let stHandle: StandardDrillHandle | null = null;
+    let rxHandle: StandardDrillHandle | null = null;
+    let wdHandle: {
+        activate: () => void;
+        isActive: () => boolean;
+        resetToday: () => void;
+        handleKey: (key: string) => boolean;
+        stop: () => void;
+    } | null = null;
+    let apHandle: StandardDrillHandle | null = null;
+    let trHandle: { focusInput: (startGauntlet?: boolean) => void; isActive: () => boolean; stop: () => void } | null =
+        null;
 
     const persist = (): void => {
         saveBrainLabState(state);
     };
 
-    const scrollToModule = (id: ModuleId): void => {
-        const section = document.getElementById(`bl-section-${id}`);
-        section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        if (id === 'zetamac') {
-            window.setTimeout(() => {
-                zmHandle?.focusInput();
-            }, 350);
+    const isAnyGameRunning = (): boolean => {
+        return Boolean(
+            zmHandle?.isActive() ||
+            ffHandle?.isActive() ||
+            dnbHandle?.isActive() ||
+            sgHandle?.isActive() ||
+            stHandle?.isActive() ||
+            rxHandle?.isActive() ||
+            wdHandle?.isActive() ||
+            apHandle?.isActive() ||
+            trHandle?.isActive()
+        );
+    };
+
+    const getDetailedPbLabel = (id: ModuleId): string => {
+        const pbs = state.pbs;
+        switch (id) {
+            case 'zetamac': {
+                const entries = Object.entries(pbs.zetamacByPreset)
+                    .filter((entry): entry is [string, number] => entry[1] > 0)
+                    .map(([k, v]) => `${k}: ${v}`);
+                return entries.length > 0 ? entries.join(' · ') : '--';
+            }
+            case 'flash-focus':
+                return pbs.flashFocusBestMs !== null ? `${pbs.flashFocusBestMs} ms` : '--';
+            case 'dual-n-back':
+                return `${pbs.dualNBackMaxN}-Back (${pbs.dualNBackBestAcc}%)`;
+            case 'spatial-grid':
+                return pbs.spatialGridMax > 0 ? `Span ${pbs.spatialGridMax}` : '--';
+            case 'stroop':
+                return pbs.stroopBest > 0 ? `${pbs.stroopBest} pts` : '--';
+            case 'reaction':
+                return pbs.reactionBestMedianMs !== null ? `${pbs.reactionBestMedianMs} ms` : '--';
+            case 'wordle':
+                return `${pbs.wordleWins} wins · Streak ${pbs.wordleStreak}d`;
+            case 'aim-precision': {
+                if (pbs.aimBestScore <= 0) return '--';
+                const msPart = pbs.aimBestAvgMs !== null ? ` · ${pbs.aimBestAvgMs}ms` : '';
+                return `${pbs.aimBestScore} pts${msPart}`;
+            }
+            case 'type-racer': {
+                const m = pbs.typeRacerBestByMode;
+                const parts = [
+                    m.english ? `Eng ${m.english}` : '',
+                    m.code ? `Code ${m.code}` : '',
+                    m.cli ? `CLI ${m.cli}` : '',
+                    m.punctuation ? `Punct ${m.punctuation}` : ''
+                ].filter(Boolean);
+                if (parts.length > 0) return `${parts.join(' | ')} WPM`;
+                return pbs.typeRacerBestWpm > 0 ? `${pbs.typeRacerBestWpm} WPM` : '--';
+            }
         }
     };
 
-    const scrollToNextPending = (currentId: ModuleId): void => {
-        const idx = MODULE_ORDER.indexOf(currentId);
-        const ordered = [...MODULE_ORDER.slice(idx + 1), ...MODULE_ORDER.slice(0, idx)];
+    const focusModule = (id: ModuleId): void => {
+        switch (id) {
+            case 'zetamac':
+                zmHandle?.focusInput();
+                break;
+            case 'flash-focus':
+                ffHandle?.focusStart();
+                break;
+            case 'dual-n-back':
+                dnbHandle?.focusStart();
+                break;
+            case 'spatial-grid':
+                sgHandle?.focusStart();
+                break;
+            case 'stroop':
+                stHandle?.focusStart();
+                break;
+            case 'reaction':
+                rxHandle?.focusStart();
+                break;
+            case 'wordle':
+                wdHandle?.activate();
+                break;
+            case 'aim-precision':
+                apHandle?.focusStart();
+                break;
+            case 'type-racer':
+                trHandle?.focusInput(runCtrl.dailyRunActive);
+                break;
+        }
+    };
+
+    const startModule = (id: ModuleId): void => {
+        switch (id) {
+            case 'zetamac':
+                zmHandle?.start();
+                break;
+            case 'flash-focus':
+                ffHandle?.start();
+                break;
+            case 'dual-n-back':
+                dnbHandle?.start();
+                break;
+            case 'spatial-grid':
+                sgHandle?.start();
+                break;
+            case 'stroop':
+                stHandle?.start();
+                break;
+            case 'reaction':
+                rxHandle?.start();
+                break;
+            case 'wordle':
+                wdHandle?.activate();
+                break;
+            case 'aim-precision':
+                apHandle?.start();
+                break;
+            case 'type-racer':
+                trHandle?.focusInput(runCtrl.dailyRunActive);
+                break;
+        }
+    };
+
+    const setActiveHighlight = (activeId: ModuleId): void => {
+        runCtrl.currentModuleId = activeId;
+        MODULE_ORDER.forEach(id => {
+            document.getElementById(`bl-rail-${id}`)?.classList.toggle('is-in-view', id === activeId);
+            document.getElementById(`bl-section-${id}`)?.classList.toggle('is-armed', id === activeId);
+        });
+    };
+
+    const scrollToModule = (id: ModuleId): void => {
+        setActiveHighlight(id);
+        const section = document.getElementById(`bl-section-${id}`);
+        section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        focusModule(id);
+        window.setTimeout(() => {
+            focusModule(id);
+        }, 380);
+    };
+
+    const scrollToNextPending = (currentId: ModuleId | null): void => {
+        const ordered =
+            currentId === null
+                ? MODULE_ORDER
+                : [
+                      ...MODULE_ORDER.slice(MODULE_ORDER.indexOf(currentId) + 1),
+                      ...MODULE_ORDER.slice(0, MODULE_ORDER.indexOf(currentId))
+                  ];
         const nextPending = ordered.find(id => !state.today.completed[id]);
         if (nextPending) {
             scrollToModule(nextPending);
         } else {
             stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
+    };
+
+    const buildScoreCardsHtml = (): string => {
+        return MODULE_ORDER.map(id => {
+            const comp = state.today.completed[id];
+            return `
+                <div class="bl-summary-card">
+                    <span class="bl-summary-name font-mono">${MODULE_LABELS[id]}</span>
+                    <strong class="bl-summary-score font-mono">${comp ? comp.summary : 'Not run today'}</strong>
+                    <span class="bl-summary-pb font-mono">PB: ${getDetailedPbLabel(id)}</span>
+                </div>
+            `;
+        }).join('');
+    };
+
+    const renderHighscoresPanel = (): void => {
+        if (!highscoresPanel || !hsGridEl) return;
+        highscoresPanel.classList.toggle('is-hidden', !runCtrl.highscoresOpen);
+        if (highscoresBtn) {
+            highscoresBtn.textContent = runCtrl.highscoresOpen ? 'Highscores ▴' : 'Highscores ▾';
+        }
+        if (!runCtrl.highscoresOpen) return;
+
+        if (hsMetaEl) {
+            const best = state.fastestCircuitMs !== null ? formatDurationMs(state.fastestCircuitMs) : '--';
+            hsMetaEl.textContent = `Best 9/9 Circuit: ${best} · Streak: ${state.streakDays}d`;
+        }
+        hsGridEl.innerHTML = buildScoreCardsHtml();
     };
 
     const syncHud = (): void => {
@@ -102,38 +312,60 @@ export function initBrainLab(): void {
                     ? `Best Circuit: ${formatDurationMs(state.fastestCircuitMs)}`
                     : 'Best Circuit: --';
         }
-        if (autoAdvanceCheck) {
-            autoAdvanceCheck.checked = state.autoAdvance;
+
+        if (dailyRunBtn) {
+            if (runCtrl.dailyRunActive) {
+                dailyRunBtn.textContent = 'Stop Daily Run';
+                dailyRunBtn.classList.add('is-active');
+            } else if (allDone) {
+                dailyRunBtn.textContent = 'View 9/9 Scorecard';
+                dailyRunBtn.classList.remove('is-active');
+            } else if (doneCount > 0) {
+                dailyRunBtn.textContent = `Resume Daily Run (${doneCount}/${MODULE_ORDER.length})`;
+                dailyRunBtn.classList.remove('is-active');
+            } else {
+                dailyRunBtn.textContent = 'Start Daily Run';
+                dailyRunBtn.classList.remove('is-active');
+            }
+        }
+
+        if (dailyStatusPill) {
+            dailyStatusPill.classList.toggle('is-hidden', !runCtrl.dailyRunActive);
         }
 
         if (timerBadge) {
             const ms =
-                circuitAnchorMs !== null && state.today.circuitFinishedAt === null
-                    ? Date.now() - circuitAnchorMs
+                runCtrl.circuitAnchorMs !== null && state.today.circuitFinishedAt === null
+                    ? Date.now() - runCtrl.circuitAnchorMs
                     : state.today.circuitElapsedMs;
             timerBadge.textContent = `Circuit: ${formatDurationMs(ms)}`;
             timerBadge.classList.toggle('is-complete', allDone);
         }
 
-        if (completeBanner && completeSummary) {
+        if (completeBanner && completeSummary && summaryGrid) {
             completeBanner.classList.toggle('is-hidden', !allDone);
             if (allDone) {
                 const dur = formatDurationMs(state.today.circuitElapsedMs);
                 const best = state.fastestCircuitMs !== null ? formatDurationMs(state.fastestCircuitMs) : dur;
-                completeSummary.textContent = `Finished in ${dur} · Best Record: ${best} · Streak: ${state.streakDays}d`;
+                completeSummary.textContent = `Finished in ${dur} · Best Circuit: ${best} · Streak: ${state.streakDays}d`;
+                summaryGrid.innerHTML = buildScoreCardsHtml();
             }
         }
+
+        renderHighscoresPanel();
 
         MODULE_ORDER.forEach(id => {
             const comp = state.today.completed[id];
             const isDone = Boolean(comp);
 
             const jumpBtn = document.getElementById(`bl-jump-${id}`);
+            const railBtn = document.getElementById(`bl-rail-${id}`);
             const statusEl = document.getElementById(`bl-status-${id}`);
             const cardBadge = document.getElementById(`bl-badge-${id}`);
             const sectionEl = document.getElementById(`bl-section-${id}`);
 
             jumpBtn?.classList.toggle('is-done', isDone);
+            railBtn?.classList.toggle('is-done', isDone);
             sectionEl?.classList.toggle('is-done-section', isDone);
 
             if (statusEl) {
@@ -150,6 +382,8 @@ export function initBrainLab(): void {
         getState: () => state,
         persist,
         onModuleStart: id => {
+            setActiveHighlight(id);
+            window.clearTimeout(runCtrl.advanceTimer);
             if (id !== 'zetamac') zmHandle?.stop();
             if (id !== 'flash-focus') ffHandle?.stop();
             if (id !== 'dual-n-back') dnbHandle?.stop();
@@ -157,9 +391,11 @@ export function initBrainLab(): void {
             if (id !== 'stroop') stHandle?.stop();
             if (id !== 'reaction') rxHandle?.stop();
             if (id !== 'wordle') wdHandle?.stop();
+            if (id !== 'aim-precision') apHandle?.stop();
+            if (id !== 'type-racer') trHandle?.stop();
 
-            if (state.today.circuitFinishedAt === null && circuitAnchorMs === null) {
-                circuitAnchorMs = Date.now() - state.today.circuitElapsedMs;
+            if (state.today.circuitFinishedAt === null && runCtrl.circuitAnchorMs === null) {
+                runCtrl.circuitAnchorMs = Date.now() - state.today.circuitElapsedMs;
             }
             syncHud();
         },
@@ -170,14 +406,14 @@ export function initBrainLab(): void {
                 completedAt: Date.now()
             };
 
-            if (circuitAnchorMs !== null && state.today.circuitFinishedAt === null) {
-                state.today.circuitElapsedMs = Math.max(1000, Date.now() - circuitAnchorMs);
+            if (runCtrl.circuitAnchorMs !== null && state.today.circuitFinishedAt === null) {
+                state.today.circuitElapsedMs = Math.max(1000, Date.now() - runCtrl.circuitAnchorMs);
             }
 
             const allDone = MODULE_ORDER.every(m => Boolean(state.today.completed[m]));
             if (allDone && state.today.circuitFinishedAt === null) {
                 state.today.circuitFinishedAt = Date.now();
-                circuitAnchorMs = null;
+                runCtrl.circuitAnchorMs = null;
 
                 if (state.fastestCircuitMs === null || state.today.circuitElapsedMs < state.fastestCircuitMs) {
                     state.fastestCircuitMs = state.today.circuitElapsedMs;
@@ -190,12 +426,22 @@ export function initBrainLab(): void {
                 }
             }
 
+            const shouldAutoAdvance = runCtrl.dailyRunActive;
+            if (allDone) {
+                runCtrl.dailyRunActive = false;
+            }
+
             persist();
             syncHud();
 
-            if (state.autoAdvance) {
-                window.setTimeout(() => {
-                    scrollToNextPending(id);
+            if (shouldAutoAdvance) {
+                window.clearTimeout(runCtrl.advanceTimer);
+                runCtrl.advanceTimer = window.setTimeout(() => {
+                    if (allDone) {
+                        stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    } else if (runCtrl.dailyRunActive) {
+                        scrollToNextPending(id);
+                    }
                 }, 1250);
             }
         }
@@ -222,6 +468,66 @@ export function initBrainLab(): void {
     if (wdMount && wdGuideMount) {
         wdHandle = mountWordle(wdMount, wdGuideMount, callbacks);
     }
+    if (apMount && apGuideMount) {
+        apHandle = mountAimPrecision(apMount, apGuideMount, callbacks);
+    }
+    if (trMount && trGuideMount) {
+        trHandle = mountTypeRacer(trMount, trGuideMount, callbacks);
+    }
+
+    highscoresBtn?.addEventListener('click', () => {
+        runCtrl.highscoresOpen = !runCtrl.highscoresOpen;
+        renderHighscoresPanel();
+    });
+
+    closeHsBtn?.addEventListener('click', () => {
+        runCtrl.highscoresOpen = false;
+        renderHighscoresPanel();
+    });
+
+    dailyRunBtn?.addEventListener('click', () => {
+        const allDone = MODULE_ORDER.every(id => Boolean(state.today.completed[id]));
+        if (allDone) {
+            runCtrl.dailyRunActive = false;
+            syncHud();
+            stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+
+        if (runCtrl.dailyRunActive) {
+            runCtrl.dailyRunActive = false;
+            window.clearTimeout(runCtrl.advanceTimer);
+            syncHud();
+            return;
+        }
+
+        runCtrl.dailyRunActive = true;
+        if (state.today.circuitFinishedAt === null && runCtrl.circuitAnchorMs === null) {
+            runCtrl.circuitAnchorMs = Date.now() - state.today.circuitElapsedMs;
+        }
+        syncHud();
+        scrollToNextPending(null);
+    });
+
+    const handleResetToday = (): void => {
+        if (
+            !confirm("Reset today's 9-drill circuit progress (including Wordle)? Personal Bests and Streak stay safe.")
+        ) {
+            return;
+        }
+        window.clearTimeout(runCtrl.advanceTimer);
+        runCtrl.dailyRunActive = false;
+        runCtrl.circuitAnchorMs = null;
+        state.today.completed = {};
+        state.today.circuitElapsedMs = 0;
+        state.today.circuitFinishedAt = null;
+        wdHandle?.resetToday();
+        persist();
+        syncHud();
+    };
+
+    resetTodayBtn?.addEventListener('click', handleResetToday);
+    resetTodayTopBtn?.addEventListener('click', handleResetToday);
 
     stage.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -230,14 +536,11 @@ export function initBrainLab(): void {
         });
     });
 
-    document.getElementById('bl-back-top-btn')?.addEventListener('click', () => {
+    const scrollTopHandler = (): void => {
         stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    autoAdvanceCheck?.addEventListener('change', () => {
-        state.autoAdvance = autoAdvanceCheck.checked;
-        persist();
-    });
+    };
+    document.getElementById('bl-back-top-btn')?.addEventListener('click', scrollTopHandler);
+    document.getElementById('bl-rail-top-btn')?.addEventListener('click', scrollTopHandler);
 
     stage.querySelectorAll<HTMLButtonElement>('[data-guide-target]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -251,6 +554,25 @@ export function initBrainLab(): void {
         });
     });
 
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+            entries => {
+                if (isAnyGameRunning()) return;
+                for (const entry of entries) {
+                    if (entry.isIntersecting) {
+                        const modId = entry.target.id.replace('bl-section-', '') as ModuleId;
+                        setActiveHighlight(modId);
+                    }
+                }
+            },
+            { rootMargin: '-35% 0px -50% 0px', threshold: 0.01 }
+        );
+        MODULE_ORDER.forEach(id => {
+            const sec = document.getElementById(`bl-section-${id}`);
+            if (sec) observer.observe(sec);
+        });
+    }
+
     window.addEventListener('keydown', (e: KeyboardEvent) => {
         if (stage.style.display === 'none' || e.repeat) return;
         if (
@@ -262,26 +584,55 @@ export function initBrainLab(): void {
         }
         if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+        if (e.key === ' ' || e.code === 'Space') {
+            e.preventDefault();
+        }
+
         const handled =
+            (ffHandle?.handleKey(e.key) ?? false) ||
             (dnbHandle?.handleKey(e.key) ?? false) ||
             (sgHandle?.handleKey(e.key) ?? false) ||
             (stHandle?.handleKey(e.key) ?? false) ||
             (rxHandle?.handleKey(e.key) ?? false) ||
-            (wdHandle?.handleKey(e.key) ?? false);
+            (wdHandle?.handleKey(e.key) ?? false) ||
+            (apHandle?.handleKey(e.key) ?? false);
 
         if (handled) {
             e.preventDefault();
+            return;
+        }
+
+        // Auto-activate Wordle if user is looking at Wordle and starts typing letters
+        if (!isAnyGameRunning() && runCtrl.currentModuleId === 'wordle' && /^[a-zA-ZåäöÅÄÖ]$/.test(e.key)) {
+            wdHandle?.activate();
+            if (wdHandle?.handleKey(e.key)) {
+                e.preventDefault();
+                return;
+            }
+        }
+
+        // Pressing Enter starts the currently armed drill directly (unless focused on a nav/tool button)
+        if (e.key === 'Enter' && !isAnyGameRunning()) {
+            const el = e.target as HTMLElement | null;
+            const isUiControl =
+                el instanceof HTMLAnchorElement ||
+                (el instanceof HTMLButtonElement && !el.id.endsWith('-start-btn') && !el.id.endsWith('-retry-btn'));
+            if (!isUiControl) {
+                e.preventDefault();
+                startModule(runCtrl.currentModuleId);
+            }
         }
     });
 
     window.setInterval(() => {
         if (stage.style.display === 'none') return;
-        if (circuitAnchorMs !== null && state.today.circuitFinishedAt === null && timerBadge) {
-            const elapsed = Date.now() - circuitAnchorMs;
+        if (runCtrl.circuitAnchorMs !== null && state.today.circuitFinishedAt === null && timerBadge) {
+            const elapsed = Date.now() - runCtrl.circuitAnchorMs;
             state.today.circuitElapsedMs = elapsed;
             timerBadge.textContent = `Circuit: ${formatDurationMs(elapsed)}`;
         }
     }, 1000);
 
+    setActiveHighlight('zetamac');
     syncHud();
 }

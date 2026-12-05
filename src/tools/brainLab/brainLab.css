@@ -5,6 +5,8 @@
 @import './modules/stroop/stroop.css';
 @import './modules/reaction/reaction.css';
 @import './modules/wordle/wordle.css';
+@import './modules/aimPrecision/aimPrecision.css';
+@import './modules/typeRacer/typeRacer.css';
 
 .font-mono {
     font-family: var(--font-mono);
@@ -454,6 +456,189 @@
     font-size: 0.72rem;
     line-height: 1.5;
     color: var(--text-primary);
+}
+
+/* DAILY RUN BUTTON & 9/9 FULL SCORECARD */
+.bl-daily-run-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.bl-daily-hint {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent-mint);
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 3px 9px;
+    border-radius: 999px;
+}
+
+.bl-daily-btn.is-active {
+    background: rgba(251, 113, 133, 0.16);
+    border-color: var(--accent-rose);
+    color: var(--accent-rose);
+}
+
+.bl-complete-banner .bl-complete-inner {
+    justify-content: space-between;
+}
+
+.bl-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.bl-summary-card {
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.bl-summary-name {
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+}
+
+.bl-summary-score {
+    font-size: 0.82rem;
+    color: var(--text-primary);
+}
+
+.bl-summary-pb {
+    font-size: 0.68rem;
+    color: var(--accent-brand);
+}
+
+/* MOBILE TOUCH RESPONSIVENESS ACROSS ALL MODULES */
+.bl-container button {
+    touch-action: manipulation;
+}
+
+/* FLOATING RIGHT QUICK-JUMP RAIL */
+.bl-side-rail {
+    position: fixed;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 6px;
+    border-radius: 10px;
+    background: var(--bg-glass-strong);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--border-subtle);
+}
+
+.bl-rail-title {
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-align: center;
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 2px;
+}
+
+.bl-rail-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 4px 7px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-align: left;
+    transition: all 0.14s ease;
+}
+
+.bl-rail-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.bl-rail-btn.is-in-view {
+    background: var(--accent-brand-subtle);
+    border-color: var(--accent-brand);
+    color: var(--text-primary);
+}
+
+.bl-rail-btn.is-done .bl-rail-num {
+    color: var(--accent-mint);
+    font-weight: 800;
+}
+
+.bl-rail-num {
+    font-size: 0.68rem;
+    min-width: 16px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.bl-rail-top {
+    margin-top: 3px;
+    padding-top: 5px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.bl-highscores-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-bold);
+    border-radius: var(--card-radius);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bl-hs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.bl-module-card.is-armed {
+    border-color: var(--accent-brand);
+}
+
+@media (max-width: 1520px) {
+    .bl-rail-label {
+        display: none;
+    }
+    .bl-side-rail {
+        right: 8px;
+        padding: 6px 4px;
+    }
+    .bl-rail-btn {
+        justify-content: center;
+        padding: 5px 6px;
+    }
+}
+
+@media (max-width: 1120px) {
+    .bl-side-rail {
+        display: none;
+    }
 }
 
 @media (max-width: 768px) {

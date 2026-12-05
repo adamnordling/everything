@@ -1,0 +1,128 @@
+.ap-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ap-controls-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.ap-mode-pills,
+.ap-size-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ap-arena {
+    position: relative;
+    background: var(--bg-base);
+    border: 1px solid var(--border-bold);
+    border-radius: 8px;
+    height: 340px;
+    width: 100%;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.ap-idle-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+    text-align: center;
+    background: var(--bg-base);
+    cursor: default;
+    z-index: 4;
+}
+
+.ap-play-layer {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.ap-target {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    background: radial-gradient(circle at 35% 35%, #34d399 0%, #059669 75%);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+    cursor: crosshair;
+    padding: 0;
+    transform: translate(-50%, -50%) scale(1);
+    transition: transform 0.06s ease;
+    touch-action: none;
+}
+
+.ap-target::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 28%;
+    height: 28%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.ap-target:hover {
+    transform: translate(-50%, -50%) scale(1.04);
+}
+
+.ap-ripple {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.5);
+    animation: apRippleOut 0.34s ease-out forwards;
+}
+
+.ap-ripple.is-hit {
+    border: 2px solid var(--accent-mint);
+}
+
+.ap-ripple.is-miss {
+    border: 2px solid var(--accent-rose);
+    background: rgba(251, 113, 133, 0.22);
+}
+
+@keyframes apRippleOut {
+    0% {
+        opacity: 0.95;
+        transform: translate(-50%, -50%) scale(0.45);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.7);
+    }
+}
+
+.ap-play-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (max-width: 600px) {
+    .ap-arena {
+        height: 290px;
+    }
+}

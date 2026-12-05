@@ -4,6 +4,15 @@
     gap: 12px;
 }
 
+.zm-range-summary {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 6px 12px;
+}
+
 .zm-toolbar {
     display: flex;
     justify-content: space-between;
