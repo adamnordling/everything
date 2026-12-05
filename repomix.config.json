@@ -1,0 +1,16 @@
+{
+    "$schema": "https://repomix.com/schemas/latest/schema.json",
+    "output": {
+        "filePath": "repomix-output.xml",
+        "style": "xml",
+        "copyToClipboard": true
+    },
+    "ignore": {
+        "useGitignore": true,
+        "useDefaultPatterns": true,
+        "customPatterns": ["**/*.lock", "package-lock.json", "pnpm-lock.yaml", "yarn.lock"]
+    },
+    "security": {
+        "enableSecurityCheck": true
+    }
+}
