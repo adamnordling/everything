@@ -2,9 +2,11 @@
 # GLOBAL
 ###############################################################################
 
-pack-project.sh
-project-bundle.txt
-get-csp-hashes.js
+
+
+repomix-output*
+repomix-*.xml
+
 
 # Logs
 *.log
