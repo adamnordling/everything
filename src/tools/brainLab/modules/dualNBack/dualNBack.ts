@@ -411,6 +411,10 @@ export function mountDualNBack(
         focusStart: (): void => {
             startBtn?.focus({ preventScroll: true });
         },
+        start: (): void => {
+            if (!isRunning) startRun();
+        },
+        isActive: (): boolean => isRunning,
         handleKey: (key: string): boolean => {
             if (!isRunning) return false;
             if (key === 'Escape') {

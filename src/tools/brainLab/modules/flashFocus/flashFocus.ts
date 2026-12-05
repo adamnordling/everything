@@ -4,6 +4,27 @@ import { getFlashFocusGuideHtml } from './flashFocusGuide';
 const TOTAL_TRIALS = 10;
 const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
 
+type FlashPhase = 'idle' | 'flashing' | 'pick-shape' | 'pick-dir';
+
+const KEY_TO_DIR: Record<string, number | undefined> = {
+    w: 0,
+    e: 1,
+    d: 2,
+    c: 3,
+    x: 4,
+    z: 5,
+    a: 6,
+    q: 7,
+    '8': 0,
+    '9': 1,
+    '6': 2,
+    '3': 3,
+    '2': 4,
+    '1': 5,
+    '4': 6,
+    '7': 7
+};
+
 export function mountFlashFocus(
     container: HTMLElement,
     guideMount: HTMLElement,
@@ -18,6 +39,7 @@ export function mountFlashFocus(
     guideMount.innerHTML = getFlashFocusGuideHtml();
 
     let isRunning = false;
+    let phase: FlashPhase = 'idle';
     let timerId: number | undefined;
     let trialIdx = 0;
     let flashMs = 240;
@@ -130,13 +152,23 @@ export function mountFlashFocus(
         });
     }
 
+    function pickShape(shape: 'diamond' | 'circle'): void {
+        if (!isRunning || phase !== 'pick-shape') return;
+        pickedShape = shape;
+        phase = 'pick-dir';
+        shapeBtnsWrap?.classList.add('is-hidden');
+        if (stepLabel) stepLabel.textContent = '2. Click the outer ring dot position!';
+        setNodesMode('pick');
+    }
+
     function runNextTrial(): void {
         if (!isRunning) return;
         if (trialIdx >= TOTAL_TRIALS) {
-            finishSession();
+            finishSession(true);
             return;
         }
 
+        phase = 'flashing';
         pickedShape = null;
         targetShape = Math.random() < 0.5 ? 'diamond' : 'circle';
         targetDir = Math.floor(Math.random() * 8);
@@ -161,6 +193,7 @@ export function mountFlashFocus(
 
                 timerId = window.setTimeout(() => {
                     if (!isRunning) return;
+                    phase = 'pick-shape';
                     if (centerEl) centerEl.textContent = '?';
                     promptPanel?.classList.remove('is-hidden');
                     shapeBtnsWrap?.classList.remove('is-hidden');
@@ -172,7 +205,8 @@ export function mountFlashFocus(
     }
 
     function handleDirPick(dirIdx: number): void {
-        if (!isRunning || pickedShape === null) return;
+        if (!isRunning || pickedShape === null || phase !== 'pick-dir') return;
+        phase = 'flashing';
         trialIdx += 1;
         const isCorrect = pickedShape === targetShape && dirIdx === targetDir;
         setNodesMode('idle');
@@ -208,6 +242,7 @@ export function mountFlashFocus(
         startBtn?.blur();
         window.clearTimeout(timerId);
         isRunning = true;
+        phase = 'flashing';
         trialIdx = 0;
         flashMs = 240;
         correctCount = 0;
@@ -220,11 +255,20 @@ export function mountFlashFocus(
         runNextTrial();
     }
 
-    function finishSession(): void {
+    function finishSession(completedNormally = true): void {
         isRunning = false;
+        phase = 'idle';
         window.clearTimeout(timerId);
         arenaEl?.classList.add('is-hidden');
         idleEl?.classList.remove('is-hidden');
+
+        if (!completedNormally) {
+            resultsView?.classList.add('is-hidden');
+            trialIdx = 0;
+            correctCount = 0;
+            updateHud();
+            return;
+        }
 
         const acc = Math.round((correctCount / TOTAL_TRIALS) * 100);
         const state = callbacks.getState();
@@ -274,11 +318,8 @@ export function mountFlashFocus(
 
     shapeBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            if (!isRunning) return;
-            pickedShape = btn.getAttribute('data-shape') === 'diamond' ? 'diamond' : 'circle';
-            shapeBtnsWrap?.classList.add('is-hidden');
-            if (stepLabel) stepLabel.textContent = '2. Click the outer ring dot position!';
-            setNodesMode('pick');
+            const shape = btn.getAttribute('data-shape') as 'diamond' | 'circle' | null;
+            if (shape) pickShape(shape);
         });
     });
 
