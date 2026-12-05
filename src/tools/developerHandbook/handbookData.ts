@@ -77,6 +77,10 @@ export function generateProjectFiles(state: ScaffolderState): GeneratedFile[] {
             devDeps['prisma'] = '^6.0.0';
         }
 
+        if (state.includeRepomix) {
+            devDeps['repomix'] = '^1.19.0';
+        }
+
         if (state.testFramework === 'vitest') {
             devDeps['vitest'] = '^3.0.0';
         } else if (state.testFramework === 'playwright') {
@@ -135,6 +139,29 @@ export function generateProjectFiles(state: ScaffolderState): GeneratedFile[] {
             scripts['test'] = 'vitest run';
         } else if (state.testFramework === 'playwright') {
             scripts['test:e2e'] = 'playwright test';
+        }
+
+        if (state.includeRepomix) {
+            const exts: string[] = [];
+            if (state.languages.includes('typescript')) exts.push('ts', 'tsx');
+            if (state.languages.includes('javascript')) exts.push('js', 'jsx');
+            if (
+                state.archetype === 'web-spa' ||
+                state.archetype === 'fullstack-ssr' ||
+                state.archetype === 'desktop-tauri' ||
+                state.archetype === 'browser-extension'
+            ) {
+                exts.push('css', 'html');
+            }
+            if (state.languages.includes('python')) exts.push('py');
+            if (state.languages.includes('rust')) exts.push('rs');
+            if (state.languages.includes('go')) exts.push('go');
+
+            const glob =
+                exts.length === 0 ? '**/*' : exts.length === 1 ? `**/*.${exts[0]}` : `**/*.{${exts.join(',')}}`;
+
+            scripts['pack:code'] = `repomix --include "${glob}" -o repomix-code.xml --copy`;
+            scripts['pack:full'] = 'repomix -o repomix-full.xml --copy';
         }
 
         // Package.json schema

@@ -76,7 +76,7 @@ export function initDeveloperHandbook(): void {
     const optEnv = document.getElementById('hb-opt-env') as HTMLInputElement | null;
     const optEditorConfig = document.getElementById('hb-opt-editorconfig') as HTMLInputElement | null;
     const optGitAttributes = document.getElementById('hb-opt-gitattributes') as HTMLInputElement | null;
-    const optPackScript = document.getElementById('hb-opt-packscript') as HTMLInputElement | null;
+    const optRepomix = document.getElementById('hb-opt-repomix') as HTMLInputElement | null;
     const optDependabot = document.getElementById('hb-opt-dependabot') as HTMLInputElement | null;
     const headersToggleWrap = document.getElementById('hb-headers-toggle-wrap');
 
@@ -394,7 +394,7 @@ export function initDeveloperHandbook(): void {
     if (optEnv) optEnv.checked = state.includeEnvExample;
     if (optEditorConfig) optEditorConfig.checked = state.includeEditorConfig;
     if (optGitAttributes) optGitAttributes.checked = state.includeGitAttributes;
-    if (optPackScript) optPackScript.checked = state.includePackScript;
+    if (optRepomix) optRepomix.checked = state.includeRepomix;
     if (optDependabot) optDependabot.checked = state.includeDependabot;
 
     document.querySelectorAll<HTMLInputElement>('#hb-lang-checkboxes input').forEach(cb => {
@@ -539,8 +539,8 @@ export function initDeveloperHandbook(): void {
         renderAll();
     });
 
-    optPackScript?.addEventListener('change', () => {
-        state.includePackScript = optPackScript.checked;
+    optRepomix?.addEventListener('change', () => {
+        state.includeRepomix = optRepomix.checked;
         persist();
         renderAll();
     });

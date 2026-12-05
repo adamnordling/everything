@@ -32,7 +32,7 @@ export interface ScaffolderState {
     includeEnvExample: boolean;
     includeEditorConfig: boolean;
     includeGitAttributes: boolean;
-    includePackScript: boolean;
+    includeRepomix: boolean;
     includeDependabot: boolean;
 }
 

@@ -24,7 +24,7 @@ export function getDefaultState(): ScaffolderState {
         includeEnvExample: false,
         includeEditorConfig: false,
         includeGitAttributes: false,
-        includePackScript: false,
+        includeRepomix: false,
         includeDependabot: false
     };
 }

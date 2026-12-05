@@ -268,236 +268,32 @@ API_SECRET_KEY=`
         });
     }
 
-    if (state.includePackScript) {
+    if (state.includeRepomix) {
         files.push({
-            path: 'pack-project.sh',
-            description: 'Single-file codebase bundle packager for audits and context',
-            badge: 'Bash',
-            content: `#!/bin/bash
-
-OUTPUT_FILE="project-bundle.txt"
-PROJECT_ROOT=$(basename "$PWD")
-
-echo "=================================================="
-echo "          CHOOSE PACKAGING MODE"
-echo "=================================================="
-echo "1) Pure Code Only (Scans ONLY inside 'src/' + index.html)"
-echo "2) Full Dev Project (All code, public files, _headers, configs)"
-echo "--------------------------------------------------"
-read -p "Select mode (1 or 2): " choice
-
-
-if command -v python >/dev/null 2>&1; then
-    PYTHON_CMD="python"
-elif command -v python3 >/dev/null 2>&1; then
-    PYTHON_CMD="python3"
-else
-    PYTHON_CMD=""
-fi
-
-
-cat > "$OUTPUT_FILE" <<EOF
-================================================================================
-PROJECT ROOT: $PROJECT_ROOT
-================================================================================
-
-=== COMPLETE FILE STRUCTURE ====================================================
-
-EOF
-
-
-if [ -n "$PYTHON_CMD" ]; then
-
-    "$PYTHON_CMD" -c '
-import os
-import sys
-
-output_file = sys.argv[1]
-
-exclude = {
-    "node_modules",
-    ".git",
-    "dist",
-    "build",
-    ".parcel-cache",
-    ".idea",
-    ".vscode",
-    output_file
-}
-
-def print_tree(path, prefix=""):
-    try:
-        entries = [
-            entry for entry in os.listdir(path)
-            if entry not in exclude
+            path: 'repomix.config.json',
+            description: 'Repomix AI context packager config (auto-copies clean XML, ignores secrets & lockfiles)',
+            badge: 'JSON',
+            content: `{
+      "$schema": "https://repomix.com/schemas/latest/schema.json",
+      "output": {
+        "filePath": "repomix-output.xml",
+        "style": "xml",
+        "copyToClipboard": true
+      },
+      "ignore": {
+        "useGitignore": true,
+        "useDefaultPatterns": true,
+        "customPatterns": [
+          "**/*.lock",
+          "package-lock.json",
+          "pnpm-lock.yaml",
+          "yarn.lock"
         ]
-    except PermissionError:
-        return
-
-    entries.sort(
-        key=lambda entry: (
-            not os.path.isdir(os.path.join(path, entry)),
-            entry.lower()
-        )
-    )
-
-    for index, entry in enumerate(entries):
-        full_path = os.path.join(path, entry)
-        is_last = index == len(entries) - 1
-        is_dir = os.path.isdir(full_path)
-
-        connector = "\`-- " if is_last else "|-- "
-        suffix = "/" if is_dir else ""
-
-        print(prefix + connector + entry + suffix)
-
-        if is_dir:
-            if is_last:
-                child_prefix = prefix + "    "
-            else:
-                child_prefix = prefix + "|   "
-
-            print_tree(full_path, child_prefix)
-
-print(".")
-print_tree(".")
-' "$OUTPUT_FILE" >> "$OUTPUT_FILE"
-
-    if [ $? -ne 0 ]; then
-        echo "ERROR: Python failed while generating the file structure."
-        exit 1
-    fi
-
-else
-
-    echo "WARNING: Python unavailable. Using find instead."
-
-    find . \\
-        -not -path "./.git*" \\
-        -not -path "./node_modules*" \\
-        -not -path "./dist*" \\
-        -not -path "./build*" \\
-        -not -path "./.idea*" \\
-        -not -path "./.vscode*" \\
-        -not -name "$OUTPUT_FILE" \\
-        -print |
-        sort >> "$OUTPUT_FILE"
-
-fi
-
-
-cat >> "$OUTPUT_FILE" <<EOF
-
-================================================================================
-=== FILE CONTENTS ==============================================================
-================================================================================
-
-EOF
-
-
-if [ "$choice" = "2" ]; then
-
-    echo "[Mode 2 Selected: Grabbing all code, public files, _headers & configs across all folders]"
-
-    find . -type f \\
-        ! -path "*/node_modules/*" \\
-        ! -path "*/dist/*" \\
-        ! -path "*/build/*" \\
-        ! -path "*/.git/*" \\
-        ! -path "*/.idea/*" \\
-        ! -path "*/.vscode/*" \\
-        ! -name "package-lock.json" \\
-        ! -name "$OUTPUT_FILE" \\
-        ! -name ".gitignore" \\
-        ! -name "LICENSE" \\
-        ! -name "*.txt" \\
-        ! -name "*.svg" \\
-        ! -name "*.png" \\
-        ! -name "*.webp" \\
-        ! -name "*.jpg" \\
-        ! -name "*.jpeg" \\
-        ! -name "*.gif" \\
-        ! -name "*.ico" \\
-        ! -name "*.pdf" \\
-        ! -name "*.woff" \\
-        ! -name "*.woff2" \\
-        ! -name "*.ttf" \\
-        ! -name "*.eot" \\
-        ! -name "*.mp4" \\
-        ! -name "*.zip" |
-        sort |
-        while IFS= read -r file; do
-
-            echo "------------------------------------------------------------------" >> "$OUTPUT_FILE"
-            echo "FILE: $file" >> "$OUTPUT_FILE"
-            echo "------------------------------------------------------------------" >> "$OUTPUT_FILE"
-
-            cat "$file" >> "$OUTPUT_FILE"
-
-            printf "\\n\\n" >> "$OUTPUT_FILE"
-
-        done
-
-
-elif [ "$choice" = "1" ]; then
-
-    echo "[Mode 1 Selected: Pure source code inside /src ONLY + index.html]"
-
-    if [ -d "./src" ]; then
-
-        find ./src -type f \\
-            \\( \\
-            -name "*.ts" \\
-            -o -name "*.tsx" \\
-            -o -name "*.js" \\
-            -o -name "*.jsx" \\
-            -o -name "*.html" \\
-            -o -name "*.css" \\
-            \\) |
-            sort |
-            while IFS= read -r file; do
-
-                echo "------------------------------------------------------------------" >> "$OUTPUT_FILE"
-                echo "FILE: $file" >> "$OUTPUT_FILE"
-                echo "------------------------------------------------------------------" >> "$OUTPUT_FILE"
-
-                cat "$file" >> "$OUTPUT_FILE"
-
-                printf "\\n\\n" >> "$OUTPUT_FILE"
-
-            done
-
-    else
-
-        echo "WARNING: ./src does not exist."
-
-    fi
-
-    if [ -f "./index.html" ]; then
-
-        echo "------------------------------------------------------------------" >> "$OUTPUT_FILE"
-        echo "FILE: ./index.html" >> "$OUTPUT_FILE"
-        echo "------------------------------------------------------------------" >> "$OUTPUT_FILE"
-
-        cat "./index.html" >> "$OUTPUT_FILE"
-
-        printf "\\n\\n" >> "$OUTPUT_FILE"
-
-    fi
-
-else
-
-    echo "ERROR: Invalid choice. Please select 1 or 2."
-    exit 1
-
-fi
-
-
-echo ""
-echo "=================================================="
-echo "Success!"
-echo "Output generated: $OUTPUT_FILE"
-echo "=================================================="`
+      },
+      "security": {
+        "enableSecurityCheck": true
+      }
+    }`
         });
     }
 
@@ -637,7 +433,9 @@ ${
     }
 
     // Comprehensive multi-stack .gitignore
-    const packIgnoreSection = state.includePackScript ? `\n# Project Bundle Diagnostics\nproject-bundle.txt\n` : '';
+    const repomixIgnoreSection = state.includeRepomix
+        ? `\n# Repomix AI Context Bundles\nrepomix-output*\nrepomix-*.xml\n`
+        : '';
     files.push({
         path: '.gitignore',
         description: 'Multi-stack production git ignore table',
@@ -701,7 +499,7 @@ pnpm-debug.log*
 Thumbs.db
 ehthumbs.db
 .idea/
-${packIgnoreSection}`.trim()
+${repomixIgnoreSection}`.trim()
     });
 
     const wslcReadmeSection = state.includeWslc
