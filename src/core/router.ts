@@ -12,7 +12,8 @@ const VALID_VIEWS = new Set([
     'tool-handbook',
     'tool-flashcards',
     'tool-brainlab',
-    'tool-media'
+    'tool-media',
+    'tool-hasher'
 ]);
 
 interface NavState {
@@ -100,6 +101,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     const viewFlashcards = req('#view-tool-flashcards');
     const viewBrainLab = req('#view-tool-brainlab');
     const viewMedia = req('#view-tool-media');
+    const viewHasher = req('#view-tool-hasher');
 
     navButtons.forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
@@ -112,6 +114,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     viewFlashcards.style.display = 'none';
     viewBrainLab.style.display = 'none';
     viewMedia.style.display = 'none';
+    viewHasher.style.display = 'none';
 
     if (safeView === 'tool-youtube') {
         viewYoutube.style.display = 'flex';
@@ -137,6 +140,10 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
         viewMedia.style.display = 'flex';
         const { initMediaConverter } = await import('../tools/mediaConverter/index');
         initMediaConverter();
+    } else if (safeView === 'tool-hasher') {
+        viewHasher.style.display = 'flex';
+        const { initHashStudio } = await import('../tools/hashStudio/index');
+        initHashStudio();
     } else {
         viewDashboard.style.display = 'block';
     }

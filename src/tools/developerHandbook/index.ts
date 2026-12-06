@@ -1,4 +1,5 @@
 import { copyText } from '../../core/dom';
+import { initCommentStudio } from './commentStudio';
 import {
     type Archetype,
     type DatabaseChoice,
@@ -21,6 +22,9 @@ import { IDE_TIER_DATABASE, type IdeDetail } from './ideData';
 import template from './handbookView.html?raw';
 
 const STORAGE_KEY = 'everything_dev_handbook_v10';
+
+type HandbookSectionId = 'scaffolder' | 'explorer' | 'ide' | 'comments';
+const HB_SECTION_ORDER: HandbookSectionId[] = ['scaffolder', 'explorer', 'ide', 'comments'];
 
 let isInitialized = false;
 
@@ -57,7 +61,6 @@ export function initDeveloperHandbook(): void {
         }
     };
 
-    // DOM References
     const nameInput = document.getElementById('hb-input-project-name') as HTMLInputElement | null;
     const archSelect = document.getElementById('hb-select-archetype') as HTMLSelectElement | null;
     const frameworkSelect = document.getElementById('hb-select-framework') as HTMLSelectElement | null;
@@ -91,12 +94,53 @@ export function initDeveloperHandbook(): void {
     const bootstrapperTitle = document.getElementById('hb-bootstrapper-title');
     const bootstrapperCode = document.getElementById('hb-bootstrapper-code') as HTMLTextAreaElement | null;
     const copyBootstrapperBtn = document.getElementById('hb-copy-bootstrapper-btn');
-    const platformTabs = document.querySelectorAll<HTMLButtonElement>('.hb-tab-btn');
+    const platformTabs = document.querySelectorAll<HTMLButtonElement>(
+        '#hb-bootstrapper-tabs .hb-tab-btn[data-platform]'
+    );
     const ideMount = document.getElementById('hb-ide-cards-mount');
+    const commentStudioMount = document.getElementById('hb-mount-comment-studio');
 
     let currentFiles: GeneratedFile[] = [];
     let selectedFilePath = '';
     let currentPlatform: 'bash' | 'powershell' = 'bash';
+
+    function setActiveSectionNav(activeId: HandbookSectionId): void {
+        HB_SECTION_ORDER.forEach(id => {
+            document.getElementById(`hb-rail-${id}`)?.classList.toggle('is-in-view', id === activeId);
+            document.getElementById(`hb-jump-${id}`)?.classList.toggle('active', id === activeId);
+        });
+    }
+
+    stage.querySelectorAll<HTMLButtonElement>('[data-hb-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-hb-jump') as HandbookSectionId | null;
+            if (!target) return;
+            setActiveSectionNav(target);
+            document.getElementById(`hb-section-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+
+    document.getElementById('hb-rail-top-btn')?.addEventListener('click', () => {
+        stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+            entries => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) {
+                        const secId = entry.target.id.replace('hb-section-', '') as HandbookSectionId;
+                        setActiveSectionNav(secId);
+                    }
+                }
+            },
+            { rootMargin: '-30% 0px -55% 0px', threshold: 0.01 }
+        );
+        HB_SECTION_ORDER.forEach(id => {
+            const el = document.getElementById(`hb-section-${id}`);
+            if (el) observer.observe(el);
+        });
+    }
 
     function recalculateDynamicOptions(): void {
         if (!frameworkSelect || !bundlerSelect || !linterSelect || !testSelect || !dbSelect) return;
@@ -108,7 +152,6 @@ export function initDeveloperHandbook(): void {
             pmGroup.style.display = hasTsOrJs ? 'flex' : 'none';
         }
 
-        // Frameworks
         const frameworks = getFrameworkOptions(state.archetype, state.languages);
         frameworkSelect.innerHTML = frameworks
             .map(f => `<option value="${f.value}" ${f.value === state.framework ? 'selected' : ''}>${f.label}</option>`)
@@ -117,7 +160,6 @@ export function initDeveloperHandbook(): void {
             state.framework = 'none';
         }
 
-        // Bundlers
         const bundlers = getBuildEngineOptions(state.archetype, state.languages);
         bundlerSelect.innerHTML = bundlers
             .map(
@@ -127,7 +169,6 @@ export function initDeveloperHandbook(): void {
         const firstBundler = bundlers[0];
         state.buildEngine = bundlers.some(b => b.value === state.buildEngine) ? state.buildEngine : firstBundler.value;
 
-        // Linters
         const linters = getLinterOptions(state.languages);
         linterSelect.innerHTML = linters
             .map(l => `<option value="${l.value}" ${l.value === state.linter ? 'selected' : ''}>${l.label}</option>`)
@@ -135,7 +176,6 @@ export function initDeveloperHandbook(): void {
         const firstLinter = linters[0];
         state.linter = linters.some(l => l.value === state.linter) ? state.linter : firstLinter.value;
 
-        // Testing
         const testOptions = getTestingOptions(state.languages);
         testSelect.innerHTML = testOptions
             .map(
@@ -147,7 +187,6 @@ export function initDeveloperHandbook(): void {
             state.testFramework = 'none';
         }
 
-        // Database
         const dbOptions = getDatabaseOptions(state.archetype);
         dbSelect.innerHTML = dbOptions
             .map(d => `<option value="${d.value}" ${d.value === state.database ? 'selected' : ''}>${d.label}</option>`)
@@ -318,8 +357,6 @@ export function initDeveloperHandbook(): void {
                             </div>
                         </div>
 
-
-
                         ${
                             ide.debloatJsonSnippet
                                 ? `
@@ -364,7 +401,6 @@ export function initDeveloperHandbook(): void {
             ideMount.appendChild(card);
         });
 
-        // Bind copy triggers inside dynamically generated IDE cards
         ideMount.querySelectorAll<HTMLButtonElement>('.copy-btn-trigger').forEach(btn => {
             btn.addEventListener('click', () => {
                 const text = btn.getAttribute('data-copy');
@@ -382,7 +418,6 @@ export function initDeveloperHandbook(): void {
         renderIdeCards();
     }
 
-    // Synchronize UI Inputs with State BEFORE rendering
     if (nameInput) nameInput.value = state.projectName;
     if (archSelect) archSelect.value = state.archetype;
     if (pmSelect) pmSelect.value = state.packageManager;
@@ -573,7 +608,6 @@ export function initDeveloperHandbook(): void {
         copyText(bootstrapperCode.value, copyBootstrapperBtn);
     });
 
-    // Global copy triggers
     stage.querySelectorAll<HTMLButtonElement>('.copy-btn-trigger').forEach(btn => {
         btn.addEventListener('click', () => {
             const text = btn.getAttribute('data-copy');
@@ -583,6 +617,9 @@ export function initDeveloperHandbook(): void {
         });
     });
 
-    // Initial render
     renderAll();
+
+    if (commentStudioMount) {
+        initCommentStudio(commentStudioMount);
+    }
 }
