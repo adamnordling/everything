@@ -296,6 +296,24 @@
                         <span>Developer Handbook</span>
                     </button>
 
+                    <button type="button" class="nav-item" data-view="tool-media">
+                        <span class="nav-icon-badge">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                        </span>
+                        <span>Media Converter</span>
+                    </button>
+
                     <button type="button" class="nav-item" data-view="tool-winopt">
                         <span class="nav-icon-badge">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
@@ -327,24 +345,6 @@
                     </button>
 
                     <div class="nav-section-title">COMING SOON</div>
-                    <button type="button" class="nav-item" data-view="tool-media">
-                        <span class="nav-icon-badge">
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                            >
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="7 10 12 15 17 10"></polyline>
-                                <line x1="12" y1="15" x2="12" y2="3"></line>
-                            </svg>
-                        </span>
-                        <span>Media File Converter</span>
-                        <span class="pill-badge pill-soon">Soon</span>
-                    </button>
 
                     <button type="button" class="nav-item" data-view="tool-translate">
                         <span class="nav-icon-badge">
@@ -423,9 +423,6 @@
                 <div class="stage-content">
                     <!-- =========================================================================
                          VIEW 1: FRAMELESS DASHBOARD (2 HARMONIZED TIERS WITH DIVIDERS)
-                         ========================================================================= -->
-                    <!-- =========================================================================
-                         VIEW 1: FRAMELESS DASHBOARD (UNIFIED WORKSTATION & CONTIGUOUS AGENDA)
                          ========================================================================= -->
                     <div class="view-panel" id="view-dashboard">
                         <div class="dashboard-stage-grid">
@@ -1315,6 +1312,9 @@
 
                     <!-- VIEW 6: BRAIN LAB (Loaded dynamically via router) -->
                     <div class="view-panel" id="view-tool-brainlab"></div>
+
+                    <!-- VIEW 7: MEDIA FILE CONVERTER (Loaded dynamically via router) -->
+                    <div class="view-panel" id="view-tool-media"></div>
 
                     <!-- MODAL: WORLD MAP -->
                     <div class="modal-backdrop" id="modal-weather-loc">
