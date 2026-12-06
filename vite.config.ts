@@ -1,12 +1,12 @@
-import {defineConfig, type Plugin} from 'vite';
-import {minify} from 'html-minifier-terser';
+import { defineConfig, type Plugin } from 'vite';
+import { minify } from 'html-minifier-terser';
 
 function inlineAndMinifyHtml(): Plugin {
     return {
         name: 'inline-and-minify-html',
         apply: 'build',
         enforce: 'post',
-        async transformIndexHtml(html, ctx) {
+        async transformIndexHtml(html, ctx): Promise<string> {
             if (!ctx.bundle) return html;
             let inlinedHtml = html;
 
@@ -19,7 +19,7 @@ function inlineAndMinifyHtml(): Plugin {
                         `<style>${cssContent}</style>`
                     );
 
-                    delete ctx.bundle[fileName];
+                    Reflect.deleteProperty(ctx.bundle, fileName);
                 }
             }
 
@@ -39,6 +39,20 @@ export default defineConfig({
     root: './',
     publicDir: 'public',
     plugins: [inlineAndMinifyHtml()],
+    worker: {
+        format: 'es'
+    },
+    optimizeDeps: {
+        exclude: [
+            '@jsquash/avif',
+            '@jsquash/jpeg',
+            '@jsquash/jxl',
+            '@jsquash/oxipng',
+            '@jsquash/png',
+            '@jsquash/resize',
+            '@jsquash/webp'
+        ]
+    },
     build: {
         outDir: 'dist',
         emptyOutDir: true,

@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
     {
-        ignores: ['dist/**', 'node_modules/**', 'public/**']
+        ignores: ['dist/**', 'node_modules/**', 'public/**', 'eslint.config.js', 'vite.config.ts']
     },
     js.configs.recommended,
     ...tseslint.configs.strictTypeChecked,
@@ -14,7 +14,7 @@ export default tseslint.config(
                 tsconfigRootDir: import.meta.dirname
             }
         },
-rules: {
+        rules: {
             '@typescript-eslint/no-explicit-any': 'error',
             '@typescript-eslint/explicit-function-return-type': 'warn',
             '@typescript-eslint/no-non-null-assertion': 'warn',
