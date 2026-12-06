@@ -1,4 +1,5 @@
 import type { WorkerEncodeRequest, WorkerEncodeResponse } from './engines/imageWorker';
+import './media.css';
 import {
     buildPdfFromImageBlobs,
     getPdfPageCount,

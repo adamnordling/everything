@@ -9,7 +9,7 @@ function createPrng(seed: number): () => number {
 }
 
 function buildCrispGrainTile(): HTMLCanvasElement {
-    const size = 256;
+    const size = 128; // 16k pixels instead of 65k (4x faster, identical visual grain)
     const tile = document.createElement('canvas');
     tile.width = size;
     tile.height = size;

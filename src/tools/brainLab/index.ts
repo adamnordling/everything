@@ -10,7 +10,7 @@ import { mountWordle } from './modules/wordle/wordle';
 import { mountZetamac } from './modules/zetamac/zetamac';
 import { MODULE_ORDER, formatDurationMs, getTodayDateKey, loadBrainLabState, saveBrainLabState } from './storage';
 import type { BrainLabState, ModuleCallbacks, ModuleId } from './types';
-
+import './brainLab.css';
 const MODULE_LABELS: Record<ModuleId, string> = {
     zetamac: '01 · Zetamac',
     'flash-focus': '02 · Flash Focus',

@@ -4,74 +4,96 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+        <!-- 1. PRIMARY SEARCH ENGINE METADATA -->
         <title>Everything: Developer &amp; Utility Suite</title>
         <meta
             name="description"
-            content="High-density, local-first utility suite for developers and power users. Workstation telemetry, YouTube stream slicing, Swedish calendar intel, and Windows optimization playbook with zero tracking."
+            content="Free browser-based toolbox: Developer handbook, Windows playbook, Image & PDF converter, SHA & CSP hash generator, flashcards, brain exercises, a dashboard."
         />
         <meta name="author" content="Adam Nordling" />
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
         <link rel="canonical" href="https://everything.adamnordling.se/" />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
 
+        <!-- 2. CRITICAL RENDERING PATH -->
+        <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
+        <link rel="dns-prefetch" href="https://ipwho.is" />
+        <link rel="dns-prefetch" href="https://api64.ipify.org" />
+        <link rel="dns-prefetch" href="https://cloudflare.com" />
+        <link rel="stylesheet" href="./src/styles/main.css" />
+
+        <!-- 3. THEME & APP CONFIGURATION (dark only) -->
         <meta name="color-scheme" content="dark" />
         <meta name="theme-color" content="#0e1d3b" />
-
-        <link rel="icon" type="image/x-icon" href="/favicons/favicon.ico" />
+        <meta name="msapplication-TileColor" content="#0e1d3b" />
+        <link rel="icon" type="image/x-icon" sizes="any" href="/favicons/favicon.ico" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicons/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/favicons/favicon-16x16.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.webmanifest" />
 
+        <!-- 4. OPEN GRAPH -->
         <meta property="og:site_name" content="Everything · Adam Nordling" />
         <meta property="og:title" content="Everything: Developer &amp; Utility Suite" />
         <meta
             property="og:description"
-            content="Zero-telemetry client-side dashboard, workstation hardware telemetry, precision stream extraction, and OS tuning."
+            content="Free browser-based toolbox: Developer handbook, Windows playbook, Image & PDF converter, SHA & CSP hash generator, flashcards, brain exercises, a dashboard."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://everything.adamnordling.se/" />
-        <meta property="og:image" content="https://everything.adamnordling.se/favicons/android-chrome-512x512.png" />
-        <meta
-            property="og:image:secure_url"
-            content="https://everything.adamnordling.se/favicons/android-chrome-512x512.png"
-        />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:image" content="https://everything.adamnordling.se/og-image.png" />
+        <meta property="og:image:secure_url" content="https://everything.adamnordling.se/og-image.png" />
         <meta property="og:image:type" content="image/png" />
-        <meta property="og:image:width" content="512" />
-        <meta property="og:image:height" content="512" />
-        <meta property="og:image:alt" content="Everything Suite App Icon" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+            property="og:image:alt"
+            content="Everything: a local-first developer and utility suite with converters, hash tools, flashcards and a dashboard"
+        />
 
-        <meta name="twitter:card" content="summary" />
+        <!-- 5. TWITTER / X CARD -->
+        <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@adamnordling" />
         <meta name="twitter:creator" content="@adamnordling" />
         <meta name="twitter:title" content="Everything: Developer &amp; Utility Suite" />
         <meta
             name="twitter:description"
-            content="Zero-telemetry client-side dashboard, workstation hardware telemetry, precision stream extraction, and OS tuning."
+            content="Free browser-based toolbox: Developer handbook, Windows playbook, Image & PDF converter, SHA & CSP hash generator, flashcards, brain exercises, a dashboard."
         />
-        <meta name="twitter:image" content="https://everything.adamnordling.se/favicons/android-chrome-512x512.png" />
+        <meta name="twitter:image" content="https://everything.adamnordling.se/og-image.png" />
+        <meta name="twitter:image:alt" content="Everything: a local-first developer and utility suite" />
 
-        <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
-        <link rel="dns-prefetch" href="https://ipwho.is" />
-        <link rel="dns-prefetch" href="https://api64.ipify.org" />
-
-        <link rel="stylesheet" href="./src/styles/main.css" />
-
+        <!-- 6. SCHEMA.ORG -->
         <script type="application/ld+json">
             {
                 "@context": "https://schema.org",
                 "@graph": [
                     {
+                        "@type": "WebSite",
+                        "@id": "https://everything.adamnordling.se/#website",
+                        "url": "https://everything.adamnordling.se/",
+                        "name": "Everything",
+                        "alternateName": "Everything: Developer & Utility Suite",
+                        "inLanguage": "en",
+                        "publisher": { "@id": "https://adamnordling.se/#person" }
+                    },
+                    {
                         "@type": "WebApplication",
                         "@id": "https://everything.adamnordling.se/#webapp",
                         "url": "https://everything.adamnordling.se/",
                         "name": "Everything: Developer & Utility Suite",
-                        "applicationCategory": "DeveloperApplication, UtilitiesApplication",
-                        "operatingSystem": "All",
-                        "browserRequirements": "Requires JavaScript. Requires HTML5.",
-                        "description": "Local-first developer utility suite featuring workstation telemetry, stream slicing, Swedish almanac intelligence, and Windows playbooks.",
-                        "image": "https://everything.adamnordling.se/favicons/android-chrome-512x512.png",
+                        "description": "Free, local-first browser toolbox for developers and power users. Converts images and PDFs, computes hashes and CSP/SRI tokens, and includes flashcards, cognitive drills, a Windows tuning playbook and a dashboard. Files are processed on-device; there are no accounts or analytics.",
+                        "applicationCategory": "DeveloperApplication",
+                        "operatingSystem": "Any",
+                        "browserRequirements": "Requires JavaScript, Web Workers and WebAssembly",
+                        "isAccessibleForFree": true,
+                        "inLanguage": "en",
+                        "license": "https://github.com/adamnordling/everything/blob/main/LICENSE",
+                        "image": "https://everything.adamnordling.se/og-image.png",
+                        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+                        "isPartOf": { "@id": "https://everything.adamnordling.se/#website" },
                         "author": {
                             "@type": "Person",
                             "@id": "https://adamnordling.se/#person",
@@ -79,18 +101,16 @@
                             "url": "https://adamnordling.se/",
                             "sameAs": ["https://github.com/adamnordling", "https://www.linkedin.com/in/adamnordling"]
                         },
-                        "publisher": {
-                            "@type": "Organization",
-                            "@id": "https://adamnordling.se/#organization",
-                            "name": "Adam Nordling",
-                            "url": "https://adamnordling.se/"
-                        },
-                        "isPartOf": {
-                            "@type": "WebSite",
-                            "@id": "https://adamnordling.se/#website",
-                            "name": "Adam Nordling",
-                            "url": "https://adamnordling.se/"
-                        }
+                        "featureList": [
+                            "Media converter: WebP, AVIF, JPEG XL, MozJPEG, PNG (OxiPNG), ICO, SVG and PDF via WebAssembly",
+                            "SHA-256/384/512, SHA-1, MD5 and CRC32 checksums, HMAC, PBKDF2, CSP hashes and SRI tokens",
+                            "Brain Lab: nine daily cognitive and motor drills",
+                            "Hotkey and computer-science flashcards",
+                            "Developer handbook: project scaffolder, IDE guide and code comment studio",
+                            "Windows 10/11 optimization playbook",
+                            "yt-dlp command builder with stream slicing and volume gain",
+                            "Dashboard: clock and timezone converter, weather, calendar, tasks, routines, water tracker"
+                        ]
                     }
                 ]
             }

@@ -20,7 +20,7 @@ import {
     type SecretTokenKind
 } from './hashCore';
 import template from './hashView.html?raw';
-
+import './hash.css';
 type StudioMode = 'text' | 'file' | 'csp' | 'hmac' | 'secrets';
 
 let isInitialized = false;

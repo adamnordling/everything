@@ -307,7 +307,9 @@ export function initSystemIntel(): void {
         };
         requestAnimationFrame(step);
     };
-    measureRefreshRate();
+    scheduleIdle(() => {
+        measureRefreshRate();
+    }, 1500);
     window.addEventListener('focus', measureRefreshRate);
 
     // -------------------------------------------------------------------------

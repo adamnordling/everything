@@ -2,7 +2,7 @@ import { FLASHCARD_DECKS } from './flashcardsData';
 import type { CategoryId, FlashcardDeck, FlashcardItem, FlashcardProgressState } from './types';
 import { renderVisual } from './visuals';
 import template from './flashcardsView.html?raw';
-
+import './flashcards.css';
 const STORAGE_KEY = 'everything_flashcards_v1';
 
 const CATEGORY_ORDER: Array<{ id: CategoryId; label: string }> = [

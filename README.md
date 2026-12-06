@@ -262,3 +262,19 @@ Physical display telemetry mobile no need for scroll xxx?✔️
 Adam — 6:56 PM
 
 More obvious icons för sol regn blåst snö✔️
+
+more brainlba stuff? Reaction must be something better? check everything, mouse accuracy? type racer? things to be better at the computer
+
+get csp hashes ( hashing calc)
+
+Dags och fixa flashcards!
+Fixa alla perfekt:
+CS frågor
+intervju/jobb frågor
+neetcode?
+
+get memory usage down
+get cpu down
+get everything smoother, fast website. min-max
+
+fix _headers och all information på "head".

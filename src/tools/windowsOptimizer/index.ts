@@ -24,7 +24,7 @@ import {
 } from './cttBlueprint';
 import template from './windowsView.html?raw';
 import { copyText } from '../../core/dom';
-
+import './windows.css';
 const STORAGE_KEY = 'everything_winopt_profile_v11';
 
 function escapeHtml(text: string): string {

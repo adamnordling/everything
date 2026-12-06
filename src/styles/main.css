@@ -7,18 +7,12 @@
 @import './layout.css';
 @import './components.css';
 
-/* 3. Dashboard Tool Styles */
+/* 3. Dashboard Tool Styles (Needed for initial view) */
 @import '../tools/dashboard/css/clock.css';
 @import '../tools/dashboard/css/telemetry.css';
 @import '../tools/dashboard/css/weather.css';
 @import '../tools/dashboard/css/calendar.css';
 @import '../tools/dashboard/css/tasks.css';
 
-/* 4. Standalone Tool Styles */
-@import '../tools/youtube/youtube.css';
-@import '../tools/windowsOptimizer/windows.css';
-@import '../tools/developerHandbook/handbook.css';
-@import '../tools/flashcards/flashcards.css';
-@import '../tools/brainLab/brainLab.css';
-@import '../tools/mediaConverter/media.css';
-@import '../tools/hashStudio/hash.css';
+/* NOTE: Standalone sub-tools now import their own CSS inside their index.ts
+   so their CSS is only fetched and parsed when that tool is opened! */

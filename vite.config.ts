@@ -1,29 +1,13 @@
 import { defineConfig, type Plugin } from 'vite';
 import { minify } from 'html-minifier-terser';
 
-function inlineAndMinifyHtml(): Plugin {
+function minifyHtmlPlugin(): Plugin {
     return {
-        name: 'inline-and-minify-html',
+        name: 'minify-html',
         apply: 'build',
         enforce: 'post',
-        async transformIndexHtml(html, ctx): Promise<string> {
-            if (!ctx.bundle) return html;
-            let inlinedHtml = html;
-
-            for (const [fileName, asset] of Object.entries(ctx.bundle)) {
-                if (fileName.endsWith('.css') && asset.type === 'asset') {
-                    const cssContent = typeof asset.source === 'string' ? asset.source : asset.source.toString();
-
-                    inlinedHtml = inlinedHtml.replace(
-                        new RegExp(`<link[^>]*href="[^"]*${fileName}"[^>]*>`, 'i'),
-                        `<style>${cssContent}</style>`
-                    );
-
-                    Reflect.deleteProperty(ctx.bundle, fileName);
-                }
-            }
-
-            return await minify(inlinedHtml, {
+        async transformIndexHtml(html): Promise<string> {
+            return await minify(html, {
                 collapseWhitespace: true,
                 removeComments: true,
                 removeRedundantAttributes: true,
@@ -38,7 +22,7 @@ export default defineConfig({
     base: './',
     root: './',
     publicDir: 'public',
-    plugins: [inlineAndMinifyHtml()],
+    plugins: [minifyHtmlPlugin()],
     worker: {
         format: 'es'
     },
@@ -57,6 +41,7 @@ export default defineConfig({
         outDir: 'dist',
         emptyOutDir: true,
         target: 'es2022',
-        cssCodeSplit: false
+        cssCodeSplit: true,
+        chunkSizeWarningLimit: 1600
     }
 });

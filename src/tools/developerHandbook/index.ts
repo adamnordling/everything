@@ -20,7 +20,7 @@ import {
 } from './handbookData';
 import { IDE_TIER_DATABASE, type IdeDetail } from './ideData';
 import template from './handbookView.html?raw';
-
+import './handbook.css';
 const STORAGE_KEY = 'everything_dev_handbook_v10';
 
 type HandbookSectionId = 'scaffolder' | 'explorer' | 'ide' | 'comments';

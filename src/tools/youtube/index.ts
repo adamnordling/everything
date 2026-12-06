@@ -4,6 +4,7 @@
 
 import { req } from '../../core/dom';
 import template from './youtubeView.html?raw';
+import './youtube.css';
 
 export interface YtStudioState {
     url: string;

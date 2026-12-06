@@ -249,7 +249,18 @@ export function initClockAndConverter(): void {
         }
     });
 
-    updateDstDisplay();
+    if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(
+            () => {
+                updateDstDisplay();
+            },
+            { timeout: 2000 }
+        );
+    } else {
+        setTimeout(() => {
+            updateDstDisplay();
+        }, 250);
+    }
 
     function getISOWeek(d: Date): number {
         const target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
