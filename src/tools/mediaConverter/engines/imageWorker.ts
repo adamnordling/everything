@@ -1,0 +1,235 @@
+import type { MediaConversionSettings } from '../types';
+import { encodeIcoBinary, type IcoFrame } from './icoEncoder';
+
+export interface WorkerEncodeRequest {
+    jobId: string;
+    action: 'encode' | 'decode-jxl';
+    rgbaBuffer?: ArrayBuffer;
+    sourceWidth?: number;
+    sourceHeight?: number;
+    rawFileBuffer?: ArrayBuffer;
+    settings?: MediaConversionSettings;
+}
+
+export interface WorkerEncodeResponse {
+    jobId: string;
+    ok: boolean;
+    outputBuffer?: ArrayBuffer;
+    decodedRgba?: ArrayBuffer;
+    width?: number;
+    height?: number;
+    mimeType?: string;
+    error?: string;
+}
+
+function parseHexRgb(hex: string): [number, number, number] {
+    const clean = hex.replace('#', '');
+    if (clean.length !== 6) return [255, 255, 255];
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return [Number.isFinite(r) ? r : 255, Number.isFinite(g) ? g : 255, Number.isFinite(b) ? b : 255];
+}
+
+function flattenAlphaOnColor(imgData: ImageData, hexColor: string): ImageData {
+    const [bgR, bgG, bgB] = parseHexRgb(hexColor);
+    const src = imgData.data;
+    const out = new Uint8ClampedArray(src.length);
+    for (let i = 0; i < src.length; i += 4) {
+        const a = src[i + 3] / 255;
+        const inv = 1 - a;
+        out[i] = Math.round(src[i] * a + bgR * inv);
+        out[i + 1] = Math.round(src[i + 1] * a + bgG * inv);
+        out[i + 2] = Math.round(src[i + 2] * a + bgB * inv);
+        out[i + 3] = 255;
+    }
+    return new ImageData(out, imgData.width, imgData.height);
+}
+
+async function maybeResize(imageData: ImageData, settings: MediaConversionSettings): Promise<ImageData> {
+    if (!settings.resizeEnabled) return imageData;
+    const targetW = Math.max(1, Math.round(settings.width || imageData.width));
+    const targetH = Math.max(1, Math.round(settings.height || imageData.height));
+    if (targetW === imageData.width && targetH === imageData.height) return imageData;
+
+    const { default: resize } = await import('@jsquash/resize');
+    return await resize(imageData, {
+        width: targetW,
+        height: targetH,
+        method: settings.resizeMethod,
+        fitMethod: 'stretch',
+        premultiply: true,
+        linearRGB: settings.resizeMethod !== 'hqx'
+    });
+}
+
+async function encodePngWithOptions(imageData: ImageData, settings: MediaConversionSettings): Promise<ArrayBuffer> {
+    const { optimise } = await import('@jsquash/oxipng');
+
+    if (settings.pngQuantize) {
+        const upng = await import('upng-js');
+        const rgbaCopy = imageData.data.buffer.slice(
+            imageData.data.byteOffset,
+            imageData.data.byteOffset + imageData.data.byteLength
+        );
+        const colors = Math.max(4, Math.min(256, Math.round(settings.pngColors)));
+        const quantized = upng.encode([rgbaCopy], imageData.width, imageData.height, colors);
+        return await optimise(quantized, {
+            level: Math.max(1, Math.min(6, settings.pngOxipngLevel)),
+            interlace: settings.pngInterlace,
+            optimiseAlpha: settings.pngOptimizeAlpha
+        });
+    }
+
+    return await optimise(imageData, {
+        level: Math.max(1, Math.min(6, settings.pngOxipngLevel)),
+        interlace: settings.pngInterlace,
+        optimiseAlpha: settings.pngOptimizeAlpha
+    });
+}
+
+const workerScope = self as unknown as DedicatedWorkerGlobalScope;
+
+workerScope.addEventListener('message', (event: MessageEvent<WorkerEncodeRequest>) => {
+    void (async (): Promise<void> => {
+        const req = event.data;
+        try {
+            if (req.action === 'decode-jxl' && req.rawFileBuffer) {
+                const { decode } = await import('@jsquash/jxl');
+                const decoded = await decode(req.rawFileBuffer);
+                const copy = new Uint8ClampedArray(decoded.data).buffer;
+                const resp: WorkerEncodeResponse = {
+                    jobId: req.jobId,
+                    ok: true,
+                    decodedRgba: copy,
+                    width: decoded.width,
+                    height: decoded.height
+                };
+                workerScope.postMessage(resp, [copy]);
+                return;
+            }
+
+            if (!req.rgbaBuffer || !req.sourceWidth || !req.sourceHeight || !req.settings) {
+                throw new Error('Missing worker image payload');
+            }
+
+            const settings = req.settings;
+            const rawPixels = new Uint8ClampedArray(req.rgbaBuffer);
+            let workingData = new ImageData(rawPixels, req.sourceWidth, req.sourceHeight);
+            workingData = await maybeResize(workingData, settings);
+
+            let outBuf: ArrayBuffer;
+            let mimeType: string;
+
+            switch (settings.format) {
+                case 'jpeg': {
+                    const { encode } = await import('@jsquash/jpeg');
+                    const flat = flattenAlphaOnColor(workingData, settings.jpegBackground);
+                    outBuf = await encode(flat, {
+                        quality: settings.quality,
+                        progressive: settings.jpegProgressive,
+                        optimize_coding: settings.jpegOptimizeCoding,
+                        smoothing: settings.jpegSmoothing,
+                        auto_subsample: settings.jpegChromaSubsample,
+                        chroma_subsample: settings.jpegChromaSubsample ? 2 : 1,
+                        trellis_multipass: settings.jpegTrellis,
+                        trellis_opt_zero: settings.jpegTrellis
+                    });
+                    mimeType = 'image/jpeg';
+                    break;
+                }
+
+                case 'webp': {
+                    const { encode } = await import('@jsquash/webp');
+                    outBuf = await encode(workingData, {
+                        quality: settings.quality,
+                        lossless: settings.webpLossless ? 1 : 0,
+                        near_lossless: settings.webpLossless ? settings.webpNearLossless : 100,
+                        method: Math.max(0, Math.min(6, settings.webpMethod)),
+                        alpha_quality: settings.webpAlphaQuality,
+                        use_sharp_yuv: settings.webpSharpYuv ? 1 : 0,
+                        exact: settings.webpLossless ? 1 : 0
+                    });
+                    mimeType = 'image/webp';
+                    break;
+                }
+
+                case 'avif': {
+                    const { encode } = await import('@jsquash/avif');
+                    outBuf = await encode(workingData, {
+                        quality: settings.quality,
+                        qualityAlpha: settings.avifAlphaQuality,
+                        speed: Math.max(0, Math.min(10, settings.avifSpeed)),
+                        subsample: settings.avifSubsample,
+                        enableSharpYUV: settings.avifSharpYuv
+                    });
+                    mimeType = 'image/avif';
+                    break;
+                }
+
+                case 'jxl': {
+                    const { encode } = await import('@jsquash/jxl');
+                    outBuf = await encode(workingData, {
+                        quality: settings.jxlLossless ? 100 : settings.quality,
+                        effort: Math.max(1, Math.min(9, settings.jxlEffort)),
+                        lossless: settings.jxlLossless
+                    });
+                    mimeType = 'image/jxl';
+                    break;
+                }
+
+                case 'png': {
+                    outBuf = await encodePngWithOptions(workingData, settings);
+                    mimeType = 'image/png';
+                    break;
+                }
+
+                case 'ico': {
+                    const { default: resize } = await import('@jsquash/resize');
+                    const { optimise } = await import('@jsquash/oxipng');
+                    const sizes =
+                        settings.icoSizes.length > 0 ? [...settings.icoSizes].sort((a, b) => a - b) : [16, 32, 48, 256];
+                    const frames: IcoFrame[] = [];
+                    for (const size of sizes) {
+                        const frameData =
+                            workingData.width === size && workingData.height === size
+                                ? workingData
+                                : await resize(workingData, {
+                                      width: size,
+                                      height: size,
+                                      method: 'lanczos3',
+                                      fitMethod: 'contain',
+                                      premultiply: true,
+                                      linearRGB: true
+                                  });
+                        const pngBuf = await optimise(frameData, { level: 3, interlace: false, optimiseAlpha: true });
+                        frames.push({ size, pngBytes: new Uint8Array(pngBuf) });
+                    }
+                    outBuf = encodeIcoBinary(frames);
+                    mimeType = 'image/x-icon';
+                    break;
+                }
+
+                default:
+                    throw new Error(`Format ${settings.format} is handled outside image worker.`);
+            }
+
+            const resp: WorkerEncodeResponse = {
+                jobId: req.jobId,
+                ok: true,
+                outputBuffer: outBuf,
+                width: workingData.width,
+                height: workingData.height,
+                mimeType
+            };
+            workerScope.postMessage(resp, [outBuf]);
+        } catch (err) {
+            const resp: WorkerEncodeResponse = {
+                jobId: req.jobId,
+                ok: false,
+                error: err instanceof Error ? err.message : 'Worker encoding failed'
+            };
+            workerScope.postMessage(resp);
+        }
+    })();
+});
