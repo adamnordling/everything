@@ -3,14 +3,16 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
     {
-        ignores: ['dist/**', 'node_modules/**', 'public/**', 'eslint.config.js', 'vite.config.ts']
+        ignores: ['dist/**', 'node_modules/**', 'public/**']
     },
     js.configs.recommended,
     ...tseslint.configs.strictTypeChecked,
     {
         languageOptions: {
             parserOptions: {
-                projectService: true,
+                projectService: {
+                    allowDefaultProject: ['eslint.config.js']
+                },
                 tsconfigRootDir: import.meta.dirname
             }
         },
