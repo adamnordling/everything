@@ -1,0 +1,244 @@
+<div class="mc-studio-container">
+    <!-- TOP HERO BAR -->
+    <div class="card mc-hero-card">
+        <div class="mc-hero-top">
+            <div class="mc-title-group">
+                <div class="brand-icon-box mc-brand-icon">
+                    <svg
+                        width="19"
+                        height="19"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                    >
+                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                </div>
+                <div>
+                    <h1 style="font-size: 1.15rem; font-weight: 800; margin: 0">Media &amp; File Studio</h1>
+                    <p
+                        style="
+                            font-size: 0.75rem;
+                            color: var(--text-secondary);
+                            margin: 0;
+                            font-family: var(--font-mono);
+                        "
+                    >
+                        100% Local WASM (Zero Uploads) · Max 50 MB / 40 MP · Magic-Byte &amp; SVG XSS Protection
+                    </p>
+                </div>
+            </div>
+
+            <div class="mc-mode-controls">
+                <div class="terminal-tab-group">
+                    <button type="button" class="hb-tab-btn active" id="mc-mode-single">Single Studio (Compare)</button>
+                    <button type="button" class="hb-tab-btn" id="mc-mode-batch">Multiple Batch (Per-File)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         MODE 1: SINGLE FILE SQUOOSH STUDIO
+         ======================================================================= -->
+    <div id="mc-single-view" class="mc-view-pane">
+        <!-- DROPZONE / PASTE -->
+        <div class="card mc-dropzone" id="mc-single-dropzone" tabindex="0">
+            <input
+                type="file"
+                id="mc-single-file-input"
+                class="visually-hidden"
+                accept="image/*,.svg,.ico,.jxl,.pdf,application/pdf"
+            />
+            <div class="mc-drop-inner">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <div class="mc-drop-title">Drop any image, SVG, or PDF here</div>
+                <p class="mc-drop-sub font-mono">
+                    Supports PNG, JPG, WebP, AVIF, JXL, SVG, ICO, GIF, BMP &amp; PDF · Or press <kbd>Ctrl+V</kbd> to
+                    paste
+                </p>
+                <div class="mc-drop-actions">
+                    <button type="button" class="btn-action-primary" id="mc-single-browse-btn">Choose File</button>
+                    <button type="button" class="btn-action-pill" id="mc-single-paste-btn">
+                        Paste Clipboard Image
+                    </button>
+                </div>
+            </div>
+            <div class="mc-warn-note is-hidden" id="mc-single-error" style="margin-top: 10px"></div>
+        </div>
+
+        <!-- ACTIVE SINGLE WORKBENCH -->
+        <div id="mc-single-stage" class="mc-single-workbench is-hidden">
+            <!-- LEFT: SQUOOSH BEFORE / AFTER COMPARATOR -->
+            <div class="card mc-preview-card">
+                <div class="mc-preview-toolbar">
+                    <div class="mc-file-meta">
+                        <strong id="mc-single-filename" class="font-mono">image.png</strong>
+                        <span class="pill-badge" id="mc-stat-orig">--</span>
+                        <span class="mc-arrow font-mono">➔</span>
+                        <span class="pill-badge" id="mc-stat-new">Encoding...</span>
+                        <span class="pill-badge is-complete is-hidden" id="mc-stat-saved"></span>
+                        <span class="bl-muted-note font-mono" id="mc-stat-time"></span>
+                    </div>
+
+                    <div class="mc-zoom-group">
+                        <button type="button" class="preset-chip-btn active" data-zoom="fit" id="mc-zoom-fit">
+                            Fit
+                        </button>
+                        <button type="button" class="preset-chip-btn" data-zoom="1" id="mc-zoom-100">100%</button>
+                        <button type="button" class="preset-chip-btn" data-zoom="2" id="mc-zoom-200">200%</button>
+                        <button type="button" class="preset-chip-btn" data-zoom="4" id="mc-zoom-400">400%</button>
+                        <button type="button" class="btn-action-pill" id="mc-single-change-btn">Replace File</button>
+                    </div>
+                </div>
+
+                <!-- SPLIT SLIDER STAGE -->
+                <div class="mc-compare-box" id="mc-compare-box">
+                    <div class="mc-compare-viewport" id="mc-compare-viewport">
+                        <div class="mc-compare-canvas-wrap" id="mc-compare-canvas-wrap">
+                            <img id="mc-img-before" class="mc-compare-img" alt="Original preview" />
+                            <div class="mc-compare-after-wrap" id="mc-compare-after-wrap">
+                                <img id="mc-img-after" class="mc-compare-img" alt="Converted preview" />
+                            </div>
+                        </div>
+
+                        <div class="mc-compare-handle" id="mc-compare-handle">
+                            <div class="mc-handle-line"></div>
+                            <div class="mc-handle-knob">⇄</div>
+                        </div>
+
+                        <span class="mc-corner-tag left font-mono">ORIGINAL</span>
+                        <span class="mc-corner-tag right font-mono" id="mc-after-corner-tag">CONVERTED</span>
+                    </div>
+
+                    <div class="mc-nonimage-preview is-hidden" id="mc-nonimage-preview"></div>
+                </div>
+
+                <div class="mc-slider-bar">
+                    <span class="font-mono bl-muted-note">Split Position:</span>
+                    <input
+                        type="range"
+                        id="mc-compare-range"
+                        class="volume-slider-custom"
+                        min="0"
+                        max="100"
+                        value="50"
+                        aria-label="Before and after split position"
+                    />
+                </div>
+            </div>
+
+            <!-- RIGHT: PRO CODEC SETTINGS & EXPORT -->
+            <aside class="card mc-settings-card">
+                <div class="mc-settings-header">
+                    <span style="font-weight: 800; font-size: 0.9rem">Encoder &amp; Quality Settings</span>
+                    <label class="feature-toggle-label">
+                        <input type="checkbox" id="mc-auto-preview-check" class="task-check-custom" checked />
+                        <span>Live Preview</span>
+                    </label>
+                </div>
+
+                <div id="mc-single-settings-mount" class="mc-settings-mount"></div>
+
+                <div class="mc-export-footer">
+                    <button type="button" class="btn-action-pill" id="mc-single-convert-btn">Re-Encode Now</button>
+                    <button type="button" class="btn-action-primary" id="mc-single-download-btn" disabled>
+                        Download Output
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         MODE 2: MULTIPLE FILES BATCH STUDIO (GLOBAL + PER-FILE OVERRIDES)
+         ======================================================================= -->
+    <div id="mc-batch-view" class="mc-view-pane is-hidden">
+        <div class="card mc-dropzone mc-dropzone-compact" id="mc-batch-dropzone" tabindex="0">
+            <input
+                type="file"
+                id="mc-batch-file-input"
+                class="visually-hidden"
+                multiple
+                accept="image/*,.svg,.ico,.jxl,.pdf,application/pdf"
+            />
+            <div class="mc-drop-inner">
+                <div class="mc-drop-title">Drop multiple images, SVGs, or PDFs — or paste with Ctrl+V</div>
+                <p class="mc-drop-sub font-mono">
+                    Set Global defaults for all files, or customize individual files (e.g. set Image #5 to WebP 60%)
+                </p>
+                <div class="mc-drop-actions">
+                    <button type="button" class="btn-action-primary" id="mc-batch-browse-btn">Add Files</button>
+                    <button type="button" class="btn-action-pill" id="mc-batch-paste-btn">Paste Clipboard</button>
+                </div>
+            </div>
+            <div class="mc-warn-note is-hidden" id="mc-batch-error" style="margin-top: 10px"></div>
+        </div>
+
+        <div id="mc-batch-workspace" class="mc-batch-workbench is-hidden">
+            <!-- LEFT: BATCH QUEUE & PROGRESS -->
+            <div class="card mc-batch-queue-card">
+                <div class="mc-batch-bar">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                        <strong style="font-size: 0.92rem">Batch Queue</strong>
+                        <span class="pill-badge" id="mc-batch-count">0 Files</span>
+                        <span class="bl-muted-note font-mono" id="mc-batch-progress-text">Ready</span>
+                    </div>
+                    <div class="mc-batch-actions">
+                        <button type="button" class="btn-action-primary" id="mc-batch-convert-btn">Convert All</button>
+                        <button type="button" class="btn-action-pill highlight" id="mc-batch-zip-btn" disabled>
+                            Download ZIP
+                        </button>
+                        <button
+                            type="button"
+                            class="btn-action-pill"
+                            id="mc-batch-pdf-btn"
+                            title="Merge all raster images into 1 multi-page PDF"
+                        >
+                            Merge to PDF
+                        </button>
+                        <button type="button" class="btn-action-pill" id="mc-batch-clear-btn">Clear</button>
+                    </div>
+                </div>
+
+                <div class="mc-progress-track">
+                    <div class="mc-progress-fill" id="mc-batch-progress-bar"></div>
+                </div>
+
+                <div class="mc-batch-queue" id="mc-batch-queue"></div>
+            </div>
+
+            <!-- RIGHT: GLOBAL BATCH SETTINGS -->
+            <aside class="card mc-settings-card">
+                <div class="mc-settings-header">
+                    <span style="font-weight: 800; font-size: 0.9rem">Global Settings (Apply to All)</span>
+                </div>
+                <div id="mc-batch-global-mount" class="mc-settings-mount"></div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- PER-FILE OVERRIDE MODAL -->
+    <div class="modal-backdrop" id="mc-override-modal">
+        <div class="modal-dialog mc-override-dialog">
+            <div class="modal-header">
+                <span class="modal-title font-mono" id="mc-override-title">Customize File</span>
+                <button type="button" class="icon-action-btn" id="mc-override-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="mc-override-mount" class="mc-settings-mount"></div>
+            </div>
+            <div class="modal-footer" style="justify-content: space-between; gap: 8px">
+                <button type="button" class="btn-action-pill" id="mc-override-reset-btn">Reset to Global</button>
+                <button type="button" class="btn-action-primary" id="mc-override-save-btn">Save File Override</button>
+            </div>
+        </div>
+    </div>
+</div>
