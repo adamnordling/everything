@@ -1,166 +1,58 @@
-# Everything: Local-First Developer & System Suite
+# Everything
+
+Local-first developer & system utility suite. Built with pure TypeScript, native Web APIs, and CSS cascade layers. Zero telemetry. Zero remote tracking.
 
 [![Vite](https://img.shields.io/badge/Vite-8.x-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/License-MIT-emerald?style=flat-square)](LICENSE)
-[![Privacy](https://img.shields.io/badge/Privacy-100%25_Client--Side-10b981?style=flat-square)](#privacy--security-posture)
-[![Deployment](https://img.shields.io/badge/Edge-Cloudflare_Pages-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://everything.adamnordling.se/)
+[![Privacy](https://img.shields.io/badge/Privacy-100%25_Client--Side-10b981?style=flat-square)](#privacy-architecture)
+[![BeaverCheck](https://beavercheck.com/badge?url=https%3A%2F%2Feverything.adamnordling.se)](https://beavercheck.com/sites/adamnordling.se)
 
-A high-density, zero-telemetry, client-side utility suite for developers and power users. Designed as a unified workstation command center featuring telemetry monitoring, precision stream extraction, Swedish almanac intelligence, and operating system optimization playbooks.
-
-All computations, state persistence, and data buffers execute strictly inside the browser sandbox with zero backend collection servers.
+[Explore Live Suite](https://everything.adamnordling.se/)
 
 ---
 
-## ⚡ Core Philosophy
+## Modules & Utilities
 
-- **Zero Telemetry & Tracking:** No analytics scripts, no advertising pixels, and no remote data harvesting.
-- **Local-First State:** Data (scratchpad buffers, deadlines, routine habits) persists locally via `localStorage` with offline JSON export/import.
-- **Pure Native Performance:** Zero heavy runtime frameworks (no React, Vue, or Angular overhead). Pure TypeScript, native Web APIs, and CSS Cascade Layers (`@layer`).
-- **Dynamic Code Splitting:** Tools load on-demand via dynamic `await import()` boundaries, keeping the initial bundle under ~30 KB.
+Everything is split into high-performance, single-purpose workstation modules:
 
----
-
-## 🛠 Features & Modules
-
-### 1. Frameless Dashboard (Overview)
-
-- **Chronometry Station:** Live clock with ISO-8601 week counters, active session timers, Unix Epoch one-click copying, solar horizon calculations, and daylight saving time (DST) status.
-- **Adaptive Timezone Converter:** Rapid 4-digit input (`1200` &rarr; `12:00`), automatic 12H (`AM`/`PM`) and 24H format adaptation based on the target timezone (US vs. Europe/Asia), and real-time relative countdown indicators (`Local: 20:00 (8:00 PM) · Oct 29th [Today · in 2h 15m]`).
-- **Workstation Telemetry HUD:** Hardware concurrency monitoring, physical display resolution vs. viewport scaling, display refresh rate benchmarking (60-frame buffer), WebGL unmasked GPU detection, active JS heap memory tracking, and dual-stack IPv6 probes.
-- **Swedish Calendar & Date Intelligence:** Full _Svenska Akademiens Namnsdagar_ (365 days), astronomical Easter calculations, statutory red days (_röda dagar_), flag days, and bridge day (_klämdagar_) detection.
-- **Atmospheric Engine:** Real-time weather, surface pressure, UV index, wind speeds, and solar arc progress powered by Open-Meteo with an interactive Leaflet coordinates picker.
-- **Local Productivity Buffers:** Auto-saving scratchpad clipboard buffer with word counters, deadline tracker synchronized with calendar days, and morning routine habit grids.
-
-### 2. YouTube Precision Studio & Downloader
-
-- **Lossless Stream Slicing:** Generates optimized `yt-dlp` commands with HTTP Range requests (`--download-sections`) to extract specific byte fragments (e.g. slicing a 6-hour ambient loop) without downloading the entire source file.
-- **Custom DSP & Audio Attenuation:** Direct PCM volume gain control (e.g. `-26.0 dB / 5%` for sleep and study loops) and lossless format conversions (`.wav`, `.flac`, `.opus`, `.mp3`).
-- **Playlist Shield:** Batch stream extraction with error-tolerant flags (`--ignore-errors`) to automatically skip private, deleted, or geo-restricted tracks.
-- **1-Click Toolchain Manager:** Pre-configured environment installation scripts across Windows (WinGet / Scoop), macOS (Homebrew), and Linux (APT / Pip).
-
-### 3. Windows Optimization Playbook & Hardware Tuning
-
-- **Chronological Tuning Pipeline:** Multi-phase guide from clean USB deployment (Rufus GPT/UEFI) through safe BIOS hardware alignment, DDU clean driver installation, and CTT WinUtil configuration.
-- **Tailored 3D Driver Engine:** Codified driver matrices distinguishing legacy monolithic CPUs from modern multi-threaded architectures, and Pascal architectures from modern RTX hardware.
-- **System Integrity Checkpoint:** Automated DISM component store repair and SFC system file verification scripts.
-- **Kernel Latency Mitigation:** Message Signaled Interrupts (MSI Mode v3) configuration, Ethernet transceiver green-power disabling, MMCSS packet throttle fixes, and dynamic static NVMe pagefile sizing.
+- Frameless Dashboard: Real-time chronometry (Unix epoch, solar horizon, DST), adaptive timezone converter, hardware telemetry HUD, Swedish calendar with verified name days and red days, live Open-Meteo weather, and a local scratchpad buffer.
+- Brain Lab: 9-stage daily cognitive and motor circuit training (Zetamac math, UFOV Flash Focus, Dual N-Back, Spatial Grid memory, Stroop inhibition, CNS Reaction PVT, Wordle, Aim Precision, and TypeRacer Pro).
+- CS & Hotkey Flashcards: Visual flashcards for Vim/Neovim, Chromium shortcuts, Windows hotkeys, Linux terminal commands, CS fundamentals, AppSec, and AI engineering.
+- Developer Handbook: Cross-stack project scaffolder, dual-bundle library generator, IDE benchmark/debloat hub, and code comment hygiene studio.
+- Media & File Studio: 100% local WebAssembly image converter (WebP, AVIF, MozJPEG, PNG OxiPNG, JXL, ICO, SVG trace, and multi-page PDF rendering) with zero server uploads.
+- SHA & Hash Calculator: Streaming worker supporting SHA-256/384/512/1, MD5, CRC32, ISO file checksum verification, and CSP header generator.
+- Windows Playbook: Chronological optimization guide from clean Rufus installation through BIOS tuning, DDU driver hygiene, and CTT WinUtil configuration.
+- YouTube Extractor: CLI command generator for lossless stream slicing, HTTP range clipping, volume normalization, and playlist batch filtering using `yt-dlp`.
 
 ---
 
-## 🏗 Architecture & Code Structure
+## Architecture & Tech Stack
 
-The repository utilizes a modular, feature-folder architecture where each tool isolates its logic, scoped stylesheet, and pure HTML template:
-
-```text
-everything/
-├── public/
-│   ├── _headers                     # Cloudflare Edge security headers (CSP, HSTS)
-│   ├── site.webmanifest             # PWA deployment manifest
-│   ├── sitemap.xml                  # Canonical search index
-│   └── robots.txt
-│
-├── src/
-│   ├── core/                        # Global foundational engines
-│   │   ├── dom.ts                   # Type-safe element query wrappers ($ & req)
-│   │   ├── router.ts                # Lazy dynamic view loader (await import)
-│   │   └── theme.ts                 # Unified theme controller (Light mode default)
-│   │
-│   ├── styles/                      # Global design system
-│   │   ├── layers.css               # @layer reset, base, layout, components, utilities
-│   │   ├── variables.css            # CSS custom properties (color tokens, typography)
-│   │   ├── reset.css                # Base browser reset
-│   │   ├── layout.css               # App shell, responsive sidebar & main stage
-│   │   ├── components.css           # Global action pills, buttons & inputs
-│   │   └── main.css                 # Master style sheet
-│   │
-│   ├── tools/                       # Isolated Feature Slices
-│   │   ├── dashboard/               # Default dashboard & widgets
-│   │   │   ├── css/                 # Widget stylesheets (clock, weather, tasks...)
-│   │   │   └── ts/                  # Widget logic & state coordinators
-│   │   │
-│   │   ├── youtube/                 # YouTube Extractor Studio
-│   │   │   ├── index.ts             # Logic, state & CLI generator
-│   │   │   ├── youtubeView.html     # Pure HTML template (imported via ?raw)
-│   │   │   └── youtube.css          # Scoped studio styles
-│   │   │
-│   │   └── windowsOptimizer/        # Windows Playbook
-│   │       ├── index.ts             # Hardware engine & interactive state
-│   │       ├── windowsView.html     # Pure HTML template (imported via ?raw)
-│   │       ├── windows.css          # Playbook styles
-│   │       ├── hardwareData.ts      # Motherboard, GPU, and RAM databases
-│   │       └── cttBlueprint.ts      # Tweaks and checks specification
-│   │
-│   ├── vite-env.d.ts                # Ambient type definitions for ?raw imports
-│   └── main.ts                      # Application bootstrap entrypoint
-│
-├── index.html                       # Lean single-page application shell
-├── vite.config.ts                   # Bundler configuration with inlined CSS minification
-└── tsconfig.json                    # Strict TypeScript configuration
-```
-
-### Vite `?raw` HTML Template Strategy
-
-Tools maintain pure `.html` template files (`youtubeView.html`, `windowsView.html`) instead of storing large strings in TypeScript. Vite imports these via `?raw`:
-
-```ts
-import template from './youtubeView.html?raw';
-
-export function initYoutube(): void {
-    const stage = document.getElementById('view-tool-youtube');
-    if (stage && !stage.hasChildNodes()) {
-        stage.innerHTML = template; // Clean, linted, format-checked HTML!
-    }
-}
-```
-
-This ensures full HTML syntax highlighting, Emmet completion, and automated formatting via Prettier while keeping `index.html` under a few hundred lines.
+- Zero Framework Overhead: Built with vanilla TypeScript and modular DOM components.
+- Dynamic Code Splitting: Heavy tools load on-demand via dynamic `await import()` boundaries, keeping initial bundle size minimal.
+- Client-Side Persistence: Workstation data and settings live exclusively in browser `localStorage` with offline JSON export/restore.
 
 ---
 
-## 🔒 Privacy & Security Posture
-
-The application is deployed on Cloudflare Pages and adheres to strict web security standards:
-
-- **Content Security Policy (CSP):** Restricts script evaluation to `'self'`, enforces Subresource Integrity (SRI) on external CDNs (Leaflet), blocks object embedding (`object-src 'none'`), and limits form actions (`form-action 'self'`).
-- **HTTP Strict Transport Security (HSTS):** Enforced with `max-age=31536000; includeSubDomains; preload`.
-- **Isolation Policies:** Configured with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless`.
-- **Scoped Permissions Policy:** Restricts access to device sensors, camera, microphone, USB, payments, and background tracking APIs (`clipboard-read=()`, `camera=()`, `browsing-topics=()`).
-
----
-
-## 🚀 Development & Build
-
-### Prerequisites
-
-- Node.js `20.x` or higher
-- npm `10.x` or higher
+## Local Development
 
 ```bash
-# Clone the repository
+# Clone repository
 git clone https://github.com/adamnordling/everything.git
 cd everything
 
 # Install dependencies
 npm install
 
-# Start local development server
+# Start local dev server
 npm run dev
 
-# Run TypeScript type check
-npm run typecheck
+# Run type check, linting, and formatting checks
+npm run validate
 
-# Run linter
-npm run lint
-
-# Format code with Prettier
-npm run format
-
-# Production build
+# Build for production
 npm run build
-
-# Preview production build locally
-npm run preview
 ```
 
 ---
@@ -210,11 +102,6 @@ npm run preview
 
 Distributed under the MIT License. See [LICENSE](LICENSE) for details.
 
-developer handbook > som windows playbook men bygga en file structure
-media file converter
-validator?
-translate languages
-translate programming lagnauges
 hash script - put in index.html and get CSP with hashes
 All in one box:
 REM / responsive scaler, aspect ratio calculator, google,
@@ -230,51 +117,19 @@ Base64 & URL Decode/Encode Pill:
 finance up and down
 crypto up and down news
 
-Ctrl R powershell-admin?
-fixa så alla cmd command är mindre, bättre copy, ser ut som powershell markdown
-fixa coloring, more minimanstlic
-fixa favicon ny color
+News? finance, crypto up and down
 
-Everything mobile:
+Ctrl R powershell-admin? i windows playbook?
 
-Change drag over text and make ur own design on it✔️✔️
+QR code generator
+fixa bättre readme minimialistc
 
-Fixa så att footern inte syns över hamburger menu✔️✔️
-
-Fixa så att du inte kan scrolla vid hamburger menu uppe✔️✔️
-
-Fixa evetything at top in middle or put a new icon on right instead of old darklight button✔️✔️✔️
-
-Full fix privacy gdpr 404html, design och så att allt stämmer✔️
-
-Mobile time converter opacity fel?✔️✔️
-Time converter under physical display✔️✔️
-
-Fixa en copy paste för morgonrutin, remove all, refresh all✔️
-
-Fixa time when done morgonrutin✔️
-
-Water intake 4l click on water taps 0.33 or 0.5l above morning routine✔️
-
-Ändra daily tasks till bara tasks?✔️
-Adam — 4:45 PM
-Physical display telemetry mobile no need for scroll xxx?✔️
-Adam — 6:56 PM
-
-More obvious icons för sol regn blåst snö✔️
-
-more brainlba stuff? Reaction must be something better? check everything, mouse accuracy? type racer? things to be better at the computer
-
-get csp hashes ( hashing calc)
-
-Dags och fixa flashcards!
-Fixa alla perfekt:
-CS frågor
-intervju/jobb frågor
-neetcode?
+scroll bar på developerhandbook, gör den för varje drill > gör om koden som en base kanske? BEHÖVS för windows playbook 100%
 
 get memory usage down
 get cpu down
 get everything smoother, fast website. min-max
 
 fix _headers och all information på "head".
+
+create an og-iamge maker, with good tempplates! take insppiration
