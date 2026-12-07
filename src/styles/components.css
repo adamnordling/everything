@@ -78,6 +78,59 @@
         font-weight: 700;
     }
 
+    .selector-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .selector-field label {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        color: var(--text-muted);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .clean-bullet-list {
+        list-style: none;
+        padding: 0;
+        margin: 4px 0 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .clean-bullet-list li {
+        position: relative;
+        padding-left: 14px;
+        font-size: 0.76rem;
+        line-height: 1.45;
+        color: var(--text-secondary);
+        word-break: break-word;
+    }
+
+    .clean-bullet-list li strong {
+        color: var(--text-primary);
+    }
+
+    .clean-bullet-list li::before {
+        content: '•';
+        position: absolute;
+        left: 2px;
+        color: var(--accent-brand);
+    }
+
+    .acc-chevron {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        flex-shrink: 0;
+    }
+
     /* SHARED CHIP PRESETS, STUDIO SELECTS, INPUTS & TOGGLES */
     .preset-chip-btn {
         background: var(--bg-elevated);

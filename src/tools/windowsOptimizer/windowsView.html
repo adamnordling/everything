@@ -1,396 +1,782 @@
 <div class="winopt-container">
-    <!-- TOP WORKBENCH HEADER & PROFILE SELECTOR -->
-    <!-- TOP WORKBENCH HEADER & PROFILE SELECTOR -->
-    <div class="card winopt-hero">
-        <div class="winopt-hero-left">
-            <div class="brand-icon-box winopt-brand-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                        d="M3 5.479v5.771h7.714V3.125L3 5.479zm0 13.042l7.714 2.354V12.75H3v5.771zM11.857 3v8.25H21V1.75L11.857 3zm0 9.75V21L21 22.25V12.75h-9.143z"
-                    />
-                </svg>
+    <!-- FLOATING RIGHT QUICK-JUMP RAIL (Desktop) -->
+    <nav class="wo-side-rail" id="wo-side-rail" aria-label="Windows Playbook quick jump">
+        <div class="wo-rail-title font-mono">PHASES</div>
+        <button
+            type="button"
+            class="wo-rail-btn is-in-view"
+            data-wo-jump="specs"
+            id="wo-rail-specs"
+            title="Hardware Profile &amp; Diagnostic"
+        >
+            <span class="wo-rail-num font-mono">00</span>
+            <span class="wo-rail-label">Specs</span>
+        </button>
+        <button
+            type="button"
+            class="wo-rail-btn"
+            data-wo-jump="phase-1"
+            id="wo-rail-phase-1"
+            title="Phase 01 · Clean ISO &amp; Rufus"
+        >
+            <span class="wo-rail-num font-mono">01</span>
+            <span class="wo-rail-label">Rufus</span>
+        </button>
+        <button
+            type="button"
+            class="wo-rail-btn"
+            data-wo-jump="phase-2"
+            id="wo-rail-phase-2"
+            title="Phase 02 · BIOS &amp; Tuning"
+        >
+            <span class="wo-rail-num font-mono">02</span>
+            <span class="wo-rail-label">BIOS</span>
+        </button>
+        <button
+            type="button"
+            class="wo-rail-btn"
+            data-wo-jump="phase-3"
+            id="wo-rail-phase-3"
+            title="Phase 03 · Safety &amp; Driver Lock"
+        >
+            <span class="wo-rail-num font-mono">03</span>
+            <span class="wo-rail-label">Safety</span>
+        </button>
+        <button
+            type="button"
+            class="wo-rail-btn"
+            data-wo-jump="phase-4"
+            id="wo-rail-phase-4"
+            title="Phase 04 · DDU &amp; GPU Setup"
+        >
+            <span class="wo-rail-num font-mono">04</span>
+            <span class="wo-rail-label">DDU/GPU</span>
+        </button>
+        <button
+            type="button"
+            class="wo-rail-btn"
+            data-wo-jump="phase-5"
+            id="wo-rail-phase-5"
+            title="Phase 05 · CTT WinUtil"
+        >
+            <span class="wo-rail-num font-mono">05</span>
+            <span class="wo-rail-label">WinUtil</span>
+        </button>
+        <button
+            type="button"
+            class="wo-rail-btn"
+            data-wo-jump="phase-6"
+            id="wo-rail-phase-6"
+            title="Phase 06 · Kernel &amp; Latency"
+        >
+            <span class="wo-rail-num font-mono">06</span>
+            <span class="wo-rail-label">Kernel</span>
+        </button>
+        <button
+            type="button"
+            class="wo-rail-btn"
+            data-wo-jump="phase-7"
+            id="wo-rail-phase-7"
+            title="Phase 07 · Housekeeping"
+        >
+            <span class="wo-rail-num font-mono">07</span>
+            <span class="wo-rail-label">Cleanup</span>
+        </button>
+        <button
+            type="button"
+            class="wo-rail-btn"
+            data-wo-jump="phase-8"
+            id="wo-rail-phase-8"
+            title="Phase 08 · Golden Backup"
+        >
+            <span class="wo-rail-num font-mono">08</span>
+            <span class="wo-rail-label">Backup</span>
+        </button>
+        <button type="button" class="wo-rail-btn wo-rail-top" id="wo-rail-top-btn" title="Back to Top">
+            <span class="wo-rail-num font-mono">↑</span>
+            <span class="wo-rail-label">Top</span>
+        </button>
+    </nav>
+
+    <!-- STICKY TOP NAVBAR -->
+    <div class="card wo-nav-card" id="wo-nav-bar">
+        <div class="wo-nav-top">
+            <div class="winopt-hero-left">
+                <div class="brand-icon-box winopt-brand-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M3 5.479v5.771h7.714V3.125L3 5.479zm0 13.042l7.714 2.354V12.75H3v5.771zM11.857 3v8.25H21V1.75L11.857 3zm0 9.75V21L21 22.25V12.75h-9.143z"
+                        />
+                    </svg>
+                </div>
+                <div>
+                    <h1 style="font-size: 1.15rem; font-weight: 800; margin: 0">
+                        Windows Playbook &amp; Hardware Tuning
+                    </h1>
+                    <p
+                        style="
+                            font-size: 0.75rem;
+                            color: var(--text-secondary);
+                            margin: 0;
+                            font-family: var(--font-mono);
+                        "
+                    >
+                        Zero-bloat deployment, DDU driver hygiene, BIOS configuration &amp; verified low-latency setup
+                    </p>
+                </div>
             </div>
-            <div>
-                <h1 style="font-size: 1.15rem; font-weight: 800; margin: 0">Windows Playbook &amp; Hardware Tuning</h1>
-                <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0; font-family: var(--font-mono)">
-                    Zero-bloat deployment, DDU driver hygiene, BIOS configuration &amp; verified low-latency setup
-                </p>
-            </div>
-        </div>
 
-        <div class="winopt-hero-workbench">
-            <!-- LEFT: 2x4 HARDWARE SELECTORS MATRIX -->
-            <div class="winopt-profile-selectors">
-                <div class="selector-field">
-                    <label for="winopt-form-select">FORM FACTOR</label>
-                    <div class="select-wrapper">
-                        <select id="winopt-form-select" class="winopt-select">
-                            <option value="desktop" selected>Desktop PC</option>
-                            <option value="laptop">Laptop / Notebook</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="selector-field">
-                    <label for="winopt-os-select">OS TARGET</label>
-                    <div class="select-wrapper">
-                        <select id="winopt-os-select" class="winopt-select">
-                            <option value="win10" selected>Windows 10 (22H2 / LTSC)</option>
-                            <option value="win11">Windows 11 (23H2 / 24H2)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="selector-field">
-                    <label for="winopt-storage-select">OS DRIVE TYPE</label>
-                    <div class="select-wrapper">
-                        <select id="winopt-storage-select" class="winopt-select">
-                            <option value="nvme" selected>NVMe M.2 SSD</option>
-                            <option value="sata-ssd">SATA 2.5&quot; SSD</option>
-                            <option value="hdd">Mechanical HDD</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="selector-field">
-                    <label for="winopt-network-select">PRIMARY NETWORK</label>
-                    <div class="select-wrapper">
-                        <select id="winopt-network-select" class="winopt-select">
-                            <option value="ethernet" selected>Ethernet (Wired LAN)</option>
-                            <option value="wifi">Wi-Fi (Wireless)</option>
-                            <option value="both">Both (Ethernet + Wi-Fi)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="selector-field">
-                    <label for="winopt-mobo-select">MOTHERBOARD &amp; BIOS PLATFORM</label>
-                    <div class="select-wrapper">
-                        <select id="winopt-mobo-select" class="winopt-select"></select>
-                    </div>
-                </div>
-
-                <div class="selector-field">
-                    <label for="winopt-cpu-select">CPU ARCHITECTURE</label>
-                    <div class="select-wrapper">
-                        <select id="winopt-cpu-select" class="winopt-select">
-                            <option value="intel-legacy" selected>
-                                Intel Monolithic (6th-11th Gen, e.g. i7-9700K)
-                            </option>
-                            <option value="intel-raptor">Intel Core 13th/14th Gen Raptor Lake (0x12B Microcode)</option>
-                            <option value="intel-alder">Intel Core 12th Gen Alder Lake (Hybrid P/E)</option>
-                            <option value="amd-x3d-single">AMD Ryzen Single-CCD X3D (5800X3D, 7800X3D, 9800X3D)</option>
-                            <option value="amd-x3d-dual">AMD Ryzen Dual-CCD X3D (7900X3D, 7950X3D, 9950X3D)</option>
-                            <option value="amd-standard">AMD Ryzen Standard (Non-X3D AM4 / AM5)</option>
-                            <option value="intel-core-ultra">
-                                Intel Core Ultra (Series 1 / 2 Meteor/Arrow/Lunar Lake)
-                            </option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="selector-field">
-                    <label for="winopt-gpu-select">GRAPHICS CARD</label>
-                    <div class="select-wrapper">
-                        <select id="winopt-gpu-select" class="winopt-select"></select>
-                    </div>
-                </div>
-
-                <div class="selector-field">
-                    <label for="winopt-ram-select">MEMORY (RAM) PROFILE</label>
-                    <div class="select-wrapper">
-                        <select id="winopt-ram-select" class="winopt-select"></select>
-                    </div>
-                </div>
-            </div>
-
-            <!-- RIGHT: EXACT DETECTED HARDWARE SUMMARY (PERSISTED) -->
-            <div class="winopt-exact-setup-card" id="winopt-exact-setup-card">
-                <div class="exact-setup-header">
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-                        <span class="exact-setup-title">YOUR EXACT SETUP</span>
-                        <span class="pill-badge" id="winopt-exact-status-badge">Manual Profile</span>
-                    </div>
-                    <div class="exact-setup-actions">
-                        <button type="button" class="btn-action-pill" id="winopt-exact-copy-btn">Copy</button>
-                        <button
-                            type="button"
-                            class="btn-action-pill is-hidden"
-                            id="winopt-exact-clear-btn"
-                            title="Clear saved hardware string"
-                        >
-                            Clear
-                        </button>
-                    </div>
-                </div>
-                <div class="exact-setup-grid" id="winopt-exact-specs-list"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- HARDWARE DETECTIVE TERMINAL SCANNER -->
-    <div class="card spec-scanner-card">
-        <div class="spec-scanner-header">
-            <div style="display: flex; align-items: center; gap: 8px">
-                <span class="pill-badge">HARDWARE DETECTIVE</span>
-                <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary)"
-                    >Don't know your exact specs? Run this 1-line diagnostic:</span
-                >
-            </div>
-            <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono)"
-                >Detects Model, Serial, BIOS, CPU, GPU, RAM, Storage &amp; Network</span
-            >
-        </div>
-
-        <div class="terminal-code-window" style="margin-top: 6px">
-            <div class="terminal-bar">
-                <div class="terminal-badge">
-                    <span class="terminal-dot"></span>
-                    <span class="terminal-title">PowerShell (Administrator)</span>
-                </div>
-                <button
-                    type="button"
-                    class="btn-action-pill copy-btn-trigger"
-                    data-copy="$sys=Get-CimInstance Win32_SystemEnclosure; $isLap=$false; foreach($c in $sys.ChassisTypes){if($c -in @(8,9,10,11,12,14,18,21,30,31,32)){$isLap=$true}}; if(-not $isLap -and (Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)){$isLap=$true}; $form=if($isLap){'Laptop'}else{'Desktop'}; $cs=Get-CimInstance Win32_ComputerSystem; $model=((@($cs.Manufacturer,$cs.SystemFamily,$cs.Model)|ForEach-Object{(&quot;$_&quot;).Trim()}|Where-Object{$_ -and $_ -notmatch 'O\.E\.M\.|Default string|System Product'})|Select-Object -Unique) -join ' '; $osObj=Get-CimInstance Win32_OperatingSystem; $osStr=((&quot;$($osObj.Caption)&quot; -replace 'Microsoft ','').Trim()+&quot; (Build $($osObj.BuildNumber))&quot;); $bb=Get-CimInstance Win32_BaseBoard; $m=((&quot;$($bb.Manufacturer) $($bb.Product)&quot;).Trim()); $b=Get-CimInstance Win32_BIOS; $bdt=if($b.ReleaseDate){$b.ReleaseDate.ToString('yyyy-MM-dd')}else{'Unknown'}; $biosStr=&quot;$($b.SMBIOSBIOSVersion) ($bdt)&quot;; $sn=(&quot;$($b.SerialNumber)&quot;).Trim(); $cpuObj=Get-CimInstance Win32_Processor|Select-Object -First 1; $c=&quot;$((&quot;$($cpuObj.Name)&quot;).Trim()) ($($cpuObj.NumberOfCores)C/$($cpuObj.NumberOfLogicalProcessors)T)&quot;; $g=(Get-CimInstance Win32_VideoController|Where-Object{$_.Name -notmatch 'Microsoft Basic|Parsec|Virtual|Meta'}|Select-Object -ExpandProperty Name) -join ' / '; $mem=Get-CimInstance Win32_PhysicalMemory; $arr=Get-CimInstance Win32_PhysicalMemoryArray|Select-Object -First 1; $gb=[Math]::Round(($mem|Measure-Object Capacity -Sum).Sum/1GB); $firstMem=$mem|Select-Object -First 1; $spd=if($firstMem.ConfiguredClockSpeed){$firstMem.ConfiguredClockSpeed}else{$firstMem.Speed}; $stk=($mem|Measure-Object).Count; $totSlots=if($arr -and $arr.MemoryDevices -gt $stk){$arr.MemoryDevices}else{$stk}; $sm=$firstMem.SMBIOSMemoryType; $ddr=switch($sm){24{'DDR3'}26{'DDR4'}30{'LPDDR4'}34{'DDR5'}35{'LPDDR5'}default{if($spd -gt 4500){'DDR5'}elseif($spd -gt 2000){'DDR4'}else{'DDR3'}}}; $parts=(($mem|ForEach-Object{((&quot;$($_.Manufacturer) $($_.PartNumber)&quot;).Trim())}|Where-Object{$_ -and $_ -notmatch '^(Unknown|0+|To Be)'})|Select-Object -Unique) -join ', '; $ch=if($stk -gt 1){&quot;Dual-Channel ($stk/$totSlots slots)&quot;}else{&quot;SINGLE-CHANNEL ALERT (1/$totSlots slots)&quot;}; $ramPart=if($parts){&quot; ($parts)&quot;}else{''}; $disk=(Get-PhysicalDisk -ErrorAction SilentlyContinue|ForEach-Object{$t=if($_.BusType -eq 'NVMe'){'NVMe'}elseif($_.MediaType -eq 'SSD'){'SATA-SSD'}else{$_.MediaType}; $dsz=[Math]::Round($_.Size/1GB); &quot;$t $($_.FriendlyName) (${dsz}GB)&quot;}) -join ' / '; $net=(Get-NetAdapter -ErrorAction SilentlyContinue|Where-Object{$_.Status -eq 'Up'}|ForEach-Object{$k=if($_.InterfaceDescription -match 'Wi-Fi|Wireless|802\.11|WLAN'){'Wi-Fi'}else{'Ethernet'}; &quot;$k ($($_.InterfaceDescription))&quot;}) -join ' / '; $out=&quot;FORM: $form | MODEL: $model | OS: $osStr | MOBO: $m | BIOS: $biosStr | SERIAL: $sn | CPU: $c | GPU: $g | RAM: ${gb}GB $ddr @ ${spd}MHz [$ch]$ramPart | DISK: $disk | NET: $net&quot;; Write-Host ''; Write-Host $out -ForegroundColor Green; Set-Clipboard -Value $out"
-                >
-                    Copy Command
+            <div class="wo-jump-pills">
+                <button type="button" class="wo-jump-btn active" data-wo-jump="specs" id="wo-jump-specs">
+                    00 · Specs
+                </button>
+                <button type="button" class="wo-jump-btn" data-wo-jump="phase-1" id="wo-jump-phase-1">
+                    01 · ISO &amp; Rufus
+                </button>
+                <button type="button" class="wo-jump-btn" data-wo-jump="phase-2" id="wo-jump-phase-2">02 · BIOS</button>
+                <button type="button" class="wo-jump-btn" data-wo-jump="phase-3" id="wo-jump-phase-3">
+                    03 · Safety
+                </button>
+                <button type="button" class="wo-jump-btn" data-wo-jump="phase-4" id="wo-jump-phase-4">
+                    04 · DDU/GPU
+                </button>
+                <button type="button" class="wo-jump-btn" data-wo-jump="phase-5" id="wo-jump-phase-5">
+                    05 · WinUtil
+                </button>
+                <button type="button" class="wo-jump-btn" data-wo-jump="phase-6" id="wo-jump-phase-6">
+                    06 · Kernel
+                </button>
+                <button type="button" class="wo-jump-btn" data-wo-jump="phase-7" id="wo-jump-phase-7">
+                    07 · Cleanup
+                </button>
+                <button type="button" class="wo-jump-btn" data-wo-jump="phase-8" id="wo-jump-phase-8">
+                    08 · Backup
                 </button>
             </div>
-            <pre
-                class="terminal-code-body"
-            ><code>$sys=Get-CimInstance Win32_SystemEnclosure; ... $out="FORM: $form | MODEL: $model | OS: $osStr | MOBO: $m | BIOS: $biosStr | SERIAL: $sn | CPU: $c | GPU: $g | RAM: ... | DISK: $disk | NET: $net"; Write-Host $out -ForegroundColor Green; Set-Clipboard -Value $out</code></pre>
-        </div>
-
-        <div class="spec-paste-bar">
-            <input
-                type="text"
-                id="winopt-spec-paste-input"
-                class="spec-paste-field"
-                placeholder="Paste command output here to auto-detect and save your exact components..."
-            />
-            <button type="button" id="winopt-spec-parse-btn" class="btn-action-pill" style="white-space: nowrap">
-                Auto-Fill Menu
-            </button>
-            <span id="winopt-spec-parse-status" style="font-size: 0.75rem; font-family: var(--font-mono)"></span>
         </div>
     </div>
 
-    <!-- BENCHMARK LAB -->
-    <div class="card spec-scanner-card">
-        <div class="spec-scanner-header">
-            <div style="display: flex; align-items: center; gap: 8px">
-                <span class="pill-badge">BENCHMARK LAB</span>
-                <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary)"
-                    >Telemetry Footprint &amp; Verification Suite:</span
-                >
-            </div>
-            <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono)"
-                >Process Footprint &amp; Latency Guide</span
-            >
-        </div>
-        <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 4px 0 0 0; line-height: 1.45">
-            Run this script in PowerShell (Admin). On run 1, it saves <code>Windows-Benchmark-Before.clixml</code> on
-            your Desktop. Complete the playbook, then run it again to calculate resource reductions. <br /><strong
-                >Note on Benchmark Limits:</strong
-            >
-            Windows dynamically scales caches and background services. True stutter elimination is verified via
-            <strong>DPC Latency (under 250 µs in LatencyMon)</strong> and <strong>1% low FPS in games</strong> rather
-            than process counts alone.
-        </p>
-
-        <div class="terminal-code-window" style="margin-top: 6px">
-            <div class="terminal-bar">
-                <div class="terminal-badge">
-                    <span class="terminal-dot"></span>
-                    <span class="terminal-title">PowerShell (Administrator)</span>
+    <!-- 00. HARDWARE PROFILE SELECTOR -->
+    <div class="card winopt-hero wo-section-anchor" id="wo-section-specs">
+        <!-- keep .winopt-hero-workbench here -->
+        <!-- TOP WORKBENCH HEADER & PROFILE SELECTOR -->
+        <!-- TOP WORKBENCH HEADER & PROFILE SELECTOR -->
+        <div class="card winopt-hero">
+            <div class="winopt-hero-left">
+                <div class="brand-icon-box winopt-brand-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M3 5.479v5.771h7.714V3.125L3 5.479zm0 13.042l7.714 2.354V12.75H3v5.771zM11.857 3v8.25H21V1.75L11.857 3zm0 9.75V21L21 22.25V12.75h-9.143z"
+                        />
+                    </svg>
                 </div>
-                <button
-                    type="button"
-                    class="btn-action-pill copy-btn-trigger"
-                    data-copy="&amp; { $desktop=[Environment]::GetFolderPath('Desktop'); $beforePath=Join-Path $desktop 'Windows-Benchmark-Before.clixml'; $afterPath=Join-Path $desktop 'Windows-Benchmark-After.clixml'; $reportPath=Join-Path $desktop 'Windows-Benchmark-Report.txt'; $procs=Get-Process; $procCount=$procs.Count; $threadCount=($procs.Threads).Count; $handleCount=($procs | Measure-Object -Property Handles -Sum).Sum; $os=Get-CimInstance Win32_OperatingSystem; $totalRamMB=[Math]::Round($os.TotalVisibleMemorySize/1024,0); $freeRamMB=[Math]::Round($os.FreePhysicalMemory/1024,0); $usedRamMB=$totalRamMB-$freeRamMB; $ramPct=[Math]::Round(($usedRamMB/$totalRamMB)*100,1); $cpu=(Get-CimInstance Win32_Processor).Name.Trim(); $gpu=(Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name) -join ' / '; $nonMsServices=Get-CimInstance Win32_Service | Where-Object { $_.State -eq 'Running' -and $_.PathName -notmatch 'Windows|System32' }; $serviceCount=($nonMsServices | Measure-Object).Count; $dwm=Get-Process dwm -ErrorAction SilentlyContinue; $dwmMemMB=if($dwm){[Math]::Round($dwm.WorkingSet64/1MB,1)}else{0}; $snapshot=[PSCustomObject]@{ Timestamp=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss'); CPU=$cpu; GPU=$gpu; Active_Processes=$procCount; Active_Threads=$threadCount; Open_Handles=$handleCount; Used_RAM_MB=$usedRamMB; Free_RAM_MB=$freeRamMB; RAM_Usage_Pct=$ramPct; Non_MS_Services=$serviceCount; DWM_RAM_MB=$dwmMemMB }; if(-not(Test-Path $beforePath)){ $snapshot | Export-Clixml -Path $beforePath; Write-Host ''; Write-Host '[STEP 1 COMPLETE: BASELINE SAVED TO DESKTOP]' -ForegroundColor Green; $snapshot | Format-List; Write-Host ''; Write-Host 'Complete Phase 1 to Phase 7, then run this command again to see your scorecard!' -ForegroundColor Cyan; Write-Host '' } else { $before=Import-Clixml -Path $beforePath; $snapshot | Export-Clixml -Path $afterPath; $pDiff=$snapshot.Active_Processes-$before.Active_Processes; $tDiff=$snapshot.Active_Threads-$before.Active_Threads; $hDiff=$snapshot.Open_Handles-$before.Open_Handles; $rDiff=$snapshot.Used_RAM_MB-$before.Used_RAM_MB; $sDiff=$snapshot.Non_MS_Services-$before.Non_MS_Services; $dDiff=$snapshot.DWM_RAM_MB-$before.DWM_RAM_MB; $comp=@( [PSCustomObject]@{Metric='Active Processes';Before=$before.Active_Processes;After=$snapshot.Active_Processes;Change=&quot;$pDiff&quot;;Status=if($pDiff -le 0){'✓ Reduced'}else{'Increased'}}, [PSCustomObject]@{Metric='Kernel Threads';Before=$before.Active_Threads;After=$snapshot.Active_Threads;Change=&quot;$tDiff&quot;;Status=if($tDiff -le 0){'✓ Reduced'}else{'Increased'}}, [PSCustomObject]@{Metric='System Handles';Before=$before.Open_Handles;After=$snapshot.Open_Handles;Change=&quot;$hDiff&quot;;Status=if($hDiff -le 0){'✓ Reduced'}else{'Increased'}}, [PSCustomObject]@{Metric='RAM Used (MB)';Before=$before.Used_RAM_MB;After=$snapshot.Used_RAM_MB;Change=&quot;$rDiff MB&quot;;Status=if($rDiff -le 0){'✓ Freed'}else{'Increased'}}, [PSCustomObject]@{Metric='3rd-Party Services';Before=$before.Non_MS_Services;After=$snapshot.Non_MS_Services;Change=&quot;$sDiff&quot;;Status=if($sDiff -le 0){'✓ Stripped'}else{'Added'}}, [PSCustomObject]@{Metric='DWM Memory (MB)';Before=$before.DWM_RAM_MB;After=$snapshot.DWM_RAM_MB;Change=&quot;$dDiff MB&quot;;Status=if($dDiff -le 0){'✓ Lean'}else{'Increased'}} ); Write-Host ''; Write-Host '================== OPTIMIZATION SCORECARD ==================' -ForegroundColor Cyan; $comp | Format-Table -AutoSize; $comp | Out-File -FilePath $reportPath; Write-Host ('[Scorecard saved to: ' + $reportPath + ']'); Write-Host '' } }"
-                >
-                    Copy Benchmark Script
-                </button>
-            </div>
-            <pre
-                class="terminal-code-body"
-            ><code>&amp; { $desktop=[Environment]::GetFolderPath('Desktop'); $beforePath=Join-Path $desktop 'Windows-Benchmark-Before.clixml'; $afterPath=Join-Path $desktop 'Windows-Benchmark-After.clixml'; ... # Compares Before &amp; After Metrics and Outputs Scorecard }</code></pre>
-        </div>
-    </div>
-
-    <!-- DYNAMIC COMPATIBILITY & HARDWARE ADVISORY -->
-    <div id="hw-advisory-banner" class="advisory-container"></div>
-
-    <!-- CHRONOLOGICAL PHASES STREAM -->
-    <div class="winopt-steps-grid">
-        <!-- PHASE 1: CLEAN INSTALLATION & RUFUS BLUEPRINT -->
-        <div class="card winopt-step-card">
-            <div class="step-badge-row">
-                <span class="pill-badge phase-pill">PHASE 01</span>
-                <span class="step-title" id="p1-iso-title">Clean ISO &amp; Rufus Deployment</span>
-            </div>
-            <p class="step-desc" id="p1-iso-desc"></p>
-
-            <div class="links-action-bar">
-                <a
-                    id="p1-iso-link"
-                    href="https://www.microsoft.com/software-download/windows10ISO"
-                    target="_blank"
-                    rel="noopener"
-                    class="link-chip-large"
-                >
-                    Download ISO ↗
-                </a>
-                <a href="https://rufus.ie/" target="_blank" rel="noopener" class="link-chip-large highlight">
-                    Download Rufus Official ↗
-                </a>
-            </div>
-
-            <div class="step-content-box">
-                <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px">
-                    Step 1A: Exact Rufus Configuration (USB Preparation):
+                <div>
+                    <h1 style="font-size: 1.15rem; font-weight: 800; margin: 0">
+                        Windows Playbook &amp; Hardware Tuning
+                    </h1>
+                    <p
+                        style="
+                            font-size: 0.75rem;
+                            color: var(--text-secondary);
+                            margin: 0;
+                            font-family: var(--font-mono);
+                        "
+                    >
+                        Zero-bloat deployment, DDU driver hygiene, BIOS configuration &amp; verified low-latency setup
+                    </p>
                 </div>
-                <div id="p1-rufus-options"></div>
             </div>
 
-            <div class="step-content-box">
-                <div
-                    style="
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        flex-wrap: wrap;
-                        gap: 6px;
-                    "
-                >
-                    <strong style="color: var(--text-primary)">Step 1B: Boot USB &amp; 100% Clean Drive Wipe:</strong>
-                    <span class="pill-badge" style="font-size: 0.65rem">Purges Dirty OEM Partitions</span>
-                </div>
-                <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 4px 0 0 0; line-height: 1.45">
-                    <strong>Safest Method:</strong> Boot from your Rufus USB. On the
-                    <em>&ldquo;Where do you want to install Windows?&rdquo;</em> screen, delete every partition
-                    belonging to your OS drive until only <strong>Unallocated Space</strong> remains, then click
-                    <strong>Next</strong>. <br /><strong>If converting an older MBR disk to GPT:</strong> Press
-                    <kbd>Shift</kbd> + <kbd>F10</kbd>, then run these interactive commands one by one (verify the disk
-                    number by size before running <code>clean</code>!):
-                </p>
-                <div class="terminal-code-window" style="margin-top: 6px">
-                    <div class="terminal-bar">
-                        <div class="terminal-badge">
-                            <span class="terminal-dot"></span>
-                            <span class="terminal-title">Diskpart Interactive Steps (Type Each Line)</span>
+            <div class="winopt-hero-workbench">
+                <!-- LEFT: 2x4 HARDWARE SELECTORS MATRIX -->
+                <div class="winopt-profile-selectors">
+                    <div class="selector-field">
+                        <label for="winopt-form-select">FORM FACTOR</label>
+                        <div class="select-wrapper">
+                            <select id="winopt-form-select" class="winopt-select">
+                                <option value="desktop" selected>Desktop PC</option>
+                                <option value="laptop">Laptop / Notebook</option>
+                            </select>
                         </div>
                     </div>
-                    <pre
-                        class="terminal-code-body"
-                    ><code>diskpart ➔ list disk ➔ select disk X ➔ clean ➔ convert gpt ➔ exit</code></pre>
+                    <div class="selector-field">
+                        <label for="winopt-os-select">OS TARGET</label>
+                        <div class="select-wrapper">
+                            <select id="winopt-os-select" class="winopt-select">
+                                <option value="win10" selected>Windows 10 (22H2 / LTSC)</option>
+                                <option value="win11">Windows 11 (23H2 / 24H2)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="selector-field">
+                        <label for="winopt-storage-select">OS DRIVE TYPE</label>
+                        <div class="select-wrapper">
+                            <select id="winopt-storage-select" class="winopt-select">
+                                <option value="nvme" selected>NVMe M.2 SSD</option>
+                                <option value="sata-ssd">SATA 2.5&quot; SSD</option>
+                                <option value="hdd">Mechanical HDD</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="selector-field">
+                        <label for="winopt-network-select">PRIMARY NETWORK</label>
+                        <div class="select-wrapper">
+                            <select id="winopt-network-select" class="winopt-select">
+                                <option value="ethernet" selected>Ethernet (Wired LAN)</option>
+                                <option value="wifi">Wi-Fi (Wireless)</option>
+                                <option value="both">Both (Ethernet + Wi-Fi)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="selector-field">
+                        <label for="winopt-mobo-select">MOTHERBOARD &amp; BIOS PLATFORM</label>
+                        <div class="select-wrapper">
+                            <select id="winopt-mobo-select" class="winopt-select"></select>
+                        </div>
+                    </div>
+
+                    <div class="selector-field">
+                        <label for="winopt-cpu-select">CPU ARCHITECTURE</label>
+                        <div class="select-wrapper">
+                            <select id="winopt-cpu-select" class="winopt-select">
+                                <option value="intel-legacy" selected>
+                                    Intel Monolithic (6th-11th Gen, e.g. i7-9700K)
+                                </option>
+                                <option value="intel-raptor">
+                                    Intel Core 13th/14th Gen Raptor Lake (0x12B Microcode)
+                                </option>
+                                <option value="intel-alder">Intel Core 12th Gen Alder Lake (Hybrid P/E)</option>
+                                <option value="amd-x3d-single">
+                                    AMD Ryzen Single-CCD X3D (5800X3D, 7800X3D, 9800X3D)
+                                </option>
+                                <option value="amd-x3d-dual">AMD Ryzen Dual-CCD X3D (7900X3D, 7950X3D, 9950X3D)</option>
+                                <option value="amd-standard">AMD Ryzen Standard (Non-X3D AM4 / AM5)</option>
+                                <option value="intel-core-ultra">
+                                    Intel Core Ultra (Series 1 / 2 Meteor/Arrow/Lunar Lake)
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="selector-field">
+                        <label for="winopt-gpu-select">GRAPHICS CARD</label>
+                        <div class="select-wrapper">
+                            <select id="winopt-gpu-select" class="winopt-select"></select>
+                        </div>
+                    </div>
+
+                    <div class="selector-field">
+                        <label for="winopt-ram-select">MEMORY (RAM) PROFILE</label>
+                        <div class="select-wrapper">
+                            <select id="winopt-ram-select" class="winopt-select"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: EXACT DETECTED HARDWARE SUMMARY (PERSISTED) -->
+                <div class="winopt-exact-setup-card" id="winopt-exact-setup-card">
+                    <div class="exact-setup-header">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                            <span class="exact-setup-title">YOUR EXACT SETUP</span>
+                            <span class="pill-badge" id="winopt-exact-status-badge">Manual Profile</span>
+                        </div>
+                        <div class="exact-setup-actions">
+                            <button type="button" class="btn-action-pill" id="winopt-exact-copy-btn">Copy</button>
+                            <button
+                                type="button"
+                                class="btn-action-pill is-hidden"
+                                id="winopt-exact-clear-btn"
+                                title="Clear saved hardware string"
+                            >
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div class="exact-setup-grid" id="winopt-exact-specs-list"></div>
                 </div>
             </div>
-
-            <div class="step-content-box" id="p1-oobe-guide"></div>
         </div>
 
-        <!-- PHASE 2: BIOS UPDATE & MOTHERBOARD TUNING -->
-        <div class="card winopt-step-card">
-            <div class="step-badge-row">
-                <span class="pill-badge phase-pill">PHASE 02</span>
-                <span class="step-title">Motherboard BIOS Update &amp; Hardware Tuning</span>
+        <!-- HARDWARE DETECTIVE TERMINAL SCANNER -->
+        <div class="card spec-scanner-card">
+            <div class="spec-scanner-header">
+                <div style="display: flex; align-items: center; gap: 8px">
+                    <span class="pill-badge">HARDWARE DETECTIVE</span>
+                    <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary)"
+                        >Don't know your exact specs? Run this 1-line diagnostic:</span
+                    >
+                </div>
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono)"
+                    >Detects Model, Serial, BIOS, CPU, GPU, RAM, Storage &amp; Network</span
+                >
             </div>
-            <p class="step-desc">
-                Flashing your motherboard BIOS before installing drivers ensures CPU microcode stability, memory
-                training, and PCIe Resizable BAR support.
+
+            <div class="terminal-code-window" style="margin-top: 6px">
+                <div class="terminal-bar">
+                    <div class="terminal-badge">
+                        <span class="terminal-dot"></span>
+                        <span class="terminal-title">PowerShell (Administrator)</span>
+                    </div>
+                    <button
+                        type="button"
+                        class="btn-action-pill copy-btn-trigger"
+                        data-copy="$sys=Get-CimInstance Win32_SystemEnclosure; $isLap=$false; foreach($c in $sys.ChassisTypes){if($c -in @(8,9,10,11,12,14,18,21,30,31,32)){$isLap=$true}}; if(-not $isLap -and (Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)){$isLap=$true}; $form=if($isLap){'Laptop'}else{'Desktop'}; $cs=Get-CimInstance Win32_ComputerSystem; $model=((@($cs.Manufacturer,$cs.SystemFamily,$cs.Model)|ForEach-Object{(&quot;$_&quot;).Trim()}|Where-Object{$_ -and $_ -notmatch 'O\.E\.M\.|Default string|System Product'})|Select-Object -Unique) -join ' '; $osObj=Get-CimInstance Win32_OperatingSystem; $osStr=((&quot;$($osObj.Caption)&quot; -replace 'Microsoft ','').Trim()+&quot; (Build $($osObj.BuildNumber))&quot;); $bb=Get-CimInstance Win32_BaseBoard; $m=((&quot;$($bb.Manufacturer) $($bb.Product)&quot;).Trim()); $b=Get-CimInstance Win32_BIOS; $bdt=if($b.ReleaseDate){$b.ReleaseDate.ToString('yyyy-MM-dd')}else{'Unknown'}; $biosStr=&quot;$($b.SMBIOSBIOSVersion) ($bdt)&quot;; $sn=(&quot;$($b.SerialNumber)&quot;).Trim(); $cpuObj=Get-CimInstance Win32_Processor|Select-Object -First 1; $c=&quot;$((&quot;$($cpuObj.Name)&quot;).Trim()) ($($cpuObj.NumberOfCores)C/$($cpuObj.NumberOfLogicalProcessors)T)&quot;; $g=(Get-CimInstance Win32_VideoController|Where-Object{$_.Name -notmatch 'Microsoft Basic|Parsec|Virtual|Meta'}|Select-Object -ExpandProperty Name) -join ' / '; $mem=Get-CimInstance Win32_PhysicalMemory; $arr=Get-CimInstance Win32_PhysicalMemoryArray|Select-Object -First 1; $gb=[Math]::Round(($mem|Measure-Object Capacity -Sum).Sum/1GB); $firstMem=$mem|Select-Object -First 1; $spd=if($firstMem.ConfiguredClockSpeed){$firstMem.ConfiguredClockSpeed}else{$firstMem.Speed}; $stk=($mem|Measure-Object).Count; $totSlots=if($arr -and $arr.MemoryDevices -gt $stk){$arr.MemoryDevices}else{$stk}; $sm=$firstMem.SMBIOSMemoryType; $ddr=switch($sm){24{'DDR3'}26{'DDR4'}30{'LPDDR4'}34{'DDR5'}35{'LPDDR5'}default{if($spd -gt 4500){'DDR5'}elseif($spd -gt 2000){'DDR4'}else{'DDR3'}}}; $parts=(($mem|ForEach-Object{((&quot;$($_.Manufacturer) $($_.PartNumber)&quot;).Trim())}|Where-Object{$_ -and $_ -notmatch '^(Unknown|0+|To Be)'})|Select-Object -Unique) -join ', '; $ch=if($stk -gt 1){&quot;Dual-Channel ($stk/$totSlots slots)&quot;}else{&quot;SINGLE-CHANNEL ALERT (1/$totSlots slots)&quot;}; $ramPart=if($parts){&quot; ($parts)&quot;}else{''}; $disk=(Get-PhysicalDisk -ErrorAction SilentlyContinue|ForEach-Object{$t=if($_.BusType -eq 'NVMe'){'NVMe'}elseif($_.MediaType -eq 'SSD'){'SATA-SSD'}else{$_.MediaType}; $dsz=[Math]::Round($_.Size/1GB); &quot;$t $($_.FriendlyName) (${dsz}GB)&quot;}) -join ' / '; $net=(Get-NetAdapter -ErrorAction SilentlyContinue|Where-Object{$_.Status -eq 'Up'}|ForEach-Object{$k=if($_.InterfaceDescription -match 'Wi-Fi|Wireless|802\.11|WLAN'){'Wi-Fi'}else{'Ethernet'}; &quot;$k ($($_.InterfaceDescription))&quot;}) -join ' / '; $out=&quot;FORM: $form | MODEL: $model | OS: $osStr | MOBO: $m | BIOS: $biosStr | SERIAL: $sn | CPU: $c | GPU: $g | RAM: ${gb}GB $ddr @ ${spd}MHz [$ch]$ramPart | DISK: $disk | NET: $net&quot;; Write-Host ''; Write-Host $out -ForegroundColor Green; Set-Clipboard -Value $out"
+                    >
+                        Copy Command
+                    </button>
+                </div>
+                <pre
+                    class="terminal-code-body"
+                ><code>$sys=Get-CimInstance Win32_SystemEnclosure; ... $out="FORM: $form | MODEL: $model | OS: $osStr | MOBO: $m | BIOS: $biosStr | SERIAL: $sn | CPU: $c | GPU: $g | RAM: ... | DISK: $disk | NET: $net"; Write-Host $out -ForegroundColor Green; Set-Clipboard -Value $out</code></pre>
+            </div>
+
+            <div class="spec-paste-bar">
+                <input
+                    type="text"
+                    id="winopt-spec-paste-input"
+                    class="spec-paste-field"
+                    placeholder="Paste command output here to auto-detect and save your exact components..."
+                />
+                <button type="button" id="winopt-spec-parse-btn" class="btn-action-pill" style="white-space: nowrap">
+                    Auto-Fill Menu
+                </button>
+                <span id="winopt-spec-parse-status" style="font-size: 0.75rem; font-family: var(--font-mono)"></span>
+            </div>
+        </div>
+
+        <!-- BENCHMARK LAB -->
+        <div class="card spec-scanner-card">
+            <div class="spec-scanner-header">
+                <div style="display: flex; align-items: center; gap: 8px">
+                    <span class="pill-badge">BENCHMARK LAB</span>
+                    <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary)"
+                        >Telemetry Footprint &amp; Verification Suite:</span
+                    >
+                </div>
+                <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono)"
+                    >Process Footprint &amp; Latency Guide</span
+                >
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 4px 0 0 0; line-height: 1.45">
+                Run this script in PowerShell (Admin). On run 1, it saves
+                <code>Windows-Benchmark-Before.clixml</code> on your Desktop. Complete the playbook, then run it again
+                to calculate resource reductions. <br /><strong>Note on Benchmark Limits:</strong>
+                Windows dynamically scales caches and background services. True stutter elimination is verified via
+                <strong>DPC Latency (under 250 µs in LatencyMon)</strong> and
+                <strong>1% low FPS in games</strong> rather than process counts alone.
             </p>
 
-            <div class="step-content-box">
-                <div class="bios-grid">
-                    <div class="bios-guide-col">
-                        <div style="display: flex; justify-content: space-between; align-items: center">
-                            <strong>Motherboard Flash Utility:</strong>
-                            <span class="pill-badge" id="p2-mobo-tool-name">ASUS (EZ Flash 3)</span>
-                        </div>
-                        <ol class="ordered-step-list">
-                            <li>Format an empty USB drive to <strong>FAT32</strong>.</li>
-                            <li>
-                                Download the latest non-beta BIOS update from your motherboard support page:
-                                <div style="margin: 4px 0">
-                                    <a id="p2-mobo-link" href="#" target="_blank" rel="noopener" class="link-chip"
-                                        >Open Motherboard BIOS Portal ↗</a
-                                    >
-                                </div>
-                            </li>
-                            <li>Extract the BIOS file to the root of the USB drive (run BIOSRenamer if provided).</li>
-                            <li>Restart PC and tap <kbd>Delete</kbd> or <kbd>F2</kbd> to enter UEFI/BIOS.</li>
-                            <li>
-                                Select your flash utility, select the USB file, and let it flash.
-                                <em>Do not power off.</em>
-                            </li>
-                        </ol>
-                        <div class="bios-check-card">
-                            <div class="bios-check-header">
-                                <strong>Not sure if your BIOS is up to date?</strong>
-                                <span
-                                    id="p2-bios-detected-badge"
-                                    class="pill-badge"
-                                    style="display: none; font-size: 0.65rem"
-                                ></span>
-                            </div>
-                            <p class="bios-subtext" style="margin: 0">
-                                Run this in PowerShell to reveal your exact model, current BIOS version, and release
-                                date (auto-copies to clipboard):
-                            </p>
-                            <div class="terminal-code-window">
-                                <div class="terminal-bar">
-                                    <div class="terminal-badge">
-                                        <span class="terminal-dot"></span>
-                                        <span class="terminal-title">PowerShell · Check Model &amp; BIOS</span>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        class="btn-action-pill copy-btn-trigger"
-                                        data-copy="$cs=Get-CimInstance Win32_ComputerSystem; $bb=Get-CimInstance Win32_BaseBoard; $b=Get-CimInstance Win32_BIOS; $dt=if($b.ReleaseDate){$b.ReleaseDate.ToString('yyyy-MM-dd')}else{'Unknown'}; $out=&quot;$($cs.Manufacturer) $($cs.SystemFamily) $($cs.Model) $($bb.Product) | BIOS: $($b.SMBIOSBIOSVersion) ($dt)&quot;; Write-Host ''; Write-Host $out -ForegroundColor Cyan; Set-Clipboard -Value $out"
-                                    >
-                                        Copy
-                                    </button>
-                                </div>
-                                <pre
-                                    class="terminal-code-body"
-                                ><code>$cs=Get-CimInstance Win32_ComputerSystem; $bb=Get-CimInstance Win32_BaseBoard; $b=Get-CimInstance Win32_BIOS; $dt=if($b.ReleaseDate){$b.ReleaseDate.ToString('yyyy-MM-dd')}else{'Unknown'}; $out=&quot;$($cs.Manufacturer) $($cs.SystemFamily) $($cs.Model) $($bb.Product) | BIOS: $($b.SMBIOSBIOSVersion) ($dt)&quot;; Write-Host ''; Write-Host $out -ForegroundColor Cyan; Set-Clipboard -Value $out</code></pre>
-                            </div>
-                            <div class="spec-paste-bar">
-                                <input
-                                    type="text"
-                                    id="p2-bios-paste-input"
-                                    class="spec-paste-field"
-                                    placeholder="Paste output here to search your exact BIOS..."
-                                />
-                                <a
-                                    id="p2-bios-google-link"
-                                    href="https://www.google.com/search?q=motherboard+bios+update+download"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="btn-action-pill highlight"
-                                    style="text-decoration: none"
-                                >
-                                    Search BIOS on Google ↗
-                                </a>
-                            </div>
-                            <p class="bios-subtext" style="margin: 0">
-                                Compare the latest BIOS version &amp; date on the manufacturer&apos;s page against
-                                <strong>Your BIOS</strong> above. If they match, you&apos;re already up to date — skip
-                                flashing!
-                            </p>
-                        </div>
+            <div class="terminal-code-window" style="margin-top: 6px">
+                <div class="terminal-bar">
+                    <div class="terminal-badge">
+                        <span class="terminal-dot"></span>
+                        <span class="terminal-title">PowerShell (Administrator)</span>
                     </div>
-                    <div class="bios-settings-col">
-                        <strong>Mandatory BIOS Settings to Enable:</strong>
-                        <ul class="clean-bullet-list" id="p2-bios-settings-list"></ul>
+                    <button
+                        type="button"
+                        class="btn-action-pill copy-btn-trigger"
+                        data-copy="&amp; { $desktop=[Environment]::GetFolderPath('Desktop'); $beforePath=Join-Path $desktop 'Windows-Benchmark-Before.clixml'; $afterPath=Join-Path $desktop 'Windows-Benchmark-After.clixml'; $reportPath=Join-Path $desktop 'Windows-Benchmark-Report.txt'; $procs=Get-Process; $procCount=$procs.Count; $threadCount=($procs.Threads).Count; $handleCount=($procs | Measure-Object -Property Handles -Sum).Sum; $os=Get-CimInstance Win32_OperatingSystem; $totalRamMB=[Math]::Round($os.TotalVisibleMemorySize/1024,0); $freeRamMB=[Math]::Round($os.FreePhysicalMemory/1024,0); $usedRamMB=$totalRamMB-$freeRamMB; $ramPct=[Math]::Round(($usedRamMB/$totalRamMB)*100,1); $cpu=(Get-CimInstance Win32_Processor).Name.Trim(); $gpu=(Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name) -join ' / '; $nonMsServices=Get-CimInstance Win32_Service | Where-Object { $_.State -eq 'Running' -and $_.PathName -notmatch 'Windows|System32' }; $serviceCount=($nonMsServices | Measure-Object).Count; $dwm=Get-Process dwm -ErrorAction SilentlyContinue; $dwmMemMB=if($dwm){[Math]::Round($dwm.WorkingSet64/1MB,1)}else{0}; $snapshot=[PSCustomObject]@{ Timestamp=(Get-Date).ToString('yyyy-MM-dd HH:mm:ss'); CPU=$cpu; GPU=$gpu; Active_Processes=$procCount; Active_Threads=$threadCount; Open_Handles=$handleCount; Used_RAM_MB=$usedRamMB; Free_RAM_MB=$freeRamMB; RAM_Usage_Pct=$ramPct; Non_MS_Services=$serviceCount; DWM_RAM_MB=$dwmMemMB }; if(-not(Test-Path $beforePath)){ $snapshot | Export-Clixml -Path $beforePath; Write-Host ''; Write-Host '[STEP 1 COMPLETE: BASELINE SAVED TO DESKTOP]' -ForegroundColor Green; $snapshot | Format-List; Write-Host ''; Write-Host 'Complete Phase 1 to Phase 7, then run this command again to see your scorecard!' -ForegroundColor Cyan; Write-Host '' } else { $before=Import-Clixml -Path $beforePath; $snapshot | Export-Clixml -Path $afterPath; $pDiff=$snapshot.Active_Processes-$before.Active_Processes; $tDiff=$snapshot.Active_Threads-$before.Active_Threads; $hDiff=$snapshot.Open_Handles-$before.Open_Handles; $rDiff=$snapshot.Used_RAM_MB-$before.Used_RAM_MB; $sDiff=$snapshot.Non_MS_Services-$before.Non_MS_Services; $dDiff=$snapshot.DWM_RAM_MB-$before.DWM_RAM_MB; $comp=@( [PSCustomObject]@{Metric='Active Processes';Before=$before.Active_Processes;After=$snapshot.Active_Processes;Change=&quot;$pDiff&quot;;Status=if($pDiff -le 0){'✓ Reduced'}else{'Increased'}}, [PSCustomObject]@{Metric='Kernel Threads';Before=$before.Active_Threads;After=$snapshot.Active_Threads;Change=&quot;$tDiff&quot;;Status=if($tDiff -le 0){'✓ Reduced'}else{'Increased'}}, [PSCustomObject]@{Metric='System Handles';Before=$before.Open_Handles;After=$snapshot.Open_Handles;Change=&quot;$hDiff&quot;;Status=if($hDiff -le 0){'✓ Reduced'}else{'Increased'}}, [PSCustomObject]@{Metric='RAM Used (MB)';Before=$before.Used_RAM_MB;After=$snapshot.Used_RAM_MB;Change=&quot;$rDiff MB&quot;;Status=if($rDiff -le 0){'✓ Freed'}else{'Increased'}}, [PSCustomObject]@{Metric='3rd-Party Services';Before=$before.Non_MS_Services;After=$snapshot.Non_MS_Services;Change=&quot;$sDiff&quot;;Status=if($sDiff -le 0){'✓ Stripped'}else{'Added'}}, [PSCustomObject]@{Metric='DWM Memory (MB)';Before=$before.DWM_RAM_MB;After=$snapshot.DWM_RAM_MB;Change=&quot;$dDiff MB&quot;;Status=if($dDiff -le 0){'✓ Lean'}else{'Increased'}} ); Write-Host ''; Write-Host '================== OPTIMIZATION SCORECARD ==================' -ForegroundColor Cyan; $comp | Format-Table -AutoSize; $comp | Out-File -FilePath $reportPath; Write-Host ('[Scorecard saved to: ' + $reportPath + ']'); Write-Host '' } }"
+                    >
+                        Copy Benchmark Script
+                    </button>
+                </div>
+                <pre
+                    class="terminal-code-body"
+                ><code>&amp; { $desktop=[Environment]::GetFolderPath('Desktop'); $beforePath=Join-Path $desktop 'Windows-Benchmark-Before.clixml'; $afterPath=Join-Path $desktop 'Windows-Benchmark-After.clixml'; ... # Compares Before &amp; After Metrics and Outputs Scorecard }</code></pre>
+            </div>
+        </div>
+
+        <!-- DYNAMIC COMPATIBILITY & HARDWARE ADVISORY -->
+        <div id="hw-advisory-banner" class="advisory-container"></div>
+
+        <!-- CHRONOLOGICAL PHASES STREAM -->
+        <div class="winopt-steps-grid">
+            <!-- PHASE 1: CLEAN INSTALLATION & RUFUS BLUEPRINT -->
+            <div class="card winopt-step-card wo-section-anchor" id="wo-section-phase-1">
+                <div class="step-badge-row">
+                    <span class="pill-badge phase-pill">PHASE 01</span>
+                    <span class="step-title" id="p1-iso-title">Clean ISO &amp; Rufus Deployment</span>
+                </div>
+                <p class="step-desc" id="p1-iso-desc"></p>
+
+                <div class="links-action-bar">
+                    <a
+                        id="p1-iso-link"
+                        href="https://www.microsoft.com/software-download/windows10ISO"
+                        target="_blank"
+                        rel="noopener"
+                        class="link-chip-large"
+                    >
+                        Download ISO ↗
+                    </a>
+                    <a href="https://rufus.ie/" target="_blank" rel="noopener" class="link-chip-large highlight">
+                        Download Rufus Official ↗
+                    </a>
+                </div>
+
+                <div class="step-content-box">
+                    <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 4px">
+                        Step 1A: Exact Rufus Configuration (USB Preparation):
+                    </div>
+                    <div id="p1-rufus-options"></div>
+                </div>
+
+                <div class="step-content-box">
+                    <div
+                        style="
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            flex-wrap: wrap;
+                            gap: 6px;
+                        "
+                    >
+                        <strong style="color: var(--text-primary)"
+                            >Step 1B: Boot USB &amp; 100% Clean Drive Wipe:</strong
+                        >
+                        <span class="pill-badge" style="font-size: 0.65rem">Purges Dirty OEM Partitions</span>
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 4px 0 0 0; line-height: 1.45">
+                        <strong>Safest Method:</strong> Boot from your Rufus USB. On the
+                        <em>&ldquo;Where do you want to install Windows?&rdquo;</em> screen, delete every partition
+                        belonging to your OS drive until only <strong>Unallocated Space</strong> remains, then click
+                        <strong>Next</strong>. <br /><strong>If converting an older MBR disk to GPT:</strong> Press
+                        <kbd>Shift</kbd> + <kbd>F10</kbd>, then run these interactive commands one by one (verify the
+                        disk number by size before running <code>clean</code>!):
+                    </p>
+                    <div class="terminal-code-window" style="margin-top: 6px">
+                        <div class="terminal-bar">
+                            <div class="terminal-badge">
+                                <span class="terminal-dot"></span>
+                                <span class="terminal-title">Diskpart Interactive Steps (Type Each Line)</span>
+                            </div>
+                        </div>
+                        <pre
+                            class="terminal-code-body"
+                        ><code>diskpart ➔ list disk ➔ select disk X ➔ clean ➔ convert gpt ➔ exit</code></pre>
                     </div>
                 </div>
 
-                <div
-                    id="p2-ram-guide-mount"
-                    class="step-content-box"
-                    style="border-left: 3px solid var(--accent-brand); margin-top: 8px"
-                >
+                <div class="step-content-box" id="p1-oobe-guide"></div>
+            </div>
+
+            <!-- PHASE 2: BIOS UPDATE & MOTHERBOARD TUNING -->
+            <div class="card winopt-step-card wo-section-anchor" id="wo-section-phase-2">
+                <div class="step-badge-row">
+                    <span class="pill-badge phase-pill">PHASE 02</span>
+                    <span class="step-title">Motherboard BIOS Update &amp; Hardware Tuning</span>
+                </div>
+                <p class="step-desc">
+                    Flashing your motherboard BIOS before installing drivers ensures CPU microcode stability, memory
+                    training, and PCIe Resizable BAR support.
+                </p>
+
+                <div class="step-content-box">
+                    <div class="bios-grid">
+                        <div class="bios-guide-col">
+                            <div style="display: flex; justify-content: space-between; align-items: center">
+                                <strong>Motherboard Flash Utility:</strong>
+                                <span class="pill-badge" id="p2-mobo-tool-name">ASUS (EZ Flash 3)</span>
+                            </div>
+                            <ol class="ordered-step-list">
+                                <li>Format an empty USB drive to <strong>FAT32</strong>.</li>
+                                <li>
+                                    Download the latest non-beta BIOS update from your motherboard support page:
+                                    <div style="margin: 4px 0">
+                                        <a id="p2-mobo-link" href="#" target="_blank" rel="noopener" class="link-chip"
+                                            >Open Motherboard BIOS Portal ↗</a
+                                        >
+                                    </div>
+                                </li>
+                                <li>
+                                    Extract the BIOS file to the root of the USB drive (run BIOSRenamer if provided).
+                                </li>
+                                <li>Restart PC and tap <kbd>Delete</kbd> or <kbd>F2</kbd> to enter UEFI/BIOS.</li>
+                                <li>
+                                    Select your flash utility, select the USB file, and let it flash.
+                                    <em>Do not power off.</em>
+                                </li>
+                            </ol>
+                            <div class="bios-check-card">
+                                <div class="bios-check-header">
+                                    <strong>Not sure if your BIOS is up to date?</strong>
+                                    <span
+                                        id="p2-bios-detected-badge"
+                                        class="pill-badge"
+                                        style="display: none; font-size: 0.65rem"
+                                    ></span>
+                                </div>
+                                <p class="bios-subtext" style="margin: 0">
+                                    Run this in PowerShell to reveal your exact model, current BIOS version, and release
+                                    date (auto-copies to clipboard):
+                                </p>
+                                <div class="terminal-code-window">
+                                    <div class="terminal-bar">
+                                        <div class="terminal-badge">
+                                            <span class="terminal-dot"></span>
+                                            <span class="terminal-title">PowerShell · Check Model &amp; BIOS</span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            class="btn-action-pill copy-btn-trigger"
+                                            data-copy="$cs=Get-CimInstance Win32_ComputerSystem; $bb=Get-CimInstance Win32_BaseBoard; $b=Get-CimInstance Win32_BIOS; $dt=if($b.ReleaseDate){$b.ReleaseDate.ToString('yyyy-MM-dd')}else{'Unknown'}; $out=&quot;$($cs.Manufacturer) $($cs.SystemFamily) $($cs.Model) $($bb.Product) | BIOS: $($b.SMBIOSBIOSVersion) ($dt)&quot;; Write-Host ''; Write-Host $out -ForegroundColor Cyan; Set-Clipboard -Value $out"
+                                        >
+                                            Copy
+                                        </button>
+                                    </div>
+                                    <pre
+                                        class="terminal-code-body"
+                                    ><code>$cs=Get-CimInstance Win32_ComputerSystem; $bb=Get-CimInstance Win32_BaseBoard; $b=Get-CimInstance Win32_BIOS; $dt=if($b.ReleaseDate){$b.ReleaseDate.ToString('yyyy-MM-dd')}else{'Unknown'}; $out=&quot;$($cs.Manufacturer) $($cs.SystemFamily) $($cs.Model) $($bb.Product) | BIOS: $($b.SMBIOSBIOSVersion) ($dt)&quot;; Write-Host ''; Write-Host $out -ForegroundColor Cyan; Set-Clipboard -Value $out</code></pre>
+                                </div>
+                                <div class="spec-paste-bar">
+                                    <input
+                                        type="text"
+                                        id="p2-bios-paste-input"
+                                        class="spec-paste-field"
+                                        placeholder="Paste output here to search your exact BIOS..."
+                                    />
+                                    <a
+                                        id="p2-bios-google-link"
+                                        href="https://www.google.com/search?q=motherboard+bios+update+download"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="btn-action-pill highlight"
+                                        style="text-decoration: none"
+                                    >
+                                        Search BIOS on Google ↗
+                                    </a>
+                                </div>
+                                <p class="bios-subtext" style="margin: 0">
+                                    Compare the latest BIOS version &amp; date on the manufacturer&apos;s page against
+                                    <strong>Your BIOS</strong> above. If they match, you&apos;re already up to date —
+                                    skip flashing!
+                                </p>
+                            </div>
+                        </div>
+                        <div class="bios-settings-col">
+                            <strong>Mandatory BIOS Settings to Enable:</strong>
+                            <ul class="clean-bullet-list" id="p2-bios-settings-list"></ul>
+                        </div>
+                    </div>
+
+                    <div
+                        id="p2-ram-guide-mount"
+                        class="step-content-box"
+                        style="border-left: 3px solid var(--accent-brand); margin-top: 8px"
+                    >
+                        <div
+                            style="
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: center;
+                                flex-wrap: wrap;
+                                gap: 8px;
+                            "
+                        >
+                            <strong style="color: var(--text-primary)"
+                                >Motherboard RAM Slot Placement (Daisy-Chain Signal Integrity):</strong
+                            >
+                            <span class="pill-badge" style="font-size: 0.65rem">Slots A2 &amp; B2 (2 &amp; 4)</span>
+                        </div>
+                        <p
+                            style="
+                                font-size: 0.75rem;
+                                color: var(--text-secondary);
+                                margin: 4px 0 0 0;
+                                line-height: 1.45;
+                            "
+                        >
+                            Nearly all consumer motherboards utilize a <strong>Daisy-Chain memory trace layout</strong>.
+                            Traces route from the CPU socket directly to Slot 2, then continue to Slot 4.
+                        </p>
+                        <ul class="clean-bullet-list" style="margin-top: 6px">
+                            <li>
+                                <strong>Always install 2 sticks in Slots 2 and 4 (labeled A2 and B2):</strong> Counting
+                                away from CPU: <em>[CPU] ➔ Empty (A1) ➔ Stick (A2) ➔ Empty (B1) ➔ Stick (B2)</em>.
+                            </li>
+                            <li>
+                                <strong>Why this matters:</strong> Placing sticks in Slots 1 and 3 leaves open,
+                                unterminated trace stubs. Signal reflections bounce back along the PCB, causing memory
+                                instability and game crashes.
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="step-content-box" style="margin-top: 8px; border-left: 3px solid var(--accent-brand)">
+                        <strong style="color: var(--text-primary)"
+                            >Anti-Cheat Compatibility Guardrail (Riot Vanguard &amp; EasyAntiCheat):</strong
+                        >
+                        <p
+                            style="
+                                font-size: 0.74rem;
+                                color: var(--text-secondary);
+                                margin: 4px 0 0 0;
+                                line-height: 1.45;
+                            "
+                        >
+                            If you play <strong>League of Legends, Valorant, Fortnite, or Apex</strong>: <br />•
+                            <strong>Secure Boot:</strong> Must be set to
+                            <strong>Enabled (Standard/Windows UEFI Mode)</strong>. <br />•
+                            <strong>TPM 2.0 (Intel PTT / AMD fTPM):</strong> Must remain <strong>Enabled</strong>.
+                            <br />• <strong>CSM:</strong> Must be <strong>Disabled (Pure UEFI)</strong>. If CSM is
+                            turned on, Vanguard rejects the boot environment (Error VAN 9003).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHASE 3: FIRST-BOOT SAFETY NETS & DRIVER LOCK -->
+            <div class="card winopt-step-card wo-section-anchor" id="wo-section-phase-3">
+                <div class="step-badge-row">
+                    <span class="pill-badge phase-pill">PHASE 03</span>
+                    <span class="step-title">Safety Nets, Checkpoints &amp; Driver Lock</span>
+                </div>
+                <p class="step-desc">
+                    Create an instant system restore checkpoint and block Windows Update from replacing your clean
+                    display drivers with outdated generic OEM drivers.
+                </p>
+
+                <div class="action-revert-pair">
+                    <div class="terminal-code-window">
+                        <div class="terminal-bar">
+                            <div class="terminal-badge">
+                                <span class="terminal-dot"></span>
+                                <span class="terminal-title"
+                                    >PowerShell (Admin) · Action 1: Create System Restore Point</span
+                                >
+                            </div>
+                            <button
+                                type="button"
+                                class="btn-action-pill copy-btn-trigger"
+                                data-copy="Enable-ComputerRestore -Drive 'C:\'; Checkpoint-Computer -Description 'FreshInstall-Clean' -RestorePointType 'MODIFY_SETTINGS'"
+                            >
+                                Copy
+                            </button>
+                        </div>
+                        <pre
+                            class="terminal-code-body"
+                        ><code>Enable-ComputerRestore -Drive "C:\"; Checkpoint-Computer -Description "FreshInstall-Clean" -RestorePointType "MODIFY_SETTINGS"</code></pre>
+                    </div>
+
+                    <div class="revert-box">
+                        <div
+                            style="
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: center;
+                                flex-wrap: wrap;
+                                gap: 4px;
+                            "
+                        >
+                            <span class="revert-title">How to Roll Back / Undo:</span>
+                            <button
+                                type="button"
+                                class="btn-text-link copy-btn-trigger"
+                                data-copy="SystemPropertiesProtection"
+                            >
+                                Copy Run Command
+                            </button>
+                        </div>
+                        <span class="revert-text">
+                            Press <kbd>Win</kbd> + <kbd>R</kbd>, type <code>SystemPropertiesProtection</code>, press
+                            Enter, and click <strong>"System Restore"</strong>.
+                        </span>
+                    </div>
+                </div>
+
+                <div class="action-revert-pair" style="margin-top: 10px">
+                    <div class="terminal-code-window">
+                        <div class="terminal-bar">
+                            <div class="terminal-badge">
+                                <span class="terminal-dot"></span>
+                                <span class="terminal-title"
+                                    >Command Prompt (Admin) · Action 2: Block Driver Overwrite</span
+                                >
+                            </div>
+                            <button
+                                type="button"
+                                class="btn-action-pill copy-btn-trigger"
+                                data-copy='reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v ExcludeWUDriversInQualityUpdate /t REG_DWORD /d 1 /f'
+                            >
+                                Copy
+                            </button>
+                        </div>
+                        <pre
+                            class="terminal-code-body"
+                        ><code>reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v ExcludeWUDriversInQualityUpdate /t REG_DWORD /d 1 /f</code></pre>
+                    </div>
+
+                    <div class="revert-box">
+                        <div
+                            style="
+                                display: flex;
+                                justify-content: space-between;
+                                align-items: center;
+                                flex-wrap: wrap;
+                                gap: 4px;
+                            "
+                        >
+                            <span class="revert-title">How to Revert / Undo:</span>
+                            <button
+                                type="button"
+                                class="btn-text-link copy-btn-trigger"
+                                data-copy='reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v ExcludeWUDriversInQualityUpdate /f'
+                            >
+                                Copy Revert Command
+                            </button>
+                        </div>
+                        <span class="revert-text">
+                            Restores driver auto-updates:
+                            <code
+                                >reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v
+                                ExcludeWUDriversInQualityUpdate /f</code
+                            >
+                        </span>
+                    </div>
+                </div>
+                <div class="action-revert-pair" style="margin-top: 10px">
+                    <div class="terminal-code-window">
+                        <div class="terminal-bar">
+                            <div class="terminal-badge">
+                                <span class="terminal-dot"></span>
+                                <span class="terminal-title">PowerShell (Admin) · System Integrity Repair</span>
+                            </div>
+                            <button
+                                type="button"
+                                class="btn-action-pill copy-btn-trigger"
+                                data-copy="DISM.exe /Online /Cleanup-image /Restorehealth; sfc /scannow"
+                            >
+                                Copy
+                            </button>
+                        </div>
+                        <pre
+                            class="terminal-code-body"
+                        ><code>DISM.exe /Online /Cleanup-image /Restorehealth; sfc /scannow</code></pre>
+                    </div>
+                    <div class="revert-box">
+                        <span class="revert-title">What this does:</span>
+                        <span class="revert-text">
+                            DISM repairs the local Windows Component Store (WinSxS) using clean Microsoft images. SFC
+                            then repairs active system binaries against that clean store.
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHASE 4: DDU DEEP CLEAN, DRIVERS & GRAPHICS CALIBRATION -->
+            <div class="card winopt-step-card wo-section-anchor" id="wo-section-phase-4">
+                <div class="step-badge-row">
+                    <span class="pill-badge phase-pill">PHASE 04</span>
+                    <span class="step-title">DDU Safe Mode Deep Clean &amp; Graphics Calibration</span>
+                </div>
+                <p class="step-desc">
+                    Display Driver Uninstaller (DDU) eliminates remnant display drivers, broken shader caches, and audio
+                    conflicts before clean installation.
+                </p>
+
+                <div class="step-content-box">
                     <div
                         style="
                             display: flex;
@@ -401,630 +787,449 @@
                         "
                     >
                         <strong style="color: var(--text-primary)"
-                            >Motherboard RAM Slot Placement (Daisy-Chain Signal Integrity):</strong
+                            >Step 1: Driver Preparation (Do This While Connected):</strong
                         >
-                        <span class="pill-badge" style="font-size: 0.65rem">Slots A2 &amp; B2 (2 &amp; 4)</span>
-                    </div>
-                    <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 4px 0 0 0; line-height: 1.45">
-                        Nearly all consumer motherboards utilize a <strong>Daisy-Chain memory trace layout</strong>.
-                        Traces route from the CPU socket directly to Slot 2, then continue to Slot 4.
-                    </p>
-                    <ul class="clean-bullet-list" style="margin-top: 6px">
-                        <li>
-                            <strong>Always install 2 sticks in Slots 2 and 4 (labeled A2 and B2):</strong> Counting away
-                            from CPU: <em>[CPU] ➔ Empty (A1) ➔ Stick (A2) ➔ Empty (B1) ➔ Stick (B2)</em>.
-                        </li>
-                        <li>
-                            <strong>Why this matters:</strong> Placing sticks in Slots 1 and 3 leaves open, unterminated
-                            trace stubs. Signal reflections bounce back along the PCB, causing memory instability and
-                            game crashes.
-                        </li>
-                    </ul>
-                </div>
-                <div class="step-content-box" style="margin-top: 8px; border-left: 3px solid var(--accent-brand)">
-                    <strong style="color: var(--text-primary)"
-                        >Anti-Cheat Compatibility Guardrail (Riot Vanguard &amp; EasyAntiCheat):</strong
-                    >
-                    <p style="font-size: 0.74rem; color: var(--text-secondary); margin: 4px 0 0 0; line-height: 1.45">
-                        If you play <strong>League of Legends, Valorant, Fortnite, or Apex</strong>: <br />•
-                        <strong>Secure Boot:</strong> Must be set to
-                        <strong>Enabled (Standard/Windows UEFI Mode)</strong>. <br />•
-                        <strong>TPM 2.0 (Intel PTT / AMD fTPM):</strong> Must remain <strong>Enabled</strong>. <br />•
-                        <strong>CSM:</strong> Must be <strong>Disabled (Pure UEFI)</strong>. If CSM is turned on,
-                        Vanguard rejects the boot environment (Error VAN 9003).
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- PHASE 3: FIRST-BOOT SAFETY NETS & DRIVER LOCK -->
-        <div class="card winopt-step-card">
-            <div class="step-badge-row">
-                <span class="pill-badge phase-pill">PHASE 03</span>
-                <span class="step-title">Safety Nets, Checkpoints &amp; Driver Lock</span>
-            </div>
-            <p class="step-desc">
-                Create an instant system restore checkpoint and block Windows Update from replacing your clean display
-                drivers with outdated generic OEM drivers.
-            </p>
-
-            <div class="action-revert-pair">
-                <div class="terminal-code-window">
-                    <div class="terminal-bar">
-                        <div class="terminal-badge">
-                            <span class="terminal-dot"></span>
-                            <span class="terminal-title"
-                                >PowerShell (Admin) · Action 1: Create System Restore Point</span
+                        <div style="display: flex; gap: 6px">
+                            <a
+                                href="https://www.wagnardsoft.com/display-driver-uninstaller-ddu-"
+                                target="_blank"
+                                rel="noopener"
+                                class="link-chip"
+                                >Download DDU (v18+) ↗</a
                             >
                         </div>
-                        <button
-                            type="button"
-                            class="btn-action-pill copy-btn-trigger"
-                            data-copy="Enable-ComputerRestore -Drive 'C:\'; Checkpoint-Computer -Description 'FreshInstall-Clean' -RestorePointType 'MODIFY_SETTINGS'"
-                        >
-                            Copy
-                        </button>
                     </div>
-                    <pre
-                        class="terminal-code-body"
-                    ><code>Enable-ComputerRestore -Drive "C:\"; Checkpoint-Computer -Description "FreshInstall-Clean" -RestorePointType "MODIFY_SETTINGS"</code></pre>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0">
+                        Download the official driver installer matched to your GPU below. Save DDU and the driver
+                        installer to your local drive or USB before beginning.
+                    </p>
                 </div>
 
-                <div class="revert-box">
+                <div id="p4-ddu-protocol-mount" class="step-content-box">
+                    <strong style="color: var(--text-primary)">Step 2: DDU Safe Mode Deep Clean Protocol:</strong>
+                    <ol class="ordered-step-list">
+                        <li>
+                            <strong>DISCONNECT FROM THE INTERNET:</strong> Unplug Ethernet or disable Wi-Fi. (Remain
+                            offline until Step 4 is complete).
+                        </li>
+                        <li>
+                            <strong>Reboot into Safe Mode:</strong> Hold <kbd>Shift</kbd> while clicking Restart in
+                            Start Menu ➔ Troubleshoot ➔ Advanced Options ➔ Startup Settings ➔ Restart ➔ Press
+                            <kbd>4</kbd> (Enable Safe Mode).
+                        </li>
+                        <li>
+                            <strong>Launch DDU in Safe Mode:</strong>
+                            <ul class="clean-bullet-list" style="margin-top: 4px">
+                                <li>
+                                    <strong>iGPU Clean (if on desktop):</strong> Select device type
+                                    <strong>GPU</strong> ➔ Select <strong>Intel</strong> ➔ Click
+                                    <em>"Clean and do NOT restart"</em>.
+                                </li>
+                                <li>
+                                    <strong>Dedicated GPU Clean:</strong> Select device type <strong>GPU</strong> ➔
+                                    Select your card vendor (NVIDIA / AMD) ➔ Click <strong>"Clean and Restart"</strong>.
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            Your PC reboots into normal Windows with generic basic display drivers.
+                            <strong>Stay offline.</strong> Run your downloaded GPU installer executable.
+                        </li>
+                    </ol>
+                </div>
+
+                <div id="hw-dynamic-content" class="step-content-box"></div>
+
+                <!-- STEP 3: DISPLAY & 3D SETTINGS CALIBRATION -->
+                <div class="step-content-box" style="margin-top: 4px">
                     <div
                         style="
                             display: flex;
                             justify-content: space-between;
                             align-items: center;
                             flex-wrap: wrap;
-                            gap: 4px;
+                            gap: 8px;
                         "
                     >
-                        <span class="revert-title">How to Roll Back / Undo:</span>
-                        <button
-                            type="button"
-                            class="btn-text-link copy-btn-trigger"
-                            data-copy="SystemPropertiesProtection"
+                        <strong style="color: var(--text-primary)" id="p4-driver-control-title"
+                            >Step 3: Display Calibration &amp; Driver 3D Engine:</strong
                         >
-                            Copy Run Command
-                        </button>
+                        <span class="pill-badge" id="p4-driver-control-badge" style="font-size: 0.65rem"
+                            >Dynamic Calibration</span
+                        >
                     </div>
-                    <span class="revert-text">
-                        Press <kbd>Win</kbd> + <kbd>R</kbd>, type <code>SystemPropertiesProtection</code>, press Enter,
-                        and click <strong>"System Restore"</strong>.
-                    </span>
+                    <p
+                        style="font-size: 0.75rem; color: var(--text-secondary); margin: 4px 0 6px 0; line-height: 1.45"
+                        id="p4-driver-control-desc"
+                    >
+                        Follow the prerequisite display setup before applying the 3D settings matrix below:
+                    </p>
+
+                    <div id="p4-display-prereqs-mount" style="width: 100%; margin-top: 8px"></div>
+                    <div id="p4-hags-mount" style="width: 100%; margin-top: 10px"></div>
+                    <div id="p4-driver-settings-table-mount" style="width: 100%; margin-top: 14px"></div>
                 </div>
             </div>
 
-            <div class="action-revert-pair" style="margin-top: 10px">
+            <!-- PHASE 5: CHRIS TITUS WINUTIL BLUEPRINT -->
+            <div class="card winopt-step-card wo-section-anchor" id="wo-section-phase-5">
+                <div class="step-badge-row">
+                    <span class="pill-badge phase-pill">PHASE 05</span>
+                    <span class="step-title">Chris Titus WinUtil Companion Blueprint</span>
+                </div>
+                <p class="step-desc">
+                    Connect your Ethernet cable now. Launch CTT WinUtil in PowerShell, then click any section below to
+                    mirror the exact checkboxes.
+                    <strong>Green [✓ SET ON]</strong> buttons are safe to check, <strong>Red [✕ LEAVE OFF]</strong> must
+                    stay unchecked, and <strong>Yellow [⚡ OPTIONAL]</strong> are for specific setups.
+                </p>
+
                 <div class="terminal-code-window">
                     <div class="terminal-bar">
                         <div class="terminal-badge">
                             <span class="terminal-dot"></span>
-                            <span class="terminal-title"
-                                >Command Prompt (Admin) · Action 2: Block Driver Overwrite</span
-                            >
+                            <span class="terminal-title">PowerShell (Administrator) · Launch CTT WinUtil</span>
                         </div>
                         <button
                             type="button"
                             class="btn-action-pill copy-btn-trigger"
-                            data-copy='reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v ExcludeWUDriversInQualityUpdate /t REG_DWORD /d 1 /f'
+                            data-copy="iwr -useb https://christitus.com/win | iex"
                         >
-                            Copy
+                            Copy Command
                         </button>
                     </div>
-                    <pre
-                        class="terminal-code-body"
-                    ><code>reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v ExcludeWUDriversInQualityUpdate /t REG_DWORD /d 1 /f</code></pre>
+                    <pre class="terminal-code-body"><code>iwr -useb https://christitus.com/win | iex</code></pre>
                 </div>
 
-                <div class="revert-box">
+                <div style="display: flex; justify-content: flex-end; margin-top: 4px">
+                    <button type="button" class="btn-action-pill" id="wo-ctt-toggle-all">Collapse All Sections</button>
+                </div>
+
+                <div class="ctt-workbench-layout">
+                    <div class="ctt-column">
+                        <div class="ctt-accordion" id="acc-ctt-essential">
+                            <button type="button" class="ctt-accordion-header open" data-target="ctt-box-essential">
+                                <div class="acc-title-group">
+                                    <span class="acc-chevron">▾</span>
+                                    <span>Essential Tweaks (Exact CTT Mirror)</span>
+                                </div>
+                                <span class="pill-badge" style="font-size: 0.65rem">18 Items</span>
+                            </button>
+                            <div class="ctt-accordion-body" id="ctt-box-essential" style="display: flex"></div>
+                        </div>
+
+                        <div class="ctt-accordion" id="acc-ctt-advanced" style="margin-top: 10px">
+                            <button type="button" class="ctt-accordion-header open" data-target="ctt-box-advanced">
+                                <div class="acc-title-group">
+                                    <span class="acc-chevron">▾</span>
+                                    <span>Advanced Tweaks — CAUTION</span>
+                                </div>
+                                <span class="pill-badge" style="font-size: 0.65rem">20 Items</span>
+                            </button>
+                            <div class="ctt-accordion-body" id="ctt-box-advanced" style="display: flex"></div>
+                        </div>
+                    </div>
+
+                    <div class="ctt-column">
+                        <div class="ctt-accordion" id="acc-ctt-preferences">
+                            <button type="button" class="ctt-accordion-header open" data-target="ctt-box-preferences">
+                                <div class="acc-title-group">
+                                    <span class="acc-chevron">▾</span>
+                                    <span>Customize Preferences (Toggles)</span>
+                                </div>
+                                <span class="pill-badge" style="font-size: 0.65rem">24 Items</span>
+                            </button>
+                            <div class="ctt-accordion-body" id="ctt-box-preferences" style="display: flex"></div>
+                        </div>
+
+                        <div class="ctt-accordion" id="acc-ctt-features" style="margin-top: 10px">
+                            <button type="button" class="ctt-accordion-header open" data-target="ctt-box-features">
+                                <div class="acc-title-group">
+                                    <span class="acc-chevron">▾</span>
+                                    <span>Config Tab ➔ Features (.NET, DirectPlay &amp; WSL)</span>
+                                </div>
+                                <span class="pill-badge" style="font-size: 0.65rem">9 Items</span>
+                            </button>
+                            <div class="ctt-accordion-body" id="ctt-box-features" style="display: flex"></div>
+                        </div>
+
+                        <div class="ctt-section-container" style="margin-top: 10px">
+                            <div class="ctt-section-title">
+                                <span>DNS Benchmark (UDP Port 53 Latency Test)</span>
+                                <span class="pill-badge" style="font-size: 0.65rem">Benchmark Script</span>
+                            </div>
+                            <p
+                                style="
+                                    font-size: 0.74rem;
+                                    color: var(--text-secondary);
+                                    margin: 4px 0 6px 0;
+                                    line-height: 1.45;
+                                "
+                            >
+                                Run this script in PowerShell to test your actual UDP latency across top public
+                                resolvers:
+                            </p>
+
+                            <div class="terminal-code-window">
+                                <div class="terminal-bar">
+                                    <div class="terminal-badge">
+                                        <span class="terminal-dot"></span>
+                                        <span class="terminal-title">PowerShell (Admin) · DNS Benchmark</span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn-action-pill copy-btn-trigger"
+                                        data-copy="$s=@([PSCustomObject]@{N='Cloudflare';I='1.1.1.1'},[PSCustomObject]@{N='Quad9';I='9.9.9.9'},[PSCustomObject]@{N='Google';I='8.8.8.8'},[PSCustomObject]@{N='AdGuard';I='94.140.14.14'},[PSCustomObject]@{N='OpenDNS';I='208.67.222.222'},[PSCustomObject]@{N='Control D';I='76.76.2.0'}); $d=@('cloudflare.com','steampowered.com','google.com','microsoft.com','riotgames.com'); Write-Host '--- RUNNING DNS BENCHMARK OVER RAW UDP ---' -ForegroundColor Cyan; $res=foreach($srv in $s){ $times=@(); for($i=0;$i -lt 3;$i++){ foreach($dom in $d){ try{ $sw=[System.Diagnostics.Stopwatch]::StartNew(); $null=Resolve-DnsName -Name $dom -Server $srv.I -Type A -QuickTimeout -DnsOnly -ErrorAction Stop; $sw.Stop(); $times+=$sw.Elapsed.TotalMilliseconds }catch{} } }; $avg=if($times.Count -gt 0){[Math]::Round(($times | Measure-Object -Average).Average, 1)}else{999}; [PSCustomObject]@{ Provider=$srv.N; IP=$srv.I; 'Avg(ms)'=$avg } }; $res | Sort-Object 'Avg(ms)' | Format-Table -AutoSize"
+                                    >
+                                        Copy Benchmark
+                                    </button>
+                                </div>
+                                <pre
+                                    class="terminal-code-body"
+                                ><code>$s=@([PSCustomObject]@{N='Cloudflare';I='1.1.1.1'},[PSCustomObject]@{N='Quad9';I='9.9.9.9'},[PSCustomObject]@{N='Google';I='8.8.8.8'},[PSCustomObject]@{N='AdGuard';I='94.140.14.14'}...); ... # Resolves and ranks fastest DNS</code></pre>
+                            </div>
+
+                            <!-- 4 DIVERSE DNS PROVIDERS -->
+                            <div class="dns-static-grid" style="margin-top: 8px">
+                                <div class="dns-static-card fastest">
+                                    <div class="dns-tile-top">
+                                        <strong style="color: var(--text-primary)">1. Cloudflare (1.1.1.1)</strong>
+                                        <span class="pill-badge" style="font-size: 0.65rem">Lowest Gaming Ping</span>
+                                    </div>
+                                    <p style="font-size: 0.72rem; color: var(--text-secondary); margin: 4px 0 0 0">
+                                        Ranked #1 on DNSPerf. Zero logs, Anycast routing, lowest round-trip query time.
+                                    </p>
+                                </div>
+
+                                <div class="dns-static-card">
+                                    <div class="dns-tile-top">
+                                        <strong style="color: var(--text-primary)">2. Quad9 (9.9.9.9)</strong>
+                                        <span class="pill-badge" style="font-size: 0.65rem">Malware Blocking</span>
+                                    </div>
+                                    <p style="font-size: 0.72rem; color: var(--text-secondary); margin: 4px 0 0 0">
+                                        Non-profit Swiss resolver with automated threat-intelligence blocking at the
+                                        network edge.
+                                    </p>
+                                </div>
+
+                                <div class="dns-static-card">
+                                    <div class="dns-tile-top">
+                                        <strong style="color: var(--text-primary)">3. Google (8.8.8.8)</strong>
+                                        <span class="pill-badge" style="font-size: 0.65rem">Global Reliability</span>
+                                    </div>
+                                    <p style="font-size: 0.72rem; color: var(--text-secondary); margin: 4px 0 0 0">
+                                        Massive global infrastructure with nearly 100% uptime. Optimal backup secondary
+                                        resolver.
+                                    </p>
+                                </div>
+
+                                <div class="dns-static-card">
+                                    <div class="dns-tile-top">
+                                        <strong style="color: var(--text-primary)">4. AdGuard (94.140.14.14)</strong>
+                                        <span class="pill-badge" style="font-size: 0.65rem"
+                                            >Ad &amp; Tracker Blocker</span
+                                        >
+                                    </div>
+                                    <p style="font-size: 0.72rem; color: var(--text-secondary); margin: 4px 0 0 0">
+                                        Blocks ads, telemetries, and tracking domains at the DNS level before packets
+                                        touch apps.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="mpo-advice-card" style="margin-top: 8px">
+                                <div>
+                                    <strong>Multiplane Overlay (MPO) in CTT:</strong> Set to
+                                    <strong style="color: var(--accent-rose)">Disabled</strong> to prevent desktop and
+                                    Discord black-screen flickering.
+                                </div>
+                                <div style="margin-top: 4px">
+                                    <strong>Performance Plans in CTT:</strong>
+                                    <strong style="color: var(--accent-rose)"
+                                        >Do not enable "Ultimate Performance"</strong
+                                    >
+                                    in CTT. Use our calibrated Balanced script in Phase 6 instead to keep idle fan noise
+                                    quiet.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHASE 6: KERNEL LATENCY & HARDWARE INTERRUPTS -->
+            <div class="card winopt-step-card wo-section-anchor" id="wo-section-phase-6">
+                <div class="step-badge-row">
+                    <span class="pill-badge phase-pill">PHASE 06</span>
+                    <span class="step-title">Kernel Latency, Hardware Interrupts &amp; Polish</span>
+                </div>
+                <p class="step-desc">
+                    Precision power, scheduler, interrupt, and latency optimizations dynamically calibrated to your form
+                    factor, OS target, storage, and network hardware. Every step includes its engineering rationale and
+                    exact revert command.
+                </p>
+
+                <div id="p6-steps-mount" style="display: flex; flex-direction: column; gap: 12px; min-width: 0"></div>
+            </div>
+
+            <!-- PHASE 7: DEEP HOUSEKEEPING, BLEACHBIT & STARTUP PURGE -->
+            <div class="card winopt-step-card wo-section-anchor" id="wo-section-phase-7">
+                <div class="step-badge-row">
+                    <span class="pill-badge phase-pill">PHASE 07</span>
+                    <span class="step-title">Deep Housekeeping, BleachBit &amp; Startup Hygiene</span>
+                </div>
+                <p class="step-desc">
+                    Eliminate startup polling daemons, clear crash dumps safely, and clean system buffers without
+                    breaking Windows.
+                </p>
+
+                <div class="step-content-box">
                     <div
                         style="
                             display: flex;
                             justify-content: space-between;
                             align-items: center;
                             flex-wrap: wrap;
-                            gap: 4px;
+                            gap: 8px;
                         "
                     >
-                        <span class="revert-title">How to Revert / Undo:</span>
-                        <button
-                            type="button"
-                            class="btn-text-link copy-btn-trigger"
-                            data-copy='reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v ExcludeWUDriversInQualityUpdate /f'
+                        <strong style="color: var(--text-primary)"
+                            >Step 1: Clean Startup Hooks with Microsoft Sysinternals Autoruns:</strong
                         >
-                            Copy Revert Command
-                        </button>
-                    </div>
-                    <span class="revert-text">
-                        Restores driver auto-updates:
-                        <code
-                            >reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v
-                            ExcludeWUDriversInQualityUpdate /f</code
-                        >
-                    </span>
-                </div>
-            </div>
-            <div class="action-revert-pair" style="margin-top: 10px">
-                <div class="terminal-code-window">
-                    <div class="terminal-bar">
-                        <div class="terminal-badge">
-                            <span class="terminal-dot"></span>
-                            <span class="terminal-title">PowerShell (Admin) · System Integrity Repair</span>
-                        </div>
-                        <button
-                            type="button"
-                            class="btn-action-pill copy-btn-trigger"
-                            data-copy="DISM.exe /Online /Cleanup-image /Restorehealth; sfc /scannow"
-                        >
-                            Copy
-                        </button>
-                    </div>
-                    <pre
-                        class="terminal-code-body"
-                    ><code>DISM.exe /Online /Cleanup-image /Restorehealth; sfc /scannow</code></pre>
-                </div>
-                <div class="revert-box">
-                    <span class="revert-title">What this does:</span>
-                    <span class="revert-text">
-                        DISM repairs the local Windows Component Store (WinSxS) using clean Microsoft images. SFC then
-                        repairs active system binaries against that clean store.
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        <!-- PHASE 4: DDU DEEP CLEAN, DRIVERS & GRAPHICS CALIBRATION -->
-        <div class="card winopt-step-card">
-            <div class="step-badge-row">
-                <span class="pill-badge phase-pill">PHASE 04</span>
-                <span class="step-title">DDU Safe Mode Deep Clean &amp; Graphics Calibration</span>
-            </div>
-            <p class="step-desc">
-                Display Driver Uninstaller (DDU) eliminates remnant display drivers, broken shader caches, and audio
-                conflicts before clean installation.
-            </p>
-
-            <div class="step-content-box">
-                <div
-                    style="
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        flex-wrap: wrap;
-                        gap: 8px;
-                    "
-                >
-                    <strong style="color: var(--text-primary)"
-                        >Step 1: Driver Preparation (Do This While Connected):</strong
-                    >
-                    <div style="display: flex; gap: 6px">
                         <a
-                            href="https://www.wagnardsoft.com/display-driver-uninstaller-ddu-"
+                            href="https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns"
                             target="_blank"
                             rel="noopener"
                             class="link-chip"
-                            >Download DDU (v18+) ↗</a
+                            >Download Autoruns (Sysinternals) ↗</a
                         >
                     </div>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.45; margin: 4px 0 0 0">
+                        Task Manager only shows ~30% of startup programs. Autoruns reveals hidden hooks:
+                    </p>
+                    <ul class="clean-bullet-list" style="margin-top: 6px">
+                        <li>Extract and launch <code>Autoruns64.exe</code> as Administrator.</li>
+                        <li>
+                            Entries highlighted in <strong>Yellow ("File Not Found")</strong> ➔ Right-click ➔
+                            <strong>Delete</strong> (cleans orphaned startup keys).
+                        </li>
+                        <li>
+                            Click the <strong>Logon</strong> tab ➔ Uncheck auto-updaters (Adobe, Discord Update, Edge
+                            AutoLaunch).
+                        </li>
+                    </ul>
                 </div>
-                <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0">
-                    Download the official driver installer matched to your GPU below. Save DDU and the driver installer
-                    to your local drive or USB before beginning.
-                </p>
-            </div>
 
-            <div id="p4-ddu-protocol-mount" class="step-content-box">
-                <strong style="color: var(--text-primary)">Step 2: DDU Safe Mode Deep Clean Protocol:</strong>
-                <ol class="ordered-step-list">
-                    <li>
-                        <strong>DISCONNECT FROM THE INTERNET:</strong> Unplug Ethernet or disable Wi-Fi. (Remain offline
-                        until Step 4 is complete).
-                    </li>
-                    <li>
-                        <strong>Reboot into Safe Mode:</strong> Hold <kbd>Shift</kbd> while clicking Restart in Start
-                        Menu ➔ Troubleshoot ➔ Advanced Options ➔ Startup Settings ➔ Restart ➔ Press <kbd>4</kbd> (Enable
-                        Safe Mode).
-                    </li>
-                    <li>
-                        <strong>Launch DDU in Safe Mode:</strong>
-                        <ul class="clean-bullet-list" style="margin-top: 4px">
-                            <li>
-                                <strong>iGPU Clean (if on desktop):</strong> Select device type <strong>GPU</strong> ➔
-                                Select <strong>Intel</strong> ➔ Click <em>"Clean and do NOT restart"</em>.
-                            </li>
-                            <li>
-                                <strong>Dedicated GPU Clean:</strong> Select device type <strong>GPU</strong> ➔ Select
-                                your card vendor (NVIDIA / AMD) ➔ Click <strong>"Clean and Restart"</strong>.
-                            </li>
-                        </ul>
-                    </li>
-                    <li>
-                        Your PC reboots into normal Windows with generic basic display drivers.
-                        <strong>Stay offline.</strong> Run your downloaded GPU installer executable.
-                    </li>
-                </ol>
-            </div>
-
-            <div id="hw-dynamic-content" class="step-content-box"></div>
-
-            <!-- STEP 3: DISPLAY & 3D SETTINGS CALIBRATION -->
-            <div class="step-content-box" style="margin-top: 4px">
-                <div
-                    style="
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        flex-wrap: wrap;
-                        gap: 8px;
-                    "
-                >
-                    <strong style="color: var(--text-primary)" id="p4-driver-control-title"
-                        >Step 3: Display Calibration &amp; Driver 3D Engine:</strong
+                <div class="step-content-box">
+                    <div
+                        style="
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            flex-wrap: wrap;
+                            gap: 8px;
+                        "
                     >
-                    <span class="pill-badge" id="p4-driver-control-badge" style="font-size: 0.65rem"
-                        >Dynamic Calibration</span
-                    >
-                </div>
-                <p
-                    style="font-size: 0.75rem; color: var(--text-secondary); margin: 4px 0 6px 0; line-height: 1.45"
-                    id="p4-driver-control-desc"
-                >
-                    Follow the prerequisite display setup before applying the 3D settings matrix below:
-                </p>
-
-                <div id="p4-display-prereqs-mount" style="width: 100%; margin-top: 8px"></div>
-                <div id="p4-hags-mount" style="width: 100%; margin-top: 10px"></div>
-                <div id="p4-driver-settings-table-mount" style="width: 100%; margin-top: 14px"></div>
-            </div>
-        </div>
-
-        <!-- PHASE 5: CHRIS TITUS WINUTIL BLUEPRINT -->
-        <div class="card winopt-step-card">
-            <div class="step-badge-row">
-                <span class="pill-badge phase-pill">PHASE 05</span>
-                <span class="step-title">Chris Titus WinUtil Companion Blueprint</span>
-            </div>
-            <p class="step-desc">
-                Connect your Ethernet cable now. Launch CTT WinUtil in PowerShell, then click any section below to
-                mirror the exact checkboxes.
-                <strong>Green [✓ SET ON]</strong> buttons are safe to check, <strong>Red [✕ LEAVE OFF]</strong> must
-                stay unchecked, and <strong>Yellow [⚡ OPTIONAL]</strong> are for specific setups.
-            </p>
-
-            <div class="terminal-code-window">
-                <div class="terminal-bar">
-                    <div class="terminal-badge">
-                        <span class="terminal-dot"></span>
-                        <span class="terminal-title">PowerShell (Administrator) · Launch CTT WinUtil</span>
-                    </div>
-                    <button
-                        type="button"
-                        class="btn-action-pill copy-btn-trigger"
-                        data-copy="iwr -useb https://christitus.com/win | iex"
-                    >
-                        Copy Command
-                    </button>
-                </div>
-                <pre class="terminal-code-body"><code>iwr -useb https://christitus.com/win | iex</code></pre>
-            </div>
-
-            <div class="ctt-workbench-layout">
-                <div class="ctt-column">
-                    <div class="ctt-accordion" id="acc-ctt-essential">
-                        <button type="button" class="ctt-accordion-header open" data-target="ctt-box-essential">
-                            <div class="acc-title-group">
-                                <span class="acc-chevron">▾</span>
-                                <span>Essential Tweaks (Exact CTT Mirror)</span>
-                            </div>
-                            <span class="pill-badge" style="font-size: 0.65rem">18 Items</span>
-                        </button>
-                        <div class="ctt-accordion-body" id="ctt-box-essential" style="display: flex"></div>
-                    </div>
-
-                    <div class="ctt-accordion" id="acc-ctt-advanced" style="margin-top: 10px">
-                        <button type="button" class="ctt-accordion-header" data-target="ctt-box-advanced">
-                            <div class="acc-title-group">
-                                <span class="acc-chevron">▸</span>
-                                <span>Advanced Tweaks — CAUTION</span>
-                            </div>
-                            <span class="pill-badge" style="font-size: 0.65rem">20 Items</span>
-                        </button>
-                        <div class="ctt-accordion-body" id="ctt-box-advanced" style="display: none"></div>
-                    </div>
-                </div>
-
-                <div class="ctt-column">
-                    <div class="ctt-accordion" id="acc-ctt-preferences">
-                        <button type="button" class="ctt-accordion-header" data-target="ctt-box-preferences">
-                            <div class="acc-title-group">
-                                <span class="acc-chevron">▸</span>
-                                <span>Customize Preferences (Toggles)</span>
-                            </div>
-                            <span class="pill-badge" style="font-size: 0.65rem">24 Items</span>
-                        </button>
-                        <div class="ctt-accordion-body" id="ctt-box-preferences" style="display: none"></div>
-                    </div>
-
-                    <div class="ctt-accordion" id="acc-ctt-features" style="margin-top: 10px">
-                        <button type="button" class="ctt-accordion-header" data-target="ctt-box-features">
-                            <div class="acc-title-group">
-                                <span class="acc-chevron">▸</span>
-                                <span>Config Tab ➔ Features (.NET, DirectPlay &amp; WSL)</span>
-                            </div>
-                            <span class="pill-badge" style="font-size: 0.65rem">9 Items</span>
-                        </button>
-                        <div class="ctt-accordion-body" id="ctt-box-features" style="display: none"></div>
-                    </div>
-
-                    <div class="ctt-section-container" style="margin-top: 10px">
-                        <div class="ctt-section-title">
-                            <span>DNS Benchmark (UDP Port 53 Latency Test)</span>
-                            <span class="pill-badge" style="font-size: 0.65rem">Benchmark Script</span>
-                        </div>
-                        <p
-                            style="
-                                font-size: 0.74rem;
-                                color: var(--text-secondary);
-                                margin: 4px 0 6px 0;
-                                line-height: 1.45;
-                            "
+                        <strong style="color: var(--text-primary)">Step 2: BleachBit Deep Cleaning Protocol:</strong>
+                        <a href="https://www.bleachbit.org/download" target="_blank" rel="noopener" class="link-chip"
+                            >Download BleachBit Official ↗</a
                         >
-                            Run this script in PowerShell to test your actual UDP latency across top public resolvers:
-                        </p>
-
-                        <div class="terminal-code-window">
-                            <div class="terminal-bar">
-                                <div class="terminal-badge">
-                                    <span class="terminal-dot"></span>
-                                    <span class="terminal-title">PowerShell (Admin) · DNS Benchmark</span>
-                                </div>
-                                <button
-                                    type="button"
-                                    class="btn-action-pill copy-btn-trigger"
-                                    data-copy="$s=@([PSCustomObject]@{N='Cloudflare';I='1.1.1.1'},[PSCustomObject]@{N='Quad9';I='9.9.9.9'},[PSCustomObject]@{N='Google';I='8.8.8.8'},[PSCustomObject]@{N='AdGuard';I='94.140.14.14'},[PSCustomObject]@{N='OpenDNS';I='208.67.222.222'},[PSCustomObject]@{N='Control D';I='76.76.2.0'}); $d=@('cloudflare.com','steampowered.com','google.com','microsoft.com','riotgames.com'); Write-Host '--- RUNNING DNS BENCHMARK OVER RAW UDP ---' -ForegroundColor Cyan; $res=foreach($srv in $s){ $times=@(); for($i=0;$i -lt 3;$i++){ foreach($dom in $d){ try{ $sw=[System.Diagnostics.Stopwatch]::StartNew(); $null=Resolve-DnsName -Name $dom -Server $srv.I -Type A -QuickTimeout -DnsOnly -ErrorAction Stop; $sw.Stop(); $times+=$sw.Elapsed.TotalMilliseconds }catch{} } }; $avg=if($times.Count -gt 0){[Math]::Round(($times | Measure-Object -Average).Average, 1)}else{999}; [PSCustomObject]@{ Provider=$srv.N; IP=$srv.I; 'Avg(ms)'=$avg } }; $res | Sort-Object 'Avg(ms)' | Format-Table -AutoSize"
-                                >
-                                    Copy Benchmark
-                                </button>
-                            </div>
-                            <pre
-                                class="terminal-code-body"
-                            ><code>$s=@([PSCustomObject]@{N='Cloudflare';I='1.1.1.1'},[PSCustomObject]@{N='Quad9';I='9.9.9.9'},[PSCustomObject]@{N='Google';I='8.8.8.8'},[PSCustomObject]@{N='AdGuard';I='94.140.14.14'}...); ... # Resolves and ranks fastest DNS</code></pre>
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.45; margin: 4px 0 0 0">
+                        Follow these safe checkboxes when running BleachBit:
+                    </p>
+                    <div class="latency-grid" style="margin-top: 6px">
+                        <div class="latency-item" style="border-color: rgba(74, 222, 128, 0.25)">
+                            <strong style="color: #22c55e">✓ SAFE TO CHECK IN BLEACHBIT:</strong>
+                            <p
+                                style="
+                                    font-size: 0.72rem;
+                                    color: var(--text-secondary);
+                                    margin: 4px 0 0 0;
+                                    line-height: 1.4;
+                                "
+                            >
+                                • <strong>System:</strong> Temporary files, Memory Dumps, Mini-dumps, Recycle Bin,
+                                Clipboard.<br />
+                                • <strong>Windows Explorer:</strong> Thumbnail cache, Recent documents.<br />
+                                • <strong>Prefetch:</strong> Safe to clean once after finishing your debloat setup.
+                            </p>
                         </div>
-
-                        <!-- 4 DIVERSE DNS PROVIDERS -->
-                        <div class="dns-static-grid" style="margin-top: 8px">
-                            <div class="dns-static-card fastest">
-                                <div class="dns-tile-top">
-                                    <strong style="color: var(--text-primary)">1. Cloudflare (1.1.1.1)</strong>
-                                    <span class="pill-badge" style="font-size: 0.65rem">Lowest Gaming Ping</span>
-                                </div>
-                                <p style="font-size: 0.72rem; color: var(--text-secondary); margin: 4px 0 0 0">
-                                    Ranked #1 on DNSPerf. Zero logs, Anycast routing, lowest round-trip query time.
-                                </p>
-                            </div>
-
-                            <div class="dns-static-card">
-                                <div class="dns-tile-top">
-                                    <strong style="color: var(--text-primary)">2. Quad9 (9.9.9.9)</strong>
-                                    <span class="pill-badge" style="font-size: 0.65rem">Malware Blocking</span>
-                                </div>
-                                <p style="font-size: 0.72rem; color: var(--text-secondary); margin: 4px 0 0 0">
-                                    Non-profit Swiss resolver with automated threat-intelligence blocking at the network
-                                    edge.
-                                </p>
-                            </div>
-
-                            <div class="dns-static-card">
-                                <div class="dns-tile-top">
-                                    <strong style="color: var(--text-primary)">3. Google (8.8.8.8)</strong>
-                                    <span class="pill-badge" style="font-size: 0.65rem">Global Reliability</span>
-                                </div>
-                                <p style="font-size: 0.72rem; color: var(--text-secondary); margin: 4px 0 0 0">
-                                    Massive global infrastructure with nearly 100% uptime. Optimal backup secondary
-                                    resolver.
-                                </p>
-                            </div>
-
-                            <div class="dns-static-card">
-                                <div class="dns-tile-top">
-                                    <strong style="color: var(--text-primary)">4. AdGuard (94.140.14.14)</strong>
-                                    <span class="pill-badge" style="font-size: 0.65rem">Ad &amp; Tracker Blocker</span>
-                                </div>
-                                <p style="font-size: 0.72rem; color: var(--text-secondary); margin: 4px 0 0 0">
-                                    Blocks ads, telemetries, and tracking domains at the DNS level before packets touch
-                                    apps.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="mpo-advice-card" style="margin-top: 8px">
-                            <div>
-                                <strong>Multiplane Overlay (MPO) in CTT:</strong> Set to
-                                <strong style="color: var(--accent-rose)">Disabled</strong> to prevent desktop and
-                                Discord black-screen flickering.
-                            </div>
-                            <div style="margin-top: 4px">
-                                <strong>Performance Plans in CTT:</strong>
-                                <strong style="color: var(--accent-rose)">Do not enable "Ultimate Performance"</strong>
-                                in CTT. Use our calibrated Balanced script in Phase 6 instead to keep idle fan noise
-                                quiet.
-                            </div>
+                        <div class="latency-item" style="border-color: rgba(214, 93, 100, 0.25)">
+                            <strong style="color: var(--accent-rose)">✕ DO NOT CHECK (DANGER):</strong>
+                            <p
+                                style="
+                                    font-size: 0.72rem;
+                                    color: var(--text-secondary);
+                                    margin: 4px 0 0 0;
+                                    line-height: 1.4;
+                                "
+                            >
+                                • <strong>Windows Registry:</strong> Never clean the registry with BleachBit.<br />
+                                • <strong>Free disk space wipe:</strong> Unnecessary write cycles on modern NVMe
+                                SSDs.<br />
+                                • <strong>Do not clean Prefetch weekly:</strong> Prefetch speeds up daily application
+                                launches.
+                            </p>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <!-- PHASE 6: KERNEL LATENCY & HARDWARE INTERRUPTS -->
-        <div class="card winopt-step-card">
-            <div class="step-badge-row">
-                <span class="pill-badge phase-pill">PHASE 06</span>
-                <span class="step-title">Kernel Latency, Hardware Interrupts &amp; Polish</span>
-            </div>
-            <p class="step-desc">
-                Precision power, scheduler, interrupt, and latency optimizations dynamically calibrated to your form
-                factor, OS target, storage, and network hardware. Every step includes its engineering rationale and
-                exact revert command.
-            </p>
-
-            <div id="p6-steps-mount" style="display: flex; flex-direction: column; gap: 12px; min-width: 0"></div>
-        </div>
-
-        <!-- PHASE 7: DEEP HOUSEKEEPING, BLEACHBIT & STARTUP PURGE -->
-        <div class="card winopt-step-card">
-            <div class="step-badge-row">
-                <span class="pill-badge phase-pill">PHASE 07</span>
-                <span class="step-title">Deep Housekeeping, BleachBit &amp; Startup Hygiene</span>
-            </div>
-            <p class="step-desc">
-                Eliminate startup polling daemons, clear crash dumps safely, and clean system buffers without breaking
-                Windows.
-            </p>
-
-            <div class="step-content-box">
-                <div
-                    style="
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        flex-wrap: wrap;
-                        gap: 8px;
-                    "
-                >
+                <div class="step-content-box">
                     <strong style="color: var(--text-primary)"
-                        >Step 1: Clean Startup Hooks with Microsoft Sysinternals Autoruns:</strong
+                        >Step 3: Safe Manual AppData &amp; Crash Dump Purge:</strong
                     >
-                    <a
-                        href="https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns"
-                        target="_blank"
-                        rel="noopener"
-                        class="link-chip"
-                        >Download Autoruns (Sysinternals) ↗</a
-                    >
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.45; margin: 4px 0 0 0">
+                        Never delete your entire AppData folder. Safely delete these temporary subdirectories:
+                    </p>
+                    <ul class="clean-bullet-list" style="margin-top: 6px">
+                        <li>
+                            <code>%localappdata%\CrashDumps</code> ➔ Delete all contents (Frees gigabytes of old crash
+                            dumps).
+                        </li>
+                        <li>
+                            <code>%temp%</code> and <code>C:\Windows\Temp</code> ➔ Delete all contents (Skip files in
+                            use).
+                        </li>
+                        <li>
+                            <code>%localappdata%\D3DSCache</code> ➔ Safe to delete if clearing corrupted game DirectX
+                            shader caches.
+                        </li>
+                    </ul>
                 </div>
-                <p style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.45; margin: 4px 0 0 0">
-                    Task Manager only shows ~30% of startup programs. Autoruns reveals hidden hooks:
-                </p>
-                <ul class="clean-bullet-list" style="margin-top: 6px">
-                    <li>Extract and launch <code>Autoruns64.exe</code> as Administrator.</li>
-                    <li>
-                        Entries highlighted in <strong>Yellow ("File Not Found")</strong> ➔ Right-click ➔
-                        <strong>Delete</strong> (cleans orphaned startup keys).
-                    </li>
-                    <li>
-                        Click the <strong>Logon</strong> tab ➔ Uncheck auto-updaters (Adobe, Discord Update, Edge
-                        AutoLaunch).
-                    </li>
-                </ul>
             </div>
 
-            <div class="step-content-box">
-                <div
-                    style="
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        flex-wrap: wrap;
-                        gap: 8px;
-                    "
-                >
-                    <strong style="color: var(--text-primary)">Step 2: BleachBit Deep Cleaning Protocol:</strong>
-                    <a href="https://www.bleachbit.org/download" target="_blank" rel="noopener" class="link-chip"
-                        >Download BleachBit Official ↗</a
-                    >
+            <!-- PHASE 8: THE "GOLDEN MASTER" BACKUP -->
+            <div class="card winopt-step-card wo-section-anchor" id="wo-section-phase-8">
+                <div class="step-badge-row">
+                    <span class="pill-badge phase-pill">PHASE 08</span>
+                    <span class="step-title">The "Golden Master" Backup (The Finish Line)</span>
                 </div>
-                <p style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.45; margin: 4px 0 0 0">
-                    Follow these safe checkboxes when running BleachBit:
+                <p class="step-desc">
+                    Your system is now clean, responsive, and low-latency. Capturing an image now lets you restore to
+                    this exact setup in under 3 minutes if anything ever goes wrong.
                 </p>
-                <div class="latency-grid" style="margin-top: 6px">
-                    <div class="latency-item" style="border-color: rgba(74, 222, 128, 0.25)">
-                        <strong style="color: #22c55e">✓ SAFE TO CHECK IN BLEACHBIT:</strong>
-                        <p
-                            style="
-                                font-size: 0.72rem;
-                                color: var(--text-secondary);
-                                margin: 4px 0 0 0;
-                                line-height: 1.4;
-                            "
-                        >
-                            • <strong>System:</strong> Temporary files, Memory Dumps, Mini-dumps, Recycle Bin,
-                            Clipboard.<br />
-                            • <strong>Windows Explorer:</strong> Thumbnail cache, Recent documents.<br />
-                            • <strong>Prefetch:</strong> Safe to clean once after finishing your debloat setup.
-                        </p>
+
+                <div class="step-content-box">
+                    <div
+                        style="
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            flex-wrap: wrap;
+                            gap: 8px;
+                        "
+                    >
+                        <strong style="color: var(--text-primary)">Native Windows System Image Tool:</strong>
+                        <button type="button" class="btn-action-pill copy-btn-trigger" data-copy="sdclt.exe">
+                            Copy Command
+                        </button>
                     </div>
-                    <div class="latency-item" style="border-color: rgba(214, 93, 100, 0.25)">
-                        <strong style="color: var(--accent-rose)">✕ DO NOT CHECK (DANGER):</strong>
-                        <p
-                            style="
-                                font-size: 0.72rem;
-                                color: var(--text-secondary);
-                                margin: 4px 0 0 0;
-                                line-height: 1.4;
-                            "
-                        >
-                            • <strong>Windows Registry:</strong> Never clean the registry with BleachBit.<br />
-                            • <strong>Free disk space wipe:</strong> Unnecessary write cycles on modern NVMe SSDs.<br />
-                            • <strong>Do not clean Prefetch weekly:</strong> Prefetch speeds up daily application
-                            launches.
-                        </p>
-                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 4px 0 0 0; line-height: 1.45">
+                        Press <kbd>Win</kbd> + <kbd>R</kbd> ➔ type <code>sdclt.exe</code> ➔ Click
+                        <strong>"Create a system image"</strong> on the left pane ➔ Select your external backup drive.
+                    </p>
                 </div>
-            </div>
-
-            <div class="step-content-box">
-                <strong style="color: var(--text-primary)">Step 3: Safe Manual AppData &amp; Crash Dump Purge:</strong>
-                <p style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.45; margin: 4px 0 0 0">
-                    Never delete your entire AppData folder. Safely delete these temporary subdirectories:
-                </p>
-                <ul class="clean-bullet-list" style="margin-top: 6px">
-                    <li>
-                        <code>%localappdata%\CrashDumps</code> ➔ Delete all contents (Frees gigabytes of old crash
-                        dumps).
-                    </li>
-                    <li>
-                        <code>%temp%</code> and <code>C:\Windows\Temp</code> ➔ Delete all contents (Skip files in use).
-                    </li>
-                    <li>
-                        <code>%localappdata%\D3DSCache</code> ➔ Safe to delete if clearing corrupted game DirectX shader
-                        caches.
-                    </li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- PHASE 8: THE "GOLDEN MASTER" BACKUP -->
-        <div class="card winopt-step-card">
-            <div class="step-badge-row">
-                <span class="pill-badge phase-pill">PHASE 08</span>
-                <span class="step-title">The "Golden Master" Backup (The Finish Line)</span>
-            </div>
-            <p class="step-desc">
-                Your system is now clean, responsive, and low-latency. Capturing an image now lets you restore to this
-                exact setup in under 3 minutes if anything ever goes wrong.
-            </p>
-
-            <div class="step-content-box">
-                <div
-                    style="
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        flex-wrap: wrap;
-                        gap: 8px;
-                    "
-                >
-                    <strong style="color: var(--text-primary)">Native Windows System Image Tool:</strong>
-                    <button type="button" class="btn-action-pill copy-btn-trigger" data-copy="sdclt.exe">
-                        Copy Command
-                    </button>
-                </div>
-                <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 4px 0 0 0; line-height: 1.45">
-                    Press <kbd>Win</kbd> + <kbd>R</kbd> ➔ type <code>sdclt.exe</code> ➔ Click
-                    <strong>"Create a system image"</strong> on the left pane ➔ Select your external backup drive.
-                </p>
             </div>
         </div>
     </div>

@@ -186,6 +186,78 @@ export function initWindowsOptimizer(): void {
         });
     }
 
+    const WO_SECTION_ORDER = [
+        'specs',
+        'phase-1',
+        'phase-2',
+        'phase-3',
+        'phase-4',
+        'phase-5',
+        'phase-6',
+        'phase-7',
+        'phase-8'
+    ] as const;
+    type WoSectionId = (typeof WO_SECTION_ORDER)[number];
+
+    function setActiveSectionNav(activeId: WoSectionId): void {
+        WO_SECTION_ORDER.forEach(id => {
+            document.getElementById(`wo-rail-${id}`)?.classList.toggle('is-in-view', id === activeId);
+            document.getElementById(`wo-jump-${id}`)?.classList.toggle('active', id === activeId);
+        });
+    }
+
+    viewPanel.querySelectorAll<HTMLButtonElement>('[data-wo-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-wo-jump') as WoSectionId | null;
+            if (!target) return;
+            setActiveSectionNav(target);
+            document.getElementById(`wo-section-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+
+    document.getElementById('wo-rail-top-btn')?.addEventListener('click', () => {
+        viewPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+            entries => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) {
+                        const secId = entry.target.id.replace('wo-section-', '') as WoSectionId;
+                        setActiveSectionNav(secId);
+                    }
+                }
+            },
+            { rootMargin: '-25% 0px -60% 0px', threshold: 0.01 }
+        );
+        WO_SECTION_ORDER.forEach(id => {
+            const el = document.getElementById(`wo-section-${id}`);
+            if (el) observer.observe(el);
+        });
+    }
+
+    const cttToggleAllBtn = document.getElementById('wo-ctt-toggle-all');
+    cttToggleAllBtn?.addEventListener('click', () => {
+        const headers = viewPanel.querySelectorAll<HTMLButtonElement>('.ctt-accordion-header');
+        const anyOpen = Array.from(headers).some(h => h.classList.contains('open'));
+        headers.forEach(h => {
+            const targetId = h.getAttribute('data-target');
+            const body = targetId ? document.getElementById(targetId) : null;
+            const chevron = h.querySelector('.acc-chevron');
+            if (!body) return;
+            if (anyOpen) {
+                body.style.display = 'none';
+                h.classList.remove('open');
+                if (chevron) chevron.textContent = '▸';
+            } else {
+                body.style.display = 'flex';
+                h.classList.add('open');
+                if (chevron) chevron.textContent = '▾';
+            }
+        });
+        cttToggleAllBtn.textContent = anyOpen ? 'Expand All Sections' : 'Collapse All Sections';
+    });
     const osSelect = document.getElementById('winopt-os-select') as HTMLSelectElement | null;
     const moboSelect = document.getElementById('winopt-mobo-select') as HTMLSelectElement | null;
     const cpuSelect = document.getElementById('winopt-cpu-select') as HTMLSelectElement | null;

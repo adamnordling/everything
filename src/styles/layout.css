@@ -9,7 +9,54 @@
         z-index: 1;
         background: transparent;
     }
+    /* UNIFIED OUTER GLASS SHELL FOR ALL SUB-TOOLS */
+    .youtube-studio-container,
+    .winopt-container,
+    .handbook-container,
+    .fc-studio-container,
+    .bl-container,
+    .mc-studio-container,
+    .hs-studio-container,
+    .og-studio-container {
+        position: relative;
+        padding: 18px;
+        border-radius: 12px;
+    }
 
+    .youtube-studio-container::before,
+    .winopt-container::before,
+    .handbook-container::before,
+    .fc-studio-container::before,
+    .bl-container::before,
+    .mc-studio-container::before,
+    .hs-studio-container::before,
+    .og-studio-container::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        border-radius: inherit;
+        background: rgba(8, 13, 25, 0.34);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.32);
+    }
+
+    @media (max-width: 600px) {
+        .youtube-studio-container,
+        .winopt-container,
+        .handbook-container,
+        .fc-studio-container,
+        .bl-container,
+        .mc-studio-container,
+        .hs-studio-container,
+        .og-studio-container {
+            padding: 12px;
+            border-radius: 10px;
+        }
+    }
     /* LOCK TEXT DRAGGING */
 
     .app-sidebar,

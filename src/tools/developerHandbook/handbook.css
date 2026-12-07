@@ -860,3 +860,22 @@
     font-weight: 800;
     user-select: none;
 }
+
+.file-meta-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.active-file-path {
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.ide-card-header-btn,
+.ide-title-badge-group {
+    flex-wrap: wrap;
+}
