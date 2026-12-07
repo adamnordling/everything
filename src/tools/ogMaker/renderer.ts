@@ -904,7 +904,7 @@ export function renderOgCanvas(
         if (subLines.length > 0) {
             curY += subGap;
             const subAlign = resolveSubtitleAlign(state, 'left');
-            curY = drawSubtitleLines(ctx, subLines, innerX, textMaxW, curY, subLineH, subAlign, state.mutedColor);
+            drawSubtitleLines(ctx, subLines, innerX, textMaxW, curY, subLineH, subAlign, state.mutedColor);
         }
 
         if (state.tagsCsv.trim()) {
@@ -1001,7 +1001,7 @@ export function renderOgCanvas(
         if (subLines.length > 0) {
             curY += subGap;
             const subAlign = resolveSubtitleAlign(state, 'left');
-            curY = drawSubtitleLines(ctx, subLines, innerX, innerW, curY, subLineH, subAlign, state.mutedColor);
+            drawSubtitleLines(ctx, subLines, innerX, innerW, curY, subLineH, subAlign, state.mutedColor);
         }
 
         drawTagChips(ctx, state.tagsCsv, innerX, winY + winH - 86, innerW, false, state, Math.max(12, eyebrowPx - 1));

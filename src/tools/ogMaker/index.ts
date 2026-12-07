@@ -24,6 +24,7 @@ import {
     type OgSafeGuide,
     type OgSizePresetId,
     type OgSocialPreviewPlatform,
+    type OgSubtitleAlign,
     createDefaultOgState
 } from './types';
 
@@ -633,7 +634,7 @@ export function initOgMaker(): void {
             .then(dataUrl => {
                 onReady(dataUrl);
             })
-            .catch(err => {
+            .catch((err: unknown) => {
                 showUploadError(err instanceof Error ? err.message : 'Upload rejected.');
             });
     }
