@@ -10,8 +10,6 @@
 }
 
 .fc-hero-card {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
     border-radius: var(--card-radius);
     padding: 16px 20px;
 }
@@ -34,8 +32,6 @@
     width: 36px;
     height: 36px;
     border-radius: 8px;
-    background: var(--accent-brand);
-    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -65,8 +61,6 @@
 
 .fc-sidebar-card,
 .fc-stage-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
     border-radius: var(--card-radius);
     padding: 16px;
     display: flex;
@@ -152,8 +146,7 @@
     font-weight: 700;
 }
 
-.fc-deck-count.is-complete,
-.pill-badge.is-complete {
+.fc-deck-count.is-complete {
     background: rgba(16, 185, 129, 0.14) !important;
     color: var(--accent-mint) !important;
     font-weight: 800;
@@ -289,7 +282,6 @@
     display: block;
 }
 
-/* Hide concept answer diagrams until flipped so they don't spoil the answer */
 .fc-hero-flashcard.hide-visual-unflipped:not(.flipped) .fc-visual-mount {
     filter: blur(8px);
     opacity: 0.35;
@@ -311,7 +303,6 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
     max-width: 100%;
-    /* Instant snap back to blurred when unflipping so next card NEVER flashes unblurred */
     transition: none;
 }
 
