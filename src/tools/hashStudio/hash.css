@@ -11,10 +11,6 @@
 
 .hs-hero-card,
 .hs-panel {
-    background: var(--bg-surface);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
-    border: 1px solid var(--border-subtle);
     border-radius: var(--card-radius);
     padding: 16px 20px;
     display: flex;
@@ -41,83 +37,10 @@
     width: 36px;
     height: 36px;
     border-radius: 8px;
-    background: var(--bg-inner-glass);
-    border: 1px solid var(--border-bold);
-    color: var(--text-primary);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-}
-
-.hs-studio-container .preset-chip-btn {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.hs-studio-container .preset-chip-btn:hover {
-    border-color: var(--accent-brand);
-    color: var(--accent-brand);
-}
-
-.hs-studio-container .preset-chip-btn.active {
-    background: var(--accent-brand-subtle);
-    border-color: var(--accent-brand);
-    color: var(--accent-brand);
-    font-weight: 700;
-}
-
-.hs-studio-container .select-studio {
-    background: var(--bg-base);
-    border: 1px solid var(--border-bold);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 6px 8px;
-    border-radius: 5px;
-    cursor: pointer;
-    outline: none;
-}
-
-.hs-studio-container .handbook-input {
-    height: 34px;
-    background: var(--bg-base);
-    border: 1px solid var(--border-bold);
-    border-radius: 6px;
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    padding: 0 10px;
-    outline: none;
-    box-sizing: border-box;
-    min-width: 0;
-}
-
-.hs-studio-container .handbook-input:focus {
-    border-color: var(--accent-brand);
-}
-
-.hs-studio-container .feature-toggle-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    cursor: pointer;
-}
-
-.hs-studio-container .feature-toggle-label .task-check-custom {
-    margin-right: 0;
 }
 
 .hs-toolbar {

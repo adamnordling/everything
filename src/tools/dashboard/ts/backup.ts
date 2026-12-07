@@ -2,6 +2,8 @@
 // BACKUP & RESTORE ENGINE (LOCALSTORAGE EXPORT & IMPORT)
 // =============================================================================
 
+const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+
 const BACKUP_KEYS = [
     'everything_deadlines_v2',
     'everything_tasks_v2',
@@ -12,6 +14,7 @@ const BACKUP_KEYS = [
     'everything_dev_handbook_v10',
     'everything_brainlab_v1',
     'everything_water_v1',
+    'everything_ogmaker_v1',
     'wx_lat',
     'wx_lon',
     'wx_city',
@@ -50,6 +53,12 @@ export function initBackup(): void {
     fileInput?.addEventListener('change', () => {
         const file = fileInput.files?.[0];
         if (!file) return;
+
+        if (file.size > MAX_BACKUP_BYTES) {
+            alert('Backup file is too large (max 5 MB).');
+            fileInput.value = '';
+            return;
+        }
 
         const reader = new FileReader();
         reader.onload = (e: ProgressEvent<FileReader>): void => {

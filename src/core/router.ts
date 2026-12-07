@@ -13,7 +13,8 @@ const VALID_VIEWS = new Set([
     'tool-flashcards',
     'tool-brainlab',
     'tool-media',
-    'tool-hasher'
+    'tool-hasher',
+    'tool-ogmaker'
 ]);
 
 interface NavState {
@@ -102,6 +103,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     const viewBrainLab = req('#view-tool-brainlab');
     const viewMedia = req('#view-tool-media');
     const viewHasher = req('#view-tool-hasher');
+    const viewOgMaker = req('#view-tool-ogmaker');
 
     navButtons.forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
@@ -115,6 +117,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     viewBrainLab.style.display = 'none';
     viewMedia.style.display = 'none';
     viewHasher.style.display = 'none';
+    viewOgMaker.style.display = 'none';
 
     if (safeView === 'tool-youtube') {
         viewYoutube.style.display = 'flex';
@@ -144,6 +147,10 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
         viewHasher.style.display = 'flex';
         const { initHashStudio } = await import('../tools/hashStudio/index');
         initHashStudio();
+    } else if (safeView === 'tool-ogmaker') {
+        viewOgMaker.style.display = 'flex';
+        const { initOgMaker } = await import('../tools/ogMaker/index');
+        initOgMaker();
     } else {
         viewDashboard.style.display = 'block';
     }

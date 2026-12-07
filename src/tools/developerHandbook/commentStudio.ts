@@ -21,6 +21,8 @@ import {
 type StudioMode = 'strip' | 'translate' | 'extract' | 'diff';
 type ExtractFilter = 'all' | 'todo' | 'doc' | 'directive' | 'comment';
 
+const MAX_CODE_FILE_BYTES = 5 * 1024 * 1024;
+
 const SAMPLE_SNIPPET = `/*! Copyright (c) 2026 Example Corp · @license MIT */
 import { z } from 'zod';
 
@@ -144,7 +146,7 @@ export function initCommentStudio(mount: HTMLElement): void {
                 <!-- LEFT: SOURCE CODE INPUT -->
                 <div class="cs-pane">
                     <div class="cs-pane-header">
-                        <span class="cs-pane-title font-mono">INPUT SOURCE (Drop file or paste code)</span>
+                        <span class="cs-pane-title font-mono">INPUT SOURCE (Drop file ≤ 5 MB or paste code)</span>
                         <div class="cs-pane-actions">
                             <span class="pill-badge font-mono" id="cs-input-stats">0 lines</span>
                             <button type="button" class="btn-action-pill" id="cs-clear-input-btn">Clear</button>
@@ -478,6 +480,19 @@ export function initCommentStudio(mount: HTMLElement): void {
         }
     }
 
+    function loadCodeFile(file: File): void {
+        if (file.size > MAX_CODE_FILE_BYTES) {
+            if (trStatusEl) trStatusEl.textContent = 'File rejected: max 5 MB for Comment Studio.';
+            if (outputStatsEl) outputStatsEl.textContent = 'Rejected (> 5 MB)';
+            return;
+        }
+        void file.text().then(text => {
+            if (inputArea) inputArea.value = text;
+            translatedCodeCache = '';
+            refreshStudio();
+        });
+    }
+
     modeBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             const next = btn.getAttribute('data-cs-mode') as StudioMode | null;
@@ -529,13 +544,7 @@ export function initCommentStudio(mount: HTMLElement): void {
         e.preventDefault();
         inputArea.classList.remove('is-dragover');
         const file = e.dataTransfer?.files[0];
-        if (file) {
-            void file.text().then(text => {
-                inputArea.value = text;
-                translatedCodeCache = '';
-                refreshStudio();
-            });
-        }
+        if (file) loadCodeFile(file);
     });
 
     browseFileBtn?.addEventListener('click', () => {
@@ -543,12 +552,7 @@ export function initCommentStudio(mount: HTMLElement): void {
     });
     fileInput?.addEventListener('change', () => {
         const file = fileInput.files?.[0];
-        if (!file) return;
-        void file.text().then(text => {
-            if (inputArea) inputArea.value = text;
-            translatedCodeCache = '';
-            refreshStudio();
-        });
+        if (file) loadCodeFile(file);
         fileInput.value = '';
     });
 

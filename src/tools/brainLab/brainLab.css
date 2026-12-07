@@ -8,10 +8,6 @@
 @import './modules/aimPrecision/aimPrecision.css';
 @import './modules/typeRacer/typeRacer.css';
 
-.font-mono {
-    font-family: var(--font-mono);
-}
-
 .bl-container {
     display: flex;
     flex-direction: column;
@@ -23,63 +19,8 @@
     box-sizing: border-box;
 }
 
-/* Scope shared helper controls inside Brain Lab so it never depends on other tool CSS */
-.bl-container .preset-chip-btn {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.bl-container .preset-chip-btn:hover {
-    border-color: var(--accent-brand);
-    color: var(--accent-brand);
-}
-
-.bl-container .preset-chip-btn.active {
-    background: var(--accent-brand-subtle);
-    border-color: var(--accent-brand);
-    color: var(--accent-brand);
-    font-weight: 700;
-}
-
-.bl-container .select-studio {
-    background: var(--bg-base);
-    border: 1px solid var(--border-bold);
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    font-weight: 600;
-    padding: 5px 8px;
-    border-radius: 5px;
-    cursor: pointer;
-    outline: none;
-}
-
-.bl-container .feature-toggle-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.76rem;
-    font-weight: 600;
-    cursor: pointer;
-    color: var(--text-primary);
-}
-
-.bl-container .feature-toggle-label .task-check-custom {
-    margin-right: 0;
-}
-
 /* STICKY CIRCUIT HEADER */
 .bl-hero-card {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
     border-radius: var(--card-radius);
     padding: 16px 20px;
     display: flex;
@@ -109,8 +50,6 @@
     width: 36px;
     height: 36px;
     border-radius: 8px;
-    background: var(--accent-brand);
-    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -223,8 +162,6 @@
 
 /* MODULE CARDS */
 .bl-module-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
     border-radius: var(--card-radius);
     padding: 18px 20px;
     display: flex;
@@ -270,11 +207,6 @@
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
-}
-
-.bl-muted-note {
-    font-size: 0.72rem;
-    color: var(--text-muted);
 }
 
 /* SHARED MODULE TOOLBARS, HUDS & RESULTS */
@@ -520,7 +452,6 @@
     color: var(--accent-brand);
 }
 
-/* MOBILE TOUCH RESPONSIVENESS ACROSS ALL MODULES */
 .bl-container button {
     touch-action: manipulation;
 }
@@ -600,8 +531,6 @@
 }
 
 .bl-highscores-panel {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-bold);
     border-radius: var(--card-radius);
     padding: 14px 18px;
     display: flex;
