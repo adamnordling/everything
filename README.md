@@ -133,3 +133,9 @@ get everything smoother, fast website. min-max
 fix _headers och all information på "head".
 
 create an og-iamge maker, with good tempplates! take insppiration
+
+favicon generator?
+
+fixa beavercheck A+ på allt literally, cpu gärna, hur? är inte typecsript vite css layer bäst?
+
+kolla bugs/fixes/duplicated shit in my code, time to clean up! Bättre ordning på grejer? fold structure?
