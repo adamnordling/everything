@@ -19,7 +19,7 @@ function minifyHtmlPlugin(): Plugin {
 }
 
 export default defineConfig({
-    base: './',
+    base: '/',
     root: './',
     publicDir: 'public',
     plugins: [minifyHtmlPlugin()],
@@ -42,6 +42,13 @@ export default defineConfig({
         emptyOutDir: true,
         target: 'es2022',
         cssCodeSplit: true,
-        chunkSizeWarningLimit: 1600
+        chunkSizeWarningLimit: 1600,
+        rolldownOptions: {
+            input: {
+                main: 'index.html',
+                notFound: '404.html',
+                privacy: 'privacy.html'
+            }
+        }
     }
 });
