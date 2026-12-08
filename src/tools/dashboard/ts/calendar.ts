@@ -776,6 +776,9 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
         const daysInCurrent = new Date(y, m + 1, 0).getDate();
         const daysInPrev = new Date(y, m, 0).getDate();
 
+        // In-memory container: puts all 42 buttons into 1 pass instead of 42 screen touches
+        const fragment = document.createDocumentFragment();
+
         // Leading previous-month cells (clickable!)
         for (let i = firstDayIdx; i > 0; i--) {
             const dayNum = daysInPrev - i + 1;
@@ -788,7 +791,7 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
             cell.addEventListener('click', (): void => {
                 selectAndRender(prevDate, true);
             });
-            grid.appendChild(cell);
+            fragment.appendChild(cell);
         }
 
         // Current month days
@@ -841,7 +844,7 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
                 selectAndRender(thisDate, true);
             });
 
-            grid.appendChild(cell);
+            fragment.appendChild(cell);
         }
 
         // Trailing next-month cells to complete the week row (clickable!)
@@ -858,8 +861,11 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
             cell.addEventListener('click', (): void => {
                 selectAndRender(nextDate, true);
             });
-            grid.appendChild(cell);
+            fragment.appendChild(cell);
         }
+
+        // Single DOM insert: 1 layout pass instead of 42
+        grid.appendChild(fragment);
 
         if (selectedLabel) {
             selectedLabel.textContent = `${monthsShort[selectedDate.getMonth()]} ${selectedDate.getDate()}, ${selectedDate.getFullYear()}`;

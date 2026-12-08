@@ -168,6 +168,21 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     saveNavState(true, targetTop);
 }
 
+const prefetchedViews = new Set<string>();
+
+function preloadView(targetView: string): void {
+    if (targetView === 'dashboard' || prefetchedViews.has(targetView)) return;
+    prefetchedViews.add(targetView);
+
+    if (targetView === 'tool-youtube') void import('../tools/youtube/index');
+    else if (targetView === 'tool-winopt') void import('../tools/windowsOptimizer/index');
+    else if (targetView === 'tool-handbook') void import('../tools/developerHandbook/index');
+    else if (targetView === 'tool-flashcards') void import('../tools/flashcards/index');
+    else if (targetView === 'tool-brainlab') void import('../tools/brainLab/index');
+    else if (targetView === 'tool-media') void import('../tools/mediaConverter/index');
+    else if (targetView === 'tool-hasher') void import('../tools/hashStudio/index');
+    else if (targetView === 'tool-ogmaker') void import('../tools/ogMaker/index');
+}
 export function initRouter(): void {
     if ('scrollRestoration' in history) {
         history.scrollRestoration = 'manual';
@@ -175,6 +190,14 @@ export function initRouter(): void {
 
     const navButtons = document.querySelectorAll<HTMLButtonElement>('.sidebar-nav .nav-item');
     navButtons.forEach(btn => {
+        const triggerPreload = (): void => {
+            const target = btn.getAttribute('data-view');
+            if (target) preloadView(target);
+        };
+        btn.addEventListener('pointerenter', triggerPreload, { once: true, passive: true });
+        btn.addEventListener('touchstart', triggerPreload, { once: true, passive: true });
+        btn.addEventListener('focus', triggerPreload, { once: true, passive: true });
+
         btn.addEventListener('click', () => {
             const target = btn.getAttribute('data-view') || 'dashboard';
             void switchView(target, false);

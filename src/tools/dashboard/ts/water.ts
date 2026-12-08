@@ -124,6 +124,9 @@ export function initWater(): () => void {
         const unitMl = state.goalMl / DISPLAY_GLASS_COUNT;
         glassesGrid.innerHTML = '';
 
+        // In-memory container: renders all 8 glasses in 1 DOM operation
+        const fragment = document.createDocumentFragment();
+
         for (let i = 0; i < DISPLAY_GLASS_COUNT; i++) {
             const slotStartMl = i * unitMl;
             const filledInSlot = Math.max(0, Math.min(unitMl, consumedMl - slotStartMl));
@@ -149,8 +152,10 @@ export function initWater(): () => void {
                 render();
             });
 
-            glassesGrid.appendChild(btn);
+            fragment.appendChild(btn);
         }
+
+        glassesGrid.appendChild(fragment);
     };
 
     const addPour = (ml: number): void => {

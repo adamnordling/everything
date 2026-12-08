@@ -202,6 +202,7 @@ export function initBrainLab(): void {
     };
 
     const startModule = (id: ModuleId): void => {
+        ensureModuleMounted(id);
         switch (id) {
             case 'zetamac':
                 zmHandle?.start();
@@ -242,6 +243,7 @@ export function initBrainLab(): void {
     };
 
     const scrollToModule = (id: ModuleId): void => {
+        ensureModuleMounted(id);
         setActiveHighlight(id);
         const section = document.getElementById(`bl-section-${id}`);
         section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -447,33 +449,44 @@ export function initBrainLab(): void {
         }
     };
 
-    if (zmMount && zmGuideMount) {
-        zmHandle = mountZetamac(zmMount, zmGuideMount, callbacks);
-    }
-    if (ffMount && ffGuideMount) {
-        ffHandle = mountFlashFocus(ffMount, ffGuideMount, callbacks);
-    }
-    if (dnbMount && dnbGuideMount) {
-        dnbHandle = mountDualNBack(dnbMount, dnbGuideMount, callbacks);
-    }
-    if (sgMount && sgGuideMount) {
-        sgHandle = mountSpatialGrid(sgMount, sgGuideMount, callbacks);
-    }
-    if (stMount && stGuideMount) {
-        stHandle = mountStroop(stMount, stGuideMount, callbacks);
-    }
-    if (rxMount && rxGuideMount) {
-        rxHandle = mountReaction(rxMount, rxGuideMount, callbacks);
-    }
-    if (wdMount && wdGuideMount) {
-        wdHandle = mountWordle(wdMount, wdGuideMount, callbacks);
-    }
-    if (apMount && apGuideMount) {
-        apHandle = mountAimPrecision(apMount, apGuideMount, callbacks);
-    }
-    if (trMount && trGuideMount) {
-        trHandle = mountTypeRacer(trMount, trGuideMount, callbacks);
-    }
+    const mountedModules = new Set<ModuleId>();
+
+    const ensureModuleMounted = (id: ModuleId): void => {
+        if (mountedModules.has(id)) return;
+        mountedModules.add(id);
+
+        if (id === 'zetamac' && zmMount && zmGuideMount) zmHandle = mountZetamac(zmMount, zmGuideMount, callbacks);
+        else if (id === 'flash-focus' && ffMount && ffGuideMount)
+            ffHandle = mountFlashFocus(ffMount, ffGuideMount, callbacks);
+        else if (id === 'dual-n-back' && dnbMount && dnbGuideMount)
+            dnbHandle = mountDualNBack(dnbMount, dnbGuideMount, callbacks);
+        else if (id === 'spatial-grid' && sgMount && sgGuideMount)
+            sgHandle = mountSpatialGrid(sgMount, sgGuideMount, callbacks);
+        else if (id === 'stroop' && stMount && stGuideMount) stHandle = mountStroop(stMount, stGuideMount, callbacks);
+        else if (id === 'reaction' && rxMount && rxGuideMount)
+            rxHandle = mountReaction(rxMount, rxGuideMount, callbacks);
+        else if (id === 'wordle' && wdMount && wdGuideMount) wdHandle = mountWordle(wdMount, wdGuideMount, callbacks);
+        else if (id === 'aim-precision' && apMount && apGuideMount)
+            apHandle = mountAimPrecision(apMount, apGuideMount, callbacks);
+        else if (id === 'type-racer' && trMount && trGuideMount)
+            trHandle = mountTypeRacer(trMount, trGuideMount, callbacks);
+    };
+
+    // Mount top visible drills immediately; stage below-the-fold drills across 2 frames
+    ensureModuleMounted('zetamac');
+    ensureModuleMounted('flash-focus');
+    ensureModuleMounted('dual-n-back');
+
+    requestAnimationFrame(() => {
+        ensureModuleMounted('spatial-grid');
+        ensureModuleMounted('stroop');
+        ensureModuleMounted('reaction');
+        requestAnimationFrame(() => {
+            ensureModuleMounted('wordle');
+            ensureModuleMounted('aim-precision');
+            ensureModuleMounted('type-racer');
+        });
+    });
 
     highscoresBtn?.addEventListener('click', () => {
         runCtrl.highscoresOpen = !runCtrl.highscoresOpen;

@@ -39,12 +39,11 @@
         pointer-events: none;
         border-radius: inherit;
         background: rgba(8, 13, 25, 0.34);
-        -webkit-backdrop-filter: blur(18px);
-        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
         border: 1px solid var(--border-subtle);
         box-shadow: 0 18px 44px rgba(0, 0, 0, 0.32);
     }
-
     @media (max-width: 600px) {
         .youtube-studio-container,
         .winopt-container,
@@ -810,12 +809,12 @@
             transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
             box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
             background: var(--bg-mobile-drawer) !important;
-            -webkit-backdrop-filter: blur(22px) saturate(140%);
-            backdrop-filter: blur(22px) saturate(140%);
             border-right: 1px solid var(--border-subtle);
         }
         .app-sidebar.drawer-open {
             transform: translateX(0) !important;
+            -webkit-backdrop-filter: blur(22px) saturate(140%);
+            backdrop-filter: blur(22px) saturate(140%);
         }
         .mobile-drawer-close {
             display: flex !important;

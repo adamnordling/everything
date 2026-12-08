@@ -457,7 +457,7 @@ export function initSystemIntel(): void {
         }
     };
 
-    const probeEvents = ['pointerdown', 'keydown', 'scroll'] as const;
+    const probeEvents = ['mousemove', 'pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
     probeEvents.forEach(evt => {
         window.addEventListener(evt, runHeavyHardwareProbes, { once: true, passive: true });
     });

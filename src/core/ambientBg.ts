@@ -1,3 +1,4 @@
+// src/core/ambientBg.ts
 function createPrng(seed: number): () => number {
     let s = seed >>> 0;
     return (): number => {
@@ -146,10 +147,6 @@ function buildPaintedBuffer(sessionSeed: number): HTMLCanvasElement {
 }
 
 export function initAmbientBackground(): void {
-    // Read viewport geometry BEFORE mutating document.body to prevent forced reflow
-    const initW = Math.max(1, window.innerWidth);
-    const initH = Math.max(1, window.innerHeight);
-
     const existing = document.getElementById('ambient-bg-canvas');
     let bgCanvas: HTMLCanvasElement;
 
@@ -168,6 +165,8 @@ export function initAmbientBackground(): void {
     const cachedGrain = buildCrispGrainTile();
 
     const draw = (w: number, h: number): void => {
+        // Desktop (>768px): 100% full native resolution, zero quality loss
+        // Mobile (<=768px): Uses exact screen dimensions without redundant oversampling
         if (bgCanvas.width !== w || bgCanvas.height !== h) {
             bgCanvas.width = w;
             bgCanvas.height = h;
@@ -196,7 +195,7 @@ export function initAmbientBackground(): void {
         }
     };
 
-    draw(initW, initH);
+    draw(Math.max(1, window.innerWidth), Math.max(1, window.innerHeight));
 
     let resizeTimer: number | undefined;
     window.addEventListener(
