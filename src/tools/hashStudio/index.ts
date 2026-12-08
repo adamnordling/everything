@@ -245,7 +245,7 @@ export function initHashStudio(): void {
         } else {
             fileVerifyBadge.textContent = '✕ Checksum Mismatch';
             fileVerifyBadge.className = 'pill-badge font-mono';
-            fileVerifyBadge.style.color = 'var(--accent-rose)';
+            fileVerifyBadge.style.color = '';
             fileResults?.querySelectorAll('.hs-digest-row').forEach(r => {
                 r.classList.remove('is-match');
             });
@@ -602,7 +602,7 @@ export function initHashStudio(): void {
         } else {
             hmacVerifyBadge.textContent = '✕ Signature Mismatch';
             hmacVerifyBadge.className = 'pill-badge font-mono';
-            hmacVerifyBadge.style.color = 'var(--accent-rose)';
+            hmacVerifyBadge.style.color = '';
         }
     }
 

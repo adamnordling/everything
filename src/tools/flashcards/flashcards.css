@@ -7,10 +7,10 @@
     margin: 0 auto;
     min-width: 0;
     box-sizing: border-box;
+    font-family: var(--font-sans);
 }
 
 .fc-hero-card {
-    border-radius: var(--card-radius);
     padding: 16px 20px;
 }
 
@@ -20,6 +20,12 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
+}
+
+.fc-hero-top p {
+    font-family: var(--font-sans) !important;
+    font-size: 0.78rem !important;
+    margin-top: 2px !important;
 }
 
 .fc-title-group {
@@ -41,8 +47,16 @@
 .fc-hero-controls {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     flex-wrap: wrap;
+}
+
+.fc-hero-controls .pill-badge {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
 }
 
 /* 2-COLUMN WORKBENCH */
@@ -61,8 +75,7 @@
 
 .fc-sidebar-card,
 .fc-stage-card {
-    border-radius: var(--card-radius);
-    padding: 16px;
+    padding: 16px 18px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -78,7 +91,7 @@
 
 .fc-search-input {
     height: 34px;
-    font-size: 0.74rem;
+    font-size: 0.78rem;
 }
 
 .fc-deck-tree {
@@ -88,25 +101,27 @@
     max-height: 560px;
     overflow-y: auto;
     padding-right: 2px;
+    scrollbar-width: thin;
 }
 
 .fc-cat-group {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
 }
 
 .fc-cat-heading {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    font-weight: 800;
+    font-family: var(--font-sans);
+    font-size: 0.66rem;
+    font-weight: 700;
     color: var(--text-muted);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    padding: 2px 6px;
+    padding: 2px 8px;
 }
 
 .fc-deck-btn {
+    position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -114,44 +129,47 @@
     width: 100%;
     padding: 7px 10px;
     border-radius: 6px;
-    border: 1px solid transparent;
+    border: none;
     background: transparent;
-    color: var(--text-primary);
-    font-size: 0.78rem;
-    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
     text-align: left;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
 }
 
 .fc-deck-btn:hover {
     background: var(--bg-hover);
+    color: var(--text-primary);
 }
 
 .fc-deck-btn.active {
     background: var(--accent-brand-subtle);
-    border-color: var(--accent-brand);
-    color: var(--accent-brand);
+    color: var(--text-primary);
+    font-weight: 600;
 }
 
 .fc-deck-count {
     font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.68rem;
     color: var(--text-muted);
     flex-shrink: 0;
 }
 
 .fc-deck-btn.active .fc-deck-count {
     color: var(--accent-brand);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .fc-deck-count.is-complete {
-    background: rgba(16, 185, 129, 0.14) !important;
+    background: transparent !important;
     color: var(--accent-mint) !important;
-    font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 999px;
+    font-weight: 700;
+    padding: 0;
 }
 
 /* STAGE HEADER & TOPICS */
@@ -162,7 +180,15 @@
     flex-wrap: wrap;
     gap: 10px;
     padding-bottom: 10px;
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--line-layout);
+}
+
+.fc-stage-header .pill-badge {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
 }
 
 .fc-stage-actions {
@@ -174,12 +200,42 @@
 .fc-topic-strip {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hotkey-cat-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 4px 2px;
+    border-radius: 0;
+    cursor: pointer;
+    transition:
+        color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.hotkey-cat-btn:hover {
+    color: var(--text-primary);
+    border-bottom-color: var(--text-muted);
+}
+
+.hotkey-cat-btn.active {
+    background: transparent;
+    border-bottom-color: var(--accent-brand);
+    color: var(--text-primary);
+    font-weight: 600;
 }
 
 .fc-progress-track {
     width: 100%;
-    height: 5px;
+    height: 4px;
     background: var(--border-subtle);
     border-radius: 999px;
     overflow: hidden;
@@ -208,8 +264,8 @@
 .fc-hero-flashcard {
     width: 100%;
     min-height: 310px;
-    background: var(--bg-base);
-    border: 1px solid var(--border-bold);
+    background: rgba(6, 10, 22, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 10px;
     padding: 20px 24px;
     display: flex;
@@ -225,7 +281,7 @@
 }
 
 .fc-hero-flashcard:hover {
-    border-color: var(--accent-brand);
+    border-color: rgba(255, 255, 255, 0.26);
 }
 
 .fc-card-top-meta {
@@ -235,10 +291,20 @@
     width: 100%;
 }
 
+.fc-card-top-meta .pill-badge {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
 .fc-card-counter {
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: 0.72rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--text-muted);
 }
 
@@ -253,10 +319,10 @@
 }
 
 .fc-card-question {
-    font-size: clamp(1rem, 2.2vw, 1.22rem);
-    font-weight: 700;
+    font-size: clamp(1rem, 2.2vw, 1.2rem);
+    font-weight: 600;
     color: var(--text-primary);
-    line-height: 1.4;
+    line-height: 1.45;
     max-width: 640px;
 }
 
@@ -288,7 +354,7 @@
 }
 
 .fc-card-hint {
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
     font-style: italic;
 }
@@ -297,11 +363,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     padding: 12px 18px;
     border-radius: 8px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     max-width: 100%;
     transition: none;
 }
@@ -319,31 +385,31 @@
 }
 
 .fc-answer-label {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.62rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.08em;
     color: var(--text-muted);
 }
 
 .fc-card-answer {
     font-size: 0.92rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-primary);
-    line-height: 1.5;
+    line-height: 1.55;
     word-break: break-word;
 }
 
 .fc-card-answer.is-hotkey {
     font-family: var(--font-mono);
-    font-size: 1.05rem;
-    font-weight: 800;
+    font-size: 1.02rem;
+    font-weight: 700;
     color: var(--accent-brand);
 }
 
 .fc-card-footer-hint {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
     color: var(--text-muted);
 }
 
@@ -357,14 +423,10 @@
 }
 
 .fc-deck-done-banner {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 700;
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
     color: var(--accent-mint);
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-    padding: 5px 12px;
-    border-radius: 999px;
 }
 
 /* GRID STUDY MODE */
@@ -389,8 +451,8 @@
 }
 
 .fc-grid-item {
-    background: var(--bg-base);
-    border: 1px solid var(--border-subtle);
+    background: rgba(6, 10, 22, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 8px;
     padding: 12px 14px;
     display: flex;
@@ -402,7 +464,7 @@
 }
 
 .fc-grid-item:hover {
-    border-color: var(--accent-brand);
+    border-color: rgba(255, 255, 255, 0.24);
 }
 
 .fc-grid-item-top {
@@ -413,16 +475,24 @@
     width: 100%;
 }
 
+.fc-grid-item-top .pill-badge {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+}
+
 .fc-grid-visual {
     width: 100%;
 }
 
 .fc-grid-answer {
     font-size: 0.78rem;
-    line-height: 1.45;
-    padding: 6px 10px;
+    line-height: 1.5;
+    padding: 7px 10px;
     border-radius: 6px;
-    background: var(--bg-elevated);
+    background: rgba(255, 255, 255, 0.045);
     color: var(--text-primary);
     transition: none;
 }
@@ -433,7 +503,7 @@
 
 .fc-grid-answer.is-hotkey {
     font-family: var(--font-mono);
-    font-weight: 800;
+    font-weight: 700;
     color: var(--accent-brand);
 }
 
@@ -468,35 +538,15 @@
     }
 }
 
-.hotkey-cat-btn {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 600;
-    padding: 3px 8px;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.hotkey-cat-btn.active {
-    background: var(--accent-brand-subtle);
-    border-color: var(--accent-brand);
-    color: var(--accent-brand);
-    font-weight: 700;
-}
-
 .hotkey-action-text {
-    font-size: 0.74rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--text-primary);
-    line-height: 1.35;
+    line-height: 1.4;
 }
 
 .hotkey-note-text {
-    font-size: 0.68rem;
+    font-size: 0.71rem;
     color: var(--text-muted);
-    line-height: 1.3;
+    line-height: 1.35;
 }

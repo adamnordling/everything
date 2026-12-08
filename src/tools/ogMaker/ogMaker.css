@@ -7,12 +7,12 @@
     margin: 0 auto;
     min-width: 0;
     box-sizing: border-box;
+    font-family: var(--font-sans);
 }
 
 .og-hero-card,
 .og-panel {
-    border-radius: var(--card-radius);
-    padding: 16px 18px;
+    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -25,6 +25,12 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
+}
+
+.og-hero-top p {
+    font-family: var(--font-sans) !important;
+    font-size: 0.78rem !important;
+    margin-top: 2px !important;
 }
 
 .og-title-group {
@@ -48,18 +54,21 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px;
 }
 
 .og-label {
-    font-size: 0.66rem;
-    font-weight: 800;
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 700;
     color: var(--text-muted);
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
 .og-sublabel {
-    font-size: 0.68rem;
+    font-family: var(--font-sans);
+    font-size: 0.71rem;
     color: var(--text-secondary);
 }
 
@@ -117,8 +126,8 @@
 .og-num-input {
     width: 72px;
     height: 30px;
-    background: var(--bg-base);
-    border: 1px solid var(--border-bold);
+    background: rgba(6, 10, 22, 0.36);
+    border: 1px solid var(--border-subtle);
     border-radius: 5px;
     color: var(--text-primary);
     font-family: var(--font-mono);
@@ -130,7 +139,7 @@
 .og-canvas-frame {
     width: 100%;
     border-radius: 8px;
-    border: 1px solid var(--border-bold);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     padding: 10px;
     display: flex;
     align-items: center;
@@ -175,8 +184,8 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding-top: 8px;
-    border-top: 1px solid var(--border-subtle);
+    padding-top: 10px;
+    border-top: 1px solid var(--line-layout);
     min-width: 0;
 }
 
@@ -192,6 +201,11 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+}
+
+.og-field-head .muted-note {
+    font-family: var(--font-sans);
+    font-size: 0.71rem;
 }
 
 .og-field-2col {
@@ -215,12 +229,13 @@
 
 .og-input-textarea {
     width: 100%;
-    background: var(--bg-base);
-    border: 1px solid var(--border-bold);
+    background: rgba(6, 10, 22, 0.36);
+    border: 1px solid var(--border-subtle);
     border-radius: 6px;
     color: var(--text-primary);
-    font-size: 0.76rem;
-    line-height: 1.45;
+    font-family: var(--font-sans);
+    font-size: 0.79rem;
+    line-height: 1.48;
     padding: 8px 10px;
     resize: vertical;
     outline: none;
@@ -228,7 +243,8 @@
 }
 
 .og-input-textarea:focus {
-    border-color: var(--accent-brand);
+    border-color: var(--border-bold);
+    background: rgba(6, 10, 22, 0.5);
 }
 
 .og-range-field {
@@ -246,12 +262,11 @@
 }
 
 .og-error-banner {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     color: var(--accent-rose);
-    background: rgba(251, 113, 133, 0.12);
-    border: 1px solid rgba(251, 113, 133, 0.35);
-    border-radius: 5px;
+    background: rgba(251, 113, 133, 0.1);
+    border-left: 2px solid var(--accent-rose);
+    border-radius: 4px;
     padding: 6px 10px;
 }
 
@@ -263,8 +278,8 @@
 }
 
 .og-tpl-btn {
-    background: var(--bg-base);
-    border: 1px solid var(--border-subtle);
+    background: rgba(6, 10, 22, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 6px;
     padding: 7px 9px;
     text-align: left;
@@ -273,11 +288,13 @@
     flex-direction: column;
     gap: 2px;
     min-width: 0;
-    transition: all 0.14s ease;
+    transition:
+        background-color 0.14s ease,
+        border-color 0.14s ease;
 }
 
 .og-tpl-btn:hover {
-    border-color: var(--accent-brand);
+    border-color: rgba(255, 255, 255, 0.22);
     background: var(--bg-hover);
 }
 
@@ -294,8 +311,8 @@
 }
 
 .og-tpl-name {
-    font-size: 0.73rem;
-    font-weight: 700;
+    font-size: 0.74rem;
+    font-weight: 600;
     color: var(--text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -303,9 +320,9 @@
 }
 
 .og-tpl-tag {
-    font-family: var(--font-mono);
-    font-size: 0.58rem;
-    font-weight: 700;
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    font-weight: 600;
     color: var(--accent-brand);
     flex-shrink: 0;
 }
@@ -321,17 +338,19 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    background: var(--bg-base);
-    border: 1px solid var(--border-subtle);
+    background: rgba(6, 10, 22, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 6px;
     padding: 6px 8px;
     cursor: pointer;
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-size: 0.73rem;
+    font-weight: 500;
     color: var(--text-primary);
     text-align: left;
     min-width: 0;
-    transition: all 0.14s ease;
+    transition:
+        background-color 0.14s ease,
+        border-color 0.14s ease;
 }
 
 .og-pal-btn span:last-child {
@@ -341,12 +360,13 @@
 }
 
 .og-pal-btn:hover {
-    border-color: var(--accent-brand);
+    border-color: rgba(255, 255, 255, 0.22);
 }
 
 .og-pal-btn.active {
     background: var(--accent-brand-subtle);
     border-color: var(--accent-brand);
+    font-weight: 600;
 }
 
 .og-pal-dots {
@@ -376,12 +396,12 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    background: var(--bg-base);
-    border: 1px solid var(--border-subtle);
+    background: rgba(6, 10, 22, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 5px;
     padding: 4px 5px;
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
     color: var(--text-secondary);
     cursor: pointer;
     min-width: 0;
@@ -395,6 +415,19 @@
     background: transparent;
     cursor: pointer;
     flex-shrink: 0;
+}
+
+/* SUBTITLE LAYOUT SUB-CONTROLS (Clean border-left instead of nested box) */
+.og-sub-layout-box {
+    background: transparent;
+    border: none;
+    border-left: 1.5px solid var(--border-subtle);
+    border-radius: 0;
+    padding: 4px 0 4px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
 }
 
 /* LOWER SOCIAL FEED PREVIEWS & HTML */
@@ -416,7 +449,7 @@
     max-width: 520px;
     border-radius: 8px;
     overflow: hidden;
-    border: 1px solid var(--border-bold);
+    border: 1px solid var(--border-subtle);
     background: #111827;
     color: #f9fafb;
 }
@@ -513,7 +546,8 @@
 }
 
 .og-feed-note {
-    font-size: 0.71rem;
+    font-family: var(--font-sans);
+    font-size: 0.73rem;
     color: var(--text-muted);
     margin: 0;
     line-height: 1.45;
@@ -521,15 +555,4 @@
 
 .og-meta-textarea {
     height: 240px;
-}
-
-.og-sub-layout-box {
-    background: var(--bg-base);
-    border: 1px solid var(--border-subtle);
-    border-radius: 6px;
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 0;
 }
