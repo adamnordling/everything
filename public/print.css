@@ -1,0 +1,248 @@
+/* =============================================================================
+   EVERYTHING SUITE — UNIVERSAL PRINT & PDF EXPORT STYLESHEET
+   Non-render-blocking via <link rel="stylesheet" href="/print.css" media="print" />
+   ============================================================================= */
+
+@page {
+    size: A4;
+    margin: 14mm 14mm 16mm 14mm;
+}
+
+@media print {
+    /* Flip design tokens to crisp ink-on-paper */
+    :root {
+        --bg-canvas: #ffffff;
+        --bg-sidebar: #ffffff;
+        --bg-main-scrim: #ffffff;
+        --bg-footer: #ffffff;
+        --bg-surface: #ffffff;
+        --bg-glass-strong: #ffffff;
+        --bg-inner-glass: #f8fafc;
+        --bg-card: #ffffff;
+        --bg-base: #f8fafc;
+        --bg-elevated: #f1f5f9;
+        --bg-subtle: #f8fafc;
+        --bg-hover: #f1f5f9;
+        --border-subtle: #cbd5e1;
+        --border-bold: #94a3b8;
+        --line-layout: #cbd5e1;
+        --text-primary: #0f172a;
+        --text-secondary: #334155;
+        --text-muted: #475569;
+        --accent-brand: #1e3a8a;
+        --accent-brand-subtle: #eff6ff;
+        --accent-mint: #047857;
+        --accent-emerald: #047857;
+        --accent-amber: #b45309;
+        --accent-rose: #be123c;
+        --accent-sky: #0369a1;
+        --accent-indigo: #3730a3;
+    }
+
+    *,
+    *::before,
+    *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    html,
+    body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11pt;
+        line-height: 1.45;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    /* Hide non-printable navigation, overlays, inputs & action chrome */
+    .ambient-bg-canvas,
+    .mobile-top-bar,
+    .app-sidebar,
+    .sidebar-backdrop,
+    .mobile-tools-toggle-btn,
+    .bl-side-rail,
+    .hb-side-rail,
+    .wo-side-rail,
+    .modal-backdrop,
+    .backup-actions-bar,
+    .scratchpad-actions,
+    .routine-toolbar,
+    .cal-nav-bar,
+    .bl-daily-run-controls,
+    .bl-jump-pills,
+    .bl-guide-toggle,
+    .wo-jump-pills,
+    .og-preset-strip,
+    .og-export-bar,
+    .hs-dropzone,
+    .mc-dropzone,
+    #wx-open-loc-btn,
+    #active-tz-btn,
+    #tz-format-toggle,
+    #btn-start-speedtest,
+    #btn-retest-speedtest,
+    .btn-action-pill,
+    .btn-action-primary,
+    .btn-text-link,
+    .icon-action-btn,
+    .cal-arrow-btn,
+    input[type='file'],
+    form.deadline-form-stack,
+    form.task-input-form,
+    form.habit-input-form,
+    .water-actions-row,
+    button:not(.fc-hero-flashcard):not(.fc-grid-item):not(.ide-card-header-btn):not(.ctt-accordion-header) {
+        display: none !important;
+    }
+
+    .app-layout,
+    .app-main,
+    .stage-content {
+        display: block !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    /* Remove outer glass shells */
+    .youtube-studio-container,
+    .winopt-container,
+    .handbook-container,
+    .fc-studio-container,
+    .bl-container,
+    .mc-studio-container,
+    .hs-studio-container,
+    .og-studio-container {
+        padding: 0 !important;
+        max-width: 100% !important;
+        border: none !important;
+    }
+
+    .youtube-studio-container::before,
+    .winopt-container::before,
+    .handbook-container::before,
+    .fc-studio-container::before,
+    .bl-container::before,
+    .mc-studio-container::before,
+    .hs-studio-container::before,
+    .og-studio-container::before {
+        display: none !important;
+    }
+
+    /* Single-column flow for clean page breaks */
+    .dashboard-stage-grid,
+    .hero-split-row,
+    .middle-split-row,
+    .studio-workbench-grid,
+    .handbook-workbench-layout,
+    .fc-workbench-layout,
+    .og-workbench-grid,
+    .cs-workbench-grid,
+    .ctt-workbench-layout,
+    .winopt-hero-workbench {
+        display: block !important;
+    }
+
+    .dash-block,
+    .calendar-agenda-item,
+    .agenda-item,
+    .winopt-step-card,
+    .studio-block,
+    .hs-panel,
+    .bl-module-card,
+    .handbook-hero,
+    .ide-guide-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        padding: 10px 12px !important;
+        margin-bottom: 12px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .step-content-box,
+    .terminal-code-window,
+    .ide-accordion-card,
+    .fc-grid-item,
+    .bl-summary-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    /* Expand scrollable regions and wrap long CLI commands for paper */
+    .telemetry-vertical-hud,
+    .file-list-stream,
+    .fc-deck-tree,
+    .hs-csp-entries,
+    .cs-extract-list,
+    .cs-diff-lines {
+        max-height: none !important;
+        overflow: visible !important;
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
+    }
+
+    .terminal-code-body,
+    .terminal-code-body code,
+    .terminal-code-area,
+    .file-code-area,
+    .cs-code-area,
+    .ide-config-code,
+    .scratchpad-area {
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow: visible !important;
+        max-height: none !important;
+        height: auto !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    /* Show answers cleanly on printed flashcards */
+    .fc-hero-flashcard:not(.flipped) .fc-card-answer-box,
+    .fc-grid-cards.study-mode .fc-grid-item:not(.revealed) .fc-grid-answer {
+        filter: none !important;
+        opacity: 1 !important;
+    }
+
+    /* Keep sticky headers inline during print */
+    .bl-hero-card,
+    .hb-nav-card,
+    .wo-nav-card {
+        position: static !important;
+        background: #ffffff !important;
+    }
+
+    /* Clean footer & readable external URLs */
+    .app-workstation-footer {
+        border-top: 1px solid #cbd5e1 !important;
+        padding: 10px 0 !important;
+        margin-top: 12px !important;
+    }
+
+    .footer-links-col {
+        display: none !important;
+    }
+
+    a[href^='http']::after {
+        content: ' (' attr(href) ')';
+        font-size: 0.72rem;
+        color: #475569;
+        word-break: break-all;
+    }
+
+    .app-workstation-footer a[href]::after {
+        content: '';
+    }
+}
