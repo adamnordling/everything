@@ -1,25 +1,17 @@
+// src/main.ts
 import { initRouter } from './core/router';
 import { initAmbientBackground } from './core/ambientBg';
 import { initDashboard } from './tools/dashboard/ts/index';
 
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Critical path: load router & dashboard immediately
+    // 1. Core routing and initial UI
     initRouter();
     initDashboard();
 
-    // 2. Non-critical path: run canvas paint in idle callback (with braces)
-    if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(
-            () => {
-                initAmbientBackground();
-            },
-            { timeout: 1200 }
-        );
-    } else {
-        setTimeout(() => {
-            initAmbientBackground();
-        }, 60);
-    }
+    // 2. Background canvas runs in animation frame after initial layout is clean
+    requestAnimationFrame(() => {
+        initAmbientBackground();
+    });
 });
 
 document.getElementById('btn-back-to-top')?.addEventListener('click', () => {

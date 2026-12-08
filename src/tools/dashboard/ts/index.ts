@@ -1,3 +1,4 @@
+// src/tools/dashboard/ts/index.ts
 import { initClockAndConverter } from './clock';
 import { initSystemIntel } from './telemetry';
 import { initCalendar, getDayInfo } from './calendar';
@@ -18,15 +19,14 @@ export function initDashboard(): void {
         const chevron = mobileToolsToggle.querySelector('.mobile-tools-chevron');
         if (chevron) chevron.textContent = isOpen ? '▾' : '▸';
     });
-    initClockAndConverter();
 
+    // Tier 1: Primary UI above the fold
+    initClockAndConverter();
     try {
         initSystemIntel();
     } catch (err) {
         console.error('Telemetry HUD error:', err);
     }
-
-    initInlineSpeedtest();
 
     let reRenderCalendar: (() => void) | null = null;
     const refreshWater = initWater();
@@ -78,7 +78,11 @@ export function initDashboard(): void {
         }
     });
 
-    initWeather();
-    initScratchpad();
-    initBackup();
+    // Tier 2: Defer secondary background integrations to yield the main thread
+    window.setTimeout(() => {
+        initWeather();
+        initScratchpad();
+        initBackup();
+        initInlineSpeedtest();
+    }, 0);
 }

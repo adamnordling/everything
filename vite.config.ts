@@ -17,7 +17,6 @@ function inlineMainCssAndMinifyPlugin(): Plugin {
                 for (const m of matches) {
                     const fullTag = m[0];
                     const href = m[1];
-                    if (href.includes('print.css')) continue;
 
                     const normalizedKey = href.replace(/^\/+/, '');
                     const asset = bundle[normalizedKey];

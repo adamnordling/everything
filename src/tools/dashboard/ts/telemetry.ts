@@ -40,10 +40,6 @@ interface NavigatorExtended extends Navigator {
 export function initSystemIntel(): void {
     const nav = navigator as NavigatorExtended;
 
-    // Capture viewport dimensions BEFORE any DOM writes to avoid forced reflow
-    const bootViewW = window.innerWidth;
-    const bootViewH = window.innerHeight;
-
     const ipText = document.getElementById('sys-ip');
     const ispText = document.getElementById('sys-isp');
     const pingText = document.getElementById('sys-ping-val');
@@ -183,7 +179,9 @@ export function initSystemIntel(): void {
             }
         }
     };
-    inspectDisplay(bootViewW, bootViewH);
+    requestAnimationFrame(() => {
+        inspectDisplay(window.innerWidth, window.innerHeight);
+    });
     window.addEventListener(
         'resize',
         () => {
