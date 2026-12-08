@@ -15,16 +15,28 @@ export interface OgPaletteSpec {
 
 export const OG_PALETTES: OgPaletteSpec[] = [
     {
-        id: 'cobalt-terracotta',
-        label: 'Cobalt & Terracotta',
+        id: 'cobalt-sandstone',
+        label: 'Cobalt & Sandstone',
         bgColor1: '#0e2144',
-        bgColor2: '#194691',
-        bgColor3: '#ba3722',
+        bgColor2: '#1b4996',
+        bgColor3: '#94714e',
         textColor: '#ffffff',
         mutedColor: '#dbe4f0',
-        accentColor: '#93c5fd',
+        accentColor: '#b4c9e4',
         cardColor: '#080d19',
         borderColor: '#ffffff'
+    },
+    {
+        id: 'arctic-petrol',
+        label: 'Arctic Petrol',
+        bgColor1: '#071426',
+        bgColor2: '#123a63',
+        bgColor3: '#0f6b7d',
+        textColor: '#ffffff',
+        mutedColor: '#cbd5e1',
+        accentColor: '#7dd3fc',
+        cardColor: '#06101f',
+        borderColor: '#e2e8f0'
     },
     {
         id: 'midnight-mint',
@@ -48,19 +60,19 @@ export const OG_PALETTES: OgPaletteSpec[] = [
         mutedColor: '#d4d4d8',
         accentColor: '#a5b4fc',
         cardColor: '#0c0c14',
-        borderColor: '#818cf8'
+        borderColor: '#a5b4fc'
     },
     {
         id: 'carbon-crimson',
-        label: 'Carbon Crimson',
-        bgColor1: '#0b0d12',
-        bgColor2: '#1f1621',
-        bgColor3: '#881337',
+        label: 'Carbon Rose',
+        bgColor1: '#0b0d14',
+        bgColor2: '#1c1829',
+        bgColor3: '#7c2440',
         textColor: '#ffffff',
         mutedColor: '#e2e8f0',
-        accentColor: '#fb7185',
-        cardColor: '#0f1016',
-        borderColor: '#fb7185'
+        accentColor: '#fda4af',
+        cardColor: '#0f1018',
+        borderColor: '#fda4af'
     },
     {
         id: 'cyber-sky',
@@ -72,7 +84,7 @@ export const OG_PALETTES: OgPaletteSpec[] = [
         mutedColor: '#bae6fd',
         accentColor: '#38bdf8',
         cardColor: '#061322',
-        borderColor: '#38bdf8'
+        borderColor: '#7dd3fc'
     },
     {
         id: 'amber-noir',
@@ -87,52 +99,40 @@ export const OG_PALETTES: OgPaletteSpec[] = [
         borderColor: '#fbbf24'
     },
     {
-        id: 'dusk-violet',
-        label: 'Dusk Violet',
-        bgColor1: '#12081c',
-        bgColor2: '#2e1065',
-        bgColor3: '#831843',
-        textColor: '#ffffff',
-        mutedColor: '#e9d5ff',
-        accentColor: '#f472b6',
-        cardColor: '#140a20',
-        borderColor: '#e879f9'
-    },
-    {
-        id: 'nordic-frost',
-        label: 'Nordic Light',
-        bgColor1: '#f8fafc',
-        bgColor2: '#e2e8f0',
-        bgColor3: '#bfdbfe',
+        id: 'slate-mist',
+        label: 'Slate Mist (Soft Light)',
+        bgColor1: '#d5dee9',
+        bgColor2: '#bdcbdc',
+        bgColor3: '#9ab0ca',
         textColor: '#0f172a',
         mutedColor: '#334155',
-        accentColor: '#2563eb',
-        cardColor: '#ffffff',
-        borderColor: '#94a3b8'
+        accentColor: '#1d4ed8',
+        cardColor: '#eef3f8',
+        borderColor: '#1e293b'
     },
     {
-        id: 'warm-paper',
-        label: 'Warm Editorial Light',
-        bgColor1: '#faf7f2',
-        bgColor2: '#f3eadc',
-        bgColor3: '#fed7aa',
+        id: 'warm-sand',
+        label: 'Warm Sandstone (Light)',
+        bgColor1: '#e4ddd2',
+        bgColor2: '#d5cab9',
+        bgColor3: '#bfa68a',
         textColor: '#1c1917',
         mutedColor: '#44403c',
-        accentColor: '#c2410c',
-        cardColor: '#ffffff',
-        borderColor: '#d6d3d1'
+        accentColor: '#7c4a21',
+        cardColor: '#f3eee6',
+        borderColor: '#292524'
     },
     {
         id: 'pure-mono',
         label: 'Pure Monochrome',
-        bgColor1: '#000000',
-        bgColor2: '#141414',
-        bgColor3: '#27272a',
+        bgColor1: '#050507',
+        bgColor2: '#141418',
+        bgColor3: '#27272d',
         textColor: '#ffffff',
         mutedColor: '#a1a1aa',
-        accentColor: '#ffffff',
-        cardColor: '#09090b',
-        borderColor: '#52525b'
+        accentColor: '#e4e4e7',
+        cardColor: '#09090d',
+        borderColor: '#a1a1aa'
     }
 ];
 

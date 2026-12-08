@@ -14,7 +14,8 @@ export type OgSizePresetId =
 export type OgSafeGuide = 'none' | 'universal' | 'linkedin' | 'square' | 'thirds';
 export type OgAlignMode = 'center-safe' | 'left-safe' | 'split';
 export type OgSubtitleAlign = 'auto' | 'left' | 'center' | 'right';
-export type OgBgKind = 'painterly' | 'mesh' | 'linear' | 'solid' | 'image';
+export type OgBgKind = 'painterly' | 'mesh' | 'linear' | 'solid';
+export type OgBgImageFit = 'cover' | 'contain' | 'inset' | 'fill';
 export type OgPatternKind = 'none' | 'dots' | 'grid' | 'stripes' | 'spotlight' | 'rings';
 export type OgIconPreset = 'none' | 'everything' | 'terminal' | 'shield' | 'code' | 'sparkles' | 'globe' | 'custom';
 export type OgPortraitShape = 'rounded' | 'circle' | 'square';
@@ -33,22 +34,22 @@ export interface OgMakerState {
     // Safe-zone & layout framing
     safeGuide: OgSafeGuide;
     alignMode: OgAlignMode;
-    safeInsetPct: number; // 6..22%
-    contentScale: number; // 75..125%
+    safeInsetPct: number;
+    contentScale: number;
     glassEnabled: boolean;
-    glassOpacity: number; // 0..90
-    glassRadius: number; // 0..36
+    glassOpacity: number;
+    glassRadius: number;
 
     // Copy & Typography
     eyebrow: string;
     headline: string;
     subtitle: string;
-    subtitleMaxLines: number; // 0 = Unlimited, 1..8 = max rows
-    subtitleLineHeight: number; // 1.10..1.75
-    subtitleWidthPct: number; // 55..100
-    subtitleGap: number; // 4..36px
+    subtitleMaxLines: number;
+    subtitleLineHeight: number;
+    subtitleWidthPct: number;
+    subtitleGap: number;
     subtitleAlign: OgSubtitleAlign;
-    subtitleWeight: number; // 400..700
+    subtitleWeight: number;
     brandName: string;
     domain: string;
     metaTag: string;
@@ -67,8 +68,8 @@ export interface OgMakerState {
     customLogoDataUrl: string;
     portraitDataUrl: string;
     portraitShape: OgPortraitShape;
-    portraitSizePct: number; // 45..95
-    portraitTiltDeg: number; // -10..10
+    portraitSizePct: number;
+    portraitTiltDeg: number;
     portraitBorder: boolean;
 
     // Background & Effects
@@ -79,11 +80,15 @@ export interface OgMakerState {
     bgColor3: string;
     bgAngle: number;
     bgImageDataUrl: string;
+    bgImageFit: OgBgImageFit;
+    bgImageOpacity: number;
+    bgImageScale: number;
+    bgImagePosY: number;
     bgImageBlur: number;
     bgImageDim: number;
     pattern: OgPatternKind;
     patternOpacity: number;
-    grainAmount: number; // 0..40
+    grainAmount: number;
 
     // Colors
     textColor: string;
@@ -113,7 +118,7 @@ export interface OgLoadedAssets {
 
 export function createDefaultOgState(): OgMakerState {
     return {
-        template: 'portrait-card',
+        template: 'painterly-glass',
         sizePreset: 'og-standard',
         width: 1200,
         height: 630,
@@ -121,37 +126,37 @@ export function createDefaultOgState(): OgMakerState {
         exportFormat: 'image/png',
         exportQuality: 90,
 
-        safeGuide: 'linkedin',
+        safeGuide: 'universal',
         alignMode: 'center-safe',
         safeInsetPct: 12,
         contentScale: 100,
         glassEnabled: true,
         glassOpacity: 36,
-        glassRadius: 20,
+        glassRadius: 14,
 
-        eyebrow: 'PORTFOLIO · SOFTWARE ENGINEER',
-        headline: 'Adam *Nordling*',
-        subtitle: 'Building fast, local-first developer tools, secure web systems & clean UI.',
+        eyebrow: 'LOCAL-FIRST · ZERO TELEMETRY',
+        headline: 'Everything: *Developer* & Utility Suite',
+        subtitle: 'Image & PDF WASM converter, SHA & CSP studio, flashcards, Brain Lab & Windows playbook.',
         subtitleMaxLines: 0,
         subtitleLineHeight: 1.38,
         subtitleWidthPct: 92,
         subtitleGap: 14,
         subtitleAlign: 'auto',
         subtitleWeight: 500,
-        brandName: 'Everything Suite',
-        domain: 'adamnordling.se',
-        metaTag: '2026',
-        tagsCsv: 'TypeScript, Systems, Security',
+        brandName: 'Everything',
+        domain: 'everything.adamnordling.se',
+        metaTag: 'Open Source',
+        tagsCsv: 'WebAssembly, TypeScript, Privacy',
         titleFontId: 'plus-jakarta',
         titleWeight: 800,
-        titleSize: 64,
+        titleSize: 62,
         titleLineHeight: 1.08,
         bodyFontId: 'jetbrains-mono',
-        bodySize: 24,
+        bodySize: 23,
         textShadow: false,
 
         iconPreset: 'everything',
-        iconSize: 42,
+        iconSize: 40,
         customLogoDataUrl: '',
         portraitDataUrl: '',
         portraitShape: 'rounded',
@@ -159,22 +164,26 @@ export function createDefaultOgState(): OgMakerState {
         portraitTiltDeg: 3,
         portraitBorder: true,
 
-        paletteId: 'cobalt-terracotta',
+        paletteId: 'cobalt-sandstone',
         bgKind: 'painterly',
         bgColor1: '#0e2144',
-        bgColor2: '#194691',
-        bgColor3: '#ba3722',
+        bgColor2: '#1b4996',
+        bgColor3: '#94714e',
         bgAngle: 135,
         bgImageDataUrl: '',
-        bgImageBlur: 8,
-        bgImageDim: 45,
+        bgImageFit: 'cover',
+        bgImageOpacity: 50,
+        bgImageScale: 100,
+        bgImagePosY: 0,
+        bgImageBlur: 3,
+        bgImageDim: 30,
         pattern: 'dots',
-        patternOpacity: 14,
+        patternOpacity: 18,
         grainAmount: 16,
 
         textColor: '#ffffff',
         mutedColor: '#dbe4f0',
-        accentColor: '#93c5fd',
+        accentColor: '#b4c9e4',
         cardColor: '#080d19',
         borderColor: '#ffffff',
 
@@ -183,7 +192,7 @@ export function createDefaultOgState(): OgMakerState {
         ogDescription:
             'Local-first developer toolbox: Image & PDF converter, SHA & CSP studio, flashcards, Brain Lab & Windows playbook.',
         ogUrl: 'https://everything.adamnordling.se/',
-        ogImageUrl: 'https://everything.adamnordling.se/og-image.png',
+        ogImageUrl: 'https://everything.adamnordling.se/assets/og-image.png',
         ogImageAlt: 'Everything: Developer and Utility Suite preview card',
         ogType: 'website',
         ogLocale: 'en_US',

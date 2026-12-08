@@ -14,6 +14,7 @@ import { OG_PALETTES, OG_SIZE_PRESETS, OG_TEMPLATES } from './palettes';
 import { renderOgCanvas } from './renderer';
 import {
     type OgAlignMode,
+    type OgBgImageFit,
     type OgBgKind,
     type OgExportFormat,
     type OgIconPreset,
@@ -43,6 +44,13 @@ function safeHex(val: unknown, fallback: string): string {
     return typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val) ? val : fallback;
 }
 
+function safeNum(val: unknown, fallback: number, min: number, max: number): number {
+    return typeof val === 'number' && Number.isFinite(val) ? Math.max(min, Math.min(max, val)) : fallback;
+}
+
+const VALID_BG_KINDS = new Set<string>(['painterly', 'mesh', 'linear', 'solid']);
+const VALID_BG_FITS = new Set<string>(['cover', 'contain', 'inset', 'fill']);
+
 function loadState(): OgMakerState {
     const fallback = createDefaultOgState();
     try {
@@ -52,7 +60,26 @@ function loadState(): OgMakerState {
         if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
             return fallback;
         }
+        const rec = parsed as Record<string, unknown>;
         const merged = { ...fallback, ...(parsed as Partial<OgMakerState>) };
+
+        const rawKind = rec['bgKind'];
+        if (rawKind === 'image' || typeof rawKind !== 'string' || !VALID_BG_KINDS.has(rawKind)) {
+            merged.bgKind = 'painterly';
+        }
+        const rawFit = rec['bgImageFit'];
+        if (typeof rawFit !== 'string' || !VALID_BG_FITS.has(rawFit)) {
+            merged.bgImageFit = fallback.bgImageFit;
+        }
+
+        merged.bgImageOpacity = safeNum(merged.bgImageOpacity, fallback.bgImageOpacity, 0, 100);
+        merged.bgImageScale = safeNum(merged.bgImageScale, fallback.bgImageScale, 50, 150);
+        merged.bgImagePosY = safeNum(merged.bgImagePosY, fallback.bgImagePosY, -50, 50);
+        merged.bgImageBlur = safeNum(merged.bgImageBlur, fallback.bgImageBlur, 0, 24);
+        merged.bgImageDim = safeNum(merged.bgImageDim, fallback.bgImageDim, 0, 85);
+        merged.patternOpacity = safeNum(merged.patternOpacity, fallback.patternOpacity, 0, 45);
+        merged.grainAmount = safeNum(merged.grainAmount, fallback.grainAmount, 0, 40);
+
         merged.bgColor1 = safeHex(merged.bgColor1, fallback.bgColor1);
         merged.bgColor2 = safeHex(merged.bgColor2, fallback.bgColor2);
         merged.bgColor3 = safeHex(merged.bgColor3, fallback.bgColor3);
@@ -157,7 +184,10 @@ async function validateAndNormalizeUpload(file: File): Promise<string> {
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('2D canvas unavailable.');
         ctx.drawImage(img, 0, 0, targetW, targetH);
-        return canvas.toDataURL('image/png');
+
+        // WebP keeps large screenshots compact enough for localStorage while preserving alpha
+        const webpUrl = canvas.toDataURL('image/webp', 0.92);
+        return webpUrl.startsWith('data:image/webp') ? webpUrl : canvas.toDataURL('image/png');
     } finally {
         URL.revokeObjectURL(objectUrl);
     }
@@ -189,9 +219,9 @@ export function initOgMaker(): void {
             try {
                 const lean: OgMakerState = {
                     ...state,
-                    customLogoDataUrl: state.customLogoDataUrl.length > 200_000 ? '' : state.customLogoDataUrl,
-                    portraitDataUrl: state.portraitDataUrl.length > 200_000 ? '' : state.portraitDataUrl,
-                    bgImageDataUrl: state.bgImageDataUrl.length > 200_000 ? '' : state.bgImageDataUrl
+                    customLogoDataUrl: state.customLogoDataUrl.length > 400_000 ? '' : state.customLogoDataUrl,
+                    portraitDataUrl: state.portraitDataUrl.length > 400_000 ? '' : state.portraitDataUrl,
+                    bgImageDataUrl: state.bgImageDataUrl.length > 400_000 ? '' : state.bgImageDataUrl
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(lean));
             } catch {
@@ -241,7 +271,6 @@ export function initOgMaker(): void {
     const eyebrowInput = document.getElementById('og-eyebrow') as HTMLInputElement | null;
     const headlineInput = document.getElementById('og-headline') as HTMLTextAreaElement | null;
     const subtitleInput = document.getElementById('og-subtitle') as HTMLTextAreaElement | null;
-    // DOM refs (add next to subtitleInput)
     const subMaxLinesSelect = document.getElementById('og-sub-maxlines') as HTMLSelectElement | null;
     const subAlignSelect = document.getElementById('og-sub-align') as HTMLSelectElement | null;
     const subWidthRange = document.getElementById('og-sub-width') as HTMLInputElement | null;
@@ -299,10 +328,17 @@ export function initOgMaker(): void {
     const bgAngleWrap = document.getElementById('og-bg-angle-wrap');
     const bgAngleRange = document.getElementById('og-bg-angle') as HTMLInputElement | null;
     const bgAngleValEl = document.getElementById('og-bg-angle-val');
-    const bgImgControls = document.getElementById('og-bg-img-controls');
+    const bgStatusEl = document.getElementById('og-bg-status');
     const bgUploadBtn = document.getElementById('og-bg-upload-btn');
     const bgClearBtn = document.getElementById('og-bg-clear-btn');
     const bgFileInput = document.getElementById('og-bg-file') as HTMLInputElement | null;
+    const bgFitSelect = document.getElementById('og-bg-fit') as HTMLSelectElement | null;
+    const bgOpacityRange = document.getElementById('og-bg-opacity') as HTMLInputElement | null;
+    const bgOpValEl = document.getElementById('og-bg-op-val');
+    const bgScaleRange = document.getElementById('og-bg-scale') as HTMLInputElement | null;
+    const bgScaleValEl = document.getElementById('og-bg-scale-val');
+    const bgPosYRange = document.getElementById('og-bg-posy') as HTMLInputElement | null;
+    const bgPosYValEl = document.getElementById('og-bg-posy-val');
     const bgBlurRange = document.getElementById('og-bg-blur') as HTMLInputElement | null;
     const bgBlurValEl = document.getElementById('og-bg-blur-val');
     const bgDimRange = document.getElementById('og-bg-dim') as HTMLInputElement | null;
@@ -364,6 +400,9 @@ export function initOgMaker(): void {
             jobs.push(
                 loadHtmlImage(state.bgImageDataUrl).then(img => {
                     assets.bgImg = img;
+                    if (bgStatusEl) {
+                        bgStatusEl.textContent = img ? `✓ ${img.naturalWidth}×${img.naturalHeight}` : 'None';
+                    }
                 })
             );
         }
@@ -585,7 +624,15 @@ export function initOgMaker(): void {
         bgAngleWrap?.classList.toggle('is-hidden', state.bgKind !== 'linear');
         if (bgAngleRange) bgAngleRange.value = String(state.bgAngle);
         if (bgAngleValEl) bgAngleValEl.textContent = `${state.bgAngle}°`;
-        bgImgControls?.classList.toggle('is-hidden', state.bgKind !== 'image');
+
+        if (bgStatusEl && !state.bgImageDataUrl) bgStatusEl.textContent = 'None';
+        if (bgFitSelect) bgFitSelect.value = state.bgImageFit;
+        if (bgOpacityRange) bgOpacityRange.value = String(state.bgImageOpacity);
+        if (bgOpValEl) bgOpValEl.textContent = `${state.bgImageOpacity}%`;
+        if (bgScaleRange) bgScaleRange.value = String(state.bgImageScale);
+        if (bgScaleValEl) bgScaleValEl.textContent = `${state.bgImageScale}%`;
+        if (bgPosYRange) bgPosYRange.value = String(state.bgImagePosY);
+        if (bgPosYValEl) bgPosYValEl.textContent = `${state.bgImagePosY}%`;
         if (bgBlurRange) bgBlurRange.value = String(state.bgImageBlur);
         if (bgBlurValEl) bgBlurValEl.textContent = `${state.bgImageBlur}px`;
         if (bgDimRange) bgDimRange.value = String(state.bgImageDim);
@@ -919,7 +966,7 @@ export function initOgMaker(): void {
         commitAndRender();
     });
 
-    // Tab 3: Colors, Background & Fonts
+    // Tab 3: Colors, Backdrop & Always-Visible Background Image
     const wireColor = (input: HTMLInputElement | null, key: keyof OgMakerState): void => {
         input?.addEventListener('input', () => {
             (state as unknown as Record<string, unknown>)[key] = input.value;
@@ -938,7 +985,6 @@ export function initOgMaker(): void {
     bgKindSelect?.addEventListener('change', () => {
         state.bgKind = bgKindSelect.value as OgBgKind;
         bgAngleWrap?.classList.toggle('is-hidden', state.bgKind !== 'linear');
-        bgImgControls?.classList.toggle('is-hidden', state.bgKind !== 'image');
         commitAndRender();
     });
     bgAngleRange?.addEventListener('input', () => {
@@ -950,43 +996,70 @@ export function initOgMaker(): void {
         state.pattern = patternSelect.value as OgPatternKind;
         commitAndRender();
     });
+
     bgUploadBtn?.addEventListener('click', () => bgFileInput?.click());
     bgFileInput?.addEventListener('change', () => {
         const file = bgFileInput.files?.[0];
         if (!file) return;
         handleSecureUpload(file, dataUrl => {
             state.bgImageDataUrl = dataUrl;
-            state.bgKind = 'image';
-            if (bgKindSelect) bgKindSelect.value = 'image';
-            bgAngleWrap?.classList.add('is-hidden');
-            bgImgControls?.classList.remove('is-hidden');
+            if (state.bgImageOpacity <= 0) {
+                state.bgImageOpacity = 50;
+            }
+            syncInputsFromState();
             commitAndRender();
         });
         bgFileInput.value = '';
     });
     bgClearBtn?.addEventListener('click', () => {
         state.bgImageDataUrl = '';
-        if (state.bgKind === 'image') state.bgKind = 'painterly';
+        if (bgStatusEl) bgStatusEl.textContent = 'None';
         syncInputsFromState();
         commitAndRender();
     });
+    bgFitSelect?.addEventListener('change', () => {
+        state.bgImageFit = bgFitSelect.value as OgBgImageFit;
+        commitAndRender();
+    });
+    bgOpacityRange?.addEventListener('input', () => {
+        const val = parseInt(bgOpacityRange.value, 10);
+        state.bgImageOpacity = Number.isFinite(val) ? val : 50;
+        if (bgOpValEl) bgOpValEl.textContent = `${state.bgImageOpacity}%`;
+        commitAndRender();
+    });
+    bgScaleRange?.addEventListener('input', () => {
+        const val = parseInt(bgScaleRange.value, 10);
+        state.bgImageScale = Number.isFinite(val) ? val : 100;
+        if (bgScaleValEl) bgScaleValEl.textContent = `${state.bgImageScale}%`;
+        commitAndRender();
+    });
+    bgPosYRange?.addEventListener('input', () => {
+        const val = parseInt(bgPosYRange.value, 10);
+        state.bgImagePosY = Number.isFinite(val) ? val : 0;
+        if (bgPosYValEl) bgPosYValEl.textContent = `${state.bgImagePosY}%`;
+        commitAndRender();
+    });
     bgBlurRange?.addEventListener('input', () => {
-        state.bgImageBlur = parseInt(bgBlurRange.value, 10) || 0;
+        const val = parseInt(bgBlurRange.value, 10);
+        state.bgImageBlur = Number.isFinite(val) ? val : 0;
         if (bgBlurValEl) bgBlurValEl.textContent = `${state.bgImageBlur}px`;
         commitAndRender();
     });
     bgDimRange?.addEventListener('input', () => {
-        state.bgImageDim = parseInt(bgDimRange.value, 10) || 0;
+        const val = parseInt(bgDimRange.value, 10);
+        state.bgImageDim = Number.isFinite(val) ? val : 0;
         if (bgDimValEl) bgDimValEl.textContent = `${state.bgImageDim}%`;
         commitAndRender();
     });
     patternOpRange?.addEventListener('input', () => {
-        state.patternOpacity = parseInt(patternOpRange.value, 10) || 0;
+        const val = parseInt(patternOpRange.value, 10);
+        state.patternOpacity = Number.isFinite(val) ? val : 0;
         if (patOpValEl) patOpValEl.textContent = `${state.patternOpacity}%`;
         commitAndRender();
     });
     grainRange?.addEventListener('input', () => {
-        state.grainAmount = parseInt(grainRange.value, 10) || 0;
+        const val = parseInt(grainRange.value, 10);
+        state.grainAmount = Number.isFinite(val) ? val : 0;
         if (grainValEl) grainValEl.textContent = `${state.grainAmount}%`;
         commitAndRender();
     });
@@ -1000,12 +1073,12 @@ export function initOgMaker(): void {
         commitAndRender();
     });
     titleSizeRange?.addEventListener('input', () => {
-        state.titleSize = parseInt(titleSizeRange.value, 10) || 64;
+        state.titleSize = parseInt(titleSizeRange.value, 10) || 62;
         if (titleSzValEl) titleSzValEl.textContent = `${state.titleSize}px`;
         commitAndRender();
     });
     bodySizeRange?.addEventListener('input', () => {
-        state.bodySize = parseInt(bodySizeRange.value, 10) || 24;
+        state.bodySize = parseInt(bodySizeRange.value, 10) || 23;
         if (bodySzValEl) bodySzValEl.textContent = `${state.bodySize}px`;
         commitAndRender();
     });

@@ -8,6 +8,64 @@ export interface OgStarterPreset {
 
 export const OG_STARTER_PRESETS: OgStarterPreset[] = [
     {
+        id: 'everything-suite',
+        label: 'Everything Suite',
+        patch: {
+            template: 'painterly-glass',
+            paletteId: 'cobalt-sandstone',
+            bgKind: 'painterly',
+            bgColor1: '#0e2144',
+            bgColor2: '#1b4996',
+            bgColor3: '#94714e',
+            textColor: '#ffffff',
+            mutedColor: '#dbe4f0',
+            accentColor: '#b4c9e4',
+            cardColor: '#080d19',
+            borderColor: '#ffffff',
+            safeGuide: 'universal',
+            eyebrow: 'LOCAL-FIRST · ZERO TELEMETRY',
+            headline: 'Everything: *Developer* & Utility Suite',
+            subtitle: 'Image & PDF WASM converter, SHA & CSP studio, flashcards, Brain Lab & Windows playbook.',
+            brandName: 'Everything',
+            domain: 'everything.adamnordling.se',
+            metaTag: 'Open Source',
+            tagsCsv: 'WebAssembly, TypeScript, Privacy',
+            iconPreset: 'everything',
+            glassEnabled: true,
+            glassOpacity: 36,
+            glassRadius: 14,
+            pattern: 'dots',
+            patternOpacity: 18
+        }
+    },
+    {
+        id: 'screenshot-hero',
+        label: 'Screenshot Glass',
+        patch: {
+            template: 'painterly-glass',
+            paletteId: 'cobalt-sandstone',
+            bgKind: 'painterly',
+            bgImageFit: 'inset',
+            bgImageOpacity: 50,
+            bgImageScale: 100,
+            bgImagePosY: 0,
+            bgImageBlur: 3,
+            bgImageDim: 32,
+            safeGuide: 'universal',
+            eyebrow: 'LOCAL-FIRST WORKSTATION',
+            headline: 'Everything: *Developer* & Utility Suite',
+            subtitle: 'Chronometry, hardware telemetry, converters, flashcards & cognitive drills in one place.',
+            brandName: 'Everything',
+            domain: 'everything.adamnordling.se',
+            metaTag: 'Zero Telemetry',
+            tagsCsv: 'Dashboard, WASM, TypeScript',
+            iconPreset: 'everything',
+            glassEnabled: true,
+            glassOpacity: 56,
+            glassRadius: 14
+        }
+    },
+    {
         id: 'portfolio',
         label: 'Portfolio Card',
         patch: {
@@ -20,23 +78,6 @@ export const OG_STARTER_PRESETS: OgStarterPreset[] = [
             domain: 'adamnordling.se',
             metaTag: '2026',
             tagsCsv: 'TypeScript, Systems, Security',
-            iconPreset: 'everything',
-            glassEnabled: true
-        }
-    },
-    {
-        id: 'everything-suite',
-        label: 'Everything Suite',
-        patch: {
-            template: 'painterly-glass',
-            safeGuide: 'universal',
-            eyebrow: 'LOCAL-FIRST · ZERO TELEMETRY',
-            headline: 'Everything: *Developer* & Utility Suite',
-            subtitle: 'Image & PDF WASM converter, SHA & CSP studio, flashcards, Brain Lab & Windows playbook.',
-            brandName: 'Everything',
-            domain: 'everything.adamnordling.se',
-            metaTag: 'Open Source',
-            tagsCsv: 'WebAssembly, TypeScript, Privacy',
             iconPreset: 'everything',
             glassEnabled: true
         }
@@ -90,23 +131,6 @@ export const OG_STARTER_PRESETS: OgStarterPreset[] = [
             tagsCsv: 'Systems, Performance, Linux',
             iconPreset: 'code',
             glassEnabled: false
-        }
-    },
-    {
-        id: 'release-v1',
-        label: 'Release Notes',
-        patch: {
-            template: 'release-notes',
-            safeGuide: 'universal',
-            eyebrow: 'RELEASE v2.4.0',
-            headline: 'Introducing *Streaming* Workers & AVIF',
-            subtitle: '40% smaller bundle, 4 MB streaming file hashing, and instant split comparisons.',
-            brandName: 'Changelog',
-            domain: 'everything.adamnordling.se',
-            metaTag: 'Latest',
-            tagsCsv: 'AVIF, Web Workers, CSP, PWA',
-            iconPreset: 'shield',
-            glassEnabled: true
         }
     }
 ];

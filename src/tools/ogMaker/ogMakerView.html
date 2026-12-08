@@ -483,6 +483,7 @@
             </div>
 
             <!-- TAB 3: PALETTES, BACKDROP & FONTS -->
+            <!-- TAB 3: PALETTES, BACKDROP, BG IMAGE & FONTS -->
             <div id="og-tab-style" class="og-tab-pane is-hidden">
                 <div class="og-field-block">
                     <span class="og-label font-mono">COLOR PALETTES</span>
@@ -524,14 +525,13 @@
                 </div>
 
                 <div class="og-field-block">
-                    <span class="og-label font-mono">BACKGROUND &amp; TEXTURE</span>
+                    <span class="og-label font-mono">BASE BACKDROP &amp; OVERLAY PATTERN</span>
                     <div class="og-field-2col">
                         <select id="og-bg-kind" class="select-studio" aria-label="Background style">
                             <option value="painterly">Painterly Studio</option>
                             <option value="mesh">Soft Mesh Orbs</option>
                             <option value="linear">Linear Gradient</option>
                             <option value="solid">Solid Fill</option>
-                            <option value="image">Custom Image</option>
                         </select>
                         <select id="og-pattern" class="select-studio" aria-label="Overlay pattern">
                             <option value="dots">Dot Matrix</option>
@@ -557,52 +557,16 @@
                         />
                     </div>
 
-                    <div class="og-field-block is-hidden" id="og-bg-img-controls">
-                        <div class="og-upload-row">
-                            <button type="button" class="btn-action-pill" id="og-bg-upload-btn">Upload BG Photo</button>
-                            <button type="button" class="btn-text-link" id="og-bg-clear-btn">Clear</button>
-                            <input type="file" id="og-bg-file" accept="image/*" class="visually-hidden" />
-                        </div>
-                        <div class="og-field-2col">
-                            <div class="og-range-field">
-                                <span class="og-sublabel font-mono"
-                                    >BG Blur: <strong id="og-bg-blur-val">8px</strong></span
-                                >
-                                <input
-                                    type="range"
-                                    id="og-bg-blur"
-                                    class="volume-slider-custom"
-                                    min="0"
-                                    max="24"
-                                    value="8"
-                                />
-                            </div>
-                            <div class="og-range-field">
-                                <span class="og-sublabel font-mono"
-                                    >BG Dim: <strong id="og-bg-dim-val">45%</strong></span
-                                >
-                                <input
-                                    type="range"
-                                    id="og-bg-dim"
-                                    class="volume-slider-custom"
-                                    min="0"
-                                    max="85"
-                                    value="45"
-                                />
-                            </div>
-                        </div>
-                    </div>
-
                     <div class="og-field-2col">
                         <div class="og-range-field">
-                            <span class="og-sublabel font-mono">Pattern: <strong id="og-pat-op-val">14%</strong></span>
+                            <span class="og-sublabel font-mono">Pattern: <strong id="og-pat-op-val">18%</strong></span>
                             <input
                                 type="range"
                                 id="og-pattern-op"
                                 class="volume-slider-custom"
                                 min="0"
                                 max="45"
-                                value="14"
+                                value="18"
                             />
                         </div>
                         <div class="og-range-field">
@@ -616,6 +580,96 @@
                                 min="0"
                                 max="40"
                                 value="16"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="og-field-block">
+                    <div class="og-field-head">
+                        <span class="og-label font-mono">BACKGROUND IMAGE / SCREENSHOT</span>
+                        <span class="muted-note font-mono" id="og-bg-status">None</span>
+                    </div>
+                    <div class="og-upload-row">
+                        <button type="button" class="btn-action-pill" id="og-bg-upload-btn">
+                            Upload BG Screenshot / Photo
+                        </button>
+                        <button type="button" class="btn-text-link" id="og-bg-clear-btn">Clear</button>
+                        <input type="file" id="og-bg-file" accept="image/*" class="visually-hidden" />
+                    </div>
+                    <div class="og-field-2col">
+                        <div class="og-field-block">
+                            <label class="og-sublabel font-mono" for="og-bg-fit">Image Fit</label>
+                            <select id="og-bg-fit" class="select-studio">
+                                <option value="cover">Cover (Fill Canvas)</option>
+                                <option value="contain">Contain (Whole Image)</option>
+                                <option value="inset">Inset Showcase Frame</option>
+                                <option value="fill">Stretch (Exact Fit)</option>
+                            </select>
+                        </div>
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Image Opacity: <strong id="og-bg-op-val">50%</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-bg-opacity"
+                                class="volume-slider-custom"
+                                min="0"
+                                max="100"
+                                value="50"
+                            />
+                        </div>
+                    </div>
+                    <div class="og-field-2col">
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Image Scale: <strong id="og-bg-scale-val">100%</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-bg-scale"
+                                class="volume-slider-custom"
+                                min="50"
+                                max="150"
+                                value="100"
+                            />
+                        </div>
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Vertical Shift: <strong id="og-bg-posy-val">0%</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-bg-posy"
+                                class="volume-slider-custom"
+                                min="-50"
+                                max="50"
+                                value="0"
+                            />
+                        </div>
+                    </div>
+                    <div class="og-field-2col">
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono">BG Blur: <strong id="og-bg-blur-val">3px</strong></span>
+                            <input
+                                type="range"
+                                id="og-bg-blur"
+                                class="volume-slider-custom"
+                                min="0"
+                                max="24"
+                                value="3"
+                            />
+                        </div>
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono">Dark Dim: <strong id="og-bg-dim-val">30%</strong></span>
+                            <input
+                                type="range"
+                                id="og-bg-dim"
+                                class="volume-slider-custom"
+                                min="0"
+                                max="85"
+                                value="30"
                             />
                         </div>
                     </div>
@@ -636,19 +690,19 @@
 
                     <div class="og-field-2col">
                         <div class="og-range-field">
-                            <span class="og-sublabel font-mono">Title: <strong id="og-title-sz-val">64px</strong></span>
+                            <span class="og-sublabel font-mono">Title: <strong id="og-title-sz-val">62px</strong></span>
                             <input
                                 type="range"
                                 id="og-title-size"
                                 class="volume-slider-custom"
                                 min="34"
                                 max="108"
-                                value="64"
+                                value="62"
                             />
                         </div>
                         <div class="og-range-field">
                             <span class="og-sublabel font-mono"
-                                >Subtitle: <strong id="og-body-sz-val">24px</strong></span
+                                >Subtitle: <strong id="og-body-sz-val">23px</strong></span
                             >
                             <input
                                 type="range"
@@ -656,7 +710,7 @@
                                 class="volume-slider-custom"
                                 min="14"
                                 max="40"
-                                value="24"
+                                value="23"
                             />
                         </div>
                     </div>

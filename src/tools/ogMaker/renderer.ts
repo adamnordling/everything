@@ -54,6 +54,16 @@ function hexToRgba(hex: string, alpha: number): string {
     return `rgba(${Number.isFinite(r) ? r : 255}, ${Number.isFinite(g) ? g : 255}, ${Number.isFinite(b) ? b : 255}, ${alpha})`;
 }
 
+function isLightHex(hex: string): boolean {
+    const clean = hex.replace('#', '');
+    if (clean.length !== 6) return false;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return luma > 155;
+}
+
 function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
     const radius = Math.max(0, Math.min(r, w / 2, h / 2));
     ctx.beginPath();
@@ -85,66 +95,8 @@ function drawCoverImage(
     ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 }
 
-function drawBackground(ctx: CanvasRenderingContext2D, state: OgMakerState, bgImg: HTMLImageElement | null): void {
-    const { width: w, height: h, bgKind, bgColor1, bgColor2, bgColor3, bgAngle } = state;
-
-    if (bgKind === 'image' && bgImg) {
-        ctx.fillStyle = bgColor1;
-        ctx.fillRect(0, 0, w, h);
-        ctx.save();
-        if (state.bgImageBlur > 0) {
-            ctx.filter = `blur(${state.bgImageBlur}px)`;
-        }
-        drawCoverImage(ctx, bgImg, -20, -20, w + 40, h + 40);
-        ctx.restore();
-        ctx.fillStyle = `rgba(6, 10, 22, ${state.bgImageDim / 100})`;
-        ctx.fillRect(0, 0, w, h);
-        return;
-    }
-
-    if (bgKind === 'solid') {
-        ctx.fillStyle = bgColor1;
-        ctx.fillRect(0, 0, w, h);
-        return;
-    }
-
-    if (bgKind === 'linear') {
-        const rad = (bgAngle * Math.PI) / 180;
-        const cx = w / 2;
-        const cy = h / 2;
-        const len = Math.hypot(w, h) / 2;
-        const grad = ctx.createLinearGradient(
-            cx - Math.cos(rad) * len,
-            cy - Math.sin(rad) * len,
-            cx + Math.cos(rad) * len,
-            cy + Math.sin(rad) * len
-        );
-        grad.addColorStop(0, bgColor1);
-        grad.addColorStop(0.55, bgColor2);
-        grad.addColorStop(1, bgColor3);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-        return;
-    }
-
-    if (bgKind === 'mesh') {
-        ctx.fillStyle = bgColor1;
-        ctx.fillRect(0, 0, w, h);
-
-        const drawOrb = (ox: number, oy: number, r: number, col: string, alpha: number): void => {
-            const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, r);
-            g.addColorStop(0, hexToRgba(col, alpha));
-            g.addColorStop(1, hexToRgba(col, 0));
-            ctx.fillStyle = g;
-            ctx.fillRect(0, 0, w, h);
-        };
-        drawOrb(w * 0.18, h * 0.2, Math.max(w, h) * 0.65, bgColor2, 0.85);
-        drawOrb(w * 0.84, h * 0.78, Math.max(w, h) * 0.6, bgColor3, 0.72);
-        drawOrb(w * 0.72, h * 0.18, Math.max(w, h) * 0.42, state.accentColor, 0.28);
-        return;
-    }
-
-    // Painterly signature studio backdrop
+function drawPainterlyBackdrop(ctx: CanvasRenderingContext2D, state: OgMakerState): void {
+    const { width: w, height: h, bgColor1, bgColor2, bgColor3 } = state;
     ctx.fillStyle = bgColor1;
     ctx.fillRect(0, 0, w, h);
 
@@ -173,7 +125,7 @@ function drawBackground(ctx: CanvasRenderingContext2D, state: OgMakerState, bgIm
             (0.32 + rand() * 0.35) * h,
             (rand() - 0.5) * 1.6,
             bgColor2,
-            0.55 + rand() * 0.25
+            0.52 + rand() * 0.24
         );
     }
     for (let i = 0; i < 4; i++) {
@@ -184,31 +136,154 @@ function drawBackground(ctx: CanvasRenderingContext2D, state: OgMakerState, bgIm
             (0.25 + rand() * 0.3) * h,
             (rand() - 0.5) * 1.6,
             bgColor3,
-            0.48 + rand() * 0.22
+            0.26 + rand() * 0.16
         );
     }
-    drawBrush(w * 0.35, h * 0.32, w * 0.2, h * 0.28, -0.4, '#dce9f8', 0.2);
-    drawBrush(w * 0.74, h * 0.58, w * 0.18, h * 0.25, 0.5, '#dce9f8', 0.16);
+    drawBrush(w * 0.35, h * 0.32, w * 0.2, h * 0.28, -0.4, '#dce9f8', 0.18);
+    drawBrush(w * 0.74, h * 0.58, w * 0.18, h * 0.25, 0.5, '#dce9f8', 0.14);
+}
+
+function drawLinearBackdrop(ctx: CanvasRenderingContext2D, state: OgMakerState): void {
+    const { width: w, height: h, bgColor1, bgColor2, bgColor3, bgAngle } = state;
+    const rad = (bgAngle * Math.PI) / 180;
+    const cx = w / 2;
+    const cy = h / 2;
+    const len = Math.hypot(w, h) / 2;
+    const grad = ctx.createLinearGradient(
+        cx - Math.cos(rad) * len,
+        cy - Math.sin(rad) * len,
+        cx + Math.cos(rad) * len,
+        cy + Math.sin(rad) * len
+    );
+    grad.addColorStop(0, bgColor1);
+    grad.addColorStop(0.55, bgColor2);
+    grad.addColorStop(1, bgColor3);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+}
+
+function drawBackground(ctx: CanvasRenderingContext2D, state: OgMakerState, bgImg: HTMLImageElement | null): void {
+    const { width: w, height: h, bgKind, bgColor1, bgColor2, bgColor3 } = state;
+
+    if (bgKind === 'solid') {
+        ctx.fillStyle = bgColor1;
+        ctx.fillRect(0, 0, w, h);
+    } else if (bgKind === 'linear') {
+        drawLinearBackdrop(ctx, state);
+    } else if (bgKind === 'mesh') {
+        ctx.fillStyle = bgColor1;
+        ctx.fillRect(0, 0, w, h);
+
+        const drawOrb = (ox: number, oy: number, r: number, col: string, alpha: number): void => {
+            const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, r);
+            g.addColorStop(0, hexToRgba(col, alpha));
+            g.addColorStop(1, hexToRgba(col, 0));
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+        };
+        drawOrb(w * 0.18, h * 0.2, Math.max(w, h) * 0.65, bgColor2, 0.85);
+        drawOrb(w * 0.84, h * 0.78, Math.max(w, h) * 0.6, bgColor3, 0.65);
+        drawOrb(w * 0.72, h * 0.18, Math.max(w, h) * 0.42, state.accentColor, 0.26);
+    } else {
+        drawPainterlyBackdrop(ctx, state);
+    }
+
+    const opacity = Number.isFinite(state.bgImageOpacity) ? state.bgImageOpacity : 50;
+    if (bgImg && opacity > 0) {
+        const iw = bgImg.naturalWidth || bgImg.width || 1;
+        const ih = bgImg.naturalHeight || bgImg.height || 1;
+        const rawScale = Number.isFinite(state.bgImageScale) ? state.bgImageScale : 100;
+        const zoom = Math.max(0.5, Math.min(1.5, rawScale / 100));
+        const rawPosY = Number.isFinite(state.bgImagePosY) ? state.bgImagePosY : 0;
+        const yShift = (rawPosY / 100) * h;
+        const fit = state.bgImageFit;
+
+        let dw: number;
+        let dh: number;
+
+        if (fit === 'fill') {
+            dw = w * zoom;
+            dh = h * zoom;
+        } else if (fit === 'contain') {
+            const s = Math.min(w / iw, h / ih) * zoom;
+            dw = iw * s;
+            dh = ih * s;
+        } else if (fit === 'inset') {
+            const pad = Math.round(w * 0.055);
+            const s = Math.min((w - pad * 2) / iw, (h - pad * 2) / ih) * zoom;
+            dw = iw * s;
+            dh = ih * s;
+        } else {
+            const bleed = state.bgImageBlur > 0 ? 40 : 0;
+            const s = Math.max((w + bleed) / iw, (h + bleed) / ih) * zoom;
+            dw = iw * s;
+            dh = ih * s;
+        }
+
+        const dx = (w - dw) / 2;
+        const dy = (h - dh) / 2 + yShift;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, opacity / 100));
+        if (state.bgImageBlur > 0) {
+            ctx.filter = `blur(${state.bgImageBlur}px)`;
+        }
+
+        if (fit === 'inset') {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 28;
+            ctx.shadowOffsetY = 10;
+            roundRectPath(ctx, dx, dy, dw, dh, 14);
+            ctx.fillStyle = bgColor1;
+            ctx.fill();
+            ctx.shadowColor = 'transparent';
+            roundRectPath(ctx, dx, dy, dw, dh, 14);
+            ctx.clip();
+            ctx.drawImage(bgImg, dx, dy, dw, dh);
+        } else {
+            ctx.drawImage(bgImg, dx, dy, dw, dh);
+        }
+        ctx.restore();
+
+        if (fit === 'inset') {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, opacity / 100));
+            roundRectPath(ctx, dx, dy, dw, dh, 14);
+            ctx.strokeStyle = hexToRgba(state.borderColor, 0.28);
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        const dim = Number.isFinite(state.bgImageDim) ? state.bgImageDim : 30;
+        if (dim > 0) {
+            ctx.fillStyle = `rgba(6, 10, 22, ${dim / 100})`;
+            ctx.fillRect(0, 0, w, h);
+        }
+    }
 }
 
 function drawPatternAndGrain(ctx: CanvasRenderingContext2D, state: OgMakerState): void {
-    const { width: w, height: h, pattern, patternOpacity, grainAmount, borderColor } = state;
-    const alpha = Math.max(0, Math.min(1, patternOpacity / 100));
+    const { width: w, height: h, pattern, patternOpacity, grainAmount, borderColor, bgColor1 } = state;
+    const rawAlpha = Math.max(0, Math.min(1, patternOpacity / 100));
+    const lightBg = isLightHex(bgColor1);
+    const alpha = lightBg ? Math.min(0.65, rawAlpha * 1.65) : rawAlpha;
 
     if (pattern !== 'none' && alpha > 0) {
         ctx.save();
         if (pattern === 'dots') {
             ctx.fillStyle = hexToRgba(borderColor, alpha);
             const step = 30;
+            const dotR = lightBg ? 1.85 : 1.65;
             for (let x = step / 2; x < w; x += step) {
                 for (let y = step / 2; y < h; y += step) {
                     ctx.beginPath();
-                    ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+                    ctx.arc(x, y, dotR, 0, Math.PI * 2);
                     ctx.fill();
                 }
             }
         } else if (pattern === 'grid') {
-            ctx.strokeStyle = hexToRgba(borderColor, alpha * 0.65);
+            ctx.strokeStyle = hexToRgba(borderColor, alpha * 0.72);
             ctx.lineWidth = 1;
             const step = 48;
             ctx.beginPath();
@@ -222,7 +297,7 @@ function drawPatternAndGrain(ctx: CanvasRenderingContext2D, state: OgMakerState)
             }
             ctx.stroke();
         } else if (pattern === 'stripes') {
-            ctx.strokeStyle = hexToRgba(borderColor, alpha * 0.5);
+            ctx.strokeStyle = hexToRgba(borderColor, alpha * 0.55);
             ctx.lineWidth = 1.5;
             const step = 28;
             ctx.beginPath();
@@ -238,7 +313,7 @@ function drawPatternAndGrain(ctx: CanvasRenderingContext2D, state: OgMakerState)
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, w, h);
         } else {
-            ctx.strokeStyle = hexToRgba(borderColor, alpha * 0.55);
+            ctx.strokeStyle = hexToRgba(borderColor, alpha * 0.58);
             ctx.lineWidth = 1.5;
             for (let r = 110; r < Math.max(w, h); r += 110) {
                 ctx.beginPath();
@@ -1110,7 +1185,6 @@ export function renderOgCanvas(
 
         drawFooterBar(safeX + col1W + gap + 20, safeY + topH + gap + botH / 2, col2W - 40, true);
     } else {
-        // Unified layout for: center-hero, painterly-glass, editorial-blog, release-notes
         const showBox = state.glassEnabled && (template === 'painterly-glass' || template === 'release-notes');
         const boxPad = showBox ? 32 : 0;
 
