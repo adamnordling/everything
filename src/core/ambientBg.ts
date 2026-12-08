@@ -162,9 +162,20 @@ export function initAmbientBackground(): void {
     const cachedPaint = buildPaintedBuffer(sessionSeed);
     const cachedGrain = buildCrispGrainTile();
 
+    const isMobile = window.matchMedia('(max-width: 768px)').matches;
+    const throttleMs = isMobile ? 150 : 80;
+    const smoothing: ImageSmoothingQuality = isMobile ? 'low' : 'high';
+
+    let resizeTimer: number | undefined;
+    let frameId: number | null = null;
+
     const draw = (): void => {
-        const w = Math.max(1, window.innerWidth);
-        const h = Math.max(1, window.innerHeight);
+        frameId = null;
+
+        const vv = window.visualViewport;
+        const w = (isMobile && vv ? Math.max(1, vv.width) : Math.max(1, window.innerWidth)) | 0;
+        const h = (isMobile && vv ? Math.max(1, vv.height) : Math.max(1, window.innerHeight)) | 0;
+
         if (bgCanvas.width !== w || bgCanvas.height !== h) {
             bgCanvas.width = w;
             bgCanvas.height = h;
@@ -174,13 +185,13 @@ export function initAmbientBackground(): void {
         if (!ctx) return;
 
         ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
+        ctx.imageSmoothingQuality = smoothing;
 
         const scale = Math.max(w / cachedPaint.width, h / cachedPaint.height);
         const drawW = cachedPaint.width * scale;
         const drawH = cachedPaint.height * scale;
-        const offsetX = (w - drawW) * 0.4;
-        const offsetY = (h - drawH) * 0.5;
+        const offsetX = ((w - drawW) * 0.4) | 0;
+        const offsetY = ((h - drawH) * 0.5) | 0;
         ctx.drawImage(cachedPaint, offsetX, offsetY, drawW, drawH);
 
         const pattern = ctx.createPattern(cachedGrain, 'repeat');
@@ -195,9 +206,22 @@ export function initAmbientBackground(): void {
 
     draw();
 
-    let resizeTimer: number | undefined;
-    window.addEventListener('resize', () => {
-        window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(draw, 80);
-    });
+    window.addEventListener(
+        'resize',
+        () => {
+            if (resizeTimer !== undefined) {
+                window.clearTimeout(resizeTimer);
+            }
+            resizeTimer = window.setTimeout(() => {
+                if (isMobile) {
+                    if (frameId === null) {
+                        frameId = window.requestAnimationFrame(draw);
+                    }
+                } else {
+                    draw();
+                }
+            }, throttleMs);
+        },
+        { passive: true }
+    );
 }
