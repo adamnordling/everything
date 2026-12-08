@@ -1,179 +1,160 @@
 @layer components {
-    /* ACTION PILLS & BUTTONS */
+    /* =========================================================================
+       ACTION BUTTONS & PILLS (Smooth UI Sans, Restrained Surfaces)
+       ========================================================================= */
     .btn-action-pill {
-        background: var(--bg-elevated);
-        border: 1px solid var(--border-bold);
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid var(--border-subtle);
         color: var(--text-primary);
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 5px;
+        font-family: var(--font-sans);
+        font-size: 0.76rem;
+        font-weight: 500;
+        padding: 5px 11px;
+        border-radius: 6px;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 5px;
-        transition: all 0.15s ease;
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            color 0.15s ease;
         white-space: nowrap;
-        line-height: 1.2;
+        line-height: 1.25;
     }
 
     .btn-action-pill:hover {
-        border-color: var(--accent-brand);
-        color: var(--accent-brand);
-        background: var(--accent-brand-subtle);
+        border-color: var(--border-bold);
+        background: var(--bg-hover);
+        color: var(--text-primary);
     }
 
     .btn-action-pill.highlight {
-        background: rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.12);
         border-color: var(--border-bold);
         color: #ffffff;
+        font-weight: 600;
     }
 
     .btn-action-pill.highlight:hover {
-        background: rgba(255, 255, 255, 0.24);
-        border-color: #ffffff;
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.55);
         color: #ffffff;
     }
 
     .btn-action-pill:disabled,
     .btn-action-primary:disabled {
-        opacity: 0.45;
+        opacity: 0.42;
         cursor: not-allowed;
     }
 
-    /* SHARED TAB GROUPS & TOP SWITCHERS */
+    /* =========================================================================
+       TABS & SEGMENTED SWITCHERS (Flat Ghost Tabs Instead of Box Soup)
+       ========================================================================= */
     .terminal-tab-group,
     .terminal-tabs-left {
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 3px;
         flex-wrap: wrap;
     }
 
     .hb-tab-btn {
-        background: var(--bg-base);
-        border: 1px solid var(--border-subtle);
-        color: var(--text-muted);
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        font-weight: 600;
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 0.76rem;
+        font-weight: 500;
         padding: 5px 10px;
-        border-radius: 5px;
+        border-radius: 6px;
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition:
+            background-color 0.15s ease,
+            color 0.15s ease;
         white-space: nowrap;
     }
 
     .hb-tab-btn:hover {
-        border-color: var(--accent-brand);
+        background: rgba(255, 255, 255, 0.06);
         color: var(--text-primary);
     }
 
     .hb-tab-btn.active {
-        background: var(--accent-brand-subtle);
-        color: var(--accent-brand);
-        border-color: var(--accent-brand);
-        font-weight: 700;
+        background: rgba(255, 255, 255, 0.12);
+        color: var(--text-primary);
+        font-weight: 600;
     }
 
+    .preset-chip-btn {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 0.76rem;
+        font-weight: 500;
+        padding: 4px 9px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition:
+            background-color 0.15s ease,
+            color 0.15s ease;
+        white-space: nowrap;
+    }
+
+    .preset-chip-btn:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-primary);
+    }
+
+    .preset-chip-btn.active {
+        background: var(--accent-brand-subtle);
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    /* =========================================================================
+       FORM FIELDS, SELECTS & TOGGLES
+       ========================================================================= */
     .selector-field {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 5px;
         min-width: 0;
         width: 100%;
         overflow: hidden;
     }
 
     .selector-field label {
-        font-family: var(--font-mono);
-        font-size: 0.62rem;
+        font-family: var(--font-sans);
+        font-size: 0.68rem;
         color: var(--text-muted);
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-    }
-
-    .clean-bullet-list {
-        list-style: none;
-        padding: 0;
-        margin: 4px 0 0 0;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-    }
-
-    .clean-bullet-list li {
-        position: relative;
-        padding-left: 14px;
-        font-size: 0.76rem;
-        line-height: 1.45;
-        color: var(--text-secondary);
-        word-break: break-word;
-    }
-
-    .clean-bullet-list li strong {
-        color: var(--text-primary);
-    }
-
-    .clean-bullet-list li::before {
-        content: '•';
-        position: absolute;
-        left: 2px;
-        color: var(--accent-brand);
-    }
-
-    .acc-chevron {
-        font-size: 0.8rem;
-        color: var(--text-muted);
-        flex-shrink: 0;
-    }
-
-    /* SHARED CHIP PRESETS, STUDIO SELECTS, INPUTS & TOGGLES */
-    .preset-chip-btn {
-        background: var(--bg-elevated);
-        border: 1px solid var(--border-subtle);
-        color: var(--text-secondary);
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
         font-weight: 600;
-        padding: 4px 10px;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: all 0.15s ease;
-        white-space: nowrap;
-    }
-
-    .preset-chip-btn:hover {
-        border-color: var(--accent-brand);
-        color: var(--accent-brand);
-    }
-
-    .preset-chip-btn.active {
-        background: var(--accent-brand-subtle);
-        border-color: var(--accent-brand);
-        color: var(--accent-brand);
-        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
     }
 
     .select-studio {
-        background: var(--bg-base);
-        border: 1px solid var(--border-bold);
+        background: rgba(6, 10, 22, 0.36);
+        border: 1px solid var(--border-subtle);
         color: var(--text-primary);
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        font-weight: 600;
-        padding: 6px 8px;
-        border-radius: 5px;
+        font-family: var(--font-sans);
+        font-size: 0.78rem;
+        font-weight: 500;
+        padding: 6px 10px;
+        border-radius: 6px;
         cursor: pointer;
         outline: none;
-        transition: border-color 0.15s ease;
+        transition:
+            border-color 0.15s ease,
+            background-color 0.15s ease;
     }
 
+    .select-studio:hover,
     .select-studio:focus {
-        border-color: var(--accent-brand);
+        border-color: var(--border-bold);
+        background: rgba(6, 10, 22, 0.52);
     }
 
     .select-wrapper {
@@ -187,7 +168,7 @@
     .select-wrapper::after {
         content: '▾';
         position: absolute;
-        right: 12px;
+        right: 11px;
         top: 50%;
         transform: translateY(-50%);
         font-size: 0.72rem;
@@ -199,18 +180,20 @@
     .handbook-select {
         width: 100%;
         height: 36px;
-        background-color: var(--bg-base);
-        border: 1px solid var(--border-bold);
+        background-color: rgba(6, 10, 22, 0.36);
+        border: 1px solid var(--border-subtle);
         border-radius: 6px;
         color: var(--text-primary);
-        font-family: var(--font-mono);
-        font-size: 0.76rem;
-        font-weight: 600;
-        padding: 0 10px;
+        font-family: var(--font-sans);
+        font-size: 0.8rem;
+        font-weight: 500;
+        padding: 0 11px;
         box-sizing: border-box;
         outline: none;
         min-width: 0;
-        transition: all 0.15s ease;
+        transition:
+            border-color 0.15s ease,
+            background-color 0.15s ease;
     }
 
     .handbook-select {
@@ -222,17 +205,22 @@
 
     .handbook-input:focus,
     .handbook-select:focus {
-        border-color: var(--accent-brand);
-        box-shadow: 0 0 0 2px var(--accent-brand-glow);
+        border-color: var(--border-bold);
+        background-color: rgba(6, 10, 22, 0.52);
     }
 
     .feature-toggle-label {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        font-size: 0.76rem;
-        font-weight: 600;
+        gap: 7px;
+        font-size: 0.78rem;
+        font-weight: 500;
         cursor: pointer;
+        color: var(--text-secondary);
+        transition: color 0.15s ease;
+    }
+
+    .feature-toggle-label:hover {
         color: var(--text-primary);
     }
 
@@ -240,11 +228,31 @@
         margin-right: 0;
     }
 
-    /* SHARED TERMINAL WINDOWS, LINKS, SLIDERS & KBD */
-    .terminal-code-window {
-        background: var(--bg-card);
-        border: 1px solid var(--border-bold);
+    .input-field {
+        background: var(--bg-elevated);
+        border: 1px solid transparent;
+        color: var(--text-primary);
+        padding: 7px 11px;
         border-radius: 6px;
+        font-size: 0.82rem;
+        transition:
+            border-color 0.15s ease,
+            background-color 0.15s ease;
+    }
+
+    .input-field:focus {
+        background: rgba(6, 10, 22, 0.45);
+        border-color: var(--border-bold);
+        outline: none;
+    }
+
+    /* =========================================================================
+       TERMINAL WINDOWS, CONTENT BOXES & TYPOGRAPHY HELPERS
+       ========================================================================= */
+    .terminal-code-window {
+        background: rgba(6, 10, 22, 0.42);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
         overflow: hidden;
         width: 100%;
         min-width: 0;
@@ -255,7 +263,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: var(--bg-elevated);
+        background: rgba(255, 255, 255, 0.04);
         border-bottom: 1px solid var(--border-subtle);
         padding: 6px 10px;
         gap: 8px;
@@ -266,9 +274,9 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        font-family: var(--font-mono);
-        font-size: 0.68rem;
-        font-weight: 700;
+        font-family: var(--font-sans);
+        font-size: 0.72rem;
+        font-weight: 600;
         color: var(--text-secondary);
         min-width: 0;
         overflow: hidden;
@@ -295,7 +303,7 @@
         overflow-y: hidden;
         font-family: var(--font-mono);
         font-size: 0.76rem;
-        line-height: 1.4;
+        line-height: 1.45;
         color: var(--text-primary);
         white-space: nowrap;
         scrollbar-width: thin;
@@ -305,7 +313,7 @@
     .terminal-code-body::before {
         content: '$';
         color: var(--accent-brand);
-        font-weight: 800;
+        font-weight: 700;
         user-select: none;
         flex-shrink: 0;
     }
@@ -318,12 +326,12 @@
     .terminal-code-area {
         width: 100%;
         height: 120px;
-        background: var(--bg-base);
+        background: transparent;
         border: none;
         color: var(--text-primary);
         font-family: var(--font-mono);
         font-size: 0.76rem;
-        line-height: 1.45;
+        line-height: 1.5;
         padding: 10px 12px;
         resize: none;
         outline: none;
@@ -334,17 +342,52 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
-        background: var(--bg-base);
-        border: 1px solid var(--border-subtle);
-        border-radius: 6px;
+        background: rgba(6, 10, 22, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
         padding: 12px 14px;
         min-width: 0;
         overflow-x: hidden;
     }
 
+    .clean-bullet-list {
+        list-style: none;
+        padding: 0;
+        margin: 4px 0 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .clean-bullet-list li {
+        position: relative;
+        padding-left: 14px;
+        font-size: 0.78rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+        word-break: break-word;
+    }
+
+    .clean-bullet-list li strong {
+        color: var(--text-primary);
+    }
+
+    .clean-bullet-list li::before {
+        content: '•';
+        position: absolute;
+        left: 2px;
+        color: var(--accent-brand);
+    }
+
+    .acc-chevron {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        flex-shrink: 0;
+    }
+
     .link-chip {
-        font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-family: var(--font-sans);
+        font-size: 0.74rem;
         font-weight: 600;
         color: var(--accent-brand);
         text-decoration: none;
@@ -361,29 +404,27 @@
         cursor: pointer;
     }
 
-    .file-desc-sub {
-        font-size: 0.72rem;
-        color: var(--text-muted);
-        margin-top: 2px;
-    }
-
+    .file-desc-sub,
     .bl-muted-note,
     .muted-note {
-        font-size: 0.72rem;
+        font-size: 0.74rem;
         color: var(--text-muted);
     }
 
     kbd {
-        background: var(--bg-card);
-        border: 1px solid var(--border-bold);
-        border-radius: 3px;
-        padding: 2px 5px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border-subtle);
+        border-radius: 4px;
+        padding: 1px 5px;
         font-family: var(--font-mono);
         font-size: 0.68rem;
         color: var(--accent-brand);
         white-space: nowrap;
     }
 
+    /* =========================================================================
+       DASHBOARD & SHARED HEADERS / BADGES
+       ========================================================================= */
     .card {
         background: transparent;
         border: none;
@@ -433,7 +474,7 @@
         padding: 3px 8px;
         border-radius: 6px;
         cursor: pointer;
-        transition: background 0.15s ease;
+        transition: background-color 0.15s ease;
         display: inline-flex;
         align-items: center;
         gap: 4px;
@@ -458,23 +499,26 @@
         padding: 6px 14px;
         border-radius: 6px;
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease;
         white-space: nowrap;
     }
 
     .btn-action-primary:hover {
-        background: rgba(255, 255, 255, 0.24);
-        border-color: #ffffff;
+        background: rgba(255, 255, 255, 0.22);
+        border-color: rgba(255, 255, 255, 0.6);
     }
 
+    /* Clean architectural tag (no more 999px rounded bubble clutter) */
     .pill-badge {
-        background: var(--accent-brand-subtle);
-        border: none;
-        padding: 3px 8px;
-        border-radius: 999px;
-        font-size: 0.76rem;
-        font-weight: 600;
-        color: var(--accent-brand);
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 2px 8px;
+        border-radius: 5px;
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: var(--text-secondary);
         display: inline-flex;
         align-items: center;
         gap: 4px;
@@ -482,35 +526,19 @@
     }
 
     .pill-badge.is-complete {
-        background: rgba(16, 185, 129, 0.14) !important;
+        background: rgba(52, 211, 153, 0.12) !important;
+        border-color: rgba(52, 211, 153, 0.3) !important;
         color: var(--accent-mint) !important;
-        font-weight: 800;
+        font-weight: 600;
     }
 
     .pill-soon {
-        background: var(--bg-elevated);
-        color: var(--text-secondary);
-        font-size: 0.75rem;
-        font-weight: 700;
-        padding: 2px 7px;
-    }
-
-    .input-field {
-        background: var(--bg-elevated);
-        border: 1px solid transparent;
-        color: var(--text-primary);
-        padding: 7px 11px;
-        border-radius: 6px;
-        font-size: 0.82rem;
-        transition:
-            border-color 0.15s ease,
-            background 0.15s ease;
-    }
-
-    .input-field:focus {
-        background: var(--bg-surface);
-        border-color: var(--accent-brand);
-        outline: none;
+        background: rgba(255, 255, 255, 0.06);
+        border: none;
+        color: var(--text-muted);
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 2px 6px;
     }
 
     .icon-action-btn {
@@ -523,7 +551,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.15s ease;
+        transition:
+            color 0.15s ease,
+            background-color 0.15s ease;
     }
 
     .icon-action-btn:hover {
@@ -579,12 +609,12 @@
         resize: none;
         outline: none;
         transition:
-            background 0.15s ease,
+            background-color 0.15s ease,
             border-color 0.15s ease;
     }
 
     .scratchpad-area:focus {
-        background: var(--bg-surface);
+        background: rgba(6, 10, 22, 0.45);
         border-color: var(--border-bold);
     }
 
@@ -595,11 +625,12 @@
 }
 
 /* =============================================================================
-   UTILITIES LAYER (Wins precedence automatically over components)
+   UTILITIES LAYER (Wins precedence over components)
    ============================================================================= */
 @layer utilities {
     .font-mono {
         font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
     }
 
     .text-mint {
@@ -636,13 +667,16 @@
         border: 0;
     }
 
-    /* Frosted Glass Backdrop on all Sub-Tool Cards */
+    /* Inner Double-Container Panels: clean recessed tint inside outer blurred shell (NO 2nd blur) */
+    /* Inner Double-Container Panels */
     .studio-hero-card,
     .studio-block,
     .technical-masterclass-card,
     .winopt-hero,
     .winopt-step-card,
     .spec-scanner-card,
+    .wo-nav-card,
+    .hb-nav-card,
     .handbook-hero,
     .handbook-bootstrapper-card,
     .tree-card,
@@ -664,14 +698,22 @@
     .mc-batch-queue-card,
     .og-hero-card,
     .og-panel {
-        background: var(--bg-surface);
-        -webkit-backdrop-filter: var(--glass-blur);
-        backdrop-filter: var(--glass-blur);
-        border: 1px solid var(--border-subtle);
-        box-shadow: var(--card-shadow);
+        background: rgba(8, 13, 25, 0.26);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        box-shadow: none;
     }
 
-    /* Tool hero icons & Speedtest button match the crisp white-line aesthetic */
+    /* Guarantee identical <h1> size, weight & kerning across ALL 8 tools */
+    .view-panel[id^='view-tool-'] h1 {
+        font-size: 1.15rem !important;
+        font-weight: 700 !important;
+        line-height: 1.2 !important;
+        letter-spacing: -0.015em !important;
+        margin: 0 !important;
+    }
+
+    /* Tool Hero Icons */
     .bl-brand-icon,
     .studio-brand-icon,
     .handbook-brand-icon,

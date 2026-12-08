@@ -105,10 +105,14 @@ function buildPaintedBuffer(sessionSeed: number): HTMLCanvasElement {
         );
     }
 
-    // 3. Organic Burnt-Red / Terracotta Paint Splashes ("here and there")
-    const reds = ['#ba3722', '#cf4c2d', '#a32b19'];
+    // 3. Lot of different colouring, now using sandstone cobalt.
+    // const reds = ['#ba3722', '#cf4c2d', '#a32b19']; // OLD COLOR
+    // const accents = ['#0f5e73', '#19798a', '#134e6f']; // Petrol / Deep Teal (alpha 0.34 - 0.48)// Petrol / Deep Teal (alpha 0.34 - 0.48)
+    // const accents = ['#2b2f7a', '#3a3b8c', '#1c2459'];
+    const accents = ['#7d5e3f', '#94714e', '#614830']; // Use alpha 0.18 + rand() * 0.12
     for (let i = 0; i < 5; i++) {
-        const col = reds[Math.floor(rand() * reds.length)];
+        //const col = reds[Math.floor(rand() * reds.length)];
+        const col = accents[Math.floor(rand() * accents.length)];
         drawPainterlyStroke(
             pCtx,
             (0.22 + rand() * 0.74) * pw,

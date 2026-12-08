@@ -9,6 +9,7 @@
         z-index: 1;
         background: transparent;
     }
+
     /* UNIFIED OUTER GLASS SHELL FOR ALL SUB-TOOLS */
     .youtube-studio-container,
     .winopt-container,
@@ -57,8 +58,8 @@
             border-radius: 10px;
         }
     }
-    /* LOCK TEXT DRAGGING */
 
+    /* LOCK TEXT DRAGGING */
     .app-sidebar,
     .mobile-top-bar,
     .app-workstation-footer,
@@ -198,7 +199,7 @@
         gap: 8px;
     }
 
-    /* BACKDROP MUST BE NONE BY DEFAULT SO IT NEVER BLOCKS TOUCHES */
+    /* BACKDROP */
     .sidebar-backdrop {
         display: none;
         position: fixed;
@@ -350,7 +351,9 @@
         cursor: pointer;
         width: 100%;
         text-align: left;
-        transition: all 0.15s ease;
+        transition:
+            background-color 0.15s ease,
+            color 0.15s ease;
     }
 
     .nav-item:hover {
@@ -430,7 +433,7 @@
         box-sizing: border-box;
     }
 
-    /* DESKTOP TIERS (> 1024px) */
+    /* DESKTOP TIERS */
     .dashboard-tier {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 350px;
@@ -481,7 +484,6 @@
         pointer-events: none;
     }
 
-    /* Toggleable internal widget divider lines */
     .converter-stacked-module,
     .year-progress-module,
     .telemetry-top-bar,
@@ -503,7 +505,6 @@
         min-width: 0;
     }
 
-    /* Start all sub-tool views hidden; router.ts displays them on click */
     .view-panel[id^='view-tool-'] {
         display: none;
     }
@@ -514,8 +515,9 @@
         inset: 0;
         width: 100%;
         height: 100%;
-        background: rgba(18, 24, 40, 0.45);
-        backdrop-filter: blur(5px);
+        background: rgba(10, 14, 24, 0.55);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
         display: none;
         align-items: center;
         justify-content: center;
@@ -528,14 +530,14 @@
         background: var(--bg-glass-strong);
         -webkit-backdrop-filter: var(--glass-blur);
         backdrop-filter: var(--glass-blur);
-        border: 1px solid var(--border-bold);
-        border-radius: 14px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
         width: 100%;
         max-width: 480px;
         max-height: 90vh;
         overflow-y: auto;
-        padding: 24px;
-        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+        padding: 22px;
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
         display: flex;
         flex-direction: column;
         gap: 14px;
@@ -643,23 +645,17 @@
 
     .pill-tech {
         background: transparent !important;
-        border: 1px solid var(--border-bold) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
         color: var(--text-secondary) !important;
-        font-family: var(--font-mono);
-        font-size: 0.7rem !important;
+        font-size: 0.68rem !important;
     }
 
     .pill-edge {
         background: rgba(243, 128, 32, 0.1) !important;
         border: 1px solid rgba(243, 128, 32, 0.35) !important;
-        color: #9a3412 !important;
-        font-family: var(--font-mono);
-        font-size: 0.75rem !important;
-        font-weight: 700;
-    }
-
-    html.dark-theme .pill-edge {
         color: #fb923c !important;
+        font-size: 0.72rem !important;
+        font-weight: 600;
     }
 
     .footer-tagline {
@@ -683,9 +679,8 @@
     }
 
     .footer-hub-label {
-        font-family: var(--font-mono);
-        font-size: 0.66rem;
-        font-weight: 800;
+        font-size: 0.68rem;
+        font-weight: 700;
         letter-spacing: 0.06em;
         color: var(--text-muted);
         text-transform: uppercase;
@@ -722,9 +717,8 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        font-family: var(--font-mono);
-        font-size: 0.74rem;
-        font-weight: 600;
+        font-size: 0.76rem;
+        font-weight: 500;
         color: var(--text-secondary);
         text-decoration: none;
         transition: color 0.15s ease;
@@ -772,150 +766,13 @@
         text-decoration: underline;
     }
 
-    @media (max-width: 1024px) {
-        .footer-primary-row {
-            flex-direction: column !important;
-            gap: 22px;
-        }
-
-        .telemetry-vertical-hud {
-            max-height: none !important;
-            overflow-y: visible !important;
-            padding-right: 0 !important;
-            padding-bottom: 0 !important;
-            -webkit-mask-image: none !important;
-            mask-image: none !important;
-        }
+    .mobile-drawer-close {
+        display: none;
     }
 
-    @media (max-width: 768px) {
-        /* 5. MOBILE COLLAPSIBLE DROPDOWN (With gap below Routine) */
-        .mobile-tools-toggle-btn {
-            order: 5 !important;
-            display: flex !important;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            margin-top: 10px;
-            padding: 10px 14px;
-            background: var(--bg-inner-glass);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--card-radius);
-            color: var(--text-primary);
-            font-family: var(--font-mono);
-            font-size: 0.76rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition:
-                background 0.15s ease,
-                border-color 0.15s ease;
-        }
-
-        .mobile-tools-toggle-btn:hover {
-            background: var(--bg-hover);
-            border-color: var(--border-bold);
-        }
-
-        #view-dashboard:not(.mobile-tools-open) .telemetry-block,
-        #view-dashboard:not(.mobile-tools-open) .converter-stacked-module {
-            display: none !important;
-        }
-
-        /* 6. TELEMETRY HUD */
-        .telemetry-block {
-            order: 6 !important;
-            padding-bottom: 10px !important;
-            border-bottom: none !important;
-        }
-
-        /* 7. TIME CONVERTER */
-        .converter-stacked-module {
-            order: 7 !important;
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 8px !important;
-            background: transparent !important;
-            border: none !important;
-            border-top: 1px solid var(--line-layout) !important;
-            border-radius: 0 !important;
-            padding: 10px 0 0 0 !important;
-        }
-        .telemetry-vertical-hud {
-            max-height: none;
-            overflow-y: visible;
-            padding-right: 0;
-            padding-bottom: 0;
-            -webkit-mask-image: none;
-            mask-image: none;
-        }
-
-        .app-workstation-footer {
-            padding: 20px 0 16px 0;
-        }
-
-        .footer-content-wrapper {
-            padding: 0 16px;
-            gap: 16px;
-        }
-
-        .footer-primary-row {
-            flex-direction: column !important;
-            gap: 18px;
-        }
-
-        .footer-brand-info .pill-tech {
-            display: none !important;
-        }
-
-        .footer-tagline {
-            font-size: 0.74rem;
-            line-height: 1.45;
-            max-width: 100%;
-        }
-
-        .footer-hub-desc {
-            display: none !important;
-        }
-
-        .backup-actions-bar {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            width: 100%;
-            margin-top: 2px;
-        }
-
-        .backup-actions-bar .btn-action-pill {
-            width: 100%;
-            justify-content: center;
-            padding: 7px 10px;
-        }
-
-        .backup-actions-bar #btn-back-to-top {
-            grid-column: span 2;
-        }
-
-        .footer-icons-list {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px 12px;
-        }
-
-        .footer-secondary-row {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 6px;
-            font-size: 0.7rem;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .stage-content {
-            padding: 12px 12px 16px;
-        }
-    }
-
-    /* TABLETS & MEDIUM SCREENS (<= 1300px) */
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================= */
     @media (max-width: 1300px) {
         .dashboard-stage-grid {
             grid-template-columns: minmax(0, 1fr) 330px;
@@ -928,7 +785,6 @@
         }
     }
 
-    /* TABLETS (<= 1024px) */
     @media (max-width: 1024px) {
         .dashboard-stage-grid {
             grid-template-columns: 1fr;
@@ -986,13 +842,20 @@
             grid-template-columns: 1fr;
             gap: 24px;
         }
+        .footer-primary-row {
+            flex-direction: column !important;
+            gap: 22px;
+        }
+        .telemetry-vertical-hud {
+            max-height: none !important;
+            overflow-y: visible !important;
+            padding-right: 0 !important;
+            padding-bottom: 0 !important;
+            -webkit-mask-image: none !important;
+            mask-image: none !important;
+        }
     }
 
-    .mobile-drawer-close {
-        display: none;
-    }
-
-    /* MOBILE ARCHITECTURE (<= 768px) */
     @media (max-width: 768px) {
         #view-dashboard:not([style*='display: none']) {
             display: flex !important;
@@ -1042,7 +905,6 @@
             border-bottom: 1px solid var(--line-layout) !important;
         }
 
-        /* 4. DEADLINES, TASKS, HABITS */
         /* 4. DEADLINES, TASKS, WATER, ROUTINE */
         .deadlines-agenda-item,
         .tasks-agenda-item,
@@ -1051,16 +913,47 @@
             order: 4 !important;
         }
 
-        /* 5. TELEMETRY HUD */
-        .telemetry-block {
+        /* 5. MOBILE COLLAPSIBLE DROPDOWN */
+        .mobile-tools-toggle-btn {
             order: 5 !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: var(--bg-inner-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--card-radius);
+            color: var(--text-primary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition:
+                background-color 0.15s ease,
+                border-color 0.15s ease;
+        }
+
+        .mobile-tools-toggle-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-bold);
+        }
+
+        #view-dashboard:not(.mobile-tools-open) .telemetry-block,
+        #view-dashboard:not(.mobile-tools-open) .converter-stacked-module {
+            display: none !important;
+        }
+
+        /* 6. TELEMETRY HUD */
+        .telemetry-block {
+            order: 6 !important;
             padding-bottom: 10px !important;
             border-bottom: none !important;
         }
 
-        /* 6. TIME CONVERTER (Under Telemetry, same clean style as desktop) */
+        /* 7. TIME CONVERTER */
         .converter-stacked-module {
-            order: 6 !important;
+            order: 7 !important;
             display: flex !important;
             flex-direction: column !important;
             gap: 8px !important;
@@ -1071,9 +964,71 @@
             padding: 10px 0 0 0 !important;
         }
 
-        /* 7. HIDE SCRATCHPAD ON MOBILE */
+        /* 8. HIDE SCRATCHPAD ON MOBILE */
         .scratchpad-block {
             display: none !important;
+        }
+
+        .app-workstation-footer {
+            padding: 20px 0 16px 0;
+        }
+
+        .footer-content-wrapper {
+            padding: 0 16px;
+            gap: 16px;
+        }
+
+        .footer-primary-row {
+            flex-direction: column !important;
+            gap: 18px;
+        }
+
+        .footer-brand-info .pill-tech,
+        .footer-hub-desc {
+            display: none !important;
+        }
+
+        .footer-tagline {
+            font-size: 0.74rem;
+            line-height: 1.45;
+            max-width: 100%;
+        }
+
+        .backup-actions-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+            margin-top: 2px;
+        }
+
+        .backup-actions-bar .btn-action-pill {
+            width: 100%;
+            justify-content: center;
+            padding: 7px 10px;
+        }
+
+        .backup-actions-bar #btn-back-to-top {
+            grid-column: span 2;
+        }
+
+        .footer-icons-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 12px;
+        }
+
+        .footer-secondary-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            font-size: 0.7rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stage-content {
+            padding: 12px 12px 16px;
         }
     }
 }
