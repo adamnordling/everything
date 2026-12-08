@@ -1,13 +1,36 @@
 import { defineConfig, type Plugin } from 'vite';
 import { minify } from 'html-minifier-terser';
 
-function minifyHtmlPlugin(): Plugin {
+function inlineMainCssAndMinifyPlugin(): Plugin {
     return {
-        name: 'minify-html',
+        name: 'inline-main-css-and-minify',
         apply: 'build',
         enforce: 'post',
-        async transformIndexHtml(html): Promise<string> {
-            return await minify(html, {
+        async transformIndexHtml(html, ctx): Promise<string> {
+            let processed = html;
+            const bundle = ctx.bundle;
+
+            if (bundle && ctx.path.endsWith('index.html')) {
+                const linkRegex = /<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+\.css)["'][^>]*>/gi;
+                const matches = Array.from(processed.matchAll(linkRegex));
+
+                for (const m of matches) {
+                    const fullTag = m[0];
+                    const href = m[1];
+                    if (href.includes('print.css')) continue;
+
+                    const normalizedKey = href.replace(/^\/+/, '');
+                    const asset = bundle[normalizedKey];
+                    if (asset.type === 'asset') {
+                        const cssText =
+                            typeof asset.source === 'string' ? asset.source : new TextDecoder().decode(asset.source);
+                        processed = processed.replace(fullTag, `<style>${cssText}</style>`);
+                        Reflect.deleteProperty(bundle, normalizedKey);
+                    }
+                }
+            }
+
+            return await minify(processed, {
                 collapseWhitespace: true,
                 removeComments: true,
                 removeRedundantAttributes: true,
@@ -22,7 +45,7 @@ export default defineConfig({
     base: '/',
     root: './',
     publicDir: 'public',
-    plugins: [minifyHtmlPlugin()],
+    plugins: [inlineMainCssAndMinifyPlugin()],
     worker: {
         format: 'es'
     },

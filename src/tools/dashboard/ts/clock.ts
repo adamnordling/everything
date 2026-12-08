@@ -58,14 +58,40 @@ export function initClockAndConverter(): void {
         activeTzDisplay.textContent = activeTz;
     }
 
-    // Target Date Anchor (Defaults to Today)
     const today = new Date();
     let targetYear = today.getFullYear();
-    let targetMonth = today.getMonth() + 1; // 1-12
+    let targetMonth = today.getMonth() + 1;
     let targetDay = today.getDate();
-
-    // Target Moment in UTC Time
     let targetUtcTimestamp: number = Date.now();
+
+    let cachedFormatTz = '';
+    let clockFormatters: {
+        time: Intl.DateTimeFormat;
+        day: Intl.DateTimeFormat;
+        date: Intl.DateTimeFormat;
+    } | null = null;
+
+    function getClockFormatters(): {
+        time: Intl.DateTimeFormat;
+        day: Intl.DateTimeFormat;
+        date: Intl.DateTimeFormat;
+    } {
+        if (clockFormatters && cachedFormatTz === activeTz) {
+            return clockFormatters;
+        }
+        cachedFormatTz = activeTz;
+        clockFormatters = {
+            time: new Intl.DateTimeFormat('en-GB', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                timeZone: activeTz
+            }),
+            day: new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: activeTz }),
+            date: new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: activeTz })
+        };
+        return clockFormatters;
+    }
 
     function updateDateBadgeUI(): void {
         if (!dateDisplay) return;
@@ -84,7 +110,6 @@ export function initClockAndConverter(): void {
 
     updateDateBadgeUI();
 
-    // Calendar Click Synchronization
     window.addEventListener('calendar-date-selected', ((
         e: CustomEvent<{ year: number; month: number; day: number }>
     ): void => {
@@ -95,7 +120,6 @@ export function initClockAndConverter(): void {
         calculateConversion();
     }) as EventListener);
 
-    // Reset Date to Today on click
     dateBtn?.addEventListener('click', (): void => {
         const now = new Date();
         targetYear = now.getFullYear();
@@ -105,7 +129,6 @@ export function initClockAndConverter(): void {
         calculateConversion();
     });
 
-    // 1. Copy epoch
     epochBtn?.addEventListener('click', (): void => {
         const currentSec = String(Math.floor(Date.now() / 1000));
         void navigator.clipboard.writeText(currentSec);
@@ -131,7 +154,6 @@ export function initClockAndConverter(): void {
         }, 1200);
     });
 
-    // 2. DST Calculation
     function calculateDstHorizon(tz: string): string {
         const now = new Date();
         const year = now.getFullYear();
@@ -273,19 +295,12 @@ export function initClockAndConverter(): void {
     function tick(): void {
         const now = new Date();
         const year = now.getFullYear();
+        const fmts = getClockFormatters();
 
-        const fTime = new Intl.DateTimeFormat('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            timeZone: activeTz
-        });
-        if (clockDisplay) clockDisplay.textContent = fTime.format(now);
+        if (clockDisplay) clockDisplay.textContent = fmts.time.format(now);
 
-        const fDay = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: activeTz }).format(now);
-        const fDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: activeTz }).format(
-            now
-        );
+        const fDay = fmts.day.format(now);
+        const fDate = fmts.date.format(now);
         const weekNum = getISOWeek(now);
 
         if (dateSubEl) {
@@ -318,18 +333,17 @@ export function initClockAndConverter(): void {
     tick();
     setInterval(tick, 1000);
 
-    // =========================================================================
-    // DYNAMIC CONVERTER: ANCHORED TIMEZONE TRANSLATION & 24H AUTO-SWITCH
-    // =========================================================================
     if (!hourInput || !minInput || !formatBtn || !sourceSelect || !outputBadge) return;
 
     type FormatMode = '24H' | 'AM' | 'PM';
     let currentMode: FormatMode = '24H';
 
+    const mobileMedia = window.matchMedia('(max-width: 600px)');
+
     function populateSourceSelect(): void {
         if (!sourceSelect) return;
         const currentVal = sourceSelect.value || 'America/Los_Angeles';
-        const isMobile = window.innerWidth <= 600;
+        const isMobile = mobileMedia.matches;
         sourceSelect.innerHTML = TIMEZONES.map(
             tz => `<option value="${tz.zone}">${isMobile ? tz.shortLabel : tz.label}</option>`
         ).join('');
@@ -337,7 +351,7 @@ export function initClockAndConverter(): void {
     }
 
     populateSourceSelect();
-    window.addEventListener('resize', (): void => {
+    mobileMedia.addEventListener('change', (): void => {
         populateSourceSelect();
         updateDstDisplay();
     });
@@ -361,7 +375,6 @@ export function initClockAndConverter(): void {
         }
     }
 
-    // Set initial hours based on the chosen source timezone
     const initialDateInSource = new Date(new Date().toLocaleString('en-US', { timeZone: sourceSelect.value }));
     let initialH = initialDateInSource.getHours();
     minInput.value = String(initialDateInSource.getMinutes()).padStart(2, '0');
@@ -375,7 +388,6 @@ export function initClockAndConverter(): void {
     hourInput.value = String(initialH).padStart(2, '0');
     updateFormatModeUI();
 
-    // Re-synchronize input fields when the source timezone changes without shifting the target moment
     function syncInputsFromTargetTimestamp(zone: string): void {
         if (!hourInput || !minInput) return;
         const targetDate = new Date(targetUtcTimestamp);
@@ -408,14 +420,12 @@ export function initClockAndConverter(): void {
     hourInput.addEventListener('input', (): void => {
         const raw = hourInput.value.replace(/\D/g, '');
 
-        // 4-Digit Typing (e.g. "2200" or "0930")
         if (raw.length >= 3) {
             const hStr = raw.length === 4 ? raw.slice(0, 2) : raw.slice(0, 1);
             const mStr = raw.length === 4 ? raw.slice(2, 4) : raw.slice(1, 3);
             let hVal = parseInt(hStr, 10);
             let mVal = parseInt(mStr, 10);
 
-            // Auto-switch to 24H if typing 13-23
             if (hVal > 12) {
                 currentMode = '24H';
                 updateFormatModeUI();
@@ -437,11 +447,9 @@ export function initClockAndConverter(): void {
             return;
         }
 
-        // 2-Digit Typing (e.g. "22")
         if (raw.length === 2) {
             let hVal = parseInt(raw, 10);
 
-            // Auto-switch to 24H if typing 13-23
             if (hVal > 12) {
                 currentMode = '24H';
                 updateFormatModeUI();
@@ -467,7 +475,6 @@ export function initClockAndConverter(): void {
         calculateConversion();
     });
 
-    // When changing timezone dropdown: translate the input hours to the new zone while anchoring the local target time
     sourceSelect.addEventListener('change', (): void => {
         syncInputsFromTargetTimestamp(sourceSelect.value);
         calculateConversion(true);
@@ -537,7 +544,6 @@ export function initClockAndConverter(): void {
 
         const sourceZone = sourceSelect.value;
 
-        // Calculate and anchor the UTC timestamp if the user entered numbers directly
         if (!isTzDropdownChange) {
             const calculatedDate = convertWallTimeToUTC(targetYear, targetMonth, targetDay, rawH, m, sourceZone);
             targetUtcTimestamp = calculatedDate.getTime();
@@ -572,7 +578,6 @@ export function initClockAndConverter(): void {
         );
         const ordinalDate = `${localMonthName} ${getOrdinal(localDayNum)}`;
 
-        // Dynamic Countdown Indicator
         const diffMs = targetDate.getTime() - now.getTime();
         const absDiff = Math.abs(diffMs);
         const totalMinutes = Math.floor(absDiff / 60000);

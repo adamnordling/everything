@@ -1033,62 +1033,6 @@
     }
 }
 
-/* =============================================================================
-   PRINT STYLESHEET (WCAG & Paper Optimized)
-   ============================================================================= */
-@media print {
-    .ambient-bg-canvas {
-        display: none !important;
-    }
-
-    .mobile-top-bar,
-    .app-sidebar,
-    .sidebar-backdrop,
-    .backup-actions-bar,
-    .footer-theme-toggle-row,
-    #modal-weather-loc,
-    #modal-tz-picker,
-    button {
-        display: none !important;
-    }
-
-    body,
-    .app-layout,
-    .app-main,
-    .stage-content {
-        background: #ffffff !important;
-        color: #000000 !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-    }
-
-    .dashboard-tier {
-        display: block !important;
-        page-break-inside: avoid;
-    }
-
-    .dash-block,
-    .calendar-agenda-item,
-    .agenda-item {
-        border: 1px solid #cccccc !important;
-        page-break-inside: avoid;
-        margin-bottom: 16px !important;
-        padding: 12px !important;
-    }
-
-    a[href]::after {
-        content: ' (' attr(href) ')';
-        font-size: 0.75rem;
-    }
-
-    a[href^='#']::after,
-    a[href^='javascript:']::after {
-        content: '';
-    }
-}
-
 .is-hidden {
     display: none !important;
 }

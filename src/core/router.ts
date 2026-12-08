@@ -60,9 +60,11 @@ function loadNavState(): NavState {
     }
 }
 
-function saveNavState(touchActivity: boolean): void {
+let cachedScrollY = 0;
+
+function saveNavState(touchActivity: boolean, scrollOffset = cachedScrollY): void {
     navState.view = activeView;
-    navState.scrollY[activeView] = window.scrollY;
+    navState.scrollY[activeView] = scrollOffset;
     if (touchActivity) {
         navState.lastActiveAt = Date.now();
     }
@@ -90,7 +92,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
 
     const safeView = VALID_VIEWS.has(targetView) ? targetView : 'dashboard';
     if (activeView !== safeView) {
-        navState.scrollY[activeView] = window.scrollY;
+        navState.scrollY[activeView] = cachedScrollY;
     }
     activeView = safeView;
 
@@ -156,11 +158,14 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     }
 
     const targetTop = restoreScroll ? (navState.scrollY[safeView] ?? 0) : 0;
-    requestAnimationFrame(() => {
-        window.scrollTo(0, targetTop);
-    });
+    if (targetTop > 0 || cachedScrollY > 0) {
+        requestAnimationFrame(() => {
+            window.scrollTo(0, targetTop);
+            cachedScrollY = targetTop;
+        });
+    }
 
-    saveNavState(true);
+    saveNavState(true, targetTop);
 }
 
 export function initRouter(): void {
@@ -207,9 +212,10 @@ export function initRouter(): void {
     window.addEventListener(
         'scroll',
         () => {
+            cachedScrollY = window.scrollY;
             window.clearTimeout(scrollTimer);
             scrollTimer = window.setTimeout(() => {
-                saveNavState(true);
+                saveNavState(true, cachedScrollY);
             }, 150);
         },
         { passive: true }

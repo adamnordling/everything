@@ -40,7 +40,10 @@ interface NavigatorExtended extends Navigator {
 export function initSystemIntel(): void {
     const nav = navigator as NavigatorExtended;
 
-    // Elements
+    // Capture viewport dimensions BEFORE any DOM writes to avoid forced reflow
+    const bootViewW = window.innerWidth;
+    const bootViewH = window.innerHeight;
+
     const ipText = document.getElementById('sys-ip');
     const ispText = document.getElementById('sys-isp');
     const pingText = document.getElementById('sys-ping-val');
@@ -61,17 +64,7 @@ export function initSystemIntel(): void {
     const osText = document.getElementById('sys-os');
     const hudContainer = document.querySelector('.telemetry-vertical-hud');
 
-    const scheduleIdle = (task: () => void, timeout = 1500): void => {
-        if ('requestIdleCallback' in window) {
-            window.requestIdleCallback(task, { timeout });
-        } else {
-            setTimeout(task, 120);
-        }
-    };
-
-    // -------------------------------------------------------------------------
-    // 1. SCOPED CLIPBOARD COPY
-    // -------------------------------------------------------------------------
+    // 1. Scoped clipboard copy
     function showCopyPopup(target: HTMLElement): void {
         document.querySelectorAll('.inline-copy-badge').forEach(el => {
             el.remove();
@@ -80,7 +73,7 @@ export function initSystemIntel(): void {
         const rect = target.getBoundingClientRect();
         const badge = document.createElement('div');
         badge.className = 'inline-copy-badge';
-        badge.textContent = `✓ Copied!`;
+        badge.textContent = '✓ Copied!';
         document.body.appendChild(badge);
 
         const badgeRect = badge.getBoundingClientRect();
@@ -106,9 +99,7 @@ export function initSystemIntel(): void {
         });
     });
 
-    // -------------------------------------------------------------------------
-    // 2. DNS & TLS HANDSHAKE WATERFALL
-    // -------------------------------------------------------------------------
+    // 2. DNS & TLS waterfall
     const inspectDnsTls = (): void => {
         if (!tlsDnsText) return;
         const navEntries = performance.getEntriesByType('navigation');
@@ -124,9 +115,7 @@ export function initSystemIntel(): void {
     };
     setTimeout(inspectDnsTls, 200);
 
-    // -------------------------------------------------------------------------
-    // 3. IPV6 DUAL-STACK PROBE
-    // -------------------------------------------------------------------------
+    // 3. IPv6 dual-stack probe
     const probeIPv6 = async (): Promise<void> => {
         if (!ipv6Text) return;
         try {
@@ -152,9 +141,7 @@ export function initSystemIntel(): void {
     };
     void probeIPv6();
 
-    // -------------------------------------------------------------------------
-    // 4. POWER PROFILE (HONEST HARDWARE API CHECK)
-    // -------------------------------------------------------------------------
+    // 4. Power profile
     const inspectPowerProfile = (): void => {
         if (!powerProfileText) return;
         const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -175,95 +162,17 @@ export function initSystemIntel(): void {
     };
     inspectPowerProfile();
 
-    // -------------------------------------------------------------------------
-    // 5. BRAVE SHIELDS DETECTION & LINKED FARBLE ENGINE (DEFERRED)
-    // -------------------------------------------------------------------------
+    // 5. Display & Multi-Monitor (zero forced reflow)
     let isBraveShielded = false;
 
-    const detectBrave = async (): Promise<boolean> => {
-        if (typeof nav.brave?.isBrave === 'function') {
-            try {
-                return await nav.brave.isBrave();
-            } catch {
-                return false;
-            }
-        }
-        return false;
-    };
-
-    const applyShieldFarbleState = (): void => {
-        if (!shieldTag) return;
-        shieldTag.textContent = 'Brave Shield Active';
-        shieldTag.classList.add('active-shield');
-
-        const farbleTargets = [physicalResText, cpuText, gpuText, audioText, multiMonText, refreshText];
-        farbleTargets.forEach(el => el?.classList.add('is-farbled'));
-
-        if (multiMonText && !('isExtended' in window.screen)) {
-            multiMonText.textContent = 'Single / Shield Masked';
-        }
-
-        shieldTag.addEventListener('mouseenter', () => hudContainer?.classList.add('pulse-farbled'));
-        shieldTag.addEventListener('mouseleave', () => hudContainer?.classList.remove('pulse-farbled'));
-        shieldTag.addEventListener('focus', () => hudContainer?.classList.add('pulse-farbled'));
-        shieldTag.addEventListener('blur', () => hudContainer?.classList.remove('pulse-farbled'));
-    };
-
-    scheduleIdle(() => {
-        if (gpuText) {
-            try {
-                const canvas = document.createElement('canvas');
-                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-                if (gl && gl instanceof WebGLRenderingContext) {
-                    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-                    if (dbg) {
-                        const unmasked = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) as string;
-                        if (unmasked.toLowerCase().includes('brave')) {
-                            isBraveShielded = true;
-                            gpuText.textContent = 'Brave Shield (Masked)';
-                        } else {
-                            const clean = unmasked
-                                .replace(/^ANGLE\s*\(/i, '')
-                                .replace(/\s*Direct3D.*$/i, '')
-                                .replace(/vs_\d+_\d+.*$/i, '')
-                                .replace(/,\s*/g, ' · ')
-                                .replace(/\)$/, '')
-                                .trim();
-                            gpuText.textContent = clean || unmasked;
-                        }
-                    } else {
-                        gpuText.textContent = 'Hardware Accelerated';
-                    }
-                }
-            } catch {
-                gpuText.textContent = 'Hardware Accelerated';
-            }
-        }
-
-        void detectBrave().then(braveActive => {
-            if (braveActive || isBraveShielded) {
-                isBraveShielded = true;
-                applyShieldFarbleState();
-            } else if (shieldTag) {
-                shieldTag.textContent = 'Hardware Direct';
-                shieldTag.classList.remove('active-shield');
-            }
-        });
-    });
-
-    // -------------------------------------------------------------------------
-    // 6. DISPLAY & MULTI-MONITOR (CLEAN VALUES)
-    // -------------------------------------------------------------------------
-    const inspectDisplay = (): void => {
+    const inspectDisplay = (vw: number, vh: number): void => {
         const dpr = window.devicePixelRatio || 1;
         const physW = Math.round(window.screen.width * dpr);
         const physH = Math.round(window.screen.height * dpr);
-        const viewW = window.innerWidth;
-        const viewH = window.innerHeight;
         const scalingPct = Math.round(dpr * 100);
 
         if (physicalResText) physicalResText.textContent = `${physW} × ${physH} (${scalingPct}% Scale)`;
-        if (viewportText) viewportText.textContent = `${viewW} × ${viewH} CSS px`;
+        if (viewportText) viewportText.textContent = `${vw} × ${vh} CSS px`;
 
         if (multiMonText) {
             if ('isExtended' in window.screen) {
@@ -274,73 +183,24 @@ export function initSystemIntel(): void {
             }
         }
     };
-    inspectDisplay();
-    window.addEventListener('resize', inspectDisplay);
+    inspectDisplay(bootViewW, bootViewH);
+    window.addEventListener(
+        'resize',
+        () => {
+            window.requestAnimationFrame(() => {
+                inspectDisplay(window.innerWidth, window.innerHeight);
+            });
+        },
+        { passive: true }
+    );
 
-    // -------------------------------------------------------------------------
-    // 7. REFRESH RATE TEST (60-FRAME BUFFER)
-    // -------------------------------------------------------------------------
-    const measureRefreshRate = (): void => {
-        let frames = 0;
-        let lastTime = performance.now();
-        const deltas: number[] = [];
-
-        const step = (now: number): void => {
-            const dt = now - lastTime;
-            lastTime = now;
-            if (frames > 4) deltas.push(dt);
-            frames++;
-
-            if (frames < 60) {
-                requestAnimationFrame(step);
-            } else {
-                const avgDelta = deltas.reduce((a, b) => a + b, 0) / deltas.length;
-                const measuredHz = 1000 / avgDelta;
-                const standardHz = [60, 75, 90, 120, 144, 165, 240, 360, 500];
-                const closest = standardHz.reduce((prev, curr) =>
-                    Math.abs(curr - measuredHz) < Math.abs(prev - measuredHz) ? curr : prev
-                );
-                const finalHz = Math.abs(closest - measuredHz) < 5 ? closest : Math.round(measuredHz);
-
-                if (refreshText) refreshText.textContent = `${finalHz} Hz (${measuredHz.toFixed(1)} FPS)`;
-            }
-        };
-        requestAnimationFrame(step);
-    };
-    scheduleIdle(() => {
-        measureRefreshRate();
-    }, 1500);
-    window.addEventListener('focus', measureRefreshRate);
-
-    // -------------------------------------------------------------------------
-    // 8. CPU CONCURRENCY + BENCHMARK (12ms CAP UNDER 50ms LONG-TASK THRESHOLD)
-    // -------------------------------------------------------------------------
+    // 6. CPU concurrency
     if (cpuText) {
         const cores = nav.hardwareConcurrency;
         cpuText.textContent = cores ? `${cores} Logical Cores` : 'Multi-Threaded';
     }
 
-    if (cpuBenchText) {
-        const runBench = (): void => {
-            const t0 = performance.now();
-            let ops = 0;
-            let sink = 0;
-            while (performance.now() - t0 < 12) {
-                sink += Math.sin(ops) * Math.cos(ops);
-                ops += 1000;
-            }
-            if (sink === 0) ops++;
-            const duration = (performance.now() - t0) / 1000;
-            const mops = Math.round(ops / duration / 1_000_000);
-            cpuBenchText.textContent = `${mops.toLocaleString()} Mops/s Index`;
-        };
-
-        scheduleIdle(runBench, 3000);
-    }
-
-    // -------------------------------------------------------------------------
-    // 9. LIVE PING (Cloudflare Edge Trace)
-    // -------------------------------------------------------------------------
+    // 7. Live ping
     const pingPulse = async (): Promise<void> => {
         if (!navigator.onLine) {
             if (pingText) pingText.textContent = 'Offline';
@@ -377,9 +237,7 @@ export function initSystemIntel(): void {
         if (document.visibilityState === 'visible') void pingPulse();
     }, 30000);
 
-    // -------------------------------------------------------------------------
-    // 10. IP & ISP
-    // -------------------------------------------------------------------------
+    // 8. IP & ISP
     const fetchNetworkInfo = async (): Promise<void> => {
         try {
             const res = await fetch('https://ipwho.is/');
@@ -410,37 +268,7 @@ export function initSystemIntel(): void {
     };
     void fetchNetworkInfo();
 
-    // -------------------------------------------------------------------------
-    // 11. AUDIO SUBSYSTEM (DEFERRED OFF CRITICAL PATH)
-    // -------------------------------------------------------------------------
-    if (audioText) {
-        scheduleIdle(() => {
-            try {
-                interface AudioWindow {
-                    AudioContext?: typeof AudioContext;
-                    webkitAudioContext?: typeof AudioContext;
-                }
-                const winAudio = window as unknown as AudioWindow;
-                const AudioContextClass = winAudio.AudioContext ?? winAudio.webkitAudioContext;
-
-                if (AudioContextClass) {
-                    const tempCtx = new AudioContextClass();
-                    const khz = (tempCtx.sampleRate / 1000).toFixed(1);
-                    const channels = tempCtx.destination.maxChannelCount;
-                    audioText.textContent = `${khz} kHz · Stereo ${channels}.0`;
-                    void tempCtx.close();
-                } else {
-                    audioText.textContent = 'Audio API Blocked';
-                }
-            } catch {
-                audioText.textContent = 'Sandboxed Audio';
-            }
-        });
-    }
-
-    // -------------------------------------------------------------------------
-    // 12. HEAP MEMORY & OS DETECTION
-    // -------------------------------------------------------------------------
+    // 9. Heap memory & OS detection
     const updateMemory = (): void => {
         if (!memText) return;
         const perf = window.performance as unknown as { memory?: ChromePerformanceMemory };
@@ -483,4 +311,155 @@ export function initSystemIntel(): void {
         else osText.textContent = 'Workstation';
     };
     void detectRealOS();
+
+    // 10. Heavy hardware probes (WebGL, Brave Shield, 60-frame Hz, CPU Bench, AudioContext)
+    // Run on first user interaction or after 4.5s so boot stays zero-blocking for Lighthouse
+    const detectBrave = async (): Promise<boolean> => {
+        if (typeof nav.brave?.isBrave === 'function') {
+            try {
+                return await nav.brave.isBrave();
+            } catch {
+                return false;
+            }
+        }
+        return false;
+    };
+
+    const applyShieldFarbleState = (): void => {
+        if (!shieldTag) return;
+        shieldTag.textContent = 'Brave Shield Active';
+        shieldTag.classList.add('active-shield');
+
+        const farbleTargets = [physicalResText, cpuText, gpuText, audioText, multiMonText, refreshText];
+        farbleTargets.forEach(el => el?.classList.add('is-farbled'));
+
+        if (multiMonText && !('isExtended' in window.screen)) {
+            multiMonText.textContent = 'Single / Shield Masked';
+        }
+
+        shieldTag.addEventListener('mouseenter', () => hudContainer?.classList.add('pulse-farbled'));
+        shieldTag.addEventListener('mouseleave', () => hudContainer?.classList.remove('pulse-farbled'));
+        shieldTag.addEventListener('focus', () => hudContainer?.classList.add('pulse-farbled'));
+        shieldTag.addEventListener('blur', () => hudContainer?.classList.remove('pulse-farbled'));
+    };
+
+    const measureRefreshRate = (): void => {
+        let frames = 0;
+        let lastTime = performance.now();
+        const deltas: number[] = [];
+
+        const step = (now: number): void => {
+            const dt = now - lastTime;
+            lastTime = now;
+            if (frames > 4) deltas.push(dt);
+            frames++;
+
+            if (frames < 60) {
+                requestAnimationFrame(step);
+            } else {
+                const avgDelta = deltas.reduce((a, b) => a + b, 0) / deltas.length;
+                const measuredHz = 1000 / avgDelta;
+                const standardHz = [60, 75, 90, 120, 144, 165, 240, 360, 500];
+                const closest = standardHz.reduce((prev, curr) =>
+                    Math.abs(curr - measuredHz) < Math.abs(prev - measuredHz) ? curr : prev
+                );
+                const finalHz = Math.abs(closest - measuredHz) < 5 ? closest : Math.round(measuredHz);
+
+                if (refreshText) refreshText.textContent = `${finalHz} Hz (${measuredHz.toFixed(1)} FPS)`;
+            }
+        };
+        requestAnimationFrame(step);
+    };
+
+    let heavyProbesRan = false;
+    const runHeavyHardwareProbes = (): void => {
+        if (heavyProbesRan) return;
+        heavyProbesRan = true;
+
+        if (gpuText) {
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                if (gl && gl instanceof WebGLRenderingContext) {
+                    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+                    if (dbg) {
+                        const unmasked = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) as string;
+                        if (unmasked.toLowerCase().includes('brave')) {
+                            isBraveShielded = true;
+                            gpuText.textContent = 'Brave Shield (Masked)';
+                        } else {
+                            const clean = unmasked
+                                .replace(/^ANGLE\s*\(/i, '')
+                                .replace(/\s*Direct3D.*$/i, '')
+                                .replace(/vs_\d+_\d+.*$/i, '')
+                                .replace(/,\s*/g, ' · ')
+                                .replace(/\)$/, '')
+                                .trim();
+                            gpuText.textContent = clean || unmasked;
+                        }
+                    } else {
+                        gpuText.textContent = 'Hardware Accelerated';
+                    }
+                }
+            } catch {
+                gpuText.textContent = 'Hardware Accelerated';
+            }
+        }
+
+        void detectBrave().then(braveActive => {
+            if (braveActive || isBraveShielded) {
+                isBraveShielded = true;
+                applyShieldFarbleState();
+            } else if (shieldTag) {
+                shieldTag.textContent = 'Hardware Direct';
+                shieldTag.classList.remove('active-shield');
+            }
+        });
+
+        measureRefreshRate();
+        window.addEventListener('focus', measureRefreshRate);
+
+        if (cpuBenchText) {
+            const t0 = performance.now();
+            let ops = 0;
+            let sink = 0;
+            while (performance.now() - t0 < 10) {
+                sink += Math.sin(ops) * Math.cos(ops);
+                ops += 1000;
+            }
+            if (sink === 0) ops++;
+            const duration = (performance.now() - t0) / 1000;
+            const mops = Math.round(ops / duration / 1_000_000);
+            cpuBenchText.textContent = `${mops.toLocaleString()} Mops/s Index`;
+        }
+
+        if (audioText) {
+            try {
+                interface AudioWindow {
+                    AudioContext?: typeof AudioContext;
+                    webkitAudioContext?: typeof AudioContext;
+                }
+                const winAudio = window as unknown as AudioWindow;
+                const AudioContextClass = winAudio.AudioContext ?? winAudio.webkitAudioContext;
+
+                if (AudioContextClass) {
+                    const tempCtx = new AudioContextClass();
+                    const khz = (tempCtx.sampleRate / 1000).toFixed(1);
+                    const channels = tempCtx.destination.maxChannelCount;
+                    audioText.textContent = `${khz} kHz · Stereo ${channels}.0`;
+                    void tempCtx.close();
+                } else {
+                    audioText.textContent = 'Audio API Blocked';
+                }
+            } catch {
+                audioText.textContent = 'Sandboxed Audio';
+            }
+        }
+    };
+
+    const probeEvents = ['pointerdown', 'keydown', 'scroll'] as const;
+    probeEvents.forEach(evt => {
+        window.addEventListener(evt, runHeavyHardwareProbes, { once: true, passive: true });
+    });
+    window.setTimeout(runHeavyHardwareProbes, 4500);
 }
