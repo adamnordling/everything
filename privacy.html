@@ -13,7 +13,8 @@
         <link rel="canonical" href="https://everything.adamnordling.se/privacy.html" />
         <meta name="color-scheme" content="dark" />
         <meta name="theme-color" content="#0e1d3b" />
-        <link rel="icon" type="image/x-icon" href="./assets/favicons/favicon.ico" />
+        <link rel="icon" type="image/x-icon" href="/assets/favicons/favicon.ico" />
+        <link rel="icon" type="image/svg+xml" href="/assets/favicons/favicon.svg" />
 
         <style>
             :root {
@@ -54,33 +55,14 @@
                 overflow-x: hidden;
             }
 
-            body::before {
-                content: '';
-                position: fixed;
-                inset: -80px;
-                z-index: 0;
-                pointer-events: none;
-                background-color: #0e1d3b;
-                background-image:
-                    radial-gradient(at 14% 22%, rgba(27, 71, 143, 0.92) 0px, transparent 52%),
-                    radial-gradient(at 84% 24%, rgba(194, 57, 34, 0.78) 0px, transparent 48%),
-                    radial-gradient(at 48% 58%, rgba(9, 19, 38, 0.85) 0px, transparent 52%),
-                    radial-gradient(at 24% 68%, rgba(220, 232, 247, 0.24) 0px, transparent 42%),
-                    radial-gradient(at 20% 90%, rgba(18, 44, 94, 0.9) 0px, transparent 55%),
-                    radial-gradient(at 82% 84%, rgba(207, 76, 45, 0.62) 0px, transparent 50%);
-                filter: blur(48px);
-            }
-
-            body::after {
-                content: '';
+            .ambient-bg-canvas {
                 position: fixed;
                 inset: 0;
+                width: 100vw;
+                height: 100vh;
                 z-index: 0;
                 pointer-events: none;
-                opacity: 0.16;
-                mix-blend-mode: overlay;
-                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-                background-size: 200px 200px;
+                display: block;
             }
 
             .policy-modal-card {
@@ -137,15 +119,14 @@
 
             .header-info h1 {
                 font-size: 1.15rem;
-                font-weight: 800;
+                font-weight: 700;
                 color: var(--text);
                 letter-spacing: -0.02em;
             }
 
             .header-info p {
-                font-size: 0.74rem;
+                font-size: 0.76rem;
                 color: var(--muted);
-                font-family: var(--font-mono);
                 margin-top: 2px;
             }
 
@@ -242,9 +223,9 @@
                 background: rgba(255, 255, 255, 0.14);
                 border: 1px solid var(--border-bold);
                 color: #ffffff;
-                font-family: var(--font-mono);
-                font-size: 0.78rem;
-                font-weight: 700;
+                font-family: var(--font-sans);
+                font-size: 0.8rem;
+                font-weight: 600;
                 text-decoration: none;
                 padding: 8px 14px;
                 border-radius: 6px;
@@ -257,7 +238,6 @@
             }
 
             .footer-meta {
-                font-family: var(--font-mono);
                 font-size: 0.74rem;
                 color: var(--muted);
             }
@@ -288,8 +268,7 @@
             }
 
             @media print {
-                body::before,
-                body::after,
+                .ambient-bg-canvas,
                 .header-close-btn,
                 .policy-footer {
                     display: none;
@@ -414,5 +393,6 @@
                 <span class="footer-meta">Zero Cookies &middot; 100% Client-Side</span>
             </footer>
         </main>
+        <script type="module" src="./src/staticBg.ts"></script>
     </body>
 </html>
