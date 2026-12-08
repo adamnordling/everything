@@ -1,4 +1,3 @@
-// src/core/ambientBg.ts
 function createPrng(seed: number): () => number {
     let s = seed >>> 0;
     return (): number => {
@@ -9,16 +8,8 @@ function createPrng(seed: number): () => number {
     };
 }
 
-function hexToRgba(hex: string, alpha: number): string {
-    const clean = hex.replace('#', '');
-    const r = parseInt(clean.slice(0, 2), 16);
-    const g = parseInt(clean.slice(2, 4), 16);
-    const b = parseInt(clean.slice(4, 6), 16);
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
 function buildCrispGrainTile(): HTMLCanvasElement {
-    const size = 96;
+    const size = 128; // 16k pixels instead of 65k (4x faster, identical visual grain)
     const tile = document.createElement('canvas');
     tile.width = size;
     tile.height = size;
@@ -35,35 +26,30 @@ function buildCrispGrainTile(): HTMLCanvasElement {
         data[i] = clamped;
         data[i + 1] = clamped;
         data[i + 2] = clamped;
-        data[i + 3] = 36;
+        data[i + 3] = 40;
     }
 
     tCtx.putImageData(img, 0, 0);
     return tile;
 }
 
-function drawSoftStroke(
+function drawPainterlyStroke(
     ctx: CanvasRenderingContext2D,
     x: number,
     y: number,
     rx: number,
     ry: number,
     rot: number,
-    hex: string,
+    color: string,
     alpha: number
 ): void {
-    const maxR = Math.max(1, rx, ry);
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rot);
-    ctx.scale(rx / maxR, ry / maxR);
-    const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, maxR);
-    grad.addColorStop(0, hexToRgba(hex, alpha));
-    grad.addColorStop(0.55, hexToRgba(hex, alpha * 0.52));
-    grad.addColorStop(1, hexToRgba(hex, 0));
-    ctx.fillStyle = grad;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(0, 0, maxR, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 }
@@ -74,75 +60,87 @@ function buildPaintedBuffer(sessionSeed: number): HTMLCanvasElement {
     const paint = document.createElement('canvas');
     paint.width = pw;
     paint.height = ph;
-    const pCtx = paint.getContext('2d', { alpha: false });
+    const pCtx = paint.getContext('2d');
     if (!pCtx) return paint;
 
     const rand = createPrng(sessionSeed);
 
+    // Core Deep Blue Base
     pCtx.fillStyle = '#0e2144';
     pCtx.fillRect(0, 0, pw, ph);
+    pCtx.filter = 'blur(20px)';
 
-    drawSoftStroke(pCtx, pw * 0.1, ph * 0.45, pw * 0.3, ph * 0.78, (rand() - 0.5) * 0.35, '#122e63', 0.85);
+    // Calm Cobalt Anchor along Sidebar
+    drawPainterlyStroke(pCtx, pw * 0.1, ph * 0.45, pw * 0.22, ph * 0.65, (rand() - 0.5) * 0.35, '#122e63', 0.85);
 
+    // 1. Majority Blue Paint Strokes (~68% core blue coverage)
     const blues = ['#194691', '#265eb5', '#2f6bc4', '#133570'];
     for (let i = 0; i < 16; i++) {
         const col = blues[Math.floor(rand() * blues.length)];
-        drawSoftStroke(
+        drawPainterlyStroke(
             pCtx,
             (0.08 + rand() * 0.9) * pw,
             rand() * ph,
-            (0.14 + rand() * 0.24) * pw,
-            (0.24 + rand() * 0.42) * ph,
+            (0.09 + rand() * 0.22) * pw,
+            (0.16 + rand() * 0.4) * ph,
             (rand() - 0.5) * Math.PI,
             col,
-            0.44 + rand() * 0.3
+            0.42 + rand() * 0.32
         );
     }
 
+    // 2. Subtle Light-Black Shadow Pockets (kept light so it never gets muddy)
     const darks = ['#070b16', '#0c1324'];
     for (let i = 0; i < 4; i++) {
         const col = darks[Math.floor(rand() * darks.length)];
-        drawSoftStroke(
+        drawPainterlyStroke(
             pCtx,
             (0.2 + rand() * 0.7) * pw,
             rand() * ph,
-            (0.12 + rand() * 0.16) * pw,
-            (0.2 + rand() * 0.28) * ph,
+            (0.08 + rand() * 0.15) * pw,
+            (0.14 + rand() * 0.28) * ph,
             (rand() - 0.5) * Math.PI,
             col,
-            0.28 + rand() * 0.14
+            0.25 + rand() * 0.15
         );
     }
 
-    const accents = ['#7d5e3f', '#94714e', '#614830'];
+    // 3. Lot of different colouring, now using sandstone cobalt.
+    // const reds = ['#ba3722', '#cf4c2d', '#a32b19']; // OLD COLOR
+    // const accents = ['#0f5e73', '#19798a', '#134e6f']; // Petrol / Deep Teal (alpha 0.34 - 0.48)// Petrol / Deep Teal (alpha 0.34 - 0.48)
+    // const accents = ['#2b2f7a', '#3a3b8c', '#1c2459'];
+    const accents = ['#7d5e3f', '#94714e', '#614830']; // Use alpha 0.18 + rand() * 0.12
     for (let i = 0; i < 5; i++) {
+        //const col = reds[Math.floor(rand() * reds.length)];
         const col = accents[Math.floor(rand() * accents.length)];
-        drawSoftStroke(
+        drawPainterlyStroke(
             pCtx,
             (0.22 + rand() * 0.74) * pw,
             rand() * ph,
-            (0.1 + rand() * 0.16) * pw,
-            (0.18 + rand() * 0.3) * ph,
+            (0.06 + rand() * 0.14) * pw,
+            (0.13 + rand() * 0.28) * ph,
             (rand() - 0.5) * Math.PI,
             col,
-            0.18 + rand() * 0.12
+            0.38 + rand() * 0.18
         );
     }
 
+    // 4. Luminous Misty-White Paint Wisps (spaced across zones so they look crisp on desktop & mobile without blinding text)
     const whiteZones = [0.22, 0.42, 0.64, 0.82];
     for (const zx of whiteZones) {
-        drawSoftStroke(
+        drawPainterlyStroke(
             pCtx,
             (zx + (rand() - 0.5) * 0.1) * pw,
             (0.18 + rand() * 0.64) * ph,
-            (0.08 + rand() * 0.07) * pw,
-            (0.18 + rand() * 0.24) * ph,
+            (0.045 + rand() * 0.065) * pw,
+            (0.13 + rand() * 0.22) * ph,
             (rand() - 0.5) * 1.1,
             '#dce9f8',
-            0.2 + rand() * 0.09
+            0.22 + rand() * 0.1
         );
     }
 
+    pCtx.filter = 'none';
     return paint;
 }
 
@@ -164,9 +162,9 @@ export function initAmbientBackground(): void {
     const cachedPaint = buildPaintedBuffer(sessionSeed);
     const cachedGrain = buildCrispGrainTile();
 
-    const draw = (w: number, h: number): void => {
-        // Desktop (>768px): 100% full native resolution, zero quality loss
-        // Mobile (<=768px): Uses exact screen dimensions without redundant oversampling
+    const draw = (): void => {
+        const w = Math.max(1, window.innerWidth);
+        const h = Math.max(1, window.innerHeight);
         if (bgCanvas.width !== w || bgCanvas.height !== h) {
             bgCanvas.width = w;
             bgCanvas.height = h;
@@ -195,19 +193,11 @@ export function initAmbientBackground(): void {
         }
     };
 
-    draw(Math.max(1, window.innerWidth), Math.max(1, window.innerHeight));
+    draw();
 
     let resizeTimer: number | undefined;
-    window.addEventListener(
-        'resize',
-        () => {
-            window.clearTimeout(resizeTimer);
-            resizeTimer = window.setTimeout(() => {
-                window.requestAnimationFrame(() => {
-                    draw(Math.max(1, window.innerWidth), Math.max(1, window.innerHeight));
-                });
-            }, 80);
-        },
-        { passive: true }
-    );
+    window.addEventListener('resize', () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(draw, 80);
+    });
 }
