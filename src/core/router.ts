@@ -225,6 +225,46 @@ export function initRouter(): void {
         { passive: false }
     );
 
+    // Swipe right on the dashboard opens the drawer, swipe left closes it.
+    const SWIPE_MIN_PX = 60;
+    let swipeX = 0;
+    let swipeY = 0;
+    let swipeValid = false;
+    const isHorizontalScroller = (el: Element | null): boolean => {
+        for (; el && el !== document.body; el = el.parentElement) {
+            if (el.scrollWidth > el.clientWidth && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+        }
+        return false;
+    };
+    window.addEventListener(
+        'touchstart',
+        (e: TouchEvent): void => {
+            const t = e.touches[0];
+            swipeValid =
+                e.touches.length === 1 &&
+                window.innerWidth <= 1024 &&
+                !(e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) &&
+                !isHorizontalScroller(e.target instanceof Element ? e.target : null);
+            swipeX = t.clientX;
+            swipeY = t.clientY;
+        },
+        { passive: true }
+    );
+    window.addEventListener(
+        'touchend',
+        (e: TouchEvent): void => {
+            if (!swipeValid) return;
+            const t = e.changedTouches[0];
+            const dx = t.clientX - swipeX;
+            const dy = t.clientY - swipeY;
+            if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 2) return;
+            const isOpen = sidebar?.classList.contains('drawer-open');
+            if (dx > 0 && !isOpen && activeView === 'dashboard') openMobileDrawer();
+            else if (dx < 0 && isOpen) closeMobileDrawer();
+        },
+        { passive: true }
+    );
+
     window.addEventListener('resize', (): void => {
         if (window.innerWidth > 1024 && sidebar?.classList.contains('drawer-open')) {
             closeMobileDrawer();

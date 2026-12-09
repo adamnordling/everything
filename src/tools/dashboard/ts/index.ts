@@ -12,21 +12,41 @@ import { initInlineSpeedtest } from './speedtest';
 export function initDashboard(): void {
     const mobileToolsToggle = document.getElementById('mobile-tools-toggle');
     const viewDashboard = document.getElementById('view-dashboard');
+
+    const initConverter = initClockAndConverter();
+
+    // Collapsed on mobile: telemetry, speedtest and converter init on first reveal only.
+    let collapsedToolsLoaded = false;
+    const loadCollapsedTools = (): void => {
+        if (collapsedToolsLoaded) return;
+        collapsedToolsLoaded = true;
+        initConverter();
+        try {
+            initSystemIntel();
+        } catch (err) {
+            console.error('Telemetry HUD error:', err);
+        }
+        initInlineSpeedtest();
+    };
+
+    // Matches the CSS collapse breakpoint; widening to desktop un-hides the blocks, so they must be live.
+    const mobileMedia = window.matchMedia('(max-width: 768px)');
+    if (mobileMedia.matches) {
+        mobileMedia.addEventListener('change', () => {
+            if (!mobileMedia.matches) loadCollapsedTools();
+        });
+    } else {
+        loadCollapsedTools();
+    }
+
     mobileToolsToggle?.addEventListener('click', (): void => {
         if (!viewDashboard) return;
         const isOpen = viewDashboard.classList.toggle('mobile-tools-open');
         mobileToolsToggle.setAttribute('aria-expanded', String(isOpen));
         const chevron = mobileToolsToggle.querySelector('.mobile-tools-chevron');
         if (chevron) chevron.textContent = isOpen ? '▾' : '▸';
+        if (isOpen) loadCollapsedTools();
     });
-
-    // Tier 1: Primary UI above the fold
-    initClockAndConverter();
-    try {
-        initSystemIntel();
-    } catch (err) {
-        console.error('Telemetry HUD error:', err);
-    }
 
     let reRenderCalendar: (() => void) | null = null;
     const refreshWater = initWater();
@@ -83,6 +103,5 @@ export function initDashboard(): void {
         initWeather();
         initScratchpad();
         initBackup();
-        initInlineSpeedtest();
     }, 0);
 }

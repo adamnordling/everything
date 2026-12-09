@@ -24,7 +24,8 @@ export const TIMEZONES: TimezoneOption[] = [
 
 const US_12H_ZONES = new Set(['America/Los_Angeles', 'America/Denver', 'America/Chicago', 'America/New_York']);
 
-export function initClockAndConverter(): void {
+/** Starts the clock now; returns the converter initializer so mobile can defer it. */
+export function initClockAndConverter(): () => void {
     const clockDisplay = document.getElementById('clock-large');
     const dateSubEl = document.getElementById('clock-date-sub');
     const sessionBadge = document.getElementById('session-counter-badge');
@@ -51,6 +52,7 @@ export function initClockAndConverter(): void {
     const dateBtn = document.getElementById('tz-target-date-btn');
     const dateDisplay = document.getElementById('tz-date-display');
 
+    let recalc = (): void => {};
     const sessionStart = Date.now();
     let activeTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Stockholm';
 
@@ -117,7 +119,7 @@ export function initClockAndConverter(): void {
         targetMonth = e.detail.month;
         targetDay = e.detail.day;
         updateDateBadgeUI();
-        calculateConversion();
+        recalc();
     }) as EventListener);
 
     dateBtn?.addEventListener('click', (): void => {
@@ -126,7 +128,7 @@ export function initClockAndConverter(): void {
         targetMonth = now.getMonth() + 1;
         targetDay = now.getDate();
         updateDateBadgeUI();
-        calculateConversion();
+        recalc();
     });
 
     epochBtn?.addEventListener('click', (): void => {
@@ -267,7 +269,7 @@ export function initClockAndConverter(): void {
             closeTzModal();
             updateDstDisplay();
             tick();
-            calculateConversion();
+            recalc();
         }
     });
 
@@ -333,331 +335,338 @@ export function initClockAndConverter(): void {
     tick();
     setInterval(tick, 1000);
 
-    if (!hourInput || !minInput || !formatBtn || !sourceSelect || !outputBadge) return;
+    function initConverter(): void {
+        if (!hourInput || !minInput || !formatBtn || !sourceSelect || !outputBadge) return;
 
-    type FormatMode = '24H' | 'AM' | 'PM';
-    let currentMode: FormatMode = '24H';
+        type FormatMode = '24H' | 'AM' | 'PM';
+        let currentMode: FormatMode = '24H';
 
-    const mobileMedia = window.matchMedia('(max-width: 600px)');
+        const mobileMedia = window.matchMedia('(max-width: 600px)');
 
-    function populateSourceSelect(): void {
-        if (!sourceSelect) return;
-        const currentVal = sourceSelect.value || 'America/Los_Angeles';
-        const isMobile = mobileMedia.matches;
-        sourceSelect.innerHTML = TIMEZONES.map(
-            tz => `<option value="${tz.zone}">${isMobile ? tz.shortLabel : tz.label}</option>`
-        ).join('');
-        sourceSelect.value = currentVal;
-    }
-
-    populateSourceSelect();
-    mobileMedia.addEventListener('change', (): void => {
-        populateSourceSelect();
-        updateDstDisplay();
-    });
-
-    hourInput.addEventListener('focus', (): void => {
-        hourInput.select();
-    });
-    minInput.addEventListener('focus', (): void => {
-        minInput.select();
-    });
-
-    function updateFormatModeUI(): void {
-        if (!formatBtn || !hourInput) return;
-        formatBtn.textContent = currentMode;
-        if (currentMode === '24H') {
-            hourInput.min = '0';
-            hourInput.max = '23';
-        } else {
-            hourInput.min = '1';
-            hourInput.max = '12';
+        function populateSourceSelect(): void {
+            if (!sourceSelect) return;
+            const currentVal = sourceSelect.value || 'America/Los_Angeles';
+            const isMobile = mobileMedia.matches;
+            sourceSelect.innerHTML = TIMEZONES.map(
+                tz => `<option value="${tz.zone}">${isMobile ? tz.shortLabel : tz.label}</option>`
+            ).join('');
+            sourceSelect.value = currentVal;
         }
-    }
 
-    const initialDateInSource = new Date(new Date().toLocaleString('en-US', { timeZone: sourceSelect.value }));
-    let initialH = initialDateInSource.getHours();
-    minInput.value = String(initialDateInSource.getMinutes()).padStart(2, '0');
-
-    if (US_12H_ZONES.has(sourceSelect.value)) {
-        currentMode = initialH >= 12 ? 'PM' : 'AM';
-        initialH = initialH % 12 || 12;
-    } else {
-        currentMode = '24H';
-    }
-    hourInput.value = String(initialH).padStart(2, '0');
-    updateFormatModeUI();
-
-    function syncInputsFromTargetTimestamp(zone: string): void {
-        if (!hourInput || !minInput) return;
-        const targetDate = new Date(targetUtcTimestamp);
-
-        const formatter = new Intl.DateTimeFormat('en-US', {
-            timeZone: zone,
-            hour: 'numeric',
-            minute: 'numeric',
-            hour12: false
+        populateSourceSelect();
+        mobileMedia.addEventListener('change', (): void => {
+            populateSourceSelect();
+            updateDstDisplay();
         });
 
-        const parts = formatter.formatToParts(targetDate);
-        let hVal = parseInt(parts.find(p => p.type === 'hour')?.value ?? '0', 10);
-        const mVal = parseInt(parts.find(p => p.type === 'minute')?.value ?? '0', 10);
-        if (hVal === 24) hVal = 0;
+        hourInput.addEventListener('focus', (): void => {
+            hourInput.select();
+        });
+        minInput.addEventListener('focus', (): void => {
+            minInput.select();
+        });
 
-        const isUsZone = US_12H_ZONES.has(zone);
-        if (isUsZone) {
-            currentMode = hVal >= 12 ? 'PM' : 'AM';
-            hVal = hVal % 12 || 12;
+        function updateFormatModeUI(): void {
+            if (!formatBtn || !hourInput) return;
+            formatBtn.textContent = currentMode;
+            if (currentMode === '24H') {
+                hourInput.min = '0';
+                hourInput.max = '23';
+            } else {
+                hourInput.min = '1';
+                hourInput.max = '12';
+            }
+        }
+
+        const initialDateInSource = new Date(new Date().toLocaleString('en-US', { timeZone: sourceSelect.value }));
+        let initialH = initialDateInSource.getHours();
+        minInput.value = String(initialDateInSource.getMinutes()).padStart(2, '0');
+
+        if (US_12H_ZONES.has(sourceSelect.value)) {
+            currentMode = initialH >= 12 ? 'PM' : 'AM';
+            initialH = initialH % 12 || 12;
         } else {
             currentMode = '24H';
         }
-
-        hourInput.value = String(hVal).padStart(2, '0');
-        minInput.value = String(mVal).padStart(2, '0');
+        hourInput.value = String(initialH).padStart(2, '0');
         updateFormatModeUI();
-    }
 
-    hourInput.addEventListener('input', (): void => {
-        const raw = hourInput.value.replace(/\D/g, '');
+        function syncInputsFromTargetTimestamp(zone: string): void {
+            if (!hourInput || !minInput) return;
+            const targetDate = new Date(targetUtcTimestamp);
 
-        if (raw.length >= 3) {
-            const hStr = raw.length === 4 ? raw.slice(0, 2) : raw.slice(0, 1);
-            const mStr = raw.length === 4 ? raw.slice(2, 4) : raw.slice(1, 3);
-            let hVal = parseInt(hStr, 10);
-            let mVal = parseInt(mStr, 10);
+            const formatter = new Intl.DateTimeFormat('en-US', {
+                timeZone: zone,
+                hour: 'numeric',
+                minute: 'numeric',
+                hour12: false
+            });
 
-            if (hVal > 12) {
-                currentMode = '24H';
-                updateFormatModeUI();
-            }
+            const parts = formatter.formatToParts(targetDate);
+            let hVal = parseInt(parts.find(p => p.type === 'hour')?.value ?? '0', 10);
+            const mVal = parseInt(parts.find(p => p.type === 'minute')?.value ?? '0', 10);
+            if (hVal === 24) hVal = 0;
 
-            if (currentMode === '24H') {
-                if (hVal > 23) hVal = 23;
+            const isUsZone = US_12H_ZONES.has(zone);
+            if (isUsZone) {
+                currentMode = hVal >= 12 ? 'PM' : 'AM';
+                hVal = hVal % 12 || 12;
             } else {
-                if (hVal > 12) hVal = 12;
-                if (hVal < 1) hVal = 1;
+                currentMode = '24H';
             }
-            if (mVal > 59) mVal = 59;
 
             hourInput.value = String(hVal).padStart(2, '0');
             minInput.value = String(mVal).padStart(2, '0');
-            minInput.focus();
-            minInput.select();
-            calculateConversion();
-            return;
+            updateFormatModeUI();
         }
 
-        if (raw.length === 2) {
-            let hVal = parseInt(raw, 10);
+        hourInput.addEventListener('input', (): void => {
+            const raw = hourInput.value.replace(/\D/g, '');
 
-            if (hVal > 12) {
+            if (raw.length >= 3) {
+                const hStr = raw.length === 4 ? raw.slice(0, 2) : raw.slice(0, 1);
+                const mStr = raw.length === 4 ? raw.slice(2, 4) : raw.slice(1, 3);
+                let hVal = parseInt(hStr, 10);
+                let mVal = parseInt(mStr, 10);
+
+                if (hVal > 12) {
+                    currentMode = '24H';
+                    updateFormatModeUI();
+                }
+
+                if (currentMode === '24H') {
+                    if (hVal > 23) hVal = 23;
+                } else {
+                    if (hVal > 12) hVal = 12;
+                    if (hVal < 1) hVal = 1;
+                }
+                if (mVal > 59) mVal = 59;
+
+                hourInput.value = String(hVal).padStart(2, '0');
+                minInput.value = String(mVal).padStart(2, '0');
+                minInput.focus();
+                minInput.select();
+                calculateConversion();
+                return;
+            }
+
+            if (raw.length === 2) {
+                let hVal = parseInt(raw, 10);
+
+                if (hVal > 12) {
+                    currentMode = '24H';
+                    updateFormatModeUI();
+                }
+
+                if (currentMode === '24H') {
+                    if (hVal > 23) hVal = 23;
+                } else {
+                    if (hVal > 12) hVal = 12;
+                }
+
+                hourInput.value = String(hVal).padStart(2, '0');
+                minInput.focus();
+                minInput.select();
+            }
+
+            calculateConversion();
+        });
+
+        minInput.addEventListener('input', (): void => {
+            const val = parseInt(minInput.value, 10);
+            if (!isNaN(val) && val > 59) minInput.value = '59';
+            calculateConversion();
+        });
+
+        sourceSelect.addEventListener('change', (): void => {
+            syncInputsFromTargetTimestamp(sourceSelect.value);
+            calculateConversion(true);
+        });
+
+        formatBtn.addEventListener('click', (): void => {
+            let h = parseInt(hourInput.value, 10);
+            if (isNaN(h)) h = 12;
+
+            if (currentMode === '24H') {
+                currentMode = 'AM';
+                h = h % 12 || 12;
+            } else if (currentMode === 'AM') {
+                currentMode = 'PM';
+                h = h % 12 || 12;
+            } else {
                 currentMode = '24H';
-                updateFormatModeUI();
+                if (h < 12) h += 12;
+            }
+
+            hourInput.value = String(h).padStart(2, '0');
+            updateFormatModeUI();
+            calculateConversion();
+        });
+
+        function getOrdinal(n: number): string {
+            const v = n % 100;
+            if (v >= 11 && v <= 13) {
+                return `${n}th`;
+            }
+            switch (n % 10) {
+                case 1:
+                    return `${n}st`;
+                case 2:
+                    return `${n}nd`;
+                case 3:
+                    return `${n}rd`;
+                default:
+                    return `${n}th`;
+            }
+        }
+
+        function calculateConversion(isTzDropdownChange = false): void {
+            if (!hourInput || !minInput || !sourceSelect || !outputBadge) return;
+
+            let rawH = parseInt(hourInput.value, 10);
+            const m = parseInt(minInput.value, 10);
+
+            if (isNaN(rawH) || isNaN(m) || m < 0 || m > 59) {
+                outputBadge.innerHTML = `<span style="color:var(--text-muted);">Enter a valid time</span>`;
+                return;
             }
 
             if (currentMode === '24H') {
-                if (hVal > 23) hVal = 23;
+                if (rawH < 0 || rawH > 23) {
+                    outputBadge.innerHTML = `<span style="color:var(--text-muted);">Hour must be 0–23</span>`;
+                    return;
+                }
             } else {
-                if (hVal > 12) hVal = 12;
+                if (rawH < 1 || rawH > 12) {
+                    outputBadge.innerHTML = `<span style="color:var(--text-muted);">Hour must be 1–12</span>`;
+                    return;
+                }
+                if (currentMode === 'PM' && rawH < 12) rawH += 12;
+                if (currentMode === 'AM' && rawH === 12) rawH = 0;
             }
 
-            hourInput.value = String(hVal).padStart(2, '0');
-            minInput.focus();
-            minInput.select();
+            const sourceZone = sourceSelect.value;
+
+            if (!isTzDropdownChange) {
+                const calculatedDate = convertWallTimeToUTC(targetYear, targetMonth, targetDay, rawH, m, sourceZone);
+                targetUtcTimestamp = calculatedDate.getTime();
+            }
+
+            const targetDate = new Date(targetUtcTimestamp);
+            const now = new Date();
+
+            const localFormatter24 = new Intl.DateTimeFormat('en-GB', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23',
+                timeZone: activeTz
+            });
+
+            const localFormatter12 = new Intl.DateTimeFormat('en-US', {
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true,
+                timeZone: activeTz
+            });
+
+            const time24 = localFormatter24.format(targetDate);
+            const time12 = localFormatter12.format(targetDate);
+
+            const localMonthName = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: activeTz }).format(
+                targetDate
+            );
+            const localDayNum = parseInt(
+                new Intl.DateTimeFormat('en-US', { day: 'numeric', timeZone: activeTz }).format(targetDate),
+                10
+            );
+            const ordinalDate = `${localMonthName} ${getOrdinal(localDayNum)}`;
+
+            const diffMs = targetDate.getTime() - now.getTime();
+            const absDiff = Math.abs(diffMs);
+            const totalMinutes = Math.floor(absDiff / 60000);
+            const totalHours = Math.floor(totalMinutes / 60);
+            const days = Math.floor(totalHours / 24);
+            const remHours = totalHours % 24;
+            const remMins = totalMinutes % 60;
+
+            let relativeText: string;
+            if (absDiff < 60000) {
+                relativeText = 'Right now';
+            } else if (diffMs > 0) {
+                if (days >= 2) {
+                    relativeText = `in ${days} days and ${remHours}h ${remMins}m`;
+                } else if (days === 1) {
+                    relativeText = `Tomorrow · in ${remHours}h ${remMins}m`;
+                } else {
+                    relativeText = remHours > 0 ? `Today · in ${remHours}h ${remMins}m` : `Today · in ${remMins}m`;
+                }
+            } else {
+                if (days >= 2) {
+                    relativeText = `${days} days and ${remHours}h ago`;
+                } else if (days === 1) {
+                    relativeText = `Yesterday · ${remHours}h ${remMins}m ago`;
+                } else {
+                    relativeText = remHours > 0 ? `Today · ${remHours}h ago` : `Today · ${remMins}m ago`;
+                }
+            }
+
+            outputBadge.innerHTML = `
+                <div class="converter-result-box" style="flex-wrap: wrap; gap: 6px;">
+                    <span class="converter-result-label">Local:</span>
+                    <span class="converter-result-value">${time24}</span>
+                    <span class="converter-result-secondary">(${time12})</span>
+                    <span style="font-weight: 600; color: var(--text-primary); margin-left: 2px;">${ordinalDate}</span>
+                    <span class="pill-badge" style="background: var(--accent-brand-subtle); color: var(--accent-brand);">
+                        ${relativeText}
+                    </span>
+                </div>
+            `;
         }
 
+        function convertWallTimeToUTC(
+            year: number,
+            month: number,
+            day: number,
+            hour: number,
+            minute: number,
+            timeZone: string
+        ): Date {
+            const guessUtc = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
+            const dtf = new Intl.DateTimeFormat('en-US', {
+                timeZone,
+                year: 'numeric',
+                month: 'numeric',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: 'numeric',
+                second: 'numeric',
+                hour12: false
+            });
+
+            const parts = dtf.formatToParts(guessUtc);
+            const p: Record<string, number | undefined> = {};
+            for (const part of parts) {
+                if (part.type !== 'literal') p[part.type] = parseInt(part.value, 10);
+            }
+            if (p.hour === 24) p.hour = 0;
+
+            const wallClockAsUtc = Date.UTC(
+                p.year ?? year,
+                (p.month ?? month) - 1,
+                p.day ?? day,
+                p.hour ?? hour,
+                p.minute ?? minute,
+                p.second ?? 0
+            );
+            const offset = guessUtc.getTime() - wallClockAsUtc;
+            return new Date(guessUtc.getTime() + offset);
+        }
+
+        recalc = (): void => {
+            calculateConversion();
+        };
         calculateConversion();
-    });
-
-    minInput.addEventListener('input', (): void => {
-        const val = parseInt(minInput.value, 10);
-        if (!isNaN(val) && val > 59) minInput.value = '59';
-        calculateConversion();
-    });
-
-    sourceSelect.addEventListener('change', (): void => {
-        syncInputsFromTargetTimestamp(sourceSelect.value);
-        calculateConversion(true);
-    });
-
-    formatBtn.addEventListener('click', (): void => {
-        let h = parseInt(hourInput.value, 10);
-        if (isNaN(h)) h = 12;
-
-        if (currentMode === '24H') {
-            currentMode = 'AM';
-            h = h % 12 || 12;
-        } else if (currentMode === 'AM') {
-            currentMode = 'PM';
-            h = h % 12 || 12;
-        } else {
-            currentMode = '24H';
-            if (h < 12) h += 12;
-        }
-
-        hourInput.value = String(h).padStart(2, '0');
-        updateFormatModeUI();
-        calculateConversion();
-    });
-
-    function getOrdinal(n: number): string {
-        const v = n % 100;
-        if (v >= 11 && v <= 13) {
-            return `${n}th`;
-        }
-        switch (n % 10) {
-            case 1:
-                return `${n}st`;
-            case 2:
-                return `${n}nd`;
-            case 3:
-                return `${n}rd`;
-            default:
-                return `${n}th`;
-        }
     }
 
-    function calculateConversion(isTzDropdownChange = false): void {
-        if (!hourInput || !minInput || !sourceSelect || !outputBadge) return;
-
-        let rawH = parseInt(hourInput.value, 10);
-        const m = parseInt(minInput.value, 10);
-
-        if (isNaN(rawH) || isNaN(m) || m < 0 || m > 59) {
-            outputBadge.innerHTML = `<span style="color:var(--text-muted);">Enter a valid time</span>`;
-            return;
-        }
-
-        if (currentMode === '24H') {
-            if (rawH < 0 || rawH > 23) {
-                outputBadge.innerHTML = `<span style="color:var(--text-muted);">Hour must be 0–23</span>`;
-                return;
-            }
-        } else {
-            if (rawH < 1 || rawH > 12) {
-                outputBadge.innerHTML = `<span style="color:var(--text-muted);">Hour must be 1–12</span>`;
-                return;
-            }
-            if (currentMode === 'PM' && rawH < 12) rawH += 12;
-            if (currentMode === 'AM' && rawH === 12) rawH = 0;
-        }
-
-        const sourceZone = sourceSelect.value;
-
-        if (!isTzDropdownChange) {
-            const calculatedDate = convertWallTimeToUTC(targetYear, targetMonth, targetDay, rawH, m, sourceZone);
-            targetUtcTimestamp = calculatedDate.getTime();
-        }
-
-        const targetDate = new Date(targetUtcTimestamp);
-        const now = new Date();
-
-        const localFormatter24 = new Intl.DateTimeFormat('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hourCycle: 'h23',
-            timeZone: activeTz
-        });
-
-        const localFormatter12 = new Intl.DateTimeFormat('en-US', {
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: true,
-            timeZone: activeTz
-        });
-
-        const time24 = localFormatter24.format(targetDate);
-        const time12 = localFormatter12.format(targetDate);
-
-        const localMonthName = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: activeTz }).format(
-            targetDate
-        );
-        const localDayNum = parseInt(
-            new Intl.DateTimeFormat('en-US', { day: 'numeric', timeZone: activeTz }).format(targetDate),
-            10
-        );
-        const ordinalDate = `${localMonthName} ${getOrdinal(localDayNum)}`;
-
-        const diffMs = targetDate.getTime() - now.getTime();
-        const absDiff = Math.abs(diffMs);
-        const totalMinutes = Math.floor(absDiff / 60000);
-        const totalHours = Math.floor(totalMinutes / 60);
-        const days = Math.floor(totalHours / 24);
-        const remHours = totalHours % 24;
-        const remMins = totalMinutes % 60;
-
-        let relativeText: string;
-        if (absDiff < 60000) {
-            relativeText = 'Right now';
-        } else if (diffMs > 0) {
-            if (days >= 2) {
-                relativeText = `in ${days} days and ${remHours}h ${remMins}m`;
-            } else if (days === 1) {
-                relativeText = `Tomorrow · in ${remHours}h ${remMins}m`;
-            } else {
-                relativeText = remHours > 0 ? `Today · in ${remHours}h ${remMins}m` : `Today · in ${remMins}m`;
-            }
-        } else {
-            if (days >= 2) {
-                relativeText = `${days} days and ${remHours}h ago`;
-            } else if (days === 1) {
-                relativeText = `Yesterday · ${remHours}h ${remMins}m ago`;
-            } else {
-                relativeText = remHours > 0 ? `Today · ${remHours}h ago` : `Today · ${remMins}m ago`;
-            }
-        }
-
-        outputBadge.innerHTML = `
-            <div class="converter-result-box" style="flex-wrap: wrap; gap: 6px;">
-                <span class="converter-result-label">Local:</span>
-                <span class="converter-result-value">${time24}</span>
-                <span class="converter-result-secondary">(${time12})</span>
-                <span style="font-weight: 600; color: var(--text-primary); margin-left: 2px;">${ordinalDate}</span>
-                <span class="pill-badge" style="background: var(--accent-brand-subtle); color: var(--accent-brand);">
-                    ${relativeText}
-                </span>
-            </div>
-        `;
-    }
-
-    function convertWallTimeToUTC(
-        year: number,
-        month: number,
-        day: number,
-        hour: number,
-        minute: number,
-        timeZone: string
-    ): Date {
-        const guessUtc = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
-        const dtf = new Intl.DateTimeFormat('en-US', {
-            timeZone,
-            year: 'numeric',
-            month: 'numeric',
-            day: 'numeric',
-            hour: 'numeric',
-            minute: 'numeric',
-            second: 'numeric',
-            hour12: false
-        });
-
-        const parts = dtf.formatToParts(guessUtc);
-        const p: Record<string, number | undefined> = {};
-        for (const part of parts) {
-            if (part.type !== 'literal') p[part.type] = parseInt(part.value, 10);
-        }
-        if (p.hour === 24) p.hour = 0;
-
-        const wallClockAsUtc = Date.UTC(
-            p.year ?? year,
-            (p.month ?? month) - 1,
-            p.day ?? day,
-            p.hour ?? hour,
-            p.minute ?? minute,
-            p.second ?? 0
-        );
-        const offset = guessUtc.getTime() - wallClockAsUtc;
-        return new Date(guessUtc.getTime() + offset);
-    }
-
-    calculateConversion();
+    return initConverter;
 }
