@@ -130,7 +130,8 @@ export function initTimer(): void {
     if (!stage.hasChildNodes()) stage.innerHTML = template;
 
     const prefs = loadPrefs();
-    const phaseMs = (ph: Phase): number => prefs.pomo[ph === 'focus' ? 'focus' : ph === 'short' ? 'short' : 'long'] * 60000;
+    const phaseMs = (ph: Phase): number =>
+        prefs.pomo[ph === 'focus' ? 'focus' : ph === 'short' ? 'short' : 'long'] * 60000;
 
     const saved = readJson(RUN_KEY);
     const savedPomo = rec(saved['pomo']);
@@ -147,9 +148,14 @@ export function initTimer(): void {
         sw: {
             startAt: typeof savedSw['startAt'] === 'number' ? savedSw['startAt'] : null,
             elapsed: num(savedSw['elapsed'], 0, 0, Number.MAX_SAFE_INTEGER),
-            laps: Array.isArray(savedSw['laps']) ? savedSw['laps'].filter((x): x is number => typeof x === 'number').slice(0, 500) : []
+            laps: Array.isArray(savedSw['laps'])
+                ? savedSw['laps'].filter((x): x is number => typeof x === 'number').slice(0, 500)
+                : []
         },
-        today: { date: String(savedToday['date'] ?? ''), count: num(savedToday['count'], 0, 0, 9999) }
+        today: {
+            date: typeof savedToday['date'] === 'string' ? savedToday['date'] : '',
+            count: num(savedToday['count'], 0, 0, 9999)
+        }
     };
     if (run.today.date !== today()) run.today = { date: today(), count: 0 };
 
@@ -242,7 +248,8 @@ export function initTimer(): void {
         }
     };
 
-    const anyRunning = (): boolean => run.timer.status === 'running' || run.pomo.status === 'running' || run.sw.startAt !== null;
+    const anyRunning = (): boolean =>
+        run.timer.status === 'running' || run.pomo.status === 'running' || run.sw.startAt !== null;
 
     // --- alarm & alerts ---
     const dismiss = (): void => {
@@ -278,8 +285,14 @@ export function initTimer(): void {
         p.phase = next;
         reset(p, phaseMs(next));
         if (autoStart && prefs.pomo.auto) start(p, t);
-        const label = finished === 'focus' ? 'Focus session complete' : finished === 'short' ? 'Short break over' : 'Long break over';
-        const follow = next === 'focus' ? 'Time to focus.' : next === 'short' ? 'Take a short break.' : 'Take a long break.';
+        const label =
+            finished === 'focus'
+                ? 'Focus session complete'
+                : finished === 'short'
+                  ? 'Short break over'
+                  : 'Long break over';
+        const follow =
+            next === 'focus' ? 'Time to focus.' : next === 'short' ? 'Take a short break.' : 'Take a long break.';
         if (loud) announce(label, `${label}. ${follow}`);
         else {
             bannerText.textContent = `${label}. ${follow}`;
@@ -347,9 +360,17 @@ export function initTimer(): void {
             text = fmtCountdown(rem);
             progress = c.total > 0 ? rem / c.total : 0;
             status = c.status;
-            const base = mode === 'timer' ? prefs.label || 'Countdown' : run.pomo.phase === 'focus' ? 'Focus' : run.pomo.phase === 'short' ? 'Short break' : 'Long break';
+            const base =
+                mode === 'timer'
+                    ? prefs.label || 'Countdown'
+                    : run.pomo.phase === 'focus'
+                      ? 'Focus'
+                      : run.pomo.phase === 'short'
+                        ? 'Short break'
+                        : 'Long break';
             phaseText = c.status === 'paused' ? `${base} · paused` : c.status === 'done' ? `${base} · finished` : base;
-            if (mode === 'pomodoro') ringClass = run.pomo.phase === 'short' ? 'is-short' : run.pomo.phase === 'long' ? 'is-long' : '';
+            if (mode === 'pomodoro')
+                ringClass = run.pomo.phase === 'short' ? 'is-short' : run.pomo.phase === 'long' ? 'is-long' : '';
             if (c.status === 'done') ringClass = 'is-done';
         }
 
@@ -359,11 +380,19 @@ export function initTimer(): void {
         ringBar.style.strokeDashoffset = String(RING * (1 - Math.max(0, Math.min(1, progress))));
         setText(
             cycleEl,
-            mode === 'pomodoro' ? Array.from({ length: prefs.pomo.every }, (_, i) => (i < run.pomo.cycle ? '●' : '○')).join(' ') : ''
+            mode === 'pomodoro'
+                ? Array.from({ length: prefs.pomo.every }, (_, i) => (i < run.pomo.cycle ? '●' : '○')).join(' ')
+                : ''
         );
 
         const running = status === 'sw' ? run.sw.startAt !== null : status === 'running';
-        startBtn.textContent = running ? 'Pause' : status === 'paused' || (status === 'sw' && swElapsed(t) > 0) ? 'Resume' : status === 'done' ? 'Restart' : 'Start';
+        startBtn.textContent = running
+            ? 'Pause'
+            : status === 'paused' || (status === 'sw' && swElapsed(t) > 0)
+              ? 'Resume'
+              : status === 'done'
+                ? 'Restart'
+                : 'Start';
         startBtn.disabled = mode === 'timer' && run.timer.total <= 0;
         lapBtn.hidden = mode !== 'stopwatch';
         lapBtn.disabled = run.sw.startAt === null;
@@ -377,7 +406,12 @@ export function initTimer(): void {
             const m = b.dataset['mode'];
             b.classList.toggle('active', m === mode);
             const dot = b.querySelector<HTMLElement>('.tm-dot');
-            if (dot) dot.hidden = !(m === 'timer' ? run.timer.status === 'running' : m === 'pomodoro' ? run.pomo.status === 'running' : run.sw.startAt !== null);
+            if (dot)
+                dot.hidden = !(m === 'timer'
+                    ? run.timer.status === 'running'
+                    : m === 'pomodoro'
+                      ? run.pomo.status === 'running'
+                      : run.sw.startAt !== null);
         });
         panes.forEach(p => {
             p.hidden = p.dataset['pane'] !== mode;
@@ -454,7 +488,8 @@ export function initTimer(): void {
         inS.value = String(s % 60);
     };
     const readTimerInputs = (): void => {
-        const clamp = (el: HTMLInputElement, max: number): number => Math.max(0, Math.min(max, Math.floor(Number(el.value) || 0)));
+        const clamp = (el: HTMLInputElement, max: number): number =>
+            Math.max(0, Math.min(max, Math.floor(Number(el.value) || 0)));
         const ms = Math.min(MAX_MS, (clamp(inH, 99) * 3600 + clamp(inM, 59) * 60 + clamp(inS, 59)) * 1000);
         prefs.timerMs = ms;
         if (run.timer.status === 'idle' || run.timer.status === 'done') reset(run.timer, ms);
@@ -471,7 +506,9 @@ export function initTimer(): void {
     };
 
     // --- build static UI ---
-    soundSel.innerHTML = (Object.keys(SOUND_LABELS) as SoundId[]).map(id => `<option value="${id}">${SOUND_LABELS[id]}</option>`).join('');
+    soundSel.innerHTML = (Object.keys(SOUND_LABELS) as SoundId[])
+        .map(id => `<option value="${id}">${SOUND_LABELS[id]}</option>`)
+        .join('');
     PRESET_MINUTES.forEach(min => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -502,13 +539,19 @@ export function initTimer(): void {
         notifyCb.checked = prefs.notify;
         vibrateCb.checked = prefs.vibrate;
         wakeCb.checked = prefs.wake;
-        if (!('Notification' in window)) noteEl.textContent = 'Desktop notifications are not supported in this browser.';
+        if (!('Notification' in window))
+            noteEl.textContent = 'Desktop notifications are not supported in this browser.';
     };
 
     // --- events ---
     tabs.forEach(b => {
         b.addEventListener('click', () => {
-            prefs.mode = b.dataset['mode'] === 'pomodoro' ? 'pomodoro' : b.dataset['mode'] === 'stopwatch' ? 'stopwatch' : 'timer';
+            prefs.mode =
+                b.dataset['mode'] === 'pomodoro'
+                    ? 'pomodoro'
+                    : b.dataset['mode'] === 'stopwatch'
+                      ? 'stopwatch'
+                      : 'timer';
             refresh();
         });
     });
@@ -582,8 +625,12 @@ export function initTimer(): void {
         }
         refresh();
     };
-    add1.addEventListener('click', () => addTime(60000));
-    add5.addEventListener('click', () => addTime(300000));
+    add1.addEventListener('click', () => {
+        addTime(60000);
+    });
+    add5.addEventListener('click', () => {
+        addTime(300000);
+    });
 
     req('#tm-dismiss', stage).addEventListener('click', () => {
         dismiss();
@@ -610,7 +657,9 @@ export function initTimer(): void {
         prefs.label = labelIn.value;
         refresh();
     });
-    [pf, ps, pl, pe, pauto].forEach(i => i.addEventListener('input', readPomoInputs));
+    [pf, ps, pl, pe, pauto].forEach(i => {
+        i.addEventListener('input', readPomoInputs);
+    });
 
     soundSel.addEventListener('change', () => {
         prefs.sound = soundSel.value as SoundId;
@@ -650,7 +699,8 @@ export function initTimer(): void {
         void Notification.requestPermission().then(p => {
             prefs.notify = p === 'granted';
             notifyCb.checked = prefs.notify;
-            if (p !== 'granted') noteEl.textContent = 'Notification permission was not granted. Allow it in your browser site settings.';
+            if (p !== 'granted')
+                noteEl.textContent = 'Notification permission was not granted. Allow it in your browser site settings.';
             save();
         });
     });
@@ -674,7 +724,8 @@ export function initTimer(): void {
     // --- boot: settle anything that finished while the page was closed ---
     const t0 = Date.now();
     if (run.timer.status === 'running' && run.timer.endAt !== null && run.timer.endAt <= t0) finishTimer(false);
-    if (run.pomo.status === 'running' && run.pomo.endAt !== null && run.pomo.endAt <= t0) completePomo(false, false, t0);
+    if (run.pomo.status === 'running' && run.pomo.endAt !== null && run.pomo.endAt <= t0)
+        completePomo(false, false, t0);
     syncControls();
     renderLaps();
     refresh();

@@ -70,9 +70,8 @@ export function createAlarm(): Alarm {
 
     const getCtx = (): AudioContext | null => {
         if (!ctx) {
-            const Ctor = (window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext) as
-                | AudioCtor
-                | undefined;
+            const legacy = (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext;
+            const Ctor = (window as unknown as { AudioContext?: AudioCtor }).AudioContext ?? legacy;
             if (!Ctor) return null;
             ctx = new Ctor();
         }

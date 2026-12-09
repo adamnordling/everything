@@ -21,8 +21,7 @@
             <div>
                 <h1 class="tm-h1">Timer</h1>
                 <p class="tm-sub">
-                    Countdown timer, Pomodoro and stopwatch with alarm sounds. Keeps counting while you use other
-                    tools.
+                    Countdown timer, Pomodoro and stopwatch with alarm sounds. Keeps counting while you use other tools.
                 </p>
             </div>
         </div>
@@ -60,20 +59,57 @@
                 <button type="button" class="btn-action-pill" id="tm-skip" hidden>Skip</button>
                 <button type="button" class="btn-action-pill" id="tm-add1">+1 min</button>
                 <button type="button" class="btn-action-pill" id="tm-add5">+5 min</button>
-                <button type="button" class="btn-action-pill tm-icon-btn" id="tm-mute" aria-pressed="false" title="Mute sound">
-                    <svg class="tm-ico-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button
+                    type="button"
+                    class="btn-action-pill tm-icon-btn"
+                    id="tm-mute"
+                    aria-pressed="false"
+                    title="Mute sound"
+                >
+                    <svg
+                        class="tm-ico-on"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                         <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
                     </svg>
-                    <svg class="tm-ico-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg
+                        class="tm-ico-off"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                         <line x1="23" y1="9" x2="17" y2="15"></line>
                         <line x1="17" y1="9" x2="23" y2="15"></line>
                     </svg>
                 </button>
                 <button type="button" class="btn-action-pill tm-icon-btn" id="tm-fullscreen" title="Fullscreen">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"></path>
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path
+                            d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"
+                        ></path>
                     </svg>
                 </button>
             </div>
@@ -81,20 +117,55 @@
             <!-- MODE PANES -->
             <div class="tm-pane" data-pane="timer">
                 <div class="tm-inputs">
-                    <label><input type="number" id="tm-h" min="0" max="99" inputmode="numeric" class="input-field" /><span>hours</span></label>
-                    <label><input type="number" id="tm-m" min="0" max="59" inputmode="numeric" class="input-field" /><span>minutes</span></label>
-                    <label><input type="number" id="tm-s" min="0" max="59" inputmode="numeric" class="input-field" /><span>seconds</span></label>
+                    <label
+                        ><input type="number" id="tm-h" min="0" max="99" inputmode="numeric" class="input-field" /><span
+                            >hours</span
+                        ></label
+                    >
+                    <label
+                        ><input type="number" id="tm-m" min="0" max="59" inputmode="numeric" class="input-field" /><span
+                            >minutes</span
+                        ></label
+                    >
+                    <label
+                        ><input type="number" id="tm-s" min="0" max="59" inputmode="numeric" class="input-field" /><span
+                            >seconds</span
+                        ></label
+                    >
                 </div>
                 <div class="tm-presets" id="tm-presets"></div>
-                <input type="text" id="tm-label" class="input-field" maxlength="60" placeholder="Label (e.g. Tea, Laundry, Break)" aria-label="Timer label" />
+                <input
+                    type="text"
+                    id="tm-label"
+                    class="input-field"
+                    maxlength="60"
+                    placeholder="Label (e.g. Tea, Laundry, Break)"
+                    aria-label="Timer label"
+                />
             </div>
 
             <div class="tm-pane" data-pane="pomodoro" hidden>
                 <div class="tm-inputs tm-inputs-4">
-                    <label><input type="number" id="tm-pf" min="1" max="180" class="input-field" /><span>focus min</span></label>
-                    <label><input type="number" id="tm-ps" min="1" max="60" class="input-field" /><span>short break</span></label>
-                    <label><input type="number" id="tm-pl" min="1" max="120" class="input-field" /><span>long break</span></label>
-                    <label><input type="number" id="tm-pe" min="2" max="12" class="input-field" /><span>long every</span></label>
+                    <label
+                        ><input type="number" id="tm-pf" min="1" max="180" class="input-field" /><span
+                            >focus min</span
+                        ></label
+                    >
+                    <label
+                        ><input type="number" id="tm-ps" min="1" max="60" class="input-field" /><span
+                            >short break</span
+                        ></label
+                    >
+                    <label
+                        ><input type="number" id="tm-pl" min="1" max="120" class="input-field" /><span
+                            >long break</span
+                        ></label
+                    >
+                    <label
+                        ><input type="number" id="tm-pe" min="2" max="12" class="input-field" /><span
+                            >long every</span
+                        ></label
+                    >
                 </div>
                 <label class="feature-toggle-label">
                     <input type="checkbox" id="tm-pauto" class="task-check-custom" />
@@ -121,7 +192,14 @@
             <div class="tm-field">
                 <span>Volume</span>
                 <div class="tm-row">
-                    <input type="range" id="tm-volume" class="volume-slider-custom" min="0" max="100" aria-label="Volume" />
+                    <input
+                        type="range"
+                        id="tm-volume"
+                        class="volume-slider-custom"
+                        min="0"
+                        max="100"
+                        aria-label="Volume"
+                    />
                     <span class="tm-val font-mono" id="tm-volume-val"></span>
                 </div>
             </div>
