@@ -71,10 +71,32 @@ function loadImage(url: string): Promise<HTMLImageElement> {
     });
 }
 
+/**
+ * Extra hardening on top of sanitizeSvg: SMIL can rewrite attributes (e.g. href to javascript:) at runtime,
+ * and CSS can pull in remote resources. Favicons need neither.
+ */
+function hardenSvg(text: string): string {
+    const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+    if (doc.querySelector('parsererror')) throw new Error('That is not a valid SVG file.');
+    doc.querySelectorAll('set, animate, animateMotion, animateTransform, discard').forEach(el => {
+        el.remove();
+    });
+    const scrub = (css: string): string =>
+        css.replace(/@import[^;]*;?/gi, '').replace(/url\(\s*(['"]?)(?!#|data:image\/(png|jpeg))[^)]*\)/gi, 'none');
+    doc.querySelectorAll('style').forEach(el => {
+        el.textContent = scrub(el.textContent ?? '');
+    });
+    doc.querySelectorAll('[style]').forEach(el => {
+        el.setAttribute('style', scrub(el.getAttribute('style') ?? ''));
+    });
+    return new XMLSerializer().serializeToString(doc.documentElement);
+}
+
 /** Gives the SVG explicit pixel dimensions so canvas rasterization is consistent across browsers. */
 function normalizeSvg(text: string): { text: string; width: number; height: number } {
     // Entity declarations enable expansion bombs; favicons never need them.
-    if (/<!(DOCTYPE|ENTITY)/i.test(text)) throw new Error('SVGs with DOCTYPE or ENTITY declarations are not supported.');
+    if (/<!(DOCTYPE|ENTITY)/i.test(text))
+        throw new Error('SVGs with DOCTYPE or ENTITY declarations are not supported.');
     const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
     const root = doc.documentElement;
     if (root.localName !== 'svg' || doc.querySelector('parsererror')) throw new Error('That is not a valid SVG file.');
@@ -103,7 +125,7 @@ function normalizeSvg(text: string): { text: string; width: number; height: numb
 
 export async function loadSourceFromSvg(text: string, name: string): Promise<FaviconSource> {
     // Strip scripts, event handlers and external refs: this exact markup is also shipped as favicon.svg.
-    const safe = sanitizeSvg(text);
+    const safe = hardenSvg(sanitizeSvg(text));
     const norm = normalizeSvg(safe);
     const url = URL.createObjectURL(new Blob([norm.text], { type: 'image/svg+xml' }));
     try {
@@ -116,9 +138,9 @@ export async function loadSourceFromSvg(text: string, name: string): Promise<Fav
 }
 
 /** Reads pixel dimensions straight from the file header, before any decoder allocates memory. */
-function readDimensions(b: Uint8Array): { width: number; height: number } | null {
+export function readDimensions(b: Uint8Array): { width: number; height: number } | null {
     const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
-    const ascii = (o: number, t: string): boolean => [...t].every((c, i) => b[o + i] === c.charCodeAt(0));
+    const ascii = (o: number, t: string): boolean => Array.from(t).every((c, i) => b[o + i] === c.charCodeAt(0));
 
     if (b.length > 24 && b[0] === 0x89 && ascii(1, 'PNG')) return { width: v.getUint32(16), height: v.getUint32(20) };
 
@@ -141,7 +163,10 @@ function readDimensions(b: Uint8Array): { width: number; height: number } | null
 
     if (b.length > 30 && ascii(0, 'RIFF') && ascii(8, 'WEBP')) {
         if (ascii(12, 'VP8X')) {
-            return { width: 1 + (b[24] | (b[25] << 8) | (b[26] << 16)), height: 1 + (b[27] | (b[28] << 8) | (b[29] << 16)) };
+            return {
+                width: 1 + (b[24] | (b[25] << 8) | (b[26] << 16)),
+                height: 1 + (b[27] | (b[28] << 8) | (b[29] << 16))
+            };
         }
         if (ascii(12, 'VP8L')) {
             return {

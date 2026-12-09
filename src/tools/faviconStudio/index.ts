@@ -73,7 +73,7 @@ function loadState(): StoredState {
         const design: DesignState = {
             mode: d['mode'] === 'icon' ? 'icon' : 'text',
             text: safeStr(d['text'], D.text, 3),
-            icon: typeof d['icon'] === 'string' && d['icon'] in ICONS ? (d['icon'] as IconId) : D.icon,
+            icon: typeof d['icon'] === 'string' && Object.hasOwn(ICONS, d['icon']) ? (d['icon'] as IconId) : D.icon,
             bgType: d['bgType'] === 'solid' || d['bgType'] === 'none' ? d['bgType'] : 'gradient',
             bg1: safeHex(d['bg1'], D.bg1),
             bg2: safeHex(d['bg2'], D.bg2),
@@ -386,7 +386,7 @@ export function initFaviconStudio(): void {
     });
     iconGrid.addEventListener('click', e => {
         const id = (e.target as Element).closest<HTMLElement>('[data-icon]')?.dataset['icon'];
-        if (id && id in ICONS) {
+        if (id && Object.hasOwn(ICONS, id)) {
             design.icon = id as IconId;
             onDesignChange();
         }

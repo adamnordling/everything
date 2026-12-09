@@ -29,6 +29,7 @@ const GROUPS: BackupGroup[] = [
     { label: 'Developer Handbook', desc: 'Scaffolder and IDE settings', keys: ['everything_dev_handbook_v10'] },
     { label: 'YouTube Extractor', desc: 'Command builder settings', keys: ['everything_yt_settings_v3'] },
     { label: 'OG Maker', desc: 'Saved design settings', keys: ['everything_ogmaker_v1'] },
+    { label: 'QR Code Studio', desc: 'Style and export settings', keys: ['everything_qr_v1'] },
     { label: 'Favicon Studio', desc: 'Design and export settings', keys: ['everything_favicon_v1'] },
     { label: 'Theme', desc: 'Appearance preference', keys: ['app_theme'] }
 ];

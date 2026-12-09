@@ -19,7 +19,8 @@
     .mc-studio-container,
     .hs-studio-container,
     .og-studio-container,
-    .fav-studio {
+    .fav-studio,
+    .qr-studio {
         position: relative;
         padding: 18px;
         border-radius: 12px;
@@ -33,7 +34,8 @@
     .mc-studio-container::before,
     .hs-studio-container::before,
     .og-studio-container::before,
-    .fav-studio::before {
+    .fav-studio::before,
+    .qr-studio::before {
         content: '';
         position: absolute;
         inset: 0;
@@ -55,7 +57,8 @@
         .mc-studio-container,
         .hs-studio-container,
         .og-studio-container,
-        .fav-studio {
+        .fav-studio,
+        .qr-studio {
             padding: 12px;
             border-radius: 10px;
         }
