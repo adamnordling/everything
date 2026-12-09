@@ -23,6 +23,7 @@ type Tab = 'design' | 'upload';
 
 interface StoredState {
     tab: Tab;
+    colorsTouched: boolean;
     design: DesignState;
     settings: FaviconSettings;
 }
@@ -52,7 +53,12 @@ function safeStr(val: unknown, fallback: string, max: number): string {
 }
 
 function loadState(): StoredState {
-    const fresh: StoredState = { tab: 'design', design: { ...DEFAULT_DESIGN }, settings: { ...DEFAULT_SETTINGS } };
+    const fresh: StoredState = {
+        tab: 'design',
+        colorsTouched: false,
+        design: { ...DEFAULT_DESIGN },
+        settings: { ...DEFAULT_SETTINGS }
+    };
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return fresh;
@@ -91,7 +97,12 @@ function loadState(): StoredState {
             padding: safeNum(s['padding'], S.padding, 0, 0.3),
             maskable: s['maskable'] !== false
         };
-        return { tab: rec['tab'] === 'upload' ? 'upload' : 'design', design, settings };
+        return {
+            tab: rec['tab'] === 'upload' ? 'upload' : 'design',
+            colorsTouched: rec['colorsTouched'] === true,
+            design,
+            settings
+        };
     } catch {
         return fresh;
     }
@@ -106,7 +117,7 @@ export function initFaviconStudio(): void {
     if (!stage.hasChildNodes()) stage.innerHTML = template;
 
     const state = loadState();
-    let { tab, design, settings } = state;
+    let { tab, design, settings, colorsTouched } = state;
     let uploaded: FaviconSource | null = null;
     let designed: FaviconSource | null = null;
     let designToken = 0;
@@ -159,7 +170,7 @@ export function initFaviconStudio(): void {
 
     const persist = (): void => {
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ tab, design, settings }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ tab, colorsTouched, design, settings }));
         } catch {
             // Storage unavailable: settings just won't persist.
         }
@@ -217,6 +228,16 @@ export function initFaviconStudio(): void {
         sPad.value = String(Math.round(settings.padding * 100));
         sMask.checked = settings.maskable;
         setText('fav-s-pad-val', `${Math.round(settings.padding * 100)}%`);
+    };
+
+    /** Until the user picks colors themselves: white for uploads, the design's background for designs. */
+    const autoColors = (): void => {
+        if (colorsTouched) return;
+        const color = tab === 'upload' ? '#ffffff' : design.bg1;
+        settings.theme = color;
+        settings.background = color;
+        sTheme.value = color;
+        sBg.value = color;
     };
 
     const syncTabs = (): void => {
@@ -289,6 +310,7 @@ export function initFaviconStudio(): void {
     };
 
     const onDesignChange = (): void => {
+        autoColors();
         syncDesignControls();
         persist();
         void rebuildDesign();
@@ -309,6 +331,7 @@ export function initFaviconStudio(): void {
                 errorEl.textContent = 'Source is not square; it will be fitted inside the icon with empty space.';
             }
             tab = 'upload';
+            autoColors();
             syncTabs();
             refreshOutput();
         } catch (err) {
@@ -321,6 +344,7 @@ export function initFaviconStudio(): void {
         b.addEventListener('click', () => {
             tab = b.dataset['tab'] === 'upload' ? 'upload' : 'design';
             errorEl.textContent = '';
+            autoColors();
             syncTabs();
             refreshOutput();
         });
@@ -378,8 +402,6 @@ export function initFaviconStudio(): void {
             fg: p.fg,
             bgType: design.bgType === 'none' ? 'gradient' : design.bgType
         };
-        settings.background = p.bg1;
-        settings.theme = p.bg1;
         syncSettingsControls();
         onDesignChange();
     });
@@ -446,6 +468,7 @@ export function initFaviconStudio(): void {
     });
     const bindSetColor = (el: HTMLInputElement, key: 'theme' | 'background'): void => {
         el.addEventListener('input', () => {
+            colorsTouched = true;
             settings[key] = el.value;
             refreshOutput();
         });
@@ -471,6 +494,7 @@ export function initFaviconStudio(): void {
     req('#fav-reset', stage).addEventListener('click', () => {
         design = { ...DEFAULT_DESIGN };
         settings = { ...DEFAULT_SETTINGS };
+        colorsTouched = false;
         tab = 'design';
         errorEl.textContent = '';
         syncTabs();

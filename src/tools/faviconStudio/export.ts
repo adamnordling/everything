@@ -1,9 +1,10 @@
 import { encodeIcoBinary } from '../mediaConverter/engines/icoEncoder';
+import { sanitizeSvg, validatePixelBounds } from '../mediaConverter/security';
 
-const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
-const MAX_SVG_BYTES = 2 * 1024 * 1024;
-const MAX_PIXELS = 40_000_000;
-const RASTER_EXTS = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'ico']);
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_SVG_BYTES = 1024 * 1024;
+const MAX_SVG_ELEMENTS = 5000;
+const RASTER_EXTS = new Set(['png', 'jpg', 'jpeg', 'webp', 'ico']);
 
 export interface FaviconSource {
     /** Original SVG markup when the source is vector; null for raster images. */
@@ -72,9 +73,12 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 
 /** Gives the SVG explicit pixel dimensions so canvas rasterization is consistent across browsers. */
 function normalizeSvg(text: string): { text: string; width: number; height: number } {
+    // Entity declarations enable expansion bombs; favicons never need them.
+    if (/<!(DOCTYPE|ENTITY)/i.test(text)) throw new Error('SVGs with DOCTYPE or ENTITY declarations are not supported.');
     const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
     const root = doc.documentElement;
     if (root.localName !== 'svg' || doc.querySelector('parsererror')) throw new Error('That is not a valid SVG file.');
+    if (doc.getElementsByTagName('*').length > MAX_SVG_ELEMENTS) throw new Error('SVG is too complex for a favicon.');
 
     const viewBox = root
         .getAttribute('viewBox')
@@ -98,30 +102,86 @@ function normalizeSvg(text: string): { text: string; width: number; height: numb
 }
 
 export async function loadSourceFromSvg(text: string, name: string): Promise<FaviconSource> {
-    const norm = normalizeSvg(text);
+    // Strip scripts, event handlers and external refs: this exact markup is also shipped as favicon.svg.
+    const safe = sanitizeSvg(text);
+    const norm = normalizeSvg(safe);
     const url = URL.createObjectURL(new Blob([norm.text], { type: 'image/svg+xml' }));
     try {
         const img = await loadImage(url);
-        return { svgText: text, img, width: norm.width, height: norm.height, name, url };
+        return { svgText: safe, img, width: norm.width, height: norm.height, name, url };
     } catch (err) {
         URL.revokeObjectURL(url);
         throw err;
     }
 }
 
+/** Reads pixel dimensions straight from the file header, before any decoder allocates memory. */
+function readDimensions(b: Uint8Array): { width: number; height: number } | null {
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    const ascii = (o: number, t: string): boolean => [...t].every((c, i) => b[o + i] === c.charCodeAt(0));
+
+    if (b.length > 24 && b[0] === 0x89 && ascii(1, 'PNG')) return { width: v.getUint32(16), height: v.getUint32(20) };
+
+    if (b.length > 4 && b[0] === 0xff && b[1] === 0xd8) {
+        let i = 2;
+        while (i + 9 < b.length) {
+            if (b[i] !== 0xff) return null;
+            const marker = b[i + 1];
+            if (marker === 0xff) {
+                i++;
+                continue;
+            }
+            if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+                return { width: v.getUint16(i + 7), height: v.getUint16(i + 5) };
+            }
+            i += 2 + v.getUint16(i + 2);
+        }
+        return null;
+    }
+
+    if (b.length > 30 && ascii(0, 'RIFF') && ascii(8, 'WEBP')) {
+        if (ascii(12, 'VP8X')) {
+            return { width: 1 + (b[24] | (b[25] << 8) | (b[26] << 16)), height: 1 + (b[27] | (b[28] << 8) | (b[29] << 16)) };
+        }
+        if (ascii(12, 'VP8L')) {
+            return {
+                width: 1 + (b[21] | ((b[22] & 0x3f) << 8)),
+                height: 1 + ((b[22] >> 6) | (b[23] << 2) | ((b[24] & 0x0f) << 10))
+            };
+        }
+        if (ascii(12, 'VP8 ')) return { width: v.getUint16(26, true) & 0x3fff, height: v.getUint16(28, true) & 0x3fff };
+        return null;
+    }
+
+    if (b.length > 22 && b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0) {
+        const count = v.getUint16(4, true);
+        let max = 0;
+        for (let i = 0; i < Math.min(count, 64) && 6 + i * 16 + 2 <= b.length; i++) {
+            max = Math.max(max, b[6 + i * 16] || 256, b[7 + i * 16] || 256);
+        }
+        return max ? { width: max, height: max } : null;
+    }
+    return null;
+}
+
 export async function loadSourceFromFile(file: File): Promise<FaviconSource> {
-    if (file.size > MAX_UPLOAD_BYTES) throw new Error('File is too large (max 15 MB).');
+    if (file.size === 0) throw new Error('File is empty.');
+    if (file.size > MAX_UPLOAD_BYTES) throw new Error('File is too large (max 10 MB).');
     const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
     if (ext === 'svg' || file.type === 'image/svg+xml') {
-        if (file.size > MAX_SVG_BYTES) throw new Error('SVG is too large (max 2 MB).');
+        if (file.size > MAX_SVG_BYTES) throw new Error('SVG is too large (max 1 MB).');
         return loadSourceFromSvg(await file.text(), file.name);
     }
-    if (!RASTER_EXTS.has(ext)) throw new Error('Unsupported file. Use SVG, PNG, JPG, WebP, GIF, BMP, AVIF or ICO.');
+    if (!RASTER_EXTS.has(ext)) throw new Error('Unsupported file. Use SVG, PNG, JPG, WebP or ICO.');
+
+    // Header check first: rejects decompression bombs and files whose content doesn't match their extension.
+    const dims = readDimensions(new Uint8Array(await file.arrayBuffer()));
+    if (!dims) throw new Error('Not a valid PNG, JPG, WebP or ICO image.');
+    validatePixelBounds(dims.width, dims.height);
 
     const url = URL.createObjectURL(file);
     try {
         const img = await loadImage(url);
-        if (img.naturalWidth * img.naturalHeight > MAX_PIXELS) throw new Error('Image resolution is too high.');
         return { svgText: null, img, width: img.naturalWidth, height: img.naturalHeight, name: file.name, url };
     } catch (err) {
         URL.revokeObjectURL(url);
@@ -223,7 +283,7 @@ export function planFiles(s: FaviconSettings, hasSvg: boolean): PlanItem[] {
             });
         }
     }
-    plan.push({ name: 'site.webmanifest', note: 'Web app manifest', kind: 'manifest' });
+    plan.push({ name: 'manifest.webmanifest', note: 'Web app manifest', kind: 'manifest' });
     plan.push({ name: 'head-snippet.html', note: 'Paste into <head>', kind: 'snippet' });
     return plan;
 }
@@ -268,7 +328,7 @@ export function buildSnippet(s: FaviconSettings, hasSvg: boolean): string {
         `<link rel="icon" type="image/png" sizes="32x32" href="${p}${b}-32x32.png">`,
         `<link rel="icon" type="image/png" sizes="16x16" href="${p}${b}-16x16.png">`,
         `<link rel="apple-touch-icon" sizes="180x180" href="${p}apple-touch-icon.png">`,
-        `<link rel="manifest" href="${p}site.webmanifest">`,
+        `<link rel="manifest" href="${p}manifest.webmanifest">`,
         `<meta name="theme-color" content="${escapeAttr(s.theme)}">`
     );
     return lines.join('\n');

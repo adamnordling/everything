@@ -14,7 +14,8 @@ const VALID_VIEWS = new Set([
     'tool-brainlab',
     'tool-media',
     'tool-hasher',
-    'tool-ogmaker'
+    'tool-ogmaker',
+    'tool-favicon'
 ]);
 
 interface NavState {
@@ -106,6 +107,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     const viewMedia = req('#view-tool-media');
     const viewHasher = req('#view-tool-hasher');
     const viewOgMaker = req('#view-tool-ogmaker');
+    const viewFavicon = req('#view-tool-favicon');
 
     navButtons.forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
@@ -120,6 +122,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     viewMedia.style.display = 'none';
     viewHasher.style.display = 'none';
     viewOgMaker.style.display = 'none';
+    viewFavicon.style.display = 'none';
 
     if (safeView === 'tool-youtube') {
         viewYoutube.style.display = 'flex';
@@ -153,6 +156,10 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
         viewOgMaker.style.display = 'flex';
         const { initOgMaker } = await import('../tools/ogMaker/index');
         initOgMaker();
+    } else if (safeView === 'tool-favicon') {
+        viewFavicon.style.display = 'flex';
+        const { initFaviconStudio } = await import('../tools/faviconStudio/index');
+        initFaviconStudio();
     } else {
         viewDashboard.style.display = 'block';
     }
@@ -182,6 +189,7 @@ function preloadView(targetView: string): void {
     else if (targetView === 'tool-media') void import('../tools/mediaConverter/index');
     else if (targetView === 'tool-hasher') void import('../tools/hashStudio/index');
     else if (targetView === 'tool-ogmaker') void import('../tools/ogMaker/index');
+    else if (targetView === 'tool-favicon') void import('../tools/faviconStudio/index');
 }
 export function initRouter(): void {
     if ('scrollRestoration' in history) {

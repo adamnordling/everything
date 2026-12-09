@@ -697,7 +697,8 @@
     .mc-settings-card,
     .mc-batch-queue-card,
     .og-hero-card,
-    .og-panel {
+    .og-panel,
+    .fav-panel {
         background: rgba(8, 13, 25, 0.26);
         border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 10px;
@@ -721,7 +722,8 @@
     .winopt-brand-icon,
     .hs-brand-icon,
     .mc-brand-icon,
-    .og-brand-icon {
+    .og-brand-icon,
+    .fav-brand-icon {
         background: var(--bg-inner-glass) !important;
         border: 1px solid var(--border-bold) !important;
         color: var(--text-primary) !important;

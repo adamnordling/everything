@@ -17,7 +17,11 @@ const GROUPS: BackupGroup[] = [
         desc: 'Task list and calendar deadlines',
         keys: ['everything_tasks_v2', 'everything_deadlines_v2']
     },
-    { label: 'Routines & Water', desc: 'Habit tracker and water log', keys: ['everything_habits_v2', 'everything_water_v1'] },
+    {
+        label: 'Routines & Water',
+        desc: 'Habit tracker and water log',
+        keys: ['everything_habits_v2', 'everything_water_v1']
+    },
     { label: 'Scratchpad', desc: 'Dashboard scratchpad text', keys: ['everything_scratchpad'] },
     { label: 'Weather Location', desc: 'Saved coordinates and city', keys: ['wx_lat', 'wx_lon', 'wx_city'] },
     { label: 'Brain Lab', desc: 'Scores and training history', keys: ['everything_brainlab_v1'] },
@@ -25,6 +29,7 @@ const GROUPS: BackupGroup[] = [
     { label: 'Developer Handbook', desc: 'Scaffolder and IDE settings', keys: ['everything_dev_handbook_v10'] },
     { label: 'YouTube Extractor', desc: 'Command builder settings', keys: ['everything_yt_settings_v3'] },
     { label: 'OG Maker', desc: 'Saved design settings', keys: ['everything_ogmaker_v1'] },
+    { label: 'Favicon Studio', desc: 'Design and export settings', keys: ['everything_favicon_v1'] },
     { label: 'Theme', desc: 'Appearance preference', keys: ['app_theme'] }
 ];
 
@@ -47,7 +52,20 @@ export function initBackup(): void {
     const toggleAll = document.getElementById('btn-backup-toggle-all');
     const tabs = document.querySelectorAll<HTMLButtonElement>('.backup-tab');
     const fileInput = document.getElementById('backup-file-input') as HTMLInputElement | null;
-    if (!modal || !list || !guide || !status || !fileRow || !fileName || !pickBtn || !confirmBtn || !fileInput || !preview || !previewMobile || !previewModal)
+    if (
+        !modal ||
+        !list ||
+        !guide ||
+        !status ||
+        !fileRow ||
+        !fileName ||
+        !pickBtn ||
+        !confirmBtn ||
+        !fileInput ||
+        !preview ||
+        !previewMobile ||
+        !previewModal
+    )
         return;
 
     let mode: Mode = 'export';
@@ -115,7 +133,8 @@ export function initBackup(): void {
             : 'Tick the sections to include and download them as one JSON file. Keep it safe: it is the only copy of your data outside this browser.';
         const available = loaded;
         boxes.forEach(b => {
-            const present = !isImport || (available !== null && GROUPS[Number(b.dataset['group'])].keys.some(k => k in available));
+            const present =
+                !isImport || (available !== null && GROUPS[Number(b.dataset['group'])].keys.some(k => k in available));
             b.disabled = !present;
             if (!present) b.checked = false;
         });
@@ -142,8 +161,12 @@ export function initBackup(): void {
         document.documentElement.classList.remove('drawer-scroll-lock');
     };
 
-    document.getElementById('btn-export-data')?.addEventListener('click', () => open('export'));
-    document.getElementById('btn-import-data')?.addEventListener('click', () => open('import'));
+    document.getElementById('btn-export-data')?.addEventListener('click', () => {
+        open('export');
+    });
+    document.getElementById('btn-import-data')?.addEventListener('click', () => {
+        open('import');
+    });
     closeBtn?.addEventListener('click', close);
     modal.addEventListener('click', e => {
         if (e.target === modal) close();
@@ -163,7 +186,11 @@ export function initBackup(): void {
         if (previewModal.style.display === 'flex') closePreview();
         else if (modal.style.display === 'flex') close();
     });
-    tabs.forEach(t => t.addEventListener('click', () => open(t.dataset['mode'] === 'import' ? 'import' : 'export')));
+    tabs.forEach(t => {
+        t.addEventListener('click', () => {
+            open(t.dataset['mode'] === 'import' ? 'import' : 'export');
+        });
+    });
     list.addEventListener('change', refresh);
     toggleAll?.addEventListener('click', () => {
         const enabled = boxes.filter(b => !b.disabled);
@@ -171,7 +198,9 @@ export function initBackup(): void {
         enabled.forEach(b => (b.checked = next));
         refresh();
     });
-    pickBtn.addEventListener('click', () => fileInput.click());
+    pickBtn.addEventListener('click', () => {
+        fileInput.click();
+    });
 
     fileInput.addEventListener('change', () => {
         const file = fileInput.files?.[0];
@@ -244,7 +273,9 @@ export function initBackup(): void {
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 1000);
         close();
     });
 }

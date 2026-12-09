@@ -41,12 +41,20 @@
                 <div id="fav-pane-upload" hidden>
                     <div class="fav-drop" id="fav-drop" tabindex="0" role="button" aria-label="Choose an image file">
                         <strong>Drop an image here or click to browse</strong>
-                        <span
-                            >SVG (best), PNG, JPG, WebP, GIF, BMP, AVIF or ICO · a square 512px+ image works best</span
-                        >
+                        <span>SVG, PNG, JPG, WebP or ICO · square, 512px+ works best</span>
                         <span class="fav-source-info font-mono" id="fav-source-info"></span>
                     </div>
-                    <input type="file" id="fav-file-input" class="visually-hidden" accept="image/*,.svg,.ico" />
+                    <p class="fav-note">
+                        An SVG gives the full set including <b>favicon.svg</b>. PNG, JPG, WebP and ICO give the ICO and
+                        PNG icons only, since raster images can't be turned into a true SVG here (use the Media
+                        Converter's SVG trace for that).
+                    </p>
+                    <input
+                        type="file"
+                        id="fav-file-input"
+                        class="visually-hidden"
+                        accept=".svg,.png,.jpg,.jpeg,.webp,.ico"
+                    />
                 </div>
 
                 <!-- DESIGN -->
@@ -194,7 +202,7 @@
                 </div>
                 <pre class="fav-code" id="fav-snippet"></pre>
                 <details class="fav-details">
-                    <summary>site.webmanifest</summary>
+                    <summary>manifest.webmanifest</summary>
                     <pre class="fav-code" id="fav-manifest"></pre>
                     <button type="button" class="btn-action-pill" id="fav-copy-manifest">Copy manifest</button>
                 </details>
