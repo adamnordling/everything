@@ -1,0 +1,300 @@
+<div class="qr-studio">
+    <div class="card qr-panel qr-hero">
+        <div class="qr-title-group">
+            <div class="brand-icon-box qr-brand-icon">
+                <svg
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linejoin="round"
+                >
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="qr-h1">QR Code Studio</h1>
+                <p class="qr-sub">
+                    URLs, Wi-Fi, contacts and more. Style it, add a logo, export PNG or SVG. 100% local; nothing you
+                    type leaves this device.
+                </p>
+            </div>
+        </div>
+        <button type="button" class="btn-action-pill" id="qr-reset">Reset</button>
+    </div>
+
+    <div class="qr-grid">
+        <!-- LEFT: CONTENT + STYLE -->
+        <div class="qr-col">
+            <div class="card qr-panel">
+                <div class="qr-types" id="qr-types" role="tablist">
+                    <button type="button" class="qr-type" data-type="text">Text / URL</button>
+                    <button type="button" class="qr-type" data-type="wifi">Wi-Fi</button>
+                    <button type="button" class="qr-type" data-type="contact">Contact</button>
+                    <button type="button" class="qr-type" data-type="email">Email</button>
+                    <button type="button" class="qr-type" data-type="phone">Phone / SMS</button>
+                    <button type="button" class="qr-type" data-type="location">Location</button>
+                </div>
+
+                <div class="qr-form" data-form="text">
+                    <label class="qr-field">
+                        <span>Content</span>
+                        <textarea
+                            class="input-field qr-textarea"
+                            data-field="text"
+                            rows="4"
+                            maxlength="2000"
+                            placeholder="https://example.com"
+                        ></textarea>
+                    </label>
+                </div>
+
+                <div class="qr-form" data-form="wifi" hidden>
+                    <label class="qr-field">
+                        <span>Network name (SSID)</span>
+                        <input
+                            type="text"
+                            class="input-field"
+                            data-field="wifiSsid"
+                            maxlength="32"
+                            autocomplete="off"
+                        />
+                    </label>
+                    <label class="qr-field">
+                        <span>Security</span>
+                        <select class="select-studio" data-field="wifiSec">
+                            <option value="WPA">WPA / WPA2 / WPA3</option>
+                            <option value="WEP">WEP (legacy)</option>
+                            <option value="nopass">None (open network)</option>
+                        </select>
+                    </label>
+                    <label class="qr-field" id="qr-wifi-pass-row">
+                        <span>Password</span>
+                        <input
+                            type="password"
+                            class="input-field"
+                            id="qr-wifi-pass"
+                            data-field="wifiPass"
+                            maxlength="63"
+                            autocomplete="off"
+                        />
+                    </label>
+                    <div class="qr-checks">
+                        <label class="feature-toggle-label">
+                            <input type="checkbox" class="task-check-custom" id="qr-wifi-show" />
+                            <span>Show password</span>
+                        </label>
+                        <label class="feature-toggle-label">
+                            <input type="checkbox" class="task-check-custom" data-field="wifiHidden" />
+                            <span>Hidden network</span>
+                        </label>
+                    </div>
+                    <p class="qr-note">The password is only used to draw the code and is never stored.</p>
+                </div>
+
+                <div class="qr-form qr-form-grid" data-form="contact" hidden>
+                    <label class="qr-field">
+                        <span>First name</span>
+                        <input type="text" class="input-field" data-field="firstName" maxlength="60" />
+                    </label>
+                    <label class="qr-field">
+                        <span>Last name</span>
+                        <input type="text" class="input-field" data-field="lastName" maxlength="60" />
+                    </label>
+                    <label class="qr-field">
+                        <span>Organization</span>
+                        <input type="text" class="input-field" data-field="org" maxlength="80" />
+                    </label>
+                    <label class="qr-field">
+                        <span>Job title</span>
+                        <input type="text" class="input-field" data-field="title" maxlength="80" />
+                    </label>
+                    <label class="qr-field">
+                        <span>Phone</span>
+                        <input type="tel" class="input-field" data-field="tel" maxlength="30" />
+                    </label>
+                    <label class="qr-field">
+                        <span>Email</span>
+                        <input type="email" class="input-field" data-field="mail" maxlength="120" />
+                    </label>
+                    <label class="qr-field qr-full">
+                        <span>Website</span>
+                        <input type="url" class="input-field" data-field="site" maxlength="200" />
+                    </label>
+                </div>
+
+                <div class="qr-form" data-form="email" hidden>
+                    <label class="qr-field">
+                        <span>To</span>
+                        <input type="email" class="input-field" data-field="emailTo" maxlength="120" />
+                    </label>
+                    <label class="qr-field">
+                        <span>Subject (optional)</span>
+                        <input type="text" class="input-field" data-field="emailSubject" maxlength="150" />
+                    </label>
+                    <label class="qr-field">
+                        <span>Message (optional)</span>
+                        <textarea
+                            class="input-field qr-textarea"
+                            data-field="emailBody"
+                            rows="3"
+                            maxlength="600"
+                        ></textarea>
+                    </label>
+                </div>
+
+                <div class="qr-form" data-form="phone" hidden>
+                    <label class="qr-field">
+                        <span>Action</span>
+                        <select class="select-studio" data-field="phoneMode">
+                            <option value="call">Call this number</option>
+                            <option value="sms">Send a text message</option>
+                        </select>
+                    </label>
+                    <label class="qr-field">
+                        <span>Phone number (with country code)</span>
+                        <input
+                            type="tel"
+                            class="input-field"
+                            data-field="phoneNumber"
+                            maxlength="30"
+                            placeholder="+46701234567"
+                        />
+                    </label>
+                    <label class="qr-field" id="qr-sms-row" hidden>
+                        <span>Message (optional)</span>
+                        <textarea
+                            class="input-field qr-textarea"
+                            data-field="smsBody"
+                            rows="3"
+                            maxlength="300"
+                        ></textarea>
+                    </label>
+                </div>
+
+                <div class="qr-form qr-form-grid" data-form="location" hidden>
+                    <label class="qr-field">
+                        <span>Latitude</span>
+                        <input
+                            type="text"
+                            inputmode="decimal"
+                            class="input-field"
+                            data-field="lat"
+                            maxlength="20"
+                            placeholder="59.3293"
+                        />
+                    </label>
+                    <label class="qr-field">
+                        <span>Longitude</span>
+                        <input
+                            type="text"
+                            inputmode="decimal"
+                            class="input-field"
+                            data-field="lon"
+                            maxlength="20"
+                            placeholder="18.0686"
+                        />
+                    </label>
+                </div>
+            </div>
+
+            <div class="card qr-panel">
+                <span class="qr-label-top">STYLE</span>
+                <div class="qr-style-grid">
+                    <label class="qr-field">
+                        <span>Foreground</span>
+                        <input type="color" id="qr-s-fg" class="qr-color" />
+                    </label>
+                    <label class="qr-field">
+                        <span>Background</span>
+                        <input type="color" id="qr-s-bg" class="qr-color" />
+                    </label>
+                    <label class="qr-field">
+                        <span>Dots</span>
+                        <select class="select-studio" id="qr-s-module">
+                            <option value="square">Square</option>
+                            <option value="rounded">Rounded</option>
+                            <option value="dots">Dots</option>
+                        </select>
+                    </label>
+                    <label class="qr-field">
+                        <span>Corner eyes</span>
+                        <select class="select-studio" id="qr-s-eye">
+                            <option value="square">Square</option>
+                            <option value="rounded">Rounded</option>
+                            <option value="circle">Circle</option>
+                        </select>
+                    </label>
+                    <label class="qr-field">
+                        <span>Error correction</span>
+                        <select class="select-studio" id="qr-s-ecc">
+                            <option value="L">Low (7%)</option>
+                            <option value="M">Medium (15%)</option>
+                            <option value="Q">Quartile (25%)</option>
+                            <option value="H">High (30%)</option>
+                        </select>
+                    </label>
+                    <label class="feature-toggle-label qr-align-end">
+                        <input type="checkbox" class="task-check-custom" id="qr-s-transparent" />
+                        <span>Transparent background</span>
+                    </label>
+                </div>
+                <div class="qr-row">
+                    <span class="qr-row-label">Quiet zone</span>
+                    <input type="range" id="qr-s-margin" class="volume-slider-custom" min="0" max="8" />
+                    <span class="qr-val font-mono" id="qr-s-margin-val"></span>
+                </div>
+
+                <div class="qr-row">
+                    <span class="qr-row-label">Logo</span>
+                    <button type="button" class="btn-action-pill" id="qr-logo-pick">Choose image</button>
+                    <button type="button" class="btn-action-pill" id="qr-logo-remove" hidden>Remove</button>
+                    <span class="qr-file-name" id="qr-logo-name"></span>
+                    <input type="file" id="qr-logo-input" class="visually-hidden" accept=".png,.jpg,.jpeg,.webp" />
+                </div>
+                <div class="qr-row" id="qr-logo-size-row" hidden>
+                    <span class="qr-row-label">Logo size</span>
+                    <input type="range" id="qr-s-logo-size" class="volume-slider-custom" min="10" max="26" />
+                    <span class="qr-val font-mono" id="qr-s-logo-size-val"></span>
+                </div>
+                <p class="qr-error" id="qr-logo-error" role="alert"></p>
+            </div>
+        </div>
+
+        <!-- RIGHT: PREVIEW + EXPORT -->
+        <div class="qr-col qr-sticky">
+            <div class="card qr-panel">
+                <span class="qr-label-top">LIVE PREVIEW</span>
+                <div class="qr-preview-frame">
+                    <div class="qr-preview" id="qr-preview"></div>
+                    <p class="qr-placeholder" id="qr-placeholder"></p>
+                </div>
+                <span class="qr-info font-mono" id="qr-info"></span>
+                <ul class="qr-warnings" id="qr-warnings"></ul>
+            </div>
+
+            <div class="card qr-panel">
+                <div class="qr-row">
+                    <span class="qr-row-label">Size</span>
+                    <select class="select-studio" id="qr-export-size" aria-label="PNG export size">
+                        <option value="256">256 px</option>
+                        <option value="512">512 px</option>
+                        <option value="1024">1024 px</option>
+                        <option value="2048">2048 px</option>
+                    </select>
+                </div>
+                <div class="qr-actions">
+                    <button type="button" class="btn-action-primary" id="qr-dl-png">Download PNG</button>
+                    <button type="button" class="btn-action-pill" id="qr-dl-svg">Download SVG</button>
+                    <button type="button" class="btn-action-pill" id="qr-copy">Copy image</button>
+                </div>
+                <span class="qr-status font-mono" id="qr-status"></span>
+            </div>
+        </div>
+    </div>
+</div>
