@@ -703,7 +703,8 @@
     .pv-panel,
     .tm-panel,
     .tx-panel,
-    .sn-panel {
+    .sn-panel,
+    .im-panel {
         background: rgba(8, 13, 25, 0.26);
         border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 10px;
@@ -733,7 +734,8 @@
     .pv-brand-icon,
     .tm-brand-icon,
     .tx-brand-icon,
-    .sn-brand-icon {
+    .sn-brand-icon,
+    .im-brand-icon {
         background: var(--bg-inner-glass) !important;
         border: 1px solid var(--border-bold) !important;
         color: var(--text-primary) !important;

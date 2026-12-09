@@ -17,10 +17,14 @@ Local-first developer & system utility suite. Built with pure TypeScript, native
 Everything is split into high-performance, single-purpose workstation modules:
 
 - Frameless Dashboard: Real-time chronometry (Unix epoch, solar horizon, DST), adaptive timezone converter, hardware telemetry HUD, Swedish calendar with verified name days and red days, live Open-Meteo weather, and a local scratchpad buffer.
-- Brain Lab: 9-stage daily cognitive and motor circuit training (Zetamac math, UFOV Flash Focus, Dual N-Back, Spatial Grid memory, Stroop inhibition, CNS Reaction PVT, Wordle, Aim Precision, and TypeRacer Pro).
+- Brain Gym: 9-stage daily cognitive and motor circuit training (Zetamac math, UFOV Flash Focus, Dual N-Back, Spatial Grid memory, Stroop inhibition, CNS Reaction PVT, Wordle, Aim Precision, and TypeRacer Pro).
 - CS & Hotkey Flashcards: Visual flashcards for Vim/Neovim, Chromium shortcuts, Windows hotkeys, Linux terminal commands, CS fundamentals, AppSec, and AI engineering.
 - Developer Handbook: Cross-stack project scaffolder, dual-bundle library generator, IDE benchmark/debloat hub, and code comment hygiene studio.
 - Media & File Studio: 100% local WebAssembly image converter (WebP, AVIF, MozJPEG, PNG OxiPNG, JXL, ICO, SVG trace, and multi-page PDF rendering) with zero server uploads.
+- Favicon Studio: Upload an SVG/PNG or design a favicon in-app, then export a ZIP with .ico, .svg, PNG sizes, Apple touch and Android/maskable icons, a web manifest and a ready-to-paste `<head>` snippet. Fully local.
+- Timer: Countdown, Pomodoro and stopwatch with laps, alarm sounds, mute, volume, notifications and fullscreen. Keeps accurate time in the background and survives reloads.
+- File Previewer: Open CSV, TSV, JSON, XML, Markdown, text and images locally. See the raw file beside a structured preview (sortable table, collapsible tree, rendered Markdown, EXIF and image metadata with privacy warnings, hex view for binaries).
+- QR Code Studio: Generate QR codes for URLs, Wi-Fi, contacts, email, SMS/calls and locations with custom dots, eyes, colors, error correction and a center logo. Export PNG or SVG. Built-in encoder, fully local.
 - SHA & Hash Calculator: Streaming worker supporting SHA-256/384/512/1, MD5, CRC32, ISO file checksum verification, and CSP header generator.
 - Windows Playbook: Chronological optimization guide from clean Rufus installation through BIOS tuning, DDU driver hygiene, and CTT WinUtil configuration.
 - YouTube Extractor: CLI command generator for lossless stream slicing, HTTP range clipping, volume normalization, and playlist batch filtering using `yt-dlp`.
@@ -139,3 +143,53 @@ favicon generator?
 fixa beavercheck A+ på allt literally, cpu gärna, hur? är inte typecsript vite css layer bäst?
 
 kolla bugs/fixes/duplicated shit in my code, time to clean up! Bättre ordning på grejer? fold structure?
+
+Behöver inte ladda mobile speed test relemtri och allt det förrän man klickar på knappen?✔️✔️✔️✔️
+Preloading på mobilen elr inte?✔️✔️✔️
+
+Breadcrumb back to top > footer reader.md linka and home button, in the middle vid back to top,
+Bättre modal för export import? Guidance hur det funkar och vad som exports, kunna välja och inte välja vad att exporta importa✔️✔️
+
+Fixa mer coming soon?
+
+Ideas:
+Favicon generator✔️✔️
+
+Qr code generator (mer qr code som wifi också?)✔️✔️
+More converts, json,csv, xml
+Previewer: csv, markdown, json, xml?✔️✔️
+Image color picker
+Background remover
+
+Metadata viewer? I preview? Eller kanske bara I media convert elr något, hidden files in file✔️✔️✔️✔️✔️✔️
+Character word counter, lore ipsum generator in that? Text extractor?✔️✔️✔️✔️✔️✔️
+Add dns lookup where ip is. Add unblur button, show normal dns or quad (and explanation of them)
+Dns propagation??
+Url wxpander shortener?
+
+Stopwatch/ alarm with/sounds under time?
+qr code på sin og image?
+Diceroller. Random test generatoe, välja mellan olika typ races i wow lol
+Diceroller ska ha random name geneeatoe random generatoe
+
+Keyboard shortcuts. Perfect tabbing
+. Search?
+Dark mode > black colour's ambient bg?
+Home button mobile klicka på everything wller home till höger
+Kolla it tools sidan
+Specific docker run command on docker generation
+
+Dns test i speedtest? Vilken är snabbast? Gör det någok skillnad om du kör testet med ett annat dns?
+Drag right to get hamburger menu up?
+Mobil tool bakgrund har konstig opacity, ska vara samma som footer
+
+Tuesday date är inte perfekt under klockan... passar inte
+Visa både sunset och sun up? Mobilen och datorn
+Kolla alla tools mobile o fixa css
+
+developer handbook och flashcards claude
+
+med claude code uber:
+
+Gå igenom hela din sida - mistakes? Design? Fixa det. clean u p code, gör sidan snabbare, allt sånt
+Gå igenom varje tool, vad saknas, vad är limited? Windows playbook is a big deal här.

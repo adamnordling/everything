@@ -101,7 +101,7 @@
                         "featureList": [
                             "Media converter: WebP, AVIF, JPEG XL, MozJPEG, PNG (OxiPNG), ICO, SVG and PDF via WebAssembly",
                             "SHA-256/384/512, SHA-1, MD5 and CRC32 checksums, HMAC, PBKDF2, CSP hashes and SRI tokens",
-                            "Brain Lab: nine daily cognitive and motor drills",
+                            "Brain Gym: nine daily cognitive and motor drills",
                             "Hotkey and computer-science flashcards",
                             "Developer handbook: project scaffolder, IDE guide and code comment studio",
                             "Windows 10/11 optimization playbook",
@@ -109,6 +109,7 @@
                             "Favicon Studio: ICO, SVG, PNG, Apple and Android icon ZIP with manifest, or design one in-app",
                             "Text Toolkit: word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff",
                             "Subnet and CIDR Engine: IPv4 and IPv6 calculator, subnet splitter, VLSM planner and CIDR aggregation",
+                            "Image Studio: background remover and image colour picker with palette extraction, contrast checker and eyedropper",
                             "Timer: countdown, Pomodoro and stopwatch with alarm sounds, mute, notifications and background accuracy",
                             "File Previewer: CSV, JSON, XML, Markdown, text and image metadata side by side with the raw file",
                             "QR Code Studio: URL, Wi-Fi, contact, email, SMS and location codes with styling, logo, PNG and SVG export",
@@ -275,15 +276,18 @@
                                 stroke="currentColor"
                                 stroke-width="2"
                             >
-                                <path
-                                    d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54"
-                                ></path>
-                                <path
-                                    d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54"
-                                ></path>
+                                <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path>
+                                <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path>
+                                <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path>
+                                <path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path>
+                                <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path>
+                                <path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path>
+                                <path d="M19.938 10.5a4 4 0 0 1 .585.396"></path>
+                                <path d="M6 18a4 4 0 0 1-1.967-.516"></path>
+                                <path d="M19.967 17.484A4 4 0 0 1 18 18"></path>
                             </svg>
                         </span>
-                        <span>Brain Lab</span>
+                        <span>Brain Gym</span>
                     </button>
 
                     <button type="button" class="nav-item" data-view="tool-flashcards">
@@ -339,6 +343,26 @@
                             </svg>
                         </span>
                         <span>Favicon Studio</span>
+                    </button>
+
+                    <button type="button" class="nav-item" data-view="tool-image">
+                        <span class="nav-icon-badge">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                        </span>
+                        <span>Image Studio</span>
                     </button>
 
                     <button type="button" class="nav-item" data-view="tool-ogmaker">
@@ -549,7 +573,7 @@
                                 an integrated local task and deadline tracker.
                             </li>
                             <li>
-                                <strong>Brain Lab Cognitive Drills:</strong> A nine-stage cognitive and motor training
+                                <strong>Brain Gym Cognitive Drills:</strong> A nine-stage cognitive and motor training
                                 circuit featuring Zetamac mental arithmetic, Useful Field of View visual processing,
                                 Dual N-Back working memory updating, spatial constellation memory, Stroop executive
                                 inhibition, Psychomotor Vigilance reaction timing, Wordle lexical analysis, aim
@@ -745,6 +769,13 @@
                                                         >
                                                             Resolving ISP &amp; ASN...
                                                         </span>
+                                                    </div>
+                                                    <div class="telemetry-isp-row dns-tooltip-wrapper">
+                                                        <span class="telemetry-label-prefix">DNS:</span>
+                                                        <span class="telemetry-isp" id="sys-dns" tabindex="0"
+                                                            >Detecting DNS...</span
+                                                        >
+                                                        <div class="shield-popover dns-popover" role="tooltip" id="dns-popover"></div>
                                                     </div>
                                                 </div>
 
@@ -1488,6 +1519,8 @@
                     <div class="view-panel" id="view-tool-text"></div>
 
                     <div class="view-panel" id="view-tool-network"></div>
+
+                    <div class="view-panel" id="view-tool-image"></div>
 
                     <!-- MODAL: WORLD MAP -->
                     <div class="modal-backdrop" id="modal-weather-loc">

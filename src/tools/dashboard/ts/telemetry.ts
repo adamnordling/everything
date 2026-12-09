@@ -2,6 +2,8 @@
 // VERIFIED WORKSTATION HUD ENGINE (CLEAN STRINGS + LINKED AMBER FARBLE STATE)
 // =============================================================================
 
+import { renderDns } from './dns';
+
 interface HighEntropyValues {
     platform?: string;
     platformVersion?: string;
@@ -42,6 +44,8 @@ export function initSystemIntel(): void {
 
     const ipText = document.getElementById('sys-ip');
     const ispText = document.getElementById('sys-isp');
+    const dnsText = document.getElementById('sys-dns');
+    const dnsCard = document.getElementById('dns-popover');
     const pingText = document.getElementById('sys-ping-val');
     const pingDot = document.getElementById('sys-ping-dot');
     const shieldTag = document.getElementById('sys-shield-tag');
@@ -237,6 +241,7 @@ export function initSystemIntel(): void {
 
     // 8. IP & ISP
     const fetchNetworkInfo = async (): Promise<void> => {
+        let ispName = '';
         try {
             const res = await fetch('https://ipwho.is/');
             if (!res.ok) throw new Error();
@@ -252,6 +257,7 @@ export function initSystemIntel(): void {
                 if (ipText) ipText.textContent = data.ip;
                 if (ispText) {
                     const org = data.connection?.isp || data.connection?.org || 'Unknown ISP';
+                    ispName = org;
                     const asn = data.connection?.asn ? `AS${data.connection.asn}` : '';
                     const location = data.city || data.country_code || '';
                     ispText.textContent = `${org} ${asn ? `(${asn})` : ''} · ${location}`;
@@ -263,6 +269,7 @@ export function initSystemIntel(): void {
             if (ipText) ipText.textContent = 'Protected Gateway';
             if (ispText) ispText.textContent = 'Shielded by Client';
         }
+        if (dnsText && dnsCard) await renderDns(dnsText, dnsCard, ispName, showCopyPopup);
     };
     void fetchNetworkInfo();
 

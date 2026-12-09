@@ -24,7 +24,7 @@ const GROUPS: BackupGroup[] = [
     },
     { label: 'Scratchpad', desc: 'Dashboard scratchpad text', keys: ['everything_scratchpad'] },
     { label: 'Weather Location', desc: 'Saved coordinates and city', keys: ['wx_lat', 'wx_lon', 'wx_city'] },
-    { label: 'Brain Lab', desc: 'Scores and training history', keys: ['everything_brainlab_v1'] },
+    { label: 'Brain Gym', desc: 'Scores and training history', keys: ['everything_brainlab_v1'] },
     { label: 'Windows Playbook', desc: 'Checklist progress and profile', keys: ['everything_winopt_profile_v11'] },
     { label: 'Developer Handbook', desc: 'Scaffolder and IDE settings', keys: ['everything_dev_handbook_v10'] },
     { label: 'YouTube Extractor', desc: 'Command builder settings', keys: ['everything_yt_settings_v3'] },

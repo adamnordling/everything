@@ -1,0 +1,146 @@
+<div class="im-studio">
+    <div class="card im-panel im-hero">
+        <div class="im-title-group">
+            <div class="brand-icon-box im-brand-icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+            </div>
+            <div>
+                <h1 class="im-h1">Image Studio</h1>
+                <p class="im-sub">Remove backgrounds and pick colours from any image. Processed on your device, never uploaded.</p>
+            </div>
+        </div>
+        <div class="im-seg" id="im-tabs" role="tablist">
+            <button type="button" data-tab="cut">Remove background</button>
+            <button type="button" data-tab="pick">Color picker</button>
+        </div>
+    </div>
+
+    <div class="card im-panel im-drop" id="im-drop" tabindex="0" role="button" aria-label="Choose an image">
+        <input type="file" id="im-file" accept="image/png,image/jpeg,image/webp" hidden />
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <strong>Drop an image here, paste with Ctrl+V, or click to browse</strong>
+        <span>PNG, JPG or WebP · up to 30 MB</span>
+    </div>
+    <p class="im-error" id="im-error" role="alert"></p>
+
+    <div class="im-loaded" id="im-loaded" hidden>
+        <div class="card im-panel im-filebar">
+            <span class="im-file-name font-mono" id="im-file-name"></span>
+            <div class="im-actions">
+                <button type="button" class="btn-action-pill" id="im-replace">Replace</button>
+                <button type="button" class="btn-action-pill" id="im-clear">Clear</button>
+            </div>
+        </div>
+
+        <!-- REMOVE BACKGROUND -->
+        <div class="im-work" data-pane="cut">
+            <div class="card im-panel im-stage-card">
+                <div class="im-bar">
+                    <span class="im-label-top" id="im-cut-info"></span>
+                    <button type="button" class="btn-action-pill" id="im-compare">Hold to see original</button>
+                </div>
+                <div class="im-canvas-wrap im-checker" id="im-cut-wrap">
+                    <canvas id="im-cut-canvas"></canvas>
+                    <div class="im-brush-ring" id="im-brush-ring" hidden></div>
+                </div>
+                <p class="im-hint" id="im-cut-hint">Works best on photos with a plain or evenly coloured background. Use the brush to fix leftovers.</p>
+            </div>
+            <div class="card im-panel im-controls">
+                <span class="im-label-top">BACKGROUND COLOUR</span>
+                <div class="im-row">
+                    <span class="im-swatch" id="im-bg-swatch"></span>
+                    <span class="font-mono im-bg-hex" id="im-bg-hex"></span>
+                    <button type="button" class="btn-action-pill" id="im-bg-pick">Pick from image</button>
+                    <button type="button" class="btn-action-pill" id="im-bg-auto">Auto</button>
+                </div>
+                <label class="im-slider"><span>Tolerance <b id="im-tol-v"></b></span><input type="range" id="im-tol" min="0" max="100" class="volume-slider-custom" /></label>
+                <label class="im-slider"><span>Edge softness <b id="im-soft-v"></b></span><input type="range" id="im-soft" min="0" max="100" class="volume-slider-custom" /></label>
+                <label class="im-slider"><span>Shrink / grow edge <b id="im-edge-v"></b></span><input type="range" id="im-edge" min="-6" max="6" step="1" class="volume-slider-custom" /></label>
+                <label class="feature-toggle-label"><input type="checkbox" id="im-contig" class="task-check-custom" /><span>Only remove background touching the border</span></label>
+                <label class="feature-toggle-label"><input type="checkbox" id="im-defringe" class="task-check-custom" /><span>Clean colour fringes on edges</span></label>
+
+                <span class="im-label-top">TOUCH UP</span>
+                <div class="im-seg im-seg-sm" id="im-brush-mode">
+                    <button type="button" data-mode="off" class="active">Off</button>
+                    <button type="button" data-mode="erase">Erase</button>
+                    <button type="button" data-mode="restore">Restore</button>
+                </div>
+                <label class="im-slider"><span>Brush size <b id="im-brush-v"></b></span><input type="range" id="im-brush" min="4" max="200" class="volume-slider-custom" /></label>
+                <button type="button" class="btn-action-pill" id="im-brush-clear">Clear brush strokes</button>
+
+                <span class="im-label-top">EXPORT</span>
+                <div class="im-row">
+                    <select id="im-fill" class="select-studio" aria-label="Background fill">
+                        <option value="none">Transparent</option>
+                        <option value="color">Solid colour</option>
+                    </select>
+                    <input type="color" id="im-fill-color" class="im-color-input" value="#ffffff" aria-label="Fill colour" />
+                    <select id="im-format" class="select-studio" aria-label="Format">
+                        <option value="png">PNG</option>
+                        <option value="webp">WebP</option>
+                        <option value="jpeg">JPG</option>
+                    </select>
+                </div>
+                <label class="feature-toggle-label"><input type="checkbox" id="im-trim" class="task-check-custom" /><span>Crop to subject</span></label>
+                <div class="im-row">
+                    <button type="button" class="btn-action-primary" id="im-download">Download</button>
+                    <button type="button" class="btn-action-pill" id="im-copy-img">Copy image</button>
+                </div>
+                <p class="im-hint" id="im-export-note"></p>
+            </div>
+        </div>
+
+        <!-- COLOR PICKER -->
+        <div class="im-work" data-pane="pick" hidden>
+            <div class="card im-panel im-stage-card">
+                <div class="im-bar">
+                    <span class="im-label-top">CLICK OR TAP THE IMAGE TO PICK A COLOUR</span>
+                    <button type="button" class="btn-action-pill" id="im-eyedropper" hidden>Pick from screen</button>
+                </div>
+                <div class="im-canvas-wrap" id="im-pick-wrap">
+                    <canvas id="im-pick-canvas"></canvas>
+                    <div class="im-loupe" id="im-loupe" hidden>
+                        <canvas id="im-loupe-canvas" width="132" height="132"></canvas>
+                        <span class="font-mono" id="im-loupe-hex"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="card im-panel im-controls">
+                <div class="im-picked">
+                    <span class="im-swatch im-swatch-lg" id="im-picked-swatch"></span>
+                    <div class="im-picked-text">
+                        <strong class="font-mono" id="im-picked-hex">#------</strong>
+                        <span class="im-hint" id="im-picked-pos"></span>
+                    </div>
+                </div>
+                <dl class="im-values" id="im-values"></dl>
+                <span class="im-label-top">CONTRAST (WCAG)</span>
+                <div class="im-contrast" id="im-contrast"></div>
+                <span class="im-label-top">DOMINANT COLOURS</span>
+                <div class="im-swatches" id="im-palette"></div>
+                <div class="im-bar">
+                    <span class="im-label-top">PICKED</span>
+                    <button type="button" class="btn-action-pill" id="im-hist-clear">Clear</button>
+                </div>
+                <div class="im-swatches" id="im-history"></div>
+                <div class="im-row">
+                    <select id="im-export-fmt" class="select-studio" aria-label="Palette format">
+                        <option value="hex">HEX list</option>
+                        <option value="css">CSS variables</option>
+                        <option value="scss">SCSS variables</option>
+                        <option value="json">JSON</option>
+                    </select>
+                    <button type="button" class="btn-action-pill" id="im-export-copy">Copy palette</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
