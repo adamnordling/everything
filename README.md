@@ -179,7 +179,7 @@ Kolla it tools sidan
 Specific docker run command on docker generation
 
 Dns test i speedtest? Vilken är snabbast? Gör det någok skillnad om du kör testet med ett annat dns?
-Drag right to get hamburger menu up?
+Drag right to get hamburger menu up?✔️
 Mobil tool bakgrund har konstig opacity, ska vara samma som footer
 
 Tuesday date är inte perfekt under klockan... passar inte
