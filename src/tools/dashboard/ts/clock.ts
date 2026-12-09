@@ -37,6 +37,7 @@ export function initClockAndConverter(): () => void {
     const epochVal = document.getElementById('clock-epoch-val');
     const dstVal = document.getElementById('clock-dst-val');
     const sunsetVal = document.getElementById('clock-sunset-val');
+    const sunriseVal = document.getElementById('clock-sunrise-val');
 
     const tzBtn = document.getElementById('active-tz-btn');
     const tzModal = document.getElementById('modal-tz-picker');
@@ -207,32 +208,31 @@ export function initClockAndConverter(): () => void {
         return isDst ? `Ends in ${daysUntil}d (${dateStr})` : `Starts in ${daysUntil}d (${dateStr})`;
     }
 
+    /** Shows the next occurrence of a sun event: today's if still ahead, otherwise tomorrow's. */
     function updateSunsetDisplay(): void {
-        if (!sunsetVal) return;
-        const cachedSunsetStr = localStorage.getItem('cached_sunset');
-        if (!cachedSunsetStr) {
-            sunsetVal.textContent = 'Awaiting solar data...';
-            return;
-        }
-
-        const sunsetDate = new Date(cachedSunsetStr);
+        if (!sunsetVal || !sunriseVal) return;
         const now = new Date();
-        const diffMs = sunsetDate.getTime() - now.getTime();
-
-        const timeFormatter = new Intl.DateTimeFormat('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
-            timeZone: activeTz
-        });
-        const sunsetTimeStr = timeFormatter.format(sunsetDate);
-
-        if (diffMs > 0) {
+        const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: activeTz });
+        const render = (target: HTMLElement, label: string, todayKey: string, nextKey: string): void => {
+            const today = localStorage.getItem(todayKey);
+            if (!today) {
+                target.textContent = 'Awaiting solar data...';
+                return;
+            }
+            const todayDate = new Date(today);
+            const next = localStorage.getItem(nextKey);
+            const upcoming = todayDate > now ? todayDate : next ? new Date(next) : null;
+            if (!upcoming || upcoming < now) {
+                target.textContent = `${label} was at ${fmt.format(todayDate)}`;
+                return;
+            }
+            const diffMs = upcoming.getTime() - now.getTime();
             const h = Math.floor(diffMs / 3600000);
             const m = Math.floor((diffMs % 3600000) / 60000);
-            sunsetVal.textContent = `Sunset in ${h}h ${m}m (${sunsetTimeStr})`;
-        } else {
-            sunsetVal.textContent = `Sunset was at ${sunsetTimeStr}`;
-        }
+            target.textContent = `${fmt.format(upcoming)} · in ${h}h ${m}m`;
+        };
+        render(sunriseVal, 'Sunrise', 'cached_sunrise', 'cached_sunrise_next');
+        render(sunsetVal, 'Sunset', 'cached_sunset', 'cached_sunset_next');
     }
 
     window.addEventListener('sunset-updated', updateSunsetDisplay);

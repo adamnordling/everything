@@ -1,6 +1,22 @@
-export type CategoryId = 'hotkeys' | 'cs' | 'languages' | 'security' | 'devops';
+export type CategoryId = 'hotkeys' | 'cs' | 'languages' | 'security' | 'devops' | 'ai';
+
+interface VisualItem {
+    title: string;
+    sub?: string;
+    color?: string;
+}
 
 export type VisualKind =
+    | { type: 'keys'; keys: string[]; caption?: string }
+    | { type: 'pipeline'; label: string; steps: VisualItem[] }
+    | { type: 'triad'; label: string; items: Array<VisualItem & { sub: string }> }
+    | { type: 'grid4'; label: string; items: Array<VisualItem & { sub: string }> }
+    | {
+          type: 'compare';
+          label: string;
+          left: { title: string; lines: [string, string]; color?: string };
+          right: { title: string; lines: [string, string]; color?: string };
+      }
     | {
           type: 'cursor-line';
           promptTag: string;

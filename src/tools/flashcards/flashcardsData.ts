@@ -1,6 +1,7 @@
 import { AI_ENGINEERING_DECK } from './decks/aiEngineeringDeck';
 import { ALGOS_NEETCODE_DECK } from './decks/algosNeetcodeDeck';
 import { APPSEC_CRYPTO_DECK } from './decks/appSecCryptoDeck';
+import { CLAUDE_CODE_DECK, CLAUDE_SHORTCUTS_DECK } from './decks/claudeCodeDeck';
 import { CHROMIUM_DECK } from './decks/chromiumDeck';
 import { COMPILERS_MEMORY_DECK } from './decks/compilersMemoryDeck';
 import { DEVOPS_CLOUD_DECK } from './decks/devopsCloudDeck';
@@ -21,6 +22,10 @@ export const FLASHCARD_DECKS: FlashcardDeck[] = [
     CHROMIUM_DECK,
     WINDOWS_DECK,
     LINUX_TERMINAL_DECK,
+
+    // AI CODING
+    CLAUDE_SHORTCUTS_DECK,
+    CLAUDE_CODE_DECK,
 
     // CS UNDER-THE-HOOD
     COMPILERS_MEMORY_DECK,

@@ -15,6 +15,7 @@
 .clock-primary-stack {
     display: flex;
     flex-direction: column;
+    padding-left: 6px; /* lines the clock and date up with the bullets in the rows below */
 }
 
 .time-digits-display {

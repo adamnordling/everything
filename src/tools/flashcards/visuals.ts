@@ -2454,7 +2454,59 @@ function renderDiagram(diagram: Extract<VisualKind, { type: 'diagram' }>['diagra
     }
 }
 
+/** Keycap row for shortcut and command cards. */
+function svgKeys(keys: string[], caption?: string): string {
+    const widths = keys.map(k => Math.max(34, k.length * 8.2 + 20));
+    const gap = 16;
+    const total = widths.reduce((a, b) => a + b, 0) + gap * (keys.length - 1);
+    const scale = Math.min(1, 296 / total);
+    let x = (320 - total * scale) / 2;
+    const parts = keys.map((k, i) => {
+        const w = widths[i] * scale;
+        const cap = `
+            <rect x="${x}" y="${caption ? 14 : 24}" width="${w}" height="40" rx="7" fill="var(--bg-surface)" stroke="var(--accent-brand)" stroke-width="1.4"/>
+            <rect x="${x + 2}" y="${caption ? 16 : 26}" width="${w - 4}" height="34" rx="5" fill="none" stroke="var(--border-subtle)"/>
+            <text x="${x + w / 2}" y="${caption ? 39 : 49}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="${13 * scale}" font-weight="800" fill="var(--text-primary)">${esc(k)}</text>`;
+        const plus =
+            i < keys.length - 1
+                ? `<text x="${x + w + (gap * scale) / 2}" y="${caption ? 39 : 49}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="800" fill="var(--text-muted)">+</text>`
+                : '';
+        x += w + gap * scale;
+        return cap + plus;
+    });
+    if (caption) {
+        parts.push(`<text x="160" y="78" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="var(--text-secondary)">${esc(caption)}</text>`);
+    }
+    return wrapSvg(parts.join(''), `Keys: ${keys.join(' ')}`);
+}
+
 export function renderVisual(visual: VisualKind): string {
+    switch (visual.type) {
+        case 'keys':
+            return svgKeys(visual.keys, visual.caption);
+        case 'pipeline':
+            return svgPipeline(
+                visual.steps.map(s => ({ title: s.title, sub: s.sub, color: s.color })),
+                visual.label
+            );
+        case 'triad':
+            return svgTriad(visual.items, visual.label);
+        case 'grid4':
+            return svgGrid4(visual.items, visual.label);
+        case 'compare':
+            return svgCompare(
+                visual.left.title,
+                visual.left.lines[0],
+                visual.left.lines[1],
+                visual.right.title,
+                visual.right.lines[0],
+                visual.right.lines[1],
+                visual.left.color,
+                visual.right.color
+            );
+        default:
+            break;
+    }
     if (visual.type === 'cursor-line') return renderCursorLine(visual);
     if (visual.type === 'ui-scene') return renderUiScene(visual.scene);
     return renderDiagram(visual.diagram);

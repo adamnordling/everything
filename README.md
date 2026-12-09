@@ -195,7 +195,6 @@ research, is all im using perfect? new vite, old vite, installation depecnecides
 Gå igenom varje tool, vad saknas, vad är limited? Windows playbook is a big deal här.
 DNS propagation: I'd skip it. A browser can't query authoritative servers worldwide, so it would only compare a handful of public resolvers. A DNS lookup tool is better: A, AAAA, MX, TXT, NS, CNAME, SPF/DMARC and DNSSEC through DoH resolvers.
 
-- DNS speed test: possible and fun. Time a DoH query to Cloudflare, Google, Quad9, AdGuard and others and rank them. It measures from your browser over HTTPS, which isn't your system's DNS but is a fair comparison. It would fit as a "DNS race" tab in the Subnet tool or the speed test.
 - Security tools worth adding:
 - A password and passphrase generator with entropy, plus a breach-check using k-anonymity (only 5 hash characters leave the browser).
 - A JWT decoder and a security-headers analyser that explains each header.

@@ -353,6 +353,9 @@ export function initWeather(): void {
 
             if (data.daily.sunset[0]) {
                 localStorage.setItem('cached_sunset', data.daily.sunset[0]);
+                if (data.daily.sunrise[0]) localStorage.setItem('cached_sunrise', data.daily.sunrise[0]);
+                if (data.daily.sunrise[1]) localStorage.setItem('cached_sunrise_next', data.daily.sunrise[1]);
+                if (data.daily.sunset[1]) localStorage.setItem('cached_sunset_next', data.daily.sunset[1]);
                 window.dispatchEvent(new CustomEvent('sunset-updated'));
             }
 

@@ -7,6 +7,7 @@ const STORAGE_KEY = 'everything_flashcards_v1';
 
 const CATEGORY_ORDER: Array<{ id: CategoryId; label: string }> = [
     { id: 'hotkeys', label: 'Hotkeys & Keybinds' },
+    { id: 'ai', label: 'AI Coding' },
     { id: 'languages', label: 'Languages & Web' },
     { id: 'cs', label: 'CS Fundamentals' },
     { id: 'security', label: 'Security & Networking' },
