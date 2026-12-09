@@ -64,9 +64,11 @@ function loadState(): StoredState {
         if (!raw) return fresh;
         const parsed: unknown = JSON.parse(raw);
         if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return fresh;
-        const rec = parsed as Record<string, Record<string, unknown> | string | undefined>;
-        const d = typeof rec['design'] === 'object' ? rec['design'] : {};
-        const s = typeof rec['settings'] === 'object' ? rec['settings'] : {};
+        const rec = parsed as Record<string, unknown>;
+        const asRecord = (v: unknown): Record<string, unknown> =>
+            typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+        const d = asRecord(rec['design']);
+        const s = asRecord(rec['settings']);
         const D = DEFAULT_DESIGN;
         const S = DEFAULT_SETTINGS;
 
