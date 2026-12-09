@@ -1,4 +1,6 @@
 import type { GeneratedFile, ScaffolderState } from '../types';
+import { isReactFramework } from '../registry';
+import { jsPm } from './js';
 
 export function generateWebFiles(state: ScaffolderState): GeneratedFile[] {
     const isWeb = state.archetype === 'web-spa' || state.archetype === 'fullstack-ssr';
@@ -14,7 +16,14 @@ export function generateWebFiles(state: ScaffolderState): GeneratedFile[] {
     const files: GeneratedFile[] = [];
     const hasTs = state.languages.includes('typescript');
     const isNext = state.framework === 'nextjs';
-    const isReact = state.framework === 'react';
+    const isReact = isReactFramework(state.framework);
+    const isVue = state.framework === 'vue';
+    const isSvelte = state.framework === 'svelte';
+    const isSolid = state.framework === 'solid';
+    const isJsx = isReact || isSolid;
+    const ext = hasTs ? 'ts' : 'js';
+    const run = jsPm(state) === 'npm' ? 'npm run' : `${jsPm(state)} run`;
+    const mainExt = isJsx ? (hasTs ? 'tsx' : 'jsx') : ext;
 
     // 1. Edge Security & Web Assets (Headers, Robots, Sitemap, Favicon)
     if (state.includeEdgeHeaders && !isExtension && !isTauri && !isLibrary) {
@@ -116,8 +125,8 @@ Sitemap: https://${state.projectName}.com/sitemap.xml`
     // 2. Browser Extension Manifest V3
     if (isExtension) {
         files.push({
-            path: 'manifest.json',
-            description: 'Chrome / Firefox Manifest V3 extension configuration',
+            path: 'public/manifest.json',
+            description: 'Manifest V3 extension configuration (copied into dist/ on build)',
             badge: 'JSON',
             content: `{
   "manifest_version": 3,
@@ -125,11 +134,11 @@ Sitemap: https://${state.projectName}.com/sitemap.xml`
   "version": "1.0.0",
   "description": "Zero-telemetry browser utility extension.",
   "action": {
-    "default_popup": "popup.html",
-    "default_icon": "public/favicon.svg"
+    "default_popup": "popup.html"
   },
   "background": {
-    "service_worker": "src/background.${hasTs ? 'ts' : 'js'}"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "permissions": [
     "storage",
@@ -143,7 +152,7 @@ Sitemap: https://${state.projectName}.com/sitemap.xml`
             description: 'Extension background service worker lifecycle controller',
             badge: hasTs ? 'TypeScript' : 'JavaScript',
             content: `chrome.runtime.onInstalled.addListener(() => {
-  console.log('${state.projectName} Extension installed.');
+  console.warn('${state.projectName} extension installed.');
 });`
         });
 
@@ -161,19 +170,37 @@ Sitemap: https://${state.projectName}.com/sitemap.xml`
     </style>
   </head>
   <body>
-    <h3>${state.projectName}</h3>
-    <p>Extension popup ready.</p>
-    <script type="module" src="./src/popup.${hasTs ? 'ts' : 'js'}"></script>
+${
+    isReact
+        ? `    <div id="root"></div>`
+        : `    <h3>${state.projectName}</h3>
+    <p>Extension popup ready.</p>`
+}
+    <script type="module" src="./src/popup.${isReact ? (hasTs ? 'tsx' : 'jsx') : ext}"></script>
   </body>
 </html>`
         });
 
         files.push({
-            path: `src/popup.${hasTs ? 'ts' : 'js'}`,
-            description: 'Popup script interaction logic',
+            path: `src/popup.${isReact ? (hasTs ? 'tsx' : 'jsx') : ext}`,
+            description: isReact ? 'React popup entrypoint' : 'Popup script interaction logic',
             badge: hasTs ? 'TypeScript' : 'JavaScript',
-            content: `document.addEventListener('DOMContentLoaded', () => {
-  console.log('Popup initialized.');
+            content: isReact
+                ? `import { createRoot } from 'react-dom/client';
+
+function Popup()${hasTs ? ': React.JSX.Element' : ''} {
+  return (
+    <section>
+      <h3>${state.projectName}</h3>
+      <p>Extension popup ready.</p>
+    </section>
+  );
+}
+
+const root = document.getElementById('root');
+if (root) createRoot(root).render(<Popup />);`
+                : `document.addEventListener('DOMContentLoaded', () => {
+  console.warn('Popup initialized.');
 });`
         });
     }
@@ -190,9 +217,9 @@ Sitemap: https://${state.projectName}.com/sitemap.xml`
   "version": "0.1.0",
   "identifier": "com.${state.projectName}.app",
   "build": {
-    "beforeDevCommand": "npm run dev",
+    "beforeDevCommand": "${run} dev",
     "devUrl": "http://localhost:5173",
-    "beforeBuildCommand": "npm run build",
+    "beforeBuildCommand": "${run} build",
     "frontendDist": "../dist"
   },
   "app": {
@@ -227,6 +254,15 @@ tauri-build = { version = "2.0.0", features = [] }
 tauri = { version = "2.0.0", features = [] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"`
+        });
+
+        files.push({
+            path: 'src-tauri/build.rs',
+            description: 'Tauri build script',
+            badge: 'Rust',
+            content: `fn main() {
+    tauri_build::build()
+}`
         });
 
         files.push({
@@ -356,7 +392,7 @@ body { min-height: 100vh; background: #0c0f17; color: #f2f4f8; font-family: syst
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="./src/main.${hasTs ? (isReact ? 'tsx' : 'ts') : isReact ? 'jsx' : 'js'}"></script>
+    <script type="module" src="./src/main.${mainExt}"></script>
   </body>
 </html>`
         });
@@ -391,38 +427,102 @@ body { min-height: 100vh; background: #0c0f17; color: #f2f4f8; font-family: syst
             content: `@import './layers.css';\n`
         });
 
-        files.push({
-            path: `src/main.${hasTs ? (isReact ? 'tsx' : 'ts') : isReact ? 'jsx' : 'js'}`,
-            description: 'Client frontend application bootstrap entrypoint',
-            badge: hasTs ? 'TypeScript' : 'JavaScript',
-            content: isReact
-                ? `import React from 'react';
-import { createRoot } from 'react-dom/client';
-import './styles/main.css';
-
-export function App() {
-  return (
-    <main style={{ padding: '2rem', textAlign: 'center' }}>
-      <h1>${state.projectName}</h1>
-      <p>Clean React 19 application running.</p>
-    </main>
-  );
-}
-
-const root = createRoot(document.getElementById('app')!);
-root.render(<App />);`
-                : `import './styles/main.css';
+        const hello = state.projectName;
+        let main = `import './styles/main.css';
 
 const app = document.getElementById('app');
 if (app) {
   app.innerHTML = \`
     <main style="padding: 2rem; text-align: center;">
-      <h1>\${'${state.projectName}'}</h1>
-      <p>Clean Vanilla application running with native Cascade Layers.</p>
+      <h1>${hello}</h1>
+      <p>Vanilla application running with native Cascade Layers.</p>
     </main>
   \`;
-}`
+}`;
+        if (isReact) {
+            main = `import { createRoot } from 'react-dom/client';
+import './styles/main.css';
+
+export function App()${hasTs ? ': React.JSX.Element' : ''} {
+  return (
+    <main style={{ padding: '2rem', textAlign: 'center' }}>
+      <h1>${hello}</h1>
+      <p>React 19 application running.</p>
+    </main>
+  );
+}
+
+const root = document.getElementById('app');
+if (root) createRoot(root).render(<App />);`;
+        } else if (isSolid) {
+            main = `import { render } from 'solid-js/web';
+import './styles/main.css';
+
+function App()${hasTs ? ': JSX.Element' : ''} {
+  return (
+    <main style={{ padding: '2rem', 'text-align': 'center' }}>
+      <h1>${hello}</h1>
+      <p>Solid application running.</p>
+    </main>
+  );
+}
+
+const root = document.getElementById('app');
+if (root) render(() => <App />, root);`;
+            if (hasTs)
+                main = main.replace('import { render }', "import type { JSX } from 'solid-js';\nimport { render }");
+        } else if (isVue) {
+            main = `import { createApp } from 'vue';
+import App from './App.vue';
+import './styles/main.css';
+
+createApp(App).mount('#app');`;
+        } else if (isSvelte) {
+            main = `import { mount } from 'svelte';
+import App from './App.svelte';
+import './styles/main.css';
+
+const target = document.getElementById('app');
+if (target) mount(App, { target });`;
+        }
+        files.push({
+            path: `src/main.${mainExt}`,
+            description: 'Client frontend application bootstrap entrypoint',
+            badge: hasTs ? 'TypeScript' : 'JavaScript',
+            content: main
         });
+
+        if (isVue) {
+            files.push({
+                path: 'src/App.vue',
+                description: 'Root Vue single-file component',
+                badge: 'Vue',
+                content: `<script setup${hasTs ? ' lang="ts"' : ''}>
+const title = '${state.projectName}';
+</script>
+
+<template>
+  <main style="padding: 2rem; text-align: center">
+    <h1>{{ title }}</h1>
+    <p>Vue 3 application running.</p>
+  </main>
+</template>`
+            });
+        } else if (isSvelte) {
+            files.push({
+                path: 'src/App.svelte',
+                description: 'Root Svelte 5 component',
+                badge: 'Svelte',
+                content: `<script${hasTs ? ' lang="ts"' : ''}>
+  const title = '${state.projectName}';
+</script>
+
+<main style="padding: 2rem; text-align: center">
+  <h1>{title}</h1>
+  <p>Svelte 5 application running.</p>
+</main>`
+            });
+        }
     }
 
     return files;

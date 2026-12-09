@@ -10,6 +10,10 @@ export function generateSystemsFiles(state: ScaffolderState): GeneratedFile[] {
     }
 
     const files: GeneratedFile[] = [];
+    const isAxum = state.framework === 'axum';
+    const isActix = state.framework === 'actix-web';
+    const isServer = isAxum || isActix;
+    const name = state.projectName;
 
     if (hasRust && state.archetype !== 'desktop-tauri') {
         files.push({
@@ -22,12 +26,10 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-clap = { version = "4.5", features = ["derive"] }
-tokio = { version = "1.40", features = ["full"] }
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
 anyhow = "1.0"
-
+${isAxum ? 'axum = "0.8"\n' : ''}${isActix ? 'actix-web = "4"\n' : ''}${isServer ? '' : 'clap = { version = "4.5", features = ["derive"] }\n'}serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+${isActix ? '' : 'tokio = { version = "1.40", features = ["full"] }\n'}
 [profile.release]
 opt-level = 3
 lto = true
@@ -36,15 +38,55 @@ panic = "abort"
 strip = true`
         });
 
-        files.push({
-            path: 'src/main.rs',
-            description: 'Rust binary entrypoint with Clap arguments',
-            badge: 'Rust',
-            content: `use anyhow::Result;
+        const test =
+            state.testFramework === 'cargo-test'
+                ? `
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn it_works() {
+        assert_eq!(2 + 2, 4);
+    }
+}`
+                : '';
+        const body = isAxum
+            ? `use axum::{routing::get, Json, Router};
+use serde_json::{json, Value};
+
+async fn health() -> Json<Value> {
+    Json(json!({ "status": "online", "service": "${name}" }))
+}
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    let app = Router::new().route("/health", get(health));
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await?;
+    println!("${name} listening on :3000");
+    axum::serve(listener, app).await?;
+    Ok(())
+}`
+            : isActix
+              ? `use actix_web::{get, App, HttpResponse, HttpServer, Responder};
+
+#[get("/health")]
+async fn health() -> impl Responder {
+    HttpResponse::Ok().json(serde_json::json!({ "status": "online", "service": "${name}" }))
+}
+
+#[actix_web::main]
+async fn main() -> std::io::Result<()> {
+    println!("${name} listening on :3000");
+    HttpServer::new(|| App::new().service(health))
+        .bind(("0.0.0.0", 3000))?
+        .run()
+        .await
+}`
+              : `use anyhow::Result;
 use clap::Parser;
 
 #[derive(Parser, Debug)]
-#[command(name = "${state.projectName}", version = "0.1.0")]
+#[command(name = "${name}", version = "0.1.0")]
 struct Args {
     #[arg(short, long)]
     verbose: bool,
@@ -53,9 +95,16 @@ struct Args {
 #[tokio::main]
 async fn main() -> Result<()> {
     let _args = Args::parse();
-    println!("${state.projectName} online.");
+    println!("${name} online.");
     Ok(())
-}`
+}`;
+        files.push({
+            path: 'src/main.rs',
+            description: isServer
+                ? `Rust ${isAxum ? 'Axum' : 'Actix Web'} server with health endpoint`
+                : 'Rust binary entrypoint with Clap arguments',
+            badge: 'Rust',
+            content: body + test
         });
     }
 

@@ -7,10 +7,10 @@
             class="hb-rail-btn is-in-view"
             data-hb-jump="scaffolder"
             id="hb-rail-scaffolder"
-            title="01 · Project Creator"
+            title="01 · Project Scaffolder"
         >
             <span class="hb-rail-num font-mono">01</span>
-            <span class="hb-rail-label">Create</span>
+            <span class="hb-rail-label">Scaffold</span>
         </button>
         <button
             type="button"
@@ -75,12 +75,7 @@
                             font-family: var(--font-mono);
                         "
                     >
-                        Project creator, IDE benchmark &amp; code comment hygiene studio
-                    </p>
-                    <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.5; max-width: 760px">
-                        I built this to spin up a new project folder with everything it needs in seconds: pick your
-                        languages, tooling and extras in step 01, preview every generated file in step 02, then copy
-                        one terminal script that creates the whole folder. Nothing leaves your browser.
+                        Project scaffolder, IDE benchmark &amp; code comment hygiene studio
                     </p>
                 </div>
             </div>
@@ -101,7 +96,7 @@
                 <div class="select-wrapper">
                     <select id="hb-select-archetype" class="handbook-select">
                         <option value="web-spa" selected>Web Application (SPA / Static / Edge Client)</option>
-                        <option value="fullstack-ssr">Full-Stack Web (Next.js 15 / Astro 5 / Nuxt)</option>
+                        <option value="fullstack-ssr">Full-Stack Web (Next.js 15)</option>
                         <option value="backend-api">Backend REST &amp; Microservice API</option>
                         <option value="python-ml">Python Machine Learning / AI Intelligence</option>
                         <option value="systems-cli">Systems CLI / Low-Latency Daemon</option>
@@ -189,6 +184,18 @@
             </div>
 
             <div class="selector-field">
+                <label for="hb-input-git-remote">GIT REMOTE (OPTIONAL)</label>
+                <input
+                    type="text"
+                    id="hb-input-git-remote"
+                    class="handbook-input"
+                    placeholder="https://github.com/you/repo.git"
+                    spellcheck="false"
+                    autocomplete="off"
+                />
+            </div>
+
+            <div class="selector-field">
                 <label for="hb-select-license">LICENSE</label>
                 <div class="select-wrapper">
                     <select id="hb-select-license" class="handbook-select">
@@ -203,11 +210,11 @@
 
         <!-- LAYER 4: MODULAR CAPABILITY SWITCHES -->
         <div class="features-pill-row">
-            <label class="feature-toggle-label">
+            <label class="feature-toggle-label" id="hb-docker-toggle-wrap">
                 <input type="checkbox" id="hb-opt-docker" class="task-check-custom" />
                 <span>Docker Containerization</span>
             </label>
-            <label class="feature-toggle-label">
+            <label class="feature-toggle-label" id="hb-wslc-toggle-wrap">
                 <input type="checkbox" id="hb-opt-wslc" class="task-check-custom" />
                 <span>WSL Containers (WSLC · Zero Docker)</span>
             </label>
@@ -230,10 +237,6 @@
             <label class="feature-toggle-label">
                 <input type="checkbox" id="hb-opt-gitattributes" class="task-check-custom" />
                 <span>Line-Ending Guard (.gitattributes)</span>
-            </label>
-            <label class="feature-toggle-label">
-                <input type="checkbox" id="hb-opt-repomix" class="task-check-custom" />
-                <span>Repomix AI Context (repomix.config.json)</span>
             </label>
             <label class="feature-toggle-label">
                 <input type="checkbox" id="hb-opt-dependabot" class="task-check-custom" />

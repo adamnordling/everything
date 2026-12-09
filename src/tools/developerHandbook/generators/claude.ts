@@ -1,9 +1,10 @@
 import type { GeneratedFile, ScaffolderState } from '../types';
+import { jsPm } from './js';
 
 /** Commands for the project's stack, used in CLAUDE.md and the permission allowlist. */
 function stackCommands(state: ScaffolderState): { rows: [string, string][]; denyTools: string[] } {
     const l = state.languages;
-    const pm = state.packageManager;
+    const pm = jsPm(state);
     if (l.includes('typescript') || l.includes('javascript')) {
         const run = pm === 'npm' ? 'npm run' : pm;
         const rows: [string, string][] = [
@@ -12,25 +13,66 @@ function stackCommands(state: ScaffolderState): { rows: [string, string][]; deny
             ['Build', `${run} build`]
         ];
         if (state.linter !== 'none') rows.push(['Lint', `${run} lint`]);
-        if (state.testFramework !== 'none') rows.push(['Test', `${run} test`]);
+        if (state.languages.includes('typescript')) rows.push(['Typecheck', `${run} typecheck`]);
+        if (state.testFramework === 'vitest') rows.push(['Test', `${run} test`]);
+        if (state.testFramework === 'playwright') rows.push(['E2E tests', `${run} test:e2e`]);
         return { rows, denyTools: ['npm', 'npx', 'pnpm', 'yarn', 'bun', 'eslint', 'tsc'] };
     }
     if (l.includes('python')) {
         return {
-            rows: [['Install', 'uv sync'], ['Run', 'uv run python -m app'], ['Test', 'uv run pytest'], ['Lint', 'uv run ruff check .']],
+            rows: [
+                ['Install', 'uv sync'],
+                ['Run', 'uv run python -m app'],
+                ['Test', 'uv run pytest'],
+                ['Lint', 'uv run ruff check .']
+            ],
             denyTools: ['uv', 'pip', 'pytest', 'ruff', 'mypy']
         };
     }
     if (l.includes('rust')) {
-        return { rows: [['Build', 'cargo build'], ['Test', 'cargo test'], ['Lint', 'cargo clippy']], denyTools: ['cargo'] };
+        return {
+            rows: [
+                ['Build', 'cargo build'],
+                ['Test', 'cargo test'],
+                ['Lint', 'cargo clippy']
+            ],
+            denyTools: ['cargo']
+        };
     }
     if (l.includes('go')) {
-        return { rows: [['Build', 'go build ./...'], ['Test', 'go test ./...']], denyTools: ['go'] };
+        return {
+            rows: [
+                ['Build', 'go build ./...'],
+                ['Test', 'go test ./...']
+            ],
+            denyTools: ['go']
+        };
     }
-    return { rows: [['Build', '<build command>'], ['Test', '<test command>']], denyTools: [] };
+    return {
+        rows: [
+            ['Build', '<build command>'],
+            ['Test', '<test command>']
+        ],
+        denyTools: []
+    };
 }
 
-const GIT_WRITE = ['add', 'commit', 'push', 'pull', 'fetch', 'reset', 'rebase', 'merge', 'cherry-pick', 'clean', 'checkout', 'switch', 'restore', 'stash'];
+const GIT_WRITE = [
+    'add',
+    'commit',
+    'push',
+    'pull',
+    'fetch',
+    'reset',
+    'rebase',
+    'merge',
+    'cherry-pick',
+    'clean',
+    'checkout',
+    'switch',
+    'restore',
+    'stash'
+];
 const SECRET_FILES = ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*secret*', '**/*credential*', '~/.ssh/**'];
 const NOISE = ['node_modules', '.git', 'dist', 'build', 'target', '__pycache__', '.venv', 'vendor'];
 
@@ -68,11 +110,15 @@ ${rows.map(([k, v]) => `- ${k}: \`${v}\``).join('\n')}
 - Never hardcode secrets; read them from the environment.
 `;
 
-    const denyBash = [
-        ...GIT_WRITE.map(g => `Bash(git ${g} *)`),
-        ...denyTools.map(t => `Bash(${t} *)`)
-    ];
-    const denyRead = [...SECRET_FILES, ...NOISE.map(n => `**/${n}/**`), '**/*.lock', '**/package-lock.json', '**/*.min.js', '**/*.map'].map(g => `Read(${g})`);
+    const denyBash = [...GIT_WRITE.map(g => `Bash(git ${g} *)`), ...denyTools.map(t => `Bash(${t} *)`)];
+    const denyRead = [
+        ...SECRET_FILES,
+        ...NOISE.map(n => `**/${n}/**`),
+        '**/*.lock',
+        '**/package-lock.json',
+        '**/*.min.js',
+        '**/*.map'
+    ].map(g => `Read(${g})`);
 
     const settings = `{
   "$schema": "https://json.schemastore.org/claude-code-settings.json",

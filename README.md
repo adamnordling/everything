@@ -165,7 +165,6 @@ Metadata viewer? I preview? Eller kanske bara I media convert elr något, hidden
 Character word counter, lore ipsum generator in that? Text extractor?✔️✔️✔️✔️✔️✔️
 Add dns lookup where ip is. Add unblur button, show normal dns or quad (and explanation of them)
 Dns propagation??
-Url wxpander shortener?
 
 Stopwatch/ alarm with/sounds under time??✔️✔️✔️✔️✔️✔️
 
@@ -194,3 +193,13 @@ med claude code uber:
 Gå igenom hela din sida - mistakes? Design? Fixa det. clean u p code, gör sidan snabbare, allt sånt
 research, is all im using perfect? new vite, old vite, installation depecnecides, pacakge json, vite, eslint, tech stack, code strucutre, code? ALLT
 Gå igenom varje tool, vad saknas, vad är limited? Windows playbook is a big deal här.
+DNS propagation: I'd skip it. A browser can't query authoritative servers worldwide, so it would only compare a handful of public resolvers. A DNS lookup tool is better: A, AAAA, MX, TXT, NS, CNAME, SPF/DMARC and DNSSEC through DoH resolvers.
+
+- DNS speed test: possible and fun. Time a DoH query to Cloudflare, Google, Quad9, AdGuard and others and rank them. It measures from your browser over HTTPS, which isn't your system's DNS but is a fair comparison. It would fit as a "DNS race" tab in the Subnet tool or the speed test.
+- Security tools worth adding:
+- A password and passphrase generator with entropy, plus a breach-check using k-anonymity (only 5 hash characters leave the browser).
+- A JWT decoder and a security-headers analyser that explains each header.
+- A TOTP and 2FA code tester.
+- A certificate or CSR decoder, and a secrets and .env leak scanner.
+- Hash Studio already covers hashing.
+- Other ideas for the suite: a regex tester, JSON/YAML/TOML converter, cron explainer, diff/merge, markdown editor, unit and timezone converters, and a QR scanner.

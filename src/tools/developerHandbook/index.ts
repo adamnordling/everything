@@ -16,8 +16,10 @@ import {
     getDefaultState,
     getFrameworkOptions,
     getLinterOptions,
-    getTestingOptions
+    getTestingOptions,
+    gitRemoteUrl
 } from './handbookData';
+import { supportsContainers } from './generators/devops';
 import { IDE_TIER_DATABASE, type IdeDetail } from './ideData';
 import template from './handbookView.html?raw';
 import './handbook.css';
@@ -62,6 +64,7 @@ export function initDeveloperHandbook(): void {
     };
 
     const nameInput = document.getElementById('hb-input-project-name') as HTMLInputElement | null;
+    const remoteInput = document.getElementById('hb-input-git-remote') as HTMLInputElement | null;
     const archSelect = document.getElementById('hb-select-archetype') as HTMLSelectElement | null;
     const frameworkSelect = document.getElementById('hb-select-framework') as HTMLSelectElement | null;
     const bundlerSelect = document.getElementById('hb-select-bundler') as HTMLSelectElement | null;
@@ -79,7 +82,6 @@ export function initDeveloperHandbook(): void {
     const optEnv = document.getElementById('hb-opt-env') as HTMLInputElement | null;
     const optEditorConfig = document.getElementById('hb-opt-editorconfig') as HTMLInputElement | null;
     const optGitAttributes = document.getElementById('hb-opt-gitattributes') as HTMLInputElement | null;
-    const optRepomix = document.getElementById('hb-opt-repomix') as HTMLInputElement | null;
     const optDependabot = document.getElementById('hb-opt-dependabot') as HTMLInputElement | null;
     const optClaude = document.getElementById('hb-opt-claude') as HTMLInputElement | null;
     const headersToggleWrap = document.getElementById('hb-headers-toggle-wrap');
@@ -195,6 +197,12 @@ export function initDeveloperHandbook(): void {
         if (!dbOptions.some(d => d.value === state.database)) {
             state.database = 'none';
         }
+
+        const containersOk = supportsContainers(state);
+        ['hb-docker-toggle-wrap', 'hb-wslc-toggle-wrap'].forEach(id => {
+            const wrap = document.getElementById(id);
+            if (wrap) wrap.style.display = containersOk ? 'flex' : 'none';
+        });
 
         if (headersToggleWrap) {
             headersToggleWrap.style.display = isWeb ? 'flex' : 'none';
@@ -420,6 +428,7 @@ export function initDeveloperHandbook(): void {
     }
 
     if (nameInput) nameInput.value = state.projectName;
+    if (remoteInput) remoteInput.value = state.gitRemote;
     if (archSelect) archSelect.value = state.archetype;
     if (pmSelect) pmSelect.value = state.packageManager;
     if (licenseSelect) licenseSelect.value = state.license;
@@ -430,7 +439,6 @@ export function initDeveloperHandbook(): void {
     if (optEnv) optEnv.checked = state.includeEnvExample;
     if (optEditorConfig) optEditorConfig.checked = state.includeEditorConfig;
     if (optGitAttributes) optGitAttributes.checked = state.includeGitAttributes;
-    if (optRepomix) optRepomix.checked = state.includeRepomix;
     if (optDependabot) optDependabot.checked = state.includeDependabot;
     if (optClaude) optClaude.checked = state.includeClaude;
 
@@ -449,6 +457,13 @@ export function initDeveloperHandbook(): void {
             persist();
             renderAll();
         });
+    });
+
+    remoteInput?.addEventListener('input', () => {
+        state.gitRemote = remoteInput.value.trim();
+        remoteInput.setAttribute('aria-invalid', String(state.gitRemote !== '' && !gitRemoteUrl(state)));
+        persist();
+        renderAll();
     });
 
     nameInput?.addEventListener('input', () => {
@@ -572,12 +587,6 @@ export function initDeveloperHandbook(): void {
 
     optGitAttributes?.addEventListener('change', () => {
         state.includeGitAttributes = optGitAttributes.checked;
-        persist();
-        renderAll();
-    });
-
-    optRepomix?.addEventListener('change', () => {
-        state.includeRepomix = optRepomix.checked;
         persist();
         renderAll();
     });

@@ -24,10 +24,15 @@ export function getDefaultState(): ScaffolderState {
         includeEnvExample: false,
         includeEditorConfig: false,
         includeGitAttributes: false,
-        includeRepomix: false,
         includeDependabot: false,
-        includeClaude: false
+        includeClaude: false,
+        gitRemote: ''
     };
+}
+
+/** React variants: web SPA, Tauri and extension popups all render with React. */
+export function isReactFramework(framework: string): boolean {
+    return framework === 'react' || framework === 'tauri-react' || framework === 'extension-mv3-react';
 }
 
 export function getFrameworkOptions(archetype: Archetype, languages: LanguageId[]): OptionItem[] {
@@ -44,12 +49,7 @@ export function getFrameworkOptions(archetype: Archetype, languages: LanguageId[
             { value: 'solid', label: 'Solid.js (Fine-grained Reactivity)' }
         );
     } else if (archetype === 'fullstack-ssr') {
-        list.push(
-            { value: 'nextjs', label: 'Next.js 15 (App Router Server Components)' },
-            { value: 'astro', label: 'Astro 5 (Content & Islands Architecture)' },
-            { value: 'nuxt', label: 'Nuxt 3 (Full-Stack Vue)' },
-            { value: 'sveltekit', label: 'SvelteKit (Edge/SSR Full-Stack)' }
-        );
+        list.push({ value: 'nextjs', label: 'Next.js 15 (App Router Server Components)' });
     } else if (archetype === 'backend-api') {
         if (hasJs) {
             list.push(
@@ -59,10 +59,7 @@ export function getFrameworkOptions(archetype: Archetype, languages: LanguageId[
             );
         }
         if (hasPython) {
-            list.push(
-                { value: 'fastapi', label: 'FastAPI (High-Performance Async Python)' },
-                { value: 'django-ninja', label: 'Django Ninja (Type-Hinted Django REST)' }
-            );
+            list.push({ value: 'fastapi', label: 'FastAPI (High-Performance Async Python)' });
         }
         if (hasRust) {
             list.push(
@@ -87,10 +84,7 @@ export function getFrameworkOptions(archetype: Archetype, languages: LanguageId[
             { value: 'extension-mv3-react', label: 'Manifest V3 React Popup' }
         );
     } else if (archetype === 'library-package') {
-        list.push(
-            { value: 'tsup-lib', label: 'tsup (Dual ESM + CJS Universal Library)' },
-            { value: 'rollup-lib', label: 'Rollup (Plugin Tree-Shaken Library)' }
-        );
+        list.push({ value: 'tsup-lib', label: 'tsup (Dual ESM + CJS Universal Library)' });
     }
 
     return list;
@@ -106,11 +100,15 @@ export function getBuildEngineOptions(archetype: Archetype, languages: LanguageI
     if (archetype === 'fullstack-ssr') {
         list.push({ value: 'next-turbopack', label: 'Turbopack (Next.js Native)' });
     }
-    if (hasJs && archetype !== 'fullstack-ssr') {
+    if (hasJs && archetype === 'backend-api') {
         list.push(
-            { value: 'vite', label: 'Vite 8.x (ESM Development & Rollup Build)' },
+            { value: 'node', label: 'Node.js (tsx watch + tsc)' },
             { value: 'bun', label: 'Bun (All-in-One Engine & Runtime)' }
         );
+    } else if (hasJs && archetype === 'library-package') {
+        list.push({ value: 'tsup', label: 'tsup (esbuild Dual ESM + CJS Bundler)' });
+    } else if (hasJs && archetype !== 'fullstack-ssr') {
+        list.push({ value: 'vite', label: 'Vite 8.x (ESM Development & Rollup Build)' });
     }
     if (hasPython) {
         list.push({ value: 'uv', label: 'uv (Astral Ultra-Fast Python Packaging)' });

@@ -32,9 +32,9 @@ export interface ScaffolderState {
     includeEnvExample: boolean;
     includeEditorConfig: boolean;
     includeGitAttributes: boolean;
-    includeRepomix: boolean;
     includeDependabot: boolean;
     includeClaude: boolean;
+    gitRemote: string;
 }
 
 export interface GeneratedFile {
