@@ -19,7 +19,8 @@ const VALID_VIEWS = new Set([
     'tool-qr',
     'tool-preview',
     'tool-timer',
-    'tool-text'
+    'tool-text',
+    'tool-network'
 ]);
 
 interface NavState {
@@ -116,6 +117,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     const viewPreview = req('#view-tool-preview');
     const viewTimer = req('#view-tool-timer');
     const viewText = req('#view-tool-text');
+    const viewNetwork = req('#view-tool-network');
 
     navButtons.forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
@@ -135,6 +137,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     viewPreview.style.display = 'none';
     viewTimer.style.display = 'none';
     viewText.style.display = 'none';
+    viewNetwork.style.display = 'none';
 
     if (safeView === 'tool-youtube') {
         viewYoutube.style.display = 'flex';
@@ -188,6 +191,10 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
         viewText.style.display = 'flex';
         const { initTextToolkit } = await import('../tools/textToolkit/index');
         initTextToolkit();
+    } else if (safeView === 'tool-network') {
+        viewNetwork.style.display = 'flex';
+        const { initSubnetEngine } = await import('../tools/subnetEngine/index');
+        initSubnetEngine();
     } else {
         viewDashboard.style.display = 'block';
     }
@@ -222,6 +229,7 @@ function preloadView(targetView: string): void {
     else if (targetView === 'tool-preview') void import('../tools/filePreviewer/index');
     else if (targetView === 'tool-timer') void import('../tools/timer/index');
     else if (targetView === 'tool-text') void import('../tools/textToolkit/index');
+    else if (targetView === 'tool-network') void import('../tools/subnetEngine/index');
 }
 export function initRouter(): void {
     if ('scrollRestoration' in history) {
