@@ -2475,7 +2475,9 @@ function svgKeys(keys: string[], caption?: string): string {
         return cap + plus;
     });
     if (caption) {
-        parts.push(`<text x="160" y="78" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="var(--text-secondary)">${esc(caption)}</text>`);
+        parts.push(
+            `<text x="160" y="78" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" fill="var(--text-secondary)">${esc(caption)}</text>`
+        );
     }
     return wrapSvg(parts.join(''), `Keys: ${keys.join(' ')}`);
 }

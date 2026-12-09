@@ -110,6 +110,7 @@
                             "Text Toolkit: word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff",
                             "Subnet and CIDR Engine: IPv4 and IPv6 calculator, subnet splitter, VLSM planner and CIDR aggregation",
                             "Image Studio: background remover and image colour picker with palette extraction, contrast checker and eyedropper",
+                            "Tokens and Secrets: JWT decoder and verifier, 2FA TOTP code generator, password and passphrase generator with breach check, keys, UUIDs and encoders",
                             "DNS Lookup: DNS records, resolver comparison, domain email and DNSSEC health check, and a DNS speed race",
                             "Randomizer: 3D dice roller, spin wheel, coin flip, random numbers and lottery picks, team maker, cards and magic 8-ball",
                             "Timer: countdown, Pomodoro and stopwatch with alarm sounds, mute, notifications and background accuracy",
@@ -522,6 +523,27 @@
                             </svg>
                         </span>
                         <span>DNS Lookup</span>
+                    </button>
+
+                    <button type="button" class="nav-item" data-view="tool-tokens">
+                        <span class="nav-icon-badge">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <circle cx="8" cy="15" r="4"></circle>
+                                <path d="M10.85 12.15 19 4"></path>
+                                <path d="M18 5l3 3"></path>
+                                <path d="M15 8l3 3"></path>
+                            </svg>
+                        </span>
+                        <span>Tokens &amp; Secrets</span>
                     </button>
 
                     <div class="nav-section-title">PRODUCTIVITY &amp; FUN</div>
@@ -1590,6 +1612,8 @@
                     <div class="view-panel" id="view-tool-random"></div>
 
                     <div class="view-panel" id="view-tool-dns"></div>
+
+                    <div class="view-panel" id="view-tool-tokens"></div>
 
                     <!-- MODAL: WORLD MAP -->
                     <div class="modal-backdrop" id="modal-weather-loc">

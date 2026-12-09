@@ -23,7 +23,8 @@ const VALID_VIEWS = new Set([
     'tool-network',
     'tool-image',
     'tool-random',
-    'tool-dns'
+    'tool-dns',
+    'tool-tokens'
 ]);
 
 interface NavState {
@@ -124,6 +125,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     const viewImage = req('#view-tool-image');
     const viewRandom = req('#view-tool-random');
     const viewDns = req('#view-tool-dns');
+    const viewTokens = req('#view-tool-tokens');
 
     navButtons.forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
@@ -147,6 +149,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     viewImage.style.display = 'none';
     viewRandom.style.display = 'none';
     viewDns.style.display = 'none';
+    viewTokens.style.display = 'none';
 
     if (safeView === 'tool-youtube') {
         viewYoutube.style.display = 'flex';
@@ -216,6 +219,10 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
         viewDns.style.display = 'flex';
         const { initDnsLookup } = await import('../tools/dnsLookup/index');
         initDnsLookup();
+    } else if (safeView === 'tool-tokens') {
+        viewTokens.style.display = 'flex';
+        const { initTokenLab } = await import('../tools/tokenLab/index');
+        initTokenLab();
     } else {
         viewDashboard.style.display = 'block';
     }
@@ -254,6 +261,7 @@ function preloadView(targetView: string): void {
     else if (targetView === 'tool-image') void import('../tools/imageStudio/index');
     else if (targetView === 'tool-random') void import('../tools/randomizer/index');
     else if (targetView === 'tool-dns') void import('../tools/dnsLookup/index');
+    else if (targetView === 'tool-tokens') void import('../tools/tokenLab/index');
 }
 export function initRouter(): void {
     if ('scrollRestoration' in history) {
