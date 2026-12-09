@@ -1,4 +1,4 @@
-import { copyText } from '../../core/dom';
+import { copyText, req } from '../../core/dom';
 import { button, el, wait } from '../randomizer/ui';
 import { RESOLVERS, ping, type Resolver } from './doh';
 
@@ -48,11 +48,10 @@ export function mountRace(host: HTMLElement): void {
         </div>
         <div class="dn-card"><div class="dn-status font-mono" id="dn-race-status">Ready when you are.</div><div class="dn-lanes" id="dn-lanes"></div></div>
         <div id="dn-race-out"></div>`;
-    const actions = host.querySelector<HTMLElement>('.dn-race-actions');
-    const status = host.querySelector<HTMLElement>('#dn-race-status');
-    const lanesHost = host.querySelector<HTMLElement>('#dn-lanes');
-    const out = host.querySelector<HTMLElement>('#dn-race-out');
-    if (!actions || !status || !lanesHost || !out) return;
+    const actions = req('.dn-race-actions', host);
+    const status = req('#dn-race-status', host);
+    const lanesHost = req('#dn-lanes', host);
+    const out = req('#dn-race-out', host);
 
     const start = button('Start the race', 'btn-action-pill highlight', () => void race());
     const stop = button('Stop', 'btn-action-pill', () => ctrl?.abort());

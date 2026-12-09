@@ -284,6 +284,13 @@ export function initRouter(): void {
         });
     });
 
+    $('#btn-mobile-home')?.addEventListener('click', () => {
+        void switchView('dashboard', false).then(() => {
+            window.scrollTo({ top: 0 });
+            $('#main-stage')?.scrollTo({ top: 0 });
+        });
+    });
+
     $('#btn-mobile-menu')?.addEventListener('click', e => {
         e.stopPropagation();
         openMobileDrawer();

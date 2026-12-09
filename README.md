@@ -178,15 +178,9 @@ Home button mobile klicka på everything wller home till höger
 Kolla it tools sidan
 Specific docker run command on docker generation
 
-Dns test i speedtest? Vilken är snabbast? Gör det någok skillnad om du kör testet med ett annat dns?
-Drag right to get hamburger menu up?✔️
 Mobil tool bakgrund har konstig opacity, ska vara samma som footer
 
-Tuesday date är inte perfekt under klockan... passar inte
-Visa både sunset och sun up? Mobilen och datorn
 Kolla alla tools mobile o fixa css
-
-developer handbook och flashcards claude
 
 med claude code uber:
 

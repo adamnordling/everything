@@ -85,6 +85,8 @@
         .dn-studio::before,
         .tk-studio::before {
             box-shadow: none;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
         }
     }
 
@@ -249,7 +251,6 @@
     .mobile-actions {
         display: flex;
         align-items: center;
-        gap: 8px;
     }
 
     /* BACKDROP */
@@ -258,8 +259,6 @@
         position: fixed;
         inset: 0;
         background: rgba(6, 11, 24, 0.4);
-        -webkit-backdrop-filter: blur(8px);
-        backdrop-filter: blur(8px);
         z-index: 998;
         pointer-events: none;
     }
@@ -1060,13 +1059,11 @@
             transform: translateX(-100%);
             transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
             box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
-            background: var(--bg-mobile-drawer) !important;
+            background: var(--bg-canvas) !important;
             border-right: 1px solid var(--border-subtle);
         }
         .app-sidebar.drawer-open {
             transform: translateX(0) !important;
-            -webkit-backdrop-filter: blur(22px) saturate(140%);
-            backdrop-filter: blur(22px) saturate(140%);
         }
         .sidebar-nav {
             overflow-y: auto;
