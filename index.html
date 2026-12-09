@@ -107,6 +107,7 @@
                             "Windows 10/11 optimization playbook",
                             "yt-dlp command builder with stream slicing and volume gain",
                             "Favicon Studio: ICO, SVG, PNG, Apple and Android icon ZIP with manifest, or design one in-app",
+                            "Timer: countdown, Pomodoro and stopwatch with alarm sounds, mute, notifications and background accuracy",
                             "File Previewer: CSV, JSON, XML, Markdown, text and image metadata side by side with the raw file",
                             "QR Code Studio: URL, Wi-Fi, contact, email, SMS and location codes with styling, logo, PNG and SVG export",
                             "Dashboard: clock and timezone converter, weather, calendar, tasks, routines, water tracker"
@@ -428,6 +429,26 @@
                             </svg>
                         </span>
                         <span>SHA &amp; Hash Calculator</span>
+                    </button>
+
+                    <button type="button" class="nav-item" data-view="tool-timer">
+                        <span class="nav-icon-badge">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <circle cx="12" cy="13" r="8"></circle>
+                                <polyline points="12 9 12 13 14.5 14.5"></polyline>
+                                <line x1="9" y1="2" x2="15" y2="2"></line>
+                            </svg>
+                        </span>
+                        <span>Timer</span>
                     </button>
 
                     <button type="button" class="nav-item" data-view="tool-winopt">
@@ -1454,6 +1475,8 @@
                     <div class="view-panel" id="view-tool-qr"></div>
 
                     <div class="view-panel" id="view-tool-preview"></div>
+
+                    <div class="view-panel" id="view-tool-timer"></div>
 
                     <!-- MODAL: WORLD MAP -->
                     <div class="modal-backdrop" id="modal-weather-loc">

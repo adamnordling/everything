@@ -17,7 +17,8 @@ const VALID_VIEWS = new Set([
     'tool-ogmaker',
     'tool-favicon',
     'tool-qr',
-    'tool-preview'
+    'tool-preview',
+    'tool-timer'
 ]);
 
 interface NavState {
@@ -112,6 +113,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     const viewFavicon = req('#view-tool-favicon');
     const viewQr = req('#view-tool-qr');
     const viewPreview = req('#view-tool-preview');
+    const viewTimer = req('#view-tool-timer');
 
     navButtons.forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
@@ -129,6 +131,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     viewFavicon.style.display = 'none';
     viewQr.style.display = 'none';
     viewPreview.style.display = 'none';
+    viewTimer.style.display = 'none';
 
     if (safeView === 'tool-youtube') {
         viewYoutube.style.display = 'flex';
@@ -174,6 +177,10 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
         viewPreview.style.display = 'flex';
         const { initFilePreviewer } = await import('../tools/filePreviewer/index');
         initFilePreviewer();
+    } else if (safeView === 'tool-timer') {
+        viewTimer.style.display = 'flex';
+        const { initTimer } = await import('../tools/timer/index');
+        initTimer();
     } else {
         viewDashboard.style.display = 'block';
     }
@@ -206,6 +213,7 @@ function preloadView(targetView: string): void {
     else if (targetView === 'tool-favicon') void import('../tools/faviconStudio/index');
     else if (targetView === 'tool-qr') void import('../tools/qrStudio/index');
     else if (targetView === 'tool-preview') void import('../tools/filePreviewer/index');
+    else if (targetView === 'tool-timer') void import('../tools/timer/index');
 }
 export function initRouter(): void {
     if ('scrollRestoration' in history) {

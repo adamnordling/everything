@@ -21,7 +21,8 @@
     .og-studio-container,
     .fav-studio,
     .qr-studio,
-    .pv-studio {
+    .pv-studio,
+    .tm-studio {
         position: relative;
         padding: 18px;
         border-radius: 12px;
@@ -37,7 +38,8 @@
     .og-studio-container::before,
     .fav-studio::before,
     .qr-studio::before,
-    .pv-studio::before {
+    .pv-studio::before,
+    .tm-studio::before {
         content: '';
         position: absolute;
         inset: 0;
@@ -61,7 +63,8 @@
         .og-studio-container,
         .fav-studio,
         .qr-studio,
-        .pv-studio {
+        .pv-studio,
+        .tm-studio {
             padding: 12px;
             border-radius: 10px;
         }
