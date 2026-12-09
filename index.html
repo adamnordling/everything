@@ -107,6 +107,7 @@
                             "Windows 10/11 optimization playbook",
                             "yt-dlp command builder with stream slicing and volume gain",
                             "Favicon Studio: ICO, SVG, PNG, Apple and Android icon ZIP with manifest, or design one in-app",
+                            "File Previewer: CSV, JSON, XML, Markdown, text and image metadata side by side with the raw file",
                             "QR Code Studio: URL, Wi-Fi, contact, email, SMS and location codes with styling, logo, PNG and SVG export",
                             "Dashboard: clock and timezone converter, weather, calendar, tasks, routines, water tracker"
                         ]
@@ -334,6 +335,27 @@
                             </svg>
                         </span>
                         <span>Favicon Studio</span>
+                    </button>
+
+                    <button type="button" class="nav-item" data-view="tool-preview">
+                        <span class="nav-icon-badge">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 3 14 8 19 8"></polyline>
+                                <circle cx="11.5" cy="14" r="2.5"></circle>
+                                <line x1="13.5" y1="16" x2="16" y2="18.5"></line>
+                            </svg>
+                        </span>
+                        <span>File Previewer</span>
                     </button>
 
                     <button type="button" class="nav-item" data-view="tool-media">
@@ -1430,6 +1452,8 @@
                     <div class="view-panel" id="view-tool-favicon"></div>
 
                     <div class="view-panel" id="view-tool-qr"></div>
+
+                    <div class="view-panel" id="view-tool-preview"></div>
 
                     <!-- MODAL: WORLD MAP -->
                     <div class="modal-backdrop" id="modal-weather-loc">
