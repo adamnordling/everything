@@ -25,7 +25,8 @@
     .tm-studio,
     .tx-studio,
     .sn-studio,
-    .im-studio {
+    .im-studio,
+    .rd-studio {
         position: relative;
         padding: 18px;
         border-radius: 12px;
@@ -45,7 +46,8 @@
     .tm-studio::before,
     .tx-studio::before,
     .sn-studio::before,
-    .im-studio::before {
+    .im-studio::before,
+    .rd-studio::before {
         content: '';
         position: absolute;
         inset: 0;
@@ -73,7 +75,8 @@
         .tm-studio,
         .tx-studio,
         .sn-studio,
-        .im-studio {
+        .im-studio,
+        .rd-studio {
             padding: 12px;
             border-radius: 10px;
         }

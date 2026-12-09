@@ -21,7 +21,8 @@ const VALID_VIEWS = new Set([
     'tool-timer',
     'tool-text',
     'tool-network',
-    'tool-image'
+    'tool-image',
+    'tool-random'
 ]);
 
 interface NavState {
@@ -120,6 +121,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     const viewText = req('#view-tool-text');
     const viewNetwork = req('#view-tool-network');
     const viewImage = req('#view-tool-image');
+    const viewRandom = req('#view-tool-random');
 
     navButtons.forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
@@ -141,6 +143,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     viewText.style.display = 'none';
     viewNetwork.style.display = 'none';
     viewImage.style.display = 'none';
+    viewRandom.style.display = 'none';
 
     if (safeView === 'tool-youtube') {
         viewYoutube.style.display = 'flex';
@@ -202,6 +205,10 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
         viewImage.style.display = 'flex';
         const { initImageStudio } = await import('../tools/imageStudio/index');
         initImageStudio();
+    } else if (safeView === 'tool-random') {
+        viewRandom.style.display = 'flex';
+        const { initRandomizer } = await import('../tools/randomizer/index');
+        initRandomizer();
     } else {
         viewDashboard.style.display = 'block';
     }
@@ -238,6 +245,7 @@ function preloadView(targetView: string): void {
     else if (targetView === 'tool-text') void import('../tools/textToolkit/index');
     else if (targetView === 'tool-network') void import('../tools/subnetEngine/index');
     else if (targetView === 'tool-image') void import('../tools/imageStudio/index');
+    else if (targetView === 'tool-random') void import('../tools/randomizer/index');
 }
 export function initRouter(): void {
     if ('scrollRestoration' in history) {

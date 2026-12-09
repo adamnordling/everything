@@ -186,6 +186,7 @@ export async function renderDns(chip: HTMLElement, card: HTMLElement, userIsp: s
         title = 'Custom or unrecognised DNS';
         blurb = 'A resolver that is not one of the well-known public services. This could be a company network, a VPN, a self-hosted resolver or a smaller provider.';
         rows.push(['Seen by this site', `${r.ip} (${r.geo || 'unknown operator'})`]);
+        rows.push(['Note', 'Public DNS services often run their servers inside other companies\' data centres, so the name shown can be the host rather than the brand. If you set Quad9, AdGuard or similar yourself, this is probably it. Quad9 users can confirm at on.quad9.net.']);
         copy = r.ip;
         chip.textContent = r.geo ? r.geo.split(' - ').pop() || 'Custom' : 'Custom';
     } else {

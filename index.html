@@ -110,6 +110,7 @@
                             "Text Toolkit: word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff",
                             "Subnet and CIDR Engine: IPv4 and IPv6 calculator, subnet splitter, VLSM planner and CIDR aggregation",
                             "Image Studio: background remover and image colour picker with palette extraction, contrast checker and eyedropper",
+                            "Randomizer: 3D dice roller, spin wheel, coin flip, random numbers and lottery picks, team maker, cards and magic 8-ball",
                             "Timer: countdown, Pomodoro and stopwatch with alarm sounds, mute, notifications and background accuracy",
                             "File Previewer: CSV, JSON, XML, Markdown, text and image metadata side by side with the raw file",
                             "QR Code Studio: URL, Wi-Fi, contact, email, SMS and location codes with styling, logo, PNG and SVG export",
@@ -498,7 +499,30 @@
                         <span>Subnet &amp; CIDR Engine</span>
                     </button>
 
-                    <div class="nav-section-title">PRODUCTIVITY</div>
+                    <div class="nav-section-title">PRODUCTIVITY &amp; FUN</div>
+                    <button type="button" class="nav-item" data-view="tool-random">
+                        <span class="nav-icon-badge">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                                <circle cx="8" cy="8" r="1" fill="currentColor"></circle>
+                                <circle cx="16" cy="8" r="1" fill="currentColor"></circle>
+                                <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
+                                <circle cx="8" cy="16" r="1" fill="currentColor"></circle>
+                                <circle cx="16" cy="16" r="1" fill="currentColor"></circle>
+                            </svg>
+                        </span>
+                        <span>Randomizer</span>
+                    </button>
+
                     <button type="button" class="nav-item" data-view="tool-timer">
                         <span class="nav-icon-badge">
                             <svg
@@ -1521,6 +1545,8 @@
                     <div class="view-panel" id="view-tool-network"></div>
 
                     <div class="view-panel" id="view-tool-image"></div>
+
+                    <div class="view-panel" id="view-tool-random"></div>
 
                     <!-- MODAL: WORLD MAP -->
                     <div class="modal-backdrop" id="modal-weather-loc">

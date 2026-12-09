@@ -167,8 +167,8 @@ Add dns lookup where ip is. Add unblur button, show normal dns or quad (and expl
 Dns propagation??
 Url wxpander shortener?
 
-Stopwatch/ alarm with/sounds under time?
-qr code på sin og image?
+Stopwatch/ alarm with/sounds under time??✔️✔️✔️✔️✔️✔️
+
 Diceroller. Random test generatoe, välja mellan olika typ races i wow lol
 Diceroller ska ha random name geneeatoe random generatoe
 
@@ -192,4 +192,5 @@ developer handbook och flashcards claude
 med claude code uber:
 
 Gå igenom hela din sida - mistakes? Design? Fixa det. clean u p code, gör sidan snabbare, allt sånt
+research, is all im using perfect? new vite, old vite, installation depecnecides, pacakge json, vite, eslint, tech stack, code strucutre, code? ALLT
 Gå igenom varje tool, vad saknas, vad är limited? Windows playbook is a big deal här.
