@@ -898,6 +898,7 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
     calendarBox?.addEventListener(
         'wheel',
         (e: WheelEvent): void => {
+            if (window.matchMedia('(max-width: 768px)').matches) return;
             const primaryDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
             if (Math.abs(primaryDelta) < 4) return;
             e.preventDefault();
@@ -909,6 +910,29 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
             shiftMonth(primaryDelta > 0 ? 1 : -1);
         },
         { passive: false }
+    );
+
+    // Touch: horizontal swipe flips months (like the weather strip); vertical drags keep scrolling the page.
+    let touchX = 0;
+    let touchY = 0;
+    calendarBox?.addEventListener(
+        'touchstart',
+        (e: TouchEvent): void => {
+            touchX = e.touches[0].clientX;
+            touchY = e.touches[0].clientY;
+        },
+        { passive: true }
+    );
+    calendarBox?.addEventListener(
+        'touchend',
+        (e: TouchEvent): void => {
+            const dx = e.changedTouches[0].clientX - touchX;
+            const dy = e.changedTouches[0].clientY - touchY;
+            // Long right swipes (>= 110px) belong to the drawer gesture.
+            if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || dx >= 110) return;
+            shiftMonth(dx < 0 ? 1 : -1);
+        },
+        { passive: true }
     );
 
     // Arrow key navigation when Calendar has focus (auto-rolls into next/prev month!)

@@ -1504,13 +1504,13 @@
                                 <span class="brand-divider" aria-hidden="true"></span>
                                 <span class="footer-app-title">Everything</span>
                             </div>
-                            <span class="pill-badge pill-tech">Client-Side</span>
+                            <span class="pill-badge pill-tech">Local-First</span>
                             <span class="pill-badge pill-tech">Zero Telemetry</span>
-                            <span class="pill-badge pill-tech">Cloudflare Edge</span>
+                            <span class="pill-badge pill-tech">Open Source</span>
                         </div>
                         <p class="footer-tagline">
-                            Zero tracking cookies, zero remote harvesting. All scratchpads, tasks, and hardware profiles
-                            stay strictly inside your local browser sandbox.
+                            Developer &amp; utility suite that runs entirely in your browser. Your tasks, notes and
+                            settings are stored on this device and never leave it.
                         </p>
                     </div>
 
@@ -1675,6 +1675,62 @@
                 </div>
             </div>
         </footer>
+        <!-- MODAL: BACKUP EXPORT / IMPORT (body-level so no container can stack over it) -->
+        <div class="modal-backdrop" id="modal-backup">
+            <div class="modal-dialog backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+                <div class="modal-header">
+                    <span class="modal-title" id="backup-modal-title">Workspace Backup</span>
+                    <button type="button" class="icon-action-btn" id="modal-backup-close" aria-label="Close">
+                        &times;
+                    </button>
+                </div>
+                <div class="backup-modal-body">
+                    <div class="backup-controls">
+                        <div class="backup-tabs" role="tablist">
+                            <button type="button" class="backup-tab active" data-mode="export">Export</button>
+                            <button type="button" class="backup-tab" data-mode="import">Import</button>
+                        </div>
+                        <p class="backup-guide" id="backup-guide"></p>
+                        <div class="backup-file-row" id="backup-file-row" hidden>
+                            <button type="button" class="btn-action-pill" id="btn-backup-pick">Choose file</button>
+                            <span class="backup-file-name" id="backup-file-name">No file chosen</span>
+                        </div>
+                        <div class="backup-list-head">
+                            <span class="footer-hub-label">SECTIONS</span>
+                            <button type="button" class="footer-text-btn" id="btn-backup-toggle-all">
+                                Select all / none
+                            </button>
+                        </div>
+                        <div class="backup-group-list" id="backup-group-list"></div>
+                        <p class="backup-status" id="backup-status" role="status"></p>
+                    </div>
+                    <div class="backup-preview-pane">
+                        <span class="footer-hub-label">LIVE PREVIEW</span>
+                        <pre class="backup-preview" id="backup-preview" tabindex="0"></pre>
+                    </div>
+                </div>
+                <div class="modal-footer backup-footer">
+                    <button type="button" class="btn-action-pill backup-preview-btn" id="btn-backup-preview">
+                        Preview JSON
+                    </button>
+                    <button type="button" class="btn-action-primary" id="btn-backup-confirm">Download Backup</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: JSON PREVIEW (mobile) -->
+        <div class="modal-backdrop backup-preview-backdrop" id="modal-backup-preview">
+            <div class="modal-dialog backup-modal" role="dialog" aria-modal="true" aria-label="JSON preview">
+                <div class="modal-header">
+                    <span class="modal-title">JSON Preview</span>
+                    <button type="button" class="icon-action-btn" id="modal-backup-preview-close" aria-label="Close">
+                        &times;
+                    </button>
+                </div>
+                <pre class="backup-preview" id="backup-preview-mobile" tabindex="0"></pre>
+            </div>
+        </div>
+
         <script type="module" src="./src/main.ts"></script>
     </body>
 </html>

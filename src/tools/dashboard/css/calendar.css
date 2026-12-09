@@ -45,6 +45,7 @@
 }
 
 .calendar-days-grid {
+    touch-action: pan-y;
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 3px;

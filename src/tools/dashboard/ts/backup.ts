@@ -40,10 +40,15 @@ export function initBackup(): void {
     const pickBtn = document.getElementById('btn-backup-pick');
     const confirmBtn = document.getElementById('btn-backup-confirm') as HTMLButtonElement | null;
     const closeBtn = document.getElementById('modal-backup-close');
+    const preview = document.getElementById('backup-preview');
+    const previewMobile = document.getElementById('backup-preview-mobile');
+    const previewModal = document.getElementById('modal-backup-preview');
+    const previewBtn = document.getElementById('btn-backup-preview');
     const toggleAll = document.getElementById('btn-backup-toggle-all');
     const tabs = document.querySelectorAll<HTMLButtonElement>('.backup-tab');
     const fileInput = document.getElementById('backup-file-input') as HTMLInputElement | null;
-    if (!modal || !list || !guide || !status || !fileRow || !fileName || !pickBtn || !confirmBtn || !fileInput) return;
+    if (!modal || !list || !guide || !status || !fileRow || !fileName || !pickBtn || !confirmBtn || !fileInput || !preview || !previewMobile || !previewModal)
+        return;
 
     let mode: Mode = 'export';
     let loaded: Record<string, string> | null = null;
@@ -68,6 +73,39 @@ export function initBackup(): void {
     const selectedKeys = (): string[] =>
         boxes.flatMap(b => (b.checked && !b.disabled ? GROUPS[Number(b.dataset['group'])].keys : []));
 
+    /** Key/value pairs the confirm button would export or write; values are shown parsed for readability. */
+    const buildPayload = (): Record<string, string> => {
+        const source = mode === 'import' ? loaded : null;
+        const out: Record<string, string> = {};
+        selectedKeys().forEach(k => {
+            const v = source ? source[k] : localStorage.getItem(k);
+            if (typeof v === 'string') out[k] = v;
+        });
+        return out;
+    };
+
+    const MAX_PREVIEW_CHARS = 20000;
+    const renderPreview = (): void => {
+        const payload = buildPayload();
+        let text: string;
+        if (Object.keys(payload).length === 0) {
+            text = mode === 'import' && !loaded ? 'Choose a backup file to preview it.' : 'Nothing selected.';
+        } else {
+            const display: Record<string, unknown> = {};
+            for (const [k, v] of Object.entries(payload)) {
+                try {
+                    display[k] = JSON.parse(v);
+                } catch {
+                    display[k] = v;
+                }
+            }
+            text = JSON.stringify(display, null, 2);
+            if (text.length > MAX_PREVIEW_CHARS) text = `${text.slice(0, MAX_PREVIEW_CHARS)}\n… (preview truncated)`;
+        }
+        preview.textContent = text;
+        previewMobile.textContent = text;
+    };
+
     const refresh = (): void => {
         const isImport = mode === 'import';
         tabs.forEach(t => t.classList.toggle('active', t.dataset['mode'] === mode));
@@ -75,14 +113,16 @@ export function initBackup(): void {
         guide.textContent = isImport
             ? 'Choose a backup file, then tick the sections to restore. Selected sections overwrite your current data; everything else stays untouched. The page reloads afterwards.'
             : 'Tick the sections to include and download them as one JSON file. Keep it safe: it is the only copy of your data outside this browser.';
+        const available = loaded;
         boxes.forEach(b => {
-            const present = !isImport || (loaded !== null && GROUPS[Number(b.dataset['group'])].keys.some(k => k in loaded!));
+            const present = !isImport || (available !== null && GROUPS[Number(b.dataset['group'])].keys.some(k => k in available));
             b.disabled = !present;
             if (!present) b.checked = false;
         });
         const hasSelection = selectedKeys().length > 0;
         confirmBtn.disabled = !hasSelection;
         confirmBtn.textContent = isImport ? 'Restore Selected' : 'Download Backup';
+        renderPreview();
     };
 
     const open = (m: Mode): void => {
@@ -94,9 +134,12 @@ export function initBackup(): void {
         boxes.forEach(b => (b.checked = true));
         refresh();
         modal.style.display = 'flex';
+        document.documentElement.classList.add('drawer-scroll-lock');
     };
     const close = (): void => {
         modal.style.display = 'none';
+        previewModal.style.display = 'none';
+        document.documentElement.classList.remove('drawer-scroll-lock');
     };
 
     document.getElementById('btn-export-data')?.addEventListener('click', () => open('export'));
@@ -105,8 +148,20 @@ export function initBackup(): void {
     modal.addEventListener('click', e => {
         if (e.target === modal) close();
     });
+    previewBtn?.addEventListener('click', () => {
+        previewModal.style.display = 'flex';
+    });
+    const closePreview = (): void => {
+        previewModal.style.display = 'none';
+    };
+    document.getElementById('modal-backup-preview-close')?.addEventListener('click', closePreview);
+    previewModal.addEventListener('click', e => {
+        if (e.target === previewModal) closePreview();
+    });
     window.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && modal.style.display === 'flex') close();
+        if (e.key !== 'Escape') return;
+        if (previewModal.style.display === 'flex') closePreview();
+        else if (modal.style.display === 'flex') close();
     });
     tabs.forEach(t => t.addEventListener('click', () => open(t.dataset['mode'] === 'import' ? 'import' : 'export')));
     list.addEventListener('change', refresh);
@@ -168,9 +223,10 @@ export function initBackup(): void {
         if (keys.length === 0) return;
 
         if (mode === 'import') {
-            if (!loaded) return;
+            const data = loaded;
+            if (!data) return;
             keys.forEach(k => {
-                if (k in loaded!) localStorage.setItem(k, loaded![k]);
+                if (k in data) localStorage.setItem(k, data[k]);
             });
             window.location.reload();
             return;
@@ -182,12 +238,13 @@ export function initBackup(): void {
             if (v !== null) payload[k] = v;
         });
         const anchor = document.createElement('a');
-        anchor.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+        const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+        anchor.href = url;
         anchor.download = `everything-backup-${new Date().toISOString().split('T')[0]}.json`;
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();
-        URL.revokeObjectURL(anchor.href);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
         close();
     });
 }
