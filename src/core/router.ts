@@ -91,7 +91,33 @@ export function closeMobileDrawer(): void {
     document.documentElement.classList.remove('drawer-scroll-lock');
 }
 
+let drawerBgUrl = '';
+let drawerBgSize = '';
+
+/** The drawer sits over page content, so it paints a snapshot of the ambient canvas instead of being transparent. */
+function paintDrawerBackground(): void {
+    const canvas = document.getElementById('ambient-bg-canvas');
+    if (!sidebar || !(canvas instanceof HTMLCanvasElement)) return;
+    const size = `${canvas.width}x${canvas.height}`;
+    if (drawerBgUrl && size === drawerBgSize) return;
+    canvas.toBlob(
+        blob => {
+            if (!blob) return;
+            if (drawerBgUrl) URL.revokeObjectURL(drawerBgUrl);
+            drawerBgUrl = URL.createObjectURL(blob);
+            drawerBgSize = size;
+            sidebar.style.setProperty(
+                '--drawer-bg',
+                `linear-gradient(rgba(8, 16, 36, 0.4), rgba(8, 16, 36, 0.4)), url(${drawerBgUrl})`
+            );
+        },
+        'image/jpeg',
+        0.92
+    );
+}
+
 export function openMobileDrawer(): void {
+    paintDrawerBackground();
     sidebar?.classList.add('drawer-open');
     backdrop?.classList.add('active');
     document.documentElement.classList.add('drawer-scroll-lock');

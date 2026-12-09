@@ -1036,6 +1036,34 @@
     }
 
     @media (max-width: 1024px) {
+        /* Touch baseline: no tap flash, no double-tap zoom delay, no auto text inflation, and nothing may push the page wider than the screen */
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button,
+        a,
+        select,
+        summary,
+        label,
+        [role='button'] {
+            touch-action: manipulation;
+        }
+        .view-panel {
+            min-width: 0;
+            max-width: 100%;
+        }
+        .view-panel img,
+        .view-panel canvas,
+        .view-panel video,
+        .view-panel svg {
+            max-width: 100%;
+        }
+        .view-panel pre {
+            max-width: 100%;
+            overflow-x: auto;
+        }
         .dashboard-stage-grid {
             grid-template-columns: 1fr;
             gap: 24px;
@@ -1058,15 +1086,27 @@
             z-index: 1001 !important;
             transform: translateX(-100%);
             transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
-            background: var(--bg-canvas) !important;
-            border-right: 1px solid var(--border-subtle);
+            background-color: var(--bg-canvas) !important;
+            background-image: var(--drawer-bg, none) !important;
+            background-repeat: no-repeat !important;
+            background-position:
+                0 0,
+                0 0 !important;
+            background-size:
+                100% 100%,
+                100vw 100vh !important; /* tint + snapshot of the ambient canvas, set on open */
+            border-right: none;
         }
         .app-sidebar.drawer-open {
             transform: translateX(0) !important;
+            box-shadow: 10px 0 36px rgba(2, 6, 18, 0.45); /* soft falloff instead of a hard edge */
         }
         .sidebar-nav {
             overflow-y: auto;
+            scrollbar-width: none;
+        }
+        .sidebar-nav::-webkit-scrollbar {
+            display: none;
         }
         .mobile-drawer-close {
             display: flex !important;
