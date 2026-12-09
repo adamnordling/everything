@@ -18,7 +18,8 @@ const VALID_VIEWS = new Set([
     'tool-favicon',
     'tool-qr',
     'tool-preview',
-    'tool-timer'
+    'tool-timer',
+    'tool-text'
 ]);
 
 interface NavState {
@@ -114,6 +115,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     const viewQr = req('#view-tool-qr');
     const viewPreview = req('#view-tool-preview');
     const viewTimer = req('#view-tool-timer');
+    const viewText = req('#view-tool-text');
 
     navButtons.forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
@@ -132,6 +134,7 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     viewQr.style.display = 'none';
     viewPreview.style.display = 'none';
     viewTimer.style.display = 'none';
+    viewText.style.display = 'none';
 
     if (safeView === 'tool-youtube') {
         viewYoutube.style.display = 'flex';
@@ -181,6 +184,10 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
         viewTimer.style.display = 'flex';
         const { initTimer } = await import('../tools/timer/index');
         initTimer();
+    } else if (safeView === 'tool-text') {
+        viewText.style.display = 'flex';
+        const { initTextToolkit } = await import('../tools/textToolkit/index');
+        initTextToolkit();
     } else {
         viewDashboard.style.display = 'block';
     }
@@ -214,6 +221,7 @@ function preloadView(targetView: string): void {
     else if (targetView === 'tool-qr') void import('../tools/qrStudio/index');
     else if (targetView === 'tool-preview') void import('../tools/filePreviewer/index');
     else if (targetView === 'tool-timer') void import('../tools/timer/index');
+    else if (targetView === 'tool-text') void import('../tools/textToolkit/index');
 }
 export function initRouter(): void {
     if ('scrollRestoration' in history) {
