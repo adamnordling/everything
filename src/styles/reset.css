@@ -15,7 +15,6 @@
     html.drawer-scroll-lock,
     html.drawer-scroll-lock body {
         overflow: hidden;
-        height: 100%;
         overscroll-behavior: none;
     }
 
