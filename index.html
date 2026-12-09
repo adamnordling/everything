@@ -31,7 +31,7 @@
         <link rel="manifest" href="./manifest.webmanifest" />
 
         <!-- 4. OPEN GRAPH -->
-        <meta property="og:site_name" content="Everything · Adam Nordling" />
+        <meta property="og:site_name" content="Everything" />
         <meta property="og:title" content="Everything: Developer &amp; Utility Suite" />
         <meta
             property="og:description"
@@ -66,60 +66,98 @@
         <script type="application/ld+json">
             {
                 "@context": "https://schema.org",
-                "@graph": [
-                    {
-                        "@type": "WebSite",
-                        "@id": "https://everything.adamnordling.se/#website",
-                        "url": "https://everything.adamnordling.se/",
-                        "name": "Everything",
-                        "alternateName": "Everything: Developer & Utility Suite",
-                        "inLanguage": "en",
-                        "publisher": { "@id": "https://adamnordling.se/#person" }
-                    },
-                    {
-                        "@type": "WebApplication",
-                        "@id": "https://everything.adamnordling.se/#webapp",
-                        "url": "https://everything.adamnordling.se/",
-                        "name": "Everything: Developer & Utility Suite",
-                        "description": "Free, local-first browser toolbox for developers and power users. Converts images and PDFs, computes hashes and CSP/SRI tokens, and includes flashcards, cognitive drills, a Windows tuning playbook and a dashboard. Files are processed on-device; there are no accounts or analytics.",
-                        "applicationCategory": "DeveloperApplication",
-                        "operatingSystem": "Any",
-                        "browserRequirements": "Requires JavaScript, Web Workers and WebAssembly",
-                        "isAccessibleForFree": true,
-                        "inLanguage": "en",
-                        "license": "https://github.com/adamnordling/everything/blob/main/LICENSE",
-                        "image": "https://everything.adamnordling.se/assets/og-image.png",
-                        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-                        "isPartOf": { "@id": "https://everything.adamnordling.se/#website" },
-                        "author": {
-                            "@type": "Person",
-                            "@id": "https://adamnordling.se/#person",
-                            "name": "Adam Nordling",
-                            "url": "https://adamnordling.se/",
-                            "sameAs": ["https://github.com/adamnordling", "https://www.linkedin.com/in/adamnordling"]
-                        },
-                        "featureList": [
-                            "Media converter: WebP, AVIF, JPEG XL, MozJPEG, PNG (OxiPNG), ICO, SVG and PDF via WebAssembly",
-                            "SHA-256/384/512, SHA-1, MD5 and CRC32 checksums, HMAC, PBKDF2, CSP hashes and SRI tokens",
-                            "Brain Gym: nine daily cognitive and motor drills",
-                            "Hotkey and computer-science flashcards",
-                            "Developer handbook: project scaffolder, IDE guide and code comment studio",
-                            "Windows 10/11 optimization playbook",
-                            "yt-dlp command builder with stream slicing and volume gain",
-                            "Favicon Studio: ICO, SVG, PNG, Apple and Android icon ZIP with manifest, or design one in-app",
-                            "Text Toolkit: word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff",
-                            "Subnet and CIDR Engine: IPv4 and IPv6 calculator, subnet splitter, VLSM planner and CIDR aggregation",
-                            "Image Studio: background remover and image colour picker with palette extraction, contrast checker and eyedropper",
-                            "Tokens and Secrets: JWT decoder and verifier, 2FA TOTP code generator, password and passphrase generator with breach check, keys, UUIDs and encoders",
-                            "DNS Lookup: DNS records, resolver comparison, domain email and DNSSEC health check, and a DNS speed race",
-                            "Randomizer: 3D dice roller, spin wheel, coin flip, random numbers and lottery picks, team maker, cards and magic 8-ball",
-                            "Timer: countdown, Pomodoro and stopwatch with alarm sounds, mute, notifications and background accuracy",
-                            "File Previewer: CSV, JSON, XML, Markdown, text and image metadata side by side with the raw file",
-                            "QR Code Studio: URL, Wi-Fi, contact, email, SMS and location codes with styling, logo, PNG and SVG export",
-                            "Dashboard: clock and timezone converter, weather, calendar, tasks, routines, water tracker"
-                        ]
-                    }
-                ]
+                "@type": "WebSite",
+                "@id": "https://everything.adamnordling.se/#website",
+                "url": "https://everything.adamnordling.se/",
+                "name": "Everything",
+                "alternateName": "Everything: Developer & Utility Suite",
+                "description": "Free, local-first browser toolbox for developers and power users: converters, hashing, JWT and DNS tools, flashcards, a dashboard and more. No accounts, no analytics.",
+                "inLanguage": "en",
+                "publisher": { "@id": "https://everything.adamnordling.se/#organization" },
+                "potentialAction": {
+                    "@type": "ReadAction",
+                    "target": "https://everything.adamnordling.se/"
+                }
+            }
+        </script>
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "Organization",
+                "@id": "https://everything.adamnordling.se/#organization",
+                "name": "Everything",
+                "alternateName": "Everything: Developer & Utility Suite",
+                "url": "https://everything.adamnordling.se/",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://everything.adamnordling.se/assets/favicons/apple-touch-icon.png",
+                    "width": 180,
+                    "height": 180
+                },
+                "image": "https://everything.adamnordling.se/assets/og-image.png",
+                "description": "An independent project building free, privacy-first browser tools.",
+                "founder": { "@id": "https://adamnordling.se/#person" },
+                "sameAs": ["https://github.com/adamnordling/everything", "https://www.linkedin.com/in/adamnordling"],
+                "contactPoint": {
+                    "@type": "ContactPoint",
+                    "contactType": "customer support",
+                    "url": "https://www.linkedin.com/in/adamnordling",
+                    "availableLanguage": ["English", "Swedish"]
+                }
+            }
+        </script>
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "Person",
+                "@id": "https://adamnordling.se/#person",
+                "name": "Adam Nordling",
+                "url": "https://adamnordling.se/",
+                "jobTitle": "Software Developer",
+                "worksFor": { "@id": "https://everything.adamnordling.se/#organization" },
+                "sameAs": ["https://github.com/adamnordling", "https://www.linkedin.com/in/adamnordling"]
+            }
+        </script>
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "@id": "https://everything.adamnordling.se/#webapp",
+                "url": "https://everything.adamnordling.se/",
+                "name": "Everything",
+                "alternateName": "Everything: Developer & Utility Suite",
+                "description": "Free, local-first browser toolbox for developers and power users. Converts images and PDFs, computes hashes and CSP/SRI tokens, and includes flashcards, cognitive drills, a Windows tuning playbook and a dashboard. Files are processed on-device; there are no accounts or analytics.",
+                "applicationCategory": "DeveloperApplication",
+                "operatingSystem": "Any",
+                "browserRequirements": "Requires JavaScript, Web Workers and WebAssembly",
+                "isAccessibleForFree": true,
+                "inLanguage": "en",
+                "license": "https://github.com/adamnordling/everything/blob/main/LICENSE",
+                "image": "https://everything.adamnordling.se/assets/og-image.png",
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+                "isPartOf": { "@id": "https://everything.adamnordling.se/#website" },
+                "publisher": { "@id": "https://everything.adamnordling.se/#organization" },
+                "author": { "@id": "https://adamnordling.se/#person" },
+                "featureList": [
+                        "Media converter: WebP, AVIF, JPEG XL, MozJPEG, PNG (OxiPNG), ICO, SVG and PDF via WebAssembly",
+                        "SHA-256/384/512, SHA-1, MD5 and CRC32 checksums, HMAC, PBKDF2, CSP hashes and SRI tokens",
+                        "Brain Gym: nine daily cognitive and motor drills",
+                        "Hotkey and computer-science flashcards",
+                        "Developer handbook: project scaffolder, IDE guide and code comment studio",
+                        "Windows 10/11 optimization playbook",
+                        "yt-dlp command builder with stream slicing and volume gain",
+                        "Favicon Studio: ICO, SVG, PNG, Apple and Android icon ZIP with manifest, or design one in-app",
+                        "Text Toolkit: word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff",
+                        "Subnet and CIDR Engine: IPv4 and IPv6 calculator, subnet splitter, VLSM planner and CIDR aggregation",
+                        "Image Studio: background remover and image colour picker with palette extraction, contrast checker and eyedropper",
+                        "Tokens and Secrets: JWT decoder and verifier, 2FA TOTP code generator, password and passphrase generator with breach check, keys, UUIDs and encoders",
+                        "DNS Lookup: DNS records, resolver comparison, domain email and DNSSEC health check, and a DNS speed race",
+                        "Randomizer: 3D dice roller, spin wheel, coin flip, random numbers and lottery picks, team maker, cards and magic 8-ball",
+                        "Timer: countdown, Pomodoro and stopwatch with alarm sounds, mute, notifications and background accuracy",
+                        "File Previewer: CSV, JSON, XML, Markdown, text and image metadata side by side with the raw file",
+                        "QR Code Studio: URL, Wi-Fi, contact, email, SMS and location codes with styling, logo, PNG and SVG export",
+                        "Dashboard: clock and timezone converter, weather, calendar, tasks, routines, water tracker"
+                    ]
             }
         </script>
     </head>
