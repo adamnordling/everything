@@ -25,7 +25,8 @@ export function getDefaultState(): ScaffolderState {
         includeEditorConfig: false,
         includeGitAttributes: false,
         includeRepomix: false,
-        includeDependabot: false
+        includeDependabot: false,
+        includeClaude: false
     };
 }
 

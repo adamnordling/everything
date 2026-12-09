@@ -4,6 +4,7 @@ import { generateBackendFiles } from './generators/backend';
 import { generatePythonFiles } from './generators/python';
 import { generateSystemsFiles } from './generators/systems';
 import { generateDevOpsFiles } from './generators/devops';
+import { generateClaudeFiles } from './generators/claude';
 
 export * from './types';
 export * from './registry';
@@ -303,6 +304,9 @@ export default defineConfig({
 
     // 6. DevOps, Docker, Git, CI, Readme & Packaging Scripts
     files.push(...generateDevOpsFiles(state));
+
+    // 7. Claude Code (.claude/CLAUDE.md + settings.json)
+    if (state.includeClaude) files.push(...generateClaudeFiles(state));
 
     return files;
 }

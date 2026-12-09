@@ -34,6 +34,7 @@ export interface ScaffolderState {
     includeGitAttributes: boolean;
     includeRepomix: boolean;
     includeDependabot: boolean;
+    includeClaude: boolean;
 }
 
 export interface GeneratedFile {

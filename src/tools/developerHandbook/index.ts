@@ -81,6 +81,7 @@ export function initDeveloperHandbook(): void {
     const optGitAttributes = document.getElementById('hb-opt-gitattributes') as HTMLInputElement | null;
     const optRepomix = document.getElementById('hb-opt-repomix') as HTMLInputElement | null;
     const optDependabot = document.getElementById('hb-opt-dependabot') as HTMLInputElement | null;
+    const optClaude = document.getElementById('hb-opt-claude') as HTMLInputElement | null;
     const headersToggleWrap = document.getElementById('hb-headers-toggle-wrap');
 
     const fileListStream = document.getElementById('hb-file-list-stream');
@@ -431,6 +432,7 @@ export function initDeveloperHandbook(): void {
     if (optGitAttributes) optGitAttributes.checked = state.includeGitAttributes;
     if (optRepomix) optRepomix.checked = state.includeRepomix;
     if (optDependabot) optDependabot.checked = state.includeDependabot;
+    if (optClaude) optClaude.checked = state.includeClaude;
 
     document.querySelectorAll<HTMLInputElement>('#hb-lang-checkboxes input').forEach(cb => {
         cb.checked = state.languages.includes(cb.value as LanguageId);
@@ -576,6 +578,12 @@ export function initDeveloperHandbook(): void {
 
     optRepomix?.addEventListener('change', () => {
         state.includeRepomix = optRepomix.checked;
+        persist();
+        renderAll();
+    });
+
+    optClaude?.addEventListener('change', () => {
+        state.includeClaude = optClaude.checked;
         persist();
         renderAll();
     });
