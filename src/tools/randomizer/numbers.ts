@@ -49,11 +49,17 @@ export function mountNumbers(host: HTMLElement): void {
     const out = el('div', 'rd-card rd-table');
     const big = el('div', 'rd-numbers');
     const note = el('p', 'rd-muted');
-    const copyBtn = button('Copy', 'btn-action-pill', () => copyText(last, copyBtn));
+    const copyBtn = button('Copy', 'btn-action-pill', () => {
+        copyText(last, copyBtn);
+    });
     let last = '';
 
     const show = (main: number[], bonus: number[] = []): void => {
-        big.replaceChildren(...main.map((n, i) => ball(n, 'rd-ball', i)), ...(bonus.length ? [el('span', 'rd-plus', '+')] : []), ...bonus.map((n, i) => ball(n, 'rd-ball is-bonus', i + main.length)));
+        big.replaceChildren(
+            ...main.map((n, i) => ball(n, 'rd-ball', i)),
+            ...(bonus.length ? [el('span', 'rd-plus', '+')] : []),
+            ...bonus.map((n, i) => ball(n, 'rd-ball is-bonus', i + main.length))
+        );
         last = bonus.length ? `${main.join(', ')} + ${bonus.join(', ')}` : main.join(', ');
         sfx.click();
     };
@@ -97,7 +103,14 @@ export function mountNumbers(host: HTMLElement): void {
         );
     }
 
-    card.append(el('span', 'rd-label-top', 'NUMBER GENERATOR'), fields, opts, button('Generate', 'btn-action-primary', generate), el('span', 'rd-label-top', 'LOTTERY QUICK PICK'), lotto);
+    card.append(
+        el('span', 'rd-label-top', 'NUMBER GENERATOR'),
+        fields,
+        opts,
+        button('Generate', 'btn-action-primary', generate),
+        el('span', 'rd-label-top', 'LOTTERY QUICK PICK'),
+        lotto
+    );
     out.append(big, note, copyBtn);
     host.append(card, out);
     big.appendChild(el('span', 'rd-muted', 'Your numbers appear here.'));

@@ -40,13 +40,19 @@ export function mountCards(host: HTMLElement): void {
         const joker = c.rank === 'JOKER';
         const node = el('div', `rd-card-face${isRed(c) ? ' is-red' : ''}${joker ? ' is-joker' : ''}`);
         node.style.animationDelay = `${i * 90}ms`;
-        node.append(el('span', 'rd-corner', joker ? '★' : c.rank), el('span', 'rd-pip', c.suit), el('span', 'rd-corner rd-corner-b', joker ? '★' : c.rank));
+        node.append(
+            el('span', 'rd-corner', joker ? '★' : c.rank),
+            el('span', 'rd-pip', c.suit),
+            el('span', 'rd-corner rd-corner-b', joker ? '★' : c.rank)
+        );
         node.setAttribute('aria-label', joker ? 'Joker' : `${c.rank} of ${c.suit}`);
         return node;
     };
 
     const render = (): void => {
-        hand.replaceChildren(...(faceUp.length ? faceUp.map(view) : [el('span', 'rd-muted', 'Draw cards from a shuffled deck.')]));
+        hand.replaceChildren(
+            ...(faceUp.length ? faceUp.map(view) : [el('span', 'rd-muted', 'Draw cards from a shuffled deck.')])
+        );
         remaining.textContent = `${deck.length} card${deck.length === 1 ? '' : 's'} left in the deck`;
     };
 

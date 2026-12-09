@@ -18,7 +18,8 @@ const ones = (n: number): bigint => (1n << BigInt(n)) - 1n;
 export const sizeOf = (v: Version, prefix: number): bigint => 1n << BigInt(bitsOf(v) - prefix);
 export const maskOf = (v: Version, prefix: number): bigint => ones(bitsOf(v)) ^ ones(bitsOf(v) - prefix);
 export const networkOf = (c: { v: Version; n: bigint; prefix: number }): bigint => c.n & maskOf(c.v, c.prefix);
-export const lastOf = (c: { v: Version; n: bigint; prefix: number }): bigint => networkOf(c) | ones(bitsOf(c.v) - c.prefix);
+export const lastOf = (c: { v: Version; n: bigint; prefix: number }): bigint =>
+    networkOf(c) | ones(bitsOf(c.v) - c.prefix);
 
 // --- parsing -------------------------------------------------------------------
 export function parseIpv4(s: string): bigint | null {
@@ -110,12 +111,13 @@ export function parseCidr(input: string): ParseResult {
     const ip = parseIp(m[1]);
     if (!ip) return { ok: false, error: `"${m[1]}" is not a valid IPv${m[1].includes(':') ? '6' : '4'} address.` };
     const max = bitsOf(ip.v);
-    const raw = m[2] ?? m[3];
-    if (raw === undefined) return { ok: true, value: { ...ip, prefix: ip.v === 4 ? 24 : 64, assumed: true } };
+    const raw = m[2] || m[3];
+    if (!raw) return { ok: true, value: { ...ip, prefix: ip.v === 4 ? 24 : 64, assumed: true } };
     let prefix: number | null;
     if (/^\d+$/.test(raw)) prefix = Number(raw);
     else prefix = ip.v === 4 ? prefixFromDotted(raw) : null;
-    if (prefix === null) return { ok: false, error: `"${raw}" is not a valid prefix length or contiguous subnet mask.` };
+    if (prefix === null)
+        return { ok: false, error: `"${raw}" is not a valid prefix length or contiguous subnet mask.` };
     if (prefix > max) return { ok: false, error: `Prefix must be between 0 and ${max}.` };
     return { ok: true, value: { ...ip, prefix, assumed: false } };
 }
@@ -127,14 +129,17 @@ export function groupsOf(n: bigint): number[] {
     return Array.from({ length: 8 }, (_, i) => Number((n >> BigInt((7 - i) * 16)) & 0xffffn));
 }
 
-export const expandV6 = (n: bigint): string => groupsOf(n).map(g => g.toString(16).padStart(4, '0')).join(':');
+export const expandV6 = (n: bigint): string =>
+    groupsOf(n)
+        .map(g => g.toString(16).padStart(4, '0'))
+        .join(':');
 
 /** RFC 5952 compression: longest run of zero groups (>= 2), first on ties. */
 export function compressV6(n: bigint): string {
     const g = groupsOf(n);
     let bestStart = -1;
     let bestLen = 0;
-    for (let i = 0; i < 8; ) {
+    for (let i = 0; i < 8;) {
         if (g[i] !== 0) {
             i++;
             continue;
@@ -217,7 +222,10 @@ const T6 = compile(V6_RANGES);
 /** Most specific well-known range containing the address. */
 export function classify(ip: Ip): { name: string; note: string } {
     const table = ip.v === 4 ? T4 : T6;
-    const hit = table.filter(t => ip.n >= t.start && ip.n <= t.end).sort((a, b) => b.prefix - a.prefix)[0];
+    const hit = table
+        .filter(t => ip.n >= t.start && ip.n <= t.end)
+        .sort((a, b) => b.prefix - a.prefix)
+        .at(0);
     if (hit) return { name: hit.r.name, note: hit.r.note ?? '' };
     return ip.v === 4 ? { name: 'Public (globally routable)', note: '' } : { name: 'Reserved / unassigned', note: '' };
 }
@@ -289,7 +297,11 @@ export function splitBlock(parent: Block, newPrefix: number, limit: number): { b
     const step = sizeOf(parent.v, newPrefix);
     const base = parent.n & maskOf(parent.v, parent.prefix);
     const count = total > BigInt(limit) ? limit : Number(total);
-    const blocks = Array.from({ length: count }, (_, i) => ({ v: parent.v, n: base + step * BigInt(i), prefix: newPrefix }));
+    const blocks = Array.from({ length: count }, (_, i) => ({
+        v: parent.v,
+        n: base + step * BigInt(i),
+        prefix: newPrefix
+    }));
     return { blocks, total };
 }
 
@@ -305,7 +317,8 @@ export interface VlsmRow {
     usable: bigint;
 }
 
-export type VlsmResult = { ok: true; rows: VlsmRow[]; freeFrom: bigint | null; freeCount: bigint } | { ok: false; error: string };
+export type VlsmResult =
+    { ok: true; rows: VlsmRow[]; freeFrom: bigint | null; freeCount: bigint } | { ok: false; error: string };
 
 /** Largest-first allocation inside an IPv4 parent block. Each subnet reserves network and broadcast addresses. */
 export function vlsm(parent: Block, reqs: VlsmRequest[]): VlsmResult {
@@ -317,12 +330,22 @@ export function vlsm(parent: Block, reqs: VlsmRequest[]): VlsmResult {
     for (const r of order) {
         let bits = 2;
         while ((1n << BigInt(bits)) - 2n < BigInt(r.hosts)) bits++;
-        if (bits > 32 - parent.prefix) return { ok: false, error: `"${r.name}" needs ${r.hosts} hosts, more than the parent block can hold.` };
+        if (bits > 32 - parent.prefix)
+            return { ok: false, error: `"${r.name}" needs ${r.hosts} hosts, more than the parent block can hold.` };
         const size = 1n << BigInt(bits);
         const aligned = (cursor + size - 1n) & ~(size - 1n);
-        if (aligned + size - 1n > end) return { ok: false, error: `Out of space: "${r.name}" (${r.hosts} hosts) does not fit after the earlier subnets.` };
+        if (aligned + size - 1n > end)
+            return {
+                ok: false,
+                error: `Out of space: "${r.name}" (${r.hosts} hosts) does not fit after the earlier subnets.`
+            };
         rows.push({ name: r.name, hosts: r.hosts, block: { v: 4, n: aligned, prefix: 32 - bits }, usable: size - 2n });
         cursor = aligned + size;
     }
-    return { ok: true, rows, freeFrom: cursor <= end ? cursor : null, freeCount: cursor <= end ? end - cursor + 1n : 0n };
+    return {
+        ok: true,
+        rows,
+        freeFrom: cursor <= end ? cursor : null,
+        freeCount: cursor <= end ? end - cursor + 1n : 0n
+    };
 }

@@ -134,7 +134,10 @@ export function dominantColors(data: Uint8ClampedArray, count: number): Swatch[]
         .map(box => {
             const sum = box.reduce((acc, p) => [acc[0] + p[0], acc[1] + p[1], acc[2] + p[2]], [0, 0, 0]);
             const n = box.length;
-            return { rgb: { r: Math.round(sum[0] / n), g: Math.round(sum[1] / n), b: Math.round(sum[2] / n) }, share: n / px.length };
+            return {
+                rgb: { r: Math.round(sum[0] / n), g: Math.round(sum[1] / n), b: Math.round(sum[2] / n) },
+                share: n / px.length
+            };
         })
         .sort((a, b) => b.share - a.share);
 }

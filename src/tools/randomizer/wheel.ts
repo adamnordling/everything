@@ -13,7 +13,8 @@ const PRESETS: [string, string[]][] = [
 const MAX_ENTRIES = 60;
 const TAU = Math.PI * 2;
 
-const colorOf = (i: number, n: number): string => `hsl(${Math.round((i / n) * 360 + 232) % 360} 62% ${i % 2 === 0 ? 46 : 38}%)`;
+const colorOf = (i: number, n: number): string =>
+    `hsl(${Math.round((i / n) * 360 + 232) % 360} 62% ${i % 2 === 0 ? 46 : 38}%)`;
 
 export function mountWheel(host: HTMLElement): void {
     const stageCard = el('div', 'rd-card rd-wheel-card');
@@ -57,7 +58,16 @@ export function mountWheel(host: HTMLElement): void {
         })
     );
     const winners = el('ol', 'rd-history');
-    side.append(el('span', 'rd-label-top', 'OPTIONS (ONE PER LINE)'), area, info, presetRow, removeWrap, tools, el('span', 'rd-label-top', 'PAST RESULTS'), winners);
+    side.append(
+        el('span', 'rd-label-top', 'OPTIONS (ONE PER LINE)'),
+        area,
+        info,
+        presetRow,
+        removeWrap,
+        tools,
+        el('span', 'rd-label-top', 'PAST RESULTS'),
+        winners
+    );
     host.append(stageCard, side);
 
     let rotation = 0;
@@ -146,7 +156,8 @@ export function mountWheel(host: HTMLElement): void {
 
     function changed(): void {
         const n = entries().length;
-        info.textContent = n > MAX_ENTRIES - 1 ? `${MAX_ENTRIES} options is the maximum.` : `${n} option${n === 1 ? '' : 's'}`;
+        info.textContent =
+            n > MAX_ENTRIES - 1 ? `${MAX_ENTRIES} options is the maximum.` : `${n} option${n === 1 ? '' : 's'}`;
         spinBtn.disabled = n < 2 || spinning;
         highlight = -1;
         draw();
@@ -180,7 +191,7 @@ export function mountWheel(host: HTMLElement): void {
                     lastIdx = idx;
                     sfx.tick();
                     pointer.classList.remove('kick');
-                    void pointer.offsetWidth;
+                    pointer.getBoundingClientRect();
                     pointer.classList.add('kick');
                 }
                 draw();
@@ -195,7 +206,7 @@ export function mountWheel(host: HTMLElement): void {
         const label = items[winner];
         result.textContent = label;
         result.classList.remove('pop');
-        void result.offsetWidth;
+        result.getBoundingClientRect();
         result.classList.add('pop');
         sfx.win();
         confetti(stageCard);
@@ -216,6 +227,8 @@ export function mountWheel(host: HTMLElement): void {
     }
 
     area.addEventListener('input', changed);
-    new ResizeObserver(() => draw()).observe(wrap);
+    new ResizeObserver(() => {
+        draw();
+    }).observe(wrap);
     changed();
 }

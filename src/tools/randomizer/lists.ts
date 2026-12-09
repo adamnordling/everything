@@ -36,18 +36,20 @@ export function mountLists(host: HTMLElement): void {
     update();
 
     let busy = false;
-    const guard = (min: number, fn: (list: string[]) => Promise<void> | void): (() => void) => (): void => {
-        const list = items();
-        if (busy || list.length < min) {
-            stage.textContent = `Add at least ${min} ${min === 1 ? 'entry' : 'entries'} first.`;
-            return;
-        }
-        busy = true;
-        sfx.prime();
-        void Promise.resolve(fn(list)).finally(() => {
-            busy = false;
-        });
-    };
+    const guard =
+        (min: number, fn: (list: string[]) => Promise<void> | void): (() => void) =>
+        (): void => {
+            const list = items();
+            if (busy || list.length < min) {
+                stage.textContent = `Add at least ${min} ${min === 1 ? 'entry' : 'entries'} first.`;
+                return;
+            }
+            busy = true;
+            sfx.prime();
+            void Promise.resolve(fn(list)).finally(() => {
+                busy = false;
+            });
+        };
 
     const chips = (names: string[], numbered = false): HTMLElement[] =>
         names.map((n, i) => el('span', 'rd-name', numbered ? `${i + 1}. ${n}` : n));
@@ -55,17 +57,25 @@ export function mountLists(host: HTMLElement): void {
     const pick = guard(1, async list => {
         results.replaceChildren();
         const n = Math.min(pickCount.get(), list.length);
-        // Roulette: fast cycling that slows down before settling on the real result.
         const chosen = shuffle(list).slice(0, n);
-        for (let step = 0; step < 22; step++) {
-            stage.textContent = list[randInt(list.length)];
-            stage.classList.add('is-cycling');
+        // The roulette plays a pre-built sequence whose last frame is the real result, so nothing changes after it stops.
+        const frames = 20;
+        const distinct = new Set(list).size > 1;
+        const seq: string[] = [];
+        for (let i = 0; i < frames - 1; i++) {
+            let next = list[randInt(list.length)];
+            if (distinct) while (next === seq.at(-1)) next = list[randInt(list.length)];
+            seq.push(next);
+        }
+        seq.push(chosen[0]);
+        stage.classList.add('is-cycling');
+        for (let i = 0; i < seq.length; i++) {
+            stage.textContent = seq[i];
             sfx.tick();
-            await wait(40 + step * step * 1.1);
+            await wait(35 + i * i * 0.9);
         }
         stage.classList.remove('is-cycling');
-        stage.textContent = n === 1 ? chosen[0] : `${n} picked`;
-        results.replaceChildren(...chips(chosen));
+        if (n > 1) results.replaceChildren(...chips(chosen, true));
         sfx.win();
         confetti(out);
     });
@@ -92,5 +102,9 @@ export function mountLists(host: HTMLElement): void {
         sfx.click();
     });
 
-    buttons.append(button('Pick', 'btn-action-primary', pick), button('Random order', 'btn-action-pill', order), button('Make teams', 'btn-action-pill', teams));
+    buttons.append(
+        button('Pick', 'btn-action-primary', pick),
+        button('Random order', 'btn-action-pill', order),
+        button('Make teams', 'btn-action-pill', teams)
+    );
 }

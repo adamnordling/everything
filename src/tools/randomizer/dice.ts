@@ -1,33 +1,51 @@
-import { randRange } from './rng';
+import { buildPoly, type Poly, type PolyKind } from './polyhedra';
+import { randInt, randRange } from './rng';
 import { sfx } from './sound';
 import { button, el, stepper, wait } from './ui';
 
 const TYPES = [4, 6, 8, 10, 12, 20, 100] as const;
 type Mode = 'sum' | 'adv' | 'dis';
 
-const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const PIPS: Record<number, number[]> = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+};
 /** Cube rotation (x, y degrees) that brings each value to the front. */
-const FACE_ROT: Record<number, [number, number]> = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
-const FACE_CLASS: Record<number, string> = { 1: 'f-front', 6: 'f-back', 3: 'f-right', 4: 'f-left', 2: 'f-top', 5: 'f-bottom' };
-const SHAPES: Record<number, string> = {
-    4: '50,6 94,88 6,88',
-    6: '10,10 90,10 90,90 10,90',
-    8: '50,4 92,50 50,96 8,50',
-    10: '50,4 92,38 78,92 22,92 8,38',
-    12: '50,4 90,32 76,86 24,86 10,32',
-    20: '50,3 90,26 90,74 50,97 10,74 10,26',
-    100: '50,4 80,14 96,42 90,76 62,96 32,94 8,70 6,36 26,12'
+const FACE_ROT: Record<number, [number, number]> = {
+    1: [0, 0],
+    6: [0, 180],
+    3: [0, -90],
+    4: [0, 90],
+    2: [-90, 0],
+    5: [90, 0]
+};
+const FACE_CLASS: Record<number, string> = {
+    1: 'f-front',
+    6: 'f-back',
+    3: 'f-right',
+    4: 'f-left',
+    2: 'f-top',
+    5: 'f-bottom'
 };
 
-interface Die {
+const range = (n: number, from = 1): string[] => Array.from({ length: n }, (_, i) => String(i + from));
+const D10_LABELS = range(10, 0);
+const TENS_LABELS = Array.from({ length: 10 }, (_, i) => (i === 0 ? '00' : `${i}0`));
+
+/** One physical die: a cube, or a polyhedron with a face lookup. */
+interface Part {
     root: HTMLElement;
-    cube: HTMLElement | null;
-    label: HTMLElement | null;
+    cube?: HTMLElement;
+    poly?: Poly;
     ax: number;
     ay: number;
 }
 
-function buildCube(): { root: HTMLElement; cube: HTMLElement } {
+function buildCube(): Part {
     const root = el('div', 'rd-die');
     const cube = el('div', 'rd-cube');
     for (const [value, cls] of Object.entries(FACE_CLASS)) {
@@ -37,23 +55,23 @@ function buildCube(): { root: HTMLElement; cube: HTMLElement } {
         face.appendChild(grid);
         cube.appendChild(face);
     }
+    cube.style.transform = 'rotateX(-24deg) rotateY(32deg)';
     root.append(el('div', 'rd-shadow'), cube);
-    return { root, cube };
+    return { root, cube, ax: -24, ay: 32 };
 }
 
-function buildPoly(sides: number): { root: HTMLElement; label: HTMLElement } {
-    const root = el('div', 'rd-die rd-poly');
-    const svgNs = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(svgNs, 'svg');
-    svg.setAttribute('viewBox', '0 0 100 100');
-    const poly = document.createElementNS(svgNs, 'polygon');
-    poly.setAttribute('points', SHAPES[sides]);
-    svg.appendChild(poly);
-    const label = el('span', 'rd-poly-num font-mono', '?');
-    const spin = el('div', 'rd-poly-body');
-    spin.append(svg, label);
-    root.append(el('div', 'rd-shadow'), spin);
-    return { root, label };
+function buildPart(kind: PolyKind, labels: string[]): Part {
+    const poly = buildPoly(kind, labels);
+    poly.body.style.transform = poly.orient[0];
+    return { root: poly.root, poly, ax: 0, ay: 0 };
+}
+
+/** Parts that make up one rolled die: d100 is a tens die plus a units die, like the real thing. */
+function buildGroup(sides: number): Part[] {
+    if (sides === 6) return [buildCube()];
+    if (sides === 100) return [buildPart('d10', TENS_LABELS), buildPart('d10', D10_LABELS)];
+    const kind = `d${sides}` as PolyKind;
+    return [buildPart(kind, kind === 'd10' ? range(10) : range(sides))];
 }
 
 export function mountDice(host: HTMLElement): void {
@@ -75,11 +93,14 @@ export function mountDice(host: HTMLElement): void {
         return b;
     });
     const row = el('div', 'rd-row');
-    const count = stepper(row, 'Dice', 1, 8, 2, () => build());
+    const count = stepper(row, 'Dice', 1, 8, 2, () => {
+        build();
+    });
     const mod = stepper(row, 'Modifier', -20, 20, 0, () => undefined);
     const modeSel = el('select', 'select-studio');
     modeSel.setAttribute('aria-label', 'Roll mode');
-    modeSel.innerHTML = '<option value="sum">Add up</option><option value="adv">Advantage (best of 2)</option><option value="dis">Disadvantage (worst of 2)</option>';
+    modeSel.innerHTML =
+        '<option value="sum">Add up</option><option value="adv">Advantage (best of 2)</option><option value="dis">Disadvantage (worst of 2)</option>';
     modeSel.addEventListener('change', () => {
         mode = modeSel.value === 'adv' ? 'adv' : modeSel.value === 'dis' ? 'dis' : 'sum';
         build();
@@ -96,34 +117,59 @@ export function mountDice(host: HTMLElement): void {
 
     const histCard = el('div', 'rd-card');
     const histHead = el('div', 'rd-bar');
-    histHead.append(el('span', 'rd-label-top', 'HISTORY'), button('Clear', 'btn-action-pill', () => {
-        history.length = 0;
-        renderHistory();
-    }));
+    histHead.append(
+        el('span', 'rd-label-top', 'HISTORY'),
+        button('Clear', 'btn-action-pill', () => {
+            history.length = 0;
+            renderHistory();
+        })
+    );
     const histList = el('ol', 'rd-history');
     histCard.append(histHead, histList);
 
     host.append(controls, table, histCard);
 
-    let dice: Die[] = [];
+    let groups: Part[][] = [];
     function build(): void {
         const n = mode === 'sum' ? count.get() : 2;
-        dice = Array.from({ length: n }, () => {
-            if (sides === 6) {
-                const c = buildCube();
-                c.cube.style.transform = 'rotateX(-24deg) rotateY(32deg)';
-                return { root: c.root, cube: c.cube, label: null, ax: -24, ay: 32 };
-            }
-            const p = buildPoly(sides);
-            return { root: p.root, cube: null, label: p.label, ax: 0, ay: 0 };
-        });
-        tray.replaceChildren(...dice.map(d => d.root));
+        groups = Array.from({ length: n }, () => buildGroup(sides));
+        tray.replaceChildren(...groups.flat().map(p => p.root));
         total.textContent = '—';
-        detail.textContent = mode === 'sum' ? '' : mode === 'adv' ? 'Two dice are rolled; the higher one counts.' : 'Two dice are rolled; the lower one counts.';
+        detail.textContent =
+            mode === 'sum'
+                ? ''
+                : mode === 'adv'
+                  ? 'Two dice are rolled; the higher one counts.'
+                  : 'Two dice are rolled; the lower one counts.';
     }
 
     function renderHistory(): void {
-        histList.replaceChildren(...(history.length ? history.map(h => el('li', 'font-mono', h)) : [el('li', 'rd-muted', 'Your rolls show up here.')]));
+        histList.replaceChildren(
+            ...(history.length
+                ? history.map(h => el('li', 'font-mono', h))
+                : [el('li', 'rd-muted', 'Your rolls show up here.')])
+        );
+    }
+
+    /** Turns a die so that the face for `index` ends up facing the viewer. */
+    function settle(part: Part, index: number, delay: number): void {
+        part.root.style.setProperty('--tilt', `${(Math.random() * 16 - 8).toFixed(1)}deg`);
+        part.root.style.setProperty('--delay', `${delay}ms`);
+        if (part.cube) {
+            const [fx, fy] = FACE_ROT[index + 1];
+            part.ax = Math.ceil(part.ax / 360) * 360 + (2 + randInt(3)) * 360 + fx;
+            part.ay = Math.ceil(part.ay / 360) * 360 + (2 + randInt(3)) * 360 + fy;
+            part.cube.style.transitionDelay = `${delay}ms`;
+            part.cube.style.transform = `rotateX(${part.ax}deg) rotateY(${part.ay}deg)`;
+        } else if (part.poly) {
+            const axis = [Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5];
+            const norm = Math.hypot(axis[0], axis[1], axis[2]) || 1;
+            part.poly.spinner.style.setProperty('--ax', (axis[0] / norm).toFixed(3));
+            part.poly.spinner.style.setProperty('--ay', (axis[1] / norm).toFixed(3));
+            part.poly.spinner.style.setProperty('--az', (axis[2] / norm).toFixed(3));
+            part.poly.spinner.style.setProperty('--turns', `${(2 + randInt(2)) * 360 + 100 + randInt(160)}deg`);
+            part.poly.body.style.transform = part.poly.orient[index];
+        }
     }
 
     async function roll(): Promise<void> {
@@ -131,32 +177,24 @@ export function mountDice(host: HTMLElement): void {
         rolling = true;
         rollBtn.disabled = true;
         sfx.prime();
-        const values = dice.map(() => randRange(1, sides));
+        const values = groups.map(() => randRange(1, sides));
         sfx.rattle();
+        // Restart the CSS animation so every roll replays it.
+        tray.classList.remove('is-rolling');
+        tray.getBoundingClientRect();
         tray.classList.add('is-rolling');
-        dice.forEach((d, i) => {
-            d.root.style.setProperty('--tilt', `${(Math.random() * 16 - 8).toFixed(1)}deg`);
-            d.root.style.setProperty('--delay', `${i * 60}ms`);
-            if (d.cube) {
-                const [fx, fy] = FACE_ROT[values[i]];
-                const spinsX = 2 + Math.floor(Math.random() * 3);
-                const spinsY = 2 + Math.floor(Math.random() * 3);
-                d.ax = Math.ceil(d.ax / 360) * 360 + spinsX * 360 + fx;
-                d.ay = Math.ceil(d.ay / 360) * 360 + spinsY * 360 + fy;
-                d.cube.style.transitionDelay = `${i * 60}ms`;
-                d.cube.style.transform = `rotateX(${d.ax}deg) rotateY(${d.ay}deg)`;
-            } else if (d.label) {
-                const label = d.label;
-                const timer = window.setInterval(() => {
-                    label.textContent = String(randRange(1, sides));
-                }, 70);
-                window.setTimeout(() => {
-                    window.clearInterval(timer);
-                    label.textContent = String(values[i]);
-                }, 1000 + i * 60);
+        groups.forEach((g, i) => {
+            const v = values[i];
+            if (sides === 100) {
+                const tens = v === 100 ? 0 : Math.floor(v / 10);
+                const ones = v === 100 ? 0 : v % 10;
+                settle(g[0], tens, i * 60);
+                settle(g[1], ones, i * 60 + 30);
+            } else {
+                settle(g[0], v - 1, i * 60);
             }
         });
-        await wait(1250 + dice.length * 60);
+        await wait(1300 + groups.length * 60);
         tray.classList.remove('is-rolling');
         sfx.thud();
         const m = mod.get();
@@ -172,7 +210,9 @@ export function mountDice(host: HTMLElement): void {
         const sum = base + m;
         total.textContent = String(sum);
         detail.textContent = `${text}${m ? ` ${m > 0 ? '+' : '−'} ${Math.abs(m)}` : ''}`;
-        history.unshift(`${mode === 'sum' ? count.get() : 2}d${sides}${m ? (m > 0 ? `+${m}` : String(m)) : ''}: ${sum}  (${text})`);
+        history.unshift(
+            `${mode === 'sum' ? count.get() : 2}d${sides}${m ? (m > 0 ? `+${m}` : String(m)) : ''}: ${sum}  (${text})`
+        );
         history.splice(12);
         renderHistory();
         rolling = false;

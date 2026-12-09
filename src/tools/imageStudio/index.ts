@@ -1,7 +1,18 @@
 import { copyText, req } from '../../core/dom';
 import { readDimensions } from '../faviconStudio/export';
 import { validatePixelBounds } from '../mediaConverter/security';
-import { contrast, dominantColors, parseHex, toCmyk, toHex, toHsl, toHsv, toOklch, type Rgb, type Swatch } from './color';
+import {
+    contrast,
+    dominantColors,
+    parseHex,
+    toCmyk,
+    toHex,
+    toHsl,
+    toHsv,
+    toOklch,
+    type Rgb,
+    type Swatch
+} from './color';
 import { cutout, guessBackground, type CutoutOptions } from './cutout';
 import './image.css';
 import template from './imageView.html?raw';
@@ -18,7 +29,11 @@ interface EyeDropperCtor {
     new (): { open(): Promise<{ sRGBHex: string }> };
 }
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
+function el<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className?: string,
+    text?: string
+): HTMLElementTagNameMap[K] {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
@@ -217,7 +232,11 @@ export function initImageStudio(): void {
             manual = new Uint8Array(w * h);
             alpha = new Uint8Array(w * h);
             adjusted = new Uint8ClampedArray(src.data);
-            baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_').slice(0, 60) || 'image';
+            baseName =
+                file.name
+                    .replace(/\.[^.]+$/, '')
+                    .replace(/[^\w.-]+/g, '_')
+                    .slice(0, 60) || 'image';
             fileName.textContent = `${file.name} · ${w} × ${h}${note}`;
 
             cutCanvas.width = w;
@@ -241,7 +260,9 @@ export function initImageStudio(): void {
         }
     };
 
-    dropEl.addEventListener('click', () => { fileIn.click(); });
+    dropEl.addEventListener('click', () => {
+        fileIn.click();
+    });
     dropEl.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -271,7 +292,9 @@ export function initImageStudio(): void {
         const f = Array.from(e.clipboardData?.files ?? []).find(x => x.type.startsWith('image/'));
         if (f) void load(f);
     });
-    req('#im-replace', stage).addEventListener('click', () => { fileIn.click(); });
+    req('#im-replace', stage).addEventListener('click', () => {
+        fileIn.click();
+    });
     req('#im-clear', stage).addEventListener('click', reset);
 
     // --- tabs ---
@@ -282,14 +305,19 @@ export function initImageStudio(): void {
             p.hidden = p.dataset['pane'] !== t;
         });
     };
-    tabs.forEach(b => { b.addEventListener('click', () => { showTab(b.dataset['tab'] === 'pick' ? 'pick' : 'cut'); }); });
+    tabs.forEach(b => {
+        b.addEventListener('click', () => {
+            showTab(b.dataset['tab'] === 'pick' ? 'pick' : 'cut');
+        });
+    });
 
     // --- cutout controls ---
-    [tolIn, softIn, edgeIn, contigIn, defringeIn].forEach(i => { i.addEventListener('input', () => {
+    [tolIn, softIn, edgeIn, contigIn, defringeIn].forEach(i => {
+        i.addEventListener('input', () => {
             syncLabels();
             recomputeSoon();
-        }); }
-    );
+        });
+    });
     tolIn.value = '28';
     softIn.value = '30';
     edgeIn.value = '0';
@@ -309,16 +337,19 @@ export function initImageStudio(): void {
     pickBgBtn.addEventListener('click', () => {
         pickingBg = !pickingBg;
         pickBgBtn.classList.toggle('highlight', pickingBg);
-        cutHint.textContent = pickingBg ? 'Click the background colour on the image.' : 'Works best on photos with a plain or evenly coloured background. Use the brush to fix leftovers.';
+        cutHint.textContent = pickingBg
+            ? 'Click the background colour on the image.'
+            : 'Works best on photos with a plain or evenly coloured background. Use the brush to fix leftovers.';
     });
 
-    brushModes.forEach(b => { b.addEventListener('click', () => {
+    brushModes.forEach(b => {
+        b.addEventListener('click', () => {
             brush = b.dataset['mode'] === 'erase' ? 'erase' : b.dataset['mode'] === 'restore' ? 'restore' : 'off';
             brushModes.forEach(x => x.classList.toggle('active', x === b));
             cutWrap.classList.toggle('is-brush', brush !== 'off');
             ring.hidden = true;
-        }); }
-    );
+        });
+    });
     req('#im-brush-clear', stage).addEventListener('click', () => {
         manual.fill(0);
         paint();
@@ -330,8 +361,14 @@ export function initImageStudio(): void {
         if (on) cutCtx.putImageData(src, 0, 0);
         else paint();
     };
-    compare.addEventListener('pointerdown', () => { showOriginal(true); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => { compare.addEventListener(ev, () => { showOriginal(false); }); });
+    compare.addEventListener('pointerdown', () => {
+        showOriginal(true);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => {
+        compare.addEventListener(ev, () => {
+            showOriginal(false);
+        });
+    });
 
     // --- brush & background picking on the cutout canvas ---
     const toImage = (e: PointerEvent, canvas: HTMLCanvasElement): { x: number; y: number; k: number } => {
@@ -361,7 +398,8 @@ export function initImageStudio(): void {
         const radius = (Number(brushIn.value) / 2) * k;
         const from = lastPt ?? { x, y };
         const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / Math.max(1, radius / 3)));
-        for (let s = 1; s <= steps; s++) stamp(from.x + ((x - from.x) * s) / steps, from.y + ((y - from.y) * s) / steps, radius);
+        for (let s = 1; s <= steps; s++)
+            stamp(from.x + ((x - from.x) * s) / steps, from.y + ((y - from.y) * s) / steps, radius);
         lastPt = { x, y };
     };
 
@@ -411,7 +449,8 @@ export function initImageStudio(): void {
         fillColor.disabled = fillSel.value !== 'color';
     });
     formatSel.addEventListener('change', () => {
-        exportNote.textContent = formatSel.value === 'jpeg' ? 'JPG has no transparency, so the fill colour (white if none) is used.' : '';
+        exportNote.textContent =
+            formatSel.value === 'jpeg' ? 'JPG has no transparency, so the fill colour (white if none) is used.' : '';
     });
 
     const buildExport = (): HTMLCanvasElement | null => {
@@ -456,7 +495,10 @@ export function initImageStudio(): void {
         return c;
     };
 
-    const toBlob = (c: HTMLCanvasElement, type: string): Promise<Blob | null> => new Promise(resolve => { c.toBlob(resolve, type, 0.92); });
+    const toBlob = (c: HTMLCanvasElement, type: string): Promise<Blob | null> =>
+        new Promise(resolve => {
+            c.toBlob(resolve, type, 0.92);
+        });
 
     req('#im-download', stage).addEventListener('click', () => {
         const c = buildExport();
@@ -472,7 +514,9 @@ export function initImageStudio(): void {
             a.href = url;
             a.download = `${baseName}-cutout.${fmt === 'jpeg' ? 'jpg' : fmt}`;
             a.click();
-            window.setTimeout(() => { URL.revokeObjectURL(url); }, 2000);
+            window.setTimeout(() => {
+                URL.revokeObjectURL(url);
+            }, 2000);
         });
     });
     const copyImg = req('#im-copy-img', stage);
@@ -510,12 +554,22 @@ export function initImageStudio(): void {
     const renderSwatches = (): void => {
         paletteEl.replaceChildren(
             ...palette.map(p => {
-                const b = swatchButton(p.rgb, () => { setPicked(p.rgb); });
+                const b = swatchButton(p.rgb, () => {
+                    setPicked(p.rgb);
+                });
                 b.title = `${toHex(p.rgb)} · ${(p.share * 100).toFixed(1)}%`;
                 return b;
             })
         );
-        historyEl.replaceChildren(...(history.length ? history.map(c => swatchButton(c, () => { setPicked(c, false); })) : [el('span', 'im-hint', 'Colours you pick appear here.')]));
+        historyEl.replaceChildren(
+            ...(history.length
+                ? history.map(c =>
+                      swatchButton(c, () => {
+                          setPicked(c, false);
+                      })
+                  )
+                : [el('span', 'im-hint', 'Colours you pick appear here.')])
+        );
     };
 
     function renderPicked(): void {
@@ -547,16 +601,20 @@ export function initImageStudio(): void {
                 const row = el('div', 'im-value');
                 const dd = el('dd', 'font-mono', v);
                 dd.title = 'Click to copy';
-                dd.addEventListener('click', () => { copyText(v); });
+                dd.addEventListener('click', () => {
+                    copyText(v);
+                });
                 row.append(el('dt', '', k), dd);
                 return row;
             })
         );
         contrastEl.replaceChildren(
-            ...([
-                ['White text', { r: 255, g: 255, b: 255 }],
-                ['Black text', { r: 0, g: 0, b: 0 }]
-            ] as [string, Rgb][]).map(([label, fg]) => {
+            ...(
+                [
+                    ['White text', { r: 255, g: 255, b: 255 }],
+                    ['Black text', { r: 0, g: 0, b: 0 }]
+                ] as [string, Rgb][]
+            ).map(([label, fg]) => {
                 const ratio = contrast(c, fg);
                 const card = el('div', 'im-contrast-card');
                 card.style.background = hex;
@@ -651,7 +709,8 @@ export function initImageStudio(): void {
         const list = history.length ? history : palette.map(p => p.rgb);
         const hexes = list.map(toHex);
         let text: string;
-        if (exportFmt.value === 'css') text = `:root {\n${hexes.map((x, i) => `    --color-${i + 1}: ${x};`).join('\n')}\n}`;
+        if (exportFmt.value === 'css')
+            text = `:root {\n${hexes.map((x, i) => `    --color-${i + 1}: ${x};`).join('\n')}\n}`;
         else if (exportFmt.value === 'scss') text = hexes.map((x, i) => `$color-${i + 1}: ${x};`).join('\n');
         else if (exportFmt.value === 'json') text = JSON.stringify(hexes, null, 2);
         else text = hexes.join('\n');

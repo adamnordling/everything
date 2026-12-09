@@ -59,7 +59,12 @@ export function guessBackground(data: Uint8ClampedArray, w: number, h: number): 
  * Returns an alpha channel (0-255, one byte per pixel) and, when defringing, adjusted colour data.
  * `src` is never modified.
  */
-export function cutout(src: Uint8ClampedArray, w: number, h: number, o: CutoutOptions): { alpha: Uint8Array; rgba: Uint8ClampedArray } {
+export function cutout(
+    src: Uint8ClampedArray,
+    w: number,
+    h: number,
+    o: CutoutOptions
+): { alpha: Uint8Array; rgba: Uint8ClampedArray } {
     const n = w * h;
     const hard = o.tolerance * 3.2;
     const soft = Math.max(0.0001, o.softness * 3.2);
@@ -109,7 +114,11 @@ export function cutout(src: Uint8ClampedArray, w: number, h: number, o: CutoutOp
                 const i = y * w + x;
                 const self = keep[i];
                 if (grow ? self === 1 : self === 0) continue;
-                const hit = (x > 0 && keep[i - 1] === (grow ? 1 : 0)) || (x < w - 1 && keep[i + 1] === (grow ? 1 : 0)) || (y > 0 && keep[i - w] === (grow ? 1 : 0)) || (y < h - 1 && keep[i + w] === (grow ? 1 : 0));
+                const hit =
+                    (x > 0 && keep[i - 1] === (grow ? 1 : 0)) ||
+                    (x < w - 1 && keep[i + 1] === (grow ? 1 : 0)) ||
+                    (y > 0 && keep[i - w] === (grow ? 1 : 0)) ||
+                    (y < h - 1 && keep[i + w] === (grow ? 1 : 0));
                 if (hit) next[i] = grow ? 1 : 0;
             }
         }
@@ -124,7 +133,11 @@ export function cutout(src: Uint8ClampedArray, w: number, h: number, o: CutoutOp
             if (keep[i] === 0) continue;
             let a = 1;
             // Edge pixels (next to removed area) fade in proportionally to how far they are from the backdrop colour.
-            const edge = (x > 0 && keep[i - 1] === 0) || (x < w - 1 && keep[i + 1] === 0) || (y > 0 && keep[i - w] === 0) || (y < h - 1 && keep[i + w] === 0);
+            const edge =
+                (x > 0 && keep[i - 1] === 0) ||
+                (x < w - 1 && keep[i + 1] === 0) ||
+                (y > 0 && keep[i - w] === 0) ||
+                (y < h - 1 && keep[i + w] === 0);
             if (edge && o.softness > 0) {
                 a = Math.max(0, Math.min(1, (d[i] - hard * 0.55) / soft));
                 if (a === 0) a = 0.001;

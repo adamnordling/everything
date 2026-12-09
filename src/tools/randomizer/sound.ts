@@ -1,7 +1,7 @@
 /** Tiny synthesized sound effects. No audio files. */
 
 let ctx: AudioContext | null = null;
-export const soundState = { muted: false };
+export const soundState = { muted: true };
 
 function get(): AudioContext | null {
     if (soundState.muted) return null;
@@ -48,17 +48,27 @@ function noise(dur: number, gain: number, delay = 0): void {
 
 export const sfx = {
     prime: (): void => void get(),
-    tick: (): void => tone(1400, 0.03, 'square', 0.05),
-    click: (): void => noise(0.04, 0.25),
+    tick: (): void => {
+        tone(1400, 0.03, 'square', 0.05);
+    },
+    click: (): void => {
+        noise(0.04, 0.25);
+    },
     rattle: (): void => {
         for (let i = 0; i < 7; i++) noise(0.045, 0.18, i * 0.11 + Math.random() * 0.03);
     },
-    thud: (): void => tone(110, 0.14, 'sine', 0.5),
+    thud: (): void => {
+        tone(110, 0.14, 'sine', 0.5);
+    },
     ding: (): void => {
         tone(880, 0.5, 'sine', 0.25);
         tone(1320, 0.7, 'sine', 0.18, 0.08);
     },
-    win: (): void => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35, 'triangle', 0.22, i * 0.1)),
+    win: (): void => {
+        [523, 659, 784, 1047].forEach((f, i) => {
+            tone(f, 0.35, 'triangle', 0.22, i * 0.1);
+        });
+    },
     flip: (): void => {
         tone(2200, 0.1, 'sine', 0.12);
         tone(3000, 0.08, 'sine', 0.08, 0.05);

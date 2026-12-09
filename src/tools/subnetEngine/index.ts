@@ -31,9 +31,20 @@ const TABS = ['calc', 'split', 'vlsm', 'agg', 'sheet'] as const;
 type Tab = (typeof TABS)[number];
 const SPLIT_LIMIT = 1024;
 const MAX_LINES = 5000;
-const EXAMPLES = ['192.168.1.10/24', '10.0.0.0/8', '172.16.5.4 255.255.240.0', '8.8.8.8/32', '2001:db8::/32', 'fe80::1/64'];
+const EXAMPLES = [
+    '192.168.1.10/24',
+    '10.0.0.0/8',
+    '172.16.5.4 255.255.240.0',
+    '8.8.8.8/32',
+    '2001:db8::/32',
+    'fe80::1/64'
+];
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
+function el<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className?: string,
+    text?: string
+): HTMLElementTagNameMap[K] {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
@@ -71,7 +82,12 @@ const blockRow = (b: Block): string[] => {
     const size = sizeOf(b.v, b.prefix);
     const usable = b.v === 4 && b.prefix < 31 ? size - 2n : size;
     const [f, l] = b.v === 4 && b.prefix < 31 ? [first + 1n, last - 1n] : [first, last];
-    return [fmtCidr({ v: b.v, n: first }, b.prefix), `${fmtIp({ v: b.v, n: f })} – ${fmtIp({ v: b.v, n: l })}`, b.v === 4 && b.prefix < 31 ? fmtV4(last) : '—', fmtCount(usable)];
+    return [
+        fmtCidr({ v: b.v, n: first }, b.prefix),
+        `${fmtIp({ v: b.v, n: f })} – ${fmtIp({ v: b.v, n: l })}`,
+        b.v === 4 && b.prefix < 31 ? fmtV4(last) : '—',
+        fmtCount(usable)
+    ];
 };
 
 let isInitialized = false;
@@ -90,7 +106,11 @@ export function initSubnetEngine(): void {
             p.hidden = p.dataset['pane'] !== tab;
         });
     };
-    tabs.forEach(b => { b.addEventListener('click', () => { showTab(TABS.find(t => t === b.dataset['tab']) ?? 'calc'); }); });
+    tabs.forEach(b => {
+        b.addEventListener('click', () => {
+            showTab(TABS.find(t => t === b.dataset['tab']) ?? 'calc');
+        });
+    });
 
     const chip = (host: HTMLElement, label: string, onClick: () => void): void => {
         const b = el('button', 'sn-chip', label);
@@ -113,7 +133,9 @@ export function initSubnetEngine(): void {
     const copyable = (value: string): HTMLElement => {
         const dd = el('dd', 'font-mono', value);
         dd.title = 'Click to copy';
-        dd.addEventListener('click', () => { copyText(value); });
+        dd.addEventListener('click', () => {
+            copyText(value);
+        });
         return dd;
     };
 
@@ -140,7 +162,12 @@ export function initSubnetEngine(): void {
         line('Mask', maskOf(c.v, c.prefix), null);
         line('Network', networkOf(c), c.prefix);
         const legend = el('p', 'sn-hint');
-        legend.append(el('b', 'is-net', 'Network bits'), ` (${c.prefix})  ·  `, el('b', 'is-host', 'Host bits'), ` (${bits - c.prefix})`);
+        legend.append(
+            el('b', 'is-net', 'Network bits'),
+            ` (${c.prefix})  ·  `,
+            el('b', 'is-host', 'Host bits'),
+            ` (${bits - c.prefix})`
+        );
         wrap.appendChild(legend);
         return wrap;
     };
@@ -153,16 +180,36 @@ export function initSubnetEngine(): void {
         const rows: [string, string][] = [];
         if (c.v === 4) {
             const p31 = c.prefix >= 31;
-            rows.push(['Subnet mask', fmtV4(maskOf(4, c.prefix))], ['Wildcard mask', fmtV4(maskOf(4, c.prefix) ^ 0xffffffffn)], ['Network address', fmtV4(net)]);
+            rows.push(
+                ['Subnet mask', fmtV4(maskOf(4, c.prefix))],
+                ['Wildcard mask', fmtV4(maskOf(4, c.prefix) ^ 0xffffffffn)],
+                ['Network address', fmtV4(net)]
+            );
             rows.push(['Broadcast address', p31 ? 'None (point-to-point /31 or single host)' : fmtV4(last)]);
-            rows.push(['First usable host', fmtV4(p31 ? net : net + 1n)], ['Last usable host', fmtV4(p31 ? last : last - 1n)]);
-            rows.push(['Total addresses', fmtCount(size)], ['Usable hosts', fmtCount(c.prefix === 32 ? 1n : c.prefix === 31 ? 2n : size - 2n)]);
-            rows.push(['Address class', ipv4Class(c.n)], ['Address type', kind.note ? `${kind.name} · ${kind.note}` : kind.name]);
+            rows.push(
+                ['First usable host', fmtV4(p31 ? net : net + 1n)],
+                ['Last usable host', fmtV4(p31 ? last : last - 1n)]
+            );
+            rows.push(
+                ['Total addresses', fmtCount(size)],
+                ['Usable hosts', fmtCount(c.prefix === 32 ? 1n : c.prefix === 31 ? 2n : size - 2n)]
+            );
+            rows.push(
+                ['Address class', ipv4Class(c.n)],
+                ['Address type', kind.note ? `${kind.name} · ${kind.note}` : kind.name]
+            );
             rows.push(['Hex', `0x${c.n.toString(16).padStart(8, '0').toUpperCase()}`], ['Integer', c.n.toString()]);
             rows.push(['Reverse DNS (PTR)', reverseName(c)], ['Reverse zone', reverseName({ v: 4, n: net }, c.prefix)]);
-            rows.push(['IPv4-mapped IPv6', `::ffff:${fmtV4(c.n)}`], ['6to4 prefix', `2002:${(c.n >> 16n).toString(16)}:${(c.n & 0xffffn).toString(16)}::/48`]);
+            rows.push(
+                ['IPv4-mapped IPv6', `::ffff:${fmtV4(c.n)}`],
+                ['6to4 prefix', `2002:${(c.n >> 16n).toString(16)}:${(c.n & 0xffffn).toString(16)}::/48`]
+            );
         } else {
-            rows.push(['Compressed', compressV6(c.n)], ['Expanded', expandV6(c.n)], ['Network address', compressV6(net)]);
+            rows.push(
+                ['Compressed', compressV6(c.n)],
+                ['Expanded', expandV6(c.n)],
+                ['Network address', compressV6(net)]
+            );
             rows.push(['First address', compressV6(net)], ['Last address', compressV6(last)]);
             rows.push(['Total addresses', fmtCount(size)]);
             if (c.prefix <= 64) rows.push(['/64 subnets inside', fmtCount(1n << BigInt(64 - c.prefix))]);
@@ -194,9 +241,16 @@ export function initSubnetEngine(): void {
         const net = networkOf(c);
         calcHero.replaceChildren();
         const head = el('div', 'sn-hero-line');
-        head.append(el('span', 'sn-big font-mono', fmtCidr({ v: c.v, n: net }, c.prefix)), el('span', 'sn-tag', `IPv${c.v}`));
-        const sub = el('p', 'sn-hint', `${fmtCount(sizeOf(c.v, c.prefix))} addresses · ${fmtIp(c)} is ${c.n === net ? 'the network address' : 'a host inside this network'}`);
-        if (c.assumed) sub.textContent += ` · No prefix given, assuming /${c.prefix}`;
+        head.append(
+            el('span', 'sn-big font-mono', fmtCidr({ v: c.v, n: net }, c.prefix)),
+            el('span', 'sn-tag', `IPv${c.v}`)
+        );
+        const assumedNote = c.assumed ? ` · No prefix given, assuming /${c.prefix}` : '';
+        const sub = el(
+            'p',
+            'sn-hint',
+            `${fmtCount(sizeOf(c.v, c.prefix))} addresses · ${fmtIp(c)} is ${c.n === net ? 'the network address' : 'a host inside this network'}${assumedNote}`
+        );
         const bar = el('div', 'sn-bitbar');
         const netFill = el('i');
         netFill.style.width = `${(c.prefix / bits) * 100}%`;
@@ -230,15 +284,18 @@ export function initSubnetEngine(): void {
             return;
         }
         const inside = ip.n >= networkOf(current) && ip.n <= lastOf(current);
-        containsOut.textContent = inside ? `✓ ${fmtIp(ip)} is inside ${fmtCidr({ v: current.v, n: networkOf(current) }, current.prefix)}` : `✗ ${fmtIp(ip)} is outside this network`;
+        containsOut.textContent = inside
+            ? `✓ ${fmtIp(ip)} is inside ${fmtCidr({ v: current.v, n: networkOf(current) }, current.prefix)}`
+            : `✗ ${fmtIp(ip)} is outside this network`;
         containsOut.classList.add(inside ? 'is-yes' : 'is-no');
     };
 
-    EXAMPLES.forEach(e => { chip(req('#sn-calc-examples', stage), e, () => {
+    EXAMPLES.forEach(e => {
+        chip(req('#sn-calc-examples', stage), e, () => {
             calcIn.value = e;
             renderCalc();
-        }); }
-    );
+        });
+    });
     calcIn.addEventListener('input', debounce(renderCalc, 100));
     containsIn.addEventListener('input', renderContains);
 
@@ -281,7 +338,11 @@ export function initSubnetEngine(): void {
         spQuick.replaceChildren();
         for (const n of [2, 4, 8, 16, 64, 256]) {
             const target = c.prefix + Math.log2(n);
-            if (target <= bits) chip(spQuick, `÷ ${n}`, () => { spPrefix.value = String(target); renderSplit(); });
+            if (target <= bits)
+                chip(spQuick, `÷ ${n}`, () => {
+                    spPrefix.value = String(target);
+                    renderSplit();
+                });
         }
     };
     spIn.addEventListener('input', () => {
@@ -289,7 +350,9 @@ export function initSubnetEngine(): void {
         renderSplit();
     });
     spPrefix.addEventListener('input', renderSplit);
-    spCopy.addEventListener('click', () => { copyText(spText, spCopy); });
+    spCopy.addEventListener('click', () => {
+        copyText(spText, spCopy);
+    });
 
     // --- VLSM ---
     const vlIn = req<HTMLInputElement>('#sn-vl-in', stage);
@@ -311,7 +374,8 @@ export function initSubnetEngine(): void {
             return;
         }
         if (r.value.v !== 4) {
-            vlErr.textContent = 'VLSM planning supports IPv4. For IPv6 use the Split tab (every subnet is normally a /64).';
+            vlErr.textContent =
+                'VLSM planning supports IPv4. For IPv6 use the Split tab (every subnet is normally a /64).';
             return;
         }
         const reqs: VlsmRequest[] = [];
@@ -350,7 +414,9 @@ export function initSubnetEngine(): void {
     const renderVlsmSoon = debounce(renderVlsm, 150);
     vlIn.addEventListener('input', renderVlsmSoon);
     vlReqs.addEventListener('input', renderVlsmSoon);
-    vlCopy.addEventListener('click', () => { copyText(vlText, vlCopy); });
+    vlCopy.addEventListener('click', () => {
+        copyText(vlText, vlCopy);
+    });
 
     // --- Aggregate ---
     const agIn = req<HTMLTextAreaElement>('#sn-ag-in', stage);
@@ -402,24 +468,37 @@ export function initSubnetEngine(): void {
         });
         const out: string[] = [];
         for (const v of [4, 6] as const) {
-            if (intervals[v].length) for (const b of aggregate(v, intervals[v])) out.push(fmtCidr({ v, n: b.n }, b.prefix));
+            if (intervals[v].length)
+                for (const b of aggregate(v, intervals[v])) out.push(fmtCidr({ v, n: b.n }, b.prefix));
         }
         agOut.value = out.join('\n');
-        agSum.textContent = inputs.length ? `${inputs.length} INPUT${inputs.length === 1 ? '' : 'S'} → ${out.length} BLOCK${out.length === 1 ? '' : 'S'}` : 'RESULT';
+        agSum.textContent = inputs.length
+            ? `${inputs.length} INPUT${inputs.length === 1 ? '' : 'S'} → ${out.length} BLOCK${out.length === 1 ? '' : 'S'}`
+            : 'RESULT';
         // Report inputs that are fully swallowed by another input.
         inputs.forEach((a, i) => {
-            const cover = inputs.find((b, j) => j !== i && b.v === a.v && b.s <= a.s && b.e >= a.e && (b.s < a.s || b.e > a.e || j < i));
+            const cover = inputs.find(
+                (b, j) => j !== i && b.v === a.v && b.s <= a.s && b.e >= a.e && (b.s < a.s || b.e > a.e || j < i)
+            );
             if (cover) note(`${a.label} is already covered by ${cover.label}.`);
         });
     };
     agIn.addEventListener('input', debounce(renderAgg, 150));
-    agCopy.addEventListener('click', () => { copyText(agOut.value, agCopy); });
+    agCopy.addEventListener('click', () => {
+        copyText(agOut.value, agCopy);
+    });
 
     // --- Cheat sheet ---
     const sheetHeaders = ['Prefix', 'Subnet mask', 'Wildcard', 'Addresses', 'Usable hosts'];
     const sheetRows = Array.from({ length: 33 }, (_, p) => {
         const size = sizeOf(4, p);
-        return [`/${p}`, fmtV4(maskOf(4, p)), fmtV4(maskOf(4, p) ^ 0xffffffffn), size.toLocaleString('en-US'), (p === 32 ? 1n : p === 31 ? 2n : size - 2n).toLocaleString('en-US')];
+        return [
+            `/${p}`,
+            fmtV4(maskOf(4, p)),
+            fmtV4(maskOf(4, p) ^ 0xffffffffn),
+            size.toLocaleString('en-US'),
+            (p === 32 ? 1n : p === 31 ? 2n : size - 2n).toLocaleString('en-US')
+        ];
     });
     req('#sn-sheet', stage).replaceChildren(buildTable(sheetHeaders, sheetRows));
 

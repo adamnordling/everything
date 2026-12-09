@@ -117,7 +117,27 @@ const PROVIDERS: DnsProvider[] = [
     }
 ];
 
-const GENERIC = new Set(['communications', 'telecom', 'telecommunications', 'network', 'networks', 'internet', 'limited', 'broadband', 'services', 'group', 'holding', 'company', 'hosting', 'online', 'cable', 'wireless', 'fibre', 'fiber', 'mobile']);
+const GENERIC = new Set([
+    'communications',
+    'telecom',
+    'telecommunications',
+    'network',
+    'networks',
+    'internet',
+    'limited',
+    'broadband',
+    'services',
+    'group',
+    'holding',
+    'company',
+    'hosting',
+    'online',
+    'cable',
+    'wireless',
+    'fibre',
+    'fiber',
+    'mobile'
+]);
 
 export type DnsResult =
     | { kind: 'provider'; provider: DnsProvider; ip: string; geo: string }
@@ -137,8 +157,14 @@ function ispTokens(isp: string): string[] {
 
 export async function detectDns(userIsp: string): Promise<DnsResult> {
     try {
-        const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
-        const res = await fetch(`https://${id}.edns.ip-api.com/json`, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(7000) });
+        const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(
+            ''
+        );
+        const res = await fetch(`https://${id}.edns.ip-api.com/json`, {
+            cache: 'no-store',
+            credentials: 'omit',
+            signal: AbortSignal.timeout(7000)
+        });
         if (!res.ok) return { kind: 'unavailable' };
         const data = (await res.json()) as { dns?: { ip?: unknown; geo?: unknown } };
         const ip = data.dns?.ip;
@@ -154,7 +180,11 @@ export async function detectDns(userIsp: string): Promise<DnsResult> {
     }
 }
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
+function el<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className?: string,
+    text?: string
+): HTMLElementTagNameMap[K] {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
@@ -162,7 +192,12 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
 }
 
 /** Fills the DNS chip and its hover card. Resolves once detection finished. */
-export async function renderDns(chip: HTMLElement, card: HTMLElement, userIsp: string, onCopy: (el: HTMLElement) => void): Promise<void> {
+export async function renderDns(
+    chip: HTMLElement,
+    card: HTMLElement,
+    userIsp: string,
+    onCopy: (el: HTMLElement) => void
+): Promise<void> {
     const r = await detectDns(userIsp);
     const rows: [string, string][] = [];
     let title: string;
@@ -173,25 +208,41 @@ export async function renderDns(chip: HTMLElement, card: HTMLElement, userIsp: s
         const p = r.provider;
         title = p.name;
         blurb = p.blurb;
-        rows.push(['Filtering', p.filtering], ['Privacy', p.privacy], ['Protocols', p.protocols], ['Addresses', [...p.v4, ...p.v6].join(' · ')], ['Seen by this site', `${r.ip} (${r.geo})`]);
+        rows.push(
+            ['Filtering', p.filtering],
+            ['Privacy', p.privacy],
+            ['Protocols', p.protocols],
+            ['Addresses', [...p.v4, ...p.v6].join(' · ')],
+            ['Seen by this site', `${r.ip} (${r.geo})`]
+        );
         copy = [...p.v4, ...p.v6].filter(a => /^[0-9a-f.:]+$/i.test(a)).join('\n');
         chip.textContent = p.name;
     } else if (r.kind === 'isp') {
         title = 'Default (ISP) DNS';
-        blurb = 'Your network is using the DNS servers handed out by your internet provider or router. This is the standard setup and needs no configuration.';
-        rows.push(['Filtering', 'None, unless your ISP adds its own.'], ['Privacy', 'Your provider can see which domains you look up. Plain DNS is not encrypted.'], ['Seen by this site', `${r.ip} (${r.geo})`]);
+        blurb =
+            'Your network is using the DNS servers handed out by your internet provider or router. This is the standard setup and needs no configuration.';
+        rows.push(
+            ['Filtering', 'None, unless your ISP adds its own.'],
+            ['Privacy', 'Your provider can see which domains you look up. Plain DNS is not encrypted.'],
+            ['Seen by this site', `${r.ip} (${r.geo})`]
+        );
         copy = r.ip;
         chip.textContent = 'Default';
     } else if (r.kind === 'custom') {
         title = 'Custom or unrecognised DNS';
-        blurb = 'A resolver that is not one of the well-known public services. This could be a company network, a VPN, a self-hosted resolver or a smaller provider.';
+        blurb =
+            'A resolver that is not one of the well-known public services. This could be a company network, a VPN, a self-hosted resolver or a smaller provider.';
         rows.push(['Seen by this site', `${r.ip} (${r.geo || 'unknown operator'})`]);
-        rows.push(['Note', 'Public DNS services often run their servers inside other companies\' data centres, so the name shown can be the host rather than the brand. If you set Quad9, AdGuard or similar yourself, this is probably it. Quad9 users can confirm at on.quad9.net.']);
+        rows.push([
+            'Note',
+            "Public DNS services often run their servers inside other companies' data centres, so the name shown can be the host rather than the brand. If you set Quad9, AdGuard or similar yourself, this is probably it. Quad9 users can confirm at on.quad9.net."
+        ]);
         copy = r.ip;
         chip.textContent = r.geo ? r.geo.split(' - ').pop() || 'Custom' : 'Custom';
     } else {
         title = 'DNS not detected';
-        blurb = 'The lookup was blocked or timed out. An ad blocker, strict network or privacy setting may be stopping the check.';
+        blurb =
+            'The lookup was blocked or timed out. An ad blocker, strict network or privacy setting may be stopping the check.';
         chip.textContent = 'Unavailable';
     }
 
@@ -206,7 +257,13 @@ export async function renderDns(chip: HTMLElement, card: HTMLElement, userIsp: s
         card.appendChild(dl);
     }
     if (copy) {
-        const note = el('p', 'dns-hint', r.kind === 'provider' ? 'Click the DNS label to copy this provider\'s server addresses.' : 'Click the DNS label to copy the resolver address.');
+        const note = el(
+            'p',
+            'dns-hint',
+            r.kind === 'provider'
+                ? "Click the DNS label to copy this provider's server addresses."
+                : 'Click the DNS label to copy the resolver address.'
+        );
         card.appendChild(note);
         chip.dataset['copy'] = copy;
         chip.addEventListener('click', () => {

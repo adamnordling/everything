@@ -1,4 +1,8 @@
-export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
+export function el<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className?: string,
+    text?: string
+): HTMLElementTagNameMap[K] {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
@@ -17,7 +21,14 @@ export const wait = (ms: number): Promise<void> => new Promise(resolve => window
 export const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Numeric stepper: [-] value [+]. */
-export function stepper(host: HTMLElement, label: string, min: number, max: number, start: number, onChange: (v: number) => void): { get: () => number; set: (v: number) => void } {
+export function stepper(
+    host: HTMLElement,
+    label: string,
+    min: number,
+    max: number,
+    start: number,
+    onChange: (v: number) => void
+): { get: () => number; set: (v: number) => void } {
     let value = start;
     const wrap = el('div', 'rd-stepper');
     const out = el('span', 'rd-step-val font-mono', String(value));
@@ -26,8 +37,12 @@ export function stepper(host: HTMLElement, label: string, min: number, max: numb
         out.textContent = String(value);
         onChange(value);
     };
-    const minus = button('−', 'btn-action-pill', () => set(value - 1));
-    const plus = button('+', 'btn-action-pill', () => set(value + 1));
+    const minus = button('−', 'btn-action-pill', () => {
+        set(value - 1);
+    });
+    const plus = button('+', 'btn-action-pill', () => {
+        set(value + 1);
+    });
     minus.setAttribute('aria-label', `Decrease ${label}`);
     plus.setAttribute('aria-label', `Increase ${label}`);
     wrap.append(el('span', 'rd-field-label', label), minus, out, plus);

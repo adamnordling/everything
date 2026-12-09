@@ -24,13 +24,13 @@ const MOUNTS: Record<Tab, (host: HTMLElement) => void> = {
     oracle: mountOracle
 };
 
-function loadPrefs(): { tab: Tab; muted: boolean } {
+function loadPrefs(): { tab: Tab } {
     try {
         const r: unknown = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null');
         const o = typeof r === 'object' && r !== null ? (r as Record<string, unknown>) : {};
-        return { tab: TABS.find(t => t === o['tab']) ?? 'dice', muted: o['muted'] === true };
+        return { tab: TABS.find(t => t === o['tab']) ?? 'dice' };
     } catch {
-        return { tab: 'dice', muted: false };
+        return { tab: 'dice' };
     }
 }
 
@@ -43,7 +43,6 @@ export function initRandomizer(): void {
     if (!stage.hasChildNodes()) stage.innerHTML = template;
 
     const prefs = loadPrefs();
-    soundState.muted = prefs.muted;
     const save = (): void => {
         try {
             localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
@@ -72,17 +71,22 @@ export function initRandomizer(): void {
 
     const renderMute = (): void => {
         mute.classList.toggle('is-muted', soundState.muted);
-        mute.textContent = soundState.muted ? '🔇 Sound off' : '🔊 Sound on';
+        const wave = soundState.muted
+            ? '<line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line>'
+            : '<path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path>';
+        mute.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>${wave}</svg> ${soundState.muted ? 'Sound off' : 'Sound on'}`;
         mute.setAttribute('aria-pressed', String(soundState.muted));
     };
     mute.addEventListener('click', () => {
         soundState.muted = !soundState.muted;
-        prefs.muted = soundState.muted;
         renderMute();
-        save();
     });
 
-    tabs.forEach(b => b.addEventListener('click', () => showTab(TABS.find(t => t === b.dataset['tab']) ?? 'dice')));
+    tabs.forEach(b => {
+        b.addEventListener('click', () => {
+            showTab(TABS.find(t => t === b.dataset['tab']) ?? 'dice');
+        });
+    });
     renderMute();
     showTab(prefs.tab);
 }

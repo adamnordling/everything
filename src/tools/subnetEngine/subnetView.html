@@ -2,15 +2,28 @@
     <div class="card sn-panel sn-hero">
         <div class="sn-title-group">
             <div class="brand-icon-box sn-brand-icon">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <svg
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    <path
+                        d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+                    ></path>
                 </svg>
             </div>
             <div>
                 <h1 class="sn-h1">Subnet &amp; CIDR Engine</h1>
-                <p class="sn-sub">IPv4 and IPv6 subnet calculator, splitter, VLSM planner and CIDR aggregator. Runs locally.</p>
+                <p class="sn-sub">
+                    IPv4 and IPv6 subnet calculator, splitter, VLSM planner and CIDR aggregator. Runs locally.
+                </p>
             </div>
         </div>
         <div class="sn-seg" id="sn-tabs" role="tablist">
@@ -26,7 +39,14 @@
     <div class="sn-tab" data-pane="calc">
         <div class="card sn-panel">
             <label class="sn-label-top" for="sn-calc-in">IP ADDRESS / CIDR</label>
-            <input id="sn-calc-in" class="input-field sn-input" type="text" spellcheck="false" autocomplete="off" placeholder="192.168.1.10/24   ·   10.0.0.0 255.255.0.0   ·   2001:db8::/32" />
+            <input
+                id="sn-calc-in"
+                class="input-field sn-input"
+                type="text"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="192.168.1.10/24   ·   10.0.0.0 255.255.0.0   ·   2001:db8::/32"
+            />
             <div class="sn-chips" id="sn-calc-examples"></div>
             <p class="sn-error" id="sn-calc-err" role="alert"></p>
         </div>
@@ -44,7 +64,14 @@
                     </div>
                     <div class="card sn-panel">
                         <span class="sn-label-top">IS AN ADDRESS INSIDE THIS NETWORK?</span>
-                        <input id="sn-contains-in" class="input-field sn-input" type="text" spellcheck="false" autocomplete="off" placeholder="Paste an IP to test" />
+                        <input
+                            id="sn-contains-in"
+                            class="input-field sn-input"
+                            type="text"
+                            spellcheck="false"
+                            autocomplete="off"
+                            placeholder="Paste an IP to test"
+                        />
                         <p class="sn-verdict" id="sn-contains-out"></p>
                     </div>
                 </div>
@@ -56,14 +83,29 @@
     <div class="sn-tab" data-pane="split" hidden>
         <div class="card sn-panel">
             <div class="sn-form">
-                <label class="sn-field sn-grow"><span>Network to split</span><input id="sn-sp-in" class="input-field sn-input" type="text" spellcheck="false" autocomplete="off" placeholder="10.0.0.0/16" /></label>
-                <label class="sn-field"><span>New prefix</span><input id="sn-sp-prefix" class="input-field" type="number" min="0" max="128" inputmode="numeric" /></label>
+                <label class="sn-field sn-grow"
+                    ><span>Network to split</span
+                    ><input
+                        id="sn-sp-in"
+                        class="input-field sn-input"
+                        type="text"
+                        spellcheck="false"
+                        autocomplete="off"
+                        placeholder="10.0.0.0/16"
+                /></label>
+                <label class="sn-field"
+                    ><span>New prefix</span
+                    ><input id="sn-sp-prefix" class="input-field" type="number" min="0" max="128" inputmode="numeric"
+                /></label>
             </div>
             <div class="sn-chips" id="sn-sp-quick"></div>
             <p class="sn-error" id="sn-sp-err" role="alert"></p>
         </div>
         <div class="card sn-panel" id="sn-sp-card" hidden>
-            <div class="sn-bar"><span class="sn-label-top" id="sn-sp-sum"></span><button type="button" class="btn-action-pill" id="sn-sp-copy">Copy table</button></div>
+            <div class="sn-bar">
+                <span class="sn-label-top" id="sn-sp-sum"></span
+                ><button type="button" class="btn-action-pill" id="sn-sp-copy">Copy table</button>
+            </div>
             <div class="sn-table-wrap" id="sn-sp-out"></div>
         </div>
     </div>
@@ -71,15 +113,36 @@
     <!-- VLSM -->
     <div class="sn-tab" data-pane="vlsm" hidden>
         <div class="card sn-panel">
-            <label class="sn-field"><span>Parent network (IPv4)</span><input id="sn-vl-in" class="input-field sn-input" type="text" spellcheck="false" autocomplete="off" placeholder="192.168.0.0/24" /></label>
-            <label class="sn-field"><span>Subnets needed: one per line, "name, hosts"</span>
-                <textarea id="sn-vl-reqs" class="input-field sn-area" spellcheck="false" placeholder="Office, 60&#10;Servers, 25&#10;Guests, 10&#10;Point-to-point, 2"></textarea>
+            <label class="sn-field"
+                ><span>Parent network (IPv4)</span
+                ><input
+                    id="sn-vl-in"
+                    class="input-field sn-input"
+                    type="text"
+                    spellcheck="false"
+                    autocomplete="off"
+                    placeholder="192.168.0.0/24"
+            /></label>
+            <label class="sn-field"
+                ><span>Subnets needed: one per line, "name, hosts"</span>
+                <textarea
+                    id="sn-vl-reqs"
+                    class="input-field sn-area"
+                    spellcheck="false"
+                    placeholder="Office, 60&#10;Servers, 25&#10;Guests, 10&#10;Point-to-point, 2"
+                ></textarea>
             </label>
-            <p class="sn-hint">Subnets are allocated largest first to waste as little space as possible. Each reserves a network and a broadcast address.</p>
+            <p class="sn-hint">
+                Subnets are allocated largest first to waste as little space as possible. Each reserves a network and a
+                broadcast address.
+            </p>
             <p class="sn-error" id="sn-vl-err" role="alert"></p>
         </div>
         <div class="card sn-panel" id="sn-vl-card" hidden>
-            <div class="sn-bar"><span class="sn-label-top" id="sn-vl-sum"></span><button type="button" class="btn-action-pill" id="sn-vl-copy">Copy table</button></div>
+            <div class="sn-bar">
+                <span class="sn-label-top" id="sn-vl-sum"></span
+                ><button type="button" class="btn-action-pill" id="sn-vl-copy">Copy table</button>
+            </div>
             <div class="sn-table-wrap" id="sn-vl-out"></div>
         </div>
     </div>
@@ -88,13 +151,25 @@
     <div class="sn-tab" data-pane="agg" hidden>
         <div class="sn-two">
             <div class="card sn-panel">
-                <label class="sn-field"><span>CIDR blocks, IPs or ranges: one per line</span>
-                    <textarea id="sn-ag-in" class="input-field sn-area sn-area-lg" spellcheck="false" placeholder="10.0.0.0/24&#10;10.0.1.0/24&#10;192.168.0.5 - 192.168.0.77&#10;2001:db8::/33"></textarea>
+                <label class="sn-field"
+                    ><span>CIDR blocks, IPs or ranges: one per line</span>
+                    <textarea
+                        id="sn-ag-in"
+                        class="input-field sn-area sn-area-lg"
+                        spellcheck="false"
+                        placeholder="10.0.0.0/24&#10;10.0.1.0/24&#10;192.168.0.5 - 192.168.0.77&#10;2001:db8::/33"
+                    ></textarea>
                 </label>
-                <p class="sn-hint">Overlapping and adjacent blocks are merged. A range like <code>a - b</code> becomes the smallest list of CIDR blocks that covers it.</p>
+                <p class="sn-hint">
+                    Overlapping and adjacent blocks are merged. A range like <code>a - b</code> becomes the smallest
+                    list of CIDR blocks that covers it.
+                </p>
             </div>
             <div class="card sn-panel">
-                <div class="sn-bar"><span class="sn-label-top" id="sn-ag-sum">RESULT</span><button type="button" class="btn-action-pill" id="sn-ag-copy">Copy</button></div>
+                <div class="sn-bar">
+                    <span class="sn-label-top" id="sn-ag-sum">RESULT</span
+                    ><button type="button" class="btn-action-pill" id="sn-ag-copy">Copy</button>
+                </div>
                 <textarea id="sn-ag-out" class="input-field sn-area sn-area-lg" readonly spellcheck="false"></textarea>
                 <div id="sn-ag-notes" class="sn-notes"></div>
             </div>

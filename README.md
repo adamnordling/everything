@@ -169,8 +169,8 @@ Url wxpander shortener?
 
 Stopwatch/ alarm with/sounds under time??✔️✔️✔️✔️✔️✔️
 
-Diceroller. Random test generatoe, välja mellan olika typ races i wow lol
-Diceroller ska ha random name geneeatoe random generatoe
+Diceroller. Random test generatoe, välja mellan olika typ races i wow lol✔️
+Diceroller ska ha random name geneeatoe random generatoe✔️
 
 Keyboard shortcuts. Perfect tabbing
 . Search?
