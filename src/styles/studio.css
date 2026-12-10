@@ -67,7 +67,7 @@
         bottom: 0;
         left: 0;
         width: 1px;
-        background: linear-gradient(transparent, var(--border-bold) 8%, var(--border-bold) 92%, transparent);
+        background: linear-gradient(transparent, var(--border-bold) 72px, var(--border-bold) calc(100% - 72px), transparent);
         pointer-events: none;
     }
 

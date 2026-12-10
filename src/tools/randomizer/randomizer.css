@@ -157,6 +157,7 @@
     font-size: clamp(2.6rem, 8vw, 4rem);
     font-weight: 800;
     line-height: 1;
+    min-height: 1em;
     color: var(--text-primary);
 }
 
@@ -458,8 +459,8 @@
 
 .rd-coin {
     position: relative;
-    width: 110px;
-    height: 110px;
+    width: 132px;
+    height: 132px;
     perspective: 700px;
 }
 
@@ -467,14 +468,15 @@
     position: absolute;
     inset: 0;
     transform-style: preserve-3d;
-    transition: transform 1.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: transform 2s cubic-bezier(0.2, 0.65, 0.2, 1);
 }
 
+/* The stacked discs make the edge; the stripes are its milling */
 .rd-coin-slice {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: linear-gradient(90deg, #8d6a0f, #e8b92f 45%, #8d6a0f);
+    background: repeating-conic-gradient(#8a6410 0 3deg, #e6bb3c 3deg 6deg);
 }
 
 .rd-coin-face {
@@ -483,28 +485,28 @@
     display: grid;
     place-items: center;
     border-radius: 50%;
-    color: #8a6310;
+    color: #7d580c;
     background:
-        radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.75), transparent 38%),
-        radial-gradient(circle at 50% 50%, #f9dc7a, #f0b92c 62%, #cf9a1c);
-    border: 3px solid #c8951a;
-    box-shadow: inset 0 0 0 2px rgba(255, 244, 190, 0.55);
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.7), transparent 36%),
+        radial-gradient(circle, #f6d56c 0 61%, #a87a12 62% 64%, transparent 65%),
+        conic-gradient(from 40deg, #ffe79a, #c9961b, #ffe28a, #b8860f, #ffe79a);
+    box-shadow: inset 0 0 0 1px rgba(90, 62, 4, 0.7);
     backface-visibility: hidden;
-    transform: translateZ(6px);
+    transform: translateZ(7px);
 }
 
 .rd-coin-face svg {
-    width: 88%;
-    height: 88%;
-    filter: drop-shadow(0 1px 0 rgba(255, 244, 190, 0.8));
+    width: 90%;
+    height: 90%;
+    filter: drop-shadow(0 1px 0 rgba(255, 244, 190, 0.85));
 }
 
 .rd-tails {
-    transform: rotateX(180deg) translateZ(6px);
+    transform: rotateX(180deg) translateZ(7px);
 }
 
 .is-rolling .rd-coin {
-    animation: rd-toss-high 1.5s var(--delay, 0ms) cubic-bezier(0.3, 0.1, 0.5, 1) both;
+    animation: rd-toss-high 2s var(--delay, 0ms) cubic-bezier(0.3, 0.1, 0.5, 1) both;
 }
 
 @keyframes rd-toss-high {

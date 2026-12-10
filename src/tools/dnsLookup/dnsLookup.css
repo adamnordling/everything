@@ -354,7 +354,7 @@
 
 .dn-res-row {
     display: grid;
-    grid-template-columns: 28px minmax(100px, 1fr) 84px 84px 76px 56px minmax(180px, 2fr);
+    grid-template-columns: 28px 90px 62px 72px 52px 40px minmax(160px, 1fr) 176px;
     align-items: center;
     gap: 10px;
     padding: 6px 4px;
@@ -376,6 +376,20 @@
     display: flex;
     flex-direction: column;
     font-size: 0.72rem;
+}
+
+.dn-res-addr {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.72rem;
+}
+
+.dn-res-addr > span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
 }
 
 .dn-muted {
@@ -402,6 +416,6 @@
     }
 
     .dn-res-row {
-        min-width: 640px;
+        min-width: 880px;
     }
 }

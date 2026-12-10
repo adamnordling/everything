@@ -285,6 +285,11 @@
     scroll-margin-top: 16px;
 }
 
+/* The first drill gets the same top space as the rest, so its marker lines up too */
+#bl-section-zetamac {
+    padding-top: 20px;
+}
+
 .bl-module-card.is-armed::before,
 .bl-module-card.is-done-section::before {
     content: '';

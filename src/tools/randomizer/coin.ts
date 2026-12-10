@@ -2,10 +2,18 @@ import { randInt } from './rng';
 import { sfx } from './sound';
 import { button, el, stepper, wait } from './ui';
 
-const RING =
-    '<circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="2.5"></circle><circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="1.6 3.6" stroke-linecap="round"></circle>';
-const HEADS_ART = `<svg viewBox="0 0 100 100" aria-label="Heads">${RING}<path d="M27 63 L31 36 L42 49 L50 31 L58 49 L69 36 L73 63 Z" fill="currentColor" opacity="0.9"></path><rect x="27" y="66" width="46" height="6" rx="2" fill="currentColor" opacity="0.9"></rect><circle cx="31" cy="34" r="2.6" fill="currentColor"></circle><circle cx="50" cy="29" r="2.6" fill="currentColor"></circle><circle cx="69" cy="34" r="2.6" fill="currentColor"></circle></svg>`;
-const TAILS_ART = `<svg viewBox="0 0 100 100" aria-label="Tails">${RING}<polygon points="50,24 57,42 76,43 61,55 66,73 50,63 34,73 39,55 24,43 43,42" fill="currentColor" opacity="0.9"></polygon></svg>`;
+const face = (side: 'Heads' | 'Tails', art: string): string =>
+    `<svg viewBox="0 0 100 100" aria-label="${side}"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="0.1 5.4" stroke-linecap="round"></circle><circle cx="50" cy="50" r="37" fill="none" stroke="currentColor" stroke-width="1.2"></circle><g fill="currentColor" transform="translate(17 12) scale(0.66)">${art}</g><text x="50" y="79" fill="currentColor" text-anchor="middle" font-size="9" font-weight="800" letter-spacing="2">${side.toUpperCase()}</text></svg>`;
+const HEADS_ART = face(
+    'Heads',
+    '<path d="M27 63 L31 36 L42 49 L50 31 L58 49 L69 36 L73 63 Z"></path><rect x="27" y="66" width="46" height="6" rx="2"></rect><circle cx="31" cy="34" r="2.6"></circle><circle cx="50" cy="29" r="2.6"></circle><circle cx="69" cy="34" r="2.6"></circle>'
+);
+const TAILS_ART = face(
+    'Tails',
+    '<polygon points="50,24 57,42 76,43 61,55 66,73 50,63 34,73 39,55 24,43 43,42"></polygon>'
+);
+/** Resting angle that shows the coin's edge, then the flip itself. */
+const pose = (angle: number): string => `rotateY(-24deg) rotateX(${angle}deg)`;
 
 export function mountCoin(host: HTMLElement): void {
     const card = el('div', 'rd-card rd-table');
@@ -36,7 +44,7 @@ export function mountCoin(host: HTMLElement): void {
             const root = el('div', 'rd-coin');
             const body = el('div', 'rd-coin-body');
             // Stacked discs give the coin a real milled edge when it is seen side-on.
-            for (let k = -5; k <= 5; k++) {
+            for (let k = -6; k <= 6; k++) {
                 const slice = el('div', 'rd-coin-slice');
                 slice.style.transform = `translateZ(${k}px)`;
                 body.appendChild(slice);
@@ -46,6 +54,7 @@ export function mountCoin(host: HTMLElement): void {
             const tails = el('div', 'rd-coin-face rd-tails');
             tails.innerHTML = TAILS_ART;
             body.append(heads, tails);
+            body.style.transform = pose(0);
             root.append(el('div', 'rd-shadow'), body);
             return { root, body, angle: 0 };
         });
@@ -70,12 +79,12 @@ export function mountCoin(host: HTMLElement): void {
         const results = coins.map(() => (randInt(2) === 0 ? 'Heads' : 'Tails'));
         tray.classList.add('is-rolling');
         coins.forEach((c, i) => {
-            const turns = 5 + randInt(4);
+            const turns = 8 + randInt(4);
             c.angle = Math.ceil(c.angle / 360) * 360 + turns * 360 + (results[i] === 'Heads' ? 0 : 180);
             c.body.style.transitionDelay = `${i * 70}ms`;
-            c.body.style.transform = `rotateX(${c.angle}deg)`;
+            c.body.style.transform = pose(c.angle);
         });
-        await wait(1500 + coins.length * 70);
+        await wait(2000 + coins.length * 70);
         tray.classList.remove('is-rolling');
         sfx.thud();
         for (const r of results) {

@@ -163,15 +163,11 @@ function showResults(out: HTMLElement, lanes: Lane[]): void {
             `${ms(median(winner.cached))} for popular sites and ${ms(median(winner.cold))} for brand-new names.${gap < 5 && second ? ` ${second.resolver.name} is within ${Math.max(1, Math.round(gap))} ms, so it is effectively a tie: choose on privacy and filtering.` : ''}`
         )
     );
-    const copy = button(`Copy ${winner.resolver.name} addresses`, 'btn-action-pill highlight', () => {
-        copyText(winner.resolver.addresses.join('\n'), copy);
-    });
-    verdict.appendChild(copy);
     out.appendChild(verdict);
 
     const table = el('div', 'dn-card dn-results');
     const head = el('div', 'dn-res-row dn-res-head font-mono');
-    ['#', 'RESOLVER', 'POPULAR', 'NEW NAMES', 'JITTER', 'OK', 'FILTERING & PRIVACY'].forEach(t =>
+    ['#', 'RESOLVER', 'POPULAR', 'NEW NAMES', 'JITTER', 'OK', 'FILTERING & PRIVACY', 'ADDRESSES'].forEach(t =>
         head.appendChild(el('span', '', t))
     );
     table.appendChild(head);
@@ -180,6 +176,16 @@ function showResults(out: HTMLElement, lanes: Lane[]): void {
         const row = el('div', 'dn-res-row');
         const info = el('span', 'dn-res-info');
         info.append(el('span', '', l.resolver.filtering), el('span', 'dn-muted', l.resolver.privacy));
+        const addresses = el('span', 'dn-res-addr font-mono');
+        for (const address of l.resolver.addresses) {
+            const line = el('span', '');
+            const copy = button('Copy', 'dn-mini', () => {
+                copyText(address, copy);
+            });
+            copy.setAttribute('aria-label', `Copy ${address}`);
+            line.append(el('span', '', address), copy);
+            addresses.appendChild(line);
+        }
         row.append(
             el('span', 'font-mono', Number.isFinite(score(l)) ? String(i + 1) : '–'),
             el('span', 'dn-res-name', l.resolver.name),
@@ -187,7 +193,8 @@ function showResults(out: HTMLElement, lanes: Lane[]): void {
             el('span', 'font-mono', ms(median(l.cold))),
             el('span', 'font-mono', ms(jitter(l.cached))),
             el('span', 'font-mono', total === 0 ? 'n/a' : `${Math.round((l.cached.length / total) * 100)}%`),
-            info
+            info,
+            addresses
         );
         table.appendChild(row);
     });

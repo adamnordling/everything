@@ -110,7 +110,7 @@ export function mountDice(host: HTMLElement): void {
 
     const table = el('div', 'rd-card rd-table');
     const tray = el('div', 'rd-tray');
-    const total = el('div', 'rd-total font-mono', '—');
+    const total = el('div', 'rd-total font-mono');
     const detail = el('div', 'rd-detail');
     const rollBtn = button('Roll the dice', 'btn-action-primary rd-big', () => void roll());
     table.append(tray, total, detail, rollBtn);
@@ -134,7 +134,7 @@ export function mountDice(host: HTMLElement): void {
         const n = mode === 'sum' ? count.get() : 2;
         groups = Array.from({ length: n }, () => buildGroup(sides));
         tray.replaceChildren(...groups.flat().map(p => p.root));
-        total.textContent = '—';
+        total.textContent = '';
         detail.textContent =
             mode === 'sum'
                 ? ''
