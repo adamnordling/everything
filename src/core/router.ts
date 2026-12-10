@@ -30,6 +30,17 @@ const TOOLS: Record<string, (() => Promise<() => void>) | undefined> = {
 
 const VALID_VIEWS = new Set(['dashboard', ...Object.keys(TOOLS)]);
 
+/** Dashboard blocks that can be linked to directly, e.g. /#water */
+const SECTIONS: Record<string, string | undefined> = {
+    weather: '.weather-block',
+    news: '.news-block',
+    calendar: '.calendar-agenda-item',
+    deadlines: '.deadlines-agenda-item',
+    tasks: '.tasks-agenda-item',
+    water: '.water-agenda-item',
+    routine: '.habits-agenda-item'
+};
+
 let panelCache: Record<string, HTMLElement> | undefined;
 function getPanels(): Record<string, HTMLElement> {
     panelCache ??= Object.fromEntries([...VALID_VIEWS].map(v => [v, req(`#view-${v}`)]));
@@ -180,6 +191,28 @@ function preloadView(targetView: string): void {
     void TOOLS[targetView]?.();
 }
 
+/** Handles /#water (dashboard section) and /#timer (tool). Returns false for any other hash. */
+function openHashTarget(): boolean {
+    const name = location.hash.slice(1).toLowerCase();
+    const section = SECTIONS[name];
+    const view = section || name === 'dashboard' ? 'dashboard' : `tool-${name}`;
+    if (!VALID_VIEWS.has(view)) return false;
+
+    void switchView(view, false);
+    if (section) {
+        // Next frame, once the dashboard has rendered its lists
+        requestAnimationFrame(() => {
+            $(section)?.scrollIntoView({ block: 'start' });
+        });
+    }
+    return true;
+}
+
+/** Manual navigation drops the deep link, so a reload does not jump back to it. */
+function clearHash(): void {
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+}
+
 export function initRouter(): void {
     if ('scrollRestoration' in history) {
         history.scrollRestoration = 'manual';
@@ -197,11 +230,13 @@ export function initRouter(): void {
 
         btn.addEventListener('click', () => {
             const target = btn.getAttribute('data-view') || 'dashboard';
+            clearHash();
             void switchView(target, false);
         });
     });
 
     $('#btn-mobile-home')?.addEventListener('click', () => {
+        clearHash();
         void switchView('dashboard', false).then(() => {
             window.scrollTo({ top: 0 });
             $('#main-stage')?.scrollTo({ top: 0 });
@@ -303,8 +338,13 @@ export function initRouter(): void {
         saveNavState(false);
     });
 
+    window.addEventListener('hashchange', openHashTarget);
+
     navState = loadNavState();
     const elapsedMs = Date.now() - navState.lastActiveAt;
+
+    // A deep link beats the remembered view
+    if (openHashTarget()) return;
 
     if (elapsedMs > INACTIVITY_LIMIT_MS || !navState.lastActiveAt) {
         navState = { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };

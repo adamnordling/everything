@@ -6,8 +6,41 @@ import { el } from '../../../core/dom';
 import { SOURCES, countReplies, type Comment, type Source, type Story, type Thread } from './newsSources';
 
 const TAB_KEY = 'everything_news_tab';
+const READ_KEY = 'everything_news_read';
+const READ_LIMIT = 500;
 const COMMENT_PAGE = 10;
 const MAX_INDENT = 4;
+
+interface Feed {
+    items: HTMLLIElement[];
+    ids: Set<string>;
+    nextPage: number;
+    /** Last row of the list: the "load more" button, or the end notice */
+    footer: HTMLLIElement;
+}
+
+function loadReadStories(): Set<string> {
+    try {
+        const saved: unknown = JSON.parse(localStorage.getItem(READ_KEY) ?? '[]');
+        return new Set(Array.isArray(saved) ? saved.filter(key => typeof key === 'string') : []);
+    } catch {
+        return new Set();
+    }
+}
+
+const readStories = loadReadStories();
+
+function markRead(key: string, item: HTMLElement): void {
+    item.classList.add('is-read');
+    if (readStories.has(key)) return;
+    readStories.add(key);
+    try {
+        // Oldest entries drop off so the history cannot grow without bound
+        localStorage.setItem(READ_KEY, JSON.stringify([...readStories].slice(-READ_LIMIT)));
+    } catch {
+        // Ignore quota limits
+    }
+}
 
 function timeAgo(timestamp: number): string {
     const minutes = Math.max(1, Math.round((Date.now() - timestamp) / 60000));
@@ -82,6 +115,8 @@ function renderThread(thread: Thread): HTMLElement[] {
 
 function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIElement {
     const item = el('li', 'news-item');
+    const readKey = `${source.id}:${story.id}`;
+    if (readStories.has(readKey)) item.classList.add('is-read');
 
     const toggle = el('button', 'news-toggle');
     toggle.type = 'button';
@@ -91,7 +126,8 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
         el('span', 'news-source', story.origin),
         ...story.stats.map(stat => el('span', '', stat)),
         el('span', '', `${story.commentCount} comments`),
-        el('span', '', timeAgo(story.publishedAt))
+        el('span', '', timeAgo(story.publishedAt)),
+        el('span', 'news-read', '✓ Read')
     );
     toggle.append(el('span', 'news-title', story.title), meta);
 
@@ -101,6 +137,12 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
     if (story.link) {
         const link = externalLink(story.link.href, 'news-link', story.link.label);
         link.setAttribute('aria-label', `${story.link.label}: ${story.title}`);
+        // auxclick covers opening in a new tab with the middle button
+        for (const type of ['click', 'auxclick']) {
+            link.addEventListener(type, () => {
+                markRead(readKey, item);
+            });
+        }
         row.append(link);
     }
 
@@ -141,6 +183,7 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
         list.querySelector<HTMLElement>('.news-item.is-open .news-collapse')?.click();
         if (!willOpen) return;
         setOpen(true);
+        markRead(readKey, item);
         list.scrollTop = item.offsetTop;
         void loadThread();
     });
@@ -159,11 +202,53 @@ export function initNews(): void {
     const homeLink = document.getElementById('news-home') as HTMLAnchorElement | null;
     if (!list || !tabs) return;
 
-    const cache = new Map<string, HTMLLIElement[]>();
+    const feeds = new Map<string, Feed>();
     let active = SOURCES.find(source => source.id === localStorage.getItem(TAB_KEY)) ?? SOURCES[0];
 
     const showStatus = (message: string): void => {
         list.replaceChildren(el('li', 'news-status', message));
+    };
+
+    const render = (feed: Feed): void => {
+        list.replaceChildren(...feed.items, feed.footer);
+    };
+
+    const loadPage = async (source: Source, feed: Feed): Promise<void> => {
+        const stories = await source.list(feed.nextPage);
+        feed.nextPage += 1;
+        // Rankings shift between requests, so a story can come back on a later page
+        const fresh = stories.filter(story => story.title && !feed.ids.has(story.id));
+        for (const story of fresh) {
+            feed.ids.add(story.id);
+            feed.items.push(renderStory(source, story, list));
+        }
+        if (stories.length === 0) feed.footer.replaceChildren(el('p', 'news-note', 'You are all caught up.'));
+    };
+
+    const createFeed = (source: Source): Feed => {
+        const feed: Feed = { items: [], ids: new Set(), nextPage: 0, footer: el('li') };
+        const more = el('button', 'news-more', 'Load more');
+        more.type = 'button';
+        more.addEventListener('click', () => {
+            more.disabled = true;
+            more.textContent = 'Loading...';
+            void loadPage(source, feed)
+                .then(() => {
+                    more.textContent = 'Load more';
+                })
+                .catch(() => {
+                    more.textContent = 'Failed to load. Try again';
+                })
+                .finally(() => {
+                    more.disabled = false;
+                    if (active !== source) return;
+                    const position = list.scrollTop;
+                    render(feed);
+                    list.scrollTop = position;
+                });
+        });
+        feed.footer.append(more);
+        return feed;
     };
 
     const show = async (source: Source, force = false): Promise<void> => {
@@ -173,14 +258,14 @@ export function initNews(): void {
         }
         if (homeLink) homeLink.href = source.home;
 
-        let items = force ? undefined : cache.get(source.id);
-        if (!items) {
+        let feed = force ? undefined : feeds.get(source.id);
+        if (!feed) {
             showStatus('Loading headlines...');
             try {
-                const stories = await source.list();
-                items = stories.filter(story => story.title).map(story => renderStory(source, story, list));
-                if (items.length === 0) throw new Error('Empty feed');
-                cache.set(source.id, items);
+                feed = createFeed(source);
+                await loadPage(source, feed);
+                if (feed.items.length === 0) throw new Error('Empty feed');
+                feeds.set(source.id, feed);
             } catch {
                 if (active === source) showStatus('Headlines unavailable. Try Refresh.');
                 return;
@@ -188,7 +273,7 @@ export function initNews(): void {
         }
         // A slow feed must not overwrite a tab the user has since switched to
         if (active !== source) return;
-        list.replaceChildren(...items);
+        render(feed);
         list.scrollTop = 0;
     };
 

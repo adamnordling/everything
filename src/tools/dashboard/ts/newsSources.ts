@@ -38,7 +38,8 @@ export interface Source {
     id: string;
     label: string;
     home: string;
-    list(): Promise<Story[]>;
+    /** Pages start at 0; an empty result means there is nothing more */
+    list(page: number): Promise<Story[]>;
     thread(story: Story): Promise<Thread>;
 }
 
@@ -100,13 +101,32 @@ function hnComments(items: HnItem[]): Comment[] {
     });
 }
 
+/** Ranked ids of up to 500 stories, kept so that later pages continue the same ranking. */
+let hnTopIds: number[] = [];
+
+async function hnPage(page: number): Promise<HnHit[]> {
+    if (page === 0) {
+        hnTopIds = await getJson<number[]>(`${HN_OFFICIAL_API}/topstories.json`).catch(() => []);
+    }
+    // Without the ranking, Algolia's own front page still works
+    if (hnTopIds.length === 0) {
+        const url = `${HN_API}/search?tags=front_page&hitsPerPage=${FEED_SIZE}&page=${page}`;
+        return (await getJson<{ hits: HnHit[] }>(url)).hits;
+    }
+    const ids = hnTopIds.slice(page * FEED_SIZE, (page + 1) * FEED_SIZE);
+    if (ids.length === 0) return [];
+    const tags = `story,(${ids.map(id => `story_${id}`).join(',')})`;
+    const { hits } = await getJson<{ hits: HnHit[] }>(`${HN_API}/search?hitsPerPage=${FEED_SIZE}&tags=${tags}`);
+    const order = new Map(ids.map((id, index) => [String(id), index]));
+    return hits.sort((a, b) => (order.get(a.objectID) ?? 0) - (order.get(b.objectID) ?? 0));
+}
+
 const hackerNews: Source = {
     id: 'hn',
     label: 'Hacker News',
     home: 'https://news.ycombinator.com/',
-    async list() {
-        const data = await getJson<{ hits: HnHit[] }>(`${HN_API}/search?tags=front_page&hitsPerPage=${FEED_SIZE}`);
-        return data.hits.map(hit => {
+    async list(page) {
+        return (await hnPage(page)).map(hit => {
             const discussion = `https://news.ycombinator.com/item?id=${encodeURIComponent(hit.objectID)}`;
             const url = webUrl(hit.url, discussion);
             const hasArticle = url !== discussion;
@@ -176,8 +196,8 @@ const huggingFace: Source = {
     id: 'hf',
     label: 'Hugging Face',
     home: 'https://huggingface.co/papers',
-    async list() {
-        const data = await getJson<HfEntry[]>(`${HF_API}/daily_papers?limit=${FEED_SIZE}`);
+    async list(page) {
+        const data = await getJson<HfEntry[]>(`${HF_API}/daily_papers?limit=${FEED_SIZE}&p=${page}`);
         return data
             .sort((a, b) => (b.paper.upvotes ?? 0) - (a.paper.upvotes ?? 0))
             .map(({ paper, publishedAt, numComments, organization }) => {
@@ -236,8 +256,9 @@ const devTo: Source = {
     id: 'dev',
     label: 'dev.to',
     home: 'https://dev.to/t/ai',
-    async list() {
-        const data = await getJson<DevArticle[]>(`${DEV_API}/articles?tag=ai&top=7&per_page=${FEED_SIZE}`);
+    async list(page) {
+        const query = `tag=ai&top=7&per_page=${FEED_SIZE}&page=${page + 1}`;
+        const data = await getJson<DevArticle[]>(`${DEV_API}/articles?${query}`);
         return data.map(article => {
             return {
                 id: String(article.id),

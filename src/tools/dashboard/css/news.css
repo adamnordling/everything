@@ -91,6 +91,26 @@
     overflow-wrap: anywhere;
 }
 
+/* Read stories fade back and keep a small tick */
+.news-item.is-read .news-title {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.news-read {
+    display: none;
+}
+
+.news-item.is-read .news-read {
+    display: inline;
+    color: var(--accent-emerald);
+}
+
+.news-item.is-read .news-link {
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+}
+
 .news-meta {
     display: flex;
     flex-wrap: wrap;

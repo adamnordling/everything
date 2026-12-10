@@ -1195,8 +1195,7 @@
         }
 
         #view-dashboard:not(.mobile-tools-open) .telemetry-block,
-        #view-dashboard:not(.mobile-tools-open) .converter-stacked-module,
-        #view-dashboard:not(.mobile-tools-open) .news-block {
+        #view-dashboard:not(.mobile-tools-open) .converter-stacked-module {
             display: none !important;
         }
 
@@ -1220,12 +1219,13 @@
             padding: 10px 0 0 0 !important;
         }
 
-        /* 8. TECH NEWS: fixed height so the list scrolls instead of stretching the page */
+        /* TECH NEWS: between weather and calendar (same order as weather, later in the DOM).
+           Fixed height so the list scrolls and headlines never push the calendar down. */
         .news-block {
-            order: 8 !important;
+            order: 2 !important;
             height: 380px !important;
-            border-top: 1px solid var(--line-layout) !important;
-            padding-top: 10px !important;
+            padding-bottom: 14px !important;
+            border-bottom: 1px solid var(--line-layout) !important;
         }
 
         .news-list {
@@ -1298,4 +1298,12 @@
 
 .is-hidden {
     display: none !important;
+}
+
+/* Deep links (/#water and friends) land below the mobile top bar */
+.weather-block,
+.news-block,
+.calendar-agenda-item,
+.agenda-item {
+    scroll-margin-top: 70px;
 }
