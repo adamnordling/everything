@@ -189,15 +189,15 @@ export async function switchView(targetView: string, restoreScroll = false, anim
     Object.values(panels).forEach(panel => {
         panel.style.display = 'none';
     });
-    panels[mount ? safeView : 'dashboard'].classList.toggle('view-enter', shouldAnimate);
+    (panels[mount ? safeView : 'dashboard'] as HTMLElement).classList.toggle('view-enter', shouldAnimate);
     if (mount) {
-        panels[safeView].style.display = 'flex';
+        (panels[safeView] as HTMLElement).style.display = 'flex';
         if (!mounted.has(safeView)) {
             mounted.add(safeView);
-            mount(panels[safeView]);
+            mount(panels[safeView] as HTMLElement);
         }
     } else {
-        panels.dashboard.style.display = 'block';
+        (panels.dashboard as HTMLElement).style.display = 'block';
     }
 
     if (targetTop > 0 || cachedScrollY > 0) {
@@ -393,7 +393,7 @@ export function initRouter(): void {
     window.addEventListener(
         'touchstart',
         (e: TouchEvent): void => {
-            const t = e.touches[0];
+            const t = e.touches[0] as Touch;
             swipeValid =
                 e.touches.length === 1 &&
                 window.innerWidth <= 1024 &&
@@ -408,7 +408,7 @@ export function initRouter(): void {
         'touchend',
         (e: TouchEvent): void => {
             if (!swipeValid) return;
-            const t = e.changedTouches[0];
+            const t = e.changedTouches[0] as Touch;
             const dx = t.clientX - swipeX;
             const dy = t.clientY - swipeY;
             if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 2.5) return;

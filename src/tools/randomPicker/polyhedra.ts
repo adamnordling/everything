@@ -32,10 +32,10 @@ function faces(kind: PolyKind): V3[][] {
             [-1, -1, 1]
         ];
         return [
-            [v[0], v[1], v[2]],
-            [v[0], v[1], v[3]],
-            [v[0], v[2], v[3]],
-            [v[1], v[2], v[3]]
+            [v[0] as V3, v[1] as V3, v[2] as V3],
+            [v[0] as V3, v[1] as V3, v[3] as V3],
+            [v[0] as V3, v[2] as V3, v[3] as V3],
+            [v[1] as V3, v[2] as V3, v[3] as V3]
         ];
     }
     if (kind === 'd8') {
@@ -59,7 +59,8 @@ function faces(kind: PolyKind): V3[][] {
         for (let i = 0; i < v.length; i++) {
             for (let j = i + 1; j < v.length; j++) {
                 for (let k = j + 1; k < v.length; k++) {
-                    if (near(v[i], v[j]) && near(v[j], v[k]) && near(v[i], v[k])) out.push([v[i], v[j], v[k]]);
+                    if (near(v[i] as V3, v[j] as V3) && near(v[j] as V3, v[k] as V3) && near(v[i] as V3, v[k] as V3))
+                        out.push([v[i] as V3, v[j] as V3, v[k] as V3]);
                 }
             }
         }
@@ -117,10 +118,10 @@ export function buildPoly(kind: PolyKind, labels: string[]): Poly {
         const pts = raw.map((p): V3 => [p[0] / maxR, p[1] / maxR, p[2] / maxR]);
         const c = centroid(pts);
         // Normal from the face edges (the vertex centroid is not on the normal axis for kite faces), pointing outward.
-        let n = unit(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])));
+        let n = unit(cross(sub(pts[1] as V3, pts[0] as V3), sub(pts[2] as V3, pts[0] as V3)));
         if (dot(n, c) < 0) n = [-n[0], -n[1], -n[2]];
         // Orient the face so its first vertex (the apex of a kite) points up on screen.
-        const toTop = sub(pts[0], c);
+        const toTop = sub(pts[0] as V3, c);
         const dTop = dot(toTop, n);
         const w = unit([-(toTop[0] - n[0] * dTop), -(toTop[1] - n[1] * dTop), -(toTop[2] - n[2] * dTop)]);
         const u = cross(w, n);
@@ -136,7 +137,7 @@ export function buildPoly(kind: PolyKind, labels: string[]): Poly {
         const H = halfH * 2;
         const inradius = Math.min(
             ...flat.map((p, j) => {
-                const q = flat[(j + 1) % flat.length];
+                const q = flat[(j + 1) % flat.length] as { x: number; y: number };
                 const ex = q.x - p.x;
                 const ey = q.y - p.y;
                 return Math.abs(p.x * ey - p.y * ex) / Math.hypot(ex, ey);
@@ -160,7 +161,7 @@ export function buildPoly(kind: PolyKind, labels: string[]): Poly {
         poly.setAttribute('stroke-linejoin', 'round');
         svg.appendChild(poly);
         const label = el('span', 'rp-pface-num font-mono', labels[i]);
-        label.style.fontSize = `${Math.max(9, inradius * (labels[i].length > 1 ? 0.95 : 1.2))}px`;
+        label.style.fontSize = `${Math.max(9, inradius * ((labels[i] as string).length > 1 ? 0.95 : 1.2))}px`;
         face.append(svg, label);
         body.appendChild(face);
 

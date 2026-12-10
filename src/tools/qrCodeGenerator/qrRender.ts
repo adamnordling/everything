@@ -70,7 +70,8 @@ export function buildQrSvg(m: QrMatrix, style: QrStyle, logoUrl: string | null, 
     let d = '';
     for (let y = 0; y < m.size; y++) {
         for (let x = 0; x < m.size; x++) {
-            if (m.modules[y][x] && !inEye(x, y) && !inLogo(x, y)) d += modulePath(style.moduleShape, x + off, y + off);
+            if ((m.modules[y] as boolean[])[x] && !inEye(x, y) && !inLogo(x, y))
+                d += modulePath(style.moduleShape, x + off, y + off);
         }
     }
     const eyes =
@@ -103,13 +104,13 @@ export function buildQrSvg(m: QrMatrix, style: QrStyle, logoUrl: string | null, 
 /** WCAG relative-luminance contrast ratio between two #rrggbb colors. */
 export function contrastRatio(a: string, b: string): number {
     const lum = (hex: string): number => {
-        const [r, g, bl] = [1, 3, 5].map(i => {
+        const [r = NaN, g = NaN, bl = NaN] = [1, 3, 5].map(i => {
             const c = parseInt(hex.slice(i, i + 2), 16) / 255;
             return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
         });
         return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
     };
-    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    const [hi = NaN, lo = NaN] = [lum(a), lum(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
 }
 

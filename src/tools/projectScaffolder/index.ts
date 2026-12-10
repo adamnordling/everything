@@ -144,14 +144,14 @@ export function initProjectScaffolder(stage: HTMLElement): void {
                 b => `<option value="${b.value}" ${b.value === state.buildEngine ? 'selected' : ''}>${b.label}</option>`
             )
             .join('');
-        const firstBundler = bundlers[0];
+        const firstBundler = bundlers[0] as (typeof bundlers)[number];
         state.buildEngine = bundlers.some(b => b.value === state.buildEngine) ? state.buildEngine : firstBundler.value;
 
         const linters = getLinterOptions(state.languages);
         linterSelect.innerHTML = linters
             .map(l => `<option value="${l.value}" ${l.value === state.linter ? 'selected' : ''}>${l.label}</option>`)
             .join('');
-        const firstLinter = linters[0];
+        const firstLinter = linters[0] as (typeof linters)[number];
         state.linter = linters.some(l => l.value === state.linter) ? state.linter : firstLinter.value;
 
         const testOptions = getTestingOptions(state.languages);
@@ -229,7 +229,7 @@ export function initProjectScaffolder(stage: HTMLElement): void {
                 f.path === 'pyproject.toml' ||
                 f.path === 'Cargo.toml'
         );
-        const firstFile = currentFiles[0] as GeneratedFile | undefined;
+        const firstFile = currentFiles[0];
         if (!currentFiles.some(f => f.path === selectedFilePath)) {
             selectedFilePath = preferred ? preferred.path : firstFile ? firstFile.path : '';
         }

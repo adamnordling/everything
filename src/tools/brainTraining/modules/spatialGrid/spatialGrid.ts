@@ -168,8 +168,8 @@ export function mountSpatialGrid(
         const pool = Array.from({ length: TOTAL_CELLS }, (_, i) => i);
         for (let i = pool.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
-            const tmp = pool[i];
-            pool[i] = pool[j];
+            const tmp = pool[i] as number;
+            pool[i] = pool[j] as number;
             pool[j] = tmp;
         }
         return pool.slice(0, Math.min(count, TOTAL_CELLS));

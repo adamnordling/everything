@@ -921,16 +921,16 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
     calendarBox?.addEventListener(
         'touchstart',
         (e: TouchEvent): void => {
-            touchX = e.touches[0].clientX;
-            touchY = e.touches[0].clientY;
+            touchX = (e.touches[0] as Touch).clientX;
+            touchY = (e.touches[0] as Touch).clientY;
         },
         { passive: true }
     );
     calendarBox?.addEventListener(
         'touchend',
         (e: TouchEvent): void => {
-            const dx = e.changedTouches[0].clientX - touchX;
-            const dy = e.changedTouches[0].clientY - touchY;
+            const dx = (e.changedTouches[0] as Touch).clientX - touchX;
+            const dy = (e.changedTouches[0] as Touch).clientY - touchY;
             // Long right swipes (>= 110px) belong to the drawer gesture.
             if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || dx >= 110) return;
             shiftMonth(dx < 0 ? 1 : -1);

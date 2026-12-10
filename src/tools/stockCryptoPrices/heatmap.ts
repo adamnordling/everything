@@ -22,13 +22,14 @@ interface Box {
 /** Splits the list into two halves of similar weight, cuts the box across its longer side and repeats. */
 function layout(items: Item[], box: Box, place: (asset: Asset, box: Box) => void): void {
     if (items.length < 2) {
-        if (items.length) place(items[0].asset, box);
+        if (items.length) place((items[0] as Item).asset, box);
         return;
     }
     const total = items.reduce((sum, i) => sum + i.weight, 0);
     let split = 1;
-    let first = items[0].weight;
-    while (split < items.length - 1 && first + items[split].weight / 2 < total / 2) first += items[split++].weight;
+    let first = (items[0] as Item).weight;
+    while (split < items.length - 1 && first + (items[split] as Item).weight / 2 < total / 2)
+        first += (items[split++] as Item).weight;
 
     const share = first / total;
     const wide = box.w >= box.h;

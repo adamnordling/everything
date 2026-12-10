@@ -89,7 +89,7 @@ function buildPaintedBuffer(sessionSeed: number, palette: AmbientPalette): HTMLC
 
     // 1. Majority paint strokes (~68% core coverage)
     for (let i = 0; i < 16; i++) {
-        const col = palette.strokes[Math.floor(rand() * palette.strokes.length)];
+        const col = palette.strokes[Math.floor(rand() * palette.strokes.length)] as string;
         drawPainterlyStroke(
             pCtx,
             (0.08 + rand() * 0.9) * pw,
@@ -104,7 +104,7 @@ function buildPaintedBuffer(sessionSeed: number, palette: AmbientPalette): HTMLC
 
     // 2. Subtle Light-Black Shadow Pockets (kept light so it never gets muddy)
     for (let i = 0; i < 4; i++) {
-        const col = palette.shadows[Math.floor(rand() * palette.shadows.length)];
+        const col = palette.shadows[Math.floor(rand() * palette.shadows.length)] as string;
         drawPainterlyStroke(
             pCtx,
             (0.2 + rand() * 0.7) * pw,
@@ -119,7 +119,7 @@ function buildPaintedBuffer(sessionSeed: number, palette: AmbientPalette): HTMLC
 
     // 3. Lot of different colouring
     for (let i = 0; i < 5; i++) {
-        const col = palette.accents[Math.floor(rand() * palette.accents.length)]; // Use alpha 0.18 + rand() * 0.12
+        const col = palette.accents[Math.floor(rand() * palette.accents.length)] as string; // Use alpha 0.18 + rand() * 0.12
         drawPainterlyStroke(
             pCtx,
             (0.22 + rand() * 0.74) * pw,

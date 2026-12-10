@@ -25,7 +25,7 @@ export function encodeIcoBinary(frames: IcoFrame[]): ArrayBuffer {
 
     let offset = dirSize;
     for (let i = 0; i < count; i++) {
-        const frame = frames[i];
+        const frame = frames[i] as IcoFrame;
         const dirPos = headerSize + i * entrySize;
         const dimByte = frame.size >= 256 ? 0 : frame.size;
 

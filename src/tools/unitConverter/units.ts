@@ -154,7 +154,7 @@ const fromCelsius: Record<string, (v: number) => number> = {
 
 export function convert(category: Category, value: number, from: Unit, to: Unit): number {
     if (category.id === 'temperature') {
-        return fromCelsius[to.id](toCelsius[from.id](value));
+        return (fromCelsius[to.id] as (v: number) => number)((toCelsius[from.id] as (v: number) => number)(value));
     }
     return (value * from.size) / to.size;
 }

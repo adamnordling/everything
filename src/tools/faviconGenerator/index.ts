@@ -344,7 +344,7 @@ export function initFaviconGenerator(stage: HTMLElement): void {
         if (f) void handleFile(f);
         fileInput.value = '';
     });
-    bindDropzone(dropEl, files => void handleFile(files[0]), 'is-over');
+    bindDropzone(dropEl, files => void handleFile(files[0] as File), 'is-over');
 
     // --- Design controls ---
     modeBtns.forEach(b => {

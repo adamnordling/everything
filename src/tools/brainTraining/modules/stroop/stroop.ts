@@ -163,7 +163,7 @@ export function mountStroop(
 
     function pickRandomColor(excludeId?: ColorId): ColorOption {
         const pool = excludeId ? COLORS.filter(c => c.id !== excludeId) : COLORS;
-        return pool[Math.floor(Math.random() * pool.length)];
+        return pool[Math.floor(Math.random() * pool.length)] as ColorOption;
     }
 
     function updateLiveHud(remainingSec: number): void {

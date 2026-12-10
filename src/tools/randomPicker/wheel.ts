@@ -203,7 +203,7 @@ export function mountWheel(host: HTMLElement): void {
         rotation %= TAU;
         highlight = winner;
         draw();
-        const label = items[winner];
+        const label = items[winner] as string;
         result.textContent = label;
         result.classList.remove('pop');
         result.getBoundingClientRect();

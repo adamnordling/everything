@@ -363,7 +363,7 @@ export function initSubnetCalculator(stage: HTMLElement): void {
                 vlErr.textContent = `Line ${i + 1}: use "name, hosts" with at least 1 host.`;
                 return;
             }
-            reqs.push({ name: m[1].trim() || `Subnet ${reqs.length + 1}`, hosts });
+            reqs.push({ name: (m[1] as string).trim() || `Subnet ${reqs.length + 1}`, hosts });
             if (reqs.length > 500) {
                 vlErr.textContent = 'Up to 500 subnets are supported.';
                 return;
@@ -377,7 +377,15 @@ export function initSubnetCalculator(stage: HTMLElement): void {
         const headers = ['Name', 'Needed', 'Subnet', 'Mask', 'Usable range', 'Broadcast', 'Usable'];
         const rows = res.rows.map(x => {
             const b = blockRow(x.block);
-            return [x.name, String(x.hosts), b[0], fmtV4(maskOf(4, x.block.prefix)), b[1], b[2], b[3]];
+            return [
+                x.name,
+                String(x.hosts),
+                b[0] as string,
+                fmtV4(maskOf(4, x.block.prefix)),
+                b[1] as string,
+                b[2] as string,
+                b[3] as string
+            ];
         });
         vlOut.replaceChildren(buildTable(headers, rows));
         vlText = tsv(headers, rows);
@@ -418,8 +426,8 @@ export function initSubnetCalculator(stage: HTMLElement): void {
         lines.forEach((raw, i) => {
             const line = raw.trim();
             const range = /^(\S+)\s*(?:-|–|to)\s*(\S+)$/i.exec(line);
-            const a = range ? parseIp(range[1]) : null;
-            const b = range ? parseIp(range[2]) : null;
+            const a = range ? parseIp(range[1] as string) : null;
+            const b = range ? parseIp(range[2] as string) : null;
             if (range && a && b && a.v === b.v && a.n <= b.n) {
                 intervals[a.v].push([a.n, b.n]);
                 inputs.push({ label: line, v: a.v, s: a.n, e: b.n });

@@ -359,7 +359,7 @@ export function initHashCalculator(stage: HTMLElement): void {
 
     if (fileDropzone)
         bindDropzone(fileDropzone, files => {
-            startFileHash(files[0]);
+            startFileHash(files[0] as File);
         });
 
     // =========================================================================

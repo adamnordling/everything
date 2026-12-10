@@ -76,7 +76,7 @@ export interface BatchItem {
     outputUrl?: string;
     outputFilename?: string;
     outputSize?: number;
-    extraOutputs?: Array<{ name: string; blob: Blob }>; // e.g. multi-page PDF exports
+    extraOutputs?: Array<{ name: string; blob: Blob }> | undefined; // e.g. multi-page PDF exports
 }
 
 export function createDefaultSettings(): MediaConversionSettings {

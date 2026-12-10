@@ -2,12 +2,12 @@ export type CategoryId = 'hotkeys' | 'cs' | 'languages' | 'security' | 'devops' 
 
 interface VisualItem {
     title: string;
-    sub?: string;
-    color?: string;
+    sub?: string | undefined;
+    color?: string | undefined;
 }
 
 export type VisualKind =
-    | { type: 'keys'; keys: string[]; caption?: string }
+    | { type: 'keys'; keys: string[]; caption?: string | undefined }
     | { type: 'pipeline'; label: string; steps: VisualItem[] }
     | { type: 'triad'; label: string; items: Array<VisualItem & { sub: string }> }
     | { type: 'grid4'; label: string; items: Array<VisualItem & { sub: string }> }

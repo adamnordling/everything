@@ -27,6 +27,6 @@ describe('colour maths', () => {
 
     it('finds the colours of an image and skips transparent pixels', () => {
         const pixels = new Uint8ClampedArray([255, 0, 0, 255, 255, 0, 0, 255, 0, 0, 0, 0]);
-        expect(dominantColors(pixels, 4)[0].rgb).toEqual(red);
+        expect(dominantColors(pixels, 4)[0]?.rgb).toEqual(red);
     });
 });

@@ -115,7 +115,7 @@ function parseExif(tiff: Uint8Array): ExifOut | null {
         if (size > 65536) return [];
         const at = size <= 4 ? entry + 8 : dv.getUint32(entry + 8, le);
         if (at + size > tiff.length) return [];
-        if (type === 2) return [clean(latin1(tiff.subarray(at, at + size)).split('\0')[0])];
+        if (type === 2) return [clean(latin1(tiff.subarray(at, at + size)).split('\0')[0] as string)];
         const vals: Val[] = [];
         for (let i = 0; i < Math.min(count, 64); i++) {
             const o = at + i * unit;
@@ -293,7 +293,7 @@ function readPng(b: Uint8Array, meta: ImageMeta): void {
         const data = b.subarray(pos + 8, Math.min(pos + 8 + len, b.length));
         if (type === 'IHDR' && data.length >= 13) {
             info.push(
-                { label: 'Color type', value: PNG_COLOR[data[9]] ?? String(data[9]) },
+                { label: 'Color type', value: PNG_COLOR[data[9] as number] ?? String(data[9]) },
                 { label: 'Bit depth', value: `${data[8]}-bit` },
                 { label: 'Interlace', value: data[12] === 1 ? 'Adam7 (interlaced)' : 'None' }
             );
@@ -309,7 +309,8 @@ function readPng(b: Uint8Array, meta: ImageMeta): void {
                 value: (new DataView(data.buffer, data.byteOffset).getUint32(0) / 100000).toFixed(5)
             });
         } else if (type === 'sRGB') extra.push({ label: 'sRGB', value: 'Declared' });
-        else if (type === 'iCCP') extra.push({ label: 'ICC profile', value: clean(latin1(data).split('\0')[0]) });
+        else if (type === 'iCCP')
+            extra.push({ label: 'ICC profile', value: clean(latin1(data).split('\0')[0] as string) });
         else if (type === 'tIME' && data.length >= 7) {
             const d = new DataView(data.buffer, data.byteOffset);
             extra.push({
@@ -354,7 +355,7 @@ function readJpeg(b: Uint8Array, meta: ImageMeta): void {
     let pos = 2;
     for (let guard = 0; pos + 4 <= b.length && guard < 200; guard++) {
         if (b[pos] !== 0xff) break;
-        const marker = b[pos + 1];
+        const marker = b[pos + 1] as number;
         if (marker === 0xff) {
             pos++;
             continue;
@@ -412,10 +413,10 @@ function readWebp(b: Uint8Array, meta: ImageMeta): void {
         else if (type === 'VP8L') info.push({ label: 'Compression', value: 'Lossless (VP8L)' });
         else if (type === 'VP8X' && data.length >= 1) {
             info.push(
-                { label: 'Alpha channel', value: data[0] & 0x10 ? 'Yes' : 'No' },
-                { label: 'Animated', value: data[0] & 0x02 ? 'Yes' : 'No' }
+                { label: 'Alpha channel', value: (data[0] as number) & 0x10 ? 'Yes' : 'No' },
+                { label: 'Animated', value: (data[0] as number) & 0x02 ? 'Yes' : 'No' }
             );
-            if (data[0] & 0x20) extra.push({ label: 'ICC color profile', value: 'Embedded' });
+            if ((data[0] as number) & 0x20) extra.push({ label: 'ICC color profile', value: 'Embedded' });
         } else if (type === 'ANMF') frames++;
         else if (type === 'EXIF') exifSections(ascii(data, 0, 'Exif\0\0') ? data.subarray(6) : data, meta);
         else if (type === 'XMP ')
@@ -430,14 +431,14 @@ function readWebp(b: Uint8Array, meta: ImageMeta): void {
 function readGif(b: Uint8Array, meta: ImageMeta): void {
     const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
     const info: MetaRow[] = [{ label: 'Version', value: latin1(b.subarray(0, 6)) }];
-    const flags = b[10];
+    const flags = b[10] as number;
     info.push({ label: 'Global color table', value: flags & 0x80 ? `${2 << (flags & 7)} colors` : 'None' });
     let pos = 13 + (flags & 0x80 ? 3 * (2 << (flags & 7)) : 0);
     let frames = 0;
     let loops: number | null = null;
     const comments: string[] = [];
     const skipSub = (p: number): number => {
-        while (p < b.length && b[p] !== 0) p += b[p] + 1;
+        while (p < b.length && b[p] !== 0) p += (b[p] as number) + 1;
         return p + 1;
     };
     for (let guard = 0; pos < b.length && guard < 20000; guard++) {
@@ -450,14 +451,14 @@ function readGif(b: Uint8Array, meta: ImageMeta): void {
             if (label === 0xfe) {
                 let p = pos + 2;
                 while (p < b.length && b[p] !== 0) {
-                    comments.push(latin1(b.subarray(p + 1, p + 1 + b[p])));
-                    p += b[p] + 1;
+                    comments.push(latin1(b.subarray(p + 1, p + 1 + (b[p] as number))));
+                    p += (b[p] as number) + 1;
                 }
             }
             pos = skipSub(pos + 2);
         } else if (t === 0x2c) {
             frames++;
-            const f = b[pos + 9];
+            const f = b[pos + 9] as number;
             pos += 10 + (f & 0x80 ? 3 * (2 << (f & 7)) : 0) + 1;
             pos = skipSub(pos);
         } else break;

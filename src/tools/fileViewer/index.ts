@@ -243,7 +243,7 @@ export function initFileViewer(stage: HTMLElement): void {
         baseChips = [
             [file.name, 'is-name'],
             [kind, 'is-kind'],
-            [formatBytes(file.size).split(' (')[0], '']
+            [formatBytes(file.size).split(' (')[0] as string, '']
         ];
         leftTitle.textContent = leftLabel;
         rightTitle.textContent = rightLabel;
@@ -367,8 +367,8 @@ export function initFileViewer(stage: HTMLElement): void {
                 setChips([['0 rows', 'is-warn']]);
                 return;
             }
-            const expected = rows[0].length;
-            const header = hasHeader ? rows[0] : [];
+            const expected = (rows[0] as string[]).length;
+            const header = hasHeader ? (rows[0] as string[]) : [];
             const body = hasHeader ? rows.slice(1) : rows;
             mountTable(right, { header, rows: body, expectedCols: expected });
 
@@ -627,7 +627,7 @@ export function initFileViewer(stage: HTMLElement): void {
         fileInput.value = '';
         if (f) void openFile(f);
     });
-    bindDropzone(dropEl, files => void openFile(files[0]), 'is-over', stage);
+    bindDropzone(dropEl, files => void openFile(files[0] as File), 'is-over', stage);
     clearBtn.addEventListener('click', () => {
         session++;
         reset();

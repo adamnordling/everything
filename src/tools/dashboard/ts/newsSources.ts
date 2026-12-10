@@ -24,14 +24,14 @@ export interface Story {
     publishedAt: number;
     commentCount: number;
     /** The one outbound link; text posts have none because their body is shown inline */
-    link?: Link;
+    link?: Link | undefined;
     summaryLabel?: string;
-    summary?: string;
+    summary?: string | undefined;
 }
 
 export interface Thread {
     /** Body of a text post, when the story has one */
-    text?: string;
+    text?: string | undefined;
     comments: Comment[];
 }
 

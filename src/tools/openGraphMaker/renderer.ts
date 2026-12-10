@@ -695,7 +695,7 @@ function drawTagChips(
 
     let cx = centered ? x - Math.min(totalW, maxW) / 2 : x;
     for (let i = 0; i < tags.length; i++) {
-        const w = widths[i];
+        const w = widths[i] as number;
         if (cx + w > (centered ? x + maxW / 2 : x + maxW)) break;
         roundRectPath(ctx, cx, y, w, chipH, 7);
         ctx.fillStyle = hexToRgba(state.borderColor, 0.1);
@@ -705,7 +705,7 @@ function drawTagChips(
         ctx.stroke();
         ctx.textBaseline = 'middle';
         ctx.fillStyle = state.mutedColor;
-        ctx.fillText(tags[i], cx + padX, y + chipH / 2 + 0.5);
+        ctx.fillText(tags[i] as string, cx + padX, y + chipH / 2 + 0.5);
         cx += w + gap;
     }
     ctx.restore();

@@ -10,7 +10,10 @@ function wrapSvg(inner: string, label: string): string {
     `;
 }
 
-function svgPipeline(steps: Array<{ title: string; sub?: string; color?: string }>, label: string): string {
+function svgPipeline(
+    steps: Array<{ title: string; sub?: string | undefined; color?: string | undefined }>,
+    label: string
+): string {
     const n = steps.length;
     const gap = 14;
     const margin = 12;
@@ -85,7 +88,7 @@ function svgSequence(
     );
 }
 
-function svgTriad(items: Array<{ title: string; sub: string; color?: string }>, label: string): string {
+function svgTriad(items: Array<{ title: string; sub: string; color?: string | undefined }>, label: string): string {
     const cards = items.slice(0, 3).map((it, idx) => {
         const x = 14 + idx * 100;
         const col = it.color ?? 'var(--accent-brand)';
@@ -98,7 +101,7 @@ function svgTriad(items: Array<{ title: string; sub: string; color?: string }>, 
     return wrapSvg(cards.join(''), label);
 }
 
-function svgGrid4(items: Array<{ title: string; sub: string; color?: string }>, label: string): string {
+function svgGrid4(items: Array<{ title: string; sub: string; color?: string | undefined }>, label: string): string {
     const cells = items.slice(0, 4).map((it, idx) => {
         const colIdx = idx % 2;
         const rowIdx = Math.floor(idx / 2);
@@ -2459,7 +2462,7 @@ function svgKeys(keys: string[], caption?: string): string {
     const scale = Math.min(1, 296 / total);
     let x = (320 - total * scale) / 2;
     const parts = keys.map((k, i) => {
-        const w = widths[i] * scale;
+        const w = (widths[i] as number) * scale;
         const cap = `
             <rect x="${x}" y="${caption ? 14 : 24}" width="${w}" height="40" rx="7" fill="var(--bg-surface)" stroke="var(--accent-brand)" stroke-width="1.4"/>
             <rect x="${x + 2}" y="${caption ? 16 : 26}" width="${w - 4}" height="34" rx="5" fill="none" stroke="var(--border-subtle)"/>

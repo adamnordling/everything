@@ -63,14 +63,14 @@ export function mountLists(host: HTMLElement): void {
         const distinct = new Set(list).size > 1;
         const seq: string[] = [];
         for (let i = 0; i < frames - 1; i++) {
-            let next = list[randInt(list.length)];
-            if (distinct) while (next === seq.at(-1)) next = list[randInt(list.length)];
+            let next = list[randInt(list.length)] as string;
+            if (distinct) while (next === seq.at(-1)) next = list[randInt(list.length)] as string;
             seq.push(next);
         }
-        seq.push(chosen[0]);
+        seq.push(chosen[0] as string);
         stage.classList.add('is-cycling');
         for (let i = 0; i < seq.length; i++) {
-            stage.textContent = seq[i];
+            stage.textContent = seq[i] as string;
             sfx.tick();
             await wait(35 + i * i * 0.9);
         }
@@ -90,7 +90,7 @@ export function mountLists(host: HTMLElement): void {
         const k = Math.min(teamCount.get(), list.length);
         const mixed = shuffle(list);
         const groups: string[][] = Array.from({ length: k }, () => []);
-        mixed.forEach((name, i) => groups[i % k].push(name));
+        mixed.forEach((name, i) => (groups[i % k] as string[]).push(name));
         stage.textContent = `${k} teams`;
         results.replaceChildren(
             ...groups.map((g, i) => {

@@ -36,11 +36,11 @@ function flattenAlphaOnColor(imgData: ImageData, hexColor: string): ImageData {
     const src = imgData.data;
     const out = new Uint8ClampedArray(src.length);
     for (let i = 0; i < src.length; i += 4) {
-        const a = src[i + 3] / 255;
+        const a = (src[i + 3] as number) / 255;
         const inv = 1 - a;
-        out[i] = Math.round(src[i] * a + bgR * inv);
-        out[i + 1] = Math.round(src[i + 1] * a + bgG * inv);
-        out[i + 2] = Math.round(src[i + 2] * a + bgB * inv);
+        out[i] = Math.round((src[i] as number) * a + bgR * inv);
+        out[i + 1] = Math.round((src[i + 1] as number) * a + bgG * inv);
+        out[i + 2] = Math.round((src[i + 2] as number) * a + bgB * inv);
         out[i + 3] = 255;
     }
     return new ImageData(out, imgData.width, imgData.height);

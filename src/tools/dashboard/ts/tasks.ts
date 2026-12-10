@@ -8,7 +8,7 @@ export interface Deadline {
     id: string;
     title: string;
     dueDate: string; // YYYY-MM-DD
-    dueTime?: string; // Optional HH:MM
+    dueTime?: string | undefined; // Optional HH:MM
 }
 
 export interface DailyTask {
@@ -58,7 +58,7 @@ function formatElapsedSpan(ms: number): string {
 }
 
 function getDeadlineTimestamp(item: Deadline): number {
-    const [y, m, d] = item.dueDate.split('-').map(Number);
+    const [y = NaN, m = NaN, d = NaN] = item.dueDate.split('-').map(Number);
     if (!y || !m || !d) return Date.now();
     if (item.dueTime && /^\d{2}:\d{2}$/.test(item.dueTime)) {
         const [hh, mm] = item.dueTime.split(':').map(Number);
@@ -109,7 +109,7 @@ function getDeadlineBadgeInfo(item: Deadline): { text: string; urgency: Deadline
 
     // Date-only deadline
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const [y, m, d] = item.dueDate.split('-').map(Number);
+    const [y = NaN, m = NaN, d = NaN] = item.dueDate.split('-').map(Number);
     const dueStart = new Date(y, m - 1, d).getTime();
     const diffDays = Math.round((dueStart - todayStart) / 86400000);
 
@@ -161,11 +161,11 @@ function parseInsertedDeadlines(raw: string): Deadline[] {
         const clean = line.trim();
         if (!clean) continue;
         const pipeParts = clean.split('|').map(p => p.trim());
-        if (pipeParts.length >= 2 && /^\d{4}-\d{2}-\d{2}$/.test(pipeParts[1])) {
+        if (pipeParts.length >= 2 && /^\d{4}-\d{2}-\d{2}$/.test(pipeParts[1] as string)) {
             out.push({
                 id: generateId(),
                 title: pipeParts[0] || 'Deadline',
-                dueDate: pipeParts[1],
+                dueDate: pipeParts[1] as string,
                 dueTime: pipeParts[2] && /^\d{2}:\d{2}$/.test(pipeParts[2]) ? pipeParts[2] : undefined
             });
             continue;
@@ -174,7 +174,7 @@ function parseInsertedDeadlines(raw: string): Deadline[] {
         if (dateMatch) {
             const timeMatch = /\b(\d{2}:\d{2})\b/.exec(clean);
             const title = clean
-                .replace(dateMatch[1], '')
+                .replace(dateMatch[1] as string, '')
                 .replace(timeMatch?.[1] ?? '', '')
                 .replace(/[|,-]+$/, '')
                 .trim();
@@ -182,7 +182,7 @@ function parseInsertedDeadlines(raw: string): Deadline[] {
                 out.push({
                     id: generateId(),
                     title,
-                    dueDate: dateMatch[1],
+                    dueDate: dateMatch[1] as string,
                     dueTime: timeMatch?.[1]
                 });
             }
@@ -484,10 +484,10 @@ export function initTasks(
         const rects = cards.map(c => c.getBoundingClientRect());
         if (sourceIdx < 0 || sourceIdx >= rects.length) return;
 
-        const gapPx = cards.length > 1 ? Math.max(0, rects[1].top - rects[0].bottom) : 3;
-        const cardSpan = rects[sourceIdx].height + gapPx;
+        const gapPx = cards.length > 1 ? Math.max(0, (rects[1] as DOMRect).top - (rects[0] as DOMRect).bottom) : 3;
+        const cardSpan = (rects[sourceIdx] as DOMRect).height + gapPx;
         const startY = e.clientY;
-        const initialCenterY = (rects[sourceIdx].top + rects[sourceIdx].bottom) / 2;
+        const initialCenterY = ((rects[sourceIdx] as DOMRect).top + (rects[sourceIdx] as DOMRect).bottom) / 2;
         let targetIdx = sourceIdx;
 
         card.classList.add('is-dragging');
@@ -500,7 +500,7 @@ export function initTasks(
             const dragCenter = initialCenterY + deltaY;
             let nextTarget = sourceIdx;
             for (let i = 0; i < rects.length; i++) {
-                const mid = (rects[i].top + rects[i].bottom) / 2;
+                const mid = ((rects[i] as DOMRect).top + (rects[i] as DOMRect).bottom) / 2;
                 if (i < sourceIdx && dragCenter < mid) {
                     nextTarget = Math.min(nextTarget, i);
                 } else if (i > sourceIdx && dragCenter > mid) {
@@ -534,7 +534,7 @@ export function initTasks(
             });
 
             if (targetIdx !== sourceIdx && sourceIdx >= 0 && sourceIdx < habits.length) {
-                const moved = habits.splice(sourceIdx, 1)[0];
+                const moved = habits.splice(sourceIdx, 1)[0] as RoutineHabit;
                 habits.splice(targetIdx, 0, moved);
                 persistHabits();
             }
@@ -572,11 +572,13 @@ export function initTasks(
         let slowestDeltaMs = -1;
 
         for (let i = 1; i < timedEntries.length; i++) {
-            const deltaMs = timedEntries[i].ts - timedEntries[i - 1].ts;
-            deltaById.set(timedEntries[i].id, deltaMs);
+            const deltaMs =
+                (timedEntries[i] as { id: string; title: string; ts: number }).ts -
+                (timedEntries[i - 1] as { id: string; title: string; ts: number }).ts;
+            deltaById.set((timedEntries[i] as { id: string; title: string; ts: number }).id, deltaMs);
             if (deltaMs > slowestDeltaMs) {
                 slowestDeltaMs = deltaMs;
-                slowestTitle = timedEntries[i].title;
+                slowestTitle = (timedEntries[i] as { id: string; title: string; ts: number }).title;
             }
         }
 
@@ -690,8 +692,8 @@ export function initTasks(
             if (timedEntries.length === 0) {
                 summaryBar.classList.add('is-hidden');
             } else {
-                const firstTs = timedEntries[0].ts;
-                const lastTs = timedEntries[timedEntries.length - 1].ts;
+                const firstTs = (timedEntries[0] as { id: string; title: string; ts: number }).ts;
+                const lastTs = (timedEntries[timedEntries.length - 1] as { id: string; title: string; ts: number }).ts;
                 const totalDuration = formatElapsedSpan(lastTs - firstTs);
                 const allDone = doneCount === habits.length;
 

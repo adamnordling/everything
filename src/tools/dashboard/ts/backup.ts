@@ -123,7 +123,7 @@ export function initBackup(): void {
     };
 
     const selectedKeys = (): string[] =>
-        boxes.flatMap(b => (b.checked && !b.disabled ? GROUPS[Number(b.dataset['group'])].keys : []));
+        boxes.flatMap(b => (b.checked && !b.disabled ? (GROUPS[Number(b.dataset['group'])] as BackupGroup).keys : []));
 
     /** Key/value pairs the confirm button would export or write; values are shown parsed for readability. */
     const buildPayload = (): Record<string, string> => {
@@ -168,7 +168,9 @@ export function initBackup(): void {
         const available = loaded;
         boxes.forEach(b => {
             const present =
-                !isImport || (available !== null && GROUPS[Number(b.dataset['group'])].keys.some(k => k in available));
+                !isImport ||
+                (available !== null &&
+                    (GROUPS[Number(b.dataset['group'])] as BackupGroup).keys.some(k => k in available));
             b.disabled = !present;
             if (!present) b.checked = false;
         });
@@ -288,7 +290,7 @@ export function initBackup(): void {
         if (mode === 'import') {
             const data = loaded;
             if (!data) return;
-            const saved = keys.map(k => !(k in data) || writeText(k, data[k]));
+            const saved = keys.map(k => !(k in data) || writeText(k, data[k] as string));
             if (saved.includes(false)) {
                 setStatus('This browser could not store all of it: storage is full or blocked.', true);
                 return;

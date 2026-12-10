@@ -8,12 +8,12 @@ const PX_SIZES = [8, 12, 14, 16, 18, 20, 24, 32, 40, 48, 64];
 
 /** Each sum gets the line's inputs in order. */
 const CALCS: Record<string, (n: number[]) => string> = {
-    of: ([pct, total]) => format((pct / 100) * total),
-    share: ([part, total]) => `${format((part / total) * 100)} %`,
-    change: ([from, to]) => `${to >= from ? '+' : ''}${format(((to - from) / Math.abs(from)) * 100)} %`,
-    add: ([value, pct]) => format(value * (1 + pct / 100)),
-    subtract: ([value, pct]) => format(value * (1 - pct / 100)),
-    three: ([a, b, c]) => format((b / a) * c)
+    of: ([pct = NaN, total = NaN]) => format((pct / 100) * total),
+    share: ([part = NaN, total = NaN]) => `${format((part / total) * 100)} %`,
+    change: ([from = NaN, to = NaN]) => `${to >= from ? '+' : ''}${format(((to - from) / Math.abs(from)) * 100)} %`,
+    add: ([value = NaN, pct = NaN]) => format(value * (1 + pct / 100)),
+    subtract: ([value = NaN, pct = NaN]) => format(value * (1 - pct / 100)),
+    three: ([a = NaN, b = NaN, c = NaN]) => format((b / a) * c)
 };
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
@@ -50,9 +50,9 @@ export function initUnitConverter(stage: HTMLElement): void {
     const toSelect = req<HTMLSelectElement>('#uc-to', stage);
     const all = req('#uc-all', stage);
     const chips = req('#uc-categories', stage);
-    let category: Category = CATEGORIES[0];
+    let category: Category = CATEGORIES[0] as Category;
 
-    const unit = (id: string): Unit => category.units.find(x => x.id === id) ?? category.units[0];
+    const unit = (id: string): Unit => category.units.find(x => x.id === id) ?? (category.units[0] as Unit);
 
     const renderUnits = (): void => {
         const value = parseNumber(input('uc-value').value);
@@ -105,7 +105,9 @@ export function initUnitConverter(stage: HTMLElement): void {
     stage.querySelectorAll<HTMLElement>('[data-calc]').forEach(line => {
         const fields = [...line.querySelectorAll('input')];
         const run = (): void => {
-            const result = CALCS[line.dataset['calc'] ?? ''](fields.map(f => parseNumber(f.value)));
+            const result = (CALCS[line.dataset['calc'] ?? ''] as (n: number[]) => string)(
+                fields.map(f => parseNumber(f.value))
+            );
             show(req('.uc-result', line), /NaN|Infinity|–/.test(result) ? '–' : result);
         };
         fields.forEach(f => {
@@ -143,7 +145,7 @@ export function initUnitConverter(stage: HTMLElement): void {
         chip.type = 'button';
         // A preset keeps the current width and changes the height to match
         chip.addEventListener('click', () => {
-            const [rw, rh] = ratio.split(':').map(Number);
+            const [rw = NaN, rh = NaN] = ratio.split(':').map(Number);
             const width = parseNumber(input('uc-w').value) || 1920;
             input('uc-w').value = format(width);
             input('uc-h').value = format(Math.round((width * rh) / rw));

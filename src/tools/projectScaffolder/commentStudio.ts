@@ -531,7 +531,7 @@ export function initCommentStudio(mount: HTMLElement): void {
 
     if (inputArea)
         bindDropzone(inputArea, files => {
-            loadCodeFile(files[0]);
+            loadCodeFile(files[0] as File);
         });
 
     browseFileBtn?.addEventListener('click', () => {

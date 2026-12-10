@@ -94,9 +94,9 @@ function normalizeSvg(text: string): { text: string; width: number; height: numb
     const isPx = (v: string | null): boolean => !!v && /^[\d.]+(px)?$/.test(v.trim());
     let width = isPx(root.getAttribute('width')) ? parseFloat(root.getAttribute('width') ?? '') : 0;
     let height = isPx(root.getAttribute('height')) ? parseFloat(root.getAttribute('height') ?? '') : 0;
-    if ((!width || !height) && viewBox?.length === 4 && viewBox[2] > 0 && viewBox[3] > 0) {
-        width = viewBox[2];
-        height = viewBox[3];
+    if ((!width || !height) && viewBox?.length === 4 && (viewBox[2] as number) > 0 && (viewBox[3] as number) > 0) {
+        width = viewBox[2] as number;
+        height = viewBox[3] as number;
     }
     if (!width || !height) {
         width = height = 512;
@@ -132,7 +132,7 @@ export function readDimensions(b: Uint8Array): { width: number; height: number }
         let i = 2;
         while (i + 9 < b.length) {
             if (b[i] !== 0xff) return null;
-            const marker = b[i + 1];
+            const marker = b[i + 1] as number;
             if (marker === 0xff) {
                 i++;
                 continue;
@@ -148,14 +148,14 @@ export function readDimensions(b: Uint8Array): { width: number; height: number }
     if (b.length > 30 && ascii(0, 'RIFF') && ascii(8, 'WEBP')) {
         if (ascii(12, 'VP8X')) {
             return {
-                width: 1 + (b[24] | (b[25] << 8) | (b[26] << 16)),
-                height: 1 + (b[27] | (b[28] << 8) | (b[29] << 16))
+                width: 1 + ((b[24] as number) | ((b[25] as number) << 8) | ((b[26] as number) << 16)),
+                height: 1 + ((b[27] as number) | ((b[28] as number) << 8) | ((b[29] as number) << 16))
             };
         }
         if (ascii(12, 'VP8L')) {
             return {
-                width: 1 + (b[21] | ((b[22] & 0x3f) << 8)),
-                height: 1 + ((b[22] >> 6) | (b[23] << 2) | ((b[24] & 0x0f) << 10))
+                width: 1 + ((b[21] as number) | (((b[22] as number) & 0x3f) << 8)),
+                height: 1 + (((b[22] as number) >> 6) | ((b[23] as number) << 2) | (((b[24] as number) & 0x0f) << 10))
             };
         }
         if (ascii(12, 'VP8 ')) return { width: v.getUint16(26, true) & 0x3fff, height: v.getUint16(28, true) & 0x3fff };

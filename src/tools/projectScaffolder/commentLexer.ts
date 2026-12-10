@@ -481,7 +481,7 @@ function checkIsStandaloneLine(code: string, start: number, end: number): { inde
     const after = code.slice(end, lineEnd);
 
     const indentMatch = /^([ \t]*)/.exec(before);
-    const indent = indentMatch ? indentMatch[1] : '';
+    const indent = indentMatch ? (indentMatch[1] as string) : '';
     const isStandalone = before.trim().length === 0 && after.trim().length === 0;
     return { indent, isStandalone };
 }
@@ -506,7 +506,7 @@ export function extractComments(code: string, language: Exclude<CodeLanguageId, 
     };
 
     while (i < len) {
-        const ch = code[i];
+        const ch = code[i] as string;
 
         if (ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n') {
             advanceChar();
@@ -788,7 +788,7 @@ export function extractComments(code: string, language: Exclude<CodeLanguageId, 
                     inCharClass = false;
                 } else if (code[i] === '/' && !inCharClass) {
                     advanceChar();
-                    while (i < len && /[a-z]/i.test(code[i])) advanceChar();
+                    while (i < len && /[a-z]/i.test(code[i] as string)) advanceChar();
                     break;
                 }
                 advanceChar();
@@ -799,7 +799,7 @@ export function extractComments(code: string, language: Exclude<CodeLanguageId, 
 
         if (/[a-zA-Z0-9_$]/.test(ch)) {
             const wordStart = i;
-            while (i < len && /[a-zA-Z0-9_$]/.test(code[i])) advanceChar();
+            while (i < len && /[a-zA-Z0-9_$]/.test(code[i] as string)) advanceChar();
             const word = code.slice(wordStart, i);
             canStartRegex =
                 word === 'return' ||
@@ -965,7 +965,7 @@ export function computeLineDiff(before: string, after: string): DiffLine[] {
 
     const result: DiffLine[] = [];
     for (let p = 0; p < prefix; p++) {
-        result.push({ type: 'equal', oldLineNum: p + 1, newLineNum: p + 1, text: a[p] });
+        result.push({ type: 'equal', oldLineNum: p + 1, newLineNum: p + 1, text: a[p] as string });
     }
 
     const midA = a.slice(prefix, m - suffix);
@@ -978,9 +978,13 @@ export function computeLineDiff(before: string, after: string): DiffLine[] {
         for (let i = mm - 1; i >= 0; i--) {
             for (let j = nn - 1; j >= 0; j--) {
                 if (midA[i] === midB[j]) {
-                    dp[i][j] = dp[i + 1][j + 1] + 1;
+                    (dp[i] as Uint32Array<ArrayBuffer>)[j] =
+                        ((dp[i + 1] as Uint32Array<ArrayBuffer>)[j + 1] as number) + 1;
                 } else {
-                    dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+                    (dp[i] as Uint32Array<ArrayBuffer>)[j] = Math.max(
+                        (dp[i + 1] as Uint32Array<ArrayBuffer>)[j] as number,
+                        (dp[i] as Uint32Array<ArrayBuffer>)[j + 1] as number
+                    );
                 }
             }
         }
@@ -993,39 +997,42 @@ export function computeLineDiff(before: string, after: string): DiffLine[] {
                     type: 'equal',
                     oldLineNum: prefix + i + 1,
                     newLineNum: prefix + j + 1,
-                    text: midA[i]
+                    text: midA[i] as string
                 });
                 i += 1;
                 j += 1;
-            } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-                result.push({ type: 'del', oldLineNum: prefix + i + 1, newLineNum: null, text: midA[i] });
+            } else if (
+                ((dp[i + 1] as Uint32Array<ArrayBuffer>)[j] as number) >=
+                ((dp[i] as Uint32Array<ArrayBuffer>)[j + 1] as number)
+            ) {
+                result.push({ type: 'del', oldLineNum: prefix + i + 1, newLineNum: null, text: midA[i] as string });
                 i += 1;
             } else {
-                result.push({ type: 'add', oldLineNum: null, newLineNum: prefix + j + 1, text: midB[j] });
+                result.push({ type: 'add', oldLineNum: null, newLineNum: prefix + j + 1, text: midB[j] as string });
                 j += 1;
             }
         }
         while (i < mm) {
-            result.push({ type: 'del', oldLineNum: prefix + i + 1, newLineNum: null, text: midA[i] });
+            result.push({ type: 'del', oldLineNum: prefix + i + 1, newLineNum: null, text: midA[i] as string });
             i += 1;
         }
         while (j < nn) {
-            result.push({ type: 'add', oldLineNum: null, newLineNum: prefix + j + 1, text: midB[j] });
+            result.push({ type: 'add', oldLineNum: null, newLineNum: prefix + j + 1, text: midB[j] as string });
             j += 1;
         }
     } else {
         for (let i = 0; i < mm; i++) {
-            result.push({ type: 'del', oldLineNum: prefix + i + 1, newLineNum: null, text: midA[i] });
+            result.push({ type: 'del', oldLineNum: prefix + i + 1, newLineNum: null, text: midA[i] as string });
         }
         for (let j = 0; j < nn; j++) {
-            result.push({ type: 'add', oldLineNum: null, newLineNum: prefix + j + 1, text: midB[j] });
+            result.push({ type: 'add', oldLineNum: null, newLineNum: prefix + j + 1, text: midB[j] as string });
         }
     }
 
     for (let s = 0; s < suffix; s++) {
         const oldIdx = m - suffix + s;
         const newIdx = n - suffix + s;
-        result.push({ type: 'equal', oldLineNum: oldIdx + 1, newLineNum: newIdx + 1, text: a[oldIdx] });
+        result.push({ type: 'equal', oldLineNum: oldIdx + 1, newLineNum: newIdx + 1, text: a[oldIdx] as string });
     }
 
     return result;

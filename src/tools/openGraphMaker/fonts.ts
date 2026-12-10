@@ -196,7 +196,7 @@ export function getAllFonts(): OgFontSpec[] {
 }
 
 export function getFontSpecById(id: string): OgFontSpec {
-    return OG_FONTS.find(f => f.id === id) ?? OG_FONTS[0];
+    return OG_FONTS.find(f => f.id === id) ?? (OG_FONTS[0] as OgFontSpec);
 }
 
 export function getCanvasFontCss(fontId: string, weight: number, sizePx: number): string {

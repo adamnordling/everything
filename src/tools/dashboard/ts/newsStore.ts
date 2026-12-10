@@ -52,7 +52,7 @@ export async function restoreCache(): Promise<void> {
             if (Date.now() - feed.fetchedAt < SESSION_MS && !feeds.has(id)) feeds.set(id, feed);
         }
         for (const [key, thread] of saved.threads) {
-            if (feeds.has(key.split(':')[0])) threads.set(key, thread);
+            if (feeds.has(key.split(':')[0] as string)) threads.set(key, thread);
         }
     } catch {
         // A missing or corrupt cache only means fetching again

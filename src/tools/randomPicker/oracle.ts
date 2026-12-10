@@ -43,7 +43,7 @@ export function mountOracle(host: HTMLElement): void {
         ball.classList.add('is-shaking');
         await wait(1100);
         ball.classList.remove('is-shaking');
-        answer.textContent = BALL[randInt(BALL.length)];
+        answer.textContent = BALL[randInt(BALL.length)] as string;
         answer.classList.remove('is-eight');
         answer.classList.add('show');
         sfx.ding();

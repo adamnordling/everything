@@ -370,7 +370,7 @@ export function initImagePdfConverter(stage: HTMLElement): void {
             const ext = settings.pdfPageFormat === 'jpeg' ? 'jpg' : settings.pdfPageFormat;
             if (pages.length === 1) {
                 return {
-                    blob: pages[0].blob,
+                    blob: (pages[0] as (typeof pages)[number]).blob,
                     filename: replaceExt(item.name, ext)
                 };
             }
@@ -1406,7 +1406,7 @@ export function initImagePdfConverter(stage: HTMLElement): void {
         }
     });
 
-    if (singleDropzone) bindDropzone(singleDropzone, files => void loadSingleFile(files[0]));
+    if (singleDropzone) bindDropzone(singleDropzone, files => void loadSingleFile(files[0] as File));
     if (batchDropzone) bindDropzone(batchDropzone, files => void addBatchFiles(files));
 
     singleBrowseBtn?.addEventListener('click', () => {
@@ -1441,7 +1441,7 @@ export function initImagePdfConverter(stage: HTMLElement): void {
                 }
             }
             if (extracted.length === 0) return;
-            if (viewMode === 'single') void loadSingleFile(extracted[0]);
+            if (viewMode === 'single') void loadSingleFile(extracted[0] as File);
             else void addBatchFiles(extracted);
         } catch {
             showErrorBanner(
@@ -1463,7 +1463,7 @@ export function initImagePdfConverter(stage: HTMLElement): void {
         const files = e.clipboardData?.files;
         if (!files || files.length === 0) return;
         e.preventDefault();
-        if (viewMode === 'single') void loadSingleFile(files[0]);
+        if (viewMode === 'single') void loadSingleFile(files[0] as File);
         else void addBatchFiles(files);
     });
 }

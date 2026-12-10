@@ -15,7 +15,7 @@ export interface TableOptions {
 export function mountTable(host: HTMLElement, opts: TableOptions): void {
     const { rows, expectedCols } = opts;
     let colCount = opts.header.length;
-    for (let i = 0; i < Math.min(rows.length, 2000); i++) colCount = Math.max(colCount, rows[i].length);
+    for (let i = 0; i < Math.min(rows.length, 2000); i++) colCount = Math.max(colCount, (rows[i] as string[]).length);
     colCount = Math.min(colCount, MAX_COLS);
     const header = Array.from({ length: colCount }, (_, c) => opts.header[c] || `Column ${c + 1}`);
     const types: ColumnType[] = header.map((_, c) => inferColumnType(rows.slice(0, 1000).map(r => r[c] ?? '')));
@@ -77,7 +77,7 @@ export function mountTable(host: HTMLElement, opts: TableOptions): void {
             const name = document.createElement('span');
             name.textContent = h.length > 60 ? `${h.slice(0, 60)}…` : h;
             const badge = document.createElement('em');
-            badge.textContent = c === sortCol ? (sortDir === 1 ? '▲' : '▼') : types[c];
+            badge.textContent = c === sortCol ? (sortDir === 1 ? '▲' : '▼') : (types[c] as ColumnType);
             btn.append(name, badge);
             btn.addEventListener('click', () => {
                 sortDir = sortCol === c ? -sortDir : 1;
@@ -95,7 +95,7 @@ export function mountTable(host: HTMLElement, opts: TableOptions): void {
     const applySort = (): void => {
         if (sortCol < 0) return;
         const numeric = types[sortCol] === 'number';
-        const val = (i: number): string => rows[i][sortCol] ?? '';
+        const val = (i: number): string => (rows[i] as string[])[sortCol] ?? '';
         view.sort((a, b) => {
             const x = val(a);
             const y = val(b);
@@ -109,7 +109,7 @@ export function mountTable(host: HTMLElement, opts: TableOptions): void {
         page = Math.min(page, pages - 1);
         const frag = document.createDocumentFragment();
         for (const i of view.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)) {
-            const r = rows[i];
+            const r = rows[i] as string[];
             const tr = document.createElement('tr');
             if (r.length !== expectedCols) tr.className = 'fv-bad';
             const idx = document.createElement('td');
@@ -141,7 +141,7 @@ export function mountTable(host: HTMLElement, opts: TableOptions): void {
         query = search.value.trim().toLowerCase();
         view = [];
         for (let i = 0; i < rows.length; i++) {
-            if (query === '' || rows[i].some(c => c.toLowerCase().includes(query))) view.push(i);
+            if (query === '' || (rows[i] as string[]).some(c => c.toLowerCase().includes(query))) view.push(i);
         }
         applySort();
         page = 0;

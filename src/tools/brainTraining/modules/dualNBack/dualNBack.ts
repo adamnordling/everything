@@ -145,9 +145,10 @@ export function mountDualNBack(
         const list: NBackStimulus[] = [];
         for (let i = 0; i < TOTAL_STEPS; i++) {
             let pos = Math.floor(Math.random() * 9);
-            let letter: string = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+            let letter: string = LETTERS[Math.floor(Math.random() * LETTERS.length)] as
+                'T' | 'S' | 'C' | 'L' | 'R' | 'H' | 'K' | 'Q';
             if (i >= nLevel) {
-                const prev = list[i - nLevel];
+                const prev = list[i - nLevel] as NBackStimulus;
                 if (Math.random() < 0.32) pos = prev.pos;
                 if (Math.random() < 0.32) letter = prev.letter;
             }
@@ -158,8 +159,8 @@ export function mountDualNBack(
 
     function scoreCurrentStep(): void {
         if (currentIdx < nLevel) return;
-        const curr = sequence[currentIdx];
-        const prev = sequence[currentIdx - nLevel];
+        const curr = sequence[currentIdx] as NBackStimulus;
+        const prev = sequence[currentIdx - nLevel] as NBackStimulus;
         const isPosMatch = curr.pos === prev.pos;
         const isLetterMatch = curr.letter === prev.letter;
 
@@ -325,7 +326,7 @@ export function mountDualNBack(
             statusEl.className = 'ff-feedback font-mono';
         }
 
-        const stim = sequence[currentIdx];
+        const stim = sequence[currentIdx] as NBackStimulus;
         cells.forEach(c => {
             c.classList.remove('is-lit');
         });

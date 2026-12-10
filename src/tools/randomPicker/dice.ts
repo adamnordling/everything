@@ -51,7 +51,8 @@ function buildCube(): Part {
     for (const [value, cls] of Object.entries(FACE_CLASS)) {
         const face = el('div', `rp-face ${cls}`);
         const grid = el('div', 'rp-pips');
-        for (let i = 0; i < 9; i++) grid.appendChild(el('i', PIPS[Number(value)].includes(i) ? 'on' : ''));
+        for (let i = 0; i < 9; i++)
+            grid.appendChild(el('i', (PIPS[Number(value)] as number[]).includes(i) ? 'on' : ''));
         face.appendChild(grid);
         cube.appendChild(face);
     }
@@ -62,7 +63,7 @@ function buildCube(): Part {
 
 function buildPart(kind: PolyKind, labels: string[]): Part {
     const poly = buildPoly(kind, labels);
-    poly.body.style.transform = poly.orient[0];
+    poly.body.style.transform = poly.orient[0] as string;
     return { root: poly.root, poly, ax: 0, ay: 0 };
 }
 
@@ -156,19 +157,19 @@ export function mountDice(host: HTMLElement): void {
         part.root.style.setProperty('--tilt', `${(Math.random() * 16 - 8).toFixed(1)}deg`);
         part.root.style.setProperty('--delay', `${delay}ms`);
         if (part.cube) {
-            const [fx, fy] = FACE_ROT[index + 1];
+            const [fx, fy] = FACE_ROT[index + 1] as [number, number];
             part.ax = Math.ceil(part.ax / 360) * 360 + (2 + randInt(3)) * 360 + fx;
             part.ay = Math.ceil(part.ay / 360) * 360 + (2 + randInt(3)) * 360 + fy;
             part.cube.style.transitionDelay = `${delay}ms`;
             part.cube.style.transform = `rotateX(${part.ax}deg) rotateY(${part.ay}deg)`;
         } else if (part.poly) {
             const axis = [Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5];
-            const norm = Math.hypot(axis[0], axis[1], axis[2]) || 1;
-            part.poly.spinner.style.setProperty('--ax', (axis[0] / norm).toFixed(3));
-            part.poly.spinner.style.setProperty('--ay', (axis[1] / norm).toFixed(3));
-            part.poly.spinner.style.setProperty('--az', (axis[2] / norm).toFixed(3));
+            const norm = Math.hypot(axis[0] as number, axis[1] as number, axis[2] as number) || 1;
+            part.poly.spinner.style.setProperty('--ax', ((axis[0] as number) / norm).toFixed(3));
+            part.poly.spinner.style.setProperty('--ay', ((axis[1] as number) / norm).toFixed(3));
+            part.poly.spinner.style.setProperty('--az', ((axis[2] as number) / norm).toFixed(3));
             part.poly.spinner.style.setProperty('--turns', `${(2 + randInt(2)) * 360 + 100 + randInt(160)}deg`);
-            part.poly.body.style.transform = part.poly.orient[index];
+            part.poly.body.style.transform = part.poly.orient[index] as string;
         }
     }
 
@@ -184,14 +185,14 @@ export function mountDice(host: HTMLElement): void {
         tray.getBoundingClientRect();
         tray.classList.add('is-rolling');
         groups.forEach((g, i) => {
-            const v = values[i];
+            const v = values[i] as number;
             if (sides === 100) {
                 const tens = v === 100 ? 0 : Math.floor(v / 10);
                 const ones = v === 100 ? 0 : v % 10;
-                settle(g[0], tens, i * 60);
-                settle(g[1], ones, i * 60 + 30);
+                settle(g[0] as Part, tens, i * 60);
+                settle(g[1] as Part, ones, i * 60 + 30);
             } else {
-                settle(g[0], v - 1, i * 60);
+                settle(g[0] as Part, v - 1, i * 60);
             }
         });
         await wait(1300 + groups.length * 60);

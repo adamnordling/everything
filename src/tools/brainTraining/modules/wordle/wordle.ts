@@ -33,7 +33,7 @@ function pickDailyWord(dateKey: string, lang: WordleLang): string {
         hash = Math.imul(hash, 16777619);
     }
     const idx = Math.abs(hash) % bank.length;
-    return bank[idx];
+    return bank[idx] as string;
 }
 
 function evaluateGuess(guess: string, target: string): TileState[] {
@@ -41,7 +41,7 @@ function evaluateGuess(guess: string, target: string): TileState[] {
     const remaining: Record<string, number | undefined> = {};
 
     for (let i = 0; i < WORD_LEN; i++) {
-        const tCh = target[i];
+        const tCh = target[i] as string;
         if (guess[i] === tCh) {
             result[i] = 'correct';
         } else {
@@ -51,7 +51,7 @@ function evaluateGuess(guess: string, target: string): TileState[] {
 
     for (let i = 0; i < WORD_LEN; i++) {
         if (result[i] === 'correct') continue;
-        const gCh = guess[i];
+        const gCh = guess[i] as string;
         const avail = remaining[gCh] ?? 0;
         if (avail > 0) {
             result[i] = 'present';
@@ -327,9 +327,9 @@ export function mountWordle(
     function startUnlimitedGame(): void {
         const bank = lang === 'sv' ? SV_ANSWERS : EN_ANSWERS;
         const prev = targetWord;
-        let next = bank[Math.floor(Math.random() * bank.length)];
+        let next = bank[Math.floor(Math.random() * bank.length)] as string;
         if (bank.length > 1 && next === prev) {
-            next = bank[(bank.indexOf(prev) + 1) % bank.length];
+            next = bank[(bank.indexOf(prev) + 1) % bank.length] as string;
         }
         targetWord = next;
         guesses = [];
@@ -360,14 +360,14 @@ export function mountWordle(
                 let tileClass: TileState = 'empty';
 
                 if (submittedGuess && evalStates) {
-                    letter = submittedGuess[c];
-                    tileClass = evalStates[c];
+                    letter = submittedGuess[c] as string;
+                    tileClass = evalStates[c] as TileState;
                     const prevPrio = statePriority(keyStates[letter]);
                     if (statePriority(tileClass) > prevPrio) {
                         keyStates[letter] = tileClass;
                     }
                 } else if (isCurrentRow && c < currentGuess.length) {
-                    letter = currentGuess[c];
+                    letter = currentGuess[c] as string;
                     tileClass = 'tbd';
                 }
 
@@ -407,7 +407,7 @@ export function mountWordle(
 
     function validateHardMode(guess: string): string | null {
         if (!hardMode || guesses.length === 0) return null;
-        const lastGuess = guesses[guesses.length - 1];
+        const lastGuess = guesses[guesses.length - 1] as string;
         const lastEval = evaluateGuess(lastGuess, targetWord);
 
         for (let i = 0; i < WORD_LEN; i++) {
@@ -418,7 +418,7 @@ export function mountWordle(
             }
         }
         for (let i = 0; i < WORD_LEN; i++) {
-            if (lastEval[i] === 'present' && !guess.includes(lastGuess[i])) {
+            if (lastEval[i] === 'present' && !guess.includes(lastGuess[i] as string)) {
                 return lang === 'sv'
                     ? `Hard Mode: Gissningen måste innehålla ${lastGuess[i]}`
                     : `Hard Mode: Guess must include ${lastGuess[i]}`;
@@ -626,8 +626,8 @@ export function mountWordle(
         },
         isActive: (): boolean => isKeyboardActive,
         resetToday: (): void => {
-            dailyMap.en = undefined;
-            dailyMap.sv = undefined;
+            delete dailyMap.en;
+            delete dailyMap.sv;
             removeKey(DAILY_BY_LANG_KEY);
             callbacks.getState().wordleDaily = null;
             if (mode === 'daily') {

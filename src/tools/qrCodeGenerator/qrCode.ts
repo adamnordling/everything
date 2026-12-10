@@ -73,13 +73,17 @@ function rawDataModules(ver: number): number {
 
 function dataCodewords(ver: number, ecc: Ecc): number {
     const o = ECC_ORDINAL[ecc];
-    return Math.floor(rawDataModules(ver) / 8) - ECC_CODEWORDS_PER_BLOCK[o][ver] * NUM_ERROR_CORRECTION_BLOCKS[o][ver];
+    return (
+        Math.floor(rawDataModules(ver) / 8) -
+        ((ECC_CODEWORDS_PER_BLOCK[o] as number[])[ver] as number) *
+            ((NUM_ERROR_CORRECTION_BLOCKS[o] as number[])[ver] as number)
+    );
 }
 
 function charCountBits(mode: number, ver: number): number {
     const tier = ver <= 9 ? 0 : ver <= 26 ? 1 : 2;
     const table = mode === MODE_NUMERIC ? [10, 12, 14] : mode === MODE_ALNUM ? [9, 11, 13] : [8, 16, 16];
-    return table[tier];
+    return table[tier] as number;
 }
 
 function appendBits(buf: number[], val: number, len: number): void {
@@ -101,8 +105,8 @@ function rsDivisor(degree: number): number[] {
     let root = 1;
     for (let i = 0; i < degree; i++) {
         for (let j = 0; j < result.length; j++) {
-            result[j] = gfMultiply(result[j], root);
-            if (j + 1 < result.length) result[j] ^= result[j + 1];
+            result[j] = gfMultiply(result[j] as number, root);
+            if (j + 1 < result.length) (result[j] as number) ^= result[j + 1] as number;
         }
         root = gfMultiply(root, 0x02);
     }
@@ -115,7 +119,7 @@ function rsRemainder(data: number[], divisor: number[]): number[] {
         const factor = b ^ (result.shift() ?? 0);
         result.push(0);
         divisor.forEach((coef, i) => {
-            result[i] ^= gfMultiply(coef, factor);
+            (result[i] as number) ^= gfMultiply(coef, factor);
         });
     }
     return result;
@@ -136,8 +140,9 @@ function makeDataCodewords(text: string, ecc: Ecc): { version: number; data: num
         mode = MODE_ALNUM;
         count = text.length;
         for (let i = 0; i < text.length; i += 2) {
-            if (i + 1 < text.length) appendBits(body, ALNUM.indexOf(text[i]) * 45 + ALNUM.indexOf(text[i + 1]), 11);
-            else appendBits(body, ALNUM.indexOf(text[i]), 6);
+            if (i + 1 < text.length)
+                appendBits(body, ALNUM.indexOf(text[i] as string) * 45 + ALNUM.indexOf(text[i + 1] as string), 11);
+            else appendBits(body, ALNUM.indexOf(text[i] as string), 6);
         }
     } else {
         const bytes = new TextEncoder().encode(text);
@@ -168,15 +173,15 @@ function makeDataCodewords(text: string, ecc: Ecc): { version: number; data: num
 
     const data: number[] = new Array<number>(bits.length / 8).fill(0);
     bits.forEach((b, i) => {
-        data[i >>> 3] |= b << (7 - (i & 7));
+        (data[i >>> 3] as number) |= b << (7 - (i & 7));
     });
     return { version, data };
 }
 
 function addEccAndInterleave(data: number[], version: number, ecc: Ecc): number[] {
     const o = ECC_ORDINAL[ecc];
-    const numBlocks = NUM_ERROR_CORRECTION_BLOCKS[o][version];
-    const blockEccLen = ECC_CODEWORDS_PER_BLOCK[o][version];
+    const numBlocks = (NUM_ERROR_CORRECTION_BLOCKS[o] as number[])[version] as number;
+    const blockEccLen = (ECC_CODEWORDS_PER_BLOCK[o] as number[])[version] as number;
     const rawCodewords = Math.floor(rawDataModules(version) / 8);
     const numShortBlocks = numBlocks - (rawCodewords % numBlocks);
     const shortBlockLen = Math.floor(rawCodewords / numBlocks);
@@ -192,9 +197,9 @@ function addEccAndInterleave(data: number[], version: number, ecc: Ecc): number[
     }
 
     const result: number[] = [];
-    for (let i = 0; i < blocks[0].length; i++) {
+    for (let i = 0; i < (blocks[0] as number[]).length; i++) {
         blocks.forEach((block, j) => {
-            if (i !== shortBlockLen - blockEccLen || j >= numShortBlocks) result.push(block[i]);
+            if (i !== shortBlockLen - blockEccLen || j >= numShortBlocks) result.push(block[i] as number);
         });
     }
     return result;
@@ -212,9 +217,12 @@ function alignmentPositions(version: number, size: number): number[] {
 function penaltyScore(modules: boolean[][], size: number): number {
     let result = 0;
     const countPatterns = (h: number[]): number => {
-        const n = h[1];
+        const n = h[1] as number;
         const core = n > 0 && h[2] === n && h[3] === n * 3 && h[4] === n && h[5] === n;
-        return (core && h[0] >= n * 4 && h[6] >= n ? 1 : 0) + (core && h[6] >= n * 4 && h[0] >= n ? 1 : 0);
+        return (
+            (core && (h[0] as number) >= n * 4 && (h[6] as number) >= n ? 1 : 0) +
+            (core && (h[6] as number) >= n * 4 && (h[0] as number) >= n ? 1 : 0)
+        );
     };
     const addHistory = (run: number, h: number[]): void => {
         if (h[0] === 0) run += size;
@@ -228,7 +236,7 @@ function penaltyScore(modules: boolean[][], size: number): number {
             let runLen = 0;
             const history = [0, 0, 0, 0, 0, 0, 0];
             for (let b = 0; b < size; b++) {
-                const cell = horizontal ? modules[a][b] : modules[b][a];
+                const cell = (horizontal ? (modules[a] as boolean[])[b] : (modules[b] as boolean[])[a]) as boolean;
                 if (cell === runColor) {
                     runLen++;
                     if (runLen === 5) result += 3;
@@ -252,8 +260,13 @@ function penaltyScore(modules: boolean[][], size: number): number {
 
     for (let y = 0; y < size - 1; y++) {
         for (let x = 0; x < size - 1; x++) {
-            const c = modules[y][x];
-            if (c === modules[y][x + 1] && c === modules[y + 1][x] && c === modules[y + 1][x + 1]) result += 3;
+            const c = (modules[y] as boolean[])[x];
+            if (
+                c === (modules[y] as boolean[])[x + 1] &&
+                c === (modules[y + 1] as boolean[])[x] &&
+                c === (modules[y + 1] as boolean[])[x + 1]
+            )
+                result += 3;
         }
     }
 
@@ -271,8 +284,8 @@ export function encodeQr(text: string, ecc: Ecc): QrMatrix {
     const isFunction: boolean[][] = Array.from({ length: size }, () => new Array<boolean>(size).fill(false));
 
     const setFn = (x: number, y: number, dark: boolean): void => {
-        modules[y][x] = dark;
-        isFunction[y][x] = true;
+        (modules[y] as boolean[])[x] = dark;
+        (isFunction[y] as boolean[])[x] = true;
     };
 
     const drawFormatBits = (mask: number): void => {
@@ -319,7 +332,7 @@ export function encodeQr(text: string, ecc: Ecc): QrMatrix {
     for (let i = 0; i < n; i++) {
         for (let j = 0; j < n; j++) {
             if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) continue;
-            drawAlignment(align[i], align[j]);
+            drawAlignment(align[i] as number, align[j] as number);
         }
     }
     drawFormatBits(0);
@@ -343,8 +356,8 @@ export function encodeQr(text: string, ecc: Ecc): QrMatrix {
                 const x = right - j;
                 const upward = ((right + 1) & 2) === 0;
                 const y = upward ? size - 1 - vert : vert;
-                if (!isFunction[y][x] && i < codewords.length * 8) {
-                    modules[y][x] = getBit(codewords[i >>> 3], 7 - (i & 7));
+                if (!(isFunction[y] as boolean[])[x] && i < codewords.length * 8) {
+                    (modules[y] as boolean[])[x] = getBit(codewords[i >>> 3] as number, 7 - (i & 7));
                     i++;
                 }
             }
@@ -380,7 +393,8 @@ export function encodeQr(text: string, ecc: Ecc): QrMatrix {
                     default:
                         invert = (((x + y) % 2) + ((x * y) % 3)) % 2 === 0;
                 }
-                if (invert && !isFunction[y][x]) modules[y][x] = !modules[y][x];
+                if (invert && !(isFunction[y] as boolean[])[x])
+                    (modules[y] as boolean[])[x] = !(modules[y] as boolean[])[x];
             }
         }
     };

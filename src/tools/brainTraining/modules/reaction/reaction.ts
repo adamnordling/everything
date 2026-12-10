@@ -16,9 +16,9 @@ function computeMedian(values: number[]): number {
     const sorted = [...values].sort((a, b) => a - b);
     const mid = Math.floor(sorted.length / 2);
     if (sorted.length % 2 === 0) {
-        return Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+        return Math.round(((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2);
     }
-    return Math.round(sorted[mid]);
+    return Math.round(sorted[mid] as number);
 }
 
 function computeSpread(values: number[]): number {

@@ -20,7 +20,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
     stage.innerHTML = template;
 
     let state: FlashcardProgressState = {
-        activeDeckId: FLASHCARD_DECKS[0].id,
+        activeDeckId: (FLASHCARD_DECKS[0] as FlashcardDeck).id,
         layoutMode: 'drill',
         doneIds: []
     };
@@ -36,7 +36,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
             activeDeckId:
                 typeof parsed.activeDeckId === 'string' && FLASHCARD_DECKS.some(d => d.id === parsed.activeDeckId)
                     ? parsed.activeDeckId
-                    : FLASHCARD_DECKS[0].id,
+                    : (FLASHCARD_DECKS[0] as FlashcardDeck).id,
             layoutMode: parsed.layoutMode === 'grid' ? 'grid' : 'drill',
             doneIds: rawIds
         };
@@ -90,7 +90,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
     let shuffledOrder: string[] | null = null;
 
     function getActiveDeck(): FlashcardDeck {
-        return FLASHCARD_DECKS.find(d => d.id === state.activeDeckId) ?? FLASHCARD_DECKS[0];
+        return FLASHCARD_DECKS.find(d => d.id === state.activeDeckId) ?? (FLASHCARD_DECKS[0] as FlashcardDeck);
     }
 
     function getFilteredCards(): FlashcardItem[] {
@@ -249,7 +249,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
             if (currentCardIdx >= cards.length) currentCardIdx = 0;
             if (currentCardIdx < 0) currentCardIdx = cards.length - 1;
 
-            const card = cards[currentCardIdx];
+            const card = cards[currentCardIdx] as FlashcardItem;
             const isCardDone = doneSet.has(card.id);
 
             cardSurface?.classList.toggle('flipped', isFlipped);
@@ -344,7 +344,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         if (cards.length === 0) return;
         isFlipped = !isFlipped;
         if (isFlipped) {
-            markCardDone(cards[currentCardIdx].id);
+            markCardDone((cards[currentCardIdx] as FlashcardItem).id);
             renderSidebar();
         }
         renderStage();
@@ -401,8 +401,8 @@ export function initCodingFlashcards(stage: HTMLElement): void {
             const ids = deck.cards.map(c => c.id);
             for (let i = ids.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                const tmp = ids[i];
-                ids[i] = ids[j];
+                const tmp = ids[i] as string;
+                ids[i] = ids[j] as string;
                 ids[j] = tmp;
             }
             shuffledOrder = ids;

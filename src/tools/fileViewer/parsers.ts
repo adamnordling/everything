@@ -24,7 +24,7 @@ export function parseCsv(text: string, delimiter: string, maxRows = 200_000): Cs
     };
 
     for (let i = 0; i < n; i++) {
-        const c = text[i];
+        const c = text[i] as string;
         if (inQuotes) {
             if (c === '"') {
                 if (text[i + 1] === '"') {
@@ -61,7 +61,7 @@ export function detectDelimiter(text: string): string {
         if (rows.length === 0) continue;
         const freq = new Map<number, number>();
         rows.forEach(r => freq.set(r.length, (freq.get(r.length) ?? 0) + 1));
-        const [cols, count] = [...freq.entries()].sort((a, b) => b[1] - a[1])[0];
+        const [cols, count] = [...freq.entries()].sort((a, b) => b[1] - a[1])[0] as [number, number];
         const score = (count / rows.length) * (cols - 1);
         if (score > bestScore) {
             bestScore = score;
@@ -248,7 +248,7 @@ export function jsonErrorPosition(text: string, err: unknown): { line: number; c
     if (!pos) return null;
     const before = text.slice(0, Number(pos[1]));
     const lines = before.split('\n');
-    return { line: lines.length, col: lines[lines.length - 1].length + 1 };
+    return { line: lines.length, col: (lines[lines.length - 1] as string).length + 1 };
 }
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>

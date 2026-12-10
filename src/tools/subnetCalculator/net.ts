@@ -57,8 +57,8 @@ export function parseIpv6(input: string): bigint | null {
         const g = h.split(':');
         return g.every(x => /^[0-9a-f]{1,4}$/.test(x)) ? g : null;
     };
-    const head = groups(halves[0]);
-    const rest = halves.length === 2 ? groups(halves[1]) : [];
+    const head = groups(halves[0] as string);
+    const rest = halves.length === 2 ? groups(halves[1] as string) : [];
     if (!head || !rest) return null;
     let all: string[];
     if (halves.length === 2) {
@@ -70,8 +70,8 @@ export function parseIpv6(input: string): bigint | null {
     }
     if (all.length !== 8) return null;
     if (tail.length) {
-        all[6] = tail[0].toString(16);
-        all[7] = tail[1].toString(16);
+        all[6] = (tail[0] as number).toString(16);
+        all[7] = (tail[1] as number).toString(16);
     }
     return all.reduce((n, g) => (n << 16n) | BigInt(parseInt(g, 16)), 0n);
 }
@@ -108,8 +108,12 @@ export function parseCidr(input: string): ParseResult {
     if (!text) return { ok: false, error: 'Enter an IP address or CIDR block.' };
     const m = /^(\S+?)(?:\s*\/\s*(\S+)|\s+(\d+\.\d+\.\d+\.\d+))?$/.exec(text);
     if (!m) return { ok: false, error: 'Use the form 192.168.1.0/24, 192.168.1.0 255.255.255.0 or 2001:db8::/32.' };
-    const ip = parseIp(m[1]);
-    if (!ip) return { ok: false, error: `"${m[1]}" is not a valid IPv${m[1].includes(':') ? '6' : '4'} address.` };
+    const ip = parseIp(m[1] as string);
+    if (!ip)
+        return {
+            ok: false,
+            error: `"${m[1]}" is not a valid IPv${(m[1] as string).includes(':') ? '6' : '4'} address.`
+        };
     const max = bitsOf(ip.v);
     const raw = m[2] || m[3];
     if (!raw) return { ok: true, value: { ...ip, prefix: ip.v === 4 ? 24 : 64, assumed: true } };

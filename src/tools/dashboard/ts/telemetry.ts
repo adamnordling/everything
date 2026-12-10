@@ -357,7 +357,7 @@ export function initSystemIntel(): void {
                 const entropy = await nav.userAgentData.getHighEntropyValues(['platform', 'platformVersion']);
                 const platform = entropy.platform || nav.userAgentData.platform;
                 if (platform === 'Windows') {
-                    const major = parseInt((entropy.platformVersion || '').split('.')[0], 10);
+                    const major = parseInt((entropy.platformVersion || '').split('.')[0] as string, 10);
                     osText.textContent = major >= 13 ? 'Windows 11' : 'Windows 10';
                     return;
                 }

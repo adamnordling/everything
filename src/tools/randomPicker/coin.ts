@@ -94,7 +94,7 @@ export function mountCoin(host: HTMLElement): void {
         }
         detail.textContent =
             results.length === 1
-                ? results[0]
+                ? (results[0] as string)
                 : `${results.filter(r => r === 'Heads').length} heads, ${results.filter(r => r === 'Tails').length} tails`;
         renderStats();
         flipping = false;

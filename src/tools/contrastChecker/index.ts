@@ -25,7 +25,7 @@ function parse(value: string, under: Rgb): Rgb | null {
     context.fillRect(0, 0, 1, 1);
     context.fillStyle = colour;
     context.fillRect(0, 0, 1, 1);
-    const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+    const [r = NaN, g = NaN, b = NaN] = context.getImageData(0, 0, 1, 1).data;
     return [r, g, b];
 }
 
@@ -47,7 +47,7 @@ function hsl([r, g, b]: Rgb): string {
 }
 
 function luminance(rgb: Rgb): number {
-    const [r, g, b] = rgb.map(v => {
+    const [r = NaN, g = NaN, b = NaN] = rgb.map(v => {
         const c = v / 255;
         return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     });
@@ -55,7 +55,7 @@ function luminance(rgb: Rgb): number {
 }
 
 function ratio(a: Rgb, b: Rgb): number {
-    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    const [light = NaN, dark = NaN] = [luminance(a), luminance(b)].sort((x, y) => y - x);
     return (light + 0.05) / (dark + 0.05);
 }
 

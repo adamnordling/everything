@@ -212,7 +212,7 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
     // Armed only after the open story has been seen, then closes it once it is scrolled out of sight
     let seen = false;
     const observer = new IntersectionObserver(entries => {
-        if (entries[entries.length - 1].isIntersecting) seen = true;
+        if ((entries[entries.length - 1] as IntersectionObserverEntry).isIntersecting) seen = true;
         else if (seen) close();
     });
 
@@ -282,7 +282,7 @@ export function initNews(): void {
     let active: Source | null = null;
 
     const findSource = (id: string | null): Source | undefined => SOURCES.find(source => source.id === id);
-    const preferred = (): Source => findSource(readText(TAB_KEY)) ?? SOURCES[0];
+    const preferred = (): Source => findSource(readText(TAB_KEY)) ?? (SOURCES[0] as Source);
 
     const showStatus = (message: string): void => {
         list.replaceChildren(el('li', 'news-status', message));

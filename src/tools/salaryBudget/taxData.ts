@@ -42,10 +42,10 @@ export async function fetchMunicipalities(year: number): Promise<Municipalities>
     const rows = await allRows(RATES, { år: String(year) });
     const found: Municipalities = new Map();
     for (const row of rows) {
-        const name = titleCase(row['kommun']);
+        const name = titleCase(row['kommun'] as string);
         const parishes = found.get(name) ?? [];
         parishes.push({
-            name: titleCase(row['församling']),
+            name: titleCase(row['församling'] as string),
             base: Number(row['summa, exkl. kyrkoavgift']),
             withChurch: Number(row['summa, inkl. kyrkoavgift'])
         });
@@ -72,7 +72,7 @@ export async function fetchTaxTable(year: number, table: number): Promise<TaxRow
     return rows.map(row => ({
         from: Number(row['inkomst fr.o.m.']),
         to: row['inkomst t.o.m.'] ? Number(row['inkomst t.o.m.']) : Infinity,
-        percent: row['antal dgr'].endsWith('%'),
+        percent: (row['antal dgr'] as string).endsWith('%'),
         under66: Number(row['kolumn 1']),
         over66: Number(row['kolumn 3'])
     }));

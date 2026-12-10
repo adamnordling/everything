@@ -12,7 +12,7 @@ export const toHex = ({ r, g, b }: Rgb): string => `#${hex2(r)}${hex2(g)}${hex2(
 export function parseHex(s: string): Rgb | null {
     const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s.trim());
     if (!m) return null;
-    const h = m[1].length === 3 ? Array.from(m[1], c => c + c).join('') : m[1];
+    const h = (m[1] as string).length === 3 ? Array.from(m[1] as string, c => c + c).join('') : (m[1] as string);
     const n = parseInt(h, 16);
     return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
@@ -99,8 +99,8 @@ export function dominantColors(data: Uint8ClampedArray, count: number): Swatch[]
     const px: number[][] = [];
     for (let i = 0; i < total; i += step) {
         const o = i * 4;
-        if (data[o + 3] < 128) continue;
-        px.push([data[o], data[o + 1], data[o + 2]]);
+        if ((data[o + 3] as number) < 128) continue;
+        px.push([data[o] as number, data[o + 1] as number, data[o + 2] as number]);
     }
     if (px.length === 0) return [];
     const boxes: number[][][] = [px];
@@ -114,8 +114,8 @@ export function dominantColors(data: Uint8ClampedArray, count: number): Swatch[]
                 let lo = 255;
                 let hi = 0;
                 for (const p of box) {
-                    if (p[ch] < lo) lo = p[ch];
-                    if (p[ch] > hi) hi = p[ch];
+                    if ((p[ch] as number) < lo) lo = p[ch] as number;
+                    if ((p[ch] as number) > hi) hi = p[ch] as number;
                 }
                 const range = (hi - lo) * Math.sqrt(box.length);
                 if (range > bestRange) {
@@ -126,16 +126,27 @@ export function dominantColors(data: Uint8ClampedArray, count: number): Swatch[]
             }
         });
         if (idx < 0) break;
-        const box = boxes[idx].sort((a, b) => a[bestCh] - b[bestCh]);
+        const box = (boxes[idx] as number[][]).sort((a, b) => (a[bestCh] as number) - (b[bestCh] as number));
         const mid = Math.floor(box.length / 2);
         boxes.splice(idx, 1, box.slice(0, mid), box.slice(mid));
     }
     return boxes
         .map(box => {
-            const sum = box.reduce((acc, p) => [acc[0] + p[0], acc[1] + p[1], acc[2] + p[2]], [0, 0, 0]);
+            const sum = box.reduce(
+                (acc, p) => [
+                    (acc[0] as number) + (p[0] as number),
+                    (acc[1] as number) + (p[1] as number),
+                    (acc[2] as number) + (p[2] as number)
+                ],
+                [0, 0, 0]
+            );
             const n = box.length;
             return {
-                rgb: { r: Math.round(sum[0] / n), g: Math.round(sum[1] / n), b: Math.round(sum[2] / n) },
+                rgb: {
+                    r: Math.round((sum[0] as number) / n),
+                    g: Math.round((sum[1] as number) / n),
+                    b: Math.round((sum[2] as number) / n)
+                },
                 share: n / px.length
             };
         })

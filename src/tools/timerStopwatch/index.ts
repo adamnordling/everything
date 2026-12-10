@@ -313,7 +313,7 @@ export function initTimerStopwatch(stage: HTMLElement): void {
                     const li = document.createElement('li');
                     if (split === best) li.className = 'is-best';
                     else if (split === worst) li.className = 'is-worst';
-                    for (const t of [`#${i + 1}`, fmtStopwatch(split), fmtStopwatch(laps[i])]) {
+                    for (const t of [`#${i + 1}`, fmtStopwatch(split), fmtStopwatch(laps[i] as number)]) {
                         const span = document.createElement('span');
                         span.textContent = t;
                         li.appendChild(span);

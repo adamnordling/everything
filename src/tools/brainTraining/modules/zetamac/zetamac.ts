@@ -369,7 +369,7 @@ export function mountZetamac(
         if (ops.length === 0) ops.push('+');
 
         for (let attempt = 0; attempt < 8; attempt++) {
-            const op = ops[Math.floor(Math.random() * ops.length)];
+            const op = ops[Math.floor(Math.random() * ops.length)] as OpSymbol;
             let prompt: string;
             let answer: number;
 
@@ -464,7 +464,7 @@ export function mountZetamac(
 
         const sortedTimes = solved.map(s => s.elapsedMs).sort((a, b) => a - b);
         const avgMs = total > 0 ? Math.round(sortedTimes.reduce((a, b) => a + b, 0) / total) : 0;
-        const medianMs = total > 0 ? Math.round(sortedTimes[Math.floor(total / 2)]) : 0;
+        const medianMs = total > 0 ? Math.round(sortedTimes[Math.floor(total / 2)] as number) : 0;
 
         const opsOrder: OpSymbol[] = ['+', '-', '×', '÷'];
         let slowestOp: OpSymbol | null = null;

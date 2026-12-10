@@ -124,7 +124,7 @@ export function initTextTools(stage: HTMLElement): void {
         if (s.keywords.length === 0)
             kwEl.replaceChildren(el('p', 'tt-muted', 'Keywords appear once you add some text.'));
         else {
-            const top = s.keywords[0].count;
+            const top = (s.keywords[0] as { word: string; count: number }).count;
             kwEl.replaceChildren(
                 ...s.keywords.map(k => {
                     const row = el('div', 'tt-kw');

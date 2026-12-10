@@ -22,12 +22,12 @@ export interface Asset {
     /** Percent over the longer period shown by the chart (stocks have none, so since today's open). */
     period: number;
     series: number[];
-    cap?: number;
-    volume?: number;
-    high?: number;
-    low?: number;
-    ath?: number;
-    logo?: string;
+    cap?: number | undefined;
+    volume?: number | undefined;
+    high?: number | undefined;
+    low?: number | undefined;
+    ath?: number | undefined;
+    logo?: string | undefined;
     open?: number;
     previous?: number;
 }
@@ -118,9 +118,9 @@ export async function fetchOverview(money: Money): Promise<Overview> {
         };
     }>(`${COINGECKO}/global`);
     return {
-        cap: data.total_market_cap[money.toLowerCase()],
+        cap: data.total_market_cap[money.toLowerCase()] as number,
         capChange: data.market_cap_change_percentage_24h_usd,
-        btcShare: data.market_cap_percentage['btc']
+        btcShare: data.market_cap_percentage['btc'] as number
     };
 }
 
@@ -136,17 +136,17 @@ export async function fetchRates(money: Money): Promise<Asset[]> {
     const days = Object.keys(rates).sort();
     return codes.map((code, i): Asset => {
         // The service says how much of `code` one `money` buys, so turn it around
-        const series = days.map(day => 1 / rates[day][code]);
-        const last = series[series.length - 1];
+        const series = days.map(day => 1 / ((rates[day] as Record<string, number>)[code] as number));
+        const last = series[series.length - 1] as number;
         return {
             kind: 'fx',
             id: code,
             rank: i + 1,
-            name: CURRENCIES[code],
+            name: CURRENCIES[code] as string,
             symbol: code,
             price: last,
             day: percent(series.at(-2) ?? last, last),
-            period: percent(series[0], last),
+            period: percent(series[0] as number, last),
             series
         };
     });
@@ -185,9 +185,9 @@ type Profiles = Partial<Record<string, Profile>>;
 
 interface Profile {
     at: number;
-    logo?: string;
+    logo?: string | undefined;
     /** Millions of dollars. */
-    cap?: number;
+    cap?: number | undefined;
 }
 
 const finnhub = <T>(path: string, key: string): Promise<T> =>

@@ -7,7 +7,7 @@ interface Check {
     tone: Tone;
     title: string;
     detail: string;
-    fix?: string;
+    fix?: string | undefined;
 }
 
 const DKIM_SELECTORS = ['default', 'google', 'selector1', 'selector2', 'k1', 'k2', 's1', 's2', 'mail', 'dkim', 'smtp'];

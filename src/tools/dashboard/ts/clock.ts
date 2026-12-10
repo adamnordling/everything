@@ -185,7 +185,7 @@ export function initClockAndConverter(): () => void {
             if (!part) return 0;
             const m = /GMT([+-]\d+)(?::(\d+))?/.exec(part.value);
             if (!m) return 0;
-            const hours = parseInt(m[1], 10);
+            const hours = parseInt(m[1] as string, 10);
             const mins = m[2] ? parseInt(m[2], 10) : 0;
             return hours * 60 + (hours < 0 ? -mins : mins);
         };

@@ -52,7 +52,7 @@ export function renderMarkdown(source: string): string {
         /^\s{0,3}(#{1,6}\s|>|```|~~~|[-*+]\s|\d+[.)]\s)/.test(l) || /^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(l);
 
     while (i < lines.length) {
-        const line = lines[i];
+        const line = lines[i] as string;
         if (line.trim() === '') {
             i++;
             continue;
@@ -62,7 +62,8 @@ export function renderMarkdown(source: string): string {
         if (fence) {
             const body: string[] = [];
             i++;
-            while (i < lines.length && !lines[i].trimStart().startsWith(fence[1])) body.push(lines[i++]);
+            while (i < lines.length && !(lines[i] as string).trimStart().startsWith(fence[1] as string))
+                body.push(lines[i++] as string);
             i++;
             out.push(`<pre class="fv-md-code"><code>${esc(body.join('\n'))}</code></pre>`);
             continue;
@@ -70,7 +71,9 @@ export function renderMarkdown(source: string): string {
 
         const heading = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
         if (heading) {
-            out.push(`<h${heading[1].length}>${inline(heading[2])}</h${heading[1].length}>`);
+            out.push(
+                `<h${(heading[1] as string).length}>${inline(heading[2] as string)}</h${(heading[1] as string).length}>`
+            );
             i++;
             continue;
         }
@@ -83,7 +86,8 @@ export function renderMarkdown(source: string): string {
 
         if (/^\s{0,3}>/.test(line)) {
             const quote: string[] = [];
-            while (i < lines.length && /^\s{0,3}>/.test(lines[i])) quote.push(lines[i++].replace(/^\s{0,3}>\s?/, ''));
+            while (i < lines.length && /^\s{0,3}>/.test(lines[i] as string))
+                quote.push((lines[i++] as string).replace(/^\s{0,3}>\s?/, ''));
             out.push(`<blockquote>${renderMarkdown(quote.join('\n'))}</blockquote>`);
             continue;
         }
@@ -91,16 +95,16 @@ export function renderMarkdown(source: string): string {
         if (
             line.includes('|') &&
             i + 1 < lines.length &&
-            /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1])
+            /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1] as string)
         ) {
             const head = splitRow(line);
-            const aligns = splitRow(lines[i + 1]).map(c =>
+            const aligns = splitRow(lines[i + 1] as string).map(c =>
                 c.startsWith(':') && c.endsWith(':') ? 'center' : c.endsWith(':') ? 'right' : 'left'
             );
             i += 2;
             const body: string[][] = [];
-            while (i < lines.length && lines[i].includes('|') && lines[i].trim() !== '')
-                body.push(splitRow(lines[i++]));
+            while (i < lines.length && (lines[i] as string).includes('|') && (lines[i] as string).trim() !== '')
+                body.push(splitRow(lines[i++] as string));
             const td = (tag: string, c: string, idx: number): string =>
                 `<${tag} style="text-align:${aligns[idx] ?? 'left'}">${inline(c)}</${tag}>`;
             out.push(
@@ -116,19 +120,26 @@ export function renderMarkdown(source: string): string {
             const stack: { indent: number; tag: 'ul' | 'ol' }[] = [];
             let html = '';
             while (i < lines.length) {
-                const m = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(lines[i]);
+                const m = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(lines[i] as string);
                 if (!m) {
                     // Indented continuation text belongs to the previous item.
-                    if (lines[i].trim() !== '' && /^\s{2,}\S/.test(lines[i]) && stack.length > 0) {
-                        html += ` ${inline(lines[i].trim())}`;
+                    if (
+                        (lines[i] as string).trim() !== '' &&
+                        /^\s{2,}\S/.test(lines[i] as string) &&
+                        stack.length > 0
+                    ) {
+                        html += ` ${inline((lines[i] as string).trim())}`;
                         i++;
                         continue;
                     }
                     break;
                 }
-                const indent = m[1].replace(/\t/g, '    ').length;
-                const tag = /\d/.test(m[2]) ? 'ol' : 'ul';
-                while (stack.length > 0 && indent < stack[stack.length - 1].indent) {
+                const indent = (m[1] as string).replace(/\t/g, '    ').length;
+                const tag = /\d/.test(m[2] as string) ? 'ol' : 'ul';
+                while (
+                    stack.length > 0 &&
+                    indent < (stack[stack.length - 1] as { indent: number; tag: 'ul' | 'ol' }).indent
+                ) {
                     html += `</li></${stack.pop()?.tag ?? 'ul'}>`;
                 }
                 const top = stack.at(-1);
@@ -136,10 +147,10 @@ export function renderMarkdown(source: string): string {
                     html += `<${tag}>`;
                     stack.push({ indent, tag });
                 } else html += '</li>';
-                const task = /^\[([ xX])\]\s+(.*)$/.exec(m[3]);
+                const task = /^\[([ xX])\]\s+(.*)$/.exec(m[3] as string);
                 html += task
-                    ? `<li class="fv-md-task">${task[1] === ' ' ? '☐' : '☑'} ${inline(task[2])}`
-                    : `<li>${inline(m[3])}`;
+                    ? `<li class="fv-md-task">${task[1] === ' ' ? '☐' : '☑'} ${inline(task[2] as string)}`
+                    : `<li>${inline(m[3] as string)}`;
                 i++;
             }
             while (stack.length > 0) html += `</li></${stack.pop()?.tag ?? 'ul'}>`;
@@ -148,8 +159,12 @@ export function renderMarkdown(source: string): string {
         }
 
         const para: string[] = [];
-        while (i < lines.length && lines[i].trim() !== '' && (para.length === 0 || !isSpecial(lines[i]))) {
-            para.push(lines[i++].trim());
+        while (
+            i < lines.length &&
+            (lines[i] as string).trim() !== '' &&
+            (para.length === 0 || !isSpecial(lines[i] as string))
+        ) {
+            para.push((lines[i++] as string).trim());
         }
         out.push(`<p>${inline(para.join(' '))}</p>`);
     }

@@ -33,9 +33,9 @@ interface Saved {
 interface Entry {
     at: number;
     assets: Asset[];
-    overview?: Overview;
+    overview?: Overview | undefined;
     /** Whether the US stock market is trading. */
-    open?: boolean;
+    open?: boolean | undefined;
 }
 
 const STORAGE_KEY = 'everything:stock-crypto-prices:v1';
@@ -261,11 +261,11 @@ export function initStockCryptoPrices(root: HTMLElement): void {
         );
         if (tab !== 'overview') {
             // The best and worst of the list shown below
-            const ordered = [...(entry(kinds()[0])?.assets ?? [])].sort((a, b) => b.day - a.day);
+            const ordered = [...(entry(kinds()[0] as Kind)?.assets ?? [])].sort((a, b) => b.day - a.day);
             if (ordered.length) {
-                const worst = ordered[ordered.length - 1];
+                const worst = ordered[ordered.length - 1] as Asset;
                 boxes.push(
-                    stat('Best today', `${ordered[0].symbol} `, change(ordered[0].day)),
+                    stat('Best today', `${(ordered[0] as Asset).symbol} `, change((ordered[0] as Asset).day)),
                     stat('Worst today', `${worst.symbol} `, change(worst.day))
                 );
             }
@@ -599,7 +599,8 @@ export function initStockCryptoPrices(root: HTMLElement): void {
     req('#scp-refresh', root).addEventListener('click', () => void load(true));
     // The maps are laid out for their size: redraw when that changes, or when the tool is shown again
     let mapSize = '';
-    new ResizeObserver(([map]) => {
+    new ResizeObserver(entries => {
+        const map = entries[0] as ResizeObserverEntry;
         const size = `${map.contentRect.width}x${map.contentRect.height}`;
         if (size !== mapSize && map.contentRect.width) render();
         mapSize = size;

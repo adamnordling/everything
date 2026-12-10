@@ -146,10 +146,17 @@ export async function detectCommentLanguage(
                 const detector = await detectorApi.create();
                 try {
                     const results = await detector.detect(text.slice(0, 1500));
-                    if (results.length > 0 && results[0].detectedLanguage !== 'und') {
+                    if (
+                        results.length > 0 &&
+                        (results[0] as { detectedLanguage: string; confidence: number }).detectedLanguage !== 'und'
+                    ) {
                         return {
-                            code: results[0].detectedLanguage.split('-')[0],
-                            confidence: Number(results[0].confidence.toFixed(2)),
+                            code: (
+                                results[0] as { detectedLanguage: string; confidence: number }
+                            ).detectedLanguage.split('-')[0] as string,
+                            confidence: Number(
+                                (results[0] as { detectedLanguage: string; confidence: number }).confidence.toFixed(2)
+                            ),
                             via: 'browser-ai'
                         };
                     }
@@ -282,7 +289,7 @@ export async function translateCommentBatch(
 
     try {
         for (let i = 0; i < texts.length; i++) {
-            const raw = texts[i];
+            const raw = texts[i] as string;
             if (!raw.trim()) {
                 results[i] = raw;
                 continue;

@@ -63,7 +63,7 @@ export function confetti(host: HTMLElement): void {
         vx: (Math.random() - 0.5) * 11,
         vy: -Math.random() * 11 - 3,
         s: 4 + Math.random() * 5,
-        c: colors[i % colors.length],
+        c: colors[i % colors.length] as string,
         rot: Math.random() * 6,
         vr: (Math.random() - 0.5) * 0.4
     }));

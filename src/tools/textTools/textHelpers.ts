@@ -220,8 +220,8 @@ function shuffle(arr: string[]): string[] {
     const rnd = new Uint32Array(a.length);
     crypto.getRandomValues(rnd);
     for (let i = a.length - 1; i > 0; i--) {
-        const j = rnd[i] % (i + 1);
-        [a[i], a[j]] = [a[j], a[i]];
+        const j = (rnd[i] as number) % (i + 1);
+        [a[i], a[j]] = [a[j] as string, a[i] as string];
     }
     return a;
 }
@@ -236,14 +236,14 @@ const OPENER = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
 const rnd = (n: number): number => {
     const b = new Uint32Array(1);
     crypto.getRandomValues(b);
-    return b[0] % n;
+    return (b[0] as number) % n;
 };
 
 function sentence(): string {
     const len = 8 + rnd(10);
     const out: string[] = [];
     for (let i = 0; i < len; i++) {
-        let w = LOREM[rnd(LOREM.length)];
+        let w = LOREM[rnd(LOREM.length)] as string;
         if (i === 0) w = cap(w);
         if (i > 2 && i < len - 2 && rnd(9) === 0) w += ',';
         out.push(w);
@@ -259,7 +259,7 @@ export function lorem(n: number, unit: LoremUnit, format: LoremFormat, classic: 
     let items: string[];
     if (unit === 'words') {
         const w: string[] = [];
-        while (w.length < count) w.push(LOREM[rnd(LOREM.length)]);
+        while (w.length < count) w.push(LOREM[rnd(LOREM.length)] as string);
         if (classic)
             w.splice(
                 0,
@@ -304,7 +304,9 @@ export function diffLines(a: string[], b: string[], norm: (s: string) => string)
     for (let i = n - 1; i >= 0; i--) {
         for (let j = m - 1; j >= 0; j--) {
             t[i * w + j] =
-                na[i] === nb[j] ? t[(i + 1) * w + j + 1] + 1 : Math.max(t[(i + 1) * w + j], t[i * w + j + 1]);
+                na[i] === nb[j]
+                    ? (t[(i + 1) * w + j + 1] as number) + 1
+                    : Math.max(t[(i + 1) * w + j] as number, t[i * w + j + 1] as number);
         }
     }
     const rows: DiffRow[] = [];
@@ -312,18 +314,18 @@ export function diffLines(a: string[], b: string[], norm: (s: string) => string)
     let j = 0;
     while (i < n && j < m) {
         if (na[i] === nb[j]) {
-            rows.push({ type: 'same', text: b[j], a: i + 1, b: j + 1 });
+            rows.push({ type: 'same', text: b[j] as string, a: i + 1, b: j + 1 });
             i++;
             j++;
-        } else if (t[(i + 1) * w + j] >= t[i * w + j + 1]) {
-            rows.push({ type: 'del', text: a[i], a: i + 1, b: null });
+        } else if ((t[(i + 1) * w + j] as number) >= (t[i * w + j + 1] as number)) {
+            rows.push({ type: 'del', text: a[i] as string, a: i + 1, b: null });
             i++;
         } else {
-            rows.push({ type: 'add', text: b[j], a: null, b: j + 1 });
+            rows.push({ type: 'add', text: b[j] as string, a: null, b: j + 1 });
             j++;
         }
     }
-    for (; i < n; i++) rows.push({ type: 'del', text: a[i], a: i + 1, b: null });
-    for (; j < m; j++) rows.push({ type: 'add', text: b[j], a: null, b: j + 1 });
+    for (; i < n; i++) rows.push({ type: 'del', text: a[i] as string, a: i + 1, b: null });
+    for (; j < m; j++) rows.push({ type: 'add', text: b[j] as string, a: null, b: j + 1 });
     return rows;
 }

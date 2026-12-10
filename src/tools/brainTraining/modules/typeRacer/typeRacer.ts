@@ -642,10 +642,10 @@ function buildEnglishChunk(count: number, recentExclude: string[] = []): string 
     const recent = [...recentExclude];
 
     for (let i = 0; i < count; i++) {
-        let word = ENGLISH_WORDS[Math.floor(Math.random() * ENGLISH_WORDS.length)];
+        let word = ENGLISH_WORDS[Math.floor(Math.random() * ENGLISH_WORDS.length)] as string;
         let tries = 0;
         while (recent.includes(word) && tries < 16) {
-            word = ENGLISH_WORDS[Math.floor(Math.random() * ENGLISH_WORDS.length)];
+            word = ENGLISH_WORDS[Math.floor(Math.random() * ENGLISH_WORDS.length)] as string;
             tries += 1;
         }
         picked.push(word);
@@ -658,7 +658,7 @@ function buildEnglishChunk(count: number, recentExclude: string[] = []): string 
 
 function buildShuffledSnippets(bank: readonly string[], count: number, avoidTail?: string): string {
     const pool = [...bank].sort(() => Math.random() - 0.5);
-    if (avoidTail && pool.length > 1 && avoidTail.endsWith(pool[0])) {
+    if (avoidTail && pool.length > 1 && avoidTail.endsWith(pool[0] as string)) {
         const first = pool.shift();
         if (first) pool.push(first);
     }
@@ -879,7 +879,7 @@ export function mountTypeRacer(
         const chunks: string[] = [];
 
         for (let i = 0; i < run.targetText.length; i++) {
-            const expected = run.targetText[i];
+            const expected = run.targetText[i] as string;
             const safeChar = expected === ' ' ? ' ' : escapeHtml(expected);
             let cls = 'tr-ch';
 
@@ -906,7 +906,7 @@ export function mountTypeRacer(
         arenaEl?.classList.toggle('is-finished', run.finished);
         nextStageBtn?.classList.toggle('is-hidden', !run.stageWaiting);
         if (nextStageBtn && run.stageWaiting) {
-            const nextMode = GAUNTLET_ORDER[run.gauntletIdx];
+            const nextMode = GAUNTLET_ORDER[run.gauntletIdx] as RaceMode;
             nextStageBtn.textContent = `Start Stage ${run.gauntletIdx + 1}/4: ${MODE_LABELS[nextMode]} (Enter)`;
         }
 
@@ -914,8 +914,8 @@ export function mountTypeRacer(
             if (run.finished) {
                 focusPill.textContent = '✓ Complete · Click "Next Race" or Reset to play again';
             } else if (run.stageWaiting) {
-                const prevResult = run.gauntletResults[run.gauntletResults.length - 1];
-                const nextMode = GAUNTLET_ORDER[run.gauntletIdx];
+                const prevResult = run.gauntletResults[run.gauntletResults.length - 1] as StageOutcome;
+                const nextMode = GAUNTLET_ORDER[run.gauntletIdx] as RaceMode;
                 focusPill.textContent = `✓ ${MODE_LABELS[prevResult.mode]}: ${prevResult.netWpm} WPM · Press Enter for ${MODE_LABELS[nextMode]}`;
             } else if (run.active) {
                 focusPill.textContent = run.gauntletActive
@@ -964,7 +964,7 @@ export function mountTypeRacer(
             run.gauntletMistyped = {};
         }
         if (run.gauntletActive && !keepGauntlet) {
-            run.mode = GAUNTLET_ORDER[0];
+            run.mode = GAUNTLET_ORDER[0] as (typeof GAUNTLET_ORDER)[number];
         }
         run.active = false;
         run.stageWaiting = false;
@@ -1058,7 +1058,7 @@ export function mountTypeRacer(
             if (run.gauntletIdx < GAUNTLET_ORDER.length - 1) {
                 run.gauntletIdx += 1;
                 run.stageWaiting = true;
-                run.mode = GAUNTLET_ORDER[run.gauntletIdx];
+                run.mode = GAUNTLET_ORDER[run.gauntletIdx] as (typeof GAUNTLET_ORDER)[number];
                 run.targetText = buildPromptText(run.mode);
                 run.typedText = '';
                 syncModePills();
@@ -1188,7 +1188,7 @@ export function mountTypeRacer(
 
     function unlockAndFocusNextStage(): void {
         if (!run.stageWaiting) return;
-        prepareStage(GAUNTLET_ORDER[run.gauntletIdx]);
+        prepareStage(GAUNTLET_ORDER[run.gauntletIdx] as RaceMode);
         hiddenInput?.focus({ preventScroll: true });
     }
 
@@ -1229,7 +1229,7 @@ export function mountTypeRacer(
                 startClockIfNeeded();
                 for (let idx = run.typedText.length; idx < nextVal.length; idx++) {
                     run.totalKeystrokes += 1;
-                    const expectedChar = run.targetText[idx];
+                    const expectedChar = run.targetText[idx] as string;
                     if (nextVal[idx] === expectedChar) {
                         run.correctKeystrokes += 1;
                     } else {

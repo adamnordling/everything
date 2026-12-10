@@ -158,7 +158,7 @@ export class Crc32Stream {
     update(chunk: Uint8Array): void {
         let c = this.crc;
         for (let i = 0; i < chunk.length; i++) {
-            c = CRC32_TABLE[(c ^ chunk[i]) & 0xff] ^ (c >>> 8);
+            c = (CRC32_TABLE[(c ^ (chunk[i] as number)) & 0xff] as number) ^ (c >>> 8);
         }
         this.crc = c;
     }
@@ -262,8 +262,8 @@ export class Md5Stream extends Block64Stream {
             const temp = d;
             d = c;
             c = b;
-            const sum = (a + f + MD5_K[i] + m[g]) >>> 0;
-            b = (b + rotl32(sum, MD5_SHIFTS[i])) >>> 0;
+            const sum = (a + f + (MD5_K[i] as number) + (m[g] as number)) >>> 0;
+            b = (b + rotl32(sum, MD5_SHIFTS[i] as number)) >>> 0;
             a = temp;
         }
 
@@ -301,7 +301,10 @@ export class Sha1Stream extends Block64Stream {
             w[i] = view.getUint32(i * 4, false);
         }
         for (let i = 16; i < 80; i++) {
-            w[i] = rotl32(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+            w[i] = rotl32(
+                (w[i - 3] as number) ^ (w[i - 8] as number) ^ (w[i - 14] as number) ^ (w[i - 16] as number),
+                1
+            );
         }
 
         let a = this.h0;
@@ -327,7 +330,7 @@ export class Sha1Stream extends Block64Stream {
                 k = 0xca62c1d6;
             }
 
-            const temp = (rotl32(a, 5) + f + e + k + w[i]) >>> 0;
+            const temp = (rotl32(a, 5) + f + e + k + (w[i] as number)) >>> 0;
             e = d;
             d = c;
             c = rotl32(b, 30);
@@ -369,24 +372,24 @@ export class Sha256Stream extends Block64Stream {
             w[i] = view.getUint32(i * 4, false);
         }
         for (let i = 16; i < 64; i++) {
-            const s0 = rotr32(w[i - 15], 7) ^ rotr32(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-            const s1 = rotr32(w[i - 2], 17) ^ rotr32(w[i - 2], 19) ^ (w[i - 2] >>> 10);
-            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+            const s0 = rotr32(w[i - 15] as number, 7) ^ rotr32(w[i - 15] as number, 18) ^ ((w[i - 15] as number) >>> 3);
+            const s1 = rotr32(w[i - 2] as number, 17) ^ rotr32(w[i - 2] as number, 19) ^ ((w[i - 2] as number) >>> 10);
+            w[i] = ((w[i - 16] as number) + s0 + (w[i - 7] as number) + s1) >>> 0;
         }
 
-        let a = this.h[0];
-        let b = this.h[1];
-        let c = this.h[2];
-        let d = this.h[3];
-        let e = this.h[4];
-        let f = this.h[5];
-        let g = this.h[6];
-        let hh = this.h[7];
+        let a = this.h[0] as number;
+        let b = this.h[1] as number;
+        let c = this.h[2] as number;
+        let d = this.h[3] as number;
+        let e = this.h[4] as number;
+        let f = this.h[5] as number;
+        let g = this.h[6] as number;
+        let hh = this.h[7] as number;
 
         for (let i = 0; i < 64; i++) {
             const S1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25);
             const ch = (e & f) ^ (~e & g);
-            const temp1 = (hh + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+            const temp1 = (hh + S1 + ch + (SHA256_K[i] as number) + (w[i] as number)) >>> 0;
             const S0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22);
             const maj = (a & b) ^ (a & c) ^ (b & c);
             const temp2 = (S0 + maj) >>> 0;
@@ -401,14 +404,14 @@ export class Sha256Stream extends Block64Stream {
             a = (temp1 + temp2) >>> 0;
         }
 
-        this.h[0] = (this.h[0] + a) >>> 0;
-        this.h[1] = (this.h[1] + b) >>> 0;
-        this.h[2] = (this.h[2] + c) >>> 0;
-        this.h[3] = (this.h[3] + d) >>> 0;
-        this.h[4] = (this.h[4] + e) >>> 0;
-        this.h[5] = (this.h[5] + f) >>> 0;
-        this.h[6] = (this.h[6] + g) >>> 0;
-        this.h[7] = (this.h[7] + hh) >>> 0;
+        this.h[0] = ((this.h[0] as number) + a) >>> 0;
+        this.h[1] = ((this.h[1] as number) + b) >>> 0;
+        this.h[2] = ((this.h[2] as number) + c) >>> 0;
+        this.h[3] = ((this.h[3] as number) + d) >>> 0;
+        this.h[4] = ((this.h[4] as number) + e) >>> 0;
+        this.h[5] = ((this.h[5] as number) + f) >>> 0;
+        this.h[6] = ((this.h[6] as number) + g) >>> 0;
+        this.h[7] = ((this.h[7] as number) + hh) >>> 0;
     }
 
     digest(): Uint8Array {
@@ -417,7 +420,7 @@ export class Sha256Stream extends Block64Stream {
         const out = new Uint8Array(32);
         const outView = new DataView(out.buffer);
         for (let i = 0; i < 8; i++) {
-            outView.setUint32(i * 4, this.h[i], false);
+            outView.setUint32(i * 4, this.h[i] as number, false);
         }
         return out;
     }
@@ -464,26 +467,26 @@ export class Sha512Stream {
             w[i] = view.getBigUint64(i * 8, false);
         }
         for (let i = 16; i < 80; i++) {
-            const w15 = w[i - 15];
-            const w2 = w[i - 2];
+            const w15 = w[i - 15] as bigint;
+            const w2 = w[i - 2] as bigint;
             const s0 = rotr64(w15, 1) ^ rotr64(w15, 8) ^ (w15 >> 7n);
             const s1 = rotr64(w2, 19) ^ rotr64(w2, 61) ^ (w2 >> 6n);
-            w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & MASK64;
+            w[i] = ((w[i - 16] as bigint) + s0 + (w[i - 7] as bigint) + s1) & MASK64;
         }
 
-        let a = this.h[0];
-        let b = this.h[1];
-        let c = this.h[2];
-        let d = this.h[3];
-        let e = this.h[4];
-        let f = this.h[5];
-        let g = this.h[6];
-        let hh = this.h[7];
+        let a = this.h[0] as bigint;
+        let b = this.h[1] as bigint;
+        let c = this.h[2] as bigint;
+        let d = this.h[3] as bigint;
+        let e = this.h[4] as bigint;
+        let f = this.h[5] as bigint;
+        let g = this.h[6] as bigint;
+        let hh = this.h[7] as bigint;
 
         for (let i = 0; i < 80; i++) {
             const S1 = rotr64(e, 14) ^ rotr64(e, 18) ^ rotr64(e, 41);
             const ch = (e & f) ^ (~e & MASK64 & g);
-            const temp1 = (hh + S1 + ch + SHA512_K[i] + w[i]) & MASK64;
+            const temp1 = (hh + S1 + ch + (SHA512_K[i] as bigint) + (w[i] as bigint)) & MASK64;
             const S0 = rotr64(a, 28) ^ rotr64(a, 34) ^ rotr64(a, 39);
             const maj = (a & b) ^ (a & c) ^ (b & c);
             const temp2 = (S0 + maj) & MASK64;
@@ -498,14 +501,14 @@ export class Sha512Stream {
             a = (temp1 + temp2) & MASK64;
         }
 
-        this.h[0] = (this.h[0] + a) & MASK64;
-        this.h[1] = (this.h[1] + b) & MASK64;
-        this.h[2] = (this.h[2] + c) & MASK64;
-        this.h[3] = (this.h[3] + d) & MASK64;
-        this.h[4] = (this.h[4] + e) & MASK64;
-        this.h[5] = (this.h[5] + f) & MASK64;
-        this.h[6] = (this.h[6] + g) & MASK64;
-        this.h[7] = (this.h[7] + hh) & MASK64;
+        this.h[0] = ((this.h[0] as bigint) + a) & MASK64;
+        this.h[1] = ((this.h[1] as bigint) + b) & MASK64;
+        this.h[2] = ((this.h[2] as bigint) + c) & MASK64;
+        this.h[3] = ((this.h[3] as bigint) + d) & MASK64;
+        this.h[4] = ((this.h[4] as bigint) + e) & MASK64;
+        this.h[5] = ((this.h[5] as bigint) + f) & MASK64;
+        this.h[6] = ((this.h[6] as bigint) + g) & MASK64;
+        this.h[7] = ((this.h[7] as bigint) + hh) & MASK64;
     }
 
     update(chunk: Uint8Array): void {
@@ -550,7 +553,7 @@ export class Sha512Stream {
         const out = new Uint8Array(outWords * 8);
         const outView = new DataView(out.buffer);
         for (let i = 0; i < outWords; i++) {
-            outView.setBigUint64(i * 8, this.h[i], false);
+            outView.setBigUint64(i * 8, this.h[i] as bigint, false);
         }
         return out;
     }
@@ -559,7 +562,7 @@ export class Sha512Stream {
 export function bytesToHex(bytes: Uint8Array, upper = false): string {
     let hex = '';
     for (let i = 0; i < bytes.length; i++) {
-        hex += bytes[i].toString(16).padStart(2, '0');
+        hex += (bytes[i] as number).toString(16).padStart(2, '0');
     }
     return upper ? hex.toUpperCase() : hex;
 }
@@ -567,7 +570,7 @@ export function bytesToHex(bytes: Uint8Array, upper = false): string {
 export function bytesToBase64(bytes: Uint8Array): string {
     let bin = '';
     for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i]);
+        bin += String.fromCharCode(bytes[i] as number);
     }
     return btoa(bin);
 }
@@ -587,7 +590,7 @@ export function formatDigest(bytes: Uint8Array, encoding: OutputEncoding, algo: 
         case 'colon': {
             const parts: string[] = [];
             for (let i = 0; i < bytes.length; i++) {
-                parts.push(bytes[i].toString(16).padStart(2, '0').toUpperCase());
+                parts.push((bytes[i] as number).toString(16).padStart(2, '0').toUpperCase());
             }
             return parts.join(':');
         }
@@ -736,7 +739,7 @@ export function identifyHash(raw: string): HashIdentification {
 
     const sriMatch = /^(sha256|sha384|sha512|sha1)-([A-Za-z0-9+/=]+)$/i.exec(s);
     if (sriMatch) {
-        const algo = sriMatch[1].toUpperCase();
+        const algo = (sriMatch[1] as string).toUpperCase();
         return {
             inputLength: s.length,
             bitLength: algo === 'SHA256' ? 256 : algo === 'SHA384' ? 384 : algo === 'SHA512' ? 512 : 160,

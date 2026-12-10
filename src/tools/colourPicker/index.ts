@@ -136,7 +136,7 @@ export function initColourPicker(stage: HTMLElement): void {
         fileIn.value = '';
         if (f) void load(f);
     });
-    bindDropzone(dropEl, files => void load(files[0]), 'is-over', stage);
+    bindDropzone(dropEl, files => void load(files[0] as File), 'is-over', stage);
     document.addEventListener('paste', e => {
         if (stage.offsetParent === null) return;
         const f = Array.from(e.clipboardData?.files ?? []).find(x => x.type.startsWith('image/'));
@@ -157,7 +157,7 @@ export function initColourPicker(stage: HTMLElement): void {
     const toRgb = (x: number, y: number): Rgb | null => {
         if (!src || x < 0 || y < 0 || x >= w || y >= h) return null;
         const i = (y * w + x) * 4;
-        return { r: src.data[i], g: src.data[i + 1], b: src.data[i + 2] };
+        return { r: src.data[i] as number, g: src.data[i + 1] as number, b: src.data[i + 2] as number };
     };
 
     const swatchButton = (rgb: Rgb, onClick: () => void): HTMLButtonElement => {
