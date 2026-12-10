@@ -1161,7 +1161,7 @@
            Fixed height so the list scrolls and headlines never push the calendar down. */
         .news-block {
             order: 2 !important;
-            height: 380px !important;
+            height: max(380px, 75svh) !important; /* most of the screen, so there is room to scroll inside */
             padding-bottom: 14px !important;
             border-bottom: 1px solid var(--line-layout) !important;
         }
