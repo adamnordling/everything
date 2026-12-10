@@ -1,0 +1,407 @@
+<div class="youtube-studio-container">
+    <!-- TOP HERO CARD & PRESETS -->
+    <div class="card tool-head">
+        <div>
+            <h1>yt-dlp Command Builder</h1>
+            <p class="tool-sub">
+                Builds a yt-dlp command for your own computer: audio, video, clips, volume and playlists.
+            </p>
+        </div>
+
+        <!-- ONE-CLICK WORKSTATION PRESETS -->
+        <div class="studio-preset-bar">
+            <span class="preset-label">PRESETS:</span>
+            <button type="button" class="preset-chip-btn active" id="ycb-preset-original">Original audio</button>
+            <button type="button" class="preset-chip-btn" id="ycb-preset-mp3">MP3 320k</button>
+            <button type="button" class="preset-chip-btn" id="ycb-preset-wav">WAV</button>
+            <button type="button" class="preset-chip-btn" id="ycb-preset-1080p">1080p MP4</button>
+            <button type="button" class="preset-chip-btn" id="ycb-preset-4k">Best video</button>
+            <button type="button" class="preset-chip-btn" id="ycb-preset-cutter">30 min clip</button>
+            <button type="button" class="preset-chip-btn" id="ycb-preset-playlist">Batch Playlist</button>
+        </div>
+    </div>
+
+    <!-- 2-COLUMN WORKBENCH -->
+    <div class="studio-workbench-grid">
+        <!-- LEFT COLUMN: CONFIGURATION -->
+        <div class="studio-config-column">
+            <!-- 1. URL & TARGET MODE -->
+            <div class="card studio-block">
+                <div class="dash-block-header">
+                    <div class="dash-header-title">
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                        >
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                        <span>Stream Target URL</span>
+                    </div>
+                    <div style="display: flex; gap: 6px">
+                        <button type="button" class="btn-action-pill" id="ycb-paste-btn">Paste</button>
+                        <button type="button" class="btn-action-pill" id="ycb-fetch-btn">Fetch Info</button>
+                    </div>
+                </div>
+
+                <div class="url-input-group">
+                    <input
+                        type="text"
+                        id="ycb-url-input"
+                        class="url-input-field"
+                        placeholder="Paste YouTube video or playlist URL (auto-detects ID)"
+                        value=""
+                    />
+                </div>
+
+                <div class="mode-switch-card">
+                    <span class="mode-label">Target Mode:</span>
+                    <label class="mode-radio-label">
+                        <input type="radio" name="ycb-mode" id="ycb-mode-single" class="task-check-custom" checked />
+                        <span>Single Video / Stream</span>
+                    </label>
+                    <label class="mode-radio-label">
+                        <input type="radio" name="ycb-mode" id="ycb-mode-playlist" class="task-check-custom" />
+                        <span>Playlist Batch</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 2. FORMAT & MEDIA TYPE -->
+            <div class="card studio-block">
+                <div class="dash-block-header">
+                    <div class="dash-header-title">
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                        >
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
+                        <span>Format &amp; Container Specification</span>
+                    </div>
+                </div>
+
+                <div class="format-selectors-grid">
+                    <div class="format-box">
+                        <label for="ycb-media-type">Extraction Stream</label>
+                        <select id="ycb-media-type" class="select-studio">
+                            <option value="audio" selected>Audio Only (Extract &amp; Convert)</option>
+                            <option value="video">Video + Audio (Merged Stream)</option>
+                        </select>
+                    </div>
+
+                    <div class="format-box" id="ycb-audio-options-group">
+                        <label for="ycb-audio-format">Audio Codec / Profile</label>
+                        <select id="ycb-audio-format" class="select-studio">
+                            <option value="original" selected>Original (best quality, no conversion)</option>
+                            <option value="mp3">MP3 320k (plays everywhere)</option>
+                            <option value="wav">WAV (uncompressed, big, same sound)</option>
+                            <option value="flac">FLAC (compressed WAV, same sound)</option>
+                            <option value="opus">Opus (what YouTube usually has)</option>
+                            <option value="m4a">M4A / AAC (best for Apple)</option>
+                        </select>
+                    </div>
+
+                    <div class="format-box" id="ycb-video-options-group" style="display: none">
+                        <label for="ycb-video-format">Container &amp; Resolution</label>
+                        <div style="display: flex; gap: 6px">
+                            <select id="ycb-video-format" class="select-studio" style="flex: 1">
+                                <option value="mp4" selected>MP4 (plays everywhere)</option>
+                                <option value="mkv">MKV (holds anything)</option>
+                                <option value="webm">WebM (VP9 / Opus)</option>
+                            </select>
+                            <select id="ycb-video-quality" class="select-studio" style="flex: 1">
+                                <option value="best" selected>Best Available (Max)</option>
+                                <option value="2160">4K UHD (2160p)</option>
+                                <option value="1440">1440p (QHD)</option>
+                                <option value="1080">1080p (FHD)</option>
+                                <option value="720">720p (HD)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. PRECISION TIME SLICER -->
+            <div class="card studio-block">
+                <div class="slicer-header-line">
+                    <label class="slicer-toggle-label">
+                        <input type="checkbox" id="ycb-trim-toggle" class="task-check-custom" />
+                        <span>Download only a part (--download-sections)</span>
+                    </label>
+                    <span class="pill-badge">Only the part you pick</span>
+                </div>
+
+                <div class="slicer-inputs-grid" id="ycb-trim-inputs" style="display: none">
+                    <div class="slicer-field">
+                        <label for="ycb-trim-start">Start (HH:MM:SS):</label>
+                        <input type="text" id="ycb-trim-start" class="url-input-field" value="00:00:00" />
+                    </div>
+                    <div class="slicer-field">
+                        <label for="ycb-trim-end">End (HH:MM:SS):</label>
+                        <input type="text" id="ycb-trim-end" class="url-input-field" value="00:30:00" />
+                    </div>
+                </div>
+
+                <div class="slicer-footer-row">
+                    <div class="slicer-duration-status" id="ycb-trim-duration">Off: the whole video is downloaded</div>
+                    <div style="display: flex; gap: 6px">
+                        <button type="button" class="btn-action-pill" id="ycb-trim-1h-btn">1 Hour</button>
+                        <button type="button" class="btn-action-pill" id="ycb-trim-30m-btn">30 Mins</button>
+                        <button
+                            type="button"
+                            class="icon-action-btn btn-delete"
+                            id="ycb-trim-reset-btn"
+                            title="Reset Range"
+                        >
+                            &times;
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. AUDIO GAIN & NORMALIZATION -->
+            <div class="card studio-block">
+                <div class="dash-block-header">
+                    <div class="dash-header-title">
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                        >
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        <span>Volume Gain &amp; Attenuation</span>
+                    </div>
+                    <span class="pill-badge" id="ycb-volume-db">100% · 0.0 dB</span>
+                </div>
+
+                <div class="volume-slider-row">
+                    <input
+                        type="range"
+                        id="ycb-volume-slider"
+                        class="volume-slider-custom"
+                        min="0"
+                        max="150"
+                        value="100"
+                    />
+                    <input
+                        type="number"
+                        id="ycb-volume-number"
+                        class="volume-input-number"
+                        min="0"
+                        max="150"
+                        value="100"
+                    />
+                    <span style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700">%</span>
+                </div>
+
+                <div class="volume-presets-row">
+                    <span class="preset-label">GAIN PRESETS:</span>
+                    <button type="button" class="preset-chip-btn" id="ycb-vol-5-btn">5% (-26dB Ambient)</button>
+                    <button type="button" class="preset-chip-btn" id="ycb-vol-50-btn">50% (-6dB)</button>
+                    <button type="button" class="preset-chip-btn active" id="ycb-vol-100-btn">100% (Default)</button>
+                    <button type="button" class="preset-chip-btn" id="ycb-vol-125-btn">125% (+2dB Boost)</button>
+                </div>
+            </div>
+
+            <!-- 5. PLAYLIST SHIELD -->
+            <div class="card studio-block" id="ycb-playlist-options" style="display: none">
+                <div class="dash-block-header">
+                    <div class="dash-header-title">
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                        >
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                        </svg>
+                        <span>Playlist Shield &amp; Batch Filter</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                    <label
+                        style="
+                            display: flex;
+                            align-items: center;
+                            gap: 8px;
+                            cursor: pointer;
+                            font-size: 0.8rem;
+                            font-weight: 600;
+                        "
+                    >
+                        <input type="checkbox" id="ycb-pl-ignore-errors" class="task-check-custom" checked />
+                        <span>Automatically skip deleted, private, or geo-blocked videos (--ignore-errors)</span>
+                    </label>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px">
+                        <div class="slicer-field">
+                            <label for="ycb-pl-start">Start Video Index:</label>
+                            <input type="number" id="ycb-pl-start" class="url-input-field" value="1" min="1" />
+                        </div>
+                        <div class="slicer-field">
+                            <label for="ycb-pl-end">End Video Index (0 = Entire Playlist):</label>
+                            <input type="number" id="ycb-pl-end" class="url-input-field" value="0" min="0" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: STREAM PREVIEW & GENERATED COMMAND -->
+        <div class="studio-terminal-column">
+            <!-- 1. STREAM PREVIEW TILE -->
+            <div class="card studio-block">
+                <div class="video-preview-tile">
+                    <img
+                        id="ycb-preview-thumb"
+                        class="video-preview-thumb"
+                        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='100%25' height='100%25' fill='%23000000'/%3E%3C/svg%3E"
+                        alt="Stream Thumbnail"
+                    />
+                    <div class="video-preview-details">
+                        <span class="pill-badge" id="ycb-preview-badge">Ready</span>
+                        <div class="video-preview-title" id="ycb-preview-title">Big Buck Bunny (4K 60fps)</div>
+                        <div class="video-preview-author" id="ycb-preview-author">Channel: Blender Open Movies</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. UNIFIED COMMAND CONSOLE -->
+            <div class="terminal-code-window">
+                <div class="terminal-bar">
+                    <div class="terminal-tabs-left">
+                        <button type="button" class="section-tab-btn active" data-platform="ytdlp">
+                            CMD / PowerShell
+                        </button>
+                        <button type="button" class="section-tab-btn" data-platform="bash">Bash / macOS / Linux</button>
+                    </div>
+                    <button type="button" class="btn-action-pill highlight" id="ycb-copy-cmd-btn">Copy Command</button>
+                </div>
+                <textarea id="ycb-command-output" class="command-code-area" readonly spellcheck="false"></textarea>
+            </div>
+
+            <!-- 3. 1-CLICK ENVIRONMENT SETUP MATRIX -->
+            <div class="card studio-block setup-matrix-card">
+                <div class="dash-block-header">
+                    <div class="dash-header-title">
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                        >
+                            <polyline points="4 17 10 11 4 5"></polyline>
+                            <line x1="12" y1="19" x2="20" y2="19"></line>
+                        </svg>
+                        <span>Toolchain Setup (yt-dlp + FFmpeg)</span>
+                    </div>
+                    <span class="pill-badge">One-Time Install</span>
+                </div>
+                <p style="font-size: 0.74rem; color: var(--text-secondary); margin: 0; line-height: 1.45">
+                    Zero installations are required if already present. To run stream slicing and volume gain on your
+                    machine, select your OS to copy the one-line package manager command:
+                </p>
+
+                <!-- OS Tabs -->
+                <div class="os-tab-bar">
+                    <button type="button" class="os-pill-btn active" data-os="windows-winget">Windows (WinGet)</button>
+                    <button type="button" class="os-pill-btn" data-os="windows-scoop">Scoop</button>
+                    <button type="button" class="os-pill-btn" data-os="macos">macOS (Homebrew)</button>
+                    <button type="button" class="os-pill-btn" data-os="linux">Linux (APT)</button>
+                    <button type="button" class="os-pill-btn" data-os="python">Python (Pip)</button>
+                </div>
+
+                <div class="setup-code-container">
+                    <div class="setup-code-row">
+                        <span class="setup-prompt-symbol">$</span>
+                        <code class="setup-code-text" id="setup-code-display">winget install yt-dlp ffmpeg deno</code>
+                        <button type="button" class="btn-action-pill" id="setup-copy-btn">Copy</button>
+                    </div>
+                </div>
+
+                <div class="setup-update-footer">
+                    <span style="font-size: 0.72rem; color: var(--text-muted)"
+                        >Already installed? Keep yt-dlp updated:</span
+                    >
+                    <button
+                        type="button"
+                        class="btn-action-pill"
+                        id="setup-update-btn"
+                        title="Click to copy update command"
+                    >
+                        winget upgrade yt-dlp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TECHNICAL ARCHITECTURAL ADVANTAGE -->
+    <div class="card technical-masterclass-card">
+        <div class="dash-block-header">
+            <div class="dash-header-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                <span>Why a command instead of a converter site</span>
+            </div>
+            <span class="pill-badge">Runs on your computer</span>
+        </div>
+
+        <div class="deep-dive-grid">
+            <div class="deep-dive-tile">
+                <span class="tile-badge text-sky">NO MIDDLEMAN</span>
+                <div class="tile-title">Straight from YouTube</div>
+                <div class="tile-text">
+                    Converter sites pass your video through their own servers, often with ads and limits. This command
+                    runs on your computer and downloads directly.
+                </div>
+            </div>
+
+            <div class="deep-dive-tile">
+                <span class="tile-badge text-amber">CLIPS</span>
+                <div class="tile-title">Only the minutes you need</div>
+                <div class="tile-text">
+                    The clip option fetches just the range you choose. Video is re-encoded briefly at the cuts so they
+                    land exactly.
+                </div>
+            </div>
+
+            <div class="deep-dive-tile">
+                <span class="tile-badge text-mint">QUALITY</span>
+                <div class="tile-title">Keep the original</div>
+                <div class="tile-text">
+                    YouTube audio is already compressed, usually Opus. “Original” keeps it untouched. Converting to MP3
+                    loses a little, and WAV or FLAC cannot add anything back.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

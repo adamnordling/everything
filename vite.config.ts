@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite';
 import { minify } from 'html-minifier-terser';
-import { fillToolMarkers } from './src/core/toolsHtml';
+import { fillToolMarkers } from './src/core/toolsHtml.ts';
 
 /** Writes the tool lists from src/core/tools.ts into index.html, in `dev` and in the build. */
 function toolListPlugin(): Plugin {

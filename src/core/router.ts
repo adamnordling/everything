@@ -4,34 +4,34 @@ import type { ToolId } from './tools';
 const sidebar = $('#app-sidebar');
 const backdrop = $('#sidebar-backdrop');
 
-const NAV_STORAGE_KEY = 'everything_nav_state_v1';
+const NAV_STORAGE_KEY = 'everything:nav:v1';
 const INACTIVITY_LIMIT_MS = 10 * 60 * 1000;
 
 /** How each tool in `tools.ts` is loaded on demand; TypeScript reports one that is missing here. */
 const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<() => void>> = {
     about: () => import('../tools/about/index').then(m => m.initAbout),
-    youtube: () => import('../tools/youtube/index').then(m => m.initYoutube),
-    winopt: () => import('../tools/windowsOptimizer/index').then(m => m.initWindowsOptimizer),
-    handbook: () => import('../tools/developerHandbook/index').then(m => m.initDeveloperHandbook),
-    flashcards: () => import('../tools/flashcards/index').then(m => m.initFlashcards),
-    brainlab: () => import('../tools/brainLab/index').then(m => m.initBrainLab),
-    media: () => import('../tools/mediaConverter/index').then(m => m.initMediaConverter),
-    hasher: () => import('../tools/hashStudio/index').then(m => m.initHashStudio),
-    ogmaker: () => import('../tools/ogMaker/index').then(m => m.initOgMaker),
-    favicon: () => import('../tools/faviconStudio/index').then(m => m.initFaviconStudio),
-    qr: () => import('../tools/qrStudio/index').then(m => m.initQrStudio),
-    preview: () => import('../tools/filePreviewer/index').then(m => m.initFilePreviewer),
-    timer: () => import('../tools/timer/index').then(m => m.initTimer),
-    text: () => import('../tools/textToolkit/index').then(m => m.initTextToolkit),
-    convert: () => import('../tools/converter/index').then(m => m.initConverter),
-    salary: () => import('../tools/salary/index').then(m => m.initSalary),
-    contrast: () => import('../tools/contrast/index').then(m => m.initContrast),
-    markets: () => import('../tools/markets/index').then(m => m.initMarkets),
-    network: () => import('../tools/subnetEngine/index').then(m => m.initSubnetEngine),
-    image: () => import('../tools/imageStudio/index').then(m => m.initImageStudio),
-    random: () => import('../tools/randomizer/index').then(m => m.initRandomizer),
-    dns: () => import('../tools/dnsLookup/index').then(m => m.initDnsLookup),
-    tokens: () => import('../tools/tokenLab/index').then(m => m.initTokenLab)
+    'yt-dlp-command-builder': () => import('../tools/ytDlpCommandBuilder/index').then(m => m.initYtDlpCommandBuilder),
+    'windows-optimization': () => import('../tools/windowsOptimization/index').then(m => m.initWindowsOptimization),
+    'project-scaffolder': () => import('../tools/projectScaffolder/index').then(m => m.initProjectScaffolder),
+    'coding-flashcards': () => import('../tools/codingFlashcards/index').then(m => m.initCodingFlashcards),
+    'brain-training': () => import('../tools/brainTraining/index').then(m => m.initBrainTraining),
+    'image-pdf-converter': () => import('../tools/imagePdfConverter/index').then(m => m.initImagePdfConverter),
+    'hash-calculator': () => import('../tools/hashCalculator/index').then(m => m.initHashCalculator),
+    'open-graph-maker': () => import('../tools/openGraphMaker/index').then(m => m.initOpenGraphMaker),
+    'favicon-generator': () => import('../tools/faviconGenerator/index').then(m => m.initFaviconGenerator),
+    'qr-code-generator': () => import('../tools/qrCodeGenerator/index').then(m => m.initQrCodeGenerator),
+    'file-viewer': () => import('../tools/fileViewer/index').then(m => m.initFileViewer),
+    'timer-stopwatch': () => import('../tools/timerStopwatch/index').then(m => m.initTimerStopwatch),
+    'text-tools': () => import('../tools/textTools/index').then(m => m.initTextTools),
+    'unit-converter': () => import('../tools/unitConverter/index').then(m => m.initUnitConverter),
+    'salary-budget': () => import('../tools/salaryBudget/index').then(m => m.initSalaryBudget),
+    'contrast-checker': () => import('../tools/contrastChecker/index').then(m => m.initContrastChecker),
+    'stock-crypto-prices': () => import('../tools/stockCryptoPrices/index').then(m => m.initStockCryptoPrices),
+    'subnet-calculator': () => import('../tools/subnetCalculator/index').then(m => m.initSubnetCalculator),
+    'colour-picker': () => import('../tools/colourPicker/index').then(m => m.initColourPicker),
+    'random-picker': () => import('../tools/randomPicker/index').then(m => m.initRandomPicker),
+    'dns-lookup': () => import('../tools/dnsLookup/index').then(m => m.initDnsLookup),
+    'password-generator': () => import('../tools/passwordGenerator/index').then(m => m.initPasswordGenerator)
 };
 
 /** Looked up by view id, `tool-<id>`. */
@@ -224,9 +224,36 @@ function focusStage(): void {
     $('#main-stage')?.focus({ preventScroll: true });
 }
 
-/** Shows what the hash names, such as /#water (dashboard section) or /#timer (tool). False for any other hash. */
+/** Addresses used before the tools were renamed, so old bookmarks still open. */
+const OLD_HASHES: Record<string, string | undefined> = {
+    brainlab: 'brain-training',
+    flashcards: 'coding-flashcards',
+    handbook: 'project-scaffolder',
+    random: 'random-picker',
+    salary: 'salary-budget',
+    markets: 'stock-crypto-prices',
+    timer: 'timer-stopwatch',
+    contrast: 'contrast-checker',
+    image: 'colour-picker',
+    favicon: 'favicon-generator',
+    ogmaker: 'open-graph-maker',
+    qr: 'qr-code-generator',
+    preview: 'file-viewer',
+    media: 'image-pdf-converter',
+    text: 'text-tools',
+    convert: 'unit-converter',
+    dns: 'dns-lookup',
+    hasher: 'hash-calculator',
+    network: 'subnet-calculator',
+    tokens: 'password-generator',
+    winopt: 'windows-optimization',
+    youtube: 'yt-dlp-command-builder'
+};
+
+/** Shows what the hash names, such as /#water (dashboard section) or /#dns-lookup (tool). False for any other hash. */
 function openHashTarget(restoreScroll: boolean, animate = true): boolean {
-    const name = location.hash.slice(1).toLowerCase();
+    const hash = location.hash.slice(1).toLowerCase();
+    const name = OLD_HASHES[hash] ?? hash;
     const section = SECTIONS[name];
     const view = section || !name || name === 'dashboard' ? 'dashboard' : `tool-${name}`;
     if (!VALID_VIEWS.has(view)) return false;

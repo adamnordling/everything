@@ -229,7 +229,7 @@ export function initTasks(
     const dInsertCancelBtn = document.getElementById('deadline-insert-cancel-btn');
 
     let deadlines: Deadline[] = [];
-    const savedDeadlines = localStorage.getItem('everything_deadlines_v2');
+    const savedDeadlines = localStorage.getItem('everything:deadlines:v1');
     if (savedDeadlines) {
         try {
             deadlines = JSON.parse(savedDeadlines) as Deadline[];
@@ -239,7 +239,7 @@ export function initTasks(
     }
 
     const persistDeadlines = (): void => {
-        localStorage.setItem('everything_deadlines_v2', JSON.stringify(deadlines));
+        localStorage.setItem('everything:deadlines:v1', JSON.stringify(deadlines));
     };
 
     function renderDeadlines(): void {
@@ -376,7 +376,7 @@ export function initTasks(
     const tStream = document.getElementById('daily-task-stream');
 
     let dailyTasks: DailyTask[] = [];
-    const savedTasks = localStorage.getItem('everything_tasks_v2');
+    const savedTasks = localStorage.getItem('everything:tasks:v1');
     if (savedTasks) {
         try {
             dailyTasks = JSON.parse(savedTasks) as DailyTask[];
@@ -408,7 +408,7 @@ export function initTasks(
 
             const toggleTask = (): void => {
                 task.isDone = !task.isDone;
-                localStorage.setItem('everything_tasks_v2', JSON.stringify(dailyTasks));
+                localStorage.setItem('everything:tasks:v1', JSON.stringify(dailyTasks));
                 renderTasks();
             };
 
@@ -417,7 +417,7 @@ export function initTasks(
             });
             check.addEventListener('change', (): void => {
                 task.isDone = check.checked;
-                localStorage.setItem('everything_tasks_v2', JSON.stringify(dailyTasks));
+                localStorage.setItem('everything:tasks:v1', JSON.stringify(dailyTasks));
                 renderTasks();
             });
 
@@ -435,7 +435,7 @@ export function initTasks(
             del.addEventListener('click', (e: MouseEvent): void => {
                 e.stopPropagation();
                 dailyTasks = dailyTasks.filter(t => t.id !== task.id);
-                localStorage.setItem('everything_tasks_v2', JSON.stringify(dailyTasks));
+                localStorage.setItem('everything:tasks:v1', JSON.stringify(dailyTasks));
                 renderTasks();
             });
 
@@ -458,7 +458,7 @@ export function initTasks(
             title: tInput.value.trim(),
             isDone: false
         });
-        localStorage.setItem('everything_tasks_v2', JSON.stringify(dailyTasks));
+        localStorage.setItem('everything:tasks:v1', JSON.stringify(dailyTasks));
         renderTasks();
         tInput.value = '';
     });
@@ -481,7 +481,7 @@ export function initTasks(
     const insertCancelBtn = document.getElementById('routine-insert-cancel-btn');
 
     let habits: RoutineHabit[] = [];
-    const savedHabits = localStorage.getItem('everything_habits_v2');
+    const savedHabits = localStorage.getItem('everything:routines:v1');
     if (savedHabits) {
         try {
             habits = JSON.parse(savedHabits) as RoutineHabit[];
@@ -491,7 +491,7 @@ export function initTasks(
     }
 
     const persistHabits = (): void => {
-        localStorage.setItem('everything_habits_v2', JSON.stringify(habits));
+        localStorage.setItem('everything:routines:v1', JSON.stringify(habits));
         if (onDataChanged) onDataChanged();
     };
 

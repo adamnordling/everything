@@ -437,7 +437,6 @@
     }
 
     .file-desc-sub,
-    .bl-muted-note,
     .muted-note {
         font-size: 0.74rem;
         color: var(--text-muted);

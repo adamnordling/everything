@@ -5,7 +5,7 @@ import { toolName } from '../../../core/tools';
 // =============================================================================
 
 const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
-const ARRAY_KEYS = ['everything_deadlines_v2', 'everything_tasks_v2', 'everything_habits_v2'];
+const ARRAY_KEYS = ['everything:deadlines:v1', 'everything:tasks:v1', 'everything:routines:v1'];
 
 interface BackupGroup {
     label: string;
@@ -17,28 +17,52 @@ const GROUPS: BackupGroup[] = [
     {
         label: 'Tasks & Deadlines',
         desc: 'Task list and calendar deadlines',
-        keys: ['everything_tasks_v2', 'everything_deadlines_v2']
+        keys: ['everything:tasks:v1', 'everything:deadlines:v1']
     },
     {
         label: 'Routines & Water',
         desc: 'Habit tracker and water log',
-        keys: ['everything_habits_v2', 'everything_water_v1']
+        keys: ['everything:routines:v1', 'everything:water:v1']
     },
     {
         label: 'Tech News',
         desc: 'Read history, folded comments and tab',
-        keys: ['everything_news_read', 'everything_news_folded', 'everything_news_tab']
+        keys: ['everything:news:read:v1', 'everything:news:folded:v1', 'everything:news:tab:v1']
     },
-    { label: 'Weather Location', desc: 'Saved coordinates and city', keys: ['wx_lat', 'wx_lon', 'wx_city'] },
-    { label: toolName('brainlab'), desc: 'Scores and training history', keys: ['everything_brainlab_v1'] },
-    { label: toolName('winopt'), desc: 'Hardware profile', keys: ['everything_winopt_profile_v12'] },
-    { label: toolName('handbook'), desc: 'Scaffolder and IDE settings', keys: ['everything_dev_handbook_v10'] },
-    { label: toolName('youtube'), desc: 'Command builder settings', keys: ['everything_yt_settings_v4'] },
-    { label: toolName('markets'), desc: 'Watchlist and currency', keys: ['everything_markets_v1'] },
-    { label: toolName('salary'), desc: 'Salary, municipality and costs', keys: ['everything_salary_v1'] },
-    { label: toolName('ogmaker'), desc: 'Saved design settings', keys: ['everything_ogmaker_v1'] },
-    { label: toolName('qr'), desc: 'Style and export settings', keys: ['everything_qr_v1'] },
-    { label: toolName('favicon'), desc: 'Design and export settings', keys: ['everything_favicon_v1'] },
+    {
+        label: 'Weather Location',
+        desc: 'Saved coordinates and city',
+        keys: ['everything:weather:lat:v1', 'everything:weather:lon:v1', 'everything:weather:city:v1']
+    },
+    { label: toolName('brain-training'), desc: 'Scores and training history', keys: ['everything:brain-training:v1'] },
+    { label: toolName('windows-optimization'), desc: 'Hardware profile', keys: ['everything:windows-optimization:v1'] },
+    {
+        label: toolName('project-scaffolder'),
+        desc: 'Scaffolder and IDE settings',
+        keys: ['everything:project-scaffolder:v1']
+    },
+    {
+        label: toolName('yt-dlp-command-builder'),
+        desc: 'Command builder settings',
+        keys: ['everything:yt-dlp-command-builder:v1']
+    },
+    {
+        label: toolName('stock-crypto-prices'),
+        desc: 'Watchlist and currency',
+        keys: ['everything:stock-crypto-prices:v1']
+    },
+    { label: toolName('salary-budget'), desc: 'Salary, municipality and costs', keys: ['everything:salary-budget:v1'] },
+    { label: toolName('open-graph-maker'), desc: 'Saved design settings', keys: ['everything:open-graph-maker:v1'] },
+    {
+        label: toolName('qr-code-generator'),
+        desc: 'Style and export settings',
+        keys: ['everything:qr-code-generator:v1']
+    },
+    {
+        label: toolName('favicon-generator'),
+        desc: 'Design and export settings',
+        keys: ['everything:favicon-generator:v1']
+    },
     { label: 'Theme', desc: 'Appearance preference', keys: ['app_theme'] }
 ];
 

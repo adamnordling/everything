@@ -1,0 +1,217 @@
+<div class="ip-studio-container">
+    <!-- TOP HERO BAR -->
+    <div class="card tool-head">
+        <div>
+            <h1>Image &amp; PDF Converter</h1>
+            <p class="tool-sub">
+                100% Local WASM (Zero Uploads) · Max 50 MB / 40 MP · Magic-Byte &amp; SVG XSS Protection
+            </p>
+        </div>
+
+        <div class="tool-tabs">
+            <button type="button" class="section-tab-btn active" id="ip-mode-single">Single Studio (Compare)</button>
+            <button type="button" class="section-tab-btn" id="ip-mode-batch">Multiple Batch (Per-File)</button>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         MODE 1: SINGLE FILE SQUOOSH STUDIO
+         ======================================================================= -->
+    <div id="ip-single-view" class="ip-view-pane">
+        <!-- DROPZONE / PASTE -->
+        <div class="card ip-dropzone" id="ip-single-dropzone">
+            <input
+                type="file"
+                id="ip-single-file-input"
+                class="visually-hidden"
+                accept="image/*,.svg,.ico,.jxl,.pdf,application/pdf"
+            />
+            <div class="ip-drop-inner">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <div class="ip-drop-title">Drop any image, SVG, or PDF here</div>
+                <p class="ip-drop-sub font-mono">
+                    Supports PNG, JPG, WebP, AVIF, JXL, SVG, ICO, GIF, BMP &amp; PDF · Or press <kbd>Ctrl+V</kbd> to
+                    paste
+                </p>
+                <div class="ip-drop-actions">
+                    <button type="button" class="btn-action-primary" id="ip-single-browse-btn">Choose File</button>
+                    <button type="button" class="btn-action-pill" id="ip-single-paste-btn">
+                        Paste Clipboard Image
+                    </button>
+                </div>
+            </div>
+            <div class="ip-warn-note is-hidden" id="ip-single-error" style="margin-top: 10px"></div>
+        </div>
+
+        <!-- ACTIVE SINGLE WORKBENCH -->
+        <div id="ip-single-stage" class="ip-single-workbench is-hidden">
+            <!-- LEFT: SQUOOSH BEFORE / AFTER COMPARATOR -->
+            <div class="card ip-preview-card">
+                <div class="ip-preview-toolbar">
+                    <div class="ip-file-meta">
+                        <strong id="ip-single-filename" class="font-mono">image.png</strong>
+                        <span class="pill-badge" id="ip-stat-orig">--</span>
+                        <span class="ip-arrow font-mono">➔</span>
+                        <span class="pill-badge" id="ip-stat-new">Encoding...</span>
+                        <span class="pill-badge is-complete is-hidden" id="ip-stat-saved"></span>
+                        <span class="muted-note font-mono" id="ip-stat-time"></span>
+                    </div>
+
+                    <div class="ip-zoom-group">
+                        <button type="button" class="preset-chip-btn active" data-zoom="fit" id="ip-zoom-fit">
+                            Fit
+                        </button>
+                        <button type="button" class="preset-chip-btn" data-zoom="1" id="ip-zoom-100">100%</button>
+                        <button type="button" class="preset-chip-btn" data-zoom="2" id="ip-zoom-200">200%</button>
+                        <button type="button" class="preset-chip-btn" data-zoom="4" id="ip-zoom-400">400%</button>
+                        <button type="button" class="btn-action-pill" id="ip-single-change-btn">Replace File</button>
+                    </div>
+                </div>
+
+                <!-- SPLIT SLIDER STAGE -->
+                <div class="ip-compare-box" id="ip-compare-box">
+                    <div class="ip-compare-viewport" id="ip-compare-viewport">
+                        <div class="ip-compare-canvas-wrap" id="ip-compare-canvas-wrap">
+                            <img id="ip-img-before" class="ip-compare-img" alt="Original preview" />
+                            <div class="ip-compare-after-wrap" id="ip-compare-after-wrap">
+                                <img id="ip-img-after" class="ip-compare-img" alt="Converted preview" />
+                            </div>
+                        </div>
+
+                        <div class="ip-compare-handle" id="ip-compare-handle">
+                            <div class="ip-handle-line"></div>
+                            <div class="ip-handle-knob">⇄</div>
+                        </div>
+
+                        <span class="ip-corner-tag left font-mono">ORIGINAL</span>
+                        <span class="ip-corner-tag right font-mono" id="ip-after-corner-tag">CONVERTED</span>
+                    </div>
+
+                    <div class="ip-nonimage-preview is-hidden" id="ip-nonimage-preview"></div>
+                </div>
+
+                <div class="ip-slider-bar">
+                    <span class="font-mono muted-note">Split Position:</span>
+                    <input
+                        type="range"
+                        id="ip-compare-range"
+                        class="volume-slider-custom"
+                        min="0"
+                        max="100"
+                        value="50"
+                        aria-label="Before and after split position"
+                    />
+                </div>
+            </div>
+
+            <!-- RIGHT: PRO CODEC SETTINGS & EXPORT -->
+            <aside class="card ip-settings-card">
+                <div class="ip-settings-header">
+                    <span style="font-weight: 800; font-size: 0.9rem">Encoder &amp; Quality Settings</span>
+                    <label class="feature-toggle-label">
+                        <input type="checkbox" id="ip-auto-preview-check" class="task-check-custom" checked />
+                        <span>Live Preview</span>
+                    </label>
+                </div>
+
+                <div id="ip-single-settings-mount" class="ip-settings-mount"></div>
+
+                <div class="ip-export-footer">
+                    <button type="button" class="btn-action-pill" id="ip-single-convert-btn">Re-Encode Now</button>
+                    <button type="button" class="btn-action-primary" id="ip-single-download-btn" disabled>
+                        Download Output
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         MODE 2: MULTIPLE FILES BATCH STUDIO (GLOBAL + PER-FILE OVERRIDES)
+         ======================================================================= -->
+    <div id="ip-batch-view" class="ip-view-pane is-hidden">
+        <div class="card ip-dropzone ip-dropzone-compact" id="ip-batch-dropzone">
+            <input
+                type="file"
+                id="ip-batch-file-input"
+                class="visually-hidden"
+                multiple
+                accept="image/*,.svg,.ico,.jxl,.pdf,application/pdf"
+            />
+            <div class="ip-drop-inner">
+                <div class="ip-drop-title">Drop multiple images, SVGs, or PDFs — or paste with Ctrl+V</div>
+                <p class="ip-drop-sub font-mono">
+                    Set Global defaults for all files, or customize individual files (e.g. set Image #5 to WebP 60%)
+                </p>
+                <div class="ip-drop-actions">
+                    <button type="button" class="btn-action-primary" id="ip-batch-browse-btn">Add Files</button>
+                    <button type="button" class="btn-action-pill" id="ip-batch-paste-btn">Paste Clipboard</button>
+                </div>
+            </div>
+            <div class="ip-warn-note is-hidden" id="ip-batch-error" style="margin-top: 10px"></div>
+        </div>
+
+        <div id="ip-batch-workspace" class="ip-batch-workbench is-hidden">
+            <!-- LEFT: BATCH QUEUE & PROGRESS -->
+            <div class="card ip-batch-queue-card">
+                <div class="ip-batch-bar">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                        <strong style="font-size: 0.92rem">Batch Queue</strong>
+                        <span class="pill-badge" id="ip-batch-count">0 Files</span>
+                        <span class="muted-note font-mono" id="ip-batch-progress-text">Ready</span>
+                    </div>
+                    <div class="ip-batch-actions">
+                        <button type="button" class="btn-action-primary" id="ip-batch-convert-btn">Convert All</button>
+                        <button type="button" class="btn-action-pill highlight" id="ip-batch-zip-btn" disabled>
+                            Download ZIP
+                        </button>
+                        <button
+                            type="button"
+                            class="btn-action-pill"
+                            id="ip-batch-pdf-btn"
+                            title="Merge all raster images into 1 multi-page PDF"
+                        >
+                            Merge to PDF
+                        </button>
+                        <button type="button" class="btn-action-pill" id="ip-batch-clear-btn">Clear</button>
+                    </div>
+                </div>
+
+                <div class="ip-progress-track">
+                    <div class="ip-progress-fill" id="ip-batch-progress-bar"></div>
+                </div>
+
+                <div class="ip-batch-queue" id="ip-batch-queue"></div>
+            </div>
+
+            <!-- RIGHT: GLOBAL BATCH SETTINGS -->
+            <aside class="card ip-settings-card">
+                <div class="ip-settings-header">
+                    <span style="font-weight: 800; font-size: 0.9rem">Global Settings (Apply to All)</span>
+                </div>
+                <div id="ip-batch-global-mount" class="ip-settings-mount"></div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- PER-FILE OVERRIDE MODAL -->
+    <div class="modal-backdrop" id="ip-override-modal">
+        <div class="modal-dialog ip-override-dialog">
+            <div class="modal-header">
+                <span class="modal-title font-mono" id="ip-override-title">Customize File</span>
+                <button type="button" class="icon-action-btn" id="ip-override-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="ip-override-mount" class="ip-settings-mount"></div>
+            </div>
+            <div class="modal-footer" style="justify-content: space-between; gap: 8px">
+                <button type="button" class="btn-action-pill" id="ip-override-reset-btn">Reset to Global</button>
+                <button type="button" class="btn-action-primary" id="ip-override-save-btn">Save File Override</button>
+            </div>
+        </div>
+    </div>
+</div>

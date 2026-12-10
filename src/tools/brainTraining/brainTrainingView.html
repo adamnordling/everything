@@ -1,0 +1,412 @@
+<div class="bt-container">
+    <!-- FLOATING RIGHT QUICK-JUMP RAIL (Desktop) -->
+    <nav class="bt-side-rail" id="bt-side-rail" aria-label="Brain Training quick jump">
+        <div class="bt-rail-title font-mono">DRILLS</div>
+        <button type="button" class="bt-rail-btn" data-jump="zetamac" id="bt-rail-zetamac" title="01 · Zetamac Pro">
+            <span class="bt-rail-num font-mono">01</span>
+            <span class="bt-rail-label">Math</span>
+        </button>
+        <button
+            type="button"
+            class="bt-rail-btn"
+            data-jump="flash-focus"
+            id="bt-rail-flash-focus"
+            title="02 · Flash Focus"
+        >
+            <span class="bt-rail-num font-mono">02</span>
+            <span class="bt-rail-label">Flash</span>
+        </button>
+        <button
+            type="button"
+            class="bt-rail-btn"
+            data-jump="dual-n-back"
+            id="bt-rail-dual-n-back"
+            title="03 · Dual N-Back"
+        >
+            <span class="bt-rail-num font-mono">03</span>
+            <span class="bt-rail-label">N-Back</span>
+        </button>
+        <button
+            type="button"
+            class="bt-rail-btn"
+            data-jump="spatial-grid"
+            id="bt-rail-spatial-grid"
+            title="04 · Spatial Grid"
+        >
+            <span class="bt-rail-num font-mono">04</span>
+            <span class="bt-rail-label">Grid</span>
+        </button>
+        <button type="button" class="bt-rail-btn" data-jump="stroop" id="bt-rail-stroop" title="05 · Stroop Color Rush">
+            <span class="bt-rail-num font-mono">05</span>
+            <span class="bt-rail-label">Stroop</span>
+        </button>
+        <button type="button" class="bt-rail-btn" data-jump="reaction" id="bt-rail-reaction" title="06 · CNS Reaction">
+            <span class="bt-rail-num font-mono">06</span>
+            <span class="bt-rail-label">React</span>
+        </button>
+        <button
+            type="button"
+            class="bt-rail-btn"
+            data-jump="wordle"
+            id="bt-rail-wordle"
+            title="07 · Daily Word (Wordle)"
+        >
+            <span class="bt-rail-num font-mono">07</span>
+            <span class="bt-rail-label">Wordle</span>
+        </button>
+        <button
+            type="button"
+            class="bt-rail-btn"
+            data-jump="aim-precision"
+            id="bt-rail-aim-precision"
+            title="08 · Aim Precision"
+        >
+            <span class="bt-rail-num font-mono">08</span>
+            <span class="bt-rail-label">Aim</span>
+        </button>
+        <button type="button" class="bt-rail-btn" data-jump="type-racer" id="bt-rail-type-racer" title="09 · TypeRacer">
+            <span class="bt-rail-num font-mono">09</span>
+            <span class="bt-rail-label">Type</span>
+        </button>
+        <button type="button" class="bt-rail-btn bt-rail-top" id="bt-rail-top-btn" title="Back to Top">
+            <span class="bt-rail-num font-mono">↑</span>
+            <span class="bt-rail-label">Top</span>
+        </button>
+    </nav>
+
+    <!-- STICKY DAILY CIRCUIT HUD -->
+    <div class="card bt-hero-card tool-head">
+        <div>
+            <h1 class="bt-hero-heading">Brain Training</h1>
+            <p class="tool-sub">
+                Daily 9-stage cognitive &amp; motor circuit · Math, UFOV, memory, inhibition, aim &amp; typing
+            </p>
+        </div>
+
+        <div class="bt-stats-strip">
+            <span class="pill-badge" id="bt-streak-badge">Streak: 0d</span>
+            <span class="pill-badge" id="bt-progress-badge">Today: 0 / 9</span>
+            <span class="pill-badge font-mono" id="bt-circuit-timer">Circuit: 00:00</span>
+            <span class="pill-badge font-mono" id="bt-fastest-badge">Best Circuit: --</span>
+            <button type="button" class="btn-action-pill" id="bt-highscores-btn">Highscores ▾</button>
+        </div>
+
+        <div class="bt-circuit-bar">
+            <div class="bt-jump-pills">
+                <button type="button" class="bt-jump-btn" data-jump="zetamac" id="bt-jump-zetamac">
+                    <span>1. Zetamac</span>
+                    <span class="bt-jump-status font-mono" id="bt-status-zetamac">Pending</span>
+                </button>
+                <button type="button" class="bt-jump-btn" data-jump="flash-focus" id="bt-jump-flash-focus">
+                    <span>2. Flash Focus</span>
+                    <span class="bt-jump-status font-mono" id="bt-status-flash-focus">Pending</span>
+                </button>
+                <button type="button" class="bt-jump-btn" data-jump="dual-n-back" id="bt-jump-dual-n-back">
+                    <span>3. Dual N-Back</span>
+                    <span class="bt-jump-status font-mono" id="bt-status-dual-n-back">Pending</span>
+                </button>
+                <button type="button" class="bt-jump-btn" data-jump="spatial-grid" id="bt-jump-spatial-grid">
+                    <span>4. Spatial Grid</span>
+                    <span class="bt-jump-status font-mono" id="bt-status-spatial-grid">Pending</span>
+                </button>
+                <button type="button" class="bt-jump-btn" data-jump="stroop" id="bt-jump-stroop">
+                    <span>5. Stroop</span>
+                    <span class="bt-jump-status font-mono" id="bt-status-stroop">Pending</span>
+                </button>
+                <button type="button" class="bt-jump-btn" data-jump="reaction" id="bt-jump-reaction">
+                    <span>6. Reaction</span>
+                    <span class="bt-jump-status font-mono" id="bt-status-reaction">Pending</span>
+                </button>
+                <button type="button" class="bt-jump-btn" data-jump="wordle" id="bt-jump-wordle">
+                    <span>7. Wordle</span>
+                    <span class="bt-jump-status font-mono" id="bt-status-wordle">Pending</span>
+                </button>
+                <button type="button" class="bt-jump-btn" data-jump="aim-precision" id="bt-jump-aim-precision">
+                    <span>8. Aim Precision</span>
+                    <span class="bt-jump-status font-mono" id="bt-status-aim-precision">Pending</span>
+                </button>
+                <button type="button" class="bt-jump-btn" data-jump="type-racer" id="bt-jump-type-racer">
+                    <span>9. TypeRacer</span>
+                    <span class="bt-jump-status font-mono" id="bt-status-type-racer">Pending</span>
+                </button>
+            </div>
+
+            <div class="bt-daily-run-controls">
+                <span class="bt-daily-hint font-mono is-hidden" id="bt-daily-status-pill">Guided Daily Run ON</span>
+                <button type="button" class="btn-action-pill is-hidden" id="bt-skip-daily-btn">Skip Drill →</button>
+                <button type="button" class="btn-action-primary bt-daily-btn" id="bt-daily-run-btn">
+                    Start Daily Run
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPANDABLE ALL-TIME HIGHSCORES DRAWER -->
+    <div class="card bt-highscores-panel is-hidden" id="bt-highscores-panel">
+        <div class="bt-hc-header">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+                <span class="pill-badge">ALL-TIME PERSONAL BESTS &amp; CIRCUIT RECORDS</span>
+                <span class="muted-note font-mono" id="bt-hc-meta">Best Circuit: -- · Streak: 0d</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px">
+                <button type="button" class="btn-action-pill" id="bt-reset-today-top-btn">Reset Today's Run</button>
+                <button type="button" class="btn-action-pill" id="bt-close-hc-btn">Close</button>
+            </div>
+        </div>
+        <div class="bt-summary-grid" id="bt-hc-grid"></div>
+    </div>
+
+    <!-- CIRCUIT COMPLETE FULL 9/9 SCORECARD & PERSONAL BESTS -->
+    <div class="card bt-complete-banner is-hidden" id="bt-complete-banner">
+        <div class="bt-complete-inner">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+                <span class="pill-badge is-complete">✓ FULL 9/9 CIRCUIT COMPLETE</span>
+                <span class="bt-complete-text font-mono" id="bt-complete-summary"></span>
+            </div>
+            <button type="button" class="btn-action-pill" id="bt-reset-today-btn">Reset Today's Run</button>
+        </div>
+        <div class="bt-summary-grid" id="bt-summary-grid"></div>
+    </div>
+
+    <!-- 1. ZETAMAC -->
+    <section class="card bt-module-card" id="bt-section-zetamac">
+        <div class="bt-module-header">
+            <div>
+                <div class="bt-module-title-row">
+                    <h2 class="bt-module-title">Zetamac Pro</h2>
+                </div>
+                <p class="bt-module-desc">
+                    Speed arithmetic · Rapid mental calculation with live PB pacing, per-operator speed breakdown &amp;
+                    custom ranges
+                </p>
+            </div>
+            <div class="bt-module-header-actions">
+                <span class="pill-badge" id="bt-badge-zetamac">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="flash-focus">Next: Flash Focus →</button>
+            </div>
+        </div>
+        <div id="bt-mount-zetamac"></div>
+        <div class="bt-guide-wrapper">
+            <button type="button" class="bt-guide-toggle" data-guide-target="bt-guide-zetamac">
+                <span>Mental Math Min-Max Guide (6 Quant Techniques)</span>
+                <span class="bt-chevron">▸</span>
+            </button>
+            <div class="bt-guide-body is-hidden" id="bt-guide-zetamac"></div>
+        </div>
+    </section>
+
+    <!-- 2. FLASH FOCUS -->
+    <section class="card bt-module-card" id="bt-section-flash-focus">
+        <div class="bt-module-header">
+            <div>
+                <div class="bt-module-title-row">
+                    <h2 class="bt-module-title">Flash Focus</h2>
+                </div>
+                <p class="bt-module-desc">
+                    Divided visual speed (UFOV) · NIH ACTIVE-style central identification + peripheral detection under
+                    adaptive millisecond flashes
+                </p>
+            </div>
+            <div class="bt-module-header-actions">
+                <span class="pill-badge" id="bt-badge-flash-focus">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="dual-n-back">Next: Dual N-Back →</button>
+            </div>
+        </div>
+        <div id="bt-mount-flash-focus"></div>
+        <div class="bt-guide-wrapper">
+            <button type="button" class="bt-guide-toggle" data-guide-target="bt-guide-flash-focus">
+                <span>UFOV Science &amp; Soft-Gaze Technique Guide</span>
+                <span class="bt-chevron">▸</span>
+            </button>
+            <div class="bt-guide-body is-hidden" id="bt-guide-flash-focus"></div>
+        </div>
+    </section>
+
+    <!-- 3. DUAL N-BACK -->
+    <section class="card bt-module-card" id="bt-section-dual-n-back">
+        <div class="bt-module-header">
+            <div>
+                <div class="bt-module-title-row">
+                    <h2 class="bt-module-title">Dual N-Back</h2>
+                </div>
+                <p class="bt-module-desc">
+                    Working memory updating · Track grid position (<kbd>A</kbd>) and letter (<kbd>L</kbd>)
+                    simultaneously N steps back
+                </p>
+            </div>
+            <div class="bt-module-header-actions">
+                <span class="pill-badge" id="bt-badge-dual-n-back">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="spatial-grid">Next: Spatial Grid →</button>
+            </div>
+        </div>
+        <div id="bt-mount-dual-n-back"></div>
+        <div class="bt-guide-wrapper">
+            <button type="button" class="bt-guide-toggle" data-guide-target="bt-guide-dual-n-back">
+                <span>Working Memory Strategy Guide</span>
+                <span class="bt-chevron">▸</span>
+            </button>
+            <div class="bt-guide-body is-hidden" id="bt-guide-dual-n-back"></div>
+        </div>
+    </section>
+
+    <!-- 4. SPATIAL GRID -->
+    <section class="card bt-module-card" id="bt-section-spatial-grid">
+        <div class="bt-module-header">
+            <div>
+                <div class="bt-module-title-row">
+                    <h2 class="bt-module-title">Spatial Grid (Chimp &amp; Corsi)</h2>
+                </div>
+                <p class="bt-module-desc">
+                    Visuospatial working memory · Iconic spatial constellation snapshot &amp; sequential Corsi
+                    block-tapping memory span
+                </p>
+            </div>
+            <div class="bt-module-header-actions">
+                <span class="pill-badge" id="bt-badge-spatial-grid">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="stroop">Next: Stroop →</button>
+            </div>
+        </div>
+        <div id="bt-mount-spatial-grid"></div>
+        <div class="bt-guide-wrapper">
+            <button type="button" class="bt-guide-toggle" data-guide-target="bt-guide-spatial-grid">
+                <span>Spatial Chunking &amp; Memory Span Guide</span>
+                <span class="bt-chevron">▸</span>
+            </button>
+            <div class="bt-guide-body is-hidden" id="bt-guide-spatial-grid"></div>
+        </div>
+    </section>
+
+    <!-- 5. STROOP COLOR RUSH -->
+    <section class="card bt-module-card" id="bt-section-stroop">
+        <div class="bt-module-header">
+            <div>
+                <div class="bt-module-title-row">
+                    <h2 class="bt-module-title">Stroop Color Rush</h2>
+                </div>
+                <p class="bt-module-desc">
+                    Executive inhibition · Override automatic reading impulses &amp; measure your Stroop interference
+                    cost in ms
+                </p>
+            </div>
+            <div class="bt-module-header-actions">
+                <span class="pill-badge" id="bt-badge-stroop">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="reaction">Next: Reaction →</button>
+            </div>
+        </div>
+        <div id="bt-mount-stroop"></div>
+        <div class="bt-guide-wrapper">
+            <button type="button" class="bt-guide-toggle" data-guide-target="bt-guide-stroop">
+                <span>Executive Inhibition &amp; Task Switching Guide</span>
+                <span class="bt-chevron">▸</span>
+            </button>
+            <div class="bt-guide-body is-hidden" id="bt-guide-stroop"></div>
+        </div>
+    </section>
+
+    <!-- 6. CNS REACTION & VIGILANCE -->
+    <section class="card bt-module-card" id="bt-section-reaction">
+        <div class="bt-module-header">
+            <div>
+                <div class="bt-module-title-row">
+                    <h2 class="bt-module-title">CNS Reaction &amp; Drift Check</h2>
+                </div>
+                <p class="bt-module-desc">
+                    Vigilance (PVT) · Daily nervous-system readiness telemetry: median latency, spread &amp; Go/No-Go
+                    impulse control
+                </p>
+            </div>
+            <div class="bt-module-header-actions">
+                <span class="pill-badge" id="bt-badge-reaction">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="wordle">Next: Daily Word →</button>
+            </div>
+        </div>
+        <div id="bt-mount-reaction"></div>
+        <div class="bt-guide-wrapper">
+            <button type="button" class="bt-guide-toggle" data-guide-target="bt-guide-reaction">
+                <span>PVT Readiness &amp; Variance Science Guide</span>
+                <span class="bt-chevron">▸</span>
+            </button>
+            <div class="bt-guide-body is-hidden" id="bt-guide-reaction"></div>
+        </div>
+    </section>
+
+    <!-- 7. DAILY WORD (WORDLE) -->
+    <section class="card bt-module-card" id="bt-section-wordle">
+        <div class="bt-module-header">
+            <div>
+                <div class="bt-module-title-row">
+                    <h2 class="bt-module-title">Daily Word (Wordle)</h2>
+                </div>
+                <p class="bt-module-desc">
+                    Lexical logic · Deterministic daily 5-letter puzzle + Unlimited Practice &amp; Hard Mode
+                </p>
+            </div>
+            <div class="bt-module-header-actions">
+                <span class="pill-badge" id="bt-badge-wordle">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="aim-precision">Next: Aim Precision →</button>
+            </div>
+        </div>
+        <div id="bt-mount-wordle"></div>
+        <div class="bt-guide-wrapper">
+            <button type="button" class="bt-guide-toggle" data-guide-target="bt-guide-wordle">
+                <span>Wordle Information-Theory Strategy Guide</span>
+                <span class="bt-chevron">▸</span>
+            </button>
+            <div class="bt-guide-body is-hidden" id="bt-guide-wordle"></div>
+        </div>
+    </section>
+
+    <!-- 8. AIM & MOUSE PRECISION -->
+    <section class="card bt-module-card" id="bt-section-aim-precision">
+        <div class="bt-module-header">
+            <div>
+                <div class="bt-module-title-row">
+                    <h2 class="bt-module-title">Aim &amp; Mouse Precision</h2>
+                </div>
+                <p class="bt-module-desc">
+                    Visuomotor accuracy · Rapid target acquisition, micro-flick stopping control &amp; moving target
+                    tracking (FPS + Desktop)
+                </p>
+            </div>
+            <div class="bt-module-header-actions">
+                <span class="pill-badge" id="bt-badge-aim-precision">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="type-racer">Next: TypeRacer →</button>
+            </div>
+        </div>
+        <div id="bt-mount-aim-precision"></div>
+        <div class="bt-guide-wrapper">
+            <button type="button" class="bt-guide-toggle" data-guide-target="bt-guide-aim-precision">
+                <span>Mouse Control, Raw Input &amp; Target Switching Guide</span>
+                <span class="bt-chevron">▸</span>
+            </button>
+            <div class="bt-guide-body is-hidden" id="bt-guide-aim-precision"></div>
+        </div>
+    </section>
+
+    <!-- 9. TYPERACER PRO -->
+    <section class="card bt-module-card" id="bt-section-type-racer">
+        <div class="bt-module-header">
+            <div>
+                <div class="bt-module-title-row">
+                    <h2 class="bt-module-title">TypeRacer Pro</h2>
+                </div>
+                <p class="bt-module-desc">
+                    Keyboard throughput · High-speed English, developer code syntax, Terminal CLI &amp; punctuation
+                    drills
+                </p>
+            </div>
+            <div class="bt-module-header-actions">
+                <span class="pill-badge" id="bt-badge-type-racer">Pending</span>
+                <button type="button" class="btn-action-pill" id="bt-back-top-btn">↑ Top</button>
+            </div>
+        </div>
+        <div id="bt-mount-type-racer"></div>
+        <div class="bt-guide-wrapper">
+            <button type="button" class="bt-guide-toggle" data-guide-target="bt-guide-type-racer">
+                <span>Touch Typing, Read-Ahead &amp; Code Syntax Speed Guide</span>
+                <span class="bt-chevron">▸</span>
+            </button>
+            <div class="bt-guide-body is-hidden" id="bt-guide-type-racer"></div>
+        </div>
+    </section>
+</div>

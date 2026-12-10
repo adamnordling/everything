@@ -1,0 +1,212 @@
+<div class="ts-studio">
+    <div class="card tool-head">
+        <div>
+            <h1>Timer &amp; Stopwatch</h1>
+            <p class="tool-sub">
+                Countdown timer, Pomodoro and stopwatch with alarm sounds. Keeps counting while you use other tools.
+            </p>
+        </div>
+        <div class="tool-tabs" id="ts-tabs" role="tablist">
+            <button type="button" data-mode="timer">Timer<i class="ts-dot" hidden></i></button>
+            <button type="button" data-mode="pomodoro">Pomodoro<i class="ts-dot" hidden></i></button>
+            <button type="button" data-mode="stopwatch">Stopwatch<i class="ts-dot" hidden></i></button>
+        </div>
+    </div>
+
+    <div class="ts-grid">
+        <!-- DISPLAY -->
+        <div class="card ts-panel ts-display" id="ts-display">
+            <div class="ts-banner" id="ts-banner" role="alert" hidden>
+                <span id="ts-banner-text"></span>
+                <button type="button" class="btn-action-pill highlight" id="ts-dismiss">Dismiss</button>
+            </div>
+
+            <div class="ts-ring-wrap">
+                <svg class="ts-ring" viewBox="0 0 200 200" aria-hidden="true">
+                    <circle class="ts-ring-track" cx="100" cy="100" r="90"></circle>
+                    <circle class="ts-ring-bar" id="ts-ring-bar" cx="100" cy="100" r="90"></circle>
+                </svg>
+                <div class="ts-readout">
+                    <span class="ts-time font-mono" id="ts-time" role="timer">00:00</span>
+                    <span class="ts-phase" id="ts-phase"></span>
+                    <span class="ts-cycle" id="ts-cycle" aria-hidden="true"></span>
+                </div>
+            </div>
+
+            <div class="ts-controls">
+                <button type="button" class="btn-action-primary ts-start" id="ts-start">Start</button>
+                <button type="button" class="btn-action-pill" id="ts-reset">Reset</button>
+                <button type="button" class="btn-action-pill" id="ts-lap" hidden>Lap</button>
+                <button type="button" class="btn-action-pill" id="ts-skip" hidden>Skip</button>
+                <button type="button" class="btn-action-pill" id="ts-add1">+1 min</button>
+                <button type="button" class="btn-action-pill" id="ts-add5">+5 min</button>
+                <button
+                    type="button"
+                    class="btn-action-pill ts-icon-btn"
+                    id="ts-mute"
+                    aria-pressed="false"
+                    title="Mute sound"
+                >
+                    <svg
+                        class="ts-ico-on"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <svg
+                        class="ts-ico-off"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+                <button type="button" class="btn-action-pill ts-icon-btn" id="ts-fullscreen" title="Fullscreen">
+                    <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path
+                            d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"
+                        ></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- MODE PANES -->
+            <div class="ts-pane" data-pane="timer">
+                <div class="ts-inputs">
+                    <label
+                        ><input type="number" id="ts-h" min="0" max="99" inputmode="numeric" class="input-field" /><span
+                            >hours</span
+                        ></label
+                    >
+                    <label
+                        ><input type="number" id="ts-m" min="0" max="59" inputmode="numeric" class="input-field" /><span
+                            >minutes</span
+                        ></label
+                    >
+                    <label
+                        ><input type="number" id="ts-s" min="0" max="59" inputmode="numeric" class="input-field" /><span
+                            >seconds</span
+                        ></label
+                    >
+                </div>
+                <div class="ts-presets" id="ts-presets"></div>
+                <input
+                    type="text"
+                    id="ts-label"
+                    class="input-field"
+                    maxlength="60"
+                    placeholder="Label (e.g. Tea, Laundry, Break)"
+                    aria-label="Timer label"
+                />
+            </div>
+
+            <div class="ts-pane" data-pane="pomodoro" hidden>
+                <div class="ts-inputs ts-inputs-4">
+                    <label
+                        ><input type="number" id="ts-pf" min="1" max="180" class="input-field" /><span
+                            >focus min</span
+                        ></label
+                    >
+                    <label
+                        ><input type="number" id="ts-ps" min="1" max="60" class="input-field" /><span
+                            >short break</span
+                        ></label
+                    >
+                    <label
+                        ><input type="number" id="ts-pl" min="1" max="120" class="input-field" /><span
+                            >long break</span
+                        ></label
+                    >
+                    <label
+                        ><input type="number" id="ts-pe" min="2" max="12" class="input-field" /><span
+                            >long every</span
+                        ></label
+                    >
+                </div>
+                <label class="feature-toggle-label">
+                    <input type="checkbox" id="ts-pauto" class="task-check-custom" />
+                    <span>Auto-start the next phase</span>
+                </label>
+                <span class="ts-today font-mono" id="ts-today"></span>
+            </div>
+
+            <div class="ts-pane" data-pane="stopwatch" hidden>
+                <ol class="ts-laps" id="ts-laps"></ol>
+            </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="card ts-panel">
+            <span class="ts-label-top">ALARM</span>
+            <label class="ts-field">
+                <span>Sound</span>
+                <div class="ts-row">
+                    <select class="select-studio" id="ts-sound" aria-label="Alarm sound"></select>
+                    <button type="button" class="btn-action-pill" id="ts-test">Test</button>
+                </div>
+            </label>
+            <div class="ts-field">
+                <span>Volume</span>
+                <div class="ts-row">
+                    <input
+                        type="range"
+                        id="ts-volume"
+                        class="volume-slider-custom"
+                        min="0"
+                        max="100"
+                        aria-label="Volume"
+                    />
+                    <span class="ts-val font-mono" id="ts-volume-val"></span>
+                </div>
+            </div>
+            <label class="ts-field">
+                <span>When time is up</span>
+                <select class="select-studio" id="ts-repeat" aria-label="Alarm repeat">
+                    <option value="1">Play once</option>
+                    <option value="3">Play 3 times</option>
+                    <option value="0">Repeat until dismissed</option>
+                </select>
+            </label>
+
+            <span class="ts-label-top">ALERTS</span>
+            <label class="feature-toggle-label">
+                <input type="checkbox" id="ts-notify" class="task-check-custom" />
+                <span>Desktop notification when finished</span>
+            </label>
+            <label class="feature-toggle-label">
+                <input type="checkbox" id="ts-vibrate" class="task-check-custom" />
+                <span>Vibrate on phones</span>
+            </label>
+            <label class="feature-toggle-label">
+                <input type="checkbox" id="ts-wake" class="task-check-custom" />
+                <span>Keep the screen awake while running</span>
+            </label>
+            <p class="ts-note" id="ts-note"></p>
+        </div>
+    </div>
+</div>

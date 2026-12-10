@@ -1,4 +1,4 @@
-import { GROUPS, TOOLS, toolsIn } from './tools';
+import { GROUPS, TOOLS, toolsIn } from './tools.ts';
 
 /** Build-time only: fills the tool markers in index.html, so the page ships as plain static HTML. */
 
@@ -14,7 +14,9 @@ function icon(tool: Listed, extra = ''): string {
     const cap = tool.style === 'round' || tool.style === 'cap' ? ' stroke-linecap="round"' : '';
     const join = tool.style === 'round' || tool.style === 'join' ? ' stroke-linejoin="round"' : '';
     const paint =
-        tool.style === 'filled' ? 'fill="currentColor"' : `fill="none" stroke="currentColor" stroke-width="2"${cap}${join}`;
+        tool.style === 'filled'
+            ? 'fill="currentColor"'
+            : `fill="none" stroke="currentColor" stroke-width="2"${cap}${join}`;
     return `<svg ${extra}width="${size}" height="${size}" viewBox="0 0 24 24" ${paint}>${tool.icon}</svg>`;
 }
 
@@ -50,13 +52,16 @@ const panels = (): string =>
         .join('\n');
 
 const features = (): string =>
-    JSON.stringify(
-        GROUPS.flatMap(toolsIn).flatMap(t => (t.feature ? [`${t.name}: ${t.feature}`] : []))
-    ).replace(/</g, '\\u003c');
+    JSON.stringify(GROUPS.flatMap(toolsIn).flatMap(t => (t.feature ? [`${t.name}: ${t.feature}`] : []))).replace(
+        /</g,
+        '\\u003c'
+    );
 
 export function fillToolMarkers(html: string): string {
     return html
-        .replace('<!-- tools:count -->', () => String(TOOLS.filter(t => t.id !== 'dashboard' && t.id !== 'about').length))
+        .replace('<!-- tools:count -->', () =>
+            String(TOOLS.filter(t => t.id !== 'dashboard' && t.id !== 'about').length)
+        )
         .replace('<!-- tools:nav -->', nav)
         .replace('<!-- tools:about -->', about)
         .replace('<!-- tools:panels -->', panels)

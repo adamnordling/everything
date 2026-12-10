@@ -1,0 +1,243 @@
+<div class="tt-studio">
+    <div class="card tool-head">
+        <div>
+            <h1>Text Tools</h1>
+            <p class="tool-sub">
+                Word counter, Lorem Ipsum, case converter, text cleanup, diff and regex tester. Your text never leaves
+                the browser.
+            </p>
+        </div>
+        <div class="tool-tabs" id="tt-tabs" role="tablist">
+            <button type="button" data-tab="count">Counter</button>
+            <button type="button" data-tab="lorem">Lorem Ipsum</button>
+            <button type="button" data-tab="convert">Convert &amp; Clean</button>
+            <button type="button" data-tab="diff">Diff</button>
+            <button type="button" data-tab="regex">Regex</button>
+        </div>
+    </div>
+
+    <!-- COUNTER -->
+    <div class="tt-tab" data-pane="count">
+        <div class="card tt-panel">
+            <div class="tt-bar">
+                <span class="tt-label-top">TEXT</span>
+                <div class="tt-actions">
+                    <button type="button" class="btn-action-pill" id="tt-count-paste">Paste</button>
+                    <button type="button" class="btn-action-pill" id="tt-count-clear">Clear</button>
+                </div>
+            </div>
+            <textarea
+                id="tt-count-in"
+                class="input-field tt-area"
+                maxlength="500000"
+                spellcheck="false"
+                placeholder="Type or paste your text here…"
+            ></textarea>
+            <div class="tt-stats" id="tt-stats"></div>
+        </div>
+        <div class="tt-two">
+            <div class="card tt-panel">
+                <span class="tt-label-top">LIMITS</span>
+                <div class="tt-limits" id="tt-limits"></div>
+            </div>
+            <div class="card tt-panel">
+                <span class="tt-label-top">TOP KEYWORDS</span>
+                <div class="tt-keywords" id="tt-keywords"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOREM -->
+    <div class="tt-tab" data-pane="lorem" hidden>
+        <div class="card tt-panel">
+            <div class="tt-lorem-opts">
+                <label class="tt-field"
+                    ><span>Amount</span><input type="number" id="tt-lo-n" class="input-field" min="1" max="200"
+                /></label>
+                <label class="tt-field"
+                    ><span>Unit</span>
+                    <select id="tt-lo-unit" class="select-studio">
+                        <option value="paragraphs">Paragraphs</option>
+                        <option value="sentences">Sentences</option>
+                        <option value="words">Words</option>
+                    </select>
+                </label>
+                <label class="tt-field"
+                    ><span>Format</span>
+                    <select id="tt-lo-fmt" class="select-studio">
+                        <option value="text">Plain text</option>
+                        <option value="html">HTML &lt;p&gt;</option>
+                        <option value="list">HTML &lt;li&gt;</option>
+                    </select>
+                </label>
+                <label class="feature-toggle-label"
+                    ><input type="checkbox" id="tt-lo-start" class="task-check-custom" /><span
+                        >Start with "Lorem ipsum…"</span
+                    ></label
+                >
+            </div>
+            <div class="tt-bar">
+                <span class="tt-label-top" id="tt-lo-info"></span>
+                <div class="tt-actions">
+                    <button type="button" class="btn-action-pill" id="tt-lo-regen">Regenerate</button>
+                    <button type="button" class="btn-action-pill highlight" id="tt-lo-copy">Copy</button>
+                </div>
+            </div>
+            <textarea id="tt-lo-out" class="input-field tt-area" readonly spellcheck="false"></textarea>
+        </div>
+    </div>
+
+    <!-- CONVERT -->
+    <div class="tt-tab" data-pane="convert" hidden>
+        <div class="tt-two">
+            <div class="card tt-panel">
+                <div class="tt-bar">
+                    <span class="tt-label-top">INPUT</span>
+                    <button type="button" class="btn-action-pill" id="tt-cv-clear">Clear</button>
+                </div>
+                <textarea
+                    id="tt-cv-in"
+                    class="input-field tt-area"
+                    maxlength="500000"
+                    spellcheck="false"
+                    placeholder="Paste text, then pick an action below…"
+                ></textarea>
+            </div>
+            <div class="card tt-panel">
+                <div class="tt-bar">
+                    <span class="tt-label-top" id="tt-cv-label">RESULT</span>
+                    <div class="tt-actions">
+                        <button type="button" class="btn-action-pill" id="tt-cv-use">Use as input</button>
+                        <button type="button" class="btn-action-pill highlight" id="tt-cv-copy">Copy</button>
+                    </div>
+                </div>
+                <textarea id="tt-cv-out" class="input-field tt-area" readonly spellcheck="false"></textarea>
+            </div>
+        </div>
+        <div class="card tt-panel" id="tt-cv-actions"></div>
+    </div>
+
+    <!-- DIFF -->
+    <div class="tt-tab" data-pane="diff" hidden>
+        <div class="tt-two">
+            <div class="card tt-panel">
+                <span class="tt-label-top">ORIGINAL</span>
+                <textarea
+                    id="tt-df-a"
+                    class="input-field tt-area tt-area-sm"
+                    maxlength="300000"
+                    spellcheck="false"
+                    placeholder="Original text…"
+                ></textarea>
+            </div>
+            <div class="card tt-panel">
+                <span class="tt-label-top">CHANGED</span>
+                <textarea
+                    id="tt-df-b"
+                    class="input-field tt-area tt-area-sm"
+                    maxlength="300000"
+                    spellcheck="false"
+                    placeholder="Changed text…"
+                ></textarea>
+            </div>
+        </div>
+        <div class="card tt-panel">
+            <div class="tt-bar">
+                <span class="tt-label-top" id="tt-df-sum">DIFFERENCES</span>
+                <div class="tt-actions">
+                    <label class="feature-toggle-label"
+                        ><input type="checkbox" id="tt-df-ws" class="task-check-custom" /><span
+                            >Ignore whitespace</span
+                        ></label
+                    >
+                    <label class="feature-toggle-label"
+                        ><input type="checkbox" id="tt-df-case" class="task-check-custom" /><span
+                            >Ignore case</span
+                        ></label
+                    >
+                    <label class="feature-toggle-label"
+                        ><input type="checkbox" id="tt-df-only" class="task-check-custom" /><span
+                            >Only changes</span
+                        ></label
+                    >
+                </div>
+            </div>
+            <div class="tt-diff" id="tt-df-out"></div>
+        </div>
+    </div>
+    <!-- REGEX -->
+    <div class="tt-tab" data-pane="regex" hidden>
+        <div class="card tt-panel">
+            <span class="tt-label-top">PATTERN (JAVASCRIPT)</span>
+            <input
+                id="tt-re-pattern"
+                class="input-field tt-re-input"
+                spellcheck="false"
+                autocomplete="off"
+                aria-label="Pattern"
+                placeholder="\d{4}-\d{2}"
+            />
+            <div class="tt-actions tt-re-flags">
+                <label class="feature-toggle-label"
+                    ><input type="checkbox" class="task-check-custom" data-flag="g" checked /><span
+                        >All matches (g)</span
+                    ></label
+                >
+                <label class="feature-toggle-label"
+                    ><input type="checkbox" class="task-check-custom" data-flag="i" /><span
+                        >Ignore case (i)</span
+                    ></label
+                >
+                <label class="feature-toggle-label"
+                    ><input type="checkbox" class="task-check-custom" data-flag="m" /><span>Per line (m)</span></label
+                >
+                <label class="feature-toggle-label"
+                    ><input type="checkbox" class="task-check-custom" data-flag="s" /><span
+                        >Dot matches newline (s)</span
+                    ></label
+                >
+                <label class="feature-toggle-label"
+                    ><input type="checkbox" class="task-check-custom" data-flag="u" /><span>Unicode (u)</span></label
+                >
+            </div>
+            <div class="tt-actions" id="tt-re-examples"><span class="tt-muted">Examples:</span></div>
+        </div>
+        <div class="tt-two">
+            <div class="card tt-panel">
+                <span class="tt-label-top">TEXT</span>
+                <textarea
+                    id="tt-re-text"
+                    class="input-field tt-area tt-area-sm"
+                    maxlength="100000"
+                    spellcheck="false"
+                    placeholder="Text to search…"
+                ></textarea>
+            </div>
+            <div class="card tt-panel">
+                <span class="tt-label-top" id="tt-re-summary" role="status">TYPE A PATTERN</span>
+                <div class="tt-re-marked" id="tt-re-marked"></div>
+            </div>
+        </div>
+        <div class="card tt-panel">
+            <div class="tt-bar">
+                <span class="tt-label-top">REPLACE WITH ($1, $&lt;name&gt;)</span>
+                <button type="button" class="btn-action-pill highlight" id="tt-re-copy">Copy result</button>
+            </div>
+            <input
+                id="tt-re-replace"
+                class="input-field tt-re-input"
+                spellcheck="false"
+                autocomplete="off"
+                aria-label="Replacement"
+            />
+            <textarea
+                id="tt-re-out"
+                class="input-field tt-area tt-area-sm"
+                readonly
+                spellcheck="false"
+                aria-label="Replaced text"
+            ></textarea>
+        </div>
+        <div class="card tt-panel" id="tt-re-matches"></div>
+    </div>
+</div>

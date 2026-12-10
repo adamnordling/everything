@@ -1,4 +1,4 @@
-const WATER_STORAGE_KEY = 'everything_water_v1';
+const WATER_STORAGE_KEY = 'everything:water:v1';
 const DISPLAY_GLASS_COUNT = 8;
 
 interface WaterState {

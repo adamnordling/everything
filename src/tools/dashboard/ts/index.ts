@@ -17,14 +17,14 @@ export function initDashboard(): void {
     const mobileToolsToggle = document.getElementById('mobile-tools-toggle');
     const viewDashboard = document.getElementById('view-dashboard');
 
-    const initConverter = initClockAndConverter();
+    const initUnitConverter = initClockAndConverter();
 
     // Collapsed on mobile: telemetry, speedtest and converter init on first reveal only.
     let collapsedToolsLoaded = false;
     const loadCollapsedTools = (): void => {
         if (collapsedToolsLoaded) return;
         collapsedToolsLoaded = true;
-        initConverter();
+        initUnitConverter();
         try {
             initSystemIntel();
         } catch (err) {

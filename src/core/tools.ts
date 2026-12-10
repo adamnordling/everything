@@ -51,7 +51,7 @@ export const TOOLS = [
         icon: '<circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16"></line><line x1="12" y1="8" x2="12" y2="8.01"></line>'
     },
     {
-        id: 'brainlab',
+        id: 'brain-training',
         name: 'Brain Training',
         group: 'Learn & reference',
         keywords: 'math wordle typing memory reaction brain gym',
@@ -61,7 +61,7 @@ export const TOOLS = [
         icon: '<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path>'
     },
     {
-        id: 'flashcards',
+        id: 'coding-flashcards',
         name: 'Coding Flashcards',
         group: 'Learn & reference',
         keywords: 'cs hotkey',
@@ -71,7 +71,7 @@ export const TOOLS = [
         icon: '<rect x="2" y="6" width="16" height="14" rx="2"></rect><path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"></path>'
     },
     {
-        id: 'handbook',
+        id: 'project-scaffolder',
         name: 'Project Scaffolder',
         group: 'Learn & reference',
         keywords: 'scaffold project docker ide comments developer handbook scaffolder',
@@ -81,29 +81,29 @@ export const TOOLS = [
         icon: '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>'
     },
     {
-        id: 'random',
+        id: 'random-picker',
         name: 'Dice & Random Picker',
         group: 'Productivity & fun',
         keywords: 'dice wheel coin cards randomizer',
         summary:
-            'Dice, a spin wheel, coin flips, numbers, list and team shuffling, playing cards and a magic 8-ball, all using your browser\'s secure random generator.',
-        feature: '3D dice roller, spin wheel, coin flip, random numbers and lottery picks, team maker, cards and magic 8-ball',
+            "Dice, a spin wheel, coin flips, numbers, list and team shuffling, playing cards and a magic 8-ball, all using your browser's secure random generator.",
+        feature:
+            '3D dice roller, spin wheel, coin flip, random numbers and lottery picks, team maker, cards and magic 8-ball',
         style: 'round',
         icon: '<rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8" cy="8" r="1" fill="currentColor"></circle><circle cx="16" cy="8" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="8" cy="16" r="1" fill="currentColor"></circle><circle cx="16" cy="16" r="1" fill="currentColor"></circle>'
     },
     {
-        id: 'salary',
+        id: 'salary-budget',
         name: 'Salary & Budget',
         group: 'Productivity & fun',
         keywords: 'salary after tax sweden lön efter skatt budget calculator skatteverket',
-        summary:
-            'Swedish salary after tax from Skatteverket\'s tax tables, plus a simple monthly budget.',
+        summary: "Swedish salary after tax from Skatteverket's tax tables, plus a simple monthly budget.",
         feature: 'Swedish salary after tax calculator and monthly budget',
         style: 'cap',
         icon: '<rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M3 10h18"></path><path d="M16 14.5h2"></path>'
     },
     {
-        id: 'markets',
+        id: 'stock-crypto-prices',
         name: 'Stock & Crypto Prices',
         group: 'Productivity & fun',
         keywords: 'crypto bitcoin currency exchange rates stocks finance markets',
@@ -114,7 +114,7 @@ export const TOOLS = [
         icon: '<polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="15 7 21 7 21 13"></polyline>'
     },
     {
-        id: 'timer',
+        id: 'timer-stopwatch',
         name: 'Timer & Stopwatch',
         group: 'Productivity & fun',
         keywords: 'pomodoro stopwatch countdown alarm pomodoro countdown',
@@ -125,18 +125,18 @@ export const TOOLS = [
         icon: '<circle cx="12" cy="13" r="8"></circle><polyline points="12 9 12 13 14.5 14.5"></polyline><line x1="9" y1="2" x2="15" y2="2"></line>'
     },
     {
-        id: 'image',
+        id: 'colour-picker',
         name: 'Colour Picker',
         group: 'Web & design',
         keywords: 'image eyedropper palette hex rgb hsl color picker',
         summary:
-            'Pick colours from an image or your screen, copy them as hex, rgb, hsl, hsv, CMYK or OKLCH, find an image\'s dominant colours and export palettes. The image never leaves your device.',
+            "Pick colours from an image or your screen, copy them as hex, rgb, hsl, hsv, CMYK or OKLCH, find an image's dominant colours and export palettes. The image never leaves your device.",
         feature: 'pick colours from an image or screen, dominant colour palettes and WCAG contrast',
         style: 'round',
         icon: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline>'
     },
     {
-        id: 'contrast',
+        id: 'contrast-checker',
         name: 'Colour Contrast Checker',
         group: 'Web & design',
         keywords: 'colour color contrast wcag accessibility hex rgb hsl picker colour contrast',
@@ -146,7 +146,7 @@ export const TOOLS = [
         icon: '<circle cx="12" cy="12" r="9"></circle><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"></path>'
     },
     {
-        id: 'favicon',
+        id: 'favicon-generator',
         name: 'Favicon Generator',
         group: 'Web & design',
         keywords: 'favicon studio',
@@ -157,7 +157,7 @@ export const TOOLS = [
         icon: '<rect x="3" y="3" width="18" height="18" rx="5"></rect><polygon points="12 7.5 13.6 10.7 17 11.2 14.5 13.6 15.1 17 12 15.4 8.9 17 9.5 13.6 7 11.2 10.4 10.7 12 7.5"></polygon>'
     },
     {
-        id: 'ogmaker',
+        id: 'open-graph-maker',
         name: 'Open Graph Image Maker',
         group: 'Web & design',
         keywords: 'social preview meta og social preview',
@@ -167,7 +167,7 @@ export const TOOLS = [
         icon: '<rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M7 14l3-3 3 3 4-4 2 2"></path><line x1="7" y1="21" x2="17" y2="21"></line>'
     },
     {
-        id: 'qr',
+        id: 'qr-code-generator',
         name: 'QR Code Generator',
         group: 'Web & design',
         summary:
@@ -177,7 +177,7 @@ export const TOOLS = [
         icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path>'
     },
     {
-        id: 'preview',
+        id: 'file-viewer',
         name: 'File Viewer',
         group: 'Files & text',
         keywords: 'csv json xml markdown viewer file previewer csv json',
@@ -188,7 +188,7 @@ export const TOOLS = [
         icon: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><polyline points="14 3 14 8 19 8"></polyline><circle cx="11.5" cy="14" r="2.5"></circle><line x1="13.5" y1="16" x2="16" y2="18.5"></line>'
     },
     {
-        id: 'media',
+        id: 'image-pdf-converter',
         name: 'Image & PDF Converter',
         group: 'Files & text',
         keywords: 'convert compress pdf webp avif png jpg media converter',
@@ -198,18 +198,19 @@ export const TOOLS = [
         icon: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline>'
     },
     {
-        id: 'text',
+        id: 'text-tools',
         name: 'Text Tools',
         group: 'Files & text',
         keywords: 'word count case diff lorem regex regular expression text toolkit',
         summary:
             'Count words and keywords against length limits, convert between cases, clean up messy text, compare two versions line by line and generate Lorem Ipsum.',
-        feature: 'word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff, and a regex tester',
+        feature:
+            'word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff, and a regex tester',
         style: 'round',
         icon: '<polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line>'
     },
     {
-        id: 'convert',
+        id: 'unit-converter',
         name: 'Unit Converter & Calculator',
         group: 'Files & text',
         keywords: 'unit calculator percent rem px aspect ratio rule of three km miles units',
@@ -220,17 +221,17 @@ export const TOOLS = [
         icon: '<rect x="4" y="3" width="16" height="18" rx="2"></rect><line x1="8" y1="7" x2="16" y2="7"></line><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"></path>'
     },
     {
-        id: 'dns',
+        id: 'dns-lookup',
         name: 'DNS Lookup',
         group: 'Security & network',
         summary:
-            'Look up any record and compare resolvers, check a domain\'s security and email setup, and race public DNS providers to find the fastest one for you. Queries use encrypted DNS.',
+            "Look up any record and compare resolvers, check a domain's security and email setup, and race public DNS providers to find the fastest one for you. Queries use encrypted DNS.",
         feature: 'DNS records, resolver comparison, domain email and DNSSEC health check, and a DNS speed race',
         style: 'round',
         icon: '<circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><path d="M3 11h16M11 3a12 12 0 0 1 0 16M11 3a12 12 0 0 0 0 16"></path>'
     },
     {
-        id: 'hasher',
+        id: 'hash-calculator',
         name: 'Hash & Checksum Calculator',
         group: 'Security & network',
         keywords: 'checksum md5 sha csp hmac sha md5',
@@ -240,18 +241,19 @@ export const TOOLS = [
         icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>'
     },
     {
-        id: 'tokens',
+        id: 'password-generator',
         name: 'Password & Token Generator',
         group: 'Security & network',
         keywords: 'jwt password 2fa totp uuid key tokens secrets jwt 2fa',
         summary:
             'Decode and verify JWTs, generate 2FA codes, create strong passwords and passphrases, and make keys and IDs. Nothing is saved.',
-        feature: 'JWT decoder and verifier, 2FA TOTP code generator, password and passphrase generator with breach check, keys, UUIDs and encoders',
+        feature:
+            'JWT decoder and verifier, 2FA TOTP code generator, password and passphrase generator with breach check, keys, UUIDs and encoders',
         style: 'round',
         icon: '<circle cx="8" cy="15" r="4"></circle><path d="M10.85 12.15 19 4"></path><path d="M18 5l3 3"></path><path d="M15 8l3 3"></path>'
     },
     {
-        id: 'network',
+        id: 'subnet-calculator',
         name: 'Subnet Calculator',
         group: 'Security & network',
         keywords: 'ip ipv4 ipv6 vlsm cidr engine',
@@ -261,18 +263,18 @@ export const TOOLS = [
         icon: '<circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"></path>'
     },
     {
-        id: 'winopt',
-        name: 'Windows Setup & Optimization',
+        id: 'windows-optimization',
+        name: 'Windows Optimization',
         group: 'System & media',
-        keywords: 'playbook',
+        keywords: 'setup guide tuning playbook',
         summary:
             'A step-by-step guide from a clean Windows install through BIOS settings, graphics drivers, WinUtil and latency tweaks, adjusted to your own hardware.',
-        feature: 'Windows 10/11 setup and optimization guide',
+        feature: 'Windows 10/11 clean install, driver, tweak and cleanup guide',
         style: 'filled',
         icon: '<path d="M3 5.479v5.771h7.714V3.125L3 5.479zm0 13.042l7.714 2.354V12.75H3v5.771zM11.857 3v8.25H21V1.75L11.857 3zm0 9.75V21L21 22.25V12.75h-9.143z" />'
     },
     {
-        id: 'youtube',
+        id: 'yt-dlp-command-builder',
         name: 'yt-dlp Command Builder',
         group: 'System & media',
         keywords: 'yt-dlp download mp3 video youtube extractor download',

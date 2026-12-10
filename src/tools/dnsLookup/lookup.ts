@@ -1,5 +1,5 @@
 import { copyText } from '../../core/dom';
-import { button, el } from '../randomizer/ui';
+import { button, el } from '../randomPicker/ui';
 import { READABLE, resolve, type Resolver } from './doh';
 import {
     RCODES,
@@ -81,7 +81,7 @@ export async function runSet(resolver: Resolver, name: string, types: RecordType
 }
 
 const chip = (text: string, tone: 'ok' | 'warn' | 'bad' | 'info'): HTMLElement =>
-    el('span', `dn-pill dn-${tone}`, text);
+    el('span', `dl-pill dl-${tone}`, text);
 
 function recordTable(records: DnsRecord[]): HTMLElement {
     const order = (t: string): number => {
@@ -89,17 +89,17 @@ function recordTable(records: DnsRecord[]): HTMLElement {
         return i < 0 ? 99 : i;
     };
     const sorted = [...records].sort((a, b) => order(a.type) - order(b.type));
-    const table = el('div', 'dn-table');
+    const table = el('div', 'dl-table');
     for (const rec of sorted) {
-        const row = el('div', 'dn-rec');
-        const copy = button('Copy', 'dn-mini', () => {
+        const row = el('div', 'dl-rec');
+        const copy = button('Copy', 'dl-mini', () => {
             copyText(rec.data, copy);
         });
         row.append(
-            el('span', 'dn-type font-mono', rec.type),
-            el('span', 'dn-name font-mono', rec.name),
-            el('span', 'dn-ttl font-mono', fmtTtl(rec.ttl)),
-            el('span', 'dn-data font-mono', rec.data),
+            el('span', 'dl-type font-mono', rec.type),
+            el('span', 'dl-name font-mono', rec.name),
+            el('span', 'dl-ttl font-mono', fmtTtl(rec.ttl)),
+            el('span', 'dl-data font-mono', rec.data),
             copy
         );
         table.appendChild(row);
@@ -123,8 +123,8 @@ function emptyNote(o: Outcome): string {
 }
 
 function summary(o: Outcome): HTMLElement {
-    const row = el('div', 'dn-chips-row');
-    row.appendChild(el('span', 'dn-resolver-tag', o.resolver.name));
+    const row = el('div', 'dl-chips-row');
+    row.appendChild(el('span', 'dl-resolver-tag', o.resolver.name));
     if (o.error) {
         row.appendChild(chip('Failed', 'bad'));
         return row;
@@ -138,8 +138,8 @@ function summary(o: Outcome): HTMLElement {
 
 function render(out: HTMLElement, name: string, outcomes: Outcome[]): void {
     out.replaceChildren();
-    const head = el('div', 'dn-result-head');
-    head.appendChild(el('h3', 'dn-result-title font-mono', name));
+    const head = el('div', 'dl-result-head');
+    head.appendChild(el('h3', 'dl-result-title font-mono', name));
     const all = outcomes.flatMap(o => o.records.map(r => `${r.name}\t${r.ttl}\tIN\t${r.type}\t${r.data}`));
     if (all.length > 0) {
         const copyAll = button('Copy all', 'btn-action-pill', () => {
@@ -152,18 +152,18 @@ function render(out: HTMLElement, name: string, outcomes: Outcome[]): void {
     if (outcomes.length > 1) {
         const ok = outcomes.filter(o => !o.error);
         const same = new Set(ok.map(signature)).size <= 1;
-        const verdict = el('div', `dn-verdict ${same ? 'dn-ok' : 'dn-warn'}`);
+        const verdict = el('div', `dl-verdict ${same ? 'dl-ok' : 'dl-warn'}`);
         verdict.textContent = same
             ? `All ${ok.length} resolvers return the same answer.`
             : 'The resolvers disagree. That is normal for CDNs and geo-DNS, but after a DNS change it means the update has not reached every cache yet.';
         out.appendChild(verdict);
     }
 
-    const grid = el('div', outcomes.length > 1 ? 'dn-cols' : 'dn-single');
+    const grid = el('div', outcomes.length > 1 ? 'dl-cols' : 'dl-single');
     for (const o of outcomes) {
-        const card = el('div', 'dn-card');
+        const card = el('div', 'dl-card');
         card.appendChild(summary(o));
-        card.appendChild(o.records.length > 0 ? recordTable(o.records) : el('p', 'dn-empty', emptyNote(o)));
+        card.appendChild(o.records.length > 0 ? recordTable(o.records) : el('p', 'dl-empty', emptyNote(o)));
         grid.appendChild(card);
     }
     out.appendChild(grid);
@@ -171,26 +171,26 @@ function render(out: HTMLElement, name: string, outcomes: Outcome[]): void {
 
 export function mountLookup(host: HTMLElement, goHealth: (domain: string) => void): void {
     host.innerHTML = `
-        <div class="dn-card">
-            <form class="dn-form" id="dn-lk-form">
-                <input id="dn-lk-input" class="dn-input font-mono" placeholder="example.com, an IP address or a URL" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Domain, IP or URL" />
+        <div class="dl-card">
+            <form class="dl-form" id="dl-lk-form">
+                <input id="dl-lk-input" class="dl-input font-mono" placeholder="example.com, an IP address or a URL" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Domain, IP or URL" />
                 <button type="submit" class="btn-action-pill highlight">Look up</button>
             </form>
-            <div class="dn-chips" id="dn-lk-types" role="group" aria-label="Record type"></div>
-            <div class="dn-row">
-                <label class="dn-label" for="dn-lk-resolver">RESOLVER</label>
-                <select id="dn-lk-resolver" class="dn-select"></select>
-                <span class="dn-hint" id="dn-lk-hint"></span>
+            <div class="dl-chips" id="dl-lk-types" role="group" aria-label="Record type"></div>
+            <div class="dl-row">
+                <label class="dl-label" for="dl-lk-resolver">RESOLVER</label>
+                <select id="dl-lk-resolver" class="dl-select"></select>
+                <span class="dl-hint" id="dl-lk-hint"></span>
             </div>
         </div>
-        <div id="dn-lk-out"></div>`;
+        <div id="dl-lk-out"></div>`;
 
-    const form = host.querySelector<HTMLFormElement>('#dn-lk-form');
-    const input = host.querySelector<HTMLInputElement>('#dn-lk-input');
-    const typesHost = host.querySelector<HTMLElement>('#dn-lk-types');
-    const select = host.querySelector<HTMLSelectElement>('#dn-lk-resolver');
-    const hint = host.querySelector<HTMLElement>('#dn-lk-hint');
-    const out = host.querySelector<HTMLElement>('#dn-lk-out');
+    const form = host.querySelector<HTMLFormElement>('#dl-lk-form');
+    const input = host.querySelector<HTMLInputElement>('#dl-lk-input');
+    const typesHost = host.querySelector<HTMLElement>('#dl-lk-types');
+    const select = host.querySelector<HTMLSelectElement>('#dl-lk-resolver');
+    const hint = host.querySelector<HTMLElement>('#dl-lk-hint');
+    const out = host.querySelector<HTMLElement>('#dl-lk-out');
     if (!form || !input || !typesHost || !select || !hint || !out) return;
 
     select.innerHTML = [
@@ -200,7 +200,7 @@ export function mountLookup(host: HTMLElement, goHealth: (domain: string) => voi
 
     let type: Chip = 'A';
     const chipButtons = CHIPS.map(c => {
-        const b = button(c, 'dn-type-chip', () => {
+        const b = button(c, 'dl-type-chip', () => {
             type = c;
             chipButtons.forEach(x => x.classList.toggle('active', x === b));
             if (input.value.trim()) form.requestSubmit();
@@ -228,7 +228,7 @@ export function mountLookup(host: HTMLElement, goHealth: (domain: string) => voi
         e.preventDefault();
         const target = normalizeHost(input.value);
         if (!target) {
-            out.replaceChildren(el('p', 'dn-empty dn-bad-text', 'Enter a valid domain name, IP address or URL.'));
+            out.replaceChildren(el('p', 'dl-empty dl-bad-text', 'Enter a valid domain name, IP address or URL.'));
             return;
         }
         const isIp = isIPv4(target) || isIPv6(target);
@@ -236,7 +236,7 @@ export function mountLookup(host: HTMLElement, goHealth: (domain: string) => voi
         const types: RecordType[] = isIp ? ['PTR'] : type === 'ALL' ? ALL_TYPES : [type];
         const resolvers = select.value === 'compare' ? READABLE : READABLE.filter(r => r.id === select.value);
         const id = ++run;
-        out.replaceChildren(el('p', 'dn-empty', 'Asking…'));
+        out.replaceChildren(el('p', 'dl-empty', 'Asking…'));
         void Promise.all(resolvers.map(r => runSet(r, name, types))).then(outcomes => {
             if (id !== run) return;
             render(out, isIp ? `${target}  →  ${name}` : name, outcomes);

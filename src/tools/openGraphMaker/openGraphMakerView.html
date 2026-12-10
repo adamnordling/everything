@@ -1,0 +1,788 @@
+<div class="og-studio-container">
+    <!-- TOP HERO BAR -->
+    <div class="card tool-head">
+        <div>
+            <h1>Open Graph Image Maker</h1>
+            <p class="tool-sub">
+                100% Local Canvas · LinkedIn/Mobile Safe-Zone Guides · Real Feed Previews &amp; &lt;head&gt; Tags
+            </p>
+        </div>
+
+        <div class="og-preset-strip">
+            <span class="og-label font-mono">LOAD AN EXAMPLE (REPLACES YOUR TEXT):</span>
+            <div id="og-starter-presets" class="og-chip-row"></div>
+            <button type="button" class="btn-action-pill" id="og-reset-btn">Reset</button>
+        </div>
+    </div>
+
+    <!-- MAIN 2-COLUMN WORKBENCH -->
+    <div class="og-workbench-grid">
+        <!-- LEFT COLUMN: LIVE CANVAS, EXPORT & SOCIAL FEED PREVIEWS -->
+        <div class="og-stage-col">
+            <div class="card og-panel">
+                <div class="og-toolbar">
+                    <div class="og-controls-row">
+                        <select id="og-size-preset" class="select-studio" aria-label="Canvas size preset"></select>
+                        <div class="og-custom-dims is-hidden" id="og-custom-dims">
+                            <input
+                                type="number"
+                                id="og-custom-w"
+                                class="og-num-input"
+                                min="300"
+                                max="2400"
+                                value="1200"
+                                aria-label="Custom width"
+                            />
+                            <span class="font-mono">×</span>
+                            <input
+                                type="number"
+                                id="og-custom-h"
+                                class="og-num-input"
+                                min="300"
+                                max="2400"
+                                value="630"
+                                aria-label="Custom height"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="og-controls-row">
+                        <span class="og-label font-mono">SAFE GUIDE:</span>
+                        <select id="og-safe-guide" class="select-studio" aria-label="Safe zone crop guide">
+                            <option value="linkedin">LinkedIn Crop Guide</option>
+                            <option value="universal">Universal Safe Box</option>
+                            <option value="square">1:1 Compact Crop</option>
+                            <option value="thirds">Rule of Thirds</option>
+                            <option value="none">Guides Off</option>
+                        </select>
+                        <span class="pill-badge font-mono" id="og-dim-badge">1200 × 630</span>
+                    </div>
+                </div>
+
+                <!-- LIVE CANVAS PREVIEW STAGE -->
+                <div class="og-canvas-frame">
+                    <canvas id="og-preview-canvas" class="og-preview-canvas"></canvas>
+                </div>
+
+                <!-- EXPORT & CLIPBOARD FOOTER -->
+                <div class="og-export-bar">
+                    <div class="og-controls-row">
+                        <select id="og-export-format" class="select-studio" aria-label="Export file format">
+                            <option value="image/png">PNG (Sharpest Text)</option>
+                            <option value="image/webp">WebP (Tiny File)</option>
+                            <option value="image/jpeg">JPEG (Smallest Photo)</option>
+                        </select>
+                        <div class="og-quality-wrap is-hidden" id="og-quality-wrap">
+                            <span class="font-mono og-label" id="og-quality-label">90%</span>
+                            <input
+                                type="range"
+                                id="og-export-quality"
+                                class="volume-slider-custom"
+                                min="40"
+                                max="100"
+                                value="90"
+                                aria-label="Export quality"
+                            />
+                        </div>
+                        <label class="feature-toggle-label">
+                            <input type="checkbox" id="og-retina-check" class="task-check-custom" />
+                            <span>2× Retina</span>
+                        </label>
+                    </div>
+
+                    <div class="og-controls-row">
+                        <span class="font-mono muted-note" id="og-export-status"></span>
+                        <button type="button" class="btn-action-pill" id="og-copy-img-btn">Copy Image</button>
+                        <button type="button" class="btn-action-primary" id="og-download-btn">
+                            Download og-image.png
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOWER INSPECTOR: REAL PLATFORM PREVIEWS + HTML META TAGS -->
+            <div class="card og-panel">
+                <div class="og-subtabs-header">
+                    <div class="tool-tabs">
+                        <button type="button" class="section-tab-btn active" data-og-lower="feeds">
+                            Live Social Feed Previews
+                        </button>
+                        <button type="button" class="section-tab-btn" data-og-lower="html">
+                            &lt;head&gt; Meta Tags
+                        </button>
+                    </div>
+                    <span class="pill-badge font-mono" id="og-meta-health-badge">Title &amp; Desc Optimal</span>
+                </div>
+
+                <!-- LOWER TAB A: SOCIAL FEEDS -->
+                <div id="og-lower-feeds" class="og-lower-body">
+                    <div class="og-chip-row" id="og-platform-pills">
+                        <button type="button" class="preset-chip-btn active" data-og-plat="linkedin">LinkedIn</button>
+                        <button type="button" class="preset-chip-btn" data-og-plat="twitter">X / Twitter</button>
+                        <button type="button" class="preset-chip-btn" data-og-plat="discord">Discord</button>
+                        <button type="button" class="preset-chip-btn" data-og-plat="slack">Slack</button>
+                        <button type="button" class="preset-chip-btn" data-og-plat="whatsapp">WhatsApp</button>
+                    </div>
+                    <div id="og-feed-preview-mount" class="og-feed-mount"></div>
+                </div>
+
+                <!-- LOWER TAB B: GENERATED HTML META -->
+                <div id="og-lower-html" class="og-lower-body is-hidden">
+                    <div class="terminal-code-window">
+                        <div class="terminal-bar">
+                            <div class="terminal-badge">
+                                <span class="terminal-dot"></span>
+                                <span class="terminal-title">HTML &lt;head&gt; Open Graph &amp; Twitter Card</span>
+                            </div>
+                            <button type="button" class="btn-action-pill highlight" id="og-copy-html-btn">
+                                Copy &lt;meta&gt; Tags
+                            </button>
+                        </div>
+                        <textarea
+                            id="og-meta-code-out"
+                            class="terminal-code-area og-meta-textarea"
+                            readonly
+                            spellcheck="false"
+                        ></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: DESIGNER INSPECTOR -->
+        <aside class="card og-panel og-inspector-col">
+            <div class="tool-tabs" id="og-inspector-tabs">
+                <button type="button" class="section-tab-btn active" data-og-tab="content">1. Copy</button>
+                <button type="button" class="section-tab-btn" data-og-tab="layout">2. Layout</button>
+                <button type="button" class="section-tab-btn" data-og-tab="style">3. Style</button>
+                <button type="button" class="section-tab-btn" data-og-tab="seo">4. Meta</button>
+            </div>
+
+            <div class="og-error-banner is-hidden" id="og-upload-error"></div>
+
+            <!-- TAB 1: COPY & TEMPLATE -->
+            <div id="og-tab-content" class="og-tab-pane">
+                <div class="og-field-block">
+                    <span class="og-label font-mono">LAYOUT (KEEPS YOUR TEXT)</span>
+                    <div id="og-template-grid" class="og-template-grid"></div>
+                </div>
+
+                <div class="og-field-block">
+                    <label class="og-label font-mono" for="og-eyebrow">EYEBROW PILL</label>
+                    <input type="text" id="og-eyebrow" class="handbook-input" placeholder="Optional eyebrow..." />
+                </div>
+
+                <div class="og-field-block">
+                    <div class="og-field-head">
+                        <label class="og-label font-mono" for="og-headline">HEADLINE</label>
+                        <span class="muted-note font-mono">Wrap *words* for accent</span>
+                    </div>
+                    <textarea id="og-headline" class="og-input-textarea font-mono" rows="2"></textarea>
+                </div>
+
+                <div class="og-field-block">
+                    <div class="og-field-head">
+                        <label class="og-label font-mono" for="og-subtitle">SUBTITLE</label>
+                        <span class="muted-note font-mono">Enter = new row · 2× Enter = gap</span>
+                    </div>
+                    <textarea id="og-subtitle" class="og-input-textarea font-mono" rows="3"></textarea>
+
+                    <div class="og-sub-layout-box">
+                        <div class="og-field-2col">
+                            <div class="og-field-block">
+                                <label class="og-sublabel font-mono" for="og-sub-maxlines">Max Rows</label>
+                                <select id="og-sub-maxlines" class="select-studio">
+                                    <option value="0" selected>Unlimited (Auto)</option>
+                                    <option value="1">1 Row</option>
+                                    <option value="2">2 Rows</option>
+                                    <option value="3">3 Rows</option>
+                                    <option value="4">4 Rows</option>
+                                    <option value="5">5 Rows</option>
+                                    <option value="6">6 Rows</option>
+                                    <option value="8">8 Rows</option>
+                                </select>
+                            </div>
+                            <div class="og-field-block">
+                                <label class="og-sublabel font-mono" for="og-sub-align">Align</label>
+                                <select id="og-sub-align" class="select-studio">
+                                    <option value="auto" selected>Match Template</option>
+                                    <option value="left">Left</option>
+                                    <option value="center">Center</option>
+                                    <option value="right">Right</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="og-field-2col">
+                            <div class="og-range-field">
+                                <span class="og-sublabel font-mono"
+                                    >Width: <strong id="og-sub-width-val">92%</strong></span
+                                >
+                                <input
+                                    type="range"
+                                    id="og-sub-width"
+                                    class="volume-slider-custom"
+                                    min="55"
+                                    max="100"
+                                    value="92"
+                                />
+                            </div>
+                            <div class="og-range-field">
+                                <span class="og-sublabel font-mono"
+                                    >Line Gap: <strong id="og-sub-lh-val">1.38</strong></span
+                                >
+                                <input
+                                    type="range"
+                                    id="og-sub-lh"
+                                    class="volume-slider-custom"
+                                    min="1.10"
+                                    max="1.75"
+                                    step="0.02"
+                                    value="1.38"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="og-field-2col">
+                            <div class="og-range-field">
+                                <span class="og-sublabel font-mono"
+                                    >Top Gap: <strong id="og-sub-gap-val">14px</strong></span
+                                >
+                                <input
+                                    type="range"
+                                    id="og-sub-gap"
+                                    class="volume-slider-custom"
+                                    min="4"
+                                    max="36"
+                                    value="14"
+                                />
+                            </div>
+                            <div class="og-field-block">
+                                <label class="og-sublabel font-mono" for="og-sub-weight">Weight</label>
+                                <select id="og-sub-weight" class="select-studio">
+                                    <option value="400">400 Regular</option>
+                                    <option value="500" selected>500 Medium</option>
+                                    <option value="600">600 SemiBold</option>
+                                    <option value="700">700 Bold</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="og-field-2col">
+                    <div class="og-field-block">
+                        <label class="og-label font-mono" for="og-brand">BRAND NAME</label>
+                        <input type="text" id="og-brand" class="handbook-input" />
+                    </div>
+                    <div class="og-field-block">
+                        <label class="og-label font-mono" for="og-domain">DOMAIN</label>
+                        <input type="text" id="og-domain" class="handbook-input" />
+                    </div>
+                </div>
+
+                <div class="og-field-2col">
+                    <div class="og-field-block">
+                        <label class="og-label font-mono" for="og-metatag">RIGHT META</label>
+                        <input type="text" id="og-metatag" class="handbook-input" />
+                    </div>
+                    <div class="og-field-block">
+                        <label class="og-label font-mono" for="og-tags">TAG CHIPS (CSV)</label>
+                        <input type="text" id="og-tags" class="handbook-input" placeholder="WASM, Security, UI" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: LAYOUT, GLASS & MEDIA ASSETS -->
+            <div id="og-tab-layout" class="og-tab-pane is-hidden">
+                <div class="og-field-block">
+                    <span class="og-label font-mono">SAFE-ZONE &amp; GLASS FRAMING</span>
+                    <div class="og-field-2col">
+                        <div class="og-field-block">
+                            <label class="og-sublabel font-mono" for="og-align">Alignment</label>
+                            <select id="og-align" class="select-studio">
+                                <option value="center-safe">Center-Safe</option>
+                                <option value="left-safe">Left-Safe</option>
+                                <option value="split">Split</option>
+                            </select>
+                        </div>
+                        <div class="og-field-block">
+                            <label class="og-sublabel font-mono" for="og-safe-inset"
+                                >Inset: <span id="og-inset-val">12%</span></label
+                            >
+                            <input
+                                type="range"
+                                id="og-safe-inset"
+                                class="volume-slider-custom"
+                                min="6"
+                                max="22"
+                                value="12"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="og-range-field">
+                        <span class="og-sublabel font-mono"
+                            >Content Scale: <strong id="og-scale-val">100%</strong></span
+                        >
+                        <input
+                            type="range"
+                            id="og-content-scale"
+                            class="volume-slider-custom"
+                            min="75"
+                            max="125"
+                            value="100"
+                        />
+                    </div>
+
+                    <label class="feature-toggle-label">
+                        <input type="checkbox" id="og-glass-enabled" class="task-check-custom" checked />
+                        <span>Enable Frosted Glass Card</span>
+                    </label>
+
+                    <div class="og-field-2col">
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Opacity: <strong id="og-glass-op-val">36%</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-glass-op"
+                                class="volume-slider-custom"
+                                min="0"
+                                max="90"
+                                value="36"
+                            />
+                        </div>
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Radius: <strong id="og-glass-rad-val">20px</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-glass-rad"
+                                class="volume-slider-custom"
+                                min="0"
+                                max="36"
+                                value="20"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="og-field-block">
+                    <span class="og-label font-mono">BRAND ICON / LOGO (Max 15 MB)</span>
+                    <div class="og-field-2col">
+                        <select id="og-icon-preset" class="select-studio" aria-label="Brand icon preset">
+                            <option value="everything">Everything Mark</option>
+                            <option value="terminal">Terminal</option>
+                            <option value="shield">Shield</option>
+                            <option value="code">Code Brackets</option>
+                            <option value="sparkles">Sparkles</option>
+                            <option value="globe">Globe</option>
+                            <option value="custom">Custom Uploaded Logo</option>
+                            <option value="none">None</option>
+                        </select>
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono">Size: <strong id="og-icon-sz-val">42px</strong></span>
+                            <input
+                                type="range"
+                                id="og-icon-size"
+                                class="volume-slider-custom"
+                                min="24"
+                                max="72"
+                                value="42"
+                            />
+                        </div>
+                    </div>
+                    <div class="og-upload-row">
+                        <button type="button" class="btn-action-pill" id="og-logo-upload-btn">Upload Logo</button>
+                        <button type="button" class="btn-text-link" id="og-logo-clear-btn">Clear</button>
+                        <input type="file" id="og-logo-file" accept="image/*,.svg" class="visually-hidden" />
+                    </div>
+                </div>
+
+                <div class="og-field-block">
+                    <span class="og-label font-mono">PORTRAIT / PRODUCT MOCKUP (Max 15 MB)</span>
+                    <div class="og-upload-row">
+                        <button type="button" class="btn-action-pill" id="og-portrait-upload-btn">
+                            Upload Portrait / Screenshot
+                        </button>
+                        <button type="button" class="btn-text-link" id="og-portrait-clear-btn">Clear</button>
+                        <input type="file" id="og-portrait-file" accept="image/*,.svg" class="visually-hidden" />
+                    </div>
+
+                    <div class="og-field-2col">
+                        <div class="og-field-block">
+                            <label class="og-sublabel font-mono" for="og-portrait-shape">Shape</label>
+                            <select id="og-portrait-shape" class="select-studio">
+                                <option value="rounded">Rounded</option>
+                                <option value="circle">Circle</option>
+                                <option value="square">Square</option>
+                            </select>
+                        </div>
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Size: <strong id="og-portrait-sz-val">76%</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-portrait-size"
+                                class="volume-slider-custom"
+                                min="45"
+                                max="95"
+                                value="76"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="og-field-2col">
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Tilt: <strong id="og-portrait-tilt-val">3°</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-portrait-tilt"
+                                class="volume-slider-custom"
+                                min="-10"
+                                max="10"
+                                value="3"
+                            />
+                        </div>
+                        <label class="feature-toggle-label">
+                            <input type="checkbox" id="og-portrait-border" class="task-check-custom" checked />
+                            <span>Frame Border</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: PALETTES, BACKDROP & FONTS -->
+            <!-- TAB 3: PALETTES, BACKDROP, BG IMAGE & FONTS -->
+            <div id="og-tab-style" class="og-tab-pane is-hidden">
+                <div class="og-field-block">
+                    <span class="og-label font-mono">COLOR PALETTES</span>
+                    <div id="og-palette-grid" class="og-palette-grid"></div>
+                    <div class="og-color-row">
+                        <label class="og-color-chip">
+                            <input type="color" id="og-col-bg1" />
+                            <span>BG1</span>
+                        </label>
+                        <label class="og-color-chip">
+                            <input type="color" id="og-col-bg2" />
+                            <span>BG2</span>
+                        </label>
+                        <label class="og-color-chip">
+                            <input type="color" id="og-col-bg3" />
+                            <span>BG3</span>
+                        </label>
+                        <label class="og-color-chip">
+                            <input type="color" id="og-col-text" />
+                            <span>Text</span>
+                        </label>
+                        <label class="og-color-chip">
+                            <input type="color" id="og-col-muted" />
+                            <span>Muted</span>
+                        </label>
+                        <label class="og-color-chip">
+                            <input type="color" id="og-col-accent" />
+                            <span>Accent</span>
+                        </label>
+                        <label class="og-color-chip">
+                            <input type="color" id="og-col-card" />
+                            <span>Card</span>
+                        </label>
+                        <label class="og-color-chip">
+                            <input type="color" id="og-col-border" />
+                            <span>Border</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="og-field-block">
+                    <span class="og-label font-mono">BASE BACKDROP &amp; OVERLAY PATTERN</span>
+                    <div class="og-field-2col">
+                        <select id="og-bg-kind" class="select-studio" aria-label="Background style">
+                            <option value="painterly">Painterly Studio</option>
+                            <option value="mesh">Soft Mesh Orbs</option>
+                            <option value="linear">Linear Gradient</option>
+                            <option value="solid">Solid Fill</option>
+                        </select>
+                        <select id="og-pattern" class="select-studio" aria-label="Overlay pattern">
+                            <option value="dots">Dot Matrix</option>
+                            <option value="grid">Blueprint Grid</option>
+                            <option value="stripes">Diagonal Stripes</option>
+                            <option value="spotlight">Top Spotlight</option>
+                            <option value="rings">Target Rings</option>
+                            <option value="none">No Pattern</option>
+                        </select>
+                    </div>
+
+                    <div class="og-range-field is-hidden" id="og-bg-angle-wrap">
+                        <span class="og-sublabel font-mono"
+                            >Gradient Angle: <strong id="og-bg-angle-val">135°</strong></span
+                        >
+                        <input
+                            type="range"
+                            id="og-bg-angle"
+                            class="volume-slider-custom"
+                            min="0"
+                            max="360"
+                            value="135"
+                        />
+                    </div>
+
+                    <div class="og-field-2col">
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono">Pattern: <strong id="og-pat-op-val">18%</strong></span>
+                            <input
+                                type="range"
+                                id="og-pattern-op"
+                                class="volume-slider-custom"
+                                min="0"
+                                max="45"
+                                value="18"
+                            />
+                        </div>
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Film Grain: <strong id="og-grain-val">16%</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-grain"
+                                class="volume-slider-custom"
+                                min="0"
+                                max="40"
+                                value="16"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="og-field-block">
+                    <div class="og-field-head">
+                        <span class="og-label font-mono">BACKGROUND IMAGE / SCREENSHOT</span>
+                        <span class="muted-note font-mono" id="og-bg-status">None</span>
+                    </div>
+                    <div class="og-upload-row">
+                        <button type="button" class="btn-action-pill" id="og-bg-upload-btn">
+                            Upload BG Screenshot / Photo
+                        </button>
+                        <button type="button" class="btn-text-link" id="og-bg-clear-btn">Clear</button>
+                        <input type="file" id="og-bg-file" accept="image/*" class="visually-hidden" />
+                    </div>
+                    <div class="og-field-2col">
+                        <div class="og-field-block">
+                            <label class="og-sublabel font-mono" for="og-bg-fit">Image Fit</label>
+                            <select id="og-bg-fit" class="select-studio">
+                                <option value="cover">Cover (Fill Canvas)</option>
+                                <option value="contain">Contain (Whole Image)</option>
+                                <option value="inset">Inset Showcase Frame</option>
+                                <option value="fill">Stretch (Exact Fit)</option>
+                            </select>
+                        </div>
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Image Opacity: <strong id="og-bg-op-val">50%</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-bg-opacity"
+                                class="volume-slider-custom"
+                                min="0"
+                                max="100"
+                                value="50"
+                            />
+                        </div>
+                    </div>
+                    <div class="og-field-2col">
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Image Scale: <strong id="og-bg-scale-val">100%</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-bg-scale"
+                                class="volume-slider-custom"
+                                min="50"
+                                max="150"
+                                value="100"
+                            />
+                        </div>
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Vertical Shift: <strong id="og-bg-posy-val">0%</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-bg-posy"
+                                class="volume-slider-custom"
+                                min="-50"
+                                max="50"
+                                value="0"
+                            />
+                        </div>
+                    </div>
+                    <div class="og-field-2col">
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono">BG Blur: <strong id="og-bg-blur-val">3px</strong></span>
+                            <input
+                                type="range"
+                                id="og-bg-blur"
+                                class="volume-slider-custom"
+                                min="0"
+                                max="24"
+                                value="3"
+                            />
+                        </div>
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono">Dark Dim: <strong id="og-bg-dim-val">30%</strong></span>
+                            <input
+                                type="range"
+                                id="og-bg-dim"
+                                class="volume-slider-custom"
+                                min="0"
+                                max="85"
+                                value="30"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="og-field-block">
+                    <span class="og-label font-mono">TYPOGRAPHY</span>
+                    <div class="og-field-2col">
+                        <div class="og-field-block">
+                            <label class="og-sublabel font-mono" for="og-title-font">Headline Font</label>
+                            <select id="og-title-font" class="select-studio" aria-label="Headline font"></select>
+                        </div>
+                        <div class="og-field-block">
+                            <label class="og-sublabel font-mono" for="og-body-font">Body Font</label>
+                            <select id="og-body-font" class="select-studio" aria-label="Body font"></select>
+                        </div>
+                    </div>
+
+                    <div class="og-field-2col">
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono">Title: <strong id="og-title-sz-val">62px</strong></span>
+                            <input
+                                type="range"
+                                id="og-title-size"
+                                class="volume-slider-custom"
+                                min="34"
+                                max="108"
+                                value="62"
+                            />
+                        </div>
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Subtitle: <strong id="og-body-sz-val">23px</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-body-size"
+                                class="volume-slider-custom"
+                                min="14"
+                                max="40"
+                                value="23"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="og-field-2col">
+                        <div class="og-range-field">
+                            <span class="og-sublabel font-mono"
+                                >Line Height: <strong id="og-title-lh-val">1.08</strong></span
+                            >
+                            <input
+                                type="range"
+                                id="og-title-lh"
+                                class="volume-slider-custom"
+                                min="0.95"
+                                max="1.4"
+                                step="0.02"
+                                value="1.08"
+                            />
+                        </div>
+                        <select id="og-title-weight" class="select-studio" aria-label="Headline weight">
+                            <option value="500">Weight 500 (Medium)</option>
+                            <option value="600">Weight 600 (SemiBold)</option>
+                            <option value="700">Weight 700 (Bold)</option>
+                            <option value="800" selected>Weight 800 (ExtraBold)</option>
+                            <option value="900">Weight 900 (Black)</option>
+                        </select>
+                    </div>
+
+                    <label class="feature-toggle-label">
+                        <input type="checkbox" id="og-text-shadow" class="task-check-custom" />
+                        <span>Text Drop Shadow</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- TAB 4: OPEN GRAPH & TWITTER SEO FIELDS -->
+            <div id="og-tab-seo" class="og-tab-pane is-hidden">
+                <div class="og-field-head">
+                    <span class="og-label font-mono">HTML META ATTRIBUTES</span>
+                    <button type="button" class="btn-action-pill" id="og-sync-seo-btn">Sync From Card</button>
+                </div>
+
+                <div class="og-field-block">
+                    <label class="og-sublabel font-mono" for="og-seo-sitename">og:site_name</label>
+                    <input type="text" id="og-seo-sitename" class="handbook-input" />
+                </div>
+                <div class="og-field-block">
+                    <label class="og-sublabel font-mono" for="og-seo-title">og:title (Ideal ≤ 60 chars)</label>
+                    <input type="text" id="og-seo-title" class="handbook-input" />
+                </div>
+                <div class="og-field-block">
+                    <label class="og-sublabel font-mono" for="og-seo-desc">og:description (Ideal ≤ 155 chars)</label>
+                    <textarea id="og-seo-desc" class="og-input-textarea font-mono" rows="2"></textarea>
+                </div>
+                <div class="og-field-block">
+                    <label class="og-sublabel font-mono" for="og-seo-url">og:url (Canonical URL)</label>
+                    <input type="url" id="og-seo-url" class="handbook-input" />
+                </div>
+                <div class="og-field-block">
+                    <label class="og-sublabel font-mono" for="og-seo-imgurl">og:image (Absolute HTTPS URL)</label>
+                    <input type="url" id="og-seo-imgurl" class="handbook-input" />
+                </div>
+                <div class="og-field-block">
+                    <label class="og-sublabel font-mono" for="og-seo-alt">og:image:alt</label>
+                    <input type="text" id="og-seo-alt" class="handbook-input" />
+                </div>
+
+                <div class="og-field-2col">
+                    <div class="og-field-block">
+                        <label class="og-sublabel font-mono" for="og-seo-type">og:type</label>
+                        <select id="og-seo-type" class="select-studio">
+                            <option value="website">website</option>
+                            <option value="article">article</option>
+                            <option value="profile">profile</option>
+                        </select>
+                    </div>
+                    <div class="og-field-block">
+                        <label class="og-sublabel font-mono" for="og-seo-twcard">twitter:card</label>
+                        <select id="og-seo-twcard" class="select-studio">
+                            <option value="summary_large_image">summary_large_image</option>
+                            <option value="summary">summary</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="og-field-2col">
+                    <div class="og-field-block">
+                        <label class="og-sublabel font-mono" for="og-seo-locale">og:locale</label>
+                        <input type="text" id="og-seo-locale" class="handbook-input" />
+                    </div>
+                    <div class="og-field-block">
+                        <label class="og-sublabel font-mono" for="og-seo-twhandle">twitter:site / creator</label>
+                        <input type="text" id="og-seo-twhandle" class="handbook-input" placeholder="@handle" />
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>

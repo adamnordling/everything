@@ -1,0 +1,146 @@
+<div class="rp-studio">
+    <div class="card tool-head">
+        <div>
+            <h1>Dice &amp; Random Picker</h1>
+            <p class="tool-sub">
+                Dice, spin wheel, coin, numbers, lists, cards and a magic 8-ball. Fair results from your browser's
+                secure random generator.
+            </p>
+        </div>
+        <button type="button" class="btn-action-pill" id="rp-mute" aria-pressed="false"></button>
+        <div class="tool-tabs" id="rp-tabs" role="tablist">
+            <button type="button" data-tab="dice">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                    <circle cx="8.5" cy="8.5" r="1" fill="currentColor"></circle>
+                    <circle cx="15.5" cy="15.5" r="1" fill="currentColor"></circle>
+                    <circle cx="12" cy="12" r="1" fill="currentColor"></circle></svg
+                ><span>Dice</span>
+            </button>
+            <button type="button" data-tab="wheel">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <circle cx="12" cy="12" r="2"></circle>
+                    <line x1="12" y1="3" x2="12" y2="10"></line>
+                    <line x1="12" y1="14" x2="12" y2="21"></line>
+                    <line x1="3" y1="12" x2="10" y2="12"></line>
+                    <line x1="14" y1="12" x2="21" y2="12"></line></svg
+                ><span>Wheel</span>
+            </button>
+            <button type="button" data-tab="coin">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <circle cx="12" cy="12" r="5.5"></circle></svg
+                ><span>Coin</span>
+            </button>
+            <button type="button" data-tab="numbers">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <line x1="4" y1="9" x2="20" y2="9"></line>
+                    <line x1="4" y1="15" x2="20" y2="15"></line>
+                    <line x1="10" y1="3" x2="8" y2="21"></line>
+                    <line x1="16" y1="3" x2="14" y2="21"></line></svg
+                ><span>Numbers</span>
+            </button>
+            <button type="button" data-tab="lists">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <line x1="9" y1="6" x2="20" y2="6"></line>
+                    <line x1="9" y1="12" x2="20" y2="12"></line>
+                    <line x1="9" y1="18" x2="20" y2="18"></line>
+                    <circle cx="4.5" cy="6" r="1" fill="currentColor"></circle>
+                    <circle cx="4.5" cy="12" r="1" fill="currentColor"></circle>
+                    <circle cx="4.5" cy="18" r="1" fill="currentColor"></circle></svg
+                ><span>Lists &amp; teams</span>
+            </button>
+            <button type="button" data-tab="cards">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <rect x="4" y="5" width="11" height="15" rx="2" transform="rotate(-8 9.5 12.5)"></rect>
+                    <rect x="9" y="4" width="11" height="15" rx="2" transform="rotate(8 14.5 11.5)"></rect></svg
+                ><span>Cards</span>
+            </button>
+            <button type="button" data-tab="oracle">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <circle cx="12" cy="10.5" r="3.2"></circle>
+                    <path d="M8 17c1.2-1 2.4-1.4 4-1.4s2.8.4 4 1.4"></path></svg
+                ><span>Decide</span>
+            </button>
+        </div>
+    </div>
+    <div class="rp-pane" data-pane="dice"></div>
+    <div class="rp-pane rp-pane-split" data-pane="wheel"></div>
+    <div class="rp-pane" data-pane="coin"></div>
+    <div class="rp-pane" data-pane="numbers"></div>
+    <div class="rp-pane" data-pane="lists"></div>
+    <div class="rp-pane" data-pane="cards"></div>
+    <div class="rp-pane" data-pane="oracle"></div>
+</div>

@@ -1,0 +1,306 @@
+import { copyText, req, el, debounce } from '../../core/dom';
+import {
+    ACTIONS,
+    DIFF_MAX_LINES,
+    diffLines,
+    formatDuration,
+    lorem,
+    textStats,
+    type LoremFormat,
+    type LoremUnit
+} from './textHelpers';
+import template from './textToolsView.html?raw';
+import { initRegex } from './regex';
+import './textTools.css';
+
+const PREFS_KEY = 'everything:text-tools:v1';
+const TABS = ['count', 'lorem', 'convert', 'diff', 'regex'] as const;
+type Tab = (typeof TABS)[number];
+
+const LIMITS: [string, number][] = [
+    ['X / Twitter post', 280],
+    ['SMS (1 segment)', 160],
+    ['Meta title', 60],
+    ['Meta description', 160],
+    ['Instagram caption', 2200],
+    ['LinkedIn post', 3000]
+];
+
+interface Prefs {
+    tab: Tab;
+    n: number;
+    unit: LoremUnit;
+    fmt: LoremFormat;
+    classic: boolean;
+}
+
+const DEFAULTS: Prefs = { tab: 'count', n: 3, unit: 'paragraphs', fmt: 'text', classic: true };
+
+function loadPrefs(): Prefs {
+    try {
+        const r: unknown = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null');
+        if (typeof r !== 'object' || r === null) return { ...DEFAULTS };
+        const o = r as Record<string, unknown>;
+        const tab = TABS.find(t => t === o['tab']) ?? DEFAULTS.tab;
+        const unit = o['unit'] === 'sentences' || o['unit'] === 'words' ? o['unit'] : 'paragraphs';
+        const fmt = o['fmt'] === 'html' || o['fmt'] === 'list' ? o['fmt'] : 'text';
+        const n =
+            typeof o['n'] === 'number' && Number.isFinite(o['n'])
+                ? Math.max(1, Math.min(200, Math.round(o['n'])))
+                : DEFAULTS.n;
+        return { tab, n, unit, fmt, classic: o['classic'] !== false };
+    } catch {
+        return { ...DEFAULTS };
+    }
+}
+
+let isInitialized = false;
+
+export function initTextTools(): void {
+    const stage = document.getElementById('view-tool-text-tools');
+    if (!stage || isInitialized) return;
+    isInitialized = true;
+    if (!stage.hasChildNodes()) stage.innerHTML = template;
+
+    const prefs = loadPrefs();
+    const save = (): void => {
+        try {
+            localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+        } catch {
+            // Storage unavailable.
+        }
+    };
+
+    const tabs = stage.querySelectorAll<HTMLButtonElement>('#tt-tabs button');
+    const panes = stage.querySelectorAll<HTMLElement>('[data-pane]');
+    const showTab = (tab: Tab): void => {
+        prefs.tab = tab;
+        tabs.forEach(b => b.classList.toggle('active', b.dataset['tab'] === tab));
+        panes.forEach(p => {
+            p.hidden = p.dataset['pane'] !== tab;
+        });
+        save();
+    };
+    tabs.forEach(b => {
+        b.addEventListener('click', () => {
+            showTab(TABS.find(t => t === b.dataset['tab']) ?? 'count');
+        });
+    });
+
+    // --- Counter ---
+    const countIn = req<HTMLTextAreaElement>('#tt-count-in', stage);
+    const statsEl = req('#tt-stats', stage);
+    const limitsEl = req('#tt-limits', stage);
+    const kwEl = req('#tt-keywords', stage);
+    const n = (v: number): string => v.toLocaleString('en-US');
+
+    const renderCount = (): void => {
+        const text = countIn.value;
+        const s = textStats(text);
+        const cells: [string, string][] = [
+            ['Words', n(s.words)],
+            ['Characters', n(s.chars)],
+            ['No spaces', n(s.charsNoSpaces)],
+            ['Sentences', n(s.sentences)],
+            ['Paragraphs', n(s.paragraphs)],
+            ['Lines', n(s.lines)],
+            ['Unique words', n(s.unique)],
+            ['Avg word length', s.avgWord.toFixed(1)],
+            ['Reading time', formatDuration(s.readMin)],
+            ['Speaking time', formatDuration(s.speakMin)],
+            ['Size', `${n(s.bytes)} bytes`],
+            ['Longest word', s.longest || '—']
+        ];
+        statsEl.replaceChildren(
+            ...cells.map(([k, v]) => {
+                const c = el('div', 'tt-stat');
+                c.append(el('strong', 'font-mono', v), el('span', '', k));
+                return c;
+            })
+        );
+        limitsEl.replaceChildren(
+            ...LIMITS.map(([name, max]) => {
+                const row = el('div', 'tt-limit');
+                const over = s.chars > max;
+                const head = el('div', 'tt-limit-head');
+                head.append(
+                    el('span', '', name),
+                    el('span', `font-mono${over ? ' is-over' : ''}`, `${n(s.chars)} / ${n(max)}`)
+                );
+                const bar = el('div', 'tt-bar-track');
+                const fill = el('i', over ? 'is-over' : '');
+                fill.style.width = `${Math.min(100, (s.chars / max) * 100)}%`;
+                bar.appendChild(fill);
+                row.append(head, bar);
+                return row;
+            })
+        );
+        if (s.keywords.length === 0)
+            kwEl.replaceChildren(el('p', 'tt-muted', 'Keywords appear once you add some text.'));
+        else {
+            const top = s.keywords[0].count;
+            kwEl.replaceChildren(
+                ...s.keywords.map(k => {
+                    const row = el('div', 'tt-kw');
+                    const bar = el('i');
+                    bar.style.width = `${(k.count / top) * 100}%`;
+                    row.append(
+                        el('span', '', k.word),
+                        el('span', 'font-mono', `${k.count} · ${((k.count / s.words) * 100).toFixed(1)}%`),
+                        bar
+                    );
+                    return row;
+                })
+            );
+        }
+    };
+    const renderCountSoon = debounce(renderCount, 120);
+    countIn.addEventListener('input', renderCountSoon);
+    req('#tt-count-clear', stage).addEventListener('click', () => {
+        countIn.value = '';
+        renderCount();
+    });
+    req('#tt-count-paste', stage).addEventListener('click', () => {
+        navigator.clipboard
+            .readText()
+            .then(t => {
+                countIn.value = t.slice(0, countIn.maxLength);
+                renderCount();
+            })
+            .catch(() => {
+                countIn.focus();
+            });
+    });
+
+    // --- Lorem ---
+    const loN = req<HTMLInputElement>('#tt-lo-n', stage);
+    const loUnit = req<HTMLSelectElement>('#tt-lo-unit', stage);
+    const loFmt = req<HTMLSelectElement>('#tt-lo-fmt', stage);
+    const loStart = req<HTMLInputElement>('#tt-lo-start', stage);
+    const loOut = req<HTMLTextAreaElement>('#tt-lo-out', stage);
+    const loInfo = req('#tt-lo-info', stage);
+    loN.value = String(prefs.n);
+    loUnit.value = prefs.unit;
+    loFmt.value = prefs.fmt;
+    loStart.checked = prefs.classic;
+
+    const renderLorem = (): void => {
+        loOut.value = lorem(prefs.n, prefs.unit, prefs.fmt, prefs.classic);
+        const s = textStats(loOut.value);
+        loInfo.textContent = `${n(s.words)} WORDS · ${n(loOut.value.length)} CHARACTERS`;
+    };
+    const readLorem = (): void => {
+        prefs.n = Math.max(1, Math.min(prefs.unit === 'words' ? 2000 : 200, Math.floor(Number(loN.value) || 1)));
+        prefs.unit = loUnit.value === 'sentences' || loUnit.value === 'words' ? loUnit.value : 'paragraphs';
+        prefs.fmt = loFmt.value === 'html' || loFmt.value === 'list' ? loFmt.value : 'text';
+        prefs.classic = loStart.checked;
+        save();
+        renderLorem();
+    };
+    [loN, loUnit, loFmt, loStart].forEach(i => {
+        i.addEventListener('input', readLorem);
+    });
+    loN.addEventListener('blur', () => {
+        loN.value = String(prefs.n);
+    });
+    req('#tt-lo-regen', stage).addEventListener('click', renderLorem);
+    const loCopy = req('#tt-lo-copy', stage);
+    loCopy.addEventListener('click', () => {
+        copyText(loOut.value, loCopy);
+    });
+
+    // --- Convert & clean ---
+    const cvIn = req<HTMLTextAreaElement>('#tt-cv-in', stage);
+    const cvOut = req<HTMLTextAreaElement>('#tt-cv-out', stage);
+    const cvLabel = req('#tt-cv-label', stage);
+    const cvActions = req('#tt-cv-actions', stage);
+    for (const group of Array.from(new Set(ACTIONS.map(a => a.group)))) {
+        const wrap = el('div', 'tt-action-group');
+        wrap.appendChild(el('span', 'tt-label-top', group.toUpperCase()));
+        const row = el('div', 'tt-action-row');
+        for (const a of ACTIONS.filter(x => x.group === group)) {
+            const b = el('button', 'btn-action-pill', a.label);
+            b.type = 'button';
+            b.addEventListener('click', () => {
+                cvOut.value = a.run(cvIn.value);
+                cvLabel.textContent = `RESULT · ${a.label}`;
+            });
+            row.appendChild(b);
+        }
+        wrap.appendChild(row);
+        cvActions.appendChild(wrap);
+    }
+    req('#tt-cv-clear', stage).addEventListener('click', () => {
+        cvIn.value = '';
+        cvOut.value = '';
+        cvLabel.textContent = 'RESULT';
+    });
+    req('#tt-cv-use', stage).addEventListener('click', () => {
+        if (cvOut.value) cvIn.value = cvOut.value;
+    });
+    const cvCopy = req('#tt-cv-copy', stage);
+    cvCopy.addEventListener('click', () => {
+        copyText(cvOut.value, cvCopy);
+    });
+
+    // --- Diff ---
+    const dfA = req<HTMLTextAreaElement>('#tt-df-a', stage);
+    const dfB = req<HTMLTextAreaElement>('#tt-df-b', stage);
+    const dfWs = req<HTMLInputElement>('#tt-df-ws', stage);
+    const dfCase = req<HTMLInputElement>('#tt-df-case', stage);
+    const dfOnly = req<HTMLInputElement>('#tt-df-only', stage);
+    const dfOut = req('#tt-df-out', stage);
+    const dfSum = req('#tt-df-sum', stage);
+
+    const renderDiff = (): void => {
+        const a = dfA.value === '' ? [] : dfA.value.split(/\r\n|\r|\n/);
+        const b = dfB.value === '' ? [] : dfB.value.split(/\r\n|\r|\n/);
+        if (a.length === 0 && b.length === 0) {
+            dfSum.textContent = 'DIFFERENCES';
+            dfOut.replaceChildren(el('p', 'tt-muted', 'Paste two versions of a text to compare them line by line.'));
+            return;
+        }
+        if (a.length > DIFF_MAX_LINES || b.length > DIFF_MAX_LINES) {
+            dfSum.textContent = 'DIFFERENCES';
+            dfOut.replaceChildren(
+                el('p', 'tt-muted', `Each side is limited to ${n(DIFF_MAX_LINES)} lines for the comparison.`)
+            );
+            return;
+        }
+        const norm = (s: string): string => {
+            let r = dfWs.checked ? s.replace(/\s+/g, ' ').trim() : s;
+            if (dfCase.checked) r = r.toLowerCase();
+            return r;
+        };
+        const rows = diffLines(a, b, norm);
+        const added = rows.filter(r => r.type === 'add').length;
+        const removed = rows.filter(r => r.type === 'del').length;
+        dfSum.textContent = added + removed === 0 ? 'IDENTICAL' : `+${n(added)} ADDED · −${n(removed)} REMOVED`;
+        const shown = (dfOnly.checked ? rows.filter(r => r.type !== 'same') : rows).slice(0, 5000);
+        const frag = document.createDocumentFragment();
+        for (const r of shown) {
+            const line = el('div', `tt-dl is-${r.type}`);
+            line.append(
+                el('span', 'tt-dn', r.a === null ? '' : String(r.a)),
+                el('span', 'tt-dn', r.b === null ? '' : String(r.b)),
+                el('span', 'tt-ds', r.type === 'add' ? '+' : r.type === 'del' ? '−' : ''),
+                el('span', 'tt-dt', r.text)
+            );
+            frag.appendChild(line);
+        }
+        dfOut.replaceChildren(frag);
+    };
+    const renderDiffSoon = debounce(renderDiff, 200);
+    [dfA, dfB].forEach(i => {
+        i.addEventListener('input', renderDiffSoon);
+    });
+    [dfWs, dfCase, dfOnly].forEach(i => {
+        i.addEventListener('change', renderDiff);
+    });
+
+    initRegex(stage);
+    showTab(prefs.tab);
+    renderCount();
+    renderLorem();
+    renderDiff();
+}

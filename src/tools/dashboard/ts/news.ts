@@ -17,11 +17,11 @@ import {
     type Feed
 } from './newsStore';
 
-const TAB_KEY = 'everything_news_tab';
-const SESSION_KEY = 'everything_news_session';
-const READ_KEY = 'everything_news_read';
+const TAB_KEY = 'everything:news:tab:v1';
+const SESSION_KEY = 'everything:news:session:v1';
+const READ_KEY = 'everything:news:read:v1';
 const READ_LIMIT = 500;
-const FOLDED_KEY = 'everything_news_folded';
+const FOLDED_KEY = 'everything:news:folded:v1';
 const FOLDED_LIMIT = 2000;
 const COMMENT_PAGE = 10;
 const MAX_INDENT = 4;

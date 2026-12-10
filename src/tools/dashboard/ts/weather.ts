@@ -188,9 +188,9 @@ export function initWeather(): void {
     const lonInput = document.getElementById('coord-lon-input') as HTMLInputElement | null;
     const nameInput = document.getElementById('coord-name-input') as HTMLInputElement | null;
 
-    let lat = parseFloat(localStorage.getItem('wx_lat') || '59.3293');
-    let lon = parseFloat(localStorage.getItem('wx_lon') || '18.0686');
-    let locName = localStorage.getItem('wx_city') || 'Stockholm, SE';
+    let lat = parseFloat(localStorage.getItem('everything:weather:lat:v1') || '59.3293');
+    let lon = parseFloat(localStorage.getItem('everything:weather:lon:v1') || '18.0686');
+    let locName = localStorage.getItem('everything:weather:city:v1') || 'Stockholm, SE';
 
     if (locPill) locPill.textContent = locName;
 
@@ -301,9 +301,9 @@ export function initWeather(): void {
         const newCity = nameInput?.value.trim() || `${newLat.toFixed(2)}, ${newLon.toFixed(2)}`;
 
         if (!isNaN(newLat) && !isNaN(newLon)) {
-            localStorage.setItem('wx_lat', String(newLat));
-            localStorage.setItem('wx_lon', String(newLon));
-            localStorage.setItem('wx_city', newCity);
+            localStorage.setItem('everything:weather:lat:v1', String(newLat));
+            localStorage.setItem('everything:weather:lon:v1', String(newLon));
+            localStorage.setItem('everything:weather:city:v1', newCity);
 
             lat = newLat;
             lon = newLon;
@@ -352,10 +352,12 @@ export function initWeather(): void {
             const data = (await res.json()) as WxResponse;
 
             if (data.daily.sunset[0]) {
-                localStorage.setItem('cached_sunset', data.daily.sunset[0]);
-                if (data.daily.sunrise[0]) localStorage.setItem('cached_sunrise', data.daily.sunrise[0]);
-                if (data.daily.sunrise[1]) localStorage.setItem('cached_sunrise_next', data.daily.sunrise[1]);
-                if (data.daily.sunset[1]) localStorage.setItem('cached_sunset_next', data.daily.sunset[1]);
+                localStorage.setItem('everything:weather:sunset:v1', data.daily.sunset[0]);
+                if (data.daily.sunrise[0]) localStorage.setItem('everything:weather:sunrise:v1', data.daily.sunrise[0]);
+                if (data.daily.sunrise[1])
+                    localStorage.setItem('everything:weather:sunrise-next:v1', data.daily.sunrise[1]);
+                if (data.daily.sunset[1])
+                    localStorage.setItem('everything:weather:sunset-next:v1', data.daily.sunset[1]);
                 window.dispatchEvent(new CustomEvent('sunset-updated'));
             }
 

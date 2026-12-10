@@ -689,7 +689,7 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
 
     function loadDeadlineMap(): Record<string, string[] | undefined> {
         const deadlineMap: Record<string, string[] | undefined> = {};
-        const saved = localStorage.getItem('everything_deadlines_v2');
+        const saved = localStorage.getItem('everything:deadlines:v1');
         if (saved) {
             try {
                 const list = JSON.parse(saved) as Array<{ title: string; dueDate: string }>;
@@ -707,7 +707,7 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
 
     function loadRoutineMap(): Record<string, { done: number; total: number } | undefined> {
         const map: Record<string, { done: number; total: number } | undefined> = {};
-        const saved = localStorage.getItem('everything_habits_v2');
+        const saved = localStorage.getItem('everything:routines:v1');
         if (!saved) return map;
         try {
             const parsed: unknown = JSON.parse(saved);

@@ -1,0 +1,166 @@
+<div class="sc-studio">
+    <div class="card tool-head">
+        <div>
+            <h1>Subnet Calculator</h1>
+            <p class="tool-sub">
+                IPv4 and IPv6 subnet calculator, splitter, VLSM planner and CIDR aggregator. Runs locally.
+            </p>
+        </div>
+        <div class="tool-tabs" id="sc-tabs" role="tablist">
+            <button type="button" data-tab="calc">Calculator</button>
+            <button type="button" data-tab="split">Split</button>
+            <button type="button" data-tab="vlsm">VLSM</button>
+            <button type="button" data-tab="agg">Aggregate</button>
+            <button type="button" data-tab="sheet">Cheat sheet</button>
+        </div>
+    </div>
+
+    <!-- CALCULATOR -->
+    <div class="sc-tab" data-pane="calc">
+        <div class="card sc-panel">
+            <label class="sc-label-top" for="sc-calc-in">IP ADDRESS / CIDR</label>
+            <input
+                id="sc-calc-in"
+                class="input-field sc-input"
+                type="text"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="192.168.1.10/24   ·   10.0.0.0 255.255.0.0   ·   2001:db8::/32"
+            />
+            <div class="sc-chips" id="sc-calc-examples"></div>
+            <p class="sc-error" id="sc-calc-err" role="alert"></p>
+        </div>
+        <div id="sc-calc-out" class="sc-tab" hidden>
+            <div class="card sc-panel" id="sc-calc-hero"></div>
+            <div class="sc-two">
+                <div class="card sc-panel">
+                    <span class="sc-label-top">DETAILS</span>
+                    <dl class="sc-dl" id="sc-calc-rows"></dl>
+                </div>
+                <div class="sc-col">
+                    <div class="card sc-panel">
+                        <span class="sc-label-top">BINARY</span>
+                        <div id="sc-calc-bin"></div>
+                    </div>
+                    <div class="card sc-panel">
+                        <span class="sc-label-top">IS AN ADDRESS INSIDE THIS NETWORK?</span>
+                        <input
+                            id="sc-contains-in"
+                            class="input-field sc-input"
+                            type="text"
+                            spellcheck="false"
+                            autocomplete="off"
+                            placeholder="Paste an IP to test"
+                        />
+                        <p class="sc-verdict" id="sc-contains-out"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SPLIT -->
+    <div class="sc-tab" data-pane="split" hidden>
+        <div class="card sc-panel">
+            <div class="sc-form">
+                <label class="sc-field sc-grow"
+                    ><span>Network to split</span
+                    ><input
+                        id="sc-sp-in"
+                        class="input-field sc-input"
+                        type="text"
+                        spellcheck="false"
+                        autocomplete="off"
+                        placeholder="10.0.0.0/16"
+                /></label>
+                <label class="sc-field"
+                    ><span>New prefix</span
+                    ><input id="sc-sp-prefix" class="input-field" type="number" min="0" max="128" inputmode="numeric"
+                /></label>
+            </div>
+            <div class="sc-chips" id="sc-sp-quick"></div>
+            <p class="sc-error" id="sc-sp-err" role="alert"></p>
+        </div>
+        <div class="card sc-panel" id="sc-sp-card" hidden>
+            <div class="sc-bar">
+                <span class="sc-label-top" id="sc-sp-sum"></span
+                ><button type="button" class="btn-action-pill" id="sc-sp-copy">Copy table</button>
+            </div>
+            <div class="sc-table-wrap" id="sc-sp-out"></div>
+        </div>
+    </div>
+
+    <!-- VLSM -->
+    <div class="sc-tab" data-pane="vlsm" hidden>
+        <div class="card sc-panel">
+            <label class="sc-field"
+                ><span>Parent network (IPv4)</span
+                ><input
+                    id="sc-vl-in"
+                    class="input-field sc-input"
+                    type="text"
+                    spellcheck="false"
+                    autocomplete="off"
+                    placeholder="192.168.0.0/24"
+            /></label>
+            <label class="sc-field"
+                ><span>Subnets needed: one per line, "name, hosts"</span>
+                <textarea
+                    id="sc-vl-reqs"
+                    class="input-field sc-area"
+                    spellcheck="false"
+                    placeholder="Office, 60&#10;Servers, 25&#10;Guests, 10&#10;Point-to-point, 2"
+                ></textarea>
+            </label>
+            <p class="sc-hint">
+                Subnets are allocated largest first to waste as little space as possible. Each reserves a network and a
+                broadcast address.
+            </p>
+            <p class="sc-error" id="sc-vl-err" role="alert"></p>
+        </div>
+        <div class="card sc-panel" id="sc-vl-card" hidden>
+            <div class="sc-bar">
+                <span class="sc-label-top" id="sc-vl-sum"></span
+                ><button type="button" class="btn-action-pill" id="sc-vl-copy">Copy table</button>
+            </div>
+            <div class="sc-table-wrap" id="sc-vl-out"></div>
+        </div>
+    </div>
+
+    <!-- AGGREGATE -->
+    <div class="sc-tab" data-pane="agg" hidden>
+        <div class="sc-two">
+            <div class="card sc-panel">
+                <label class="sc-field"
+                    ><span>CIDR blocks, IPs or ranges: one per line</span>
+                    <textarea
+                        id="sc-ag-in"
+                        class="input-field sc-area sc-area-lg"
+                        spellcheck="false"
+                        placeholder="10.0.0.0/24&#10;10.0.1.0/24&#10;192.168.0.5 - 192.168.0.77&#10;2001:db8::/33"
+                    ></textarea>
+                </label>
+                <p class="sc-hint">
+                    Overlapping and adjacent blocks are merged. A range like <code>a - b</code> becomes the smallest
+                    list of CIDR blocks that covers it.
+                </p>
+            </div>
+            <div class="card sc-panel">
+                <div class="sc-bar">
+                    <span class="sc-label-top" id="sc-ag-sum">RESULT</span
+                    ><button type="button" class="btn-action-pill" id="sc-ag-copy">Copy</button>
+                </div>
+                <textarea id="sc-ag-out" class="input-field sc-area sc-area-lg" readonly spellcheck="false"></textarea>
+                <div id="sc-ag-notes" class="sc-notes"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHEAT SHEET -->
+    <div class="sc-tab" data-pane="sheet" hidden>
+        <div class="card sc-panel">
+            <span class="sc-label-top">IPV4 PREFIX REFERENCE</span>
+            <div class="sc-table-wrap sc-sheet" id="sc-sheet"></div>
+        </div>
+    </div>
+</div>

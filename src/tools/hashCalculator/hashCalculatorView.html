@@ -1,0 +1,369 @@
+<div class="hc-studio-container">
+    <!-- TOP HERO & MODE BAR -->
+    <div class="card tool-head">
+        <div>
+            <h1>Hash &amp; Checksum Calculator</h1>
+            <p class="tool-sub">
+                100% Local Web Crypto &amp; Streaming Worker · SHA-256/384/512/1, MD5, CRC32, ISO Verify &amp; _headers
+                CSP
+            </p>
+        </div>
+
+        <div class="tool-tabs" id="hc-mode-tabs">
+            <button type="button" class="section-tab-btn active" data-hc-mode="text">1. Text &amp; Batch</button>
+            <button type="button" class="section-tab-btn" data-hc-mode="file">2. File &amp; ISO Verify</button>
+            <button type="button" class="section-tab-btn" data-hc-mode="csp">3. CSP &lt;head&gt; &amp; SRI</button>
+            <button type="button" class="section-tab-btn" data-hc-mode="hmac">4. HMAC &amp; KDF</button>
+            <button type="button" class="section-tab-btn" data-hc-mode="secrets">5. Identify &amp; Secrets</button>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         MODE 1: TEXT & BATCH HASHER
+         ======================================================================= -->
+    <div id="hc-pane-text" class="hc-pane">
+        <div class="card hc-panel">
+            <div class="hc-toolbar">
+                <div class="hc-controls-group">
+                    <span class="hc-label font-mono">INPUT:</span>
+                    <select id="hc-text-in-enc" class="select-studio" aria-label="Input encoding">
+                        <option value="utf8" selected>UTF-8 Text</option>
+                        <option value="hex">Hex Bytes</option>
+                        <option value="base64">Base64</option>
+                    </select>
+                    <select id="hc-text-nl" class="select-studio" aria-label="Newline mode">
+                        <option value="preserve" selected>Newlines: As Typed</option>
+                        <option value="lf">Normalize LF (\n)</option>
+                        <option value="crlf">Normalize CRLF (\r\n)</option>
+                        <option value="trim">Trim Trailing Newline</option>
+                    </select>
+                    <label class="feature-toggle-label">
+                        <input type="checkbox" id="hc-batch-lines-check" class="task-check-custom" />
+                        <span>Batch Line-by-Line</span>
+                    </label>
+                </div>
+
+                <div class="hc-controls-group">
+                    <span class="hc-label font-mono">OUTPUT FORMAT:</span>
+                    <div class="hc-fmt-pills" id="hc-out-fmt-pills">
+                        <button type="button" class="preset-chip-btn active" data-hc-fmt="hex">hex</button>
+                        <button type="button" class="preset-chip-btn" data-hc-fmt="HEX">HEX</button>
+                        <button type="button" class="preset-chip-btn" data-hc-fmt="base64">Base64</button>
+                        <button type="button" class="preset-chip-btn" data-hc-fmt="base64url">Base64URL</button>
+                        <button type="button" class="preset-chip-btn" data-hc-fmt="sri">SRI</button>
+                        <button type="button" class="preset-chip-btn" data-hc-fmt="colon">AA:BB</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hc-split-grid">
+                <div class="hc-subcard">
+                    <div class="hc-subcard-head">
+                        <span class="font-mono hc-subcard-title">INPUT PAYLOAD</span>
+                        <div style="display: flex; align-items: center; gap: 6px">
+                            <span class="pill-badge font-mono" id="hc-text-byte-badge">0 bytes</span>
+                            <button type="button" class="btn-action-pill" id="hc-text-clear-btn">Clear</button>
+                        </div>
+                    </div>
+                    <textarea
+                        id="hc-text-input"
+                        class="hc-textarea font-mono"
+                        placeholder="Type or paste string, bytes, or multi-line values..."
+                        spellcheck="false"
+                    ></textarea>
+                    <div class="hc-error-banner is-hidden" id="hc-text-error"></div>
+                </div>
+
+                <div class="hc-subcard">
+                    <div class="hc-subcard-head">
+                        <span class="font-mono hc-subcard-title" id="hc-text-out-title">LIVE DIGEST MATRIX</span>
+                        <button type="button" class="btn-action-pill is-hidden" id="hc-batch-copy-json-btn">
+                            Copy Batch JSON
+                        </button>
+                    </div>
+                    <div id="hc-text-results" class="hc-digest-list"></div>
+                    <textarea
+                        id="hc-batch-output"
+                        class="hc-textarea font-mono is-hidden"
+                        readonly
+                        spellcheck="false"
+                    ></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         MODE 2: FILE CHECKSUM & ISO VERIFIER
+         ======================================================================= -->
+    <div id="hc-pane-file" class="hc-pane is-hidden">
+        <div class="card hc-panel">
+            <div class="hc-dropzone" id="hc-file-dropzone">
+                <input type="file" id="hc-file-input" class="visually-hidden" />
+                <div class="hc-drop-inner">
+                    <strong style="font-size: 0.96rem">Drop any file, Windows ISO, or installer here</strong>
+                    <span class="font-mono" style="font-size: 0.74rem; color: var(--text-muted)">
+                        Zero uploads · Streams in 4 MB chunks off main thread (safe for 5 GB+ ISOs)
+                    </span>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center">
+                        <button type="button" class="btn-action-primary" id="hc-file-browse-btn">Choose File</button>
+                        <button type="button" class="btn-action-pill is-hidden" id="hc-file-cancel-btn">
+                            Cancel Stream
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hc-file-status-row is-hidden" id="hc-file-status-row">
+                <div
+                    style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        flex-wrap: wrap;
+                        gap: 8px;
+                    "
+                >
+                    <strong class="font-mono" id="hc-file-name-label" style="font-size: 0.82rem">file.iso</strong>
+                    <span
+                        class="font-mono"
+                        id="hc-file-progress-label"
+                        style="font-size: 0.74rem; color: var(--accent-mint)"
+                    >
+                        0%
+                    </span>
+                </div>
+                <div class="hc-progress-track">
+                    <div class="hc-progress-fill" id="hc-file-progress-bar"></div>
+                </div>
+            </div>
+
+            <!-- EXPECTED HASH VERIFIER -->
+            <div class="hc-verify-bar">
+                <span class="hc-label font-mono">VERIFY CHECKSUM:</span>
+                <input
+                    type="text"
+                    id="hc-file-expected-input"
+                    class="handbook-input"
+                    style="flex: 1"
+                    placeholder="Paste expected SHA-256 / MD5 / SHA-1 / SHA-512 or SHA256SUMS line..."
+                />
+                <span class="pill-badge font-mono" id="hc-file-verify-badge">Awaiting Checksum</span>
+            </div>
+
+            <div id="hc-file-results" class="hc-digest-list"></div>
+            <div id="hc-file-cli-box" class="hc-cli-box is-hidden"></div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         MODE 3: CSP <HEAD> & SRI STUDIO
+         ======================================================================= -->
+    <div id="hc-pane-csp" class="hc-pane is-hidden">
+        <div class="card hc-panel">
+            <div class="hc-toolbar">
+                <div class="hc-controls-group">
+                    <span class="hc-label font-mono">CSP HASH ALGO:</span>
+                    <select id="hc-csp-algo" class="select-studio">
+                        <option value="SHA-256" selected>SHA-256 (Recommended for CSP)</option>
+                        <option value="SHA-384">SHA-384 (Standard for SRI)</option>
+                        <option value="SHA-512">SHA-512</option>
+                    </select>
+                    <label class="feature-toggle-label">
+                        <input type="checkbox" id="hc-csp-include-jsonld" class="task-check-custom" />
+                        <span>Also Hash JSON-LD Data Blocks</span>
+                    </label>
+                </div>
+                <div class="hc-controls-group">
+                    <button type="button" class="btn-action-pill" id="hc-csp-sample-btn">
+                        Load Sample &lt;head&gt;
+                    </button>
+                    <button type="button" class="btn-action-pill highlight" id="hc-csp-copy-headers-btn">
+                        Copy _headers CSP
+                    </button>
+                </div>
+            </div>
+
+            <div class="hc-split-grid">
+                <div class="hc-subcard">
+                    <div class="hc-subcard-head">
+                        <span class="font-mono hc-subcard-title">PASTE &lt;head&gt; OR FULL index.html</span>
+                        <button type="button" class="btn-action-pill" id="hc-csp-clear-btn">Clear</button>
+                    </div>
+                    <textarea
+                        id="hc-csp-input"
+                        class="hc-textarea font-mono"
+                        placeholder="Paste <head>...</head> or dist/index.html here to generate Cloudflare _headers SHA-256 hashes..."
+                        spellcheck="false"
+                    ></textarea>
+                    <p class="hc-note">
+                        Browser CSP normalizes <code>\r\n</code> ➔ <code>\n</code> before hashing and skips
+                        <code>application/ld+json</code> data blocks unless toggled on.
+                    </p>
+                </div>
+
+                <div class="hc-subcard">
+                    <div class="hc-subcard-head">
+                        <span class="font-mono hc-subcard-title">GENERATED _headers / META CSP</span>
+                        <span class="pill-badge font-mono" id="hc-csp-count-badge">0 hashes</span>
+                    </div>
+                    <textarea
+                        id="hc-csp-headers-out"
+                        class="hc-mini-output font-mono"
+                        readonly
+                        spellcheck="false"
+                    ></textarea>
+                    <div id="hc-csp-entries-list" class="hc-csp-entries"></div>
+                </div>
+            </div>
+
+            <!-- SINGLE SNIPPET / SRI BUILDER -->
+            <div class="hc-subcard">
+                <div class="hc-subcard-head">
+                    <span class="font-mono hc-subcard-title">QUICK SINGLE SNIPPET / SRI TAG GENERATOR</span>
+                    <button type="button" class="btn-action-pill" id="hc-sri-copy-btn">Copy Token</button>
+                </div>
+                <div class="hc-sri-grid">
+                    <input
+                        type="text"
+                        id="hc-sri-url-input"
+                        class="handbook-input"
+                        placeholder="Optional CDN URL (e.g. https://unpkg.com/leaflet@1.9.4/dist/leaflet.js)"
+                    />
+                    <button type="button" class="btn-action-pill" id="hc-sri-fetch-btn">Fetch &amp; Hash CDN</button>
+                </div>
+                <textarea
+                    id="hc-sri-code-input"
+                    class="hc-mini-output font-mono"
+                    placeholder="Or paste raw inline JS / CSS / library file contents here for instant 'sha256-...' & integrity='sha384-...'..."
+                    spellcheck="false"
+                ></textarea>
+                <div id="hc-sri-output-box" class="hc-digest-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         MODE 4: HMAC & PBKDF2
+         ======================================================================= -->
+    <div id="hc-pane-hmac" class="hc-pane is-hidden">
+        <div class="card hc-panel">
+            <div class="hc-toolbar">
+                <div class="hc-controls-group">
+                    <span class="hc-label font-mono">HMAC ALGO:</span>
+                    <select id="hc-hmac-algo" class="select-studio">
+                        <option value="SHA-256" selected>HMAC-SHA256 (Webhooks / JWT)</option>
+                        <option value="SHA-384">HMAC-SHA384</option>
+                        <option value="SHA-512">HMAC-SHA512</option>
+                        <option value="SHA-1">HMAC-SHA1 (Legacy)</option>
+                    </select>
+                    <select id="hc-hmac-key-enc" class="select-studio">
+                        <option value="utf8" selected>Secret Key: UTF-8</option>
+                        <option value="hex">Secret Key: Hex</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="hc-split-grid">
+                <div class="hc-subcard">
+                    <span class="font-mono hc-subcard-title">SECRET KEY &amp; MESSAGE PAYLOAD</span>
+                    <input
+                        type="text"
+                        id="hc-hmac-key"
+                        class="handbook-input"
+                        placeholder="Webhook or signing secret key..."
+                        value="my-super-secret-webhook-key"
+                    />
+                    <textarea
+                        id="hc-hmac-msg"
+                        class="hc-textarea font-mono"
+                        placeholder="Payload message to authenticate..."
+                        spellcheck="false"
+                    >
+{"event":"invoice.paid","id":"inv_123"}</textarea>
+                </div>
+
+                <div class="hc-subcard">
+                    <span class="font-mono hc-subcard-title">HMAC SIGNATURE &amp; VERIFY</span>
+                    <div id="hc-hmac-results" class="hc-digest-list"></div>
+                    <div class="hc-verify-bar">
+                        <input
+                            type="text"
+                            id="hc-hmac-verify-input"
+                            class="handbook-input"
+                            placeholder="Paste incoming signature (Hex or Base64) to verify..."
+                        />
+                        <span class="pill-badge font-mono" id="hc-hmac-verify-badge">Idle</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PBKDF2 -->
+            <div class="hc-subcard">
+                <div class="hc-subcard-head">
+                    <span class="font-mono hc-subcard-title">PBKDF2 KEY DERIVATION (PASSWORD + SALT)</span>
+                    <button type="button" class="btn-action-primary" id="hc-pbkdf2-run-btn">Derive Key</button>
+                </div>
+                <div class="hc-pbkdf2-inputs">
+                    <input
+                        type="text"
+                        id="hc-pbkdf2-pw"
+                        class="handbook-input"
+                        placeholder="Password..."
+                        value="correct-horse-battery-staple"
+                    />
+                    <input
+                        type="text"
+                        id="hc-pbkdf2-salt"
+                        class="handbook-input"
+                        placeholder="Salt (UTF-8)..."
+                        value="random-salt-v1"
+                    />
+                    <input
+                        type="number"
+                        id="hc-pbkdf2-iter"
+                        class="handbook-input"
+                        min="1000"
+                        max="2000000"
+                        value="600000"
+                        title="Iterations"
+                    />
+                    <select id="hc-pbkdf2-algo" class="select-studio">
+                        <option value="SHA-256" selected>PBKDF2-SHA256</option>
+                        <option value="SHA-512">PBKDF2-SHA512</option>
+                    </select>
+                </div>
+                <div id="hc-pbkdf2-out" class="hc-digest-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         MODE 5: HASH DETECTIVE & CSPRNG SECRETS
+         ======================================================================= -->
+    <div id="hc-pane-secrets" class="hc-pane is-hidden">
+        <div class="card hc-panel">
+            <div class="hc-split-grid">
+                <div class="hc-subcard">
+                    <span class="font-mono hc-subcard-title">HASH DETECTIVE (WHAT HASH IS THIS?)</span>
+                    <input
+                        type="text"
+                        id="hc-detect-input"
+                        class="handbook-input"
+                        placeholder="Paste any unknown hash ($2b$..., sha256-..., 64 hex chars, JWT...)"
+                        value="5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"
+                    />
+                    <div id="hc-detect-results" class="hc-digest-list"></div>
+                </div>
+
+                <div class="hc-subcard">
+                    <div class="hc-subcard-head">
+                        <span class="font-mono hc-subcard-title">CSPRNG SECRET &amp; NONCE GENERATOR</span>
+                        <button type="button" class="btn-action-primary" id="hc-gen-secrets-btn">Regenerate All</button>
+                    </div>
+                    <div id="hc-secrets-list" class="hc-digest-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

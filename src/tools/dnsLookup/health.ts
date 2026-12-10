@@ -1,4 +1,4 @@
-import { el } from '../randomizer/ui';
+import { el } from '../randomPicker/ui';
 import { READABLE, resolve } from './doh';
 import { RECORD_TYPES, normalizeHost, type DnsRecord, type RecordType } from './wire';
 
@@ -254,23 +254,23 @@ export async function runHealth(domain: string): Promise<Check[]> {
 function renderChecks(out: HTMLElement, domain: string, checks: Check[]): void {
     out.replaceChildren();
     const count = (t: Tone): number => checks.filter(c => c.tone === t).length;
-    const head = el('div', 'dn-result-head');
-    head.appendChild(el('h3', 'dn-result-title font-mono', domain));
-    const stats = el('div', 'dn-chips-row');
+    const head = el('div', 'dl-result-head');
+    head.appendChild(el('h3', 'dl-result-title font-mono', domain));
+    const stats = el('div', 'dl-chips-row');
     stats.append(
-        el('span', 'dn-pill dn-ok', `${count('ok')} pass`),
-        el('span', 'dn-pill dn-warn', `${count('warn')} warn`),
-        el('span', 'dn-pill dn-bad', `${count('bad')} fail`)
+        el('span', 'dl-pill dl-ok', `${count('ok')} pass`),
+        el('span', 'dl-pill dl-warn', `${count('warn')} warn`),
+        el('span', 'dl-pill dl-bad', `${count('bad')} fail`)
     );
     head.appendChild(stats);
     out.appendChild(head);
-    const list = el('div', 'dn-checks');
+    const list = el('div', 'dl-checks');
     for (const c of checks) {
-        const row = el('div', `dn-check dn-tone-${c.tone}`);
-        row.appendChild(el('span', `dn-badge dn-${c.tone} font-mono`, TONE_LABEL[c.tone]));
-        const body = el('div', 'dn-check-body');
+        const row = el('div', `dl-check dl-tone-${c.tone}`);
+        row.appendChild(el('span', `dl-badge dl-${c.tone} font-mono`, TONE_LABEL[c.tone]));
+        const body = el('div', 'dl-check-body');
         body.append(el('strong', '', c.title), el('p', '', c.detail));
-        if (c.fix) body.appendChild(el('p', 'dn-fix', `Fix: ${c.fix}`));
+        if (c.fix) body.appendChild(el('p', 'dl-fix', `Fix: ${c.fix}`));
         row.appendChild(body);
         list.appendChild(row);
     }
@@ -279,17 +279,17 @@ function renderChecks(out: HTMLElement, domain: string, checks: Check[]): void {
 
 export function mountHealth(host: HTMLElement): { run: (domain: string) => void } {
     host.innerHTML = `
-        <div class="dn-card">
-            <form class="dn-form" id="dn-hl-form">
-                <input id="dn-hl-input" class="dn-input font-mono" placeholder="yourdomain.com" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Domain to check" />
+        <div class="dl-card">
+            <form class="dl-form" id="dl-hl-form">
+                <input id="dl-hl-input" class="dl-input font-mono" placeholder="yourdomain.com" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Domain to check" />
                 <button type="submit" class="btn-action-pill highlight">Check domain</button>
             </form>
-            <p class="dn-hint">Looks at nameservers, DNSSEC, CAA, and email protection (SPF, DKIM, DMARC, MTA-STS). Everything is read from public DNS.</p>
+            <p class="dl-hint">Looks at nameservers, DNSSEC, CAA, and email protection (SPF, DKIM, DMARC, MTA-STS). Everything is read from public DNS.</p>
         </div>
-        <div id="dn-hl-out"></div>`;
-    const form = host.querySelector<HTMLFormElement>('#dn-hl-form');
-    const input = host.querySelector<HTMLInputElement>('#dn-hl-input');
-    const out = host.querySelector<HTMLElement>('#dn-hl-out');
+        <div id="dl-hl-out"></div>`;
+    const form = host.querySelector<HTMLFormElement>('#dl-hl-form');
+    const input = host.querySelector<HTMLInputElement>('#dl-hl-input');
+    const out = host.querySelector<HTMLElement>('#dl-hl-out');
     if (!form || !input || !out) return { run: () => undefined };
 
     let token = 0;
@@ -297,11 +297,11 @@ export function mountHealth(host: HTMLElement): { run: (domain: string) => void 
         input.value = value;
         const domain = normalizeHost(value);
         if (!domain) {
-            out.replaceChildren(el('p', 'dn-empty dn-bad-text', 'Enter a valid domain name.'));
+            out.replaceChildren(el('p', 'dl-empty dl-bad-text', 'Enter a valid domain name.'));
             return;
         }
         const id = ++token;
-        out.replaceChildren(el('p', 'dn-empty', 'Running checks…'));
+        out.replaceChildren(el('p', 'dl-empty', 'Running checks…'));
         void runHealth(domain)
             .then(checks => {
                 if (id === token) renderChecks(out, domain, checks);
@@ -309,7 +309,7 @@ export function mountHealth(host: HTMLElement): { run: (domain: string) => void 
             .catch(() => {
                 if (id === token)
                     out.replaceChildren(
-                        el('p', 'dn-empty dn-bad-text', 'The checks failed. Check your connection and try again.')
+                        el('p', 'dl-empty dl-bad-text', 'The checks failed. Check your connection and try again.')
                     );
             });
     };

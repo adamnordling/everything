@@ -1,5 +1,5 @@
 import { copyText, req } from '../../core/dom';
-import { button, el, wait } from '../randomizer/ui';
+import { button, el, wait } from '../randomPicker/ui';
 import { RESOLVERS, ping, type Resolver } from './doh';
 
 const POPULAR = ['google.com', 'wikipedia.org', 'cloudflare.com', 'github.com', 'amazon.com'];
@@ -39,19 +39,19 @@ const rand = (): string => Math.random().toString(36).slice(2, 10);
 
 export function mountRace(host: HTMLElement): void {
     host.innerHTML = `
-        <div class="dn-card dn-race-intro">
+        <div class="dl-card dl-race-intro">
             <div>
-                <h3 class="dn-result-title">Which DNS is fastest for you?</h3>
-                <p class="dn-hint">Races ${RESOLVERS.length} public resolvers from your own connection using encrypted DNS. Each one answers the same questions for popular sites (cached) and for names nobody has asked yet (uncached, so it has to ask the internet).</p>
+                <h3 class="dl-result-title">Which DNS is fastest for you?</h3>
+                <p class="dl-hint">Races ${RESOLVERS.length} public resolvers from your own connection using encrypted DNS. Each one answers the same questions for popular sites (cached) and for names nobody has asked yet (uncached, so it has to ask the internet).</p>
             </div>
-            <div class="dn-race-actions"></div>
+            <div class="dl-race-actions"></div>
         </div>
-        <div class="dn-card"><div class="dn-status font-mono" id="dn-race-status">Ready when you are.</div><div class="dn-lanes" id="dn-lanes"></div></div>
-        <div id="dn-race-out"></div>`;
-    const actions = req('.dn-race-actions', host);
-    const status = req('#dn-race-status', host);
-    const lanesHost = req('#dn-lanes', host);
-    const out = req('#dn-race-out', host);
+        <div class="dl-card"><div class="dl-status font-mono" id="dl-race-status">Ready when you are.</div><div class="dl-lanes" id="dl-lanes"></div></div>
+        <div id="dl-race-out"></div>`;
+    const actions = req('.dl-race-actions', host);
+    const status = req('#dl-race-status', host);
+    const lanesHost = req('#dl-lanes', host);
+    const out = req('#dl-race-out', host);
 
     const start = button('Start the race', 'btn-action-pill highlight', () => void race());
     const stop = button('Stop', 'btn-action-pill', () => ctrl?.abort());
@@ -63,11 +63,11 @@ export function mountRace(host: HTMLElement): void {
     const makeLanes = (): Lane[] => {
         lanesHost.replaceChildren();
         return RESOLVERS.map(resolver => {
-            const row = el('div', 'dn-lane');
-            const name = el('span', 'dn-lane-name', resolver.name);
-            const track = el('div', 'dn-track');
-            const fill = el('div', 'dn-fill');
-            const label = el('span', 'dn-lane-ms font-mono', '…');
+            const row = el('div', 'dl-lane');
+            const name = el('span', 'dl-lane-name', resolver.name);
+            const track = el('div', 'dl-track');
+            const fill = el('div', 'dl-fill');
+            const label = el('span', 'dl-lane-ms font-mono', '…');
             track.appendChild(fill);
             row.append(name, track, label);
             lanesHost.appendChild(row);
@@ -88,7 +88,7 @@ export function mountRace(host: HTMLElement): void {
             .sort((a, b) => score(a) - score(b))
             .forEach((l, i) => {
                 l.row.style.order = String(i);
-                l.row.classList.toggle('dn-leader', i === 0 && Number.isFinite(score(l)));
+                l.row.classList.toggle('dl-leader', i === 0 && Number.isFinite(score(l)));
             });
     };
 
@@ -123,7 +123,7 @@ export function mountRace(host: HTMLElement): void {
         for (const [i, parent] of COLD_PARENTS.entries()) {
             if (signal.aborted) break;
             status.textContent = `Round ${POPULAR.length + i + 1} of ${POPULAR.length + COLD_PARENTS.length}: a brand-new name under ${parent} (uncached)`;
-            const name = `dn-${rand()}.${parent}`;
+            const name = `dl-${rand()}.${parent}`;
             await Promise.all(lanes.map(l => measure(l, name, l.cold)));
             refresh(lanes);
             await wait(150);
@@ -146,40 +146,40 @@ function showResults(out: HTMLElement, lanes: Lane[]): void {
     const winner = ranked.at(0);
     if (!winner) {
         out.appendChild(
-            el('p', 'dn-empty dn-bad-text', 'No resolver answered. Your network may be blocking DNS-over-HTTPS.')
+            el('p', 'dl-empty dl-bad-text', 'No resolver answered. Your network may be blocking DNS-over-HTTPS.')
         );
         return;
     }
     const second = ranked.at(1);
     const gap = second ? score(second) - score(winner) : 0;
 
-    const verdict = el('div', 'dn-card dn-verdict-card');
+    const verdict = el('div', 'dl-card dl-verdict-card');
     verdict.append(
-        el('span', 'dn-pill dn-ok', 'Fastest for you'),
-        el('h3', 'dn-winner', winner.resolver.name),
+        el('span', 'dl-pill dl-ok', 'Fastest for you'),
+        el('h3', 'dl-winner', winner.resolver.name),
         el(
             'p',
-            'dn-hint',
+            'dl-hint',
             `${ms(median(winner.cached))} for popular sites and ${ms(median(winner.cold))} for brand-new names.${gap < 5 && second ? ` ${second.resolver.name} is within ${Math.max(1, Math.round(gap))} ms, so it is effectively a tie: choose on privacy and filtering.` : ''}`
         )
     );
     out.appendChild(verdict);
 
-    const table = el('div', 'dn-card dn-results');
-    const head = el('div', 'dn-res-row dn-res-head font-mono');
+    const table = el('div', 'dl-card dl-results');
+    const head = el('div', 'dl-res-row dl-res-head font-mono');
     ['#', 'RESOLVER', 'POPULAR', 'NEW NAMES', 'JITTER', 'OK', 'FILTERING & PRIVACY', 'ADDRESSES'].forEach(t =>
         head.appendChild(el('span', '', t))
     );
     table.appendChild(head);
     ranked.concat(lanes.filter(l => !ranked.includes(l))).forEach((l, i) => {
         const total = l.cached.length + l.fails;
-        const row = el('div', 'dn-res-row');
-        const info = el('span', 'dn-res-info');
-        info.append(el('span', '', l.resolver.filtering), el('span', 'dn-muted', l.resolver.privacy));
-        const addresses = el('span', 'dn-res-addr font-mono');
+        const row = el('div', 'dl-res-row');
+        const info = el('span', 'dl-res-info');
+        info.append(el('span', '', l.resolver.filtering), el('span', 'dl-muted', l.resolver.privacy));
+        const addresses = el('span', 'dl-res-addr font-mono');
         for (const address of l.resolver.addresses) {
             const line = el('span', '');
-            const copy = button('Copy', 'dn-mini', () => {
+            const copy = button('Copy', 'dl-mini', () => {
                 copyText(address, copy);
             });
             copy.setAttribute('aria-label', `Copy ${address}`);
@@ -188,7 +188,7 @@ function showResults(out: HTMLElement, lanes: Lane[]): void {
         }
         row.append(
             el('span', 'font-mono', Number.isFinite(score(l)) ? String(i + 1) : '–'),
-            el('span', 'dn-res-name', l.resolver.name),
+            el('span', 'dl-res-name', l.resolver.name),
             el('span', 'font-mono', ms(median(l.cached))),
             el('span', 'font-mono', ms(median(l.cold))),
             el('span', 'font-mono', ms(jitter(l.cached))),
@@ -202,7 +202,7 @@ function showResults(out: HTMLElement, lanes: Lane[]): void {
     out.appendChild(
         el(
             'p',
-            'dn-hint dn-note',
+            'dl-hint dl-note',
             'This times encrypted DNS-over-HTTPS from your browser, so it shows how close each provider is to you. Your operating system may use plain DNS, which can differ by a few milliseconds. Results change with time of day and network.'
         )
     );

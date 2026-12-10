@@ -1,0 +1,42 @@
+<div class="fv-studio">
+    <div class="card tool-head">
+        <div>
+            <h1>File Viewer</h1>
+            <p class="tool-sub">
+                Open CSV, JSON, XML, Markdown, text or images and see the raw file next to a structured preview.
+                Everything is read locally; nothing is uploaded.
+            </p>
+        </div>
+        <button type="button" class="btn-action-pill" id="fv-clear" hidden>Clear</button>
+    </div>
+
+    <div class="card fv-panel fv-drop" id="fv-drop" tabindex="0" role="button" aria-label="Choose a file to preview">
+        <strong>Drop a file anywhere or click to browse</strong>
+        <span
+            >CSV · TSV · JSON · XML · Markdown · text &amp; code · PNG · JPG · WebP · GIF · SVG · and more (hex
+            view)</span
+        >
+        <input type="file" id="fv-file-input" class="visually-hidden" />
+    </div>
+
+    <div class="card fv-panel fv-infobar" id="fv-infobar" hidden>
+        <div class="fv-chips" id="fv-chips"></div>
+    </div>
+    <p class="fv-error" id="fv-error" role="alert"></p>
+
+    <div class="fv-workbench" id="fv-workbench" hidden>
+        <div class="card fv-panel">
+            <div class="fv-pane-head">
+                <span class="fv-label-top" id="fv-left-title">ORIGINAL</span>
+            </div>
+            <div class="fv-pane-body" id="fv-left"></div>
+        </div>
+        <div class="card fv-panel">
+            <div class="fv-pane-head">
+                <span class="fv-label-top" id="fv-right-title">PREVIEW</span>
+                <div class="fv-pane-tools" id="fv-right-tools"></div>
+            </div>
+            <div class="fv-pane-body" id="fv-right"></div>
+        </div>
+    </div>
+</div>

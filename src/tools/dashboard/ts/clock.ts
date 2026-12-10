@@ -243,8 +243,8 @@ export function initClockAndConverter(): () => void {
             const m = Math.floor((diffMs % 3600000) / 60000);
             target.textContent = `${fmt.format(upcoming)} · in ${h}h ${m}m`;
         };
-        render(sunriseVal, 'Sunrise', 'cached_sunrise', 'cached_sunrise_next');
-        render(sunsetVal, 'Sunset', 'cached_sunset', 'cached_sunset_next');
+        render(sunriseVal, 'Sunrise', 'everything:weather:sunrise:v1', 'everything:weather:sunrise-next:v1');
+        render(sunsetVal, 'Sunset', 'everything:weather:sunset:v1', 'everything:weather:sunset-next:v1');
     }
 
     window.addEventListener('sunset-updated', updateSunsetDisplay);
@@ -347,7 +347,7 @@ export function initClockAndConverter(): () => void {
     tick();
     setInterval(tick, 1000);
 
-    function initConverter(): void {
+    function initUnitConverter(): void {
         if (!hourInput || !minInput || !formatBtn || !sourceSelect || !outputBadge) return;
 
         type FormatMode = '24H' | 'AM' | 'PM';
@@ -691,5 +691,5 @@ export function initClockAndConverter(): () => void {
         calculateConversion();
     }
 
-    return initConverter;
+    return initUnitConverter;
 }

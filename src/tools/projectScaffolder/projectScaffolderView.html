@@ -1,0 +1,346 @@
+<div class="handbook-container">
+    <!-- FLOATING RIGHT QUICK-JUMP RAIL (Desktop) -->
+    <nav class="ps-side-rail" id="ps-side-rail" aria-label="Project Scaffolder quick jump">
+        <div class="ps-rail-title font-mono">SECTIONS</div>
+        <button
+            type="button"
+            class="ps-rail-btn is-in-view"
+            data-ps-jump="scaffolder"
+            id="ps-rail-scaffolder"
+            title="01 · Project Scaffolder"
+        >
+            <span class="ps-rail-num font-mono">01</span>
+            <span class="ps-rail-label">Scaffold</span>
+        </button>
+        <button
+            type="button"
+            class="ps-rail-btn"
+            data-ps-jump="explorer"
+            id="ps-rail-explorer"
+            title="02 · Bootstrapper & File Tree"
+        >
+            <span class="ps-rail-num font-mono">02</span>
+            <span class="ps-rail-label">Files</span>
+        </button>
+        <button
+            type="button"
+            class="ps-rail-btn"
+            data-ps-jump="ide"
+            id="ps-rail-ide"
+            title="03 · IDE Benchmark & Debloat"
+        >
+            <span class="ps-rail-num font-mono">03</span>
+            <span class="ps-rail-label">IDE Hub</span>
+        </button>
+        <button
+            type="button"
+            class="ps-rail-btn"
+            data-ps-jump="comments"
+            id="ps-rail-comments"
+            title="04 · Code Comment & Hygiene Studio"
+        >
+            <span class="ps-rail-num font-mono">04</span>
+            <span class="ps-rail-label">Comments</span>
+        </button>
+        <button type="button" class="ps-rail-btn ps-rail-top" id="ps-rail-top-btn" title="Back to Top">
+            <span class="ps-rail-num font-mono">↑</span>
+            <span class="ps-rail-label">Top</span>
+        </button>
+    </nav>
+
+    <!-- STICKY TOP NAVBAR -->
+    <div class="card ps-nav-card tool-head" id="ps-nav-bar">
+        <div>
+            <h1>Project Scaffolder</h1>
+            <p class="tool-sub">Project scaffolder, IDE benchmark &amp; code comment hygiene studio</p>
+        </div>
+    </div>
+
+    <!-- 01. TOP WORKBENCH HEADER / SCAFFOLDER CONFIG -->
+    <section class="card handbook-hero ps-section-anchor" id="ps-section-scaffolder">
+        <!-- PROJECT AND TECH CHOICES -->
+        <div class="handbook-profile-selectors">
+            <div class="selector-field">
+                <label for="ps-input-project-name">PROJECT NAME</label>
+                <input type="text" id="ps-input-project-name" class="handbook-input" value="my-project" />
+            </div>
+
+            <div class="selector-field">
+                <label for="ps-select-archetype">APPLICATION TYPE</label>
+                <div class="select-wrapper">
+                    <select id="ps-select-archetype" class="handbook-select">
+                        <option value="web-spa" selected>Web app (SPA / static)</option>
+                        <option value="fullstack-ssr">Full-stack (Next.js 15)</option>
+                        <option value="backend-api">Backend API</option>
+                        <option value="python-ml">Python ML / AI</option>
+                        <option value="systems-cli">CLI / daemon</option>
+                        <option value="desktop-tauri">Desktop (Tauri 2)</option>
+                        <option value="browser-extension">Browser extension (MV3)</option>
+                        <option value="library-package">Library (ESM + CJS)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="selector-field ps-lang-field">
+                <label>LANGUAGES</label>
+                <div class="language-pill-matrix" id="ps-lang-checkboxes">
+                    <label class="lang-checkbox-label">
+                        <input type="checkbox" value="typescript" checked class="task-check-custom" />
+                        <span>TypeScript</span>
+                    </label>
+                    <label class="lang-checkbox-label">
+                        <input type="checkbox" value="javascript" class="task-check-custom" />
+                        <span>JavaScript</span>
+                    </label>
+                    <label class="lang-checkbox-label">
+                        <input type="checkbox" value="python" class="task-check-custom" />
+                        <span>Python</span>
+                    </label>
+                    <label class="lang-checkbox-label">
+                        <input type="checkbox" value="rust" class="task-check-custom" />
+                        <span>Rust</span>
+                    </label>
+                    <label class="lang-checkbox-label">
+                        <input type="checkbox" value="go" class="task-check-custom" />
+                        <span>Go</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="selector-field">
+                <label for="ps-select-framework">FRAMEWORK / UI</label>
+                <div class="select-wrapper">
+                    <select id="ps-select-framework" class="handbook-select"></select>
+                </div>
+            </div>
+
+            <div class="selector-field">
+                <label for="ps-select-bundler">BUILD ENGINE / RUNTIME</label>
+                <div class="select-wrapper">
+                    <select id="ps-select-bundler" class="handbook-select"></select>
+                </div>
+            </div>
+
+            <div class="selector-field">
+                <label for="ps-select-linter">CODE QUALITY &amp; LINTER</label>
+                <div class="select-wrapper">
+                    <select id="ps-select-linter" class="handbook-select"></select>
+                </div>
+            </div>
+
+            <div class="selector-field">
+                <label for="ps-select-testing">TESTING FRAMEWORK</label>
+                <div class="select-wrapper">
+                    <select id="ps-select-testing" class="handbook-select"></select>
+                </div>
+            </div>
+
+            <div class="selector-field">
+                <label for="ps-select-database">DATABASE / ORM</label>
+                <div class="select-wrapper">
+                    <select id="ps-select-database" class="handbook-select"></select>
+                </div>
+            </div>
+
+            <div class="selector-field" id="ps-pm-group">
+                <label for="ps-select-pm">PACKAGE MANAGER</label>
+                <div class="select-wrapper">
+                    <select id="ps-select-pm" class="handbook-select">
+                        <option value="npm" selected>npm</option>
+                        <option value="pnpm">pnpm</option>
+                        <option value="bun">bun</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="selector-field">
+                <label for="ps-input-git-remote">GIT REMOTE (OPTIONAL)</label>
+                <input
+                    type="text"
+                    id="ps-input-git-remote"
+                    class="handbook-input"
+                    placeholder="https://github.com/you/repo.git"
+                    spellcheck="false"
+                    autocomplete="off"
+                />
+            </div>
+
+            <div class="selector-field">
+                <label for="ps-select-license">LICENSE</label>
+                <div class="select-wrapper">
+                    <select id="ps-select-license" class="handbook-select">
+                        <option value="none" selected>None (Proprietary)</option>
+                        <option value="MIT">MIT (Permissive)</option>
+                        <option value="Apache-2.0">Apache 2.0</option>
+                        <option value="Unlicense">The Unlicense (Public Domain)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- LAYER 4: MODULAR CAPABILITY SWITCHES -->
+        <div class="features-pill-row">
+            <label class="feature-toggle-label" id="ps-docker-toggle-wrap">
+                <input type="checkbox" id="ps-opt-docker" class="task-check-custom" />
+                <span>Docker Containerization</span>
+            </label>
+            <label class="feature-toggle-label" id="ps-wslc-toggle-wrap">
+                <input type="checkbox" id="ps-opt-wslc" class="task-check-custom" />
+                <span>WSL Containers (WSLC · Zero Docker)</span>
+            </label>
+            <label class="feature-toggle-label">
+                <input type="checkbox" id="ps-opt-ci" class="task-check-custom" />
+                <span>GitHub Actions CI</span>
+            </label>
+            <label class="feature-toggle-label" id="ps-headers-toggle-wrap">
+                <input type="checkbox" id="ps-opt-headers" class="task-check-custom" />
+                <span>Edge Security Headers (_headers, PWA, Sitemap &amp; Favicon)</span>
+            </label>
+            <label class="feature-toggle-label">
+                <input type="checkbox" id="ps-opt-env" class="task-check-custom" />
+                <span>Secrets Template (.env.example)</span>
+            </label>
+            <label class="feature-toggle-label">
+                <input type="checkbox" id="ps-opt-editorconfig" class="task-check-custom" />
+                <span>EditorConfig (.editorconfig)</span>
+            </label>
+            <label class="feature-toggle-label">
+                <input type="checkbox" id="ps-opt-gitattributes" class="task-check-custom" />
+                <span>Line-Ending Guard (.gitattributes)</span>
+            </label>
+            <label class="feature-toggle-label">
+                <input type="checkbox" id="ps-opt-dependabot" class="task-check-custom" />
+                <span>Dependabot Security (.github)</span>
+            </label>
+            <label class="feature-toggle-label">
+                <input type="checkbox" id="ps-opt-claude" class="task-check-custom" />
+                <span>Claude Code (.claude/CLAUDE.md + settings.json)</span>
+            </label>
+        </div>
+    </section>
+
+    <!-- 02. BOOTSTRAPPER & FILE TREE WORKBENCH -->
+    <section class="ps-section-stack ps-section-anchor" id="ps-section-explorer">
+        <!-- 1-CLICK TERMINAL BOOTSTRAPPER COMPONENT -->
+        <div class="card handbook-bootstrapper-card">
+            <div class="bootstrapper-header">
+                <div>
+                    <h2 class="ps-title">Bootstrap script</h2>
+                    <p class="ps-desc">Run it in your terminal to create every folder and file</p>
+                </div>
+                <div class="tool-tabs" id="ps-bootstrapper-tabs">
+                    <button type="button" class="section-tab-btn active" data-platform="bash">
+                        Bash / macOS / Linux
+                    </button>
+                    <button type="button" class="section-tab-btn" data-platform="powershell">Windows PowerShell</button>
+                </div>
+            </div>
+
+            <div class="terminal-code-window" style="margin-top: 8px">
+                <div class="terminal-bar">
+                    <div class="terminal-badge">
+                        <span class="terminal-dot"></span>
+                        <span class="terminal-title" id="ps-bootstrapper-title">Bash Bootstrap Script</span>
+                    </div>
+                    <button type="button" class="btn-action-pill" id="ps-copy-bootstrapper-btn">Copy Script</button>
+                </div>
+                <textarea id="ps-bootstrapper-code" class="terminal-code-area" readonly spellcheck="false"></textarea>
+            </div>
+        </div>
+
+        <!-- 2-COLUMN WORKBENCH: FILE TREE & LIVE FILE INSPECTOR -->
+        <div class="handbook-workbench-layout">
+            <div class="file-tree-column">
+                <div class="card tree-card">
+                    <div class="tree-header">
+                        <div style="display: flex; align-items: center; gap: 8px">
+                            <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <path
+                                    d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
+                                ></path>
+                            </svg>
+                            <span style="font-weight: 700; font-size: 0.82rem">Project Tree Explorer</span>
+                        </div>
+                        <span class="pill-badge" id="ps-file-count-badge">0 Files</span>
+                    </div>
+                    <div class="file-list-stream" id="ps-file-list-stream"></div>
+                </div>
+            </div>
+
+            <div class="code-inspector-column">
+                <div class="card inspector-card">
+                    <div class="inspector-header">
+                        <div class="file-meta-group">
+                            <span class="active-file-path" id="ps-active-filename">package.json</span>
+                            <span class="file-desc-sub" id="ps-active-desc">Manifest description</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px">
+                            <span class="pill-badge" id="ps-active-badge">JSON</span>
+                            <button type="button" class="btn-action-pill highlight" id="ps-copy-active-file-btn">
+                                Copy File
+                            </button>
+                        </div>
+                    </div>
+                    <textarea
+                        id="ps-file-content-display"
+                        class="file-code-area"
+                        readonly
+                        spellcheck="false"
+                    ></textarea>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 03. DEVELOPER WORKSTATION & IDE MASTER GUIDE -->
+    <section class="card ide-guide-card ps-section-anchor" id="ps-section-ide">
+        <div class="ide-guide-header">
+            <div>
+                <h2 class="ps-title">Editors</h2>
+                <p class="ps-desc">Memory use, start time and clean settings for each, fastest first</p>
+            </div>
+        </div>
+
+        <div class="ide-cards-grid" id="ps-ide-cards-mount"></div>
+
+        <div class="step-content-box is-callout" style="margin-top: 14px">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px">
+                <strong style="color: var(--text-primary); font-size: 0.8rem">
+                    Universal 1-Click Git Configuration (Safe Rebase, Auto-Prune &amp; Clean Diffs):
+                </strong>
+                <button
+                    type="button"
+                    class="btn-action-pill copy-btn-trigger"
+                    data-copy="git config --global pull.rebase true; git config --global fetch.prune true; git config --global core.autocrlf false; git config --global init.defaultBranch main; git config --global diff.algorithm histogram"
+                >
+                    Copy Git Script
+                </button>
+            </div>
+            <p style="font-size: 0.73rem; color: var(--text-secondary); margin: 4px 0 0 0; line-height: 1.45">
+                Configures Git globally to: 1) Prevent noisy merge commit bubbles on pull (<code>pull.rebase true</code
+                >), 2) Auto-delete deleted remote branches on fetch (<code>fetch.prune true</code>), 3) Preserve strict
+                LF line endings without Windows corruption (<code>core.autocrlf false</code>), and 4) Use accurate
+                diffing (<code>histogram</code>).
+            </p>
+        </div>
+    </section>
+
+    <!-- 04. CODE COMMENT & HYGIENE STUDIO -->
+    <section class="card cs-studio-card ps-section-anchor" id="ps-section-comments">
+        <div class="ide-guide-header">
+            <div>
+                <h2 class="ps-title">Code comments</h2>
+                <p class="ps-desc">Strip, translate, extract TODOs or compare the changes</p>
+            </div>
+        </div>
+
+        <div id="ps-mount-comment-studio" style="margin-top: 12px"></div>
+    </section>
+</div>

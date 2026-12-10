@@ -1,0 +1,84 @@
+<div class="scp-studio">
+    <div class="card tool-head">
+        <div>
+            <h1>Stock &amp; Crypto Prices</h1>
+            <p class="tool-sub">
+                Daily ups and downs for stocks, cryptocurrencies and currencies. Star the ones you follow. Information
+                only, not advice.
+            </p>
+        </div>
+        <div class="tool-tabs" id="scp-tabs" role="tablist">
+            <button type="button" data-tab="overview">Overview</button>
+            <button type="button" data-tab="stocks">Stocks</button>
+            <button type="button" data-tab="crypto">Crypto</button>
+            <button type="button" data-tab="fx">Currencies</button>
+        </div>
+    </div>
+
+    <form class="scp-key" id="scp-key-form" hidden>
+        <p>
+            US stocks need your own free key from
+            <a href="https://finnhub.io/register" target="_blank" rel="noopener">Finnhub</a>. It stays in this browser
+            and is only sent to Finnhub.
+        </p>
+        <input
+            type="password"
+            class="scp-search"
+            id="scp-key"
+            placeholder="API key"
+            aria-label="Finnhub API key"
+            autocomplete="off"
+            required
+        />
+        <button type="submit" class="btn-action-pill">Save key</button>
+    </form>
+
+    <div class="scp-controls" id="scp-controls">
+        <select class="scp-currency" id="scp-money" aria-label="Currency"></select>
+        <span class="scp-rates" id="scp-rates"></span>
+        <button type="button" class="preset-chip-btn" id="scp-starred" aria-pressed="false">★ Watchlist</button>
+        <input type="search" class="scp-search" id="scp-search" placeholder="Search" aria-label="Search by name" />
+        <span class="scp-updated" id="scp-updated"></span>
+        <button type="button" class="btn-text-link" id="scp-refresh">Refresh</button>
+        <button type="button" class="btn-text-link" id="scp-forget" hidden>Remove key</button>
+    </div>
+
+    <div class="scp-summary" id="scp-summary"></div>
+
+    <section id="scp-stock-block" hidden>
+        <h2 class="scp-heading">US stock heatmap, today</h2>
+        <div class="scp-map" id="scp-stock-map"></div>
+    </section>
+
+    <section id="scp-map-block" hidden>
+        <h2 class="scp-heading">Crypto heatmap, 24h</h2>
+        <div class="scp-map" id="scp-map"></div>
+    </section>
+
+    <div class="scp-found" id="scp-found" hidden></div>
+
+    <p class="scp-status" id="scp-status" role="status" hidden></p>
+
+    <h2 class="scp-heading" id="scp-watch-head">Your watchlist</h2>
+
+    <table class="scp-table">
+        <thead>
+            <tr>
+                <th><span class="visually-hidden">Watchlist</span></th>
+                <th class="scp-name"><button type="button" data-sort="rank">Name</button></th>
+                <th><button type="button" data-sort="price">Price</button></th>
+                <th id="scp-day-head"><button type="button" data-sort="day">Day</button></th>
+                <th class="scp-wide scp-period">
+                    <button type="button" data-sort="period" id="scp-period-head">7 days</button>
+                </th>
+                <th class="scp-wide scp-chart">Chart</th>
+                <th class="scp-wide scp-cap"><button type="button" data-sort="cap">Market value</button></th>
+            </tr>
+        </thead>
+        <tbody id="scp-rows"></tbody>
+    </table>
+
+    <div class="scp-movers" id="scp-movers"></div>
+
+    <p class="scp-source" id="scp-source"></p>
+</div>

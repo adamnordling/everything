@@ -17,17 +17,17 @@ Local-first developer & system utility suite. Built with pure TypeScript, native
 Everything is split into high-performance, single-purpose workstation modules:
 
 - Frameless Dashboard: Real-time chronometry (Unix epoch, solar horizon, DST), adaptive timezone converter, hardware telemetry HUD, Swedish calendar with verified name days and red days, live Open-Meteo weather, and tech news (Hacker News, Hugging Face papers, dev.to) with inline comments.
-- Brain Gym: 9-stage daily cognitive and motor circuit training (Zetamac math, UFOV Flash Focus, Dual N-Back, Spatial Grid memory, Stroop inhibition, CNS Reaction PVT, Wordle, Aim Precision, and TypeRacer Pro).
-- CS & Hotkey Flashcards: Visual flashcards for Vim/Neovim, Chromium shortcuts, Windows hotkeys, Linux terminal commands, CS fundamentals, AppSec, and AI engineering.
-- Developer Handbook: Cross-stack project scaffolder, dual-bundle library generator, IDE benchmark/debloat hub, and code comment hygiene studio.
-- Media & File Studio: 100% local WebAssembly image converter (WebP, AVIF, MozJPEG, PNG OxiPNG, JXL, ICO, SVG trace, and multi-page PDF rendering) with zero server uploads.
-- Favicon Studio: Upload an SVG/PNG or design a favicon in-app, then export a ZIP with .ico, .svg, PNG sizes, Apple touch and Android/maskable icons, a web manifest and a ready-to-paste `<head>` snippet. Fully local.
-- Timer: Countdown, Pomodoro and stopwatch with laps, alarm sounds, mute, volume, notifications and fullscreen. Keeps accurate time in the background and survives reloads.
-- File Previewer: Open CSV, TSV, JSON, XML, Markdown, text and images locally. See the raw file beside a structured preview (sortable table, collapsible tree, rendered Markdown, EXIF and image metadata with privacy warnings, hex view for binaries).
-- QR Code Studio: Generate QR codes for URLs, Wi-Fi, contacts, email, SMS/calls and locations with custom dots, eyes, colors, error correction and a center logo. Export PNG or SVG. Built-in encoder, fully local.
-- SHA & Hash Calculator: Streaming worker supporting SHA-256/384/512/1, MD5, CRC32, ISO file checksum verification, and CSP header generator.
-- Windows Playbook: Chronological optimization guide from clean Rufus installation through BIOS tuning, DDU driver hygiene, and CTT WinUtil configuration.
-- YouTube Extractor: CLI command generator for lossless stream slicing, HTTP range clipping, volume normalization, and playlist batch filtering using `yt-dlp`.
+- Brain Training: 9-stage daily cognitive and motor circuit training (Zetamac math, UFOV Flash Focus, Dual N-Back, Spatial Grid memory, Stroop inhibition, CNS Reaction PVT, Wordle, Aim Precision, and TypeRacer Pro).
+- Coding Flashcards: Visual flashcards for Vim/Neovim, Chromium shortcuts, Windows hotkeys, Linux terminal commands, CS fundamentals, AppSec, and AI engineering.
+- Project Scaffolder: Cross-stack project scaffolder, dual-bundle library generator, IDE benchmark/debloat hub, and code comment hygiene studio.
+- Image & PDF Converter: 100% local WebAssembly image converter (WebP, AVIF, MozJPEG, PNG OxiPNG, JXL, ICO, SVG trace, and multi-page PDF rendering) with zero server uploads.
+- Favicon Generator: Upload an SVG/PNG or design a favicon in-app, then export a ZIP with .ico, .svg, PNG sizes, Apple touch and Android/maskable icons, a web manifest and a ready-to-paste `<head>` snippet. Fully local.
+- Timer & Stopwatch: Countdown, Pomodoro and stopwatch with laps, alarm sounds, mute, volume, notifications and fullscreen. Keeps accurate time in the background and survives reloads.
+- File Viewer: Open CSV, TSV, JSON, XML, Markdown, text and images locally. See the raw file beside a structured preview (sortable table, collapsible tree, rendered Markdown, EXIF and image metadata with privacy warnings, hex view for binaries).
+- QR Code Generator: Generate QR codes for URLs, Wi-Fi, contacts, email, SMS/calls and locations with custom dots, eyes, colors, error correction and a center logo. Export PNG or SVG. Built-in encoder, fully local.
+- Hash & Checksum Calculator: Streaming worker supporting SHA-256/384/512/1, MD5, CRC32, ISO file checksum verification, and CSP header generator.
+- Windows Optimization: Chronological optimization guide from clean Rufus installation through BIOS tuning, DDU driver hygiene, and CTT WinUtil configuration.
+- yt-dlp Command Builder: CLI command generator for lossless stream slicing, HTTP range clipping, volume normalization, and playlist batch filtering using `yt-dlp`.
 
 ---
 
@@ -92,7 +92,7 @@ npm run build
 - [ ] Add quick shortcut palette (<kbd>Ctrl</kbd> + <kbd>K</kbd>) for instant tool search.
 - [ ] Implement customizable dashboard grid ordering (drag-and-drop widget arrangement).
 
-### 3. Windows Playbook Enhancements
+### 3. Windows Optimization Enhancements
 
 - [ ] Fix CTT WinUtil shortcut and terminal formatting for PowerShell Administrator mode (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + Enter).
 - [ ] Add compact markdown-style syntax formatting for all command blocks.

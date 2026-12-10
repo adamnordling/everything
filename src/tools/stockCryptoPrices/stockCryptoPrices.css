@@ -1,0 +1,364 @@
+/* A flat trading table: hairlines, monospaced figures, colour only for up and down */
+.scp-studio {
+    box-sizing: border-box;
+    font-family: var(--font-sans);
+}
+
+.scp-studio [hidden] {
+    display: none !important;
+}
+
+.scp-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 36px;
+}
+
+.scp-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.scp-stat strong {
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+}
+
+.scp-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+}
+
+.scp-currency {
+    max-width: 100%;
+    height: 30px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.scp-currency option {
+    background: var(--bg-main, #0e1d3b);
+}
+
+.scp-rates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+}
+
+.scp-rate {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.scp-rate strong {
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+}
+
+.scp-search {
+    flex: 1 1 140px;
+    max-width: 240px;
+    min-width: 0;
+    height: 30px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.82rem;
+}
+
+.scp-search:focus {
+    outline: none;
+    border-bottom-color: var(--text-primary);
+}
+
+.scp-updated {
+    margin-left: auto;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.scp-status,
+.scp-source {
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.scp-source a {
+    color: var(--text-primary);
+}
+
+.scp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.scp-table th,
+.scp-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--line-layout);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.scp-table th {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.scp-table th:first-child,
+.scp-table td:first-child {
+    width: 28px;
+    padding-left: 0;
+    text-align: left;
+}
+
+.scp-table .scp-name {
+    text-align: left;
+    white-space: normal;
+}
+
+.scp-table th button,
+.scp-star,
+.scp-asset {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.scp-table th button:hover {
+    color: var(--text-primary);
+}
+
+.scp-row {
+    cursor: pointer;
+}
+
+.scp-row:hover {
+    background: var(--bg-hover);
+}
+
+.scp-star {
+    min-width: 24px;
+    min-height: 24px;
+    color: var(--text-muted);
+}
+
+.scp-star[aria-pressed='true'] {
+    color: var(--accent-amber);
+}
+
+.scp-asset {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    text-align: left;
+}
+
+.scp-asset strong {
+    color: var(--text-primary);
+}
+
+.scp-asset span {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.scp-table td {
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+}
+
+.scp-change {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.scp-change.is-up {
+    color: var(--accent-mint);
+}
+
+.scp-change.is-down {
+    color: var(--accent-rose);
+}
+
+.scp-spark {
+    display: block;
+    width: 120px;
+    height: 32px;
+    margin-left: auto;
+}
+
+.scp-spark polyline {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.scp-spark.is-up {
+    color: var(--accent-mint);
+}
+
+.scp-spark.is-down {
+    color: var(--accent-rose);
+}
+
+.scp-detail td {
+    padding: 14px 0 18px;
+    text-align: left;
+    white-space: normal;
+}
+
+.scp-detail .scp-spark {
+    width: 100%;
+    height: 140px;
+    margin: 0 0 14px;
+}
+
+.scp-heading {
+    margin: 0 0 8px;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+}
+
+.scp-movers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 20px 36px;
+}
+
+.scp-movers .scp-heading {
+    margin: 0 0 4px;
+}
+
+.scp-mover {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line-layout);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-primary);
+}
+
+.scp-map {
+    position: relative;
+    height: 540px;
+}
+
+.scp-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+}
+
+.scp-key p {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.scp-key a {
+    color: var(--text-primary);
+}
+
+.scp-tile {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 0;
+    /* The border is the gap between tiles */
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    border-radius: 5px;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.scp-tile img {
+    width: 22px;
+    height: 22px;
+    margin-bottom: 3px;
+    border-radius: 50%;
+}
+
+.scp-tile small {
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-secondary);
+    font-size: 0.85em;
+}
+
+.scp-tile:hover,
+.scp-tile:focus-visible {
+    border-color: var(--text-primary);
+}
+
+.scp-tile.is-large {
+    font-size: 1rem;
+}
+
+.scp-tile.is-large img {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+}
+
+.scp-found {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+}
+
+.scp-remove {
+    margin-top: 12px;
+}
+
+@media (max-width: 700px) {
+    .scp-table .scp-wide {
+        display: none;
+    }
+
+    .scp-table {
+        font-size: 0.76rem;
+    }
+
+    .scp-updated {
+        margin-left: 0;
+    }
+}

@@ -67,22 +67,22 @@
     .app-sidebar,
     .sidebar-backdrop,
     .mobile-tools-toggle-btn,
-    .bl-side-rail,
-    .hb-side-rail,
+    .bt-side-rail,
+    .ps-side-rail,
     .wo-side-rail,
     .modal-backdrop,
     .backup-actions-bar,
     .news-block,
     .routine-toolbar,
     .cal-nav-bar,
-    .bl-daily-run-controls,
-    .bl-jump-pills,
-    .bl-guide-toggle,
+    .bt-daily-run-controls,
+    .bt-jump-pills,
+    .bt-guide-toggle,
     .wo-jump-pills,
     .og-preset-strip,
     .og-export-bar,
-    .hs-dropzone,
-    .mc-dropzone,
+    .hc-dropzone,
+    .ip-dropzone,
     #wx-open-loc-btn,
     #active-tz-btn,
     #tz-format-toggle,
@@ -98,7 +98,7 @@
     form.task-input-form,
     form.habit-input-form,
     .water-actions-row,
-    button:not(.fc-hero-flashcard):not(.fc-grid-item):not(.ide-card-header-btn):not(.ctt-accordion-header) {
+    button:not(.cf-hero-flashcard):not(.cf-grid-item):not(.ide-card-header-btn):not(.ctt-accordion-header) {
         display: none !important;
     }
 
@@ -118,10 +118,10 @@
     .youtube-studio-container,
     .winopt-container,
     .handbook-container,
-    .fc-studio-container,
-    .bl-container,
-    .mc-studio-container,
-    .hs-studio-container,
+    .cf-studio-container,
+    .bt-container,
+    .ip-studio-container,
+    .hc-studio-container,
     .og-studio-container {
         padding: 0 !important;
         max-width: 100% !important;
@@ -133,7 +133,7 @@
     .middle-split-row,
     .studio-workbench-grid,
     .handbook-workbench-layout,
-    .fc-workbench-layout,
+    .cf-workbench-layout,
     .og-workbench-grid,
     .cs-workbench-grid,
     .ctt-workbench-layout,
@@ -146,8 +146,8 @@
     .agenda-item,
     .winopt-step-card,
     .studio-block,
-    .hs-panel,
-    .bl-module-card,
+    .hc-panel,
+    .bt-module-card,
     .handbook-hero,
     .ide-guide-card {
         background: #ffffff !important;
@@ -162,8 +162,8 @@
     .step-content-box,
     .terminal-code-window,
     .ide-accordion-card,
-    .fc-grid-item,
-    .bl-summary-card {
+    .cf-grid-item,
+    .bt-summary-card {
         break-inside: avoid;
         page-break-inside: avoid;
     }
@@ -171,8 +171,8 @@
     /* Expand scrollable regions and wrap long CLI commands for paper */
     .telemetry-vertical-hud,
     .file-list-stream,
-    .fc-deck-tree,
-    .hs-csp-entries,
+    .cf-deck-tree,
+    .hc-csp-entries,
     .cs-extract-list,
     .cs-diff-lines {
         max-height: none !important;
@@ -198,15 +198,15 @@
     }
 
     /* Show answers cleanly on printed flashcards */
-    .fc-hero-flashcard:not(.flipped) .fc-card-answer-box,
-    .fc-grid-cards.study-mode .fc-grid-item:not(.revealed) .fc-grid-answer {
+    .cf-hero-flashcard:not(.flipped) .cf-card-answer-box,
+    .cf-grid-cards.study-mode .cf-grid-item:not(.revealed) .cf-grid-answer {
         filter: none !important;
         opacity: 1 !important;
     }
 
     /* Keep sticky headers inline during print */
-    .bl-hero-card,
-    .hb-nav-card,
+    .bt-hero-card,
+    .ps-nav-card,
     .wo-nav-card {
         position: static !important;
         background: #ffffff !important;

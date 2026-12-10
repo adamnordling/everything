@@ -11,12 +11,12 @@ type Tab = (typeof TABS)[number];
 let isInitialized = false;
 
 export function initDnsLookup(): void {
-    const stage = document.getElementById('view-tool-dns');
+    const stage = document.getElementById('view-tool-dns-lookup');
     if (!stage || isInitialized) return;
     isInitialized = true;
     if (!stage.hasChildNodes()) stage.innerHTML = template;
 
-    const tabs = stage.querySelectorAll<HTMLButtonElement>('#dn-tabs button');
+    const tabs = stage.querySelectorAll<HTMLButtonElement>('#dl-tabs button');
     const pane = (t: Tab): HTMLElement => req(`[data-pane="${t}"]`, stage);
 
     const showTab = (tab: Tab): void => {
