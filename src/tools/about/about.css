@@ -61,6 +61,7 @@
 .ab-link {
     display: inline-flex;
     align-items: center;
+    gap: 8px;
     min-height: 44px;
     padding: 0 18px;
     border: 1px solid var(--border-bold);
@@ -83,6 +84,27 @@
 
 .ab-link.is-primary:hover {
     background: var(--accent-brand-hover);
+}
+
+/* Wide screens: the links move beside the intro */
+@media (min-width: 900px) {
+    .ab-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 40px;
+    }
+
+    .ab-hero > * {
+        grid-column: 1;
+    }
+
+    .ab-hero .ab-links {
+        grid-column: 2;
+        grid-row: 1 / span 4;
+        align-self: center;
+        flex-direction: column;
+        margin: 0;
+    }
 }
 
 .ab-principles {
