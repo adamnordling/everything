@@ -169,7 +169,9 @@
     .app-sidebar {
         width: 250px;
         background: var(--bg-sidebar);
-        border-right: 1px solid var(--line-layout);
+        border-right: 1px solid;
+        /* The line beside each tool, with longer fades: this one starts at the very top */
+        border-image: linear-gradient(transparent, var(--border-bold) 35%, var(--border-bold) 70%, transparent) 1;
         display: flex;
         flex-direction: column;
         flex-shrink: 0;
@@ -444,7 +446,6 @@
     }
 
     .converter-stacked-module,
-    .year-progress-module,
     .telemetry-top-bar,
     .metrics-quad,
     .cal-footer-meta {
@@ -758,7 +759,8 @@
        ========================================================================= */
     .app-workstation-footer {
         background: var(--bg-footer);
-        border-top: 1px solid var(--line-layout);
+        border-top: 1px solid;
+        border-image: linear-gradient(to right, transparent, var(--border-bold) 30%, var(--border-bold) 70%, transparent) 1;
         padding: 20px 0 16px 0;
         width: 100%;
         z-index: 1;

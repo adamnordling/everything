@@ -2,6 +2,7 @@
 // SWEDISH CALENDAR, VERIFIED NAME DAYS (2022-2027) & KEYBOARD/WHEEL ENGINE
 // =============================================================================
 
+import { internationalDays } from './internationalDays';
 import { COMPACT_LAYOUT } from '../../../core/dom';
 
 export interface SwedishDayIntel {
@@ -642,11 +643,14 @@ export function getDayInfo(d: Date): SwedishDayIntel {
         headline = isFlagDay ? `${specialEntry.name} 🇸🇪` : specialEntry.name;
     }
 
+    // The Swedish day leads; days from elsewhere follow it
+    const names = [headline, ...internationalDays(d)].filter(Boolean);
+
     return {
         isRedDay,
         isKlamdag,
         isFlagDay,
-        holidayName: headline,
+        holidayName: names.join(' · ') || null,
         namedays
     };
 }
@@ -814,12 +818,12 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
             const dayDeadlines = deadlineMap[dateStr] ?? [];
 
             const cell = createDayCell(thisDate, 'cal-cell');
+            if (intel.holidayName) cell.title = intel.holidayName;
 
             if (intel.isRedDay) {
                 cell.classList.add('red-day');
             } else if (intel.isKlamdag) {
                 cell.classList.add('klam-day');
-                cell.title = 'Bridge Day';
             }
 
             if (intel.isFlagDay) {
@@ -828,7 +832,8 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
 
             if (dayDeadlines.length > 0) {
                 cell.classList.add('has-deadline');
-                cell.title = `Deadlines: ${dayDeadlines.join(', ')}`;
+                const due = `Deadlines: ${dayDeadlines.join(', ')}`;
+                cell.title = cell.title ? `${cell.title} · ${due}` : due;
             }
 
             const rStats = routineMap[dateStr];

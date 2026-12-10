@@ -581,14 +581,7 @@ export function initTasks(
             return;
         }
 
-        const now = new Date();
-        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        const todayKey = getTodayKey(now);
-
-        const pastDays = [1, 2, 3].map(offset => {
-            const d = new Date(now.getTime() - offset * 86400000);
-            return { key: getTodayKey(d), label: `${days[d.getDay()]} ${d.getDate()}` };
-        });
+        const now = new Date();        const todayKey = getTodayKey(now);
 
         const timedEntries = habits
             .map(h => ({ id: h.id, title: h.title, ts: h.completedAt?.[todayKey] }))
@@ -703,34 +696,13 @@ export function initTasks(
             topRow.appendChild(editBtn);
             topRow.appendChild(delBtn);
 
-            const badgesRow = document.createElement('div');
-            badgesRow.className = 'habit-past-tags';
-
-            pastDays.forEach(day => {
-                const isDone = habit.history[day.key] ?? false;
-                const pill = document.createElement('button');
-                pill.type = 'button';
-                pill.className = `history-badge ${isDone ? 'done' : 'missed'}`;
-                pill.textContent = `${isDone ? '✓' : '✕'} ${day.label}`;
-
-                pill.addEventListener('click', (e: MouseEvent): void => {
-                    e.stopPropagation();
-                    habit.history[day.key] = !isDone;
-                    persistHabits();
-                    renderHabits();
-                });
-
-                badgesRow.appendChild(pill);
-            });
-
-            // Click anywhere on the routine card (except grip/pen/X/past-day pills) toggles today's check
+            // Click anywhere on the routine card (except grip/pen/X) toggles today's check
             card.addEventListener('click', (): void => {
                 if (Date.now() - lastDragEndAt < 200) return;
                 setHabitChecked(!(habit.history[todayKey] ?? false));
             });
 
             card.appendChild(topRow);
-            card.appendChild(badgesRow);
             hStream.appendChild(card);
         });
 

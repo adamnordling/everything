@@ -785,3 +785,48 @@
     border: none;
     color: var(--text-muted);
 }
+
+/* Hover card for titled items, matching the IP and DNS ones */
+.hover-tip {
+    position: fixed;
+    z-index: 1000;
+    width: max-content;
+    max-width: min(260px, 90vw);
+    padding: 8px 12px;
+    background: rgba(9, 14, 28, 0.97);
+    border: 1px solid var(--border-bold);
+    border-radius: 8px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    color: var(--text-primary);
+    font-size: 0.74rem;
+    font-weight: 500;
+    line-height: 1.45;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 0.15s ease,
+        visibility 0.15s;
+}
+
+.hover-tip.is-shown {
+    opacity: 1;
+    visibility: visible;
+}
+
+.hover-tip::after {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: var(--arrow);
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-bottom-color: var(--border-bold);
+}
+
+.hover-tip.is-above::after {
+    bottom: auto;
+    top: 100%;
+    border-bottom-color: transparent;
+    border-top-color: var(--border-bold);
+}

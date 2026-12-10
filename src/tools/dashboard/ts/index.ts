@@ -8,9 +8,12 @@ import { initTasks } from './tasks';
 import { initWater } from './water';
 import { initNews } from './news';
 import { initBackup } from './backup';
+import { initTooltips } from './tooltips';
 import { initInlineSpeedtest } from './speedtest';
 
 export function initDashboard(): void {
+    const view = document.getElementById('view-dashboard');
+    if (view) initTooltips(view);
     const mobileToolsToggle = document.getElementById('mobile-tools-toggle');
     const viewDashboard = document.getElementById('view-dashboard');
 

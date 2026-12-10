@@ -809,7 +809,6 @@
                                                     <span class="ambient-val font-mono" id="clock-epoch-val"
                                                         >---------</span
                                                     >
-                                                    <span class="ambient-action-hint">Copy</span>
                                                 </div>
                                             </button>
 
@@ -859,7 +858,7 @@
                                                 >
                                                     <span id="tz-date-display">Today</span>
                                                 </button>
-                                                <span class="converter-label">Convert:</span>
+                                                <span class="converter-label">Convert time:</span>
                                                 <input
                                                     type="number"
                                                     id="tz-hour-input"
@@ -887,11 +886,11 @@
                                                 >
                                                     24H
                                                 </button>
-                                                <select
+                                                <label class="tz-compact"><span id="tz-source-code" aria-hidden="true">PST/PDT</span><span aria-hidden="true">▾</span><select
                                                     id="tz-source-select"
                                                     class="select-mini-tz"
                                                     aria-label="Source timezone"
-                                                ></select>
+                                                ></select></label>
                                             </div>
                                             <div id="tz-converted-output" class="converter-result-under">
                                                 Calculating...
@@ -1267,19 +1266,19 @@
                                         </div>
 
                                         <div class="metrics-quad">
-                                            <div class="metric-box">
+                                            <div class="metric-box" title="Strength of the sun’s UV rays: from 3 up, use sunscreen">
                                                 <div class="metric-sub-label">UV INDEX</div>
                                                 <div class="metric-main-val" id="wx-uv">-- (Low)</div>
                                             </div>
-                                            <div class="metric-box">
+                                            <div class="metric-box" title="Moisture in the air, compared with the most it can hold">
                                                 <div class="metric-sub-label">HUMIDITY</div>
                                                 <div class="metric-main-val" id="wx-humidity">--%</div>
                                             </div>
-                                            <div class="metric-box">
+                                            <div class="metric-box" title="Wind speed right now, in metres per second">
                                                 <div class="metric-sub-label">WIND</div>
                                                 <div class="metric-main-val" id="wx-wind">-- m/s</div>
                                             </div>
-                                            <div class="metric-box">
+                                            <div class="metric-box" title="Air pressure: falling often means worse weather is coming">
                                                 <div class="metric-sub-label">BAROMETER</div>
                                                 <div class="metric-main-val" id="wx-barometer">-- hPa</div>
                                             </div>
@@ -1525,7 +1524,7 @@
                                 <!-- 3. TASKS -->
                                 <div class="agenda-item tasks-agenda-item">
                                     <div class="dash-block-header">
-                                        <span class="agenda-section-title">TASKS</span>
+                                        <span class="agenda-section-title">Tasks</span>
                                     </div>
                                     <form id="daily-task-form" class="task-input-form">
                                         <input
@@ -1544,7 +1543,7 @@
                                 <!-- 4. WATER TRACKER (ABOVE ROUTINE) -->
                                 <div class="agenda-item water-agenda-item">
                                     <div class="dash-block-header">
-                                        <span class="agenda-section-title">WATER</span>
+                                        <span class="agenda-section-title">Water</span>
                                         <div class="water-goal-controls">
                                             <label for="water-goal-input" class="water-goal-label">Goal:</label>
                                             <input
@@ -1608,7 +1607,7 @@
                                 <!-- 5. ROUTINE -->
                                 <div class="agenda-item habits-agenda-item">
                                     <div class="dash-block-header">
-                                        <span class="agenda-section-title">ROUTINE</span>
+                                        <span class="agenda-section-title">Routine</span>
                                         <div class="routine-toolbar">
                                             <button
                                                 type="button"

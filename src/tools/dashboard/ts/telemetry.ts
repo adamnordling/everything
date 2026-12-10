@@ -91,6 +91,7 @@ export function initSystemIntel(): void {
     }
 
     document.querySelectorAll('.telemetry-block .copyable').forEach(el => {
+        if (el instanceof HTMLElement) el.title ||= 'Click to copy';
         el.addEventListener('click', () => {
             const rawText = el.textContent?.trim() || '';
             const cleanText = rawText.split('·')[0]?.trim() || rawText;
@@ -243,6 +244,7 @@ export function initSystemIntel(): void {
     // 8. IP, ISP & DNS: third-party lookups, so nothing is sent until the visitor asks
     const makeCopyable = (chip: HTMLElement, value: string): void => {
         chip.classList.add('copyable');
+        chip.title = 'Click to copy';
         chip.addEventListener('click', () => {
             void navigator.clipboard.writeText(value);
             showCopyPopup(chip);

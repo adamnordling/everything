@@ -5,21 +5,23 @@
 export interface TimezoneOption {
     label: string;
     shortLabel: string;
+    /** Shown in the converter row: eight characters at most. */
+    code: string;
     zone: string;
 }
 
 export const TIMEZONES: TimezoneOption[] = [
-    { label: 'Pacific Time (PT: PST/PDT)', shortLabel: 'PT (PST / PDT)', zone: 'America/Los_Angeles' },
-    { label: 'Mountain Time (MT: MST/MDT)', shortLabel: 'MT (MST / MDT)', zone: 'America/Denver' },
-    { label: 'Central Time (CT: CST/CDT)', shortLabel: 'CT (CST / CDT)', zone: 'America/Chicago' },
-    { label: 'Eastern Time (ET: EST/EDT)', shortLabel: 'ET (EST / EDT)', zone: 'America/New_York' },
-    { label: 'Universal Time (UTC / GMT)', shortLabel: 'UTC / GMT', zone: 'UTC' },
-    { label: 'London Time (GMT / BST)', shortLabel: 'London (GMT / BST)', zone: 'Europe/London' },
-    { label: 'Central European (CET / CEST)', shortLabel: 'CET / CEST', zone: 'Europe/Stockholm' },
-    { label: 'India Standard Time (IST)', shortLabel: 'IST (India)', zone: 'Asia/Kolkata' },
-    { label: 'Japan / Korea (JST / KST)', shortLabel: 'JST / KST (Tokyo)', zone: 'Asia/Tokyo' },
-    { label: 'Australian Eastern (AEST / AEDT)', shortLabel: 'AEST / AEDT (Sydney)', zone: 'Australia/Sydney' },
-    { label: 'New Zealand (NZST / NZDT)', shortLabel: 'NZST / NZDT (Auckland)', zone: 'Pacific/Auckland' }
+    { label: 'Pacific Time (PT: PST/PDT)', shortLabel: 'PT (PST / PDT)', zone: 'America/Los_Angeles', code: 'PST/PDT' },
+    { label: 'Mountain Time (MT: MST/MDT)', shortLabel: 'MT (MST / MDT)', zone: 'America/Denver', code: 'MST/MDT' },
+    { label: 'Central Time (CT: CST/CDT)', shortLabel: 'CT (CST / CDT)', zone: 'America/Chicago', code: 'CST/CDT' },
+    { label: 'Eastern Time (ET: EST/EDT)', shortLabel: 'ET (EST / EDT)', zone: 'America/New_York', code: 'EST/EDT' },
+    { label: 'Universal Time (UTC / GMT)', shortLabel: 'UTC / GMT', zone: 'UTC', code: 'UTC' },
+    { label: 'London Time (GMT / BST)', shortLabel: 'London (GMT / BST)', zone: 'Europe/London', code: 'GMT/BST' },
+    { label: 'Central European (CET / CEST)', shortLabel: 'CET / CEST', zone: 'Europe/Stockholm', code: 'CET/CEST' },
+    { label: 'India Standard Time (IST)', shortLabel: 'IST (India)', zone: 'Asia/Kolkata', code: 'IST' },
+    { label: 'Japan / Korea (JST / KST)', shortLabel: 'JST / KST (Tokyo)', zone: 'Asia/Tokyo', code: 'JST/KST' },
+    { label: 'Australian Eastern (AEST / AEDT)', shortLabel: 'AEST / AEDT (Sydney)', zone: 'Australia/Sydney', code: 'Sydney' },
+    { label: 'New Zealand (NZST / NZDT)', shortLabel: 'NZST / NZDT (Auckland)', zone: 'Pacific/Auckland', code: 'Auckland' }
 ];
 
 const US_12H_ZONES = new Set(['America/Los_Angeles', 'America/Denver', 'America/Chicago', 'America/New_York']);
@@ -351,6 +353,16 @@ export function initClockAndConverter(): () => void {
                 tz => `<option value="${tz.zone}">${isMobile ? tz.shortLabel : tz.label}</option>`
             ).join('');
             sourceSelect.value = currentVal;
+            showSourceCode();
+        }
+
+        /** The row only has room for a short code; the list and the hover card keep the full name. */
+        function showSourceCode(): void {
+            const zone = TIMEZONES.find(tz => tz.zone === sourceSelect?.value);
+            const code = document.getElementById('tz-source-code');
+            if (!zone || !code || !sourceSelect) return;
+            code.textContent = zone.code;
+            sourceSelect.title = zone.label;
         }
 
         populateSourceSelect();
@@ -479,6 +491,7 @@ export function initClockAndConverter(): () => void {
         });
 
         sourceSelect.addEventListener('change', (): void => {
+            showSourceCode();
             syncInputsFromTargetTimestamp(sourceSelect.value);
             calculateConversion(true);
         });

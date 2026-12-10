@@ -147,34 +147,6 @@
     margin-right: 6px;
 }
 
-.habit-past-tags {
-    display: flex;
-    gap: 4px;
-    padding-left: 31px;
-}
-
-.history-badge {
-    font-size: 0.65rem;
-    font-weight: 600;
-    padding: 1px 6px;
-    border-radius: 4px;
-    border: none;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-}
-
-.history-badge.done {
-    background: rgba(16, 185, 129, 0.12);
-    color: var(--accent-emerald);
-}
-
-.history-badge.missed {
-    background: rgba(244, 63, 94, 0.08);
-    color: var(--accent-rose);
-}
-
 /* WATER TRACKER */
 .water-agenda-item {
     min-height: 118px;
@@ -312,20 +284,15 @@
 
 .routine-summary-bar {
     margin-top: 8px;
-    padding: 6px 10px;
-    border-radius: 6px;
-    background: var(--bg-inner-glass);
-    border: 1px solid var(--border-subtle);
+    padding: 0 6px;
     font-family: var(--font-mono);
     font-size: 0.7rem;
     font-weight: 600;
-    color: var(--text-secondary);
+    color: var(--text-muted);
     line-height: 1.4;
 }
 
 .routine-summary-bar.is-complete {
-    background: rgba(52, 211, 153, 0.12);
-    border-color: rgba(52, 211, 153, 0.35);
     color: var(--accent-mint);
 }
 
@@ -398,43 +365,35 @@
     font-family: var(--font-mono);
     font-size: 0.68rem;
     font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 4px;
     white-space: nowrap;
 }
 
 .deadline-urgency-pill.urgency-normal {
-    background: var(--bg-elevated);
     color: var(--text-secondary);
 }
 
 .deadline-urgency-pill.urgency-upcoming {
-    background: rgba(251, 191, 36, 0.12);
     color: var(--accent-amber);
 }
 
 .deadline-urgency-pill.urgency-soon {
-    background: rgba(251, 191, 36, 0.22);
-    border: 1px solid rgba(251, 191, 36, 0.45);
     color: var(--accent-amber);
 }
 
 .deadline-urgency-pill.urgency-critical,
 .deadline-urgency-pill.urgency-overdue {
-    background: rgba(251, 113, 133, 0.22);
-    border: 1px solid rgba(251, 113, 133, 0.5);
     color: var(--accent-rose);
 }
 
 .deadline-row.urgency-critical,
 .deadline-row.urgency-overdue {
-    background: rgba(251, 113, 133, 0.08);
+    border-radius: 0;
     border-left: 2px solid var(--accent-rose);
     padding-left: 8px;
 }
 
 .deadline-row.urgency-soon {
-    background: rgba(251, 191, 36, 0.06);
+    border-radius: 0;
     border-left: 2px solid var(--accent-amber);
     padding-left: 8px;
 }

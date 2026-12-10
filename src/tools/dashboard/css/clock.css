@@ -117,15 +117,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-.ambient-action-hint {
-    font-size: 0.75rem;
-    color: var(--accent-brand);
-    background: var(--accent-brand-subtle);
-    padding: 1px 6px;
-    border-radius: 4px;
-    font-weight: 600;
-}
-
 /* KONVERTERARE */
 .converter-stacked-module {
     padding: 6px 0;
@@ -138,17 +129,18 @@
 
 .converter-inputs-bar {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 4px 6px;
+    gap: 1px;
     width: 100%;
-    padding: 0 6px;
+    padding: 0 4px;
 }
 
 .converter-label {
-    font-size: 0.75rem;
-    color: var(--text-muted);
+    margin-right: 2px;
+    font-size: 0.72rem;
     font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
 }
 
 .converter-colon {
@@ -166,10 +158,17 @@
     font-size: 0.95rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    width: 38px;
-    appearance: textfield; /* the spinner arrows clipped the digits */
+    width: 22px;
+    appearance: textfield;
     padding: 0;
     text-align: center;
+}
+
+/* The arrows keep their width even when hidden by appearance, and clipped the digits */
+.input-mini-time::-webkit-inner-spin-button,
+.input-mini-time::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 .input-mini-time:focus {
@@ -194,20 +193,30 @@
 }
 
 .select-mini-tz {
-    background: transparent;
-    border: 0;
-    color: var(--text-primary);
+    /* Invisible over the short code: clicking the code opens the full list */
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.tz-compact {
+    margin-left: 3px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     height: 28px;
     border-bottom: 1px solid var(--border-subtle);
-    border-radius: 0;
-    /* Its own row: the column is too narrow to share */
-    flex: 1 0 100%;
-    min-width: 0;
-    padding: 0;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-    outline: none;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.tz-compact:focus-within {
+    border-bottom-color: var(--text-primary);
 }
 
 .converter-result-under {
@@ -237,8 +246,7 @@
 /* YEAR PROGRESS */
 .year-progress-module {
     margin-top: auto;
-    padding-top: 12px; /* Adds clean gap above Q4 line */
-    border-top: 1px solid var(--border-subtle);
+    padding: 6px 6px 0;
 }
 
 .year-stats-line {
@@ -254,7 +262,8 @@
 .btn-tz-badge {
     background: transparent;
     border: none;
-    color: var(--accent-brand);
+    padding: 0;
+    color: var(--text-primary);
     font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
@@ -265,16 +274,14 @@
 }
 
 .year-progress-bar {
-    height: 5px;
+    height: 2px;
     background: var(--border-subtle);
-    border-radius: 999px;
     overflow: hidden;
 }
 
 .year-progress-fill {
     height: 100%;
-    background: var(--accent-brand);
-    border-radius: 999px;
+    background: var(--text-primary);
     transition: width 0.3s ease;
 }
 
@@ -284,6 +291,7 @@
 }
 
 .btn-tz-date {
+    margin-right: auto;
     background: transparent;
     border: 0;
     color: var(--text-primary);
@@ -291,12 +299,7 @@
     font-size: 0.75rem;
     font-weight: 700;
     padding: 0;
-    margin-right: auto;
     cursor: pointer;
     white-space: nowrap;
 }
 
-/* Keyboard focus ring; !important beats the field styles that remove the outline */
-#tz-source-select:focus-visible {
-    outline: 2px solid var(--accent-brand) !important;
-}
