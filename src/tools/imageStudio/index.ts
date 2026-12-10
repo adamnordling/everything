@@ -1,4 +1,4 @@
-import { copyText, req } from '../../core/dom';
+import { copyText, req, el, debounce } from '../../core/dom';
 import { readDimensions } from '../faviconStudio/export';
 import { validatePixelBounds } from '../mediaConverter/security';
 import {
@@ -29,29 +29,10 @@ interface EyeDropperCtor {
     new (): { open(): Promise<{ sRGBHex: string }> };
 }
 
-function el<K extends keyof HTMLElementTagNameMap>(
-    tag: K,
-    className?: string,
-    text?: string
-): HTMLElementTagNameMap[K] {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
 function ctxOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) throw new Error('Canvas is not available in this browser.');
     return ctx;
-}
-
-function debounce(fn: () => void, ms: number): () => void {
-    let t: number | undefined;
-    return (): void => {
-        window.clearTimeout(t);
-        t = window.setTimeout(fn, ms);
-    };
 }
 
 let isInitialized = false;

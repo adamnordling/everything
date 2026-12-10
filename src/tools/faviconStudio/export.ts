@@ -1,5 +1,6 @@
 import { encodeIcoBinary } from '../mediaConverter/engines/icoEncoder';
 import { sanitizeSvg, validatePixelBounds } from '../mediaConverter/security';
+import { escapeHtml as escapeAttr } from '../../core/dom';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const MAX_SVG_BYTES = 1024 * 1024;
@@ -52,10 +53,6 @@ export function normalizePath(value: string): string {
     const v = value.trim();
     if (!v || !/^[\w./-]+$/.test(v)) return '/';
     return v.endsWith('/') ? v : `${v}/`;
-}
-
-function escapeAttr(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function loadImage(url: string): Promise<HTMLImageElement> {

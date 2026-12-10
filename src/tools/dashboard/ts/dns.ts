@@ -1,3 +1,4 @@
+import { el } from '../../../core/dom';
 /**
  * DNS resolver detection for the telemetry card.
  * The browser looks up a unique throwaway hostname; the answering service reports which resolver asked.
@@ -178,17 +179,6 @@ export async function detectDns(userIsp: string): Promise<DnsResult> {
     } catch {
         return { kind: 'unavailable' };
     }
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-    tag: K,
-    className?: string,
-    text?: string
-): HTMLElementTagNameMap[K] {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
 }
 
 /** Fills the DNS chip and its hover card. Resolves once detection finished. */

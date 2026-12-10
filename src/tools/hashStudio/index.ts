@@ -1,4 +1,4 @@
-import { copyText } from '../../core/dom';
+import { copyText, escapeHtml } from '../../core/dom';
 import { analyzeHtmlHeadForCsp, type CspAlgo } from './cspParser';
 import type { FileHashWorkerMessage, FileHashWorkerRequest } from './fileHashWorker';
 import {
@@ -24,10 +24,6 @@ import './hash.css';
 type StudioMode = 'text' | 'file' | 'csp' | 'hmac' | 'secrets';
 
 let isInitialized = false;
-
-function escapeHtml(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 function formatBytes(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;

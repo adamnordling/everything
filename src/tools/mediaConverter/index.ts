@@ -25,6 +25,7 @@ import {
     type SourceKind,
     createDefaultSettings
 } from './types';
+import { escapeHtml } from '../../core/dom';
 
 let isInitialized = false;
 
@@ -32,10 +33,6 @@ function formatBytes(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-function escapeHtml(str: string): string {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function replaceExt(filename: string, newExt: string): string {

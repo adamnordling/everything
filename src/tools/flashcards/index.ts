@@ -3,6 +3,7 @@ import type { CategoryId, FlashcardDeck, FlashcardItem, FlashcardProgressState }
 import { renderVisual } from './visuals';
 import template from './flashcardsView.html?raw';
 import './flashcards.css';
+import { escapeHtml } from '../../core/dom';
 const STORAGE_KEY = 'everything_flashcards_v1';
 
 const CATEGORY_ORDER: Array<{ id: CategoryId; label: string }> = [
@@ -13,10 +14,6 @@ const CATEGORY_ORDER: Array<{ id: CategoryId; label: string }> = [
     { id: 'security', label: 'Security & Networking' },
     { id: 'devops', label: 'DevOps & Git' }
 ];
-
-function escapeHtml(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 let isInitialized = false;
 

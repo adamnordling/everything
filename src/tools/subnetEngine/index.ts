@@ -1,4 +1,4 @@
-import { copyText, req } from '../../core/dom';
+import { copyText, req, el, debounce } from '../../core/dom';
 import {
     aggregate,
     bitsOf,
@@ -39,25 +39,6 @@ const EXAMPLES = [
     '2001:db8::/32',
     'fe80::1/64'
 ];
-
-function el<K extends keyof HTMLElementTagNameMap>(
-    tag: K,
-    className?: string,
-    text?: string
-): HTMLElementTagNameMap[K] {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-}
-
-function debounce(fn: () => void, ms: number): () => void {
-    let t: number | undefined;
-    return (): void => {
-        window.clearTimeout(t);
-        t = window.setTimeout(fn, ms);
-    };
-}
 
 function buildTable(headers: string[], rows: string[][]): HTMLTableElement {
     const t = el('table', 'sn-table');

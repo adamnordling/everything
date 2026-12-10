@@ -1,4 +1,4 @@
-import { copyText, req } from '../../core/dom';
+import { copyText, req, el } from '../../core/dom';
 import { readDimensions } from '../faviconStudio/export';
 import { validatePixelBounds } from '../mediaConverter/security';
 import { describeDimensions, formatBytes, readImageMeta, type ImageMeta, type MetaSection } from './imageMeta';
@@ -57,17 +57,6 @@ function detectMagic(b: Uint8Array): string {
     if (at(0, 'RIFF') && at(8, 'WAVE')) return 'WAV audio';
     if (at(0, 'RIFF') && at(8, 'AVI ')) return 'AVI video';
     return 'Unknown binary';
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-    tag: K,
-    className?: string,
-    text?: string
-): HTMLElementTagNameMap[K] {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
 }
 
 /** Raw text with a line-number gutter. Long files/lines are clipped so the DOM stays light. */

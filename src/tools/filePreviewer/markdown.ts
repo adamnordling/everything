@@ -1,8 +1,6 @@
+import { escapeHtml as esc } from '../../core/dom';
 // Small, XSS-safe Markdown renderer. All text is HTML-escaped first; only tags generated here are emitted.
 // Links are limited to http(s)/mailto and remote images are never fetched (privacy + CSP).
-
-const esc = (s: string): string =>
-    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function safeUrl(url: string): string | null {
     const u = url.trim();

@@ -1,5 +1,6 @@
 import type { ModuleCallbacks } from '../../types';
 import { getZetamacGuideHtml } from './zetamacGuide';
+import { escapeHtml } from '../../../../core/dom';
 
 type OpSymbol = '+' | '-' | '×' | '÷';
 type PresetId = 'warmup' | 'classic' | 'sprint' | 'quant' | 'custom';
@@ -102,10 +103,6 @@ function randInt(min: number, max: number): number {
     const lo = Math.min(min, max);
     const hi = Math.max(min, max);
     return Math.floor(Math.random() * (hi - lo + 1)) + lo;
-}
-
-function escapeHtml(str: string): string {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 export function mountZetamac(

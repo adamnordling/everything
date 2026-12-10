@@ -5,27 +5,36 @@ const backdrop = $('#sidebar-backdrop');
 
 const NAV_STORAGE_KEY = 'everything_nav_state_v1';
 const INACTIVITY_LIMIT_MS = 10 * 60 * 1000;
-const VALID_VIEWS = new Set([
-    'dashboard',
-    'tool-youtube',
-    'tool-winopt',
-    'tool-handbook',
-    'tool-flashcards',
-    'tool-brainlab',
-    'tool-media',
-    'tool-hasher',
-    'tool-ogmaker',
-    'tool-favicon',
-    'tool-qr',
-    'tool-preview',
-    'tool-timer',
-    'tool-text',
-    'tool-network',
-    'tool-image',
-    'tool-random',
-    'tool-dns',
-    'tool-tokens'
-]);
+
+/** Every tool, loaded on demand. Add a tool here, plus its nav button and `#view-<id>` panel in index.html. */
+const TOOLS: Record<string, (() => Promise<() => void>) | undefined> = {
+    'tool-youtube': () => import('../tools/youtube/index').then(m => m.initYoutube),
+    'tool-winopt': () => import('../tools/windowsOptimizer/index').then(m => m.initWindowsOptimizer),
+    'tool-handbook': () => import('../tools/developerHandbook/index').then(m => m.initDeveloperHandbook),
+    'tool-flashcards': () => import('../tools/flashcards/index').then(m => m.initFlashcards),
+    'tool-brainlab': () => import('../tools/brainLab/index').then(m => m.initBrainLab),
+    'tool-media': () => import('../tools/mediaConverter/index').then(m => m.initMediaConverter),
+    'tool-hasher': () => import('../tools/hashStudio/index').then(m => m.initHashStudio),
+    'tool-ogmaker': () => import('../tools/ogMaker/index').then(m => m.initOgMaker),
+    'tool-favicon': () => import('../tools/faviconStudio/index').then(m => m.initFaviconStudio),
+    'tool-qr': () => import('../tools/qrStudio/index').then(m => m.initQrStudio),
+    'tool-preview': () => import('../tools/filePreviewer/index').then(m => m.initFilePreviewer),
+    'tool-timer': () => import('../tools/timer/index').then(m => m.initTimer),
+    'tool-text': () => import('../tools/textToolkit/index').then(m => m.initTextToolkit),
+    'tool-network': () => import('../tools/subnetEngine/index').then(m => m.initSubnetEngine),
+    'tool-image': () => import('../tools/imageStudio/index').then(m => m.initImageStudio),
+    'tool-random': () => import('../tools/randomizer/index').then(m => m.initRandomizer),
+    'tool-dns': () => import('../tools/dnsLookup/index').then(m => m.initDnsLookup),
+    'tool-tokens': () => import('../tools/tokenLab/index').then(m => m.initTokenLab)
+};
+
+const VALID_VIEWS = new Set(['dashboard', ...Object.keys(TOOLS)]);
+
+let panelCache: Record<string, HTMLElement> | undefined;
+function getPanels(): Record<string, HTMLElement> {
+    panelCache ??= Object.fromEntries([...VALID_VIEWS].map(v => [v, req(`#view-${v}`)]));
+    return panelCache;
+}
 
 interface NavState {
     view: string;
@@ -133,124 +142,22 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     activeView = safeView;
 
     const navButtons = document.querySelectorAll<HTMLButtonElement>('.sidebar-nav .nav-item');
-    const viewDashboard = req('#view-dashboard');
-    const viewYoutube = req('#view-tool-youtube');
-    const viewWinOpt = req('#view-tool-winopt');
-    const viewHandbook = req('#view-tool-handbook');
-    const viewFlashcards = req('#view-tool-flashcards');
-    const viewBrainLab = req('#view-tool-brainlab');
-    const viewMedia = req('#view-tool-media');
-    const viewHasher = req('#view-tool-hasher');
-    const viewOgMaker = req('#view-tool-ogmaker');
-    const viewFavicon = req('#view-tool-favicon');
-    const viewQr = req('#view-tool-qr');
-    const viewPreview = req('#view-tool-preview');
-    const viewTimer = req('#view-tool-timer');
-    const viewText = req('#view-tool-text');
-    const viewNetwork = req('#view-tool-network');
-    const viewImage = req('#view-tool-image');
-    const viewRandom = req('#view-tool-random');
-    const viewDns = req('#view-tool-dns');
-    const viewTokens = req('#view-tool-tokens');
+    const panels = getPanels();
 
     navButtons.forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
     });
 
-    viewDashboard.style.display = 'none';
-    viewYoutube.style.display = 'none';
-    viewWinOpt.style.display = 'none';
-    viewHandbook.style.display = 'none';
-    viewFlashcards.style.display = 'none';
-    viewBrainLab.style.display = 'none';
-    viewMedia.style.display = 'none';
-    viewHasher.style.display = 'none';
-    viewOgMaker.style.display = 'none';
-    viewFavicon.style.display = 'none';
-    viewQr.style.display = 'none';
-    viewPreview.style.display = 'none';
-    viewTimer.style.display = 'none';
-    viewText.style.display = 'none';
-    viewNetwork.style.display = 'none';
-    viewImage.style.display = 'none';
-    viewRandom.style.display = 'none';
-    viewDns.style.display = 'none';
-    viewTokens.style.display = 'none';
+    Object.values(panels).forEach(panel => {
+        panel.style.display = 'none';
+    });
 
-    if (safeView === 'tool-youtube') {
-        viewYoutube.style.display = 'flex';
-        const { initYoutube } = await import('../tools/youtube/index');
-        initYoutube();
-    } else if (safeView === 'tool-winopt') {
-        viewWinOpt.style.display = 'flex';
-        const { initWindowsOptimizer } = await import('../tools/windowsOptimizer/index');
-        initWindowsOptimizer();
-    } else if (safeView === 'tool-handbook') {
-        viewHandbook.style.display = 'flex';
-        const { initDeveloperHandbook } = await import('../tools/developerHandbook/index');
-        initDeveloperHandbook();
-    } else if (safeView === 'tool-flashcards') {
-        viewFlashcards.style.display = 'flex';
-        const { initFlashcards } = await import('../tools/flashcards/index');
-        initFlashcards();
-    } else if (safeView === 'tool-brainlab') {
-        viewBrainLab.style.display = 'flex';
-        const { initBrainLab } = await import('../tools/brainLab/index');
-        initBrainLab();
-    } else if (safeView === 'tool-media') {
-        viewMedia.style.display = 'flex';
-        const { initMediaConverter } = await import('../tools/mediaConverter/index');
-        initMediaConverter();
-    } else if (safeView === 'tool-hasher') {
-        viewHasher.style.display = 'flex';
-        const { initHashStudio } = await import('../tools/hashStudio/index');
-        initHashStudio();
-    } else if (safeView === 'tool-ogmaker') {
-        viewOgMaker.style.display = 'flex';
-        const { initOgMaker } = await import('../tools/ogMaker/index');
-        initOgMaker();
-    } else if (safeView === 'tool-favicon') {
-        viewFavicon.style.display = 'flex';
-        const { initFaviconStudio } = await import('../tools/faviconStudio/index');
-        initFaviconStudio();
-    } else if (safeView === 'tool-qr') {
-        viewQr.style.display = 'flex';
-        const { initQrStudio } = await import('../tools/qrStudio/index');
-        initQrStudio();
-    } else if (safeView === 'tool-preview') {
-        viewPreview.style.display = 'flex';
-        const { initFilePreviewer } = await import('../tools/filePreviewer/index');
-        initFilePreviewer();
-    } else if (safeView === 'tool-timer') {
-        viewTimer.style.display = 'flex';
-        const { initTimer } = await import('../tools/timer/index');
-        initTimer();
-    } else if (safeView === 'tool-text') {
-        viewText.style.display = 'flex';
-        const { initTextToolkit } = await import('../tools/textToolkit/index');
-        initTextToolkit();
-    } else if (safeView === 'tool-network') {
-        viewNetwork.style.display = 'flex';
-        const { initSubnetEngine } = await import('../tools/subnetEngine/index');
-        initSubnetEngine();
-    } else if (safeView === 'tool-image') {
-        viewImage.style.display = 'flex';
-        const { initImageStudio } = await import('../tools/imageStudio/index');
-        initImageStudio();
-    } else if (safeView === 'tool-random') {
-        viewRandom.style.display = 'flex';
-        const { initRandomizer } = await import('../tools/randomizer/index');
-        initRandomizer();
-    } else if (safeView === 'tool-dns') {
-        viewDns.style.display = 'flex';
-        const { initDnsLookup } = await import('../tools/dnsLookup/index');
-        initDnsLookup();
-    } else if (safeView === 'tool-tokens') {
-        viewTokens.style.display = 'flex';
-        const { initTokenLab } = await import('../tools/tokenLab/index');
-        initTokenLab();
+    const load = TOOLS[safeView];
+    if (load) {
+        panels[safeView].style.display = 'flex';
+        (await load())();
     } else {
-        viewDashboard.style.display = 'block';
+        panels.dashboard.style.display = 'block';
     }
 
     const targetTop = restoreScroll ? (navState.scrollY[safeView] ?? 0) : 0;
@@ -270,25 +177,9 @@ function preloadView(targetView: string): void {
     if (targetView === 'dashboard' || prefetchedViews.has(targetView)) return;
     prefetchedViews.add(targetView);
 
-    if (targetView === 'tool-youtube') void import('../tools/youtube/index');
-    else if (targetView === 'tool-winopt') void import('../tools/windowsOptimizer/index');
-    else if (targetView === 'tool-handbook') void import('../tools/developerHandbook/index');
-    else if (targetView === 'tool-flashcards') void import('../tools/flashcards/index');
-    else if (targetView === 'tool-brainlab') void import('../tools/brainLab/index');
-    else if (targetView === 'tool-media') void import('../tools/mediaConverter/index');
-    else if (targetView === 'tool-hasher') void import('../tools/hashStudio/index');
-    else if (targetView === 'tool-ogmaker') void import('../tools/ogMaker/index');
-    else if (targetView === 'tool-favicon') void import('../tools/faviconStudio/index');
-    else if (targetView === 'tool-qr') void import('../tools/qrStudio/index');
-    else if (targetView === 'tool-preview') void import('../tools/filePreviewer/index');
-    else if (targetView === 'tool-timer') void import('../tools/timer/index');
-    else if (targetView === 'tool-text') void import('../tools/textToolkit/index');
-    else if (targetView === 'tool-network') void import('../tools/subnetEngine/index');
-    else if (targetView === 'tool-image') void import('../tools/imageStudio/index');
-    else if (targetView === 'tool-random') void import('../tools/randomizer/index');
-    else if (targetView === 'tool-dns') void import('../tools/dnsLookup/index');
-    else if (targetView === 'tool-tokens') void import('../tools/tokenLab/index');
+    void TOOLS[targetView]?.();
 }
+
 export function initRouter(): void {
     if ('scrollRestoration' in history) {
         history.scrollRestoration = 'manual';

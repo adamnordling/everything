@@ -23,13 +23,9 @@ import {
     CTT_FEATURE_ITEMS
 } from './cttBlueprint';
 import template from './windowsView.html?raw';
-import { copyText } from '../../core/dom';
+import { copyText, escapeHtml } from '../../core/dom';
 import './windows.css';
 const STORAGE_KEY = 'everything_winopt_profile_v11';
-
-function escapeHtml(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 function getCpuGuidance(profile: HardwareProfile): string {
     const moboPlatform = MOBO_PLATFORMS.find(m => m.id === profile.mobo) ?? MOBO_PLATFORMS[0];

@@ -1,5 +1,6 @@
 import type { ModuleCallbacks } from '../../types';
 import { getTypeRacerGuideHtml } from './typeRacerGuide';
+import { escapeHtml } from '../../../../core/dom';
 
 type RaceMode = 'english' | 'code' | 'cli' | 'punctuation';
 
@@ -631,10 +632,6 @@ const PUNCT_SENTENCES = [
 ];
 
 const TIMED_SEC = 30;
-
-function escapeHtml(str: string): string {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
 
 function normalizeMobileInput(raw: string): string {
     return raw.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");

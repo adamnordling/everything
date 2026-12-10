@@ -1,8 +1,5 @@
 import type { VisualKind } from './types';
-
-function esc(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
+import { escapeHtml as esc } from '../../core/dom';
 
 function wrapSvg(inner: string, label: string): string {
     return `

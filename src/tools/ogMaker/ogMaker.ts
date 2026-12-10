@@ -1,4 +1,5 @@
 import type { OgMakerState, OgSocialPreviewPlatform } from './types';
+import { escapeHtml as escapeAttr } from '../../core/dom';
 
 export interface OgStarterPreset {
     id: string;
@@ -134,10 +135,6 @@ export const OG_STARTER_PRESETS: OgStarterPreset[] = [
         }
     }
 ];
-
-function escapeAttr(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
 
 function escapeHtml(text: string): string {
     return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

@@ -4,11 +4,11 @@ export function $<T extends HTMLElement = HTMLElement>(selector: string, parent:
 }
 
 export function req<T extends HTMLElement = HTMLElement>(selector: string, parent: ParentNode = document): T {
-    const el = parent.querySelector<T>(selector);
-    if (!el) {
+    const found = parent.querySelector<T>(selector);
+    if (!found) {
         throw new Error(`Required DOM element not found: "${selector}"`);
     }
-    return el;
+    return found;
 }
 
 export function copyText(text: string, buttonEl?: HTMLElement, feedbackText = 'âœ“ Copied!'): void {
@@ -22,4 +22,30 @@ export function copyText(text: string, buttonEl?: HTMLElement, feedbackText = 'â
             buttonEl.textContent = original;
         }, 1400);
     }
+}
+
+/** Escapes text for safe use in HTML content and double-quoted attributes. */
+export function escapeHtml(text: string): string {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** Creates an element with an optional class and text content. */
+export function el<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className?: string,
+    text?: string
+): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+/** Delays `fn` until `ms` after the last call. */
+export function debounce(fn: () => void, ms: number): () => void {
+    let t: number | undefined;
+    return (): void => {
+        window.clearTimeout(t);
+        t = window.setTimeout(fn, ms);
+    };
 }

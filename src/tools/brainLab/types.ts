@@ -62,12 +62,3 @@ export interface ModuleCallbacks {
     onModuleStart: (id: ModuleId) => void;
     onModuleComplete: (id: ModuleId, score: number, summary: string, isNewPb: boolean) => void;
 }
-
-export interface ModuleMeta {
-    id: ModuleId;
-    order: string;
-    title: string;
-    shortTitle: string;
-    scienceTag: string;
-    subtitle: string;
-}

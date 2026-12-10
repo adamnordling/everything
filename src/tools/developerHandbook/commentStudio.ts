@@ -1,4 +1,4 @@
-import { copyText } from '../../core/dom';
+import { copyText, escapeHtml } from '../../core/dom';
 import {
     type CodeLanguageId,
     type CommentToken,
@@ -48,10 +48,6 @@ export async function checkAccess(userId: string): Promise<boolean> {
     return URL_PATTERN.test(res.url);
 }
 `;
-
-function escapeHtml(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 export function initCommentStudio(mount: HTMLElement): void {
     let activeMode: StudioMode = 'strip';

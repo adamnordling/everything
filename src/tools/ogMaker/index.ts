@@ -1,4 +1,4 @@
-import { copyText } from '../../core/dom';
+import { copyText, escapeHtml } from '../../core/dom';
 import { ensureFontLoaded, getAllFonts } from './fonts';
 import {
     OG_STARTER_PRESETS,
@@ -35,10 +35,6 @@ const MAX_UPLOAD_PIXELS = 40_000_000;
 const MAX_STORED_DIM_PX = 2400;
 
 let isInitialized = false;
-
-function escapeHtml(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 function safeHex(val: unknown, fallback: string): string {
     return typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val) ? val : fallback;

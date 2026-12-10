@@ -102,7 +102,7 @@ export function mountTotp(host: HTMLElement): void {
     let lastStep = -1;
     let lastKey = '';
     const tick = (): void => {
-        if (host.closest('[hidden]') || !host.isConnected) return;
+        if (host.offsetParent === null) return; // another tab or tool is showing
         const p = params();
         live.classList.toggle('tk-dim', !p);
         if (!p) {

@@ -136,10 +136,6 @@ get everything smoother, fast website. min-max
 
 fix _headers och all information på "head".
 
-create an og-iamge maker, with good tempplates! take insppiration
-
-favicon generator?
-
 fixa beavercheck A+ på allt literally, cpu gärna, hur? är inte typecsript vite css layer bäst?
 
 kolla bugs/fixes/duplicated shit in my code, time to clean up! Bättre ordning på grejer? fold structure?
@@ -152,29 +148,10 @@ Bättre modal för export import? Guidance hur det funkar och vad som exports, k
 
 Fixa mer coming soon?
 
-Ideas:
-Favicon generator✔️✔️
-
-Qr code generator (mer qr code som wifi också?)✔️✔️
-More converts, json,csv, xml
-Previewer: csv, markdown, json, xml?✔️✔️
-Image color picker
-Background remover
-
-Metadata viewer? I preview? Eller kanske bara I media convert elr något, hidden files in file✔️✔️✔️✔️✔️✔️
-Character word counter, lore ipsum generator in that? Text extractor?✔️✔️✔️✔️✔️✔️
-Add dns lookup where ip is. Add unblur button, show normal dns or quad (and explanation of them)
-Dns propagation??
-
-Stopwatch/ alarm with/sounds under time??✔️✔️✔️✔️✔️✔️
-
-Diceroller. Random test generatoe, välja mellan olika typ races i wow lol✔️
-Diceroller ska ha random name geneeatoe random generatoe✔️
-
 Keyboard shortcuts. Perfect tabbing
 . Search?
 Dark mode > black colour's ambient bg?
-Home button mobile klicka på everything wller home till höger
+
 Kolla it tools sidan
 Specific docker run command on docker generation
 
