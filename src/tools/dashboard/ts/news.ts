@@ -3,10 +3,11 @@
 // =============================================================================
 
 import { el } from '../../../core/dom';
-import { SOURCES, type Source, type Story, type Thread } from './newsSources';
+import { SOURCES, countReplies, type Comment, type Source, type Story, type Thread } from './newsSources';
 
 const TAB_KEY = 'everything_news_tab';
-const MAX_COMMENTS = 8;
+const COMMENT_PAGE = 10;
+const MAX_INDENT = 4;
 
 function timeAgo(timestamp: number): string {
     const minutes = Math.max(1, Math.round((Date.now() - timestamp) / 60000));
@@ -23,22 +24,59 @@ function externalLink(href: string, className: string, text: string): HTMLAnchor
     return link;
 }
 
-function renderThread(story: Story, thread: Thread): HTMLElement[] {
+/** Reddit-style: clicking a comment folds it together with all of its replies. */
+function renderComment(comment: Comment, depth = 0): HTMLDetailsElement {
+    const node = el('details', 'news-comment');
+    node.open = true;
+
+    const total = countReplies(comment);
+    const head = el('summary', 'news-author', comment.author);
+    if (comment.votes !== undefined) head.append(el('span', 'news-votes', `▲ ${comment.votes}`));
+    if (total > 0) head.append(el('span', '', `${total} ${total === 1 ? 'reply' : 'replies'}`));
+    node.append(head);
+
+    if (comment.text) {
+        const body = el('p', 'news-text', comment.text);
+        body.addEventListener('click', () => {
+            // Selecting text to copy it must not fold the comment
+            if (window.getSelection()?.toString()) return;
+            node.open = false;
+            head.scrollIntoView({ block: 'nearest' });
+        });
+        node.append(body);
+    }
+    if (comment.replies.length) {
+        // Deep chains stop indenting so they stay readable on narrow screens
+        const replies = el('div', depth < MAX_INDENT ? 'news-replies' : 'news-replies is-flat');
+        replies.append(...comment.replies.map(reply => renderComment(reply, depth + 1)));
+        node.append(replies);
+    }
+    return node;
+}
+
+function renderThread(thread: Thread): HTMLElement[] {
     const nodes: HTMLElement[] = [];
     if (thread.text) nodes.push(el('p', 'news-text', thread.text));
 
-    const shown = thread.comments.slice(0, MAX_COMMENTS);
-    if (shown.length === 0) {
+    if (thread.comments.length === 0) {
         nodes.push(el('p', 'news-note', 'No comments yet.'));
         return nodes;
     }
-    nodes.push(el('h4', 'news-subhead', `Comments (${shown.length} of ${Math.max(story.commentCount, shown.length)})`));
-    for (const comment of shown) {
-        const block = el('div', 'news-comment');
-        const replies = comment.replies > 0 ? ` · ${comment.replies} ${comment.replies === 1 ? 'reply' : 'replies'}` : '';
-        block.append(el('div', 'news-author', `${comment.author}${replies}`), el('p', 'news-text', comment.text));
-        nodes.push(block);
-    }
+
+    const container = el('div');
+    const more = el('button', 'news-more', 'Show more comments');
+    more.type = 'button';
+    let shown = 0;
+    const showMore = (): void => {
+        const page = thread.comments.slice(shown, shown + COMMENT_PAGE);
+        container.append(...page.map(comment => renderComment(comment)));
+        shown += page.length;
+        more.hidden = shown >= thread.comments.length;
+    };
+    more.addEventListener('click', showMore);
+    showMore();
+
+    nodes.push(el('h4', 'news-subhead', 'Comments'), container, more);
     return nodes;
 }
 
@@ -57,21 +95,22 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
     );
     toggle.append(el('span', 'news-title', story.title), meta);
 
-    const open = externalLink(story.url, 'news-open', '↗');
-    open.setAttribute('aria-label', `Open: ${story.title}`);
-    open.title = 'Open source';
+    // Source links sit beside the toggle, not inside it, so opening one never expands the story
+    const links = el('div', 'news-links');
+    for (const { label, href } of story.links) {
+        const link = externalLink(href, 'news-link', label);
+        link.setAttribute('aria-label', `${label}: ${story.title}`);
+        links.append(link);
+    }
 
     const row = el('div', 'news-row');
-    row.append(toggle, open);
+    row.append(toggle, links);
 
     const panel = el('div', 'news-panel');
     panel.hidden = true;
-    const links = el('div', 'news-links');
-    links.append(...story.links.map(link => externalLink(link.href, 'news-link', `${link.label} ↗`)));
-    panel.append(links);
     if (story.summary) {
-        const summary = el('div', 'news-summary');
-        summary.append(el('h4', 'news-subhead', story.summaryLabel), el('p', 'news-text', story.summary));
+        const summary = el('details', 'news-summary');
+        summary.append(el('summary', 'news-subhead', story.summaryLabel), el('p', 'news-text', story.summary));
         panel.append(summary);
     }
     const discussion = el('div', 'news-discussion');
@@ -85,7 +124,7 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
         loaded = true;
         discussion.replaceChildren(el('p', 'news-note', 'Loading comments...'));
         try {
-            discussion.replaceChildren(...renderThread(story, await source.thread(story)));
+            discussion.replaceChildren(...renderThread(await source.thread(story)));
         } catch {
             loaded = false; // reopening the story retries
             discussion.replaceChildren(el('p', 'news-note', 'Comments unavailable. Collapse and open to retry.'));

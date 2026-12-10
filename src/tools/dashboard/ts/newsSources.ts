@@ -10,7 +10,9 @@ export interface Link {
 export interface Comment {
     author: string;
     text: string;
-    replies: number;
+    /** Only Hugging Face publishes comment votes */
+    votes?: number;
+    replies: Comment[];
 }
 
 export interface Story {
@@ -41,6 +43,7 @@ export interface Source {
 }
 
 const HN_API = 'https://hn.algolia.com/api/v1';
+const HN_OFFICIAL_API = 'https://hacker-news.firebaseio.com/v0';
 const HF_API = 'https://huggingface.co/api';
 const DEV_API = 'https://dev.to/api';
 const FEED_SIZE = 20;
@@ -67,7 +70,8 @@ function webUrl(candidate: string | null | undefined, fallback: string): string 
 
 const hostOf = (url: string): string => new URL(url).hostname.replace(/^www\./, '');
 
-const mostDiscussed = (comments: Comment[]): Comment[] => comments.sort((a, b) => b.replies - a.replies);
+export const countReplies = (comment: Comment): number =>
+    comment.replies.reduce((total, reply) => total + 1 + countReplies(reply), 0);
 
 // --- Hacker News -------------------------------------------------------------
 
@@ -81,9 +85,19 @@ interface HnHit {
 }
 
 interface HnItem {
+    id: number;
     author?: string | null;
     text?: string | null;
     children?: HnItem[];
+}
+
+/** Deleted comments are kept only as placeholders above surviving replies. */
+function hnComments(items: HnItem[]): Comment[] {
+    return items.flatMap(item => {
+        const replies = hnComments(item.children ?? []).sort((a, b) => countReplies(b) - countReplies(a));
+        if (item.author && item.text) return [{ author: item.author, text: htmlToText(item.text), replies }];
+        return replies.length ? [{ author: '[deleted]', text: '', replies }] : [];
+    });
 }
 
 const hackerNews: Source = {
@@ -104,20 +118,23 @@ const hackerNews: Source = {
                 publishedAt: hit.created_at_i * 1000,
                 commentCount: hit.num_comments ?? 0,
                 links: [
-                    { label: 'Read article', href: url },
-                    { label: 'HN thread', href: discussion }
+                    ...(url === discussion ? [] : [{ label: 'Article', href: url }]),
+                    { label: 'HN', href: discussion }
                 ]
             };
         });
     },
     async thread(story) {
-        const item = await getJson<HnItem>(`${HN_API}/items/${encodeURIComponent(story.id)}`);
-        const comments = (item.children ?? []).flatMap(child =>
-            child.author && child.text
-                ? [{ author: child.author, text: htmlToText(child.text), replies: child.children?.length ?? 0 }]
-                : []
-        );
-        return { text: item.text ? htmlToText(item.text) : undefined, comments: mostDiscussed(comments) };
+        const id = encodeURIComponent(story.id);
+        const [item, ranking] = await Promise.all([
+            getJson<HnItem>(`${HN_API}/items/${id}`),
+            // The official API lists top-level comments in HN's own "best" order; fall back to oldest first
+            getJson<{ kids?: number[] }>(`${HN_OFFICIAL_API}/item/${id}.json`).catch(() => null)
+        ]);
+        const order = new Map((ranking?.kids ?? []).map((kid, index) => [kid, index]));
+        const rank = (child: HnItem): number => order.get(child.id) ?? order.size;
+        const topLevel = [...(item.children ?? [])].sort((a, b) => rank(a) - rank(b));
+        return { text: item.text ? htmlToText(item.text) : undefined, comments: hnComments(topLevel) };
     }
 };
 
@@ -141,7 +158,22 @@ interface HfEntry {
 interface HfComment {
     type: string;
     author?: { fullname?: string; name?: string };
-    data?: { hidden?: boolean; latest?: { raw?: string } };
+    data?: { hidden?: boolean; latest?: { raw?: string }; reactions?: { count?: number }[] };
+    replies?: HfComment[];
+}
+
+function hfComments(entries: HfComment[]): Comment[] {
+    return entries
+        .flatMap(entry => {
+            if (entry.type !== 'comment') return [];
+            const replies = hfComments(entry.replies ?? []);
+            const text = entry.data?.hidden ? '' : (entry.data?.latest?.raw?.trim() ?? '');
+            if (!text && replies.length === 0) return [];
+            const author = text ? entry.author?.fullname || entry.author?.name || 'Anonymous' : '[hidden]';
+            const votes = (entry.data?.reactions ?? []).reduce((total, r) => total + (r.count ?? 0), 0);
+            return [{ author, text, votes, replies }];
+        })
+        .sort((a, b) => b.votes - a.votes);
 }
 
 const huggingFace: Source = {
@@ -156,7 +188,7 @@ const huggingFace: Source = {
                 const id = encodeURIComponent(paper.id);
                 const url = `https://huggingface.co/papers/${id}`;
                 const links = [
-                    { label: 'Paper page', href: url },
+                    { label: 'Paper', href: url },
                     { label: 'arXiv', href: `https://arxiv.org/abs/${id}` }
                 ];
                 if (paper.githubRepo) links.push({ label: 'Code', href: webUrl(paper.githubRepo, url) });
@@ -178,12 +210,7 @@ const huggingFace: Source = {
         const data = await getJson<{ comments?: HfComment[] }>(
             `${HF_API}/papers/${encodeURIComponent(story.id)}?field=comments`
         );
-        const comments = (data.comments ?? []).flatMap(entry => {
-            const text = entry.data?.latest?.raw?.trim();
-            if (entry.type !== 'comment' || entry.data?.hidden || !text) return [];
-            return [{ author: entry.author?.fullname || entry.author?.name || 'Anonymous', text, replies: 0 }];
-        });
-        return { comments };
+        return { comments: hfComments(data.comments ?? []) };
     }
 };
 
@@ -207,6 +234,15 @@ interface DevComment {
     children: DevComment[];
 }
 
+/** The API has no vote counts and already returns comments in dev.to's own ranking. */
+function devComments(entries: DevComment[]): Comment[] {
+    return entries.map(entry => ({
+        author: entry.user.name || 'Anonymous',
+        text: htmlToText(entry.body_html),
+        replies: devComments(entry.children)
+    }));
+}
+
 const devTo: Source = {
     id: 'dev',
     label: 'dev.to',
@@ -223,7 +259,7 @@ const devTo: Source = {
                 stats: [`${article.public_reactions_count} reactions`, `${article.reading_time_minutes} min read`],
                 publishedAt: Date.parse(article.published_timestamp),
                 commentCount: article.comments_count,
-                links: [{ label: 'Read article', href: url }],
+                links: [{ label: 'Article', href: url }],
                 summaryLabel: 'Excerpt',
                 summary: article.description
             };
@@ -231,12 +267,7 @@ const devTo: Source = {
     },
     async thread(story) {
         const data = await getJson<DevComment[]>(`${DEV_API}/comments?a_id=${encodeURIComponent(story.id)}`);
-        const comments = data.map(entry => ({
-            author: entry.user.name || 'Anonymous',
-            text: htmlToText(entry.body_html),
-            replies: entry.children.length
-        }));
-        return { comments: mostDiscussed(comments) };
+        return { comments: devComments(data) };
     }
 };
 

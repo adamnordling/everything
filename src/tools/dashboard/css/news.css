@@ -38,6 +38,7 @@
 /* Takes the leftover height and scrolls, so loading headlines never resizes the row */
 .news-list {
     position: relative;
+    container-type: size;
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
@@ -99,62 +100,50 @@
     color: var(--text-muted);
 }
 
-.news-open {
-    padding: 7px 8px;
-    color: var(--text-muted);
-    font-size: 0.9rem;
+.news-links {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-shrink: 0;
+    gap: 3px;
+    padding: 7px 6px 7px 0;
+}
+
+.news-link {
+    padding: 3px 8px;
+    background: var(--accent-brand-subtle);
+    border-radius: 5px;
+    color: var(--accent-brand);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-align: center;
     text-decoration: none;
 }
 
-.news-open:hover {
-    color: var(--accent-brand);
+.news-link:hover {
+    text-decoration: underline;
 }
 
+/* An open story fills the visible list, so there is effectively one scrollbar to use */
 .news-panel {
-    max-height: 230px;
+    max-height: max(200px, calc(100cqh - 70px));
     overflow-y: auto;
     margin: 4px 0 8px;
-    padding: 8px 10px;
+    padding: 0 8px 0 10px;
     border-left: 2px solid var(--border-bold);
     scrollbar-width: thin;
     scrollbar-color: var(--border-bold) transparent;
 }
 
-.news-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 8px;
-}
-
-.news-link,
-.news-collapse {
-    padding: 4px 10px;
-    background: var(--accent-brand-subtle);
-    border: none;
-    border-radius: 6px;
-    color: var(--accent-brand);
-    font-family: inherit;
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.news-link:hover,
-.news-collapse:hover {
-    text-decoration: underline;
-}
-
 .news-summary {
-    margin-bottom: 10px;
-    padding: 8px 10px;
+    margin: 6px 0 8px;
+    padding: 6px 10px;
     background: var(--bg-elevated);
     border-radius: 6px;
 }
 
 .news-subhead {
-    margin: 0 0 4px;
+    margin: 6px 0 4px;
     font-size: 0.66rem;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -162,24 +151,89 @@
     color: var(--text-muted);
 }
 
+summary.news-subhead {
+    margin: 0;
+    cursor: pointer;
+}
+
 .news-comment {
-    padding: 6px 0;
-    border-top: 1px solid var(--border-subtle);
+    padding-top: 6px;
 }
 
 .news-author {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+    list-style: none;
     font-size: 0.7rem;
     font-weight: 700;
     color: var(--text-muted);
+    cursor: pointer;
+}
+
+.news-author::-webkit-details-marker {
+    display: none;
+}
+
+.news-author::before {
+    content: '[\2212]';
+    font-family: var(--font-mono);
+}
+
+.news-comment:not([open]) > .news-author::before {
+    content: '[+]';
+}
+
+.news-votes {
+    color: var(--accent-amber);
+}
+
+.news-comment > .news-text {
+    cursor: pointer;
+}
+
+.news-replies {
+    margin-left: 4px;
+    padding-left: 9px;
+    border-left: 1px solid var(--border-subtle);
+}
+
+.news-replies.is-flat {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: none;
 }
 
 .news-text {
-    margin: 2px 0 0;
+    margin: 3px 0 0;
     font-size: 0.76rem;
     line-height: 1.5;
     color: var(--text-secondary);
     white-space: pre-line;
     overflow-wrap: anywhere;
+}
+
+.news-more,
+.news-collapse {
+    width: 100%;
+    margin-top: 8px;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    color: var(--accent-brand);
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Stays reachable however far down the thread you are */
+.news-collapse {
+    position: sticky;
+    bottom: 0;
+    background: rgba(9, 14, 28, 0.95);
 }
 
 .news-note,
