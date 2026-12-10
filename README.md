@@ -153,3 +153,7 @@ ng.
 - Other ideas for the suite: a regex tester, JSON/YAML/TOML converter, cron explainer, diff/merge, markdown editor, unit and timezone converters, and a QR scanner.
 
 qwen svg??? crazy svgs?
+
+think like a whitehacker, using my github open with everything except git ignore
+what is the scurity issues - what can i do, can my site ever crash? users? etc
+having lots of api safe? CORS? I just wanna be most safe ever and wanna have users use the site all they can and i dont have any problems.

@@ -10,10 +10,11 @@ import {
     type LoremUnit
 } from './text';
 import template from './textView.html?raw';
+import { initRegex } from './regex';
 import './text.css';
 
 const PREFS_KEY = 'everything_text_v1';
-const TABS = ['count', 'lorem', 'convert', 'diff'] as const;
+const TABS = ['count', 'lorem', 'convert', 'diff', 'regex'] as const;
 type Tab = (typeof TABS)[number];
 
 const LIMITS: [string, number][] = [
@@ -297,6 +298,7 @@ export function initTextToolkit(): void {
         i.addEventListener('change', renderDiff);
     });
 
+    initRegex(stage);
     showTab(prefs.tab);
     renderCount();
     renderLorem();

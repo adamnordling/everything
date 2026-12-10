@@ -1,0 +1,45 @@
+<div class="cc-studio">
+    <div class="card tool-head">
+        <div>
+            <h1>Colour &amp; Contrast</h1>
+            <p class="tool-sub">
+                Check that text can be read on its background. Takes any CSS colour: hex, rgb(), hsl() or a name.
+            </p>
+        </div>
+    </div>
+
+    <div class="cc-colours">
+        <div class="cc-field" data-role="fg">
+            <span class="cc-label">TEXT COLOUR</span>
+            <div class="cc-row">
+                <input type="color" aria-label="Pick text colour" />
+                <input type="text" class="cc-text" value="#94a3b8" aria-label="Text colour" spellcheck="false" />
+                <button type="button" class="btn-text-link cc-eye" hidden>Pick from screen</button>
+            </div>
+            <div class="cc-formats"></div>
+        </div>
+        <button type="button" class="btn-action-pill" id="cc-swap" aria-label="Swap colours">⇄</button>
+        <div class="cc-field" data-role="bg">
+            <span class="cc-label">BACKGROUND</span>
+            <div class="cc-row">
+                <input type="color" aria-label="Pick background colour" />
+                <input type="text" class="cc-text" value="#0f172a" aria-label="Background colour" spellcheck="false" />
+                <button type="button" class="btn-text-link cc-eye" hidden>Pick from screen</button>
+            </div>
+            <div class="cc-formats"></div>
+        </div>
+    </div>
+
+    <div class="cc-result">
+        <strong class="cc-ratio" id="cc-ratio"></strong>
+        <div class="cc-checks" id="cc-checks"></div>
+    </div>
+
+    <div class="cc-preview" id="cc-preview">
+        <p class="cc-big">Large heading text</p>
+        <p>Normal body text. The quick brown fox jumps over the lazy dog, 0123456789.</p>
+        <p class="cc-small">Small print is the hardest to read, so check it too.</p>
+    </div>
+
+    <button type="button" class="preset-chip-btn cc-fix" id="cc-fix" hidden></button>
+</div>

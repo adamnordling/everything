@@ -254,3 +254,51 @@
         border-top: 0;
     }
 }
+
+.tx-re-input {
+    font-family: var(--font-mono);
+}
+
+.tx-re-marked {
+    max-height: 260px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.tx-re-marked mark {
+    background: rgba(251, 191, 36, 0.3);
+    color: var(--text-primary);
+    outline: 1px solid var(--accent-amber);
+}
+
+/* A match of nothing still shows where it is */
+.tx-re-marked mark.is-empty {
+    padding-left: 2px;
+}
+
+.tx-re-match {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+}
+
+.tx-re-group {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+}
+
+#tx-re-matches:empty {
+    display: none;
+}
+
+.tx-re-flags {
+    flex-wrap: wrap;
+    gap: 10px 28px;
+}

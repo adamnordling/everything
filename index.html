@@ -147,8 +147,10 @@
                     "Windows 10/11 optimization playbook",
                     "yt-dlp command builder with stream slicing and volume gain",
                     "Favicon Studio: ICO, SVG, PNG, Apple and Android icon ZIP with manifest, or design one in-app",
-                    "Text Toolkit: word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff",
+                    "Text Toolkit: word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff, and a regex tester",
                     "Units & Calculator: unit converter, percentages, rule of three, aspect ratio and px to rem",
+                    "Markets: stock, cryptocurrency and currency prices with a watchlist",
+                    "Colour & Contrast: WCAG contrast checker and colour format converter",
                     "Subnet and CIDR Engine: IPv4 and IPv6 calculator, subnet splitter, VLSM planner and CIDR aggregation",
                     "Image Studio: background remover and image colour picker with palette extraction, contrast checker and eyedropper",
                     "Tokens and Secrets: JWT decoder and verifier, 2FA TOTP code generator, password and passphrase generator with breach check, keys, UUIDs and encoders",
@@ -436,6 +438,28 @@
                     </a>
 
                     <div class="nav-section-title">WEB &amp; DESIGN</div>
+                    <a
+                        class="nav-item"
+                        href="#contrast"
+                        data-view="tool-contrast"
+                        data-keywords="colour color contrast wcag accessibility hex rgb hsl picker"
+                    >
+                        <span class="nav-icon-badge">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"></path>
+                            </svg>
+                        </span>
+                        <span>Colour &amp; Contrast</span>
+                    </a>
+
                     <a class="nav-item" href="#favicon" data-view="tool-favicon">
                         <span class="nav-icon-badge">
                             <svg
@@ -573,7 +597,7 @@
                         class="nav-item"
                         href="#text"
                         data-view="tool-text"
-                        data-keywords="word count case diff lorem"
+                        data-keywords="word count case diff lorem regex regular expression"
                     >
                         <span class="nav-icon-badge">
                             <svg
@@ -619,6 +643,26 @@
                     </a>
 
                     <div class="nav-section-title">SECURITY &amp; NETWORK</div>
+                    <a class="nav-item" href="#dns" data-view="tool-dns">
+                        <span class="nav-icon-badge">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                <path d="M3 11h16M11 3a12 12 0 0 1 0 16M11 3a12 12 0 0 0 0 16"></path>
+                            </svg>
+                        </span>
+                        <span>DNS Lookup</span>
+                    </a>
+
                     <a
                         class="nav-item"
                         href="#hasher"
@@ -658,26 +702,6 @@
                         <span>Subnet &amp; CIDR Engine</span>
                     </a>
 
-                    <a class="nav-item" href="#dns" data-view="tool-dns">
-                        <span class="nav-icon-badge">
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            >
-                                <circle cx="11" cy="11" r="8"></circle>
-                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                                <path d="M3 11h16M11 3a12 12 0 0 1 0 16M11 3a12 12 0 0 0 0 16"></path>
-                            </svg>
-                        </span>
-                        <span>DNS Lookup</span>
-                    </a>
-
                     <a
                         class="nav-item"
                         href="#tokens"
@@ -705,6 +729,30 @@
                     </a>
 
                     <div class="nav-section-title">PRODUCTIVITY &amp; FUN</div>
+                    <a
+                        class="nav-item"
+                        href="#markets"
+                        data-view="tool-markets"
+                        data-keywords="crypto bitcoin currency exchange rates stocks finance"
+                    >
+                        <span class="nav-icon-badge">
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <polyline points="3 17 9 11 13 15 21 7"></polyline>
+                                <polyline points="15 7 21 7 21 13"></polyline>
+                            </svg>
+                        </span>
+                        <span>Markets</span>
+                    </a>
+
                     <a
                         class="nav-item"
                         href="#random"
@@ -1960,6 +2008,27 @@
 
                                 <h3 class="ab-group">Web &amp; design</h3>
                                 <div class="ab-grid">
+                                    <a class="ab-tool" href="#contrast">
+                                        <strong>
+                                            <svg
+                                                aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <circle cx="12" cy="12" r="9"></circle>
+                                                <path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"></path>
+                                            </svg>
+                                            Colour &amp; Contrast
+                                        </strong>
+                                        <span
+                                            >Check that text is readable on its background (WCAG), convert between hex,
+                                            rgb and hsl, and get a colour that passes.</span
+                                        >
+                                    </a>
                                     <a class="ab-tool" href="#favicon">
                                         <strong>
                                             <svg
@@ -2164,6 +2233,31 @@
 
                                 <h3 class="ab-group">Security &amp; network</h3>
                                 <div class="ab-grid">
+                                    <a class="ab-tool" href="#dns">
+                                        <strong>
+                                            <svg
+                                                aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+                                                <circle cx="11" cy="11" r="8"></circle>
+                                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                                <path d="M3 11h16M11 3a12 12 0 0 1 0 16M11 3a12 12 0 0 0 0 16"></path>
+                                            </svg>
+                                            DNS Lookup
+                                        </strong>
+                                        <span
+                                            >Look up any record and compare resolvers, check a domain&#39;s security and
+                                            email setup, and race public DNS providers to find the fastest one for you.
+                                            Queries use encrypted DNS.</span
+                                        >
+                                    </a>
                                     <a class="ab-tool" href="#hasher">
                                         <strong>
                                             <svg
@@ -2209,31 +2303,6 @@
                                             CIDR aggregation, with a binary view and a prefix cheat sheet.</span
                                         >
                                     </a>
-                                    <a class="ab-tool" href="#dns">
-                                        <strong>
-                                            <svg
-                                                aria-hidden="true"
-                                                width="16"
-                                                height="16"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                            >
-                                                <circle cx="11" cy="11" r="8"></circle>
-                                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                                                <path d="M3 11h16M11 3a12 12 0 0 1 0 16M11 3a12 12 0 0 0 0 16"></path>
-                                            </svg>
-                                            DNS Lookup
-                                        </strong>
-                                        <span
-                                            >Look up any record and compare resolvers, check a domain&#39;s security and
-                                            email setup, and race public DNS providers to find the fastest one for you.
-                                            Queries use encrypted DNS.</span
-                                        >
-                                    </a>
                                     <a class="ab-tool" href="#tokens">
                                         <strong>
                                             <svg
@@ -2263,6 +2332,28 @@
 
                                 <h3 class="ab-group">Productivity, system &amp; media</h3>
                                 <div class="ab-grid">
+                                    <a class="ab-tool" href="#markets">
+                                        <strong>
+                                            <svg
+                                                aria-hidden="true" width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+                                                <polyline points="3 17 9 11 13 15 21 7"></polyline>
+                                                <polyline points="15 7 21 7 21 13"></polyline>
+                                            </svg>
+                                            Markets
+                                        </strong>
+                                        <span
+                                            >Daily ups and downs for the 100 largest cryptocurrencies and the main
+                                            currencies, with charts and your own watchlist.</span
+                                        >
+                                    </a>
                                     <a class="ab-tool" href="#random">
                                         <strong>
                                             <svg
@@ -2405,6 +2496,8 @@
 
                     <div class="view-panel" id="view-tool-tokens"></div>
                     <div class="view-panel" id="view-tool-convert"></div>
+                    <div class="view-panel" id="view-tool-contrast"></div>
+                    <div class="view-panel" id="view-tool-markets"></div>
 
                     <!-- MODAL: WORLD MAP -->
                     <div class="modal-backdrop" id="modal-weather-loc">

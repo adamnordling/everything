@@ -33,6 +33,7 @@ const GROUPS: BackupGroup[] = [
     { label: 'Windows Playbook', desc: 'Hardware profile', keys: ['everything_winopt_profile_v12'] },
     { label: 'Developer Handbook', desc: 'Scaffolder and IDE settings', keys: ['everything_dev_handbook_v10'] },
     { label: 'YouTube Extractor', desc: 'Command builder settings', keys: ['everything_yt_settings_v4'] },
+    { label: 'Markets', desc: 'Watchlist and currency', keys: ['everything_markets_v1'] },
     { label: 'OG Maker', desc: 'Saved design settings', keys: ['everything_ogmaker_v1'] },
     { label: 'QR Code Studio', desc: 'Style and export settings', keys: ['everything_qr_v1'] },
     { label: 'Favicon Studio', desc: 'Design and export settings', keys: ['everything_favicon_v1'] },
