@@ -3,14 +3,14 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Privacy Policy, Terms &amp; Accessibility — Everything</title>
+        <title>Privacy, Cookies, Terms &amp; Accessibility — Everything</title>
         <meta
             name="description"
-            content="Privacy policy, terms of service, acceptable use, GDPR Article 13 disclosures, and accessibility statement for Everything Suite."
+            content="Privacy policy, cookie policy, terms of service and accessibility statement for Everything Suite."
         />
         <meta name="author" content="Adam Nordling" />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href="https://everything.adamnordling.se/privacy.html" />
+        <link rel="canonical" href="https://everything.adamnordling.se/privacy" />
         <meta name="color-scheme" content="dark" />
         <meta name="theme-color" content="#0e1d3b" />
         <link rel="icon" type="image/x-icon" href="/assets/favicons/favicon.ico" />
@@ -196,6 +196,21 @@
                 line-height: 1.6;
             }
 
+            ul {
+                margin: 6px 0;
+                padding-left: 18px;
+                color: var(--text-sec);
+                font-size: 0.86rem;
+            }
+
+            p + p {
+                margin-top: 6px;
+            }
+
+            .policy-body a {
+                color: var(--accent);
+            }
+
             code {
                 font-family: var(--font-mono);
                 font-size: 0.78rem;
@@ -288,7 +303,9 @@
                     overflow: visible;
                 }
                 h2,
-                p {
+                p,
+                ul,
+                .policy-body a {
                     color: #000000;
                 }
             }
@@ -327,70 +344,90 @@
                         <span>Everything</span>
                     </a>
                     <div class="header-info">
-                        <h1>Privacy Policy, Terms &amp; Security</h1>
-                        <p>GDPR &middot; Article 13 &middot; WCAG 2.1 Level AA</p>
+                        <h1>Privacy, Cookies, Terms &amp; Accessibility</h1>
+                        <p>Last updated 10 December 2026</p>
                     </div>
                 </div>
                 <a href="/" class="header-close-btn" aria-label="Close and return to Everything Suite">&times;</a>
             </header>
 
             <div class="policy-body" id="policy-scroll-container">
-                <section class="policy-section">
-                    <h2>1. Data Controller Identity &amp; Contact Details</h2>
-                    <p>
-                        The Data Controller for Everything Suite is Adam Nordling. Inquiries can be submitted via GitHub
-                        Security Advisory or LinkedIn.
-                    </p>
+                <section class="policy-section" id="privacy">
+                    <h2>1. Data Controller &amp; Contact Details</h2>
+                    <p>The data controller for Everything is Adam Nordling, Sweden. Send privacy questions and requests through <a href="https://www.linkedin.com/in/adamnordling">LinkedIn</a> or a private <a href="https://github.com/adamnordling/everything/security/advisories/new">GitHub Security Advisory</a>.</p>
+                    <p>No Data Protection Officer has been appointed, as GDPR Article 37 does not require one for a project of this kind.</p>
                 </section>
 
                 <section class="policy-section">
-                    <h2>2. Local-First Architecture &amp; Zero Tracking</h2>
-                    <p>
-                        Everything is built as a client-side utility suite. It employs
-                        <strong
-                            >zero tracking cookies, zero remote analytics scripts, and zero advertising beacons</strong
-                        >. All user state (scratchpad buffers, water tracker, routine logs, deadlines) persists solely
-                        in your browser&apos;s <code>localStorage</code> sandbox and never leaves your device.
-                    </p>
+                    <h2>2. What Stays in Your Browser</h2>
+                    <p>Everything has no accounts, no analytics, no advertising and no database of its own. Tasks, deadlines, routines, notes, water log, game results, preferences, weather coordinates and cached sunrise times are saved in your browser&apos;s <code>localStorage</code>. Files you convert, preview or hash are processed on your device.</p>
+                    <p>Some features do need an outside service. Those are listed below.</p>
                 </section>
 
                 <section class="policy-section">
-                    <h2>3. Legal Basis for Processing (GDPR Art. 6)</h2>
-                    <p>
-                        Connection metadata is processed ephemerally on Cloudflare Edge servers strictly under
-                        legitimate interests (Article 6(1)(f) GDPR) for real-time edge routing and DDoS mitigation.
-                        Connection logs are discarded immediately.
-                    </p>
+                    <h2>3. Recipients of Personal Data</h2>
+                    <p>A request to any service reveals your IP address and basic browser details to it. These happen <strong>automatically</strong>:</p>
+                    <ul>
+                        <li><strong>Cloudflare</strong>: hosts the site; the dashboard also pings <code>cloudflare.com</code> to measure latency.</li>
+                        <li><strong>Open-Meteo</strong>: the dashboard sends your saved coordinates (Stockholm by default) to fetch the weather.</li>
+                        <li><strong>ipwho.is</strong>, <strong>ipify</strong> and <strong>ip-api.com</strong>: show your IP address, internet provider, approximate city, IPv6 support and DNS resolver. On small screens this runs only when you open the extra tools.</li>
+                    </ul>
+                    <p>These happen only <strong>when you use the feature</strong>:</p>
+                    <ul>
+                        <li><strong>Measurement Lab</strong> (speed test): M-Lab <a href="https://www.measurementlab.net/privacy/">publishes test results, including your IP address</a>, as open research data.</li>
+                        <li><strong>OpenStreetMap</strong>, <strong>unpkg</strong> and <strong>BigDataCloud</strong> (location map): the map area you view and the coordinates you click.</li>
+                        <li><strong>DNS resolvers</strong> (DNS lookup): the domain names you look up go to the providers queried, such as Cloudflare, Google, Quad9, AdGuard, OpenDNS, NextDNS, Control D, CleanBrowsing and Mullvad.</li>
+                        <li><strong>MyMemory</strong> (comment translator): the comment text, when on-device translation is unavailable or you choose the cloud engine. Do not translate personal or secret text this way.</li>
+                        <li><strong>Have I Been Pwned</strong> (password check): only the first 5 characters of the password&apos;s SHA-1 hash, never the password.</li>
+                        <li><strong>YouTube</strong> (video tool): the video or playlist ID, to show its title and thumbnail.</li>
+                        <li><strong>Google Fonts</strong> (image maker): the name of the font to load.</li>
+                        <li>Any address you enter yourself in a tool that fetches a URL.</li>
+                    </ul>
                 </section>
 
                 <section class="policy-section">
-                    <h2>4. Data Subject Rights</h2>
-                    <p>
-                        Visitors hold full data subject rights under GDPR Articles 15&ndash;22. Because Everything does
-                        not store your data on external servers, clearing your browser&apos;s site data completely
-                        erases all personal state.
-                    </p>
+                    <h2>4. Purposes &amp; Legal Basis</h2>
+                    <p>Data is processed to deliver and protect the site and to provide the features above. The legal basis is legitimate interests (GDPR Article 6(1)(f)): running a secure website and answering the requests your use of it makes. You are not required to provide any data; blocking a service only disables that feature.</p>
+                    <p>There is no automated decision-making or profiling.</p>
                 </section>
 
                 <section class="policy-section">
-                    <h2>5. Terms of Service &amp; MIT License</h2>
-                    <p>
-                        All source code and documentation are distributed under the MIT License. The software is
-                        provided &quot;as is&quot;, without warranty of any kind.
-                    </p>
+                    <h2>5. Data Retention</h2>
+                    <p>Data in your browser stays until you delete it or clear this site&apos;s data. The controller does not keep server logs or a copy of your data. Cloudflare and the other recipients keep request data for the periods set in their own privacy policies.</p>
                 </section>
 
                 <section class="policy-section">
-                    <h2>6. Accessibility Statement</h2>
-                    <p>
-                        Everything conforms to <strong>WCAG 2.1 Level AA</strong> standards and EU Directive 2016/2102.
-                    </p>
+                    <h2>6. International Data Transfers</h2>
+                    <p>Several recipients, including Cloudflare and Google, are based in or process data in the United States or other countries outside the EU/EEA. Such transfers rely on the safeguards described in each provider&apos;s privacy policy, such as the EU&ndash;US Data Privacy Framework or Standard Contractual Clauses.</p>
+                </section>
+
+                <section class="policy-section">
+                    <h2>7. Your Rights</h2>
+                    <p>Under GDPR you have the right to access, rectification, erasure, restriction of processing, data portability, and to object to processing based on legitimate interests. You can export or erase the data held in your browser yourself; for anything else, use the contacts in section 1.</p>
+                    <p>You also have the right to lodge a complaint with a supervisory authority. In Sweden this is <a href="https://www.imy.se/">Integritetsskyddsmyndigheten (IMY)</a>.</p>
+                </section>
+
+                <section class="policy-section" id="cookies">
+                    <h2>8. Cookie Policy</h2>
+                    <p>Everything sets no tracking or advertising cookies. It uses <code>localStorage</code> only to provide the features you use, so no consent banner is shown. Cloudflare may set a strictly necessary security cookie. Clearing site data in your browser removes all of it.</p>
+                </section>
+
+                <section class="policy-section" id="terms">
+                    <h2>9. Terms of Service &amp; Acceptable Use</h2>
+                    <p>Everything is free to use and its source code is released under the MIT License. It is provided &quot;as is&quot;, without warranty, and may change or be unavailable at any time. Keep your own backups of anything important.</p>
+                    <p>Use it lawfully: do not use the tools to attack or disrupt systems, or to infringe the rights of others, including copyright. Mandatory consumer rights are not limited by these terms.</p>
+                </section>
+
+                <section class="policy-section" id="accessibility">
+                    <h2>10. Accessibility Statement</h2>
+                    <p>Everything aims to meet WCAG 2.1 Level AA, including keyboard navigation, readable contrast and responsive layouts. It has not been independently audited, and some interactive tools, such as games and canvas editors, may not be fully accessible.</p>
+                    <p>If something is hard to use, report it through <a href="https://www.linkedin.com/in/adamnordling">LinkedIn</a> or the <a href="https://github.com/adamnordling/everything/issues">issue tracker</a>.</p>
                 </section>
             </div>
 
             <footer class="policy-footer">
                 <a href="/" class="back-btn">&larr; Return to Everything Suite</a>
-                <span class="footer-meta">Zero Cookies &middot; 100% Client-Side</span>
+                <span class="footer-meta">No tracking &middot; Local-first</span>
             </footer>
         </main>
         <script type="module" src="./src/staticBg.ts"></script>
