@@ -53,7 +53,7 @@ function createHistory(
     }
     return {
         has: id => ids.has(id),
-        set(id, on) {
+        set(id, on): void {
             if (ids.has(id) === on) return;
             if (on) ids.add(id);
             else ids.delete(id);

@@ -753,3 +753,46 @@
     font-size: 0.68rem;
     color: var(--text-muted);
 }
+
+/* Mid-size desktops: the column is narrow, so slim the speed test to keep it beside the IP */
+@media (min-width: 1301px) and (max-width: 1700px) {
+    .telemetry-top-bar {
+        flex-wrap: nowrap;
+    }
+
+    .telemetry-info-group {
+        flex: 1 1 0;
+    }
+
+    .speedtest-embedded-box {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 10px;
+    }
+}
+
+/* At the narrowest of these only the title and button fit comfortably */
+@media (min-width: 1301px) and (max-width: 1500px) {
+    .st-idle-sub,
+    .st-idle-header .pill-edge-sm {
+        display: none;
+    }
+
+    .btn-st-start {
+        font-size: 0.7rem;
+    }
+
+    /* Results: stack download over upload and show the four figures two by two */
+    .st-speeds-row {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .st-speed-divider {
+        display: none;
+    }
+
+    .st-submetrics-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

@@ -168,6 +168,8 @@ export async function switchView(targetView: string, restoreScroll = false): Pro
     if (load) {
         panels[safeView].style.display = 'flex';
         (await load())();
+        // Back pressed again while the tool was loading
+        if (activeView !== safeView) return;
     } else {
         panels.dashboard.style.display = 'block';
     }
@@ -197,15 +199,15 @@ function focusStage(): void {
     $('#main-stage')?.focus({ preventScroll: true });
 }
 
-/** Handles /#water (dashboard section) and /#timer (tool). Returns false for any other hash. */
-function openHashTarget(): boolean {
+/** Shows what the hash names, such as /#water (dashboard section) or /#timer (tool). False for any other hash. */
+function openHashTarget(restoreScroll: boolean): boolean {
     const name = location.hash.slice(1).toLowerCase();
     const section = SECTIONS[name];
-    const view = section || name === 'dashboard' ? 'dashboard' : `tool-${name}`;
+    const view = section || !name || name === 'dashboard' ? 'dashboard' : `tool-${name}`;
     if (!VALID_VIEWS.has(view)) return false;
 
-    void switchView(view, false);
-    if (section) {
+    void switchView(view, restoreScroll);
+    if (section && !restoreScroll) {
         // Next frame, once the dashboard has rendered its lists
         requestAnimationFrame(() => {
             $(section)?.scrollIntoView({ block: 'start' });
@@ -214,9 +216,15 @@ function openHashTarget(): boolean {
     return true;
 }
 
-/** Manual navigation drops the deep link, so a reload does not jump back to it. */
-function clearHash(): void {
-    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+const viewUrl = (view: string): string =>
+    location.pathname + location.search + (view === 'dashboard' ? '' : `#${view.replace('tool-', '')}`);
+
+/** Menu navigation adds a history entry per view, so Back returns to the previous one. */
+function navigate(view: string): Promise<void> {
+    if (view !== activeView) history.pushState({ view }, '', viewUrl(view));
+    // Same view again: only drop a section hash, so a reload does not jump back to it
+    else history.replaceState({ view }, '', viewUrl(view));
+    return switchView(view, false);
 }
 
 /** Filters the sidebar as you type; Enter opens the first match, Ctrl/Cmd+K jumps to the field. */
@@ -284,16 +292,14 @@ export function initRouter(): void {
 
         btn.addEventListener('click', event => {
             const target = btn.getAttribute('data-view') || 'dashboard';
-            clearHash();
-            const opened = switchView(target, false);
+            const opened = navigate(target);
             // detail is 0 when the click came from the keyboard
             if (event.detail === 0) void opened.then(focusStage);
         });
     });
 
     $('#btn-mobile-home')?.addEventListener('click', () => {
-        clearHash();
-        void switchView('dashboard', false).then(() => {
+        void navigate('dashboard').then(() => {
             window.scrollTo({ top: 0 });
             $('#main-stage')?.scrollTo({ top: 0 });
         });
@@ -394,21 +400,38 @@ export function initRouter(): void {
         saveNavState(false);
     });
 
-    window.addEventListener('hashchange', () => {
-        // In-page links such as the About cards leave focus on a view that is now hidden
-        if (openHashTarget()) focusStage();
+    // Fires for Back and Forward (state set) and for in-page links such as the About cards (no state yet)
+    window.addEventListener('popstate', event => {
+        const isReturn = event.state !== null;
+        if (!openHashTarget(isReturn) || isReturn) return;
+        history.replaceState({ view: activeView }, '', location.href);
+        // The link that was followed is now hidden
+        focusStage();
+    });
+
+    // Handled here so skipping does not add a history entry
+    $('.skip-link')?.addEventListener('click', event => {
+        event.preventDefault();
+        focusStage();
     });
 
     navState = loadNavState();
-    const elapsedMs = Date.now() - navState.lastActiveAt;
+    const isNewVisit = history.state === null;
+    const isStale = Date.now() - navState.lastActiveAt > INACTIVITY_LIMIT_MS || !navState.lastActiveAt;
+    if (isStale && isNewVisit) navState = { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };
 
     // A deep link beats the remembered view
-    if (openHashTarget()) return;
+    const opened = location.hash !== '' && openHashTarget(!isNewVisit);
+    if (!opened) void switchView(isNewVisit ? navState.view : 'dashboard', true);
 
-    if (elapsedMs > INACTIVITY_LIMIT_MS || !navState.lastActiveAt) {
-        navState = { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };
-        void switchView('dashboard', false);
+    if (!isNewVisit) return;
+    const entry = location.href;
+    if (activeView === 'dashboard') {
+        history.replaceState({ view: activeView }, '', entry);
     } else {
-        void switchView(navState.view, true);
+        // Arriving straight in a tool: put the dashboard underneath, so Back reaches it before leaving the site
+        const target = location.hash ? entry : viewUrl(activeView);
+        history.replaceState({ view: 'dashboard' }, '', viewUrl('dashboard'));
+        history.pushState({ view: activeView }, '', target);
     }
 }

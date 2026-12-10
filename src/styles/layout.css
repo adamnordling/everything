@@ -1038,10 +1038,8 @@
 
         .footer-legal {
             display: flex;
-            justify-content: center;
-            gap: 8px;
+            gap: 6px;
             width: 100%;
-            margin-top: 8px;
             white-space: nowrap;
         }
 
@@ -1183,9 +1181,9 @@
         }
     }
 
-    /* Phones and tablets: one reordered column with the system tools folded away.
+    /* Phones and small tablets: one reordered column with the system tools folded away.
        Keep in step with COMPACT_LAYOUT in core/dom.ts. */
-    @media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
+    @media (max-width: 899px) {
         #view-dashboard:not([style*='display: none']) {
             display: flex !important;
             flex-direction: column !important;
@@ -1242,37 +1240,6 @@
             order: 4 !important;
         }
 
-        /* 5. MOBILE COLLAPSIBLE DROPDOWN */
-        .mobile-tools-toggle-btn {
-            order: 5 !important;
-            display: flex !important;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            margin-top: 10px;
-            padding: 10px 14px;
-            background: var(--bg-inner-glass);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--card-radius);
-            color: var(--text-primary);
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition:
-                background-color 0.15s ease,
-                border-color 0.15s ease;
-        }
-
-        .mobile-tools-toggle-btn:hover {
-            background: var(--bg-hover);
-            border-color: var(--border-bold);
-        }
-
-        #view-dashboard:not(.mobile-tools-open) .telemetry-block,
-        #view-dashboard:not(.mobile-tools-open) .converter-stacked-module {
-            display: none !important;
-        }
-
         /* 6. TELEMETRY HUD */
         .telemetry-block {
             order: 6 !important;
@@ -1318,12 +1285,101 @@
         }
     }
 
-    /* Tablets: a readable column instead of stretching across the screen */
-    @media (min-width: 769px) and (max-width: 1024px), (min-width: 1025px) and (max-width: 1366px) and (pointer: coarse) {
+    /* Phones and tablets keep the system tools in a dropdown. Keep in step with TOOLS_FOLDED in core/dom.ts. */
+    @media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
+        .mobile-tools-toggle-btn {
+            order: 5 !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: var(--bg-inner-glass);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--card-radius);
+            color: var(--text-primary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition:
+                background-color 0.15s ease,
+                border-color 0.15s ease;
+        }
+
+        .mobile-tools-toggle-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-bold);
+        }
+
+        #view-dashboard:not(.mobile-tools-open) .telemetry-block,
+        #view-dashboard:not(.mobile-tools-open) .converter-stacked-module {
+            display: none !important;
+        }
+    }
+
+    /* Small tablets: a readable column instead of stretching across the screen */
+    @media (min-width: 769px) and (max-width: 899px) {
         #view-dashboard {
             width: 100%;
             max-width: 760px;
             margin-inline: auto;
+        }
+    }
+
+    /* Large tablets: calendar and agenda beside the rest, in the phone's order */
+    @media (min-width: 900px) and (max-width: 1024px),
+        (min-width: 1025px) and (max-width: 1366px) and (pointer: coarse) {
+        .dashboard-stage-grid {
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 24px;
+        }
+
+        .dash-stage-left {
+            gap: 16px;
+        }
+
+        /* Unwrapped so the time converter can join the dropdown below; !important beats clock.css */
+        .hero-split-row,
+        .middle-split-row,
+        .clock-hero-block {
+            display: contents !important;
+        }
+
+        .dash-row-divider {
+            display: none;
+        }
+
+        /* The clock stays first at the default order of 0; the dropdown button sits at 5 */
+        .year-progress-module,
+        .weather-block,
+        .news-block {
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line-layout);
+        }
+
+        .weather-block {
+            order: 1;
+        }
+
+        .news-block {
+            order: 2;
+            height: 420px;
+        }
+
+        .telemetry-block {
+            order: 6;
+        }
+
+        .converter-stacked-module {
+            order: 7;
+        }
+
+        .telemetry-vertical-hud {
+            max-height: none;
+            overflow-y: visible;
+            -webkit-mask-image: none;
+            mask-image: none;
         }
     }
 

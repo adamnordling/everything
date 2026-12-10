@@ -54,7 +54,7 @@ export function initOverlayFocus(): void {
             }
             if (event.key !== 'Tab') return;
             const items = stops(overlay);
-            const first = items[0];
+            const first = items.at(0);
             const last = items.at(-1);
             if (!first || !last) return;
             const inside = overlay.contains(document.activeElement);
