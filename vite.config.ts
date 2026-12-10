@@ -61,7 +61,6 @@ export default defineConfig({
             '@jsquash/jpeg',
             '@jsquash/jxl',
             '@jsquash/oxipng',
-            '@jsquash/png',
             '@jsquash/resize',
             '@jsquash/webp'
         ]
