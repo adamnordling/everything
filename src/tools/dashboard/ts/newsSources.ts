@@ -8,6 +8,7 @@ export interface Link {
 }
 
 export interface Comment {
+    id: string;
     author: string;
     text: string;
     /** Only Hugging Face publishes comment votes */
@@ -96,8 +97,9 @@ interface HnItem {
 function hnComments(items: HnItem[]): Comment[] {
     return items.flatMap(item => {
         const replies = hnComments(item.children ?? []).sort((a, b) => countReplies(b) - countReplies(a));
-        if (item.author && item.text) return [{ author: item.author, text: htmlToText(item.text), replies }];
-        return replies.length ? [{ author: '[deleted]', text: '', replies }] : [];
+        const id = String(item.id);
+        if (item.author && item.text) return [{ id, author: item.author, text: htmlToText(item.text), replies }];
+        return replies.length ? [{ id, author: '[deleted]', text: '', replies }] : [];
     });
 }
 
@@ -172,6 +174,7 @@ interface HfEntry {
 }
 
 interface HfComment {
+    id: string;
     type: string;
     author?: { fullname?: string; name?: string };
     data?: { hidden?: boolean; latest?: { raw?: string }; reactions?: { count?: number }[] };
@@ -187,7 +190,7 @@ function hfComments(entries: HfComment[]): Comment[] {
             if (!text && replies.length === 0) return [];
             const author = text ? entry.author?.fullname || entry.author?.name || 'Anonymous' : '[hidden]';
             const votes = (entry.data?.reactions ?? []).reduce((total, r) => total + (r.count ?? 0), 0);
-            return [{ author, text, votes, replies }];
+            return [{ id: entry.id, author, text, votes, replies }];
         })
         .sort((a, b) => b.votes - a.votes);
 }
@@ -238,6 +241,7 @@ interface DevArticle {
 }
 
 interface DevComment {
+    id_code: string;
     body_html: string;
     user: { name?: string };
     children: DevComment[];
@@ -246,6 +250,7 @@ interface DevComment {
 /** The API has no vote counts and already returns comments in dev.to's own ranking. */
 function devComments(entries: DevComment[]): Comment[] {
     return entries.map(entry => ({
+        id: entry.id_code,
         author: entry.user.name || 'Anonymous',
         text: htmlToText(entry.body_html),
         replies: devComments(entry.children)

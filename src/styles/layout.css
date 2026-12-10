@@ -1232,6 +1232,17 @@
             overscroll-behavior: auto !important;
         }
 
+        /* Folded until a source is tapped: just the header and tabs */
+        .news-block.is-collapsed {
+            height: auto !important;
+            min-height: 0 !important;
+        }
+
+        .news-block.is-collapsed .news-list,
+        .news-block.is-collapsed #news-refresh {
+            display: none !important;
+        }
+
         .app-workstation-footer {
             padding: 20px 0 16px 0;
         }

@@ -23,7 +23,7 @@ const GROUPS: BackupGroup[] = [
         desc: 'Habit tracker and water log',
         keys: ['everything_habits_v2', 'everything_water_v1']
     },
-    { label: 'Tech News', desc: 'Read history and selected tab', keys: ['everything_news_read', 'everything_news_tab'] },
+    { label: 'Tech News', desc: 'Read history, folded comments and tab', keys: ['everything_news_read', 'everything_news_folded', 'everything_news_tab'] },
     { label: 'Weather Location', desc: 'Saved coordinates and city', keys: ['wx_lat', 'wx_lon', 'wx_city'] },
     { label: 'Brain Gym', desc: 'Scores and training history', keys: ['everything_brainlab_v1'] },
     { label: 'Windows Playbook', desc: 'Checklist progress and profile', keys: ['everything_winopt_profile_v11'] },

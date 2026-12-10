@@ -8,6 +8,8 @@ import { SOURCES, countReplies, type Comment, type Source, type Story, type Thre
 const TAB_KEY = 'everything_news_tab';
 const READ_KEY = 'everything_news_read';
 const READ_LIMIT = 500;
+const FOLDED_KEY = 'everything_news_folded';
+const FOLDED_LIMIT = 2000;
 const COMMENT_PAGE = 10;
 const MAX_INDENT = 4;
 
@@ -19,28 +21,32 @@ interface Feed {
     footer: HTMLLIElement;
 }
 
-function loadReadStories(): Set<string> {
+/** A capped set of ids that survives reloads; the oldest entries drop off first. */
+function createHistory(storageKey: string, limit: number): { has(id: string): boolean; set(id: string, on: boolean): void } {
+    let ids = new Set<string>();
     try {
-        const saved: unknown = JSON.parse(localStorage.getItem(READ_KEY) ?? '[]');
-        return new Set(Array.isArray(saved) ? saved.filter(key => typeof key === 'string') : []);
+        const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+        if (Array.isArray(saved)) ids = new Set(saved.filter(id => typeof id === 'string'));
     } catch {
-        return new Set();
+        // Start empty on corrupt data
     }
+    return {
+        has: id => ids.has(id),
+        set(id, on) {
+            if (ids.has(id) === on) return;
+            if (on) ids.add(id);
+            else ids.delete(id);
+            try {
+                localStorage.setItem(storageKey, JSON.stringify([...ids].slice(-limit)));
+            } catch {
+                // Ignore quota limits
+            }
+        }
+    };
 }
 
-const readStories = loadReadStories();
-
-function markRead(key: string, item: HTMLElement): void {
-    item.classList.add('is-read');
-    if (readStories.has(key)) return;
-    readStories.add(key);
-    try {
-        // Oldest entries drop off so the history cannot grow without bound
-        localStorage.setItem(READ_KEY, JSON.stringify([...readStories].slice(-READ_LIMIT)));
-    } catch {
-        // Ignore quota limits
-    }
-}
+const readStories = createHistory(READ_KEY, READ_LIMIT);
+const foldedComments = createHistory(FOLDED_KEY, FOLDED_LIMIT);
 
 function timeAgo(timestamp: number): string {
     const minutes = Math.max(1, Math.round((Date.now() - timestamp) / 60000));
@@ -58,9 +64,13 @@ function externalLink(href: string, className: string, text: string): HTMLAnchor
 }
 
 /** Reddit-style: clicking a comment folds it together with all of its replies. */
-function renderComment(comment: Comment, depth = 0): HTMLDetailsElement {
+function renderComment(sourceId: string, comment: Comment, depth = 0): HTMLDetailsElement {
     const node = el('details', 'news-comment');
-    node.open = true;
+    const key = `${sourceId}:${comment.id}`;
+    node.open = !foldedComments.has(key);
+    node.addEventListener('toggle', () => {
+        foldedComments.set(key, !node.open);
+    });
 
     const total = countReplies(comment);
     const head = el('summary', 'news-author', comment.author);
@@ -81,13 +91,13 @@ function renderComment(comment: Comment, depth = 0): HTMLDetailsElement {
     if (comment.replies.length) {
         // Deep chains stop indenting so they stay readable on narrow screens
         const replies = el('div', depth < MAX_INDENT ? 'news-replies' : 'news-replies is-flat');
-        replies.append(...comment.replies.map(reply => renderComment(reply, depth + 1)));
+        replies.append(...comment.replies.map(reply => renderComment(sourceId, reply, depth + 1)));
         node.append(replies);
     }
     return node;
 }
 
-function renderThread(thread: Thread): HTMLElement[] {
+function renderThread(sourceId: string, thread: Thread): HTMLElement[] {
     const nodes: HTMLElement[] = [];
     if (thread.text) nodes.push(el('p', 'news-text', thread.text));
 
@@ -102,7 +112,7 @@ function renderThread(thread: Thread): HTMLElement[] {
     let shown = 0;
     const showMore = (): void => {
         const page = thread.comments.slice(shown, shown + COMMENT_PAGE);
-        container.append(...page.map(comment => renderComment(comment)));
+        container.append(...page.map(comment => renderComment(sourceId, comment)));
         shown += page.length;
         more.hidden = shown >= thread.comments.length;
     };
@@ -117,6 +127,10 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
     const item = el('li', 'news-item');
     const readKey = `${source.id}:${story.id}`;
     if (readStories.has(readKey)) item.classList.add('is-read');
+    const markRead = (): void => {
+        item.classList.add('is-read');
+        readStories.set(readKey, true);
+    };
 
     const toggle = el('button', 'news-toggle');
     toggle.type = 'button';
@@ -139,9 +153,7 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
         link.setAttribute('aria-label', `${story.link.label}: ${story.title}`);
         // auxclick covers opening in a new tab with the middle button
         for (const type of ['click', 'auxclick']) {
-            link.addEventListener(type, () => {
-                markRead(readKey, item);
-            });
+            link.addEventListener(type, markRead);
         }
         row.append(link);
     }
@@ -164,17 +176,39 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
         loaded = true;
         discussion.replaceChildren(el('p', 'news-note', 'Loading comments...'));
         try {
-            discussion.replaceChildren(...renderThread(await source.thread(story)));
+            discussion.replaceChildren(...renderThread(source.id, await source.thread(story)));
         } catch {
             loaded = false; // reopening the story retries
             discussion.replaceChildren(el('p', 'news-note', 'Comments unavailable. Collapse and open to retry.'));
         }
     };
 
+    // Armed only after the open story has been seen, then closes it once it is scrolled out of sight
+    let seen = false;
+    const observer = new IntersectionObserver(entries => {
+        if (entries[entries.length - 1].isIntersecting) seen = true;
+        else if (seen) close();
+    });
+
     const setOpen = (isOpen: boolean): void => {
         panel.hidden = !isOpen;
         item.classList.toggle('is-open', isOpen);
         toggle.setAttribute('aria-expanded', String(isOpen));
+        seen = false;
+        if (isOpen) observer.observe(item);
+        else observer.disconnect();
+    };
+
+    /** Collapses without making the list jump under the reader. */
+    const close = (): void => {
+        const top = item.offsetTop;
+        const height = item.offsetHeight;
+        const position = list.scrollTop;
+        setOpen(false);
+        // Entirely above the view: take the lost height off the scroll position
+        if (top + height <= position) list.scrollTop = position - (height - item.offsetHeight);
+        // Partly above: bring the title back into view
+        else if (top < position) list.scrollTop = top;
     };
 
     toggle.addEventListener('click', () => {
@@ -183,13 +217,11 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
         list.querySelector<HTMLElement>('.news-item.is-open .news-collapse')?.click();
         if (!willOpen) return;
         setOpen(true);
-        markRead(readKey, item);
+        markRead();
         list.scrollTop = item.offsetTop;
         void loadThread();
     });
-    collapse.addEventListener('click', () => {
-        setOpen(false);
-    });
+    collapse.addEventListener('click', close);
 
     item.append(row, panel);
     return item;
@@ -203,7 +235,10 @@ export function initNews(): void {
     if (!list || !tabs) return;
 
     const feeds = new Map<string, Feed>();
-    let active = SOURCES.find(source => source.id === localStorage.getItem(TAB_KEY)) ?? SOURCES[0];
+    const block = list.closest('.news-block');
+    const mobileMedia = window.matchMedia('(max-width: 768px)');
+    let active: Source | null = null;
+    const preferred = (): Source => SOURCES.find(source => source.id === localStorage.getItem(TAB_KEY)) ?? SOURCES[0];
 
     const showStatus = (message: string): void => {
         list.replaceChildren(el('li', 'news-status', message));
@@ -251,12 +286,18 @@ export function initNews(): void {
         return feed;
     };
 
-    const show = async (source: Source, force = false): Promise<void> => {
+    /** `null` folds the panel away, which only the mobile layout offers */
+    const select = (source: Source | null): void => {
         active = source;
         for (const tab of tabs.querySelectorAll<HTMLButtonElement>('.news-tab')) {
-            tab.setAttribute('aria-pressed', String(tab.dataset['source'] === source.id));
+            tab.setAttribute('aria-pressed', String(tab.dataset['source'] === source?.id));
         }
-        if (homeLink) homeLink.href = source.home;
+        block?.classList.toggle('is-collapsed', !source);
+        if (homeLink && source) homeLink.href = source.home;
+    };
+
+    const show = async (source: Source, force = false): Promise<void> => {
+        select(source);
 
         let feed = force ? undefined : feeds.get(source.id);
         if (!feed) {
@@ -281,7 +322,13 @@ export function initNews(): void {
         const tab = el('button', 'news-tab', source.label);
         tab.type = 'button';
         tab.dataset['source'] = source.id;
+        tab.setAttribute('aria-pressed', 'false');
         tab.addEventListener('click', () => {
+            if (mobileMedia.matches && active === source) {
+                select(null);
+                list.replaceChildren();
+                return;
+            }
             localStorage.setItem(TAB_KEY, source.id);
             void show(source);
         });
@@ -289,8 +336,12 @@ export function initNews(): void {
     }
 
     refreshBtn?.addEventListener('click', () => {
-        void show(active, true);
+        if (active) void show(active, true);
     });
 
-    void show(active);
+    // Mobile starts folded and fetches nothing until a source is tapped, unless /#news asked for it
+    if (!mobileMedia.matches || location.hash === '#news') void show(preferred());
+    mobileMedia.addEventListener('change', () => {
+        if (!mobileMedia.matches && !active) void show(preferred());
+    });
 }
