@@ -63,7 +63,7 @@ Write-Host ''
 Write-Host $out -ForegroundColor Green
 Set-Clipboard -Value $out
 Write-Host ''
-Write-Host 'Copied. Paste it into the Windows Setup Guide.' -ForegroundColor Cyan
+Write-Host 'Copied. Paste it into Windows Setup & Optimization.' -ForegroundColor Cyan
 }`;
 
 const strip = (name: string): string =>

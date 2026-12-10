@@ -1,4 +1,4 @@
-import { copyText, req, el, debounce, bindDropzone, downloadBlob } from '../../core/dom';
+import { copyText, req, el, bindDropzone } from '../../core/dom';
 import { readDimensions } from '../faviconStudio/export';
 import { validatePixelBounds } from '../mediaConverter/security';
 import {
@@ -13,7 +13,6 @@ import {
     type Rgb,
     type Swatch
 } from './color';
-import { cutout, guessBackground, type CutoutOptions } from './cutout';
 import './image.css';
 import template from './imageView.html?raw';
 
@@ -21,9 +20,6 @@ const MAX_FILE_BYTES = 30 * 1024 * 1024;
 /** Longest edge processed. Keeps memory and per-slider work bounded. */
 const MAX_WORK_EDGE = 3000;
 const HISTORY_MAX = 24;
-
-type Tab = 'cut' | 'pick';
-type BrushMode = 'off' | 'erase' | 'restore';
 
 interface EyeDropperCtor {
     new (): { open(): Promise<{ sRGBHex: string }> };
@@ -49,27 +45,6 @@ export function initImageStudio(): void {
     const errorEl = req('#im-error', stage);
     const loaded = req('#im-loaded', stage);
     const fileName = req('#im-file-name', stage);
-    const tabs = stage.querySelectorAll<HTMLButtonElement>('#im-tabs button');
-    const panes = stage.querySelectorAll<HTMLElement>('.im-work');
-    const cutCanvas = req<HTMLCanvasElement>('#im-cut-canvas', stage);
-    const cutWrap = req('#im-cut-wrap', stage);
-    const ring = req('#im-brush-ring', stage);
-    const cutInfo = req('#im-cut-info', stage);
-    const cutHint = req('#im-cut-hint', stage);
-    const bgSwatch = req('#im-bg-swatch', stage);
-    const bgHex = req('#im-bg-hex', stage);
-    const tolIn = req<HTMLInputElement>('#im-tol', stage);
-    const softIn = req<HTMLInputElement>('#im-soft', stage);
-    const edgeIn = req<HTMLInputElement>('#im-edge', stage);
-    const contigIn = req<HTMLInputElement>('#im-contig', stage);
-    const defringeIn = req<HTMLInputElement>('#im-defringe', stage);
-    const brushIn = req<HTMLInputElement>('#im-brush', stage);
-    const brushModes = stage.querySelectorAll<HTMLButtonElement>('#im-brush-mode button');
-    const fillSel = req<HTMLSelectElement>('#im-fill', stage);
-    const fillColor = req<HTMLInputElement>('#im-fill-color', stage);
-    const formatSel = req<HTMLSelectElement>('#im-format', stage);
-    const trimIn = req<HTMLInputElement>('#im-trim', stage);
-    const exportNote = req('#im-export-note', stage);
     const pickCanvas = req<HTMLCanvasElement>('#im-pick-canvas', stage);
     const pickWrap = req('#im-pick-wrap', stage);
     const loupe = req('#im-loupe', stage);
@@ -85,24 +60,14 @@ export function initImageStudio(): void {
     const eyeBtn = req('#im-eyedropper', stage);
 
     // --- state ---
-    let tab: Tab = 'cut';
     let w = 0;
     let h = 0;
     let src: ImageData | null = null;
-    let out: ImageData | null = null;
-    let manual = new Uint8Array(0);
-    let alpha = new Uint8Array(0);
-    let adjusted = new Uint8ClampedArray(0);
-    let bg: Rgb = { r: 255, g: 255, b: 255 };
-    let brush: BrushMode = 'off';
-    let pickingBg = false;
-    let baseName = 'image';
     let palette: Swatch[] = [];
     let history: Rgb[] = [];
     let picked: Rgb | null = null;
     let srcCanvas: HTMLCanvasElement | null = null;
 
-    const cutCtx = ctxOf(cutCanvas);
     const pickCtx = ctxOf(pickCanvas);
     const loupeCtx = ctxOf(loupeCanvas);
     loupeCtx.imageSmoothingEnabled = false;
@@ -111,74 +76,9 @@ export function initImageStudio(): void {
         errorEl.textContent = msg;
     };
 
-    // --- compositing ---
-    const compose = (x0: number, y0: number, x1: number, y1: number): void => {
-        if (!src || !out) return;
-        const s = src.data;
-        const d = out.data;
-        for (let y = y0; y < y1; y++) {
-            for (let x = x0; x < x1; x++) {
-                const i = y * w + x;
-                const k = i * 4;
-                const m = manual[i];
-                if (m === 1) {
-                    d[k + 3] = 0;
-                } else if (m === 2) {
-                    d[k] = s[k];
-                    d[k + 1] = s[k + 1];
-                    d[k + 2] = s[k + 2];
-                    d[k + 3] = 255;
-                } else {
-                    d[k] = adjusted[k];
-                    d[k + 1] = adjusted[k + 1];
-                    d[k + 2] = adjusted[k + 2];
-                    d[k + 3] = alpha[i];
-                }
-            }
-        }
-    };
-
-    const paint = (x0 = 0, y0 = 0, x1 = w, y1 = h): void => {
-        if (!out) return;
-        compose(x0, y0, x1, y1);
-        cutCtx.putImageData(out, 0, 0, x0, y0, x1 - x0, y1 - y0);
-    };
-
-    const options = (): CutoutOptions => ({
-        bg,
-        tolerance: Number(tolIn.value),
-        softness: Number(softIn.value),
-        contiguous: contigIn.checked,
-        edge: Number(edgeIn.value),
-        defringe: defringeIn.checked
-    });
-
-    const recompute = (): void => {
-        if (!src) return;
-        const r = cutout(src.data, w, h, options());
-        alpha = r.alpha;
-        adjusted = r.rgba;
-        paint();
-        let kept = 0;
-        for (let i = 0; i < alpha.length; i++) if (alpha[i] > 8) kept++;
-        cutInfo.textContent = `${w} × ${h} PX · ${Math.round((kept / alpha.length) * 100)}% KEPT`;
-    };
-    const recomputeSoon = debounce(recompute, 60);
-
-    const syncLabels = (): void => {
-        req('#im-tol-v', stage).textContent = tolIn.value;
-        req('#im-soft-v', stage).textContent = softIn.value;
-        req('#im-edge-v', stage).textContent = Number(edgeIn.value) > 0 ? `+${edgeIn.value}` : edgeIn.value;
-        req('#im-brush-v', stage).textContent = `${brushIn.value} px`;
-        const hex = toHex(bg);
-        bgSwatch.style.background = hex;
-        bgHex.textContent = hex;
-    };
-
     // --- loading ---
     const reset = (): void => {
         src = null;
-        out = null;
         srcCanvas = null;
         picked = null;
         history = [];
@@ -209,32 +109,18 @@ export function initImageStudio(): void {
             bmp.close();
             srcCanvas = c;
             src = cx.getImageData(0, 0, w, h);
-            out = new ImageData(new Uint8ClampedArray(src.data), w, h);
-            manual = new Uint8Array(w * h);
-            alpha = new Uint8Array(w * h);
-            adjusted = new Uint8ClampedArray(src.data);
-            baseName =
-                file.name
-                    .replace(/\.[^.]+$/, '')
-                    .replace(/[^\w.-]+/g, '_')
-                    .slice(0, 60) || 'image';
             fileName.textContent = `${file.name} · ${w} × ${h}${note}`;
 
-            cutCanvas.width = w;
-            cutCanvas.height = h;
             pickCanvas.width = w;
             pickCanvas.height = h;
             pickCtx.drawImage(c, 0, 0);
-            bg = guessBackground(src.data, w, h);
             palette = dominantColors(src.data, 8);
             history = [];
             picked = null;
             renderSwatches();
             renderPicked();
-            syncLabels();
             dropEl.hidden = true;
             loaded.hidden = false;
-            recompute();
         } catch (err) {
             reset();
             setError(err instanceof Error ? err.message : 'Could not open this image.');
@@ -266,235 +152,11 @@ export function initImageStudio(): void {
     });
     req('#im-clear', stage).addEventListener('click', reset);
 
-    // --- tabs ---
-    const showTab = (t: Tab): void => {
-        tab = t;
-        tabs.forEach(b => b.classList.toggle('active', b.dataset['tab'] === t));
-        panes.forEach(p => {
-            p.hidden = p.dataset['pane'] !== t;
-        });
-    };
-    tabs.forEach(b => {
-        b.addEventListener('click', () => {
-            showTab(b.dataset['tab'] === 'pick' ? 'pick' : 'cut');
-        });
-    });
-
-    // --- cutout controls ---
-    [tolIn, softIn, edgeIn, contigIn, defringeIn].forEach(i => {
-        i.addEventListener('input', () => {
-            syncLabels();
-            recomputeSoon();
-        });
-    });
-    tolIn.value = '28';
-    softIn.value = '30';
-    edgeIn.value = '0';
-    brushIn.value = '40';
-    contigIn.checked = true;
-    defringeIn.checked = true;
-    fillColor.disabled = true;
-    brushIn.addEventListener('input', syncLabels);
-
-    req('#im-bg-auto', stage).addEventListener('click', () => {
-        if (!src) return;
-        bg = guessBackground(src.data, w, h);
-        syncLabels();
-        recompute();
-    });
-    const pickBgBtn = req('#im-bg-pick', stage);
-    pickBgBtn.addEventListener('click', () => {
-        pickingBg = !pickingBg;
-        pickBgBtn.classList.toggle('highlight', pickingBg);
-        cutHint.textContent = pickingBg
-            ? 'Click the background colour on the image.'
-            : 'Works best on photos with a plain or evenly coloured background. Use the brush to fix leftovers.';
-    });
-
-    brushModes.forEach(b => {
-        b.addEventListener('click', () => {
-            brush = b.dataset['mode'] === 'erase' ? 'erase' : b.dataset['mode'] === 'restore' ? 'restore' : 'off';
-            brushModes.forEach(x => x.classList.toggle('active', x === b));
-            cutWrap.classList.toggle('is-brush', brush !== 'off');
-            ring.hidden = true;
-        });
-    });
-    req('#im-brush-clear', stage).addEventListener('click', () => {
-        manual.fill(0);
-        paint();
-    });
-
-    const compare = req('#im-compare', stage);
-    const showOriginal = (on: boolean): void => {
-        if (!src) return;
-        if (on) cutCtx.putImageData(src, 0, 0);
-        else paint();
-    };
-    compare.addEventListener('pointerdown', () => {
-        showOriginal(true);
-    });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => {
-        compare.addEventListener(ev, () => {
-            showOriginal(false);
-        });
-    });
-
-    // --- brush & background picking on the cutout canvas ---
-    const toImage = (e: PointerEvent, canvas: HTMLCanvasElement): { x: number; y: number; k: number } => {
+    const toImage = (e: PointerEvent, canvas: HTMLCanvasElement): { x: number; y: number } => {
         const r = canvas.getBoundingClientRect();
         const k = w / r.width;
-        return { x: Math.floor((e.clientX - r.left) * k), y: Math.floor((e.clientY - r.top) * k), k };
+        return { x: Math.floor((e.clientX - r.left) * k), y: Math.floor((e.clientY - r.top) * k) };
     };
-    let lastPt: { x: number; y: number } | null = null;
-
-    const stamp = (cx: number, cy: number, radius: number): void => {
-        const x0 = Math.max(0, Math.floor(cx - radius));
-        const x1 = Math.min(w, Math.ceil(cx + radius) + 1);
-        const y0 = Math.max(0, Math.floor(cy - radius));
-        const y1 = Math.min(h, Math.ceil(cy + radius) + 1);
-        const v = brush === 'erase' ? 1 : 2;
-        const r2 = radius * radius;
-        for (let y = y0; y < y1; y++) {
-            for (let x = x0; x < x1; x++) {
-                if ((x - cx) ** 2 + (y - cy) ** 2 <= r2) manual[y * w + x] = v;
-            }
-        }
-        paint(x0, y0, x1, y1);
-    };
-
-    const stroke = (e: PointerEvent): void => {
-        const { x, y, k } = toImage(e, cutCanvas);
-        const radius = (Number(brushIn.value) / 2) * k;
-        const from = lastPt ?? { x, y };
-        const steps = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / Math.max(1, radius / 3)));
-        for (let s = 1; s <= steps; s++)
-            stamp(from.x + ((x - from.x) * s) / steps, from.y + ((y - from.y) * s) / steps, radius);
-        lastPt = { x, y };
-    };
-
-    const moveRing = (e: PointerEvent): void => {
-        const r = cutWrap.getBoundingClientRect();
-        const size = Number(brushIn.value);
-        ring.hidden = brush === 'off';
-        ring.style.width = `${size}px`;
-        ring.style.height = `${size}px`;
-        ring.style.left = `${e.clientX - r.left}px`;
-        ring.style.top = `${e.clientY - r.top}px`;
-    };
-
-    cutCanvas.addEventListener('pointerdown', e => {
-        if (!src) return;
-        if (pickingBg) {
-            const { x, y } = toImage(e, cutCanvas);
-            const i = (Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))) * 4;
-            bg = { r: src.data[i], g: src.data[i + 1], b: src.data[i + 2] };
-            pickingBg = false;
-            pickBgBtn.classList.remove('highlight');
-            cutHint.textContent = 'Background colour set.';
-            syncLabels();
-            recompute();
-            return;
-        }
-        if (brush === 'off') return;
-        cutCanvas.setPointerCapture(e.pointerId);
-        lastPt = null;
-        stroke(e);
-    });
-    cutCanvas.addEventListener('pointermove', e => {
-        moveRing(e);
-        if (lastPt) stroke(e);
-    });
-    const endStroke = (): void => {
-        lastPt = null;
-    };
-    cutCanvas.addEventListener('pointerup', endStroke);
-    cutCanvas.addEventListener('pointercancel', endStroke);
-    cutCanvas.addEventListener('pointerleave', () => {
-        ring.hidden = true;
-    });
-
-    // --- export ---
-    fillSel.addEventListener('change', () => {
-        fillColor.disabled = fillSel.value !== 'color';
-    });
-    formatSel.addEventListener('change', () => {
-        exportNote.textContent =
-            formatSel.value === 'jpeg' ? 'JPG has no transparency, so the fill colour (white if none) is used.' : '';
-    });
-
-    const buildExport = (): HTMLCanvasElement | null => {
-        if (!out) return null;
-        compose(0, 0, w, h);
-        let x0 = 0;
-        let y0 = 0;
-        let x1 = w;
-        let y1 = h;
-        if (trimIn.checked) {
-            x0 = w;
-            y0 = h;
-            x1 = 0;
-            y1 = 0;
-            const d = out.data;
-            for (let y = 0; y < h; y++) {
-                for (let x = 0; x < w; x++) {
-                    if (d[(y * w + x) * 4 + 3] > 8) {
-                        if (x < x0) x0 = x;
-                        if (x >= x1) x1 = x + 1;
-                        if (y < y0) y0 = y;
-                        if (y >= y1) y1 = y + 1;
-                    }
-                }
-            }
-            if (x1 <= x0 || y1 <= y0) return null;
-        }
-        const tmp = document.createElement('canvas');
-        tmp.width = w;
-        tmp.height = h;
-        ctxOf(tmp).putImageData(out, 0, 0);
-        const c = document.createElement('canvas');
-        c.width = x1 - x0;
-        c.height = y1 - y0;
-        const cx = ctxOf(c);
-        const flat = fillSel.value === 'color' || formatSel.value === 'jpeg';
-        if (flat) {
-            cx.fillStyle = fillSel.value === 'color' ? fillColor.value : '#ffffff';
-            cx.fillRect(0, 0, c.width, c.height);
-        }
-        cx.drawImage(tmp, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
-        return c;
-    };
-
-    const toBlob = (c: HTMLCanvasElement, type: string): Promise<Blob | null> =>
-        new Promise(resolve => {
-            c.toBlob(resolve, type, 0.92);
-        });
-
-    req('#im-download', stage).addEventListener('click', () => {
-        const c = buildExport();
-        if (!c) {
-            exportNote.textContent = 'Nothing left to export: the whole image was removed.';
-            return;
-        }
-        const fmt = formatSel.value === 'jpeg' ? 'jpeg' : formatSel.value === 'webp' ? 'webp' : 'png';
-        void toBlob(c, `image/${fmt}`).then(blob => {
-            if (!blob) return;
-            downloadBlob(blob, `${baseName}-cutout.${fmt === 'jpeg' ? 'jpg' : fmt}`);
-        });
-    });
-    const copyImg = req('#im-copy-img', stage);
-    copyImg.addEventListener('click', () => {
-        const c = buildExport();
-        if (!c) return;
-        void toBlob(c, 'image/png').then(async blob => {
-            if (!blob) return;
-            try {
-                await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-                exportNote.textContent = 'Copied to clipboard.';
-            } catch {
-                exportNote.textContent = 'Your browser blocked copying images. Use Download instead.';
-            }
-        });
-    });
 
     // --- colour picker ---
     const toRgb = (x: number, y: number): Rgb | null => {
@@ -679,7 +341,5 @@ export function initImageStudio(): void {
         copyText(text, exportCopy);
     });
 
-    syncLabels();
-    showTab(tab);
     renderSwatches();
 }

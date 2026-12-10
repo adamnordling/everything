@@ -1,0 +1,294 @@
+/**
+ * Every tool on the site, listed once. The sidebar, the About cards, the view panels and the structured data in
+ * index.html are generated from this list when the page is built (vite.config.ts), so keep it free of imports.
+ */
+
+/** In the order the sidebar and the About page show them. */
+export const GROUPS = [
+    'Overview',
+    'Learn & reference',
+    'Productivity & fun',
+    'Web & design',
+    'Files & text',
+    'Security & network',
+    'System & media'
+] as const;
+
+/** Line ending of the 16 px icon's strokes; `filled` is a solid 15 px icon. */
+type IconStyle = 'round' | 'cap' | 'join' | 'filled';
+
+interface ToolInfo {
+    /** The hash in the address, such as `#timer`. Changing it breaks bookmarks. */
+    id: string;
+    name: string;
+    group: (typeof GROUPS)[number];
+    /** Extra words the sidebar search should find. */
+    keywords?: string;
+    /** The About card's text; no card without it. */
+    summary?: string;
+    /** Follows the name in the structured data search engines read. */
+    feature?: string;
+    style?: IconStyle;
+    /** The shapes inside a 24 x 24 SVG. */
+    icon: string;
+}
+
+export const TOOLS = [
+    {
+        id: 'dashboard',
+        name: 'Dashboard',
+        group: 'Overview',
+        keywords: 'clock weather calendar tasks news speedtest ip time zone water',
+        summary:
+            'The home screen: a precise clock with Unix time, sunrise, sunset and daylight saving details, a time zone converter, live weather from Open-Meteo, network and hardware telemetry with a speed test, and a Swedish calendar with name days, red days and bridge days. Tasks, deadlines, water, daily routine and tech news with comments live here too.',
+        feature: 'clock and timezone converter, weather, tech news, calendar, tasks, routines, water tracker',
+        icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect>'
+    },
+    {
+        id: 'about',
+        name: 'About',
+        group: 'Overview',
+        icon: '<circle cx="12" cy="12" r="9"></circle><line x1="12" y1="11" x2="12" y2="16"></line><line x1="12" y1="8" x2="12" y2="8.01"></line>'
+    },
+    {
+        id: 'brainlab',
+        name: 'Brain Training',
+        group: 'Learn & reference',
+        keywords: 'math wordle typing memory reaction brain gym',
+        summary:
+            'A daily circuit of nine cognitive and motor drills: Zetamac mental arithmetic, a useful-field-of-view flash test, Dual N-Back, spatial memory, Stroop, reaction time, Wordle, aim and typing. It keeps your streak, best times and personal records.',
+        feature: 'nine daily cognitive and motor drills',
+        icon: '<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path>'
+    },
+    {
+        id: 'flashcards',
+        name: 'Coding Flashcards',
+        group: 'Learn & reference',
+        keywords: 'cs hotkey',
+        summary:
+            'Visual cards for editors, browsers, operating system shortcuts, languages, security and DevOps. Drill them one at a time or reveal them in a study grid.',
+        feature: 'hotkey and computer-science flashcards',
+        icon: '<rect x="2" y="6" width="16" height="14" rx="2"></rect><path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"></path>'
+    },
+    {
+        id: 'handbook',
+        name: 'Project Scaffolder',
+        group: 'Learn & reference',
+        keywords: 'scaffold project docker ide comments developer handbook scaffolder',
+        summary:
+            'Scaffolds new projects for web, backend, desktop, CLI and extension work, with your choice of language, linter, tests, Docker and CI. Also compares IDEs by memory use and startup time, and cleans up or extracts code comments.',
+        feature: 'project scaffolder, IDE guide and code comment studio',
+        icon: '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>'
+    },
+    {
+        id: 'random',
+        name: 'Dice & Random Picker',
+        group: 'Productivity & fun',
+        keywords: 'dice wheel coin cards randomizer',
+        summary:
+            'Dice, a spin wheel, coin flips, numbers, list and team shuffling, playing cards and a magic 8-ball, all using your browser\'s secure random generator.',
+        feature: '3D dice roller, spin wheel, coin flip, random numbers and lottery picks, team maker, cards and magic 8-ball',
+        style: 'round',
+        icon: '<rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8" cy="8" r="1" fill="currentColor"></circle><circle cx="16" cy="8" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="8" cy="16" r="1" fill="currentColor"></circle><circle cx="16" cy="16" r="1" fill="currentColor"></circle>'
+    },
+    {
+        id: 'salary',
+        name: 'Salary & Budget',
+        group: 'Productivity & fun',
+        keywords: 'salary after tax sweden lön efter skatt budget calculator skatteverket',
+        summary:
+            'Swedish salary after tax from Skatteverket\'s tax tables, plus a simple monthly budget.',
+        feature: 'Swedish salary after tax calculator and monthly budget',
+        style: 'cap',
+        icon: '<rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M3 10h18"></path><path d="M16 14.5h2"></path>'
+    },
+    {
+        id: 'markets',
+        name: 'Stock & Crypto Prices',
+        group: 'Productivity & fun',
+        keywords: 'crypto bitcoin currency exchange rates stocks finance markets',
+        summary:
+            'Daily ups and downs for the 100 largest cryptocurrencies and the main currencies, a crypto heatmap, US stocks with your own Finnhub key, and your own watchlist.',
+        feature: 'stock, cryptocurrency and currency prices with a heatmap and watchlist',
+        style: 'round',
+        icon: '<polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="15 7 21 7 21 13"></polyline>'
+    },
+    {
+        id: 'timer',
+        name: 'Timer & Stopwatch',
+        group: 'Productivity & fun',
+        keywords: 'pomodoro stopwatch countdown alarm pomodoro countdown',
+        summary:
+            'Countdown, Pomodoro and stopwatch with laps, alarm sounds and notifications. It keeps accurate time while you use other tools.',
+        feature: 'countdown, Pomodoro and stopwatch with alarm sounds, mute, notifications and background accuracy',
+        style: 'round',
+        icon: '<circle cx="12" cy="13" r="8"></circle><polyline points="12 9 12 13 14.5 14.5"></polyline><line x1="9" y1="2" x2="15" y2="2"></line>'
+    },
+    {
+        id: 'image',
+        name: 'Colour Picker',
+        group: 'Web & design',
+        keywords: 'image eyedropper palette hex rgb hsl color picker',
+        summary:
+            'Pick colours from an image or your screen, copy them as hex, rgb, hsl, hsv, CMYK or OKLCH, find an image\'s dominant colours and export palettes. The image never leaves your device.',
+        feature: 'pick colours from an image or screen, dominant colour palettes and WCAG contrast',
+        style: 'round',
+        icon: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline>'
+    },
+    {
+        id: 'contrast',
+        name: 'Colour Contrast Checker',
+        group: 'Web & design',
+        keywords: 'colour color contrast wcag accessibility hex rgb hsl picker colour contrast',
+        summary:
+            'Check that text is readable on its background (WCAG), convert between hex, rgb and hsl, and get a colour that passes.',
+        feature: 'WCAG contrast checker and colour format converter',
+        icon: '<circle cx="12" cy="12" r="9"></circle><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"></path>'
+    },
+    {
+        id: 'favicon',
+        name: 'Favicon Generator',
+        group: 'Web & design',
+        keywords: 'favicon studio',
+        summary:
+            'Design an icon or upload one, then download everything a website needs in one ZIP: .ico, .svg, PNG sizes, Apple and Android icons, a web manifest and the matching head snippet.',
+        feature: 'ICO, SVG, PNG, Apple and Android icon ZIP with manifest, or design one in-app',
+        style: 'join',
+        icon: '<rect x="3" y="3" width="18" height="18" rx="5"></rect><polygon points="12 7.5 13.6 10.7 17 11.2 14.5 13.6 15.1 17 12 15.4 8.9 17 9.5 13.6 7 11.2 10.4 10.7 12 7.5"></polygon>'
+    },
+    {
+        id: 'ogmaker',
+        name: 'Open Graph Image Maker',
+        group: 'Web & design',
+        keywords: 'social preview meta og social preview',
+        summary:
+            'Design 1200 × 630 social preview images with crop-safe guides, see how they look on LinkedIn, X, Discord, Slack and WhatsApp, and copy the matching Open Graph tags.',
+        feature: '1200 x 630 social preview images with platform previews and Open Graph tags',
+        icon: '<rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M7 14l3-3 3 3 4-4 2 2"></path><line x1="7" y1="21" x2="17" y2="21"></line>'
+    },
+    {
+        id: 'qr',
+        name: 'QR Code Generator',
+        group: 'Web & design',
+        summary:
+            'QR codes for links, Wi-Fi, contacts, email, phone and locations. Choose colours, dot and corner shapes, add a logo and export as PNG or SVG.',
+        feature: 'URL, Wi-Fi, contact, email, SMS and location codes with styling, logo, PNG and SVG export',
+        style: 'join',
+        icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path>'
+    },
+    {
+        id: 'preview',
+        name: 'File Viewer',
+        group: 'Files & text',
+        keywords: 'csv json xml markdown viewer file previewer csv json',
+        summary:
+            'Open CSV, TSV, JSON, XML, Markdown, code or images and see the raw file next to a structured view: sortable tables, collapsible trees, rendered Markdown, image metadata and a hex view for binaries.',
+        feature: 'CSV, JSON, XML, Markdown, text and image metadata side by side with the raw file',
+        style: 'round',
+        icon: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><polyline points="14 3 14 8 19 8"></polyline><circle cx="11.5" cy="14" r="2.5"></circle><line x1="13.5" y1="16" x2="16" y2="18.5"></line>'
+    },
+    {
+        id: 'media',
+        name: 'Image & PDF Converter',
+        group: 'Files & text',
+        keywords: 'convert compress pdf webp avif png jpg media converter',
+        summary:
+            'Convert and compress PNG, JPG, WebP, AVIF, JPEG XL, SVG, ICO and PDF files with WebAssembly. Compare before and after, or process a whole batch and download it as a ZIP or a single PDF.',
+        feature: 'WebP, AVIF, JPEG XL, MozJPEG, PNG (OxiPNG), ICO, SVG and PDF conversion via WebAssembly',
+        icon: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline>'
+    },
+    {
+        id: 'text',
+        name: 'Text Tools',
+        group: 'Files & text',
+        keywords: 'word count case diff lorem regex regular expression text toolkit',
+        summary:
+            'Count words and keywords against length limits, convert between cases, clean up messy text, compare two versions line by line and generate Lorem Ipsum.',
+        feature: 'word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff, and a regex tester',
+        style: 'round',
+        icon: '<polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line>'
+    },
+    {
+        id: 'convert',
+        name: 'Unit Converter & Calculator',
+        group: 'Files & text',
+        keywords: 'unit calculator percent rem px aspect ratio rule of three km miles units',
+        summary:
+            'Convert length, weight, temperature, volume, data and time, and work out percentages, proportions, aspect ratios and CSS sizes.',
+        feature: 'unit converter, percentages, rule of three, aspect ratio and px to rem',
+        style: 'cap',
+        icon: '<rect x="4" y="3" width="16" height="18" rx="2"></rect><line x1="8" y1="7" x2="16" y2="7"></line><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"></path>'
+    },
+    {
+        id: 'dns',
+        name: 'DNS Lookup',
+        group: 'Security & network',
+        summary:
+            'Look up any record and compare resolvers, check a domain\'s security and email setup, and race public DNS providers to find the fastest one for you. Queries use encrypted DNS.',
+        feature: 'DNS records, resolver comparison, domain email and DNSSEC health check, and a DNS speed race',
+        style: 'round',
+        icon: '<circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><path d="M3 11h16M11 3a12 12 0 0 1 0 16M11 3a12 12 0 0 0 0 16"></path>'
+    },
+    {
+        id: 'hasher',
+        name: 'Hash & Checksum Calculator',
+        group: 'Security & network',
+        keywords: 'checksum md5 sha csp hmac sha md5',
+        summary:
+            'SHA-256, SHA-384, SHA-512, SHA-1, MD5 and CRC32 for text and for files as large as a Windows ISO. Verifies checksums, builds CSP and Subresource Integrity hashes, and signs with HMAC.',
+        feature: 'SHA-256/384/512, SHA-1, MD5 and CRC32 checksums, HMAC, PBKDF2, CSP hashes and SRI tokens',
+        icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>'
+    },
+    {
+        id: 'tokens',
+        name: 'Password & Token Generator',
+        group: 'Security & network',
+        keywords: 'jwt password 2fa totp uuid key tokens secrets jwt 2fa',
+        summary:
+            'Decode and verify JWTs, generate 2FA codes, create strong passwords and passphrases, and make keys and IDs. Nothing is saved.',
+        feature: 'JWT decoder and verifier, 2FA TOTP code generator, password and passphrase generator with breach check, keys, UUIDs and encoders',
+        style: 'round',
+        icon: '<circle cx="8" cy="15" r="4"></circle><path d="M10.85 12.15 19 4"></path><path d="M18 5l3 3"></path><path d="M15 8l3 3"></path>'
+    },
+    {
+        id: 'network',
+        name: 'Subnet Calculator',
+        group: 'Security & network',
+        keywords: 'ip ipv4 ipv6 vlsm cidr engine',
+        summary:
+            'IPv4 and IPv6 subnet calculations, network splitting, VLSM planning and CIDR aggregation, with a binary view and a prefix cheat sheet.',
+        feature: 'IPv4 and IPv6 calculator, subnet splitter, VLSM planner and CIDR aggregation',
+        icon: '<circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"></path>'
+    },
+    {
+        id: 'winopt',
+        name: 'Windows Setup & Optimization',
+        group: 'System & media',
+        keywords: 'playbook',
+        summary:
+            'A step-by-step guide from a clean Windows install through BIOS settings, graphics drivers, WinUtil and latency tweaks, adjusted to your own hardware.',
+        feature: 'Windows 10/11 setup and optimization guide',
+        style: 'filled',
+        icon: '<path d="M3 5.479v5.771h7.714V3.125L3 5.479zm0 13.042l7.714 2.354V12.75H3v5.771zM11.857 3v8.25H21V1.75L11.857 3zm0 9.75V21L21 22.25V12.75h-9.143z" />'
+    },
+    {
+        id: 'youtube',
+        name: 'yt-dlp Command Builder',
+        group: 'System & media',
+        keywords: 'yt-dlp download mp3 video youtube extractor download',
+        summary:
+            'Builds ready-to-run yt-dlp commands for audio, video, playlists and precise time slices, with presets and volume adjustment.',
+        feature: 'yt-dlp commands with stream slicing and volume gain',
+        icon: '<path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>'
+    }
+] as const satisfies readonly ToolInfo[];
+
+export type ToolId = (typeof TOOLS)[number]['id'];
+
+/** A group's tools by name; the overview keeps the order written above, so the dashboard stays first. */
+export function toolsIn(group: (typeof GROUPS)[number]): ToolInfo[] {
+    const found: ToolInfo[] = TOOLS.filter(t => t.group === group);
+    return group === 'Overview' ? found : found.sort((a, b) => a.name.localeCompare(b.name, 'en'));
+}
+
+export const toolName = (id: ToolId): string => TOOLS.find(t => t.id === id)?.name ?? id;

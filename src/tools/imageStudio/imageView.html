@@ -1,14 +1,11 @@
 <div class="im-studio">
     <div class="card tool-head">
         <div>
-            <h1>Background Remover</h1>
+            <h1>Colour Picker</h1>
             <p class="tool-sub">
-                Remove backgrounds and pick colours from any image. Processed on your device, never uploaded.
+                Pick colours from any image or your screen and build palettes. Processed on your device, never
+                uploaded.
             </p>
-        </div>
-        <div class="tool-tabs" id="im-tabs" role="tablist">
-            <button type="button" data-tab="cut">Remove background</button>
-            <button type="button" data-tab="pick">Color picker</button>
         </div>
     </div>
 
@@ -43,96 +40,7 @@
             </div>
         </div>
 
-        <!-- REMOVE BACKGROUND -->
-        <div class="im-work" data-pane="cut">
-            <div class="card im-panel im-stage-card">
-                <div class="im-bar">
-                    <span class="im-label-top" id="im-cut-info"></span>
-                    <button type="button" class="btn-action-pill" id="im-compare">Hold to see original</button>
-                </div>
-                <div class="im-canvas-wrap im-checker" id="im-cut-wrap">
-                    <canvas id="im-cut-canvas"></canvas>
-                    <div class="im-brush-ring" id="im-brush-ring" hidden></div>
-                </div>
-                <p class="im-hint" id="im-cut-hint">
-                    Works best on photos with a plain or evenly coloured background. Use the brush to fix leftovers.
-                </p>
-            </div>
-            <div class="card im-panel im-controls">
-                <span class="im-label-top">BACKGROUND COLOUR</span>
-                <div class="im-row">
-                    <span class="im-swatch" id="im-bg-swatch"></span>
-                    <span class="font-mono im-bg-hex" id="im-bg-hex"></span>
-                    <button type="button" class="btn-action-pill" id="im-bg-pick">Pick from image</button>
-                    <button type="button" class="btn-action-pill" id="im-bg-auto">Auto</button>
-                </div>
-                <label class="im-slider"
-                    ><span>Tolerance <b id="im-tol-v"></b></span
-                    ><input type="range" id="im-tol" min="0" max="100" class="volume-slider-custom"
-                /></label>
-                <label class="im-slider"
-                    ><span>Edge softness <b id="im-soft-v"></b></span
-                    ><input type="range" id="im-soft" min="0" max="100" class="volume-slider-custom"
-                /></label>
-                <label class="im-slider"
-                    ><span>Shrink / grow edge <b id="im-edge-v"></b></span
-                    ><input type="range" id="im-edge" min="-6" max="6" step="1" class="volume-slider-custom"
-                /></label>
-                <label class="feature-toggle-label"
-                    ><input type="checkbox" id="im-contig" class="task-check-custom" /><span
-                        >Only remove background touching the border</span
-                    ></label
-                >
-                <label class="feature-toggle-label"
-                    ><input type="checkbox" id="im-defringe" class="task-check-custom" /><span
-                        >Clean colour fringes on edges</span
-                    ></label
-                >
-
-                <span class="im-label-top">TOUCH UP</span>
-                <div class="im-seg im-seg-sm" id="im-brush-mode">
-                    <button type="button" data-mode="off" class="active">Off</button>
-                    <button type="button" data-mode="erase">Erase</button>
-                    <button type="button" data-mode="restore">Restore</button>
-                </div>
-                <label class="im-slider"
-                    ><span>Brush size <b id="im-brush-v"></b></span
-                    ><input type="range" id="im-brush" min="4" max="200" class="volume-slider-custom"
-                /></label>
-                <button type="button" class="btn-action-pill" id="im-brush-clear">Clear brush strokes</button>
-
-                <span class="im-label-top">EXPORT</span>
-                <div class="im-row">
-                    <select id="im-fill" class="select-studio" aria-label="Background fill">
-                        <option value="none">Transparent</option>
-                        <option value="color">Solid colour</option>
-                    </select>
-                    <input
-                        type="color"
-                        id="im-fill-color"
-                        class="im-color-input"
-                        value="#ffffff"
-                        aria-label="Fill colour"
-                    />
-                    <select id="im-format" class="select-studio" aria-label="Format">
-                        <option value="png">PNG</option>
-                        <option value="webp">WebP</option>
-                        <option value="jpeg">JPG</option>
-                    </select>
-                </div>
-                <label class="feature-toggle-label"
-                    ><input type="checkbox" id="im-trim" class="task-check-custom" /><span>Crop to subject</span></label
-                >
-                <div class="im-row">
-                    <button type="button" class="btn-action-primary" id="im-download">Download</button>
-                    <button type="button" class="btn-action-pill" id="im-copy-img">Copy image</button>
-                </div>
-                <p class="im-hint" id="im-export-note"></p>
-            </div>
-        </div>
-
-        <!-- COLOR PICKER -->
-        <div class="im-work" data-pane="pick" hidden>
+        <div class="im-work">
             <div class="card im-panel im-stage-card">
                 <div class="im-bar">
                     <span class="im-label-top">CLICK OR TAP THE IMAGE TO PICK A COLOUR</span>

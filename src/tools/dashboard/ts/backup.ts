@@ -1,4 +1,5 @@
 import { downloadBlob } from '../../../core/dom';
+import { toolName } from '../../../core/tools';
 // =============================================================================
 // BACKUP & RESTORE ENGINE (LOCALSTORAGE EXPORT & IMPORT, PER-SECTION)
 // =============================================================================
@@ -29,15 +30,15 @@ const GROUPS: BackupGroup[] = [
         keys: ['everything_news_read', 'everything_news_folded', 'everything_news_tab']
     },
     { label: 'Weather Location', desc: 'Saved coordinates and city', keys: ['wx_lat', 'wx_lon', 'wx_city'] },
-    { label: 'Brain Training', desc: 'Scores and training history', keys: ['everything_brainlab_v1'] },
-    { label: 'Windows Setup Guide', desc: 'Hardware profile', keys: ['everything_winopt_profile_v12'] },
-    { label: 'Project Scaffolder', desc: 'Scaffolder and IDE settings', keys: ['everything_dev_handbook_v10'] },
-    { label: 'yt-dlp Command Builder', desc: 'Command builder settings', keys: ['everything_yt_settings_v4'] },
-    { label: 'Stock & Crypto Prices', desc: 'Watchlist and currency', keys: ['everything_markets_v1'] },
-    { label: 'Salary & Budget', desc: 'Salary, municipality and costs', keys: ['everything_salary_v1'] },
-    { label: 'Open Graph Image Maker', desc: 'Saved design settings', keys: ['everything_ogmaker_v1'] },
-    { label: 'QR Code Generator', desc: 'Style and export settings', keys: ['everything_qr_v1'] },
-    { label: 'Favicon Generator', desc: 'Design and export settings', keys: ['everything_favicon_v1'] },
+    { label: toolName('brainlab'), desc: 'Scores and training history', keys: ['everything_brainlab_v1'] },
+    { label: toolName('winopt'), desc: 'Hardware profile', keys: ['everything_winopt_profile_v12'] },
+    { label: toolName('handbook'), desc: 'Scaffolder and IDE settings', keys: ['everything_dev_handbook_v10'] },
+    { label: toolName('youtube'), desc: 'Command builder settings', keys: ['everything_yt_settings_v4'] },
+    { label: toolName('markets'), desc: 'Watchlist and currency', keys: ['everything_markets_v1'] },
+    { label: toolName('salary'), desc: 'Salary, municipality and costs', keys: ['everything_salary_v1'] },
+    { label: toolName('ogmaker'), desc: 'Saved design settings', keys: ['everything_ogmaker_v1'] },
+    { label: toolName('qr'), desc: 'Style and export settings', keys: ['everything_qr_v1'] },
+    { label: toolName('favicon'), desc: 'Design and export settings', keys: ['everything_favicon_v1'] },
     { label: 'Theme', desc: 'Appearance preference', keys: ['app_theme'] }
 ];
 

@@ -1,4 +1,5 @@
 import { $, req } from './dom';
+import type { ToolId } from './tools';
 
 const sidebar = $('#app-sidebar');
 const backdrop = $('#sidebar-backdrop');
@@ -6,34 +7,37 @@ const backdrop = $('#sidebar-backdrop');
 const NAV_STORAGE_KEY = 'everything_nav_state_v1';
 const INACTIVITY_LIMIT_MS = 10 * 60 * 1000;
 
-/** Every tool, loaded on demand. Add a tool here, plus its nav button and `#view-<id>` panel in index.html. */
-const TOOLS: Record<string, (() => Promise<() => void>) | undefined> = {
-    'tool-about': () => import('../tools/about/index').then(m => m.initAbout),
-    'tool-youtube': () => import('../tools/youtube/index').then(m => m.initYoutube),
-    'tool-winopt': () => import('../tools/windowsOptimizer/index').then(m => m.initWindowsOptimizer),
-    'tool-handbook': () => import('../tools/developerHandbook/index').then(m => m.initDeveloperHandbook),
-    'tool-flashcards': () => import('../tools/flashcards/index').then(m => m.initFlashcards),
-    'tool-brainlab': () => import('../tools/brainLab/index').then(m => m.initBrainLab),
-    'tool-media': () => import('../tools/mediaConverter/index').then(m => m.initMediaConverter),
-    'tool-hasher': () => import('../tools/hashStudio/index').then(m => m.initHashStudio),
-    'tool-ogmaker': () => import('../tools/ogMaker/index').then(m => m.initOgMaker),
-    'tool-favicon': () => import('../tools/faviconStudio/index').then(m => m.initFaviconStudio),
-    'tool-qr': () => import('../tools/qrStudio/index').then(m => m.initQrStudio),
-    'tool-preview': () => import('../tools/filePreviewer/index').then(m => m.initFilePreviewer),
-    'tool-timer': () => import('../tools/timer/index').then(m => m.initTimer),
-    'tool-text': () => import('../tools/textToolkit/index').then(m => m.initTextToolkit),
-    'tool-convert': () => import('../tools/converter/index').then(m => m.initConverter),
-    'tool-salary': () => import('../tools/salary/index').then(m => m.initSalary),
-    'tool-contrast': () => import('../tools/contrast/index').then(m => m.initContrast),
-    'tool-markets': () => import('../tools/markets/index').then(m => m.initMarkets),
-    'tool-network': () => import('../tools/subnetEngine/index').then(m => m.initSubnetEngine),
-    'tool-image': () => import('../tools/imageStudio/index').then(m => m.initImageStudio),
-    'tool-random': () => import('../tools/randomizer/index').then(m => m.initRandomizer),
-    'tool-dns': () => import('../tools/dnsLookup/index').then(m => m.initDnsLookup),
-    'tool-tokens': () => import('../tools/tokenLab/index').then(m => m.initTokenLab)
+/** How each tool in `tools.ts` is loaded on demand; TypeScript reports one that is missing here. */
+const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<() => void>> = {
+    about: () => import('../tools/about/index').then(m => m.initAbout),
+    youtube: () => import('../tools/youtube/index').then(m => m.initYoutube),
+    winopt: () => import('../tools/windowsOptimizer/index').then(m => m.initWindowsOptimizer),
+    handbook: () => import('../tools/developerHandbook/index').then(m => m.initDeveloperHandbook),
+    flashcards: () => import('../tools/flashcards/index').then(m => m.initFlashcards),
+    brainlab: () => import('../tools/brainLab/index').then(m => m.initBrainLab),
+    media: () => import('../tools/mediaConverter/index').then(m => m.initMediaConverter),
+    hasher: () => import('../tools/hashStudio/index').then(m => m.initHashStudio),
+    ogmaker: () => import('../tools/ogMaker/index').then(m => m.initOgMaker),
+    favicon: () => import('../tools/faviconStudio/index').then(m => m.initFaviconStudio),
+    qr: () => import('../tools/qrStudio/index').then(m => m.initQrStudio),
+    preview: () => import('../tools/filePreviewer/index').then(m => m.initFilePreviewer),
+    timer: () => import('../tools/timer/index').then(m => m.initTimer),
+    text: () => import('../tools/textToolkit/index').then(m => m.initTextToolkit),
+    convert: () => import('../tools/converter/index').then(m => m.initConverter),
+    salary: () => import('../tools/salary/index').then(m => m.initSalary),
+    contrast: () => import('../tools/contrast/index').then(m => m.initContrast),
+    markets: () => import('../tools/markets/index').then(m => m.initMarkets),
+    network: () => import('../tools/subnetEngine/index').then(m => m.initSubnetEngine),
+    image: () => import('../tools/imageStudio/index').then(m => m.initImageStudio),
+    random: () => import('../tools/randomizer/index').then(m => m.initRandomizer),
+    dns: () => import('../tools/dnsLookup/index').then(m => m.initDnsLookup),
+    tokens: () => import('../tools/tokenLab/index').then(m => m.initTokenLab)
 };
 
-const VALID_VIEWS = new Set(['dashboard', ...Object.keys(TOOLS)]);
+/** Looked up by view id, `tool-<id>`. */
+const VIEWS = new Map(Object.entries(LOADERS).map(([id, load]) => [`tool-${id}`, load]));
+
+const VALID_VIEWS = new Set(['dashboard', ...VIEWS.keys()]);
 
 /** Dashboard blocks that can be linked to directly, e.g. /#water */
 const SECTIONS: Record<string, string | undefined> = {
@@ -177,7 +181,7 @@ export async function switchView(targetView: string, restoreScroll = false, anim
     activeView = safeView;
 
     // Loaded before anything changes, so the old view stays on screen until the new one is ready
-    const init = await TOOLS[safeView]?.();
+    const init = await VIEWS.get(safeView)?.();
     // Another view was chosen while this one was loading
     if (activeView !== safeView) return;
 
@@ -212,7 +216,7 @@ function preloadView(targetView: string): void {
     if (targetView === 'dashboard' || prefetchedViews.has(targetView)) return;
     prefetchedViews.add(targetView);
 
-    void TOOLS[targetView]?.();
+    void VIEWS.get(targetView)?.();
 }
 
 /** Puts keyboard users inside the view they just opened, not back at the top of the menu. */
