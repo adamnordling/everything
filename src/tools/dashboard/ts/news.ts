@@ -337,8 +337,9 @@ export function initNews(): void {
             const feed = await getFeed(source);
             // A slow feed must not overwrite a tab the user has since switched to
             if (active !== source) return;
-            render(source, feed);
+            // Before rendering: setting it afterwards forces the browser to lay out the new list at once
             list.scrollTop = 0;
+            render(source, feed);
         } catch {
             if (active === source) showStatus('Headlines unavailable. Try Refresh.');
         }

@@ -159,7 +159,7 @@
         font-size: 0.95rem;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
-        width: 22px;
+        width: 24px; /* smallest comfortable touch target */
         appearance: textfield;
         padding: 0;
         text-align: center;
@@ -185,6 +185,7 @@
         font-size: 0.75rem;
         font-weight: 700;
         color: var(--text-secondary);
+        min-width: 28px;
         padding: 0 4px;
         cursor: pointer;
     }
