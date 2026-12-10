@@ -380,6 +380,49 @@
         overscroll-behavior: contain;
     }
 
+    .nav-search {
+        margin: 6px 14px 0;
+        padding: 7px 12px;
+        background: var(--bg-subtle);
+        border: 1px solid transparent;
+        border-radius: 8px;
+        color: var(--text-primary);
+        font: inherit;
+        font-size: 0.84rem;
+    }
+
+    .nav-search:focus {
+        border-color: var(--border-bold);
+        outline: none;
+    }
+
+    /* iOS zooms into inputs smaller than 16px */
+    @media (pointer: coarse) {
+        .nav-search {
+            font-size: 16px;
+        }
+    }
+
+    .skip-link {
+        position: absolute;
+        left: 8px;
+        top: -100px;
+        z-index: 1000;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: var(--accent-brand);
+        color: #0e1d3b;
+        font-weight: 600;
+    }
+
+    .skip-link:focus {
+        top: 8px;
+    }
+
+    #main-stage:focus {
+        outline: none;
+    }
+
     .nav-section-title {
         font-size: 0.7rem;
         color: var(--text-muted);

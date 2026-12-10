@@ -214,7 +214,55 @@ function clearHash(): void {
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 }
 
+/** Filters the sidebar as you type; Enter opens the first match, Ctrl/Cmd+K jumps to the field. */
+function initNavSearch(): void {
+    const input = document.getElementById('nav-search') as HTMLInputElement | null;
+    const nav = document.querySelector('.sidebar-nav');
+    if (!input || !nav) return;
+
+    const filter = (): void => {
+        const query = input.value.trim().toLowerCase();
+        let title: Element | null = null;
+        for (const child of nav.children) {
+            if (child.classList.contains('nav-section-title')) {
+                title = child;
+                title.classList.add('is-hidden');
+                continue;
+            }
+            const words = `${child.textContent} ${child.getAttribute('data-keywords') ?? ''}`.toLowerCase();
+            const match = words.includes(query);
+            child.classList.toggle('is-hidden', !match);
+            if (match) title?.classList.remove('is-hidden');
+        }
+    };
+    const reset = (): void => {
+        input.value = '';
+        filter();
+        input.blur();
+    };
+
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', event => {
+        if (event.key === 'Enter') nav.querySelector<HTMLButtonElement>('.nav-item:not(.is-hidden)')?.click();
+        else if (event.key === 'Escape' && input.value) {
+            event.stopPropagation(); // the first Escape only clears, the next closes the drawer
+            reset();
+        }
+    });
+    nav.addEventListener('click', event => {
+        if (event.target instanceof Element && event.target.closest('.nav-item')) reset();
+    });
+    window.addEventListener('keydown', event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            input.focus();
+        }
+    });
+}
+
 export function initRouter(): void {
+    initNavSearch();
+
     if ('scrollRestoration' in history) {
         history.scrollRestoration = 'manual';
     }

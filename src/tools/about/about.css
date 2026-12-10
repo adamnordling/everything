@@ -76,14 +76,10 @@
     background: var(--bg-hover);
 }
 
+/* Marked as the main link without a solid fill */
 .ab-link.is-primary {
-    background: var(--accent-brand);
+    background: var(--accent-brand-subtle);
     border-color: var(--accent-brand);
-    color: #0e1d3b;
-}
-
-.ab-link.is-primary:hover {
-    background: var(--accent-brand-hover);
 }
 
 /* Wide screens: the links move beside the intro */
@@ -145,6 +141,9 @@
 }
 
 .ab-tool strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     color: var(--text-primary);
     font-size: 0.88rem;
 }
@@ -158,4 +157,9 @@
     .ab-panel {
         padding: 16px;
     }
+}
+
+.ab-tool svg {
+    flex-shrink: 0;
+    color: var(--accent-brand);
 }

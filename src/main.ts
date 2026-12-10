@@ -14,7 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-document.getElementById('btn-back-to-top')?.addEventListener('click', () => {
+document.getElementById('btn-back-to-top')?.addEventListener('click', event => {
+    event.preventDefault(); // keep #top out of the address bar
     window.scrollTo({ top: 0, behavior: 'smooth' });
     document.getElementById('main-stage')?.scrollTo({ top: 0, behavior: 'smooth' });
 });

@@ -3,6 +3,7 @@
        ACTION BUTTONS & PILLS (Smooth UI Sans, Restrained Surfaces)
        ========================================================================= */
     .btn-action-pill {
+        text-decoration: none;
         background: rgba(255, 255, 255, 0.055);
         border: 1px solid var(--border-subtle);
         color: var(--text-primary);

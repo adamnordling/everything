@@ -1,9 +1,6 @@
 /* 1. Define Layer Precedence */
 @import './layers.css';
 
-/* Print stylesheet inlined so there are 0 external CSS requests */
-@import '../../public/print.css';
-
 /* 2. Global Design System */
 @import './variables.css';
 @import './reset.css';

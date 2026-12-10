@@ -160,8 +160,10 @@
                 ]
             }
         </script>
+        <link rel="stylesheet" href="/print.css" media="print" />
     </head>
     <body>
+        <a class="skip-link" href="#main-stage">Skip to content</a>
         <canvas id="ambient-bg-canvas" class="ambient-bg-canvas" aria-hidden="true"></canvas>
         <div class="app-layout">
             <header class="mobile-top-bar" aria-label="Mobile Navigation Bar">
@@ -301,9 +303,18 @@
                     </button>
                 </div>
 
-                <div class="sidebar-nav">
+                <input
+                    type="search"
+                    class="nav-search"
+                    id="nav-search"
+                    placeholder="Search tools"
+                    aria-label="Search tools"
+                    autocomplete="off"
+                />
+
+                <nav class="sidebar-nav" aria-label="Tools">
                     <div class="nav-section-title">OVERVIEW</div>
-                    <button type="button" class="nav-item active" data-view="dashboard">
+                    <button type="button" class="nav-item active" data-view="dashboard" data-keywords="clock weather calendar tasks news speedtest ip time zone water">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -341,7 +352,7 @@
                     </button>
 
                     <div class="nav-section-title">LEARN &amp; REFERENCE</div>
-                    <button type="button" class="nav-item" data-view="tool-brainlab">
+                    <button type="button" class="nav-item" data-view="tool-brainlab" data-keywords="math wordle typing memory reaction">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -386,7 +397,7 @@
                         <span>CS &amp; Hotkey Flashcards</span>
                     </button>
 
-                    <button type="button" class="nav-item" data-view="tool-handbook">
+                    <button type="button" class="nav-item" data-view="tool-handbook" data-keywords="scaffold project docker ide comments">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -424,7 +435,7 @@
                         <span>Favicon Studio</span>
                     </button>
 
-                    <button type="button" class="nav-item" data-view="tool-image">
+                    <button type="button" class="nav-item" data-view="tool-image" data-keywords="background remove colour color picker">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -444,7 +455,7 @@
                         <span>Image Studio</span>
                     </button>
 
-                    <button type="button" class="nav-item" data-view="tool-ogmaker">
+                    <button type="button" class="nav-item" data-view="tool-ogmaker" data-keywords="social preview meta">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -483,7 +494,7 @@
                     </button>
 
                     <div class="nav-section-title">FILES &amp; TEXT</div>
-                    <button type="button" class="nav-item" data-view="tool-preview">
+                    <button type="button" class="nav-item" data-view="tool-preview" data-keywords="csv json xml markdown viewer">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -504,7 +515,7 @@
                         <span>File Previewer</span>
                     </button>
 
-                    <button type="button" class="nav-item" data-view="tool-media">
+                    <button type="button" class="nav-item" data-view="tool-media" data-keywords="convert compress pdf webp avif png jpg">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -522,7 +533,7 @@
                         <span>Media Converter</span>
                     </button>
 
-                    <button type="button" class="nav-item" data-view="tool-text">
+                    <button type="button" class="nav-item" data-view="tool-text" data-keywords="word count case diff lorem">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -543,7 +554,7 @@
                     </button>
 
                     <div class="nav-section-title">SECURITY &amp; NETWORK</div>
-                    <button type="button" class="nav-item" data-view="tool-hasher">
+                    <button type="button" class="nav-item" data-view="tool-hasher" data-keywords="checksum md5 sha csp hmac">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -559,7 +570,7 @@
                         <span>SHA &amp; Hash Calculator</span>
                     </button>
 
-                    <button type="button" class="nav-item" data-view="tool-network">
+                    <button type="button" class="nav-item" data-view="tool-network" data-keywords="ip ipv4 ipv6 vlsm">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -597,7 +608,7 @@
                         <span>DNS Lookup</span>
                     </button>
 
-                    <button type="button" class="nav-item" data-view="tool-tokens">
+                    <button type="button" class="nav-item" data-view="tool-tokens" data-keywords="jwt password 2fa totp uuid key">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -619,7 +630,7 @@
                     </button>
 
                     <div class="nav-section-title">PRODUCTIVITY &amp; FUN</div>
-                    <button type="button" class="nav-item" data-view="tool-random">
+                    <button type="button" class="nav-item" data-view="tool-random" data-keywords="dice wheel coin cards">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -642,7 +653,7 @@
                         <span>Randomizer</span>
                     </button>
 
-                    <button type="button" class="nav-item" data-view="tool-timer">
+                    <button type="button" class="nav-item" data-view="tool-timer" data-keywords="pomodoro stopwatch countdown alarm">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -674,7 +685,7 @@
                         <span>Windows Playbook</span>
                     </button>
 
-                    <button type="button" class="nav-item" data-view="tool-youtube">
+                    <button type="button" class="nav-item" data-view="tool-youtube" data-keywords="yt-dlp download mp3 video">
                         <span class="nav-icon-badge">
                             <svg
                                 width="16"
@@ -692,10 +703,10 @@
                         </span>
                         <span>YouTube Extractor</span>
                     </button>
-                </div>
+                </nav>
             </aside>
 
-            <main class="app-main" id="main-stage">
+            <main class="app-main" id="main-stage" tabindex="-1">
                 <div class="stage-content">
                     <!-- =========================================================================
                          VIEW 1: FRAMELESS DASHBOARD (2 HARMONIZED TIERS WITH DIVIDERS)
@@ -1746,7 +1757,22 @@
                                 <h3 class="ab-group">Overview</h3>
                                 <div class="ab-grid">
                                     <a class="ab-tool" href="#dashboard">
-                                        <strong>Dashboard</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                                                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                                                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                                                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                                            </svg>
+                                            Dashboard
+                                        </strong>
                                         <span
                                             >The home screen: a precise clock with Unix time, sunrise, sunset and
                                             daylight saving details, a time zone converter, live weather from
@@ -1760,7 +1786,31 @@
                                 <h3 class="ab-group">Learn &amp; reference</h3>
                                 <div class="ab-grid">
                                     <a class="ab-tool" href="#brainlab">
-                                        <strong>Brain Gym</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <path
+                                                    d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"
+                                                ></path>
+                                                <path
+                                                    d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"
+                                                ></path>
+                                                <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path>
+                                                <path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path>
+                                                <path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path>
+                                                <path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path>
+                                                <path d="M19.938 10.5a4 4 0 0 1 .585.396"></path>
+                                                <path d="M6 18a4 4 0 0 1-1.967-.516"></path>
+                                                <path d="M19.967 17.484A4 4 0 0 1 18 18"></path>
+                                            </svg>
+                                            Brain Gym
+                                        </strong>
                                         <span
                                             >A daily circuit of nine cognitive and motor drills: Zetamac mental
                                             arithmetic, a useful-field-of-view flash test, Dual N-Back, spatial memory,
@@ -1769,7 +1819,20 @@
                                         >
                                     </a>
                                     <a class="ab-tool" href="#flashcards">
-                                        <strong>CS &amp; Hotkey Flashcards</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <rect x="2" y="6" width="16" height="14" rx="2"></rect>
+                                                <path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"></path>
+                                            </svg>
+                                            CS &amp; Hotkey Flashcards
+                                        </strong>
                                         <span
                                             >Visual cards for editors, browsers, operating system shortcuts, languages,
                                             security and DevOps. Drill them one at a time or reveal them in a study
@@ -1777,7 +1840,20 @@
                                         >
                                     </a>
                                     <a class="ab-tool" href="#handbook">
-                                        <strong>Developer Handbook</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <polyline points="16 18 22 12 16 6"></polyline>
+                                                <polyline points="8 6 2 12 8 18"></polyline>
+                                            </svg>
+                                            Developer Handbook
+                                        </strong>
                                         <span
                                             >Scaffolds new projects for web, backend, desktop, CLI and extension work,
                                             with your choice of language, linter, tests, Docker and CI. Also compares
@@ -1790,7 +1866,23 @@
                                 <h3 class="ab-group">Web &amp; design</h3>
                                 <div class="ab-grid">
                                     <a class="ab-tool" href="#favicon">
-                                        <strong>Favicon Studio</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linejoin="round"
+                                            >
+                                                <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                                                <polygon
+                                                    points="12 7.5 13.6 10.7 17 11.2 14.5 13.6 15.1 17 12 15.4 8.9 17 9.5 13.6 7 11.2 10.4 10.7 12 7.5"
+                                                ></polygon>
+                                            </svg>
+                                            Favicon Studio
+                                        </strong>
                                         <span
                                             >Design an icon or upload one, then download everything a website needs in
                                             one ZIP: .ico, .svg, PNG sizes, Apple and Android icons, a web manifest and
@@ -1798,7 +1890,23 @@
                                         >
                                     </a>
                                     <a class="ab-tool" href="#image">
-                                        <strong>Image Studio</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+                                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                                <polyline points="21 15 16 10 5 21"></polyline>
+                                            </svg>
+                                            Image Studio
+                                        </strong>
                                         <span
                                             >Remove the background from a photo, touch up the edges with a brush and
                                             export it. The colour picker finds dominant colours, checks WCAG contrast
@@ -1806,7 +1914,21 @@
                                         >
                                     </a>
                                     <a class="ab-tool" href="#ogmaker">
-                                        <strong>OG Image Maker</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+                                                <path d="M7 14l3-3 3 3 4-4 2 2"></path>
+                                                <line x1="7" y1="21" x2="17" y2="21"></line>
+                                            </svg>
+                                            OG Image Maker
+                                        </strong>
                                         <span
                                             >Design 1200 &times; 630 social preview images with crop-safe guides, see
                                             how they look on LinkedIn, X, Discord, Slack and WhatsApp, and copy the
@@ -1814,7 +1936,23 @@
                                         >
                                     </a>
                                     <a class="ab-tool" href="#qr">
-                                        <strong>QR Code Generator</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linejoin="round"
+                                            >
+                                                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                                                <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path>
+                                            </svg>
+                                            QR Code Generator
+                                        </strong>
                                         <span
                                             >QR codes for links, Wi-Fi, contacts, email, phone and locations. Choose
                                             colours, dot and corner shapes, add a logo and export as PNG or SVG.</span
@@ -1825,7 +1963,24 @@
                                 <h3 class="ab-group">Files &amp; text</h3>
                                 <div class="ab-grid">
                                     <a class="ab-tool" href="#preview">
-                                        <strong>File Previewer</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+                                                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+                                                <polyline points="14 3 14 8 19 8"></polyline>
+                                                <circle cx="11.5" cy="14" r="2.5"></circle>
+                                                <line x1="13.5" y1="16" x2="16" y2="18.5"></line>
+                                            </svg>
+                                            File Previewer
+                                        </strong>
                                         <span
                                             >Open CSV, TSV, JSON, XML, Markdown, code or images and see the raw file
                                             next to a structured view: sortable tables, collapsible trees, rendered
@@ -1833,7 +1988,21 @@
                                         >
                                     </a>
                                     <a class="ab-tool" href="#media">
-                                        <strong>Media Converter</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                                <polyline points="21 15 16 10 5 21"></polyline>
+                                            </svg>
+                                            Media Converter
+                                        </strong>
                                         <span
                                             >Convert and compress PNG, JPG, WebP, AVIF, JPEG XL, SVG, ICO and PDF files
                                             with WebAssembly. Compare before and after, or process a whole batch and
@@ -1841,7 +2010,23 @@
                                         >
                                     </a>
                                     <a class="ab-tool" href="#text">
-                                        <strong>Text Toolkit</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+                                                <polyline points="4 7 4 4 20 4 20 7"></polyline>
+                                                <line x1="9" y1="20" x2="15" y2="20"></line>
+                                                <line x1="12" y1="4" x2="12" y2="20"></line>
+                                            </svg>
+                                            Text Toolkit
+                                        </strong>
                                         <span
                                             >Count words and keywords against length limits, convert between cases,
                                             clean up messy text, compare two versions line by line and generate Lorem
@@ -1853,7 +2038,19 @@
                                 <h3 class="ab-group">Security &amp; network</h3>
                                 <div class="ab-grid">
                                     <a class="ab-tool" href="#hasher">
-                                        <strong>SHA &amp; Hash Calculator</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                            </svg>
+                                            SHA &amp; Hash Calculator
+                                        </strong>
                                         <span
                                             >SHA-256, SHA-384, SHA-512, SHA-1, MD5 and CRC32 for text and for files as
                                             large as a Windows ISO. Verifies checksums, builds CSP and Subresource
@@ -1861,14 +2058,44 @@
                                         >
                                     </a>
                                     <a class="ab-tool" href="#network">
-                                        <strong>Subnet &amp; CIDR Engine</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <line x1="2" y1="12" x2="22" y2="12"></line>
+                                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"></path>
+                                            </svg>
+                                            Subnet &amp; CIDR Engine
+                                        </strong>
                                         <span
                                             >IPv4 and IPv6 subnet calculations, network splitting, VLSM planning and
                                             CIDR aggregation, with a binary view and a prefix cheat sheet.</span
                                         >
                                     </a>
                                     <a class="ab-tool" href="#dns">
-                                        <strong>DNS Lookup</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+                                                <circle cx="11" cy="11" r="8"></circle>
+                                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                                <path d="M3 11h16M11 3a12 12 0 0 1 0 16M11 3a12 12 0 0 0 0 16"></path>
+                                            </svg>
+                                            DNS Lookup
+                                        </strong>
                                         <span
                                             >Look up any record and compare resolvers, check a domain&#39;s security and
                                             email setup, and race public DNS providers to find the fastest one for you.
@@ -1876,7 +2103,24 @@
                                         >
                                     </a>
                                     <a class="ab-tool" href="#tokens">
-                                        <strong>Tokens &amp; Secrets</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+                                                <circle cx="8" cy="15" r="4"></circle>
+                                                <path d="M10.85 12.15 19 4"></path>
+                                                <path d="M18 5l3 3"></path>
+                                                <path d="M15 8l3 3"></path>
+                                            </svg>
+                                            Tokens &amp; Secrets
+                                        </strong>
                                         <span
                                             >Decode and verify JWTs, generate 2FA codes, create strong passwords and
                                             passphrases, and make keys and IDs. Nothing is saved.</span
@@ -1887,7 +2131,26 @@
                                 <h3 class="ab-group">Productivity, system &amp; media</h3>
                                 <div class="ab-grid">
                                     <a class="ab-tool" href="#random">
-                                        <strong>Randomizer</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+                                                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                                                <circle cx="8" cy="8" r="1" fill="currentColor"></circle>
+                                                <circle cx="16" cy="8" r="1" fill="currentColor"></circle>
+                                                <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
+                                                <circle cx="8" cy="16" r="1" fill="currentColor"></circle>
+                                                <circle cx="16" cy="16" r="1" fill="currentColor"></circle>
+                                            </svg>
+                                            Randomizer
+                                        </strong>
                                         <span
                                             >Dice, a spin wheel, coin flips, numbers, list and team shuffling, playing
                                             cards and a magic 8-ball, all using your browser&#39;s secure random
@@ -1895,14 +2158,37 @@
                                         >
                                     </a>
                                     <a class="ab-tool" href="#timer">
-                                        <strong>Timer</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+                                                <circle cx="12" cy="13" r="8"></circle>
+                                                <polyline points="12 9 12 13 14.5 14.5"></polyline>
+                                                <line x1="9" y1="2" x2="15" y2="2"></line>
+                                            </svg>
+                                            Timer
+                                        </strong>
                                         <span
                                             >Countdown, Pomodoro and stopwatch with laps, alarm sounds and
                                             notifications. It keeps accurate time while you use other tools.</span
                                         >
                                     </a>
                                     <a class="ab-tool" href="#winopt">
-                                        <strong>Windows Playbook</strong>
+                                        <strong>
+                                            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                                                <path
+                                                    d="M3 5.479v5.771h7.714V3.125L3 5.479zm0 13.042l7.714 2.354V12.75H3v5.771zM11.857 3v8.25H21V1.75L11.857 3zm0 9.75V21L21 22.25V12.75h-9.143z"
+                                                />
+                                            </svg>
+                                            Windows Playbook
+                                        </strong>
                                         <span
                                             >A step-by-step guide from a clean Windows install through BIOS settings,
                                             graphics drivers, WinUtil and latency tweaks, adjusted to your own
@@ -1910,7 +2196,22 @@
                                         >
                                     </a>
                                     <a class="ab-tool" href="#youtube">
-                                        <strong>YouTube Extractor</strong>
+                                        <strong>
+                                            <svg aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <path
+                                                    d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"
+                                                ></path>
+                                                <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+                                            </svg>
+                                            YouTube Extractor
+                                        </strong>
                                         <span
                                             >Builds ready-to-run yt-dlp commands for audio, video, playlists and precise
                                             time slices, with presets and volume adjustment.</span
@@ -2138,8 +2439,8 @@
                                 </svg>
                                 <span>Import JSON</span>
                             </button>
-                            <button
-                                type="button"
+                            <a
+                                href="#top"
                                 class="btn-action-pill highlight"
                                 id="btn-back-to-top"
                                 title="Scroll back to top of page"
@@ -2155,7 +2456,7 @@
                                     <polyline points="18 15 12 9 6 15"></polyline>
                                 </svg>
                                 <span>Back to Top</span>
-                            </button>
+                            </a>
                             <input
                                 type="file"
                                 id="backup-file-input"
