@@ -52,6 +52,13 @@
     scrollbar-color: var(--border-bold) transparent;
 }
 
+/* Same fade as the telemetry list. Off while a story is open, so its Collapse button stays clear */
+.news-list:not(:has(.news-item.is-open)) {
+    padding-bottom: 18px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+}
+
 .news-item {
     border-bottom: 1px solid var(--border-subtle);
 }

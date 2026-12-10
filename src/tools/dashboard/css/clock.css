@@ -140,8 +140,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 4px 6px;
     width: 100%;
+    padding: 0 6px;
 }
 
 .converter-label {
@@ -156,57 +157,62 @@
 }
 
 .input-mini-time {
-    background: var(--bg-field);
-    border: 1px solid var(--border-subtle);
-    border-radius: 6px;
+    background: transparent;
+    border: 0;
     color: var(--text-primary);
-    height: 30px;
-    font-size: 0.84rem;
-    font-weight: 600;
-    width: 40px;
+    height: 28px;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    width: 38px;
+    appearance: textfield; /* the spinner arrows clipped the digits */
+    padding: 0;
     text-align: center;
 }
 
 .input-mini-time:focus {
-    outline: 1px solid var(--border-bold);
+    outline: none;
+    border-bottom-color: var(--text-primary);
 }
 
 .btn-format-cycle {
-    background: var(--bg-field);
-    border: 1px solid var(--border-subtle);
-    border-radius: 6px;
+    background: transparent;
+    border: 0;
     color: var(--text-primary);
-    height: 30px;
+    height: 28px;
     font-size: 0.75rem;
     font-weight: 700;
-    width: 44px;
+    color: var(--text-secondary);
+    padding: 0 4px;
     cursor: pointer;
 }
 
-.btn-format-cycle:hover,
-.btn-tz-date:hover {
-    background: var(--bg-hover);
+.btn-format-cycle:hover {
+    color: var(--text-primary);
 }
 
 .select-mini-tz {
-    background: var(--bg-field);
-    border: 1px solid var(--border-subtle);
-    border-radius: 6px;
+    background: transparent;
+    border: 0;
     color: var(--text-primary);
-    height: 30px;
+    height: 28px;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
     /* Its own row: the column is too narrow to share */
     flex: 1 0 100%;
     min-width: 0;
-    padding: 0 8px;
-    font-size: 0.75rem;
-    font-weight: 500;
+    padding: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
     cursor: pointer;
     outline: none;
 }
 
 .converter-result-under {
     font-size: 0.75rem;
-    padding-top: 2px;
+    padding: 4px 6px 0;
 }
 
 .converter-result-box {
@@ -273,26 +279,21 @@
 }
 
 /* CONVERTER INPUTS BAR WITH DATE BADGE */
-.btn-tz-date {
-    background: var(--bg-field);
-    border: 1px solid var(--border-subtle);
-    border-radius: 6px;
-    color: var(--text-primary);
-    height: 30px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0 10px;
-    cursor: pointer;
-    white-space: nowrap;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.15s ease;
+.btn-tz-date:hover {
+    text-decoration: underline;
 }
 
-.btn-tz-date:hover {
-    background: var(--accent-brand);
-    color: #ffffff;
+.btn-tz-date {
+    background: transparent;
+    border: 0;
+    color: var(--text-primary);
+    height: 28px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0;
+    margin-right: auto;
+    cursor: pointer;
+    white-space: nowrap;
 }
 
 /* Keyboard focus ring; !important beats the field styles that remove the outline */
