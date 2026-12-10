@@ -154,11 +154,6 @@
     font-weight: 500;
 }
 
-html.dark-theme .cal-cell.outside-month {
-    color: #64748b !important;
-    opacity: 1 !important;
-}
-
 .cal-footer-meta {
     margin-top: 6px;
     padding-top: 6px;

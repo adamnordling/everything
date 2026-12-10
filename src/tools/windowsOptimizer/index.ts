@@ -1065,18 +1065,22 @@ export function initWindowsOptimizer(): void {
         ).join('');
     }
 
+    function syncSelectsFromProfile(): void {
+        if (osSelect) osSelect.value = profile.os;
+        if (formSelect) formSelect.value = profile.formFactor;
+        if (moboSelect) moboSelect.value = profile.mobo;
+        if (cpuSelect) cpuSelect.value = profile.cpu;
+        if (gpuSelect) gpuSelect.value = profile.gpuId;
+        if (ramSelect) ramSelect.value = profile.ramId;
+        if (storageSelect) storageSelect.value = profile.storage;
+        if (networkSelect) networkSelect.value = profile.network;
+    }
+
     populateMoboSelect();
     populateGpuSelect();
     populateRamSelect();
 
-    if (osSelect) osSelect.value = profile.os;
-    if (formSelect) formSelect.value = profile.formFactor;
-    if (moboSelect) moboSelect.value = profile.mobo;
-    if (cpuSelect) cpuSelect.value = profile.cpu;
-    if (gpuSelect) gpuSelect.value = profile.gpuId;
-    if (ramSelect) ramSelect.value = profile.ramId;
-    if (storageSelect) storageSelect.value = profile.storage;
-    if (networkSelect) networkSelect.value = profile.network;
+    syncSelectsFromProfile();
 
     if (parseInput && profile.rawSpecInput) {
         parseInput.value = profile.rawSpecInput;
@@ -1460,14 +1464,7 @@ export function initWindowsOptimizer(): void {
             }
         }
 
-        if (osSelect) osSelect.value = profile.os;
-        if (formSelect) formSelect.value = profile.formFactor;
-        if (moboSelect) moboSelect.value = profile.mobo;
-        if (cpuSelect) cpuSelect.value = profile.cpu;
-        if (gpuSelect) gpuSelect.value = profile.gpuId;
-        if (ramSelect) ramSelect.value = profile.ramId;
-        if (storageSelect) storageSelect.value = profile.storage;
-        if (networkSelect) networkSelect.value = profile.network;
+        syncSelectsFromProfile();
 
         save();
         renderAll();

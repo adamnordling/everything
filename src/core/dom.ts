@@ -49,3 +49,55 @@ export function debounce(fn: () => void, ms: number): () => void {
         t = window.setTimeout(fn, ms);
     };
 }
+
+/**
+ * Wires drag-and-drop file loading: toggles `activeClass` on `zone` while a drag hovers
+ * and hands the dropped files to `onFiles`. Pass `listenOn` when a larger area (e.g. the whole tool) should accept drops.
+ */
+export function bindDropzone(
+    zone: HTMLElement,
+    onFiles: (files: FileList) => void,
+    activeClass = 'is-dragover',
+    listenOn: HTMLElement = zone
+): void {
+    listenOn.addEventListener('dragover', e => {
+        e.preventDefault();
+        zone.classList.add(activeClass);
+    });
+    listenOn.addEventListener('dragleave', e => {
+        if (listenOn === zone || e.target === listenOn || e.target === zone) zone.classList.remove(activeClass);
+    });
+    listenOn.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove(activeClass);
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) onFiles(files);
+    });
+}
+
+export function loadImage(url: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = (): void => {
+            resolve(img);
+        };
+        img.onerror = (): void => {
+            reject(new Error('This browser could not decode that image.'));
+        };
+        img.src = url;
+    });
+}
+
+/** Saves a blob as a file download. */
+export function downloadBlob(blob: Blob, filename: string): void {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 3000);
+}

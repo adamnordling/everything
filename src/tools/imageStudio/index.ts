@@ -1,4 +1,4 @@
-import { copyText, req, el, debounce } from '../../core/dom';
+import { copyText, req, el, debounce, bindDropzone, downloadBlob } from '../../core/dom';
 import { readDimensions } from '../faviconStudio/export';
 import { validatePixelBounds } from '../mediaConverter/security';
 import {
@@ -255,19 +255,7 @@ export function initImageStudio(): void {
         fileIn.value = '';
         if (f) void load(f);
     });
-    stage.addEventListener('dragover', e => {
-        e.preventDefault();
-        dropEl.classList.add('is-over');
-    });
-    stage.addEventListener('dragleave', e => {
-        if (e.target === stage || e.target === dropEl) dropEl.classList.remove('is-over');
-    });
-    stage.addEventListener('drop', e => {
-        e.preventDefault();
-        dropEl.classList.remove('is-over');
-        const f = e.dataTransfer?.files[0];
-        if (f) void load(f);
-    });
+    bindDropzone(dropEl, files => void load(files[0]), 'is-over', stage);
     document.addEventListener('paste', e => {
         if (stage.offsetParent === null) return;
         const f = Array.from(e.clipboardData?.files ?? []).find(x => x.type.startsWith('image/'));
@@ -490,14 +478,7 @@ export function initImageStudio(): void {
         const fmt = formatSel.value === 'jpeg' ? 'jpeg' : formatSel.value === 'webp' ? 'webp' : 'png';
         void toBlob(c, `image/${fmt}`).then(blob => {
             if (!blob) return;
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${baseName}-cutout.${fmt === 'jpeg' ? 'jpg' : fmt}`;
-            a.click();
-            window.setTimeout(() => {
-                URL.revokeObjectURL(url);
-            }, 2000);
+            downloadBlob(blob, `${baseName}-cutout.${fmt === 'jpeg' ? 'jpg' : fmt}`);
         });
     });
     const copyImg = req('#im-copy-img', stage);

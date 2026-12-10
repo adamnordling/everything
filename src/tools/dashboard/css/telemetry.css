@@ -65,11 +65,6 @@
     font-weight: 700;
 }
 
-html.dark-theme .telemetry-ping {
-    color: #34d399;
-    background: rgba(52, 211, 153, 0.12);
-}
-
 .telemetry-isp {
     font-size: 0.75rem;
     color: var(--text-secondary);

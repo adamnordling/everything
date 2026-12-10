@@ -868,24 +868,6 @@ ul#p2-bios-settings-list li.bios-setting-tree-item::before {
 }
 
 /* STICKY NAVBAR & FLOATING QUICK-JUMP RAIL */
-.wo-nav-card {
-    padding: 12px 18px;
-    position: sticky;
-    top: 8px;
-    z-index: 20;
-    background: rgba(11, 20, 38, 0.52) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    backdrop-filter: blur(16px) !important;
-}
-
-.wo-nav-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
 .wo-jump-pills {
     display: flex;
     flex-wrap: wrap;
@@ -1014,9 +996,6 @@ ul#p2-bios-settings-list li.bios-setting-tree-item::before {
 }
 
 @media (max-width: 768px) {
-    .wo-nav-card {
-        position: static;
-    }
     .wo-section-anchor {
         scroll-margin-top: 16px;
     }

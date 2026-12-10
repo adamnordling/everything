@@ -1,3 +1,4 @@
+import { downloadBlob } from '../../../core/dom';
 // =============================================================================
 // BACKUP & RESTORE ENGINE (LOCALSTORAGE EXPORT & IMPORT, PER-SECTION)
 // =============================================================================
@@ -267,16 +268,10 @@ export function initBackup(): void {
             const v = localStorage.getItem(k);
             if (v !== null) payload[k] = v;
         });
-        const anchor = document.createElement('a');
-        const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-        anchor.href = url;
-        anchor.download = `everything-backup-${new Date().toISOString().split('T')[0]}.json`;
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        setTimeout(() => {
-            URL.revokeObjectURL(url);
-        }, 1000);
+        downloadBlob(
+            new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
+            `everything-backup-${new Date().toISOString().split('T')[0]}.json`
+        );
         close();
     });
 }

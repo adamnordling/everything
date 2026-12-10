@@ -44,7 +44,7 @@ export function validateFileBasic(file: File): void {
     }
 }
 
-function startsWithAscii(bytes: Uint8Array, offset: number, str: string): boolean {
+export function startsWithAscii(bytes: Uint8Array, offset: number, str: string): boolean {
     if (bytes.byteLength < offset + str.length) return false;
     for (let i = 0; i < str.length; i++) {
         if (bytes[offset + i] !== str.charCodeAt(i)) return false;

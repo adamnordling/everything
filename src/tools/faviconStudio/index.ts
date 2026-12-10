@@ -1,4 +1,5 @@
-import { copyText, req } from '../../core/dom';
+import { copyText, req, bindDropzone, downloadBlob } from '../../core/dom';
+import { safeHex, safeNum } from '../../core/validate';
 import { DEFAULT_DESIGN, ICONS, PRESETS, buildDesignSvg, type BgType, type DesignState, type IconId } from './builder';
 import {
     buildManifest,
@@ -39,14 +40,6 @@ const DEFAULT_SETTINGS: FaviconSettings = {
     padding: 0,
     maskable: true
 };
-
-function safeHex(val: unknown, fallback: string): string {
-    return typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val) ? val : fallback;
-}
-
-function safeNum(val: unknown, fallback: number, min: number, max: number): number {
-    return typeof val === 'number' && Number.isFinite(val) ? Math.max(min, Math.min(max, val)) : fallback;
-}
 
 function safeStr(val: unknown, fallback: string, max: number): string {
     return typeof val === 'string' ? val.slice(0, max) : fallback;
@@ -365,19 +358,7 @@ export function initFaviconStudio(): void {
         if (f) void handleFile(f);
         fileInput.value = '';
     });
-    dropEl.addEventListener('dragover', e => {
-        e.preventDefault();
-        dropEl.classList.add('is-over');
-    });
-    dropEl.addEventListener('dragleave', () => {
-        dropEl.classList.remove('is-over');
-    });
-    dropEl.addEventListener('drop', e => {
-        e.preventDefault();
-        dropEl.classList.remove('is-over');
-        const f = e.dataTransfer?.files[0];
-        if (f) void handleFile(f);
-    });
+    bindDropzone(dropEl, files => void handleFile(files[0]), 'is-over');
 
     // --- Design controls ---
     modeBtns.forEach(b => {
@@ -511,16 +492,7 @@ export function initFaviconStudio(): void {
         statusEl.textContent = 'Generating…';
         void buildZip(src, settings)
             .then(blob => {
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${settings.folder}.zip`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                window.setTimeout(() => {
-                    URL.revokeObjectURL(url);
-                }, 1000);
+                downloadBlob(blob, `${settings.folder}.zip`);
                 statusEl.textContent = `✓ ${settings.folder}.zip ready (${(blob.size / 1024).toFixed(0)} KB)`;
             })
             .catch((err: unknown) => {

@@ -440,13 +440,6 @@
         flex-shrink: 0;
     }
 
-    .backup-actions {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.75rem;
-    }
-
     .footer-text-btn {
         background: transparent;
         border: none;
@@ -485,36 +478,6 @@
         box-sizing: border-box;
     }
 
-    /* DESKTOP TIERS */
-    .dashboard-tier {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 350px;
-        gap: 40px;
-        align-items: start;
-        width: 100%;
-        min-width: 0;
-    }
-
-    .tier-top {
-        padding-bottom: 28px;
-        border-bottom: 1px solid var(--line-layout);
-        margin-bottom: 28px;
-    }
-
-    .tier-left-stream {
-        display: grid;
-        gap: 36px;
-        width: 100%;
-        min-width: 0;
-    }
-
-    .tier-right-stream {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        min-width: 0;
-    }
-
     .dash-block {
         display: flex;
         flex-direction: column;
@@ -542,12 +505,6 @@
     .metrics-quad,
     .cal-footer-meta {
         border-color: var(--line-layout);
-    }
-
-    .dash-seamless-agenda {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
     }
 
     .view-panel {
@@ -900,26 +857,11 @@
         line-height: 1.3;
     }
 
-    .pill-edge {
-        background: rgba(243, 128, 32, 0.1) !important;
-        border: 1px solid rgba(243, 128, 32, 0.35) !important;
-        color: #fb923c !important;
-        font-size: 0.72rem !important;
-        font-weight: 600;
-    }
-
     .footer-tagline {
         font-size: 0.76rem;
         color: var(--text-secondary);
         line-height: 1.5;
         max-width: 520px;
-    }
-
-    .footer-theme-toggle-row {
-        margin-top: 4px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
     }
 
     .footer-data-hub {
@@ -1123,10 +1065,6 @@
         }
         .app-main {
             padding-top: 0;
-        }
-        .dashboard-tier {
-            grid-template-columns: 1fr;
-            gap: 28px;
         }
         .hero-split-row,
         .middle-split-row {

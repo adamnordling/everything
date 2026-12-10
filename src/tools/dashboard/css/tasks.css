@@ -3,10 +3,6 @@
     min-height: 105px;
     contain: layout;
 }
-.dash-seamless-agenda {
-    min-height: 340px;
-    contain: layout;
-}
 .tasks-agenda-item {
     min-height: 120px;
     contain: layout;
@@ -30,7 +26,6 @@
 }
 
 /* UNIFIED INPUT FORMS */
-.deadline-input-row,
 .task-input-form,
 .habit-input-form {
     display: flex;
@@ -482,7 +477,6 @@
 
 /* COMPACT MOBILE FINE-TUNING */
 @media (max-width: 480px) {
-    .deadline-input-row,
     .task-input-form,
     .habit-input-form {
         gap: 5px;
@@ -494,7 +488,6 @@
         font-size: 0.74rem;
     }
 
-    .deadline-input-row .btn-action-primary,
     .task-input-form .btn-action-primary,
     .habit-input-form .btn-action-primary {
         padding: 6px 10px;

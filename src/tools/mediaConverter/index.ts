@@ -25,7 +25,7 @@ import {
     type SourceKind,
     createDefaultSettings
 } from './types';
-import { escapeHtml } from '../../core/dom';
+import { escapeHtml, bindDropzone, downloadBlob } from '../../core/dom';
 
 let isInitialized = false;
 
@@ -58,17 +58,7 @@ function cloneSettings(s: MediaConversionSettings): MediaConversionSettings {
 }
 
 function triggerDownload(blob: Blob, filename: string): void {
-    const safeName = sanitizeFilename(filename);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = safeName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => {
-        URL.revokeObjectURL(url);
-    }, 3000);
+    downloadBlob(blob, sanitizeFilename(filename));
 }
 
 export function initMediaConverter(): void {
@@ -1425,30 +1415,8 @@ export function initMediaConverter(): void {
         }
     });
 
-    function wireDropzone(zone: HTMLElement | null, onFiles: (files: FileList) => void): void {
-        if (!zone) return;
-        zone.addEventListener('dragover', e => {
-            e.preventDefault();
-            zone.classList.add('is-dragover');
-        });
-        zone.addEventListener('dragleave', () => {
-            zone.classList.remove('is-dragover');
-        });
-        zone.addEventListener('drop', e => {
-            e.preventDefault();
-            zone.classList.remove('is-dragover');
-            if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) {
-                onFiles(e.dataTransfer.files);
-            }
-        });
-    }
-
-    wireDropzone(singleDropzone, files => {
-        if (files.length > 0) void loadSingleFile(files[0]);
-    });
-    wireDropzone(batchDropzone, files => {
-        void addBatchFiles(files);
-    });
+    if (singleDropzone) bindDropzone(singleDropzone, files => void loadSingleFile(files[0]));
+    if (batchDropzone) bindDropzone(batchDropzone, files => void addBatchFiles(files));
 
     singleBrowseBtn?.addEventListener('click', () => {
         singleFileInput?.click();

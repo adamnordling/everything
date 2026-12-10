@@ -1,4 +1,5 @@
-import { copyText, escapeHtml } from '../../core/dom';
+import { copyText, escapeHtml, downloadBlob } from '../../core/dom';
+import { safeHex, safeNum } from '../../core/validate';
 import { ensureFontLoaded, getAllFonts } from './fonts';
 import {
     OG_STARTER_PRESETS,
@@ -28,6 +29,7 @@ import {
     type OgSubtitleAlign,
     createDefaultOgState
 } from './types';
+import { sanitizeSvg, startsWithAscii } from '../mediaConverter/security';
 
 const STORAGE_KEY = 'everything_ogmaker_v1';
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
@@ -35,14 +37,6 @@ const MAX_UPLOAD_PIXELS = 40_000_000;
 const MAX_STORED_DIM_PX = 2400;
 
 let isInitialized = false;
-
-function safeHex(val: unknown, fallback: string): string {
-    return typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val) ? val : fallback;
-}
-
-function safeNum(val: unknown, fallback: number, min: number, max: number): number {
-    return typeof val === 'number' && Number.isFinite(val) ? Math.max(min, Math.min(max, val)) : fallback;
-}
 
 const VALID_BG_KINDS = new Set<string>(['painterly', 'mesh', 'linear', 'solid']);
 const VALID_BG_FITS = new Set<string>(['cover', 'contain', 'inset', 'fill']);
@@ -90,43 +84,6 @@ function loadState(): OgMakerState {
     }
 }
 
-function startsWithAscii(bytes: Uint8Array, offset: number, str: string): boolean {
-    if (bytes.byteLength < offset + str.length) return false;
-    for (let i = 0; i < str.length; i++) {
-        if (bytes[offset + i] !== str.charCodeAt(i)) return false;
-    }
-    return true;
-}
-
-function sanitizeSvgMarkup(rawSvg: string): string {
-    const doc = new DOMParser().parseFromString(rawSvg, 'image/svg+xml');
-    if (doc.querySelector('parsererror')) {
-        throw new Error('Malformed SVG rejected.');
-    }
-    const blocked = new Set(['script', 'foreignobject', 'iframe', 'object', 'embed', 'audio', 'video']);
-    for (const el of Array.from(doc.querySelectorAll('*'))) {
-        if (blocked.has(el.tagName.toLowerCase())) {
-            el.remove();
-            continue;
-        }
-        for (const attr of Array.from(el.attributes)) {
-            const name = attr.name.toLowerCase();
-            const val = attr.value.trim().toLowerCase();
-            if (name.startsWith('on')) {
-                el.removeAttribute(attr.name);
-            } else if (
-                (name === 'href' || name === 'xlink:href' || name === 'src') &&
-                !val.startsWith('#') &&
-                !val.startsWith('data:image/png') &&
-                !val.startsWith('data:image/jpeg')
-            ) {
-                el.removeAttribute(attr.name);
-            }
-        }
-    }
-    return new XMLSerializer().serializeToString(doc.documentElement);
-}
-
 async function validateAndNormalizeUpload(file: File): Promise<string> {
     if (file.size === 0) throw new Error('Uploaded file is empty.');
     if (file.size > MAX_UPLOAD_BYTES) {
@@ -156,7 +113,7 @@ async function validateAndNormalizeUpload(file: File): Promise<string> {
 
     let objectUrl: string;
     if (isSvg) {
-        const cleanSvg = sanitizeSvgMarkup(await file.text());
+        const cleanSvg = sanitizeSvg(await file.text());
         objectUrl = URL.createObjectURL(new Blob([cleanSvg], { type: 'image/svg+xml;charset=utf-8' }));
     } else {
         objectUrl = URL.createObjectURL(file);
@@ -1152,16 +1109,7 @@ export function initOgMaker(): void {
             const blob = await renderExportBlob();
             if (!blob) return;
             const ext = getExportExtension(state.exportFormat);
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `og-image.${ext}`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            window.setTimeout(() => {
-                URL.revokeObjectURL(url);
-            }, 2500);
+            downloadBlob(blob, `og-image.${ext}`);
             if (exportStatusEl) exportStatusEl.textContent = `${(blob.size / 1024).toFixed(1)} KB exported`;
         })();
     });

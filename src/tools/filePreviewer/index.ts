@@ -1,4 +1,4 @@
-import { copyText, req, el } from '../../core/dom';
+import { copyText, req, el, bindDropzone } from '../../core/dom';
 import { readDimensions } from '../faviconStudio/export';
 import { validatePixelBounds } from '../mediaConverter/security';
 import { describeDimensions, formatBytes, readImageMeta, type ImageMeta, type MetaSection } from './imageMeta';
@@ -632,19 +632,7 @@ export function initFilePreviewer(): void {
         fileInput.value = '';
         if (f) void openFile(f);
     });
-    stage.addEventListener('dragover', e => {
-        e.preventDefault();
-        dropEl.classList.add('is-over');
-    });
-    stage.addEventListener('dragleave', e => {
-        if (e.target === stage || e.target === dropEl) dropEl.classList.remove('is-over');
-    });
-    stage.addEventListener('drop', e => {
-        e.preventDefault();
-        dropEl.classList.remove('is-over');
-        const f = e.dataTransfer?.files[0];
-        if (f) void openFile(f);
-    });
+    bindDropzone(dropEl, files => void openFile(files[0]), 'is-over', stage);
     clearBtn.addEventListener('click', () => {
         session++;
         reset();

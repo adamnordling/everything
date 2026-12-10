@@ -1,4 +1,4 @@
-import { copyText, escapeHtml } from '../../core/dom';
+import { copyText, escapeHtml, bindDropzone, downloadBlob } from '../../core/dom';
 import {
     type CodeLanguageId,
     type CommentToken,
@@ -529,19 +529,10 @@ export function initCommentStudio(mount: HTMLElement): void {
         refreshStudio();
     });
 
-    inputArea?.addEventListener('dragover', e => {
-        e.preventDefault();
-        inputArea.classList.add('is-dragover');
-    });
-    inputArea?.addEventListener('dragleave', () => {
-        inputArea.classList.remove('is-dragover');
-    });
-    inputArea?.addEventListener('drop', e => {
-        e.preventDefault();
-        inputArea.classList.remove('is-dragover');
-        const file = e.dataTransfer?.files[0];
-        if (file) loadCodeFile(file);
-    });
+    if (inputArea)
+        bindDropzone(inputArea, files => {
+            loadCodeFile(files[0]);
+        });
 
     browseFileBtn?.addEventListener('click', () => {
         fileInput?.click();
@@ -591,17 +582,10 @@ export function initCommentStudio(mount: HTMLElement): void {
         const outText =
             lastActionSource === 'translate' && translatedCodeCache ? translatedCodeCache : (outputArea?.value ?? '');
         if (!outText) return;
-        const blob = new Blob([outText], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${lastActionSource === 'translate' ? 'translated' : 'cleaned'}.${ext}`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.setTimeout(() => {
-            URL.revokeObjectURL(url);
-        }, 2500);
+        downloadBlob(
+            new Blob([outText], { type: 'text/plain;charset=utf-8' }),
+            `${lastActionSource === 'translate' ? 'translated' : 'cleaned'}.${ext}`
+        );
     });
 
     copyMdBtn?.addEventListener('click', () => {

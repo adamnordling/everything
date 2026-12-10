@@ -171,16 +171,66 @@ export class Crc32Stream {
     }
 }
 
-export class Md5Stream {
+/** Shared buffering and padding for the 64-byte-block hashes (MD5, SHA-1, SHA-256). */
+abstract class Block64Stream {
+    protected readonly buf = new Uint8Array(64);
+    protected bufLen = 0;
+    protected totalBytes = 0;
+
+    protected abstract compress(block: Uint8Array): void;
+
+    update(chunk: Uint8Array): void {
+        this.totalBytes += chunk.length;
+        let offset = 0;
+        if (this.bufLen > 0) {
+            const need = 64 - this.bufLen;
+            if (chunk.length < need) {
+                this.buf.set(chunk, this.bufLen);
+                this.bufLen += chunk.length;
+                return;
+            }
+            this.buf.set(chunk.subarray(0, need), this.bufLen);
+            this.compress(this.buf);
+            this.bufLen = 0;
+            offset = need;
+        }
+
+        while (offset + 64 <= chunk.length) {
+            this.compress(chunk.subarray(offset, offset + 64));
+            offset += 64;
+        }
+
+        if (offset < chunk.length) {
+            const rem = chunk.subarray(offset);
+            this.buf.set(rem, 0);
+            this.bufLen = rem.length;
+        }
+    }
+
+    /** Appends 0x80, zeros and the message bit length (little-endian for MD5, big-endian for SHA). */
+    protected appendPadding(littleEndian: boolean): void {
+        const pad = new Uint8Array(this.bufLen < 56 ? 64 - this.bufLen : 128 - this.bufLen);
+        pad[0] = 0x80;
+        const bitLen = BigInt(this.totalBytes) * 8n;
+        const low = Number(bitLen & 0xffffffffn);
+        const high = Number((bitLen >> 32n) & 0xffffffffn);
+        const dv = new DataView(pad.buffer);
+        dv.setUint32(pad.length - 8, littleEndian ? low : high, littleEndian);
+        dv.setUint32(pad.length - 4, littleEndian ? high : low, littleEndian);
+
+        const savedTotal = this.totalBytes;
+        this.update(pad);
+        this.totalBytes = savedTotal;
+    }
+}
+
+export class Md5Stream extends Block64Stream {
     private a0 = 0x67452301;
     private b0 = 0xefcdab89;
     private c0 = 0x98badcfe;
     private d0 = 0x10325476;
-    private readonly buf = new Uint8Array(64);
-    private bufLen = 0;
-    private totalBytes = 0;
 
-    private compress(block: Uint8Array): void {
+    protected compress(block: Uint8Array): void {
         const view = new DataView(block.buffer, block.byteOffset, 64);
         const m = new Uint32Array(16);
         for (let i = 0; i < 16; i++) {
@@ -223,45 +273,8 @@ export class Md5Stream {
         this.d0 = (this.d0 + d) >>> 0;
     }
 
-    update(chunk: Uint8Array): void {
-        this.totalBytes += chunk.length;
-        let offset = 0;
-        if (this.bufLen > 0) {
-            const need = 64 - this.bufLen;
-            if (chunk.length < need) {
-                this.buf.set(chunk, this.bufLen);
-                this.bufLen += chunk.length;
-                return;
-            }
-            this.buf.set(chunk.subarray(0, need), this.bufLen);
-            this.compress(this.buf);
-            this.bufLen = 0;
-            offset = need;
-        }
-
-        while (offset + 64 <= chunk.length) {
-            this.compress(chunk.subarray(offset, offset + 64));
-            offset += 64;
-        }
-
-        if (offset < chunk.length) {
-            const rem = chunk.subarray(offset);
-            this.buf.set(rem, 0);
-            this.bufLen = rem.length;
-        }
-    }
-
     digest(): Uint8Array {
-        const pad = new Uint8Array(this.bufLen < 56 ? 64 - this.bufLen : 128 - this.bufLen);
-        pad[0] = 0x80;
-        const bitLen = BigInt(this.totalBytes) * 8n;
-        const dv = new DataView(pad.buffer);
-        dv.setUint32(pad.length - 8, Number(bitLen & 0xffffffffn), true);
-        dv.setUint32(pad.length - 4, Number((bitLen >> 32n) & 0xffffffffn), true);
-
-        const savedTotal = this.totalBytes;
-        this.update(pad);
-        this.totalBytes = savedTotal;
+        this.appendPadding(true);
 
         const out = new Uint8Array(16);
         const outView = new DataView(out.buffer);
@@ -273,18 +286,15 @@ export class Md5Stream {
     }
 }
 
-export class Sha1Stream {
+export class Sha1Stream extends Block64Stream {
     private h0 = 0x67452301;
     private h1 = 0xefcdab89;
     private h2 = 0x98badcfe;
     private h3 = 0x10325476;
     private h4 = 0xc3d2e1f0;
-    private readonly buf = new Uint8Array(64);
-    private bufLen = 0;
-    private totalBytes = 0;
     private readonly w = new Uint32Array(80);
 
-    private compress(block: Uint8Array): void {
+    protected compress(block: Uint8Array): void {
         const view = new DataView(block.buffer, block.byteOffset, 64);
         const w = this.w;
         for (let i = 0; i < 16; i++) {
@@ -332,43 +342,8 @@ export class Sha1Stream {
         this.h4 = (this.h4 + e) >>> 0;
     }
 
-    update(chunk: Uint8Array): void {
-        this.totalBytes += chunk.length;
-        let offset = 0;
-        if (this.bufLen > 0) {
-            const need = 64 - this.bufLen;
-            if (chunk.length < need) {
-                this.buf.set(chunk, this.bufLen);
-                this.bufLen += chunk.length;
-                return;
-            }
-            this.buf.set(chunk.subarray(0, need), this.bufLen);
-            this.compress(this.buf);
-            this.bufLen = 0;
-            offset = need;
-        }
-        while (offset + 64 <= chunk.length) {
-            this.compress(chunk.subarray(offset, offset + 64));
-            offset += 64;
-        }
-        if (offset < chunk.length) {
-            const rem = chunk.subarray(offset);
-            this.buf.set(rem, 0);
-            this.bufLen = rem.length;
-        }
-    }
-
     digest(): Uint8Array {
-        const pad = new Uint8Array(this.bufLen < 56 ? 64 - this.bufLen : 128 - this.bufLen);
-        pad[0] = 0x80;
-        const bitLen = BigInt(this.totalBytes) * 8n;
-        const dv = new DataView(pad.buffer);
-        dv.setUint32(pad.length - 8, Number((bitLen >> 32n) & 0xffffffffn), false);
-        dv.setUint32(pad.length - 4, Number(bitLen & 0xffffffffn), false);
-
-        const savedTotal = this.totalBytes;
-        this.update(pad);
-        this.totalBytes = savedTotal;
+        this.appendPadding(false);
 
         const out = new Uint8Array(20);
         const outView = new DataView(out.buffer);
@@ -381,16 +356,13 @@ export class Sha1Stream {
     }
 }
 
-export class Sha256Stream {
+export class Sha256Stream extends Block64Stream {
     private readonly h = new Uint32Array([
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
     ]);
-    private readonly buf = new Uint8Array(64);
-    private bufLen = 0;
-    private totalBytes = 0;
     private readonly w = new Uint32Array(64);
 
-    private compress(block: Uint8Array): void {
+    protected compress(block: Uint8Array): void {
         const view = new DataView(block.buffer, block.byteOffset, 64);
         const w = this.w;
         for (let i = 0; i < 16; i++) {
@@ -439,43 +411,8 @@ export class Sha256Stream {
         this.h[7] = (this.h[7] + hh) >>> 0;
     }
 
-    update(chunk: Uint8Array): void {
-        this.totalBytes += chunk.length;
-        let offset = 0;
-        if (this.bufLen > 0) {
-            const need = 64 - this.bufLen;
-            if (chunk.length < need) {
-                this.buf.set(chunk, this.bufLen);
-                this.bufLen += chunk.length;
-                return;
-            }
-            this.buf.set(chunk.subarray(0, need), this.bufLen);
-            this.compress(this.buf);
-            this.bufLen = 0;
-            offset = need;
-        }
-        while (offset + 64 <= chunk.length) {
-            this.compress(chunk.subarray(offset, offset + 64));
-            offset += 64;
-        }
-        if (offset < chunk.length) {
-            const rem = chunk.subarray(offset);
-            this.buf.set(rem, 0);
-            this.bufLen = rem.length;
-        }
-    }
-
     digest(): Uint8Array {
-        const pad = new Uint8Array(this.bufLen < 56 ? 64 - this.bufLen : 128 - this.bufLen);
-        pad[0] = 0x80;
-        const bitLen = BigInt(this.totalBytes) * 8n;
-        const dv = new DataView(pad.buffer);
-        dv.setUint32(pad.length - 8, Number((bitLen >> 32n) & 0xffffffffn), false);
-        dv.setUint32(pad.length - 4, Number(bitLen & 0xffffffffn), false);
-
-        const savedTotal = this.totalBytes;
-        this.update(pad);
-        this.totalBytes = savedTotal;
+        this.appendPadding(false);
 
         const out = new Uint8Array(32);
         const outView = new DataView(out.buffer);

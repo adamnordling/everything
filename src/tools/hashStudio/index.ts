@@ -1,4 +1,4 @@
-import { copyText, escapeHtml } from '../../core/dom';
+import { copyText, escapeHtml, bindDropzone } from '../../core/dom';
 import { analyzeHtmlHeadForCsp, type CspAlgo } from './cspParser';
 import type { FileHashWorkerMessage, FileHashWorkerRequest } from './fileHashWorker';
 import {
@@ -367,19 +367,10 @@ export function initHashStudio(): void {
         fileInput.value = '';
     });
 
-    fileDropzone?.addEventListener('dragover', e => {
-        e.preventDefault();
-        fileDropzone.classList.add('is-dragover');
-    });
-    fileDropzone?.addEventListener('dragleave', () => {
-        fileDropzone.classList.remove('is-dragover');
-    });
-    fileDropzone?.addEventListener('drop', e => {
-        e.preventDefault();
-        fileDropzone.classList.remove('is-dragover');
-        const f = e.dataTransfer?.files[0];
-        if (f) startFileHash(f);
-    });
+    if (fileDropzone)
+        bindDropzone(fileDropzone, files => {
+            startFileHash(files[0]);
+        });
 
     // =========================================================================
     // MODE 3: CSP <HEAD> & SRI STUDIO

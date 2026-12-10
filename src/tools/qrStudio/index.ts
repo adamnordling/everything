@@ -1,4 +1,4 @@
-import { req } from '../../core/dom';
+import { req, loadImage, downloadBlob } from '../../core/dom';
 import { readDimensions } from '../faviconStudio/export';
 import { validatePixelBounds } from '../mediaConverter/security';
 import { encodeQr, type Ecc, type QrMatrix } from './qrCode';
@@ -74,32 +74,6 @@ function loadStored(): Stored {
     } catch {
         return structuredClone(D);
     }
-}
-
-function loadImage(url: string): Promise<HTMLImageElement> {
-    return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = (): void => {
-            resolve(img);
-        };
-        img.onerror = (): void => {
-            reject(new Error('This browser could not decode that image.'));
-        };
-        img.src = url;
-    });
-}
-
-function download(blob: Blob, name: string): void {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => {
-        URL.revokeObjectURL(url);
-    }, 1000);
 }
 
 let isInitialized = false;
@@ -380,14 +354,14 @@ export function initQrStudio(): void {
     dlPng.addEventListener('click', () => {
         guard(async c => {
             const blob = await pngBlob(c.matrix);
-            download(blob, `qr-${type}.png`);
+            downloadBlob(blob, `qr-${type}.png`);
             return `✓ qr-${type}.png (${(blob.size / 1024).toFixed(0)} KB)`;
         });
     });
     dlSvg.addEventListener('click', () => {
         guard(c => {
             const svg = buildQrSvg(c.matrix, style, logoUrl, 1024);
-            download(new Blob([svg], { type: 'image/svg+xml' }), `qr-${type}.svg`);
+            downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `qr-${type}.svg`);
             return Promise.resolve(`✓ qr-${type}.svg`);
         });
     });
