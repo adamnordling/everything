@@ -323,7 +323,14 @@
                     Copy Git Script
                 </button>
             </div>
-            <p style="font-size: max(0.73rem, var(--fs-min, 0px)); color: var(--text-secondary); margin: 4px 0 0 0; line-height: 1.45">
+            <p
+                style="
+                    font-size: max(0.73rem, var(--fs-min, 0px));
+                    color: var(--text-secondary);
+                    margin: 4px 0 0 0;
+                    line-height: 1.45;
+                "
+            >
                 Configures Git globally to: 1) Prevent noisy merge commit bubbles on pull (<code>pull.rebase true</code
                 >), 2) Auto-delete deleted remote branches on fetch (<code>fetch.prune true</code>), 3) Preserve strict
                 LF line endings without Windows corruption (<code>core.autocrlf false</code>), and 4) Use accurate
