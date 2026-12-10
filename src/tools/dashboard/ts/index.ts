@@ -15,7 +15,7 @@ export function initDashboard(): void {
 
     const initConverter = initClockAndConverter();
 
-    // Collapsed on mobile: telemetry, speedtest and converter init on first reveal only.
+    // Collapsed on mobile: telemetry, speedtest, converter and news init on first reveal only.
     let collapsedToolsLoaded = false;
     const loadCollapsedTools = (): void => {
         if (collapsedToolsLoaded) return;
@@ -27,6 +27,7 @@ export function initDashboard(): void {
             console.error('Telemetry HUD error:', err);
         }
         initInlineSpeedtest();
+        initNews();
     };
 
     // Matches the CSS collapse breakpoint; widening to desktop un-hides the blocks, so they must be live.
@@ -101,7 +102,6 @@ export function initDashboard(): void {
     // Tier 2: secondary integrations wait for an idle moment so first input is not blocked by their setup
     const runTier2 = (): void => {
         initWeather();
-        initNews();
         initBackup();
     };
     if ('requestIdleCallback' in window) window.requestIdleCallback(runTier2, { timeout: 1500 });

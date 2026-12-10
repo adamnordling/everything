@@ -1195,7 +1195,8 @@
         }
 
         #view-dashboard:not(.mobile-tools-open) .telemetry-block,
-        #view-dashboard:not(.mobile-tools-open) .converter-stacked-module {
+        #view-dashboard:not(.mobile-tools-open) .converter-stacked-module,
+        #view-dashboard:not(.mobile-tools-open) .news-block {
             display: none !important;
         }
 
@@ -1219,9 +1220,16 @@
             padding: 10px 0 0 0 !important;
         }
 
-        /* 8. HIDE TECH NEWS ON MOBILE */
+        /* 8. TECH NEWS: fixed height so the list scrolls instead of stretching the page */
         .news-block {
-            display: none !important;
+            order: 8 !important;
+            height: 380px !important;
+            border-top: 1px solid var(--line-layout) !important;
+            padding-top: 10px !important;
+        }
+
+        .news-list {
+            overscroll-behavior: auto !important;
         }
 
         .app-workstation-footer {

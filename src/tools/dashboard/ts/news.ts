@@ -81,17 +81,5 @@ export function initNews(): void {
         void load();
     });
 
-    // The panel is hidden on mobile, so nothing is requested until the screen is wide enough to show it
-    const mobileMedia = window.matchMedia('(max-width: 768px)');
-    if (mobileMedia.matches) {
-        mobileMedia.addEventListener(
-            'change',
-            () => {
-                void load();
-            },
-            { once: true }
-        );
-    } else {
-        void load();
-    }
+    void load();
 }
