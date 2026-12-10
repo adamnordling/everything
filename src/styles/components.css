@@ -94,7 +94,7 @@
 
     .selector-field label {
         font-family: var(--font-sans);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-muted);
         font-weight: 600;
         text-transform: uppercase;
@@ -199,7 +199,7 @@
         right: 11px;
         top: 50%;
         transform: translateY(-50%);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
         pointer-events: none;
     }
@@ -303,7 +303,7 @@
         align-items: center;
         gap: 8px;
         font-family: var(--font-sans);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-secondary);
         min-width: 0;
@@ -419,7 +419,7 @@
 
     .link-chip {
         font-family: var(--font-sans);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--accent-brand);
         text-decoration: none;
@@ -438,7 +438,7 @@
 
     .file-desc-sub,
     .muted-note {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -448,7 +448,7 @@
         border-radius: 4px;
         padding: 1px 5px;
         font-family: var(--font-mono);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--accent-brand);
         white-space: nowrap;
     }
@@ -542,7 +542,7 @@
         border: 1px solid rgba(255, 255, 255, 0.1);
         padding: 2px 8px;
         border-radius: 5px;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 500;
         color: var(--text-secondary);
         display: inline-flex;

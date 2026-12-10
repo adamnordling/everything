@@ -59,7 +59,7 @@
     }
 
     .qr-field > span {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
     }
@@ -89,13 +89,13 @@
 
     .qr-note {
         margin: 0;
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
     .qr-label-top {
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         letter-spacing: 0.06em;
         color: var(--text-muted);
@@ -120,7 +120,7 @@
 
     .qr-row-label {
         flex: 0 0 82px;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
     }
@@ -133,7 +133,7 @@
     .qr-val {
         width: 44px;
         text-align: right;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -142,7 +142,7 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -198,7 +198,7 @@
     }
 
     .qr-info {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -217,7 +217,7 @@
 
     .qr-warnings li {
         padding: 4px 0 4px 12px;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         line-height: 1.4;
         color: #fbbf24;
         background: none;
@@ -233,7 +233,7 @@
     }
 
     .qr-status {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
         min-height: 1em;
     }

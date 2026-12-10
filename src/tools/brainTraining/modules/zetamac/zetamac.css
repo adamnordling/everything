@@ -6,7 +6,7 @@
     }
 
     .zm-range-summary {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         background: var(--bg-base);
         border: 1px solid var(--border-subtle);
@@ -34,7 +34,7 @@
 
     .zm-live-pb {
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--accent-brand);
     }
@@ -92,7 +92,7 @@
 
     .zm-hud-k {
         font-family: var(--font-mono);
-        font-size: 0.62rem;
+        font-size: max(0.62rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--text-muted);
         letter-spacing: 0.05em;
@@ -241,7 +241,7 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
     }
 
     .zm-op-sym {
@@ -262,7 +262,7 @@
     }
 
     .zm-slow-pill {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
         border-radius: 5px;

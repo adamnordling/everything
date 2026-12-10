@@ -399,7 +399,7 @@ export function initHashCalculator(stage: HTMLElement): void {
                 <div class="hc-csp-entry">
                     <div class="hc-csp-entry-top">
                         <span class="pill-badge font-mono">${escapeHtml(e.label)}</span>
-                        <span class="font-mono" style="font-size:0.7rem; color:var(--text-muted);">${escapeHtml(e.detail)}</span>
+                        <span class="font-mono" style="font-size:max(0.7rem, var(--fs-min, 0px)); color:var(--text-muted);">${escapeHtml(e.detail)}</span>
                     </div>
                     ${e.cspToken ? `<div class="hc-digest-val" style="color:var(--accent-mint);">${e.cspToken}</div>` : ''}
                     ${e.warning ? `<div class="hc-error-banner">${escapeHtml(e.warning)}</div>` : ''}
@@ -651,7 +651,7 @@ export function initHashCalculator(stage: HTMLElement): void {
                     c => `
                 <div class="hc-digest-row">
                     <span class="hc-digest-algo" style="color:${c.confidence === 'High' ? 'var(--accent-mint)' : 'var(--accent-amber)'};">${c.name}</span>
-                    <span class="hc-digest-val" style="font-size:0.72rem; color:var(--text-secondary);">${c.notes}</span>
+                    <span class="hc-digest-val" style="font-size:max(0.72rem, var(--fs-min, 0px)); color:var(--text-secondary);">${c.notes}</span>
                 </div>
             `
                 )

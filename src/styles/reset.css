@@ -46,6 +46,20 @@
         display: block;
     }
 
+    /* The browser's own "smaller" text would slip under the floor */
+    @media (max-width: 768px) {
+        small,
+        sub,
+        sup {
+            font-size: max(0.833em, var(--fs-min));
+        }
+    }
+
+    /* The search landmark must not affect the sidebar layout */
+    search {
+        display: contents;
+    }
+
     button,
     input,
     select,

@@ -21,7 +21,7 @@
 
     .og-label {
         font-family: var(--font-sans);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--text-muted);
         letter-spacing: 0.04em;
@@ -30,7 +30,7 @@
 
     .og-sublabel {
         font-family: var(--font-sans);
-        font-size: 0.71rem;
+        font-size: max(0.71rem, var(--fs-min, 0px));
         color: var(--text-secondary);
     }
 
@@ -93,7 +93,7 @@
         border-radius: 5px;
         color: var(--text-primary);
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         text-align: center;
     }
 
@@ -167,7 +167,7 @@
 
     .og-field-head .muted-note {
         font-family: var(--font-sans);
-        font-size: 0.71rem;
+        font-size: max(0.71rem, var(--fs-min, 0px));
     }
 
     .og-field-2col {
@@ -224,7 +224,7 @@
     }
 
     .og-error-banner {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--accent-rose);
         background: rgba(251, 113, 133, 0.1);
         border-left: 2px solid var(--accent-rose);
@@ -273,7 +273,7 @@
     }
 
     .og-tpl-name {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-primary);
         overflow: hidden;
@@ -283,7 +283,7 @@
 
     .og-tpl-tag {
         font-family: var(--font-sans);
-        font-size: 0.62rem;
+        font-size: max(0.62rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--accent-brand);
         flex-shrink: 0;
@@ -305,7 +305,7 @@
         border-radius: 6px;
         padding: 6px 8px;
         cursor: pointer;
-        font-size: 0.73rem;
+        font-size: max(0.73rem, var(--fs-min, 0px));
         font-weight: 500;
         color: var(--text-primary);
         text-align: left;
@@ -363,7 +363,7 @@
         border-radius: 5px;
         padding: 4px 5px;
         font-family: var(--font-sans);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         cursor: pointer;
         min-width: 0;
@@ -479,12 +479,12 @@
 
     .og-feed-host {
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         color: #94a3b8;
     }
 
     .og-feed-site {
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         font-weight: 700;
         color: #94a3b8;
         margin-bottom: 3px;
@@ -509,7 +509,7 @@
 
     .og-feed-note {
         font-family: var(--font-sans);
-        font-size: 0.73rem;
+        font-size: max(0.73rem, var(--fs-min, 0px));
         color: var(--text-muted);
         margin: 0;
         line-height: 1.45;

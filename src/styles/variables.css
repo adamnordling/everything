@@ -1,4 +1,11 @@
 @layer base {
+    /* Floor for small text on phones; unset on wider screens, so their sizes stay as written */
+    @media (max-width: 768px) {
+        :root {
+            --fs-min: 12px;
+        }
+    }
+
     :root {
         /* =========================================================
            OPACITY & LINE KNOBS (0.0 -> 1.0)

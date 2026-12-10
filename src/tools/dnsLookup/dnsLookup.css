@@ -71,7 +71,7 @@
 
     .dl-label {
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         font-weight: 600;
         letter-spacing: 0.06em;
         color: var(--text-muted);
@@ -86,7 +86,7 @@
     .dl-type-chip {
         padding: 5px 12px;
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-secondary);
         background: var(--bg-inner-glass);
@@ -139,7 +139,7 @@
     .dl-badge {
         display: inline-flex;
         align-items: center;
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 700;
     }
 
@@ -226,7 +226,7 @@
 
     .dl-mini {
         padding: 2px 8px;
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         background: transparent;
         border: 1px solid var(--border-subtle);
@@ -364,7 +364,7 @@
     }
 
     .dl-res-head {
-        font-size: 0.66rem;
+        font-size: max(0.66rem, var(--fs-min, 0px));
         letter-spacing: 0.05em;
         color: var(--text-muted);
     }
@@ -376,14 +376,14 @@
     .dl-res-info {
         display: flex;
         flex-direction: column;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
     }
 
     .dl-res-addr {
         display: flex;
         flex-direction: column;
         gap: 4px;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
     }
 
     .dl-res-addr > span {

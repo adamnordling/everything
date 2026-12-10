@@ -46,7 +46,7 @@
 
     .tt-label-top {
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         letter-spacing: 0.06em;
         color: var(--text-muted);
@@ -175,7 +175,7 @@
         display: flex;
         flex-direction: column;
         gap: 5px;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
     }

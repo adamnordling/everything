@@ -125,7 +125,7 @@
         color: var(--text-primary);
         border: 1px solid var(--border-bold);
         font-family: var(--font-sans);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 500;
         line-height: 1.45;
         padding: 10px 14px;
@@ -338,10 +338,10 @@
             width: 260px;
         }
         .hud-k {
-            font-size: 0.7rem;
+            font-size: max(0.7rem, var(--fs-min, 0px));
         }
         .hud-v {
-            font-size: 0.72rem;
+            font-size: max(0.72rem, var(--fs-min, 0px));
         }
     }
 
@@ -426,12 +426,12 @@
     }
 
     .st-idle-sub {
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
     .pill-edge-sm {
-        font-size: 0.65rem !important;
+        font-size: max(0.65rem, var(--fs-min, 0px)) !important;
         padding: 2px 6px !important;
     }
 
@@ -469,7 +469,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
     }
 
     .st-meta-item {
@@ -493,7 +493,7 @@
         border: none;
         color: var(--accent-brand);
         font-family: var(--font-mono);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 700;
         cursor: pointer;
         padding: 2px 4px;
@@ -524,7 +524,7 @@
         display: flex;
         align-items: center;
         gap: 5px;
-        font-size: 0.65rem;
+        font-size: max(0.65rem, var(--fs-min, 0px));
         font-family: var(--font-mono);
         font-weight: 700;
         color: var(--text-muted);
@@ -560,7 +560,7 @@
     }
 
     .st-speed-unit {
-        font-size: 0.66rem;
+        font-size: max(0.66rem, var(--fs-min, 0px));
         font-family: var(--font-mono);
         color: var(--text-secondary);
         font-weight: 600;
@@ -588,14 +588,14 @@
     }
 
     .st-sub-k {
-        font-size: 0.6rem;
+        font-size: max(0.6rem, var(--fs-min, 0px));
         font-family: var(--font-mono);
         font-weight: 700;
         color: var(--text-muted);
     }
 
     .st-sub-v {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--text-primary);
         font-variant-numeric: tabular-nums;
@@ -627,7 +627,7 @@
     }
 
     .st-status-msg {
-        font-size: 0.65rem;
+        font-size: max(0.65rem, var(--fs-min, 0px));
         font-family: var(--font-mono);
         color: var(--text-muted);
         white-space: nowrap;
@@ -718,7 +718,7 @@
     }
 
     .dns-rows dt {
-        font-size: 0.66rem;
+        font-size: max(0.66rem, var(--fs-min, 0px));
         font-weight: 700;
         letter-spacing: 0.05em;
         text-transform: uppercase;
@@ -733,7 +733,7 @@
 
     .dns-hint {
         margin: 8px 0 0;
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -762,7 +762,7 @@
         }
 
         .btn-st-start {
-            font-size: 0.7rem;
+            font-size: max(0.7rem, var(--fs-min, 0px));
         }
 
         /* Results: stack download over upload and show the four figures two by two */
@@ -799,7 +799,7 @@
         border-radius: 8px;
         box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
         color: var(--text-primary);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 500;
         line-height: 1.45;
         pointer-events: none;

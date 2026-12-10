@@ -22,7 +22,7 @@
         border-bottom: 2px solid transparent;
         color: var(--text-muted);
         font-family: inherit;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         cursor: pointer;
     }
@@ -125,7 +125,7 @@
         flex-wrap: wrap;
         column-gap: 10px;
         margin-top: 2px;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -140,7 +140,7 @@
         min-height: 44px;
         padding-right: 6px;
         color: var(--text-secondary);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         text-decoration: none;
     }
@@ -170,7 +170,7 @@
 
     .news-subhead {
         margin: 6px 0 4px;
-        font-size: 0.66rem;
+        font-size: max(0.66rem, var(--fs-min, 0px));
         font-weight: 700;
         letter-spacing: 0.05em;
         text-transform: uppercase;
@@ -192,7 +192,7 @@
         align-items: center;
         column-gap: 8px;
         list-style: none;
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--text-muted);
         cursor: pointer;
@@ -250,7 +250,7 @@
         background: var(--bg-elevated);
         color: var(--accent-brand);
         font-family: inherit;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 700;
         cursor: pointer;
     }

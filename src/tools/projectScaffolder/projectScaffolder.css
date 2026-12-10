@@ -196,13 +196,13 @@
         background: transparent;
         border: none;
         padding: 0;
-        font-size: 0.66rem;
+        font-size: max(0.66rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
     .file-name-line {
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 500;
         color: var(--text-primary);
     }
@@ -301,7 +301,7 @@
 
     .tier-badge {
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         font-weight: 700;
         padding: 2px 7px;
         border-radius: 4px;
@@ -345,7 +345,7 @@
         gap: 8px;
         font-family: var(--font-mono);
         font-variant-numeric: tabular-nums;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -376,7 +376,7 @@
 
     .ide-meta-label {
         font-family: var(--font-sans);
-        font-size: 0.65rem;
+        font-size: max(0.65rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
         text-transform: uppercase;
@@ -414,7 +414,7 @@
     }
 
     .ide-addon-purpose {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-secondary);
     }
 
@@ -453,7 +453,7 @@
 
     .column-title {
         font-family: var(--font-sans);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 700;
         letter-spacing: 0.05em;
         text-transform: uppercase;
@@ -555,7 +555,7 @@
 
     .ps-rail-title {
         font-family: var(--font-sans);
-        font-size: 0.6rem;
+        font-size: max(0.6rem, var(--fs-min, 0px));
         font-weight: 700;
         letter-spacing: 0.08em;
         color: var(--text-muted);
@@ -577,7 +577,7 @@
         cursor: pointer;
         color: var(--text-secondary);
         font-family: var(--font-sans);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 500;
         text-align: left;
         transition: all 0.14s ease;
@@ -596,7 +596,7 @@
     }
 
     .ps-rail-num {
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         min-width: 16px;
         text-align: center;
         color: var(--text-muted);
@@ -697,7 +697,7 @@
 
     .cs-opt-label {
         font-family: var(--font-sans);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--text-muted);
         letter-spacing: 0.04em;
@@ -705,7 +705,7 @@
 
     .cs-tr-status {
         font-family: var(--font-sans);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--accent-mint);
     }
 
@@ -742,7 +742,7 @@
 
     .cs-pane-title {
         font-family: var(--font-sans);
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--text-muted);
         letter-spacing: 0.05em;
@@ -826,7 +826,7 @@
 
     .cs-extract-body {
         margin: 0;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         line-height: 1.45;
         color: var(--text-primary);
         white-space: pre-wrap;
@@ -855,7 +855,7 @@
         padding: 6px 0;
         gap: 0;
         font-family: var(--font-mono);
-        font-size: 0.73rem;
+        font-size: max(0.73rem, var(--fs-min, 0px));
         line-height: 1.45;
     }
 

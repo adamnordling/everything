@@ -56,7 +56,7 @@
 
     .cf-cat-heading {
         font-family: var(--font-sans);
-        font-size: 0.66rem;
+        font-size: max(0.66rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--text-muted);
         letter-spacing: 0.05em;
@@ -99,7 +99,7 @@
     .cf-deck-count {
         font-family: var(--font-mono);
         font-variant-numeric: tabular-nums;
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-muted);
         flex-shrink: 0;
     }
@@ -132,7 +132,7 @@
         border: none;
         padding: 0;
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
     }
 
     .cf-stage-actions {
@@ -239,7 +239,7 @@
         background: transparent;
         border: none;
         padding: 0;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
     }
@@ -247,7 +247,7 @@
     .cf-card-counter {
         font-family: var(--font-mono);
         font-variant-numeric: tabular-nums;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
     }
@@ -330,7 +330,7 @@
 
     .cf-answer-label {
         font-family: var(--font-sans);
-        font-size: 0.62rem;
+        font-size: max(0.62rem, var(--fs-min, 0px));
         font-weight: 700;
         letter-spacing: 0.08em;
         color: var(--text-muted);
@@ -353,7 +353,7 @@
 
     .cf-card-footer-hint {
         font-family: var(--font-sans);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -423,7 +423,7 @@
         background: transparent;
         border: none;
         padding: 0;
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -490,7 +490,7 @@
     }
 
     .hotkey-note-text {
-        font-size: 0.71rem;
+        font-size: max(0.71rem, var(--fs-min, 0px));
         color: var(--text-muted);
         line-height: 1.35;
     }

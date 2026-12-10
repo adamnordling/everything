@@ -35,7 +35,7 @@
 
     .hc-label {
         font-family: var(--font-sans);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--text-muted);
         letter-spacing: 0.04em;
@@ -81,7 +81,7 @@
 
     .hc-subcard-title {
         font-family: var(--font-sans);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--text-muted);
         letter-spacing: 0.04em;
@@ -118,7 +118,7 @@
         border-radius: 6px;
         padding: 10px 12px;
         color: var(--text-primary);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         line-height: 1.5;
         resize: vertical;
         outline: none;
@@ -160,21 +160,21 @@
 
     .hc-digest-algo {
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--accent-brand);
     }
 
     .hc-digest-val {
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-primary);
         word-break: break-all;
         user-select: all;
     }
 
     .hc-error-banner {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--accent-rose);
         background: rgba(251, 113, 133, 0.1);
         border-left: 2px solid var(--accent-rose);
@@ -183,7 +183,7 @@
     }
 
     .hc-note {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-muted);
         margin: 0;
         line-height: 1.45;
@@ -266,7 +266,7 @@
 
     .hc-cli-cmd {
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-primary);
         word-break: break-all;
     }

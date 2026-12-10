@@ -13,7 +13,7 @@
 
     .preset-label {
         font-family: var(--font-sans);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--text-muted);
         letter-spacing: 0.04em;
@@ -116,7 +116,7 @@
 
     .format-box label {
         font-family: var(--font-sans);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-muted);
         text-transform: uppercase;
         font-weight: 600;
@@ -155,7 +155,7 @@
 
     .slicer-field label {
         font-family: var(--font-sans);
-        font-size: 0.69rem;
+        font-size: max(0.69rem, var(--fs-min, 0px));
         color: var(--text-muted);
         font-weight: 600;
     }
@@ -244,7 +244,7 @@
     }
 
     .video-preview-author {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         font-family: var(--font-sans);
     }
@@ -281,7 +281,7 @@
         border: 1px solid transparent;
         color: var(--text-secondary);
         font-family: var(--font-sans);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 500;
         padding: 4px 8px;
         border-radius: 5px;
@@ -378,7 +378,7 @@
 
     .tile-badge {
         font-family: var(--font-sans);
-        font-size: 0.66rem;
+        font-size: max(0.66rem, var(--fs-min, 0px));
         font-weight: 700;
         letter-spacing: 0.05em;
     }

@@ -199,7 +199,7 @@ export function initCommentStudio(mount: HTMLElement): void {
                     <!-- VIEW C: DIFF PREVIEW -->
                     <div id="cs-diff-view" class="cs-diff-view is-hidden">
                         <div class="cs-extract-toolbar">
-                            <span class="font-mono" style="font-size:0.72rem; color:var(--text-secondary);" id="cs-diff-summary">
+                            <span class="font-mono" style="font-size:max(0.72rem, var(--fs-min, 0px)); color:var(--text-secondary);" id="cs-diff-summary">
                                 Comparing Original vs Output
                             </span>
                             <label class="feature-toggle-label">
@@ -314,7 +314,7 @@ export function initCommentStudio(mount: HTMLElement): void {
                     <div class="cs-extract-item">
                         <div class="cs-extract-meta">
                             <span class="pill-badge font-mono ${badgeCls}">${t.kind.toUpperCase()}</span>
-                            <span class="font-mono" style="font-size:0.7rem; color:var(--text-muted);">
+                            <span class="font-mono" style="font-size:max(0.7rem, var(--fs-min, 0px)); color:var(--text-muted);">
                                 Line ${t.startLine}${t.endLine > t.startLine ? `–${t.endLine}` : ''}
                             </span>
                         </div>

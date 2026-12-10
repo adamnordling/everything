@@ -138,7 +138,7 @@
 
     .converter-label {
         margin-right: 2px;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
         white-space: nowrap;

@@ -84,7 +84,7 @@
         border-radius: 0;
         padding: 0;
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 500;
         color: var(--text-secondary);
         font-variant-numeric: tabular-nums;
@@ -160,7 +160,7 @@
     }
 
     .bt-daily-hint {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--accent-mint);
         letter-spacing: 0.01em;
@@ -257,7 +257,7 @@
 
     .bt-summary-name {
         font-family: var(--font-sans);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
         letter-spacing: 0.03em;
@@ -271,7 +271,7 @@
     }
 
     .bt-summary-pb {
-        font-size: 0.71rem;
+        font-size: max(0.71rem, var(--fs-min, 0px));
         color: var(--accent-brand);
     }
 
@@ -348,7 +348,7 @@
         background: transparent !important;
         border-radius: 0;
         padding: 0;
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         font-weight: 600;
     }
 
@@ -392,7 +392,7 @@
 
     .zm-hud-k {
         font-family: var(--font-sans);
-        font-size: 0.64rem;
+        font-size: max(0.64rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
         letter-spacing: 0.05em;
@@ -406,7 +406,7 @@
     }
 
     .zm-live-pb {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--accent-brand);
     }
@@ -560,7 +560,7 @@
     }
 
     .bt-guide-badge {
-        font-size: 0.65rem;
+        font-size: max(0.65rem, var(--fs-min, 0px));
         font-weight: 700;
         letter-spacing: 0.04em;
         color: var(--accent-brand);
@@ -585,7 +585,7 @@
         background: rgba(255, 255, 255, 0.04);
         border-radius: 5px;
         padding: 6px 9px;
-        font-size: 0.73rem;
+        font-size: max(0.73rem, var(--fs-min, 0px));
         line-height: 1.5;
         color: var(--text-primary);
     }
@@ -611,7 +611,7 @@
     }
 
     .bt-rail-title {
-        font-size: 0.58rem;
+        font-size: max(0.58rem, var(--fs-min, 0px));
         font-weight: 700;
         letter-spacing: 0.08em;
         color: var(--text-muted);
@@ -632,7 +632,7 @@
         padding: 4px 7px;
         cursor: pointer;
         color: var(--text-secondary);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 500;
         text-align: left;
         transition: all 0.14s ease;
@@ -656,7 +656,7 @@
     }
 
     .bt-rail-num {
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         min-width: 16px;
         text-align: center;
         color: var(--text-muted);

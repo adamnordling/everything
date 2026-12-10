@@ -158,7 +158,7 @@
 
     .ff-node-key {
         display: none;
-        font-size: 0.66rem;
+        font-size: max(0.66rem, var(--fs-min, 0px));
         font-weight: 800;
         color: var(--text-primary);
         pointer-events: none;

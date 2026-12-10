@@ -31,7 +31,7 @@
     }
 
     .wd-setting-label {
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 800;
         color: var(--text-muted);
         letter-spacing: 0.04em;
@@ -48,7 +48,7 @@
     }
 
     .wd-rule-explain {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         line-height: 1.4;
     }
@@ -243,7 +243,7 @@
     .wd-key.is-wide {
         flex: 1.5;
         max-width: 68px;
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
     }
 
     .wd-key.is-correct {
@@ -282,10 +282,10 @@
         }
         .wd-key {
             height: 46px;
-            font-size: 0.72rem;
+            font-size: max(0.72rem, var(--fs-min, 0px));
         }
         .wd-key.is-wide {
-            font-size: 0.64rem;
+            font-size: max(0.64rem, var(--fs-min, 0px));
         }
     }
 }

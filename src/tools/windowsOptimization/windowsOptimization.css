@@ -59,7 +59,7 @@
         grid-template-columns: 88px minmax(0, 1fr);
         gap: 8px;
         align-items: baseline;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         line-height: 1.4;
         padding: 3px 4px;
         border-radius: 4px;
@@ -71,7 +71,7 @@
 
     .exact-spec-k {
         font-family: var(--font-sans);
-        font-size: 0.66rem;
+        font-size: max(0.66rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
         text-transform: uppercase;
@@ -80,7 +80,7 @@
 
     .exact-spec-v {
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 500;
         color: var(--text-primary);
         word-break: break-word;
@@ -96,7 +96,7 @@
         margin-top: auto;
         padding-top: 8px;
         border-top: 1px dashed var(--line-layout);
-        font-size: 0.71rem;
+        font-size: max(0.71rem, var(--fs-min, 0px));
         color: var(--text-muted);
         line-height: 1.45;
     }
@@ -223,13 +223,13 @@
 
     .revert-title {
         font-family: var(--font-sans);
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         color: var(--accent-rose);
         font-weight: 700;
     }
 
     .revert-text {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         line-height: 1.45;
         overflow-wrap: anywhere;
@@ -240,7 +240,7 @@
     .step-content-box code,
     .step-desc code {
         font-family: var(--font-mono);
-        font-size: 0.71rem;
+        font-size: max(0.71rem, var(--fs-min, 0px));
         background: rgba(255, 255, 255, 0.06);
         border: 1px solid rgba(255, 255, 255, 0.1);
         padding: 1px 4px;
@@ -416,7 +416,7 @@
         border: none;
         padding: 0;
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -468,7 +468,7 @@
     }
 
     .ctt-row-why {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         line-height: 1.45;
         word-break: break-word;
@@ -476,7 +476,7 @@
 
     .status-indicator {
         font-family: var(--font-sans);
-        font-size: 0.65rem;
+        font-size: max(0.65rem, var(--fs-min, 0px));
         font-weight: 700;
         padding: 2px 6px;
         border-radius: 4px;
@@ -545,7 +545,7 @@
 
     .bios-breadcrumb-tag {
         font-family: var(--font-mono);
-        font-size: 0.69rem;
+        font-size: max(0.69rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--accent-brand);
         background: rgba(180, 201, 228, 0.08);
@@ -561,7 +561,7 @@
     }
 
     .bios-subtext {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         line-height: 1.45;
         word-break: break-word;
@@ -600,7 +600,7 @@
 
     .wo-rail-title {
         font-family: var(--font-sans);
-        font-size: 0.6rem;
+        font-size: max(0.6rem, var(--fs-min, 0px));
         font-weight: 700;
         letter-spacing: 0.08em;
         color: var(--text-muted);
@@ -622,7 +622,7 @@
         cursor: pointer;
         color: var(--text-secondary);
         font-family: var(--font-sans);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 500;
         text-align: left;
         transition: all 0.14s ease;
@@ -641,7 +641,7 @@
     }
 
     .wo-rail-num {
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         min-width: 16px;
         text-align: center;
         color: var(--text-muted);
@@ -735,7 +735,7 @@
 
     .wo-subhead {
         margin: 10px 0 6px;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--accent-brand);
     }
@@ -785,7 +785,7 @@
     .wo-download small {
         display: block;
         margin-top: 2px;
-        font-size: 0.73rem;
+        font-size: max(0.73rem, var(--fs-min, 0px));
         color: var(--text-secondary);
     }
 
@@ -857,7 +857,7 @@
     }
 
     .wo-set-state {
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -932,7 +932,7 @@
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
         gap: 14px 22px;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         line-height: 1.45;
         color: var(--text-secondary);
     }
@@ -949,7 +949,7 @@
 
     .wo-dns-v6 {
         margin-top: 3px;
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-muted);
         overflow-wrap: anywhere;
     }

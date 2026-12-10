@@ -158,7 +158,7 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -167,13 +167,13 @@
         padding: 3px 5px;
         text-align: center;
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
     }
 
     .water-unit-text,
     .water-oz-hint {
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
     }
 
     .water-actions-row {
@@ -200,7 +200,7 @@
 
     .water-progress-pill {
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
     }
 
     .water-progress-pill.is-complete {
@@ -263,7 +263,7 @@
         width: 100%;
         resize: vertical;
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         line-height: 1.4;
     }
 
@@ -276,7 +276,7 @@
 
     .routine-time-badge {
         font-family: var(--font-mono);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--accent-mint);
         margin-right: 4px;
@@ -287,7 +287,7 @@
         margin-top: 8px;
         padding: 0 6px;
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
         line-height: 1.4;
@@ -349,7 +349,7 @@
 
     .deadline-when-text {
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         color: var(--text-muted);
         white-space: nowrap;
         flex-shrink: 0;
@@ -364,7 +364,7 @@
 
     .deadline-urgency-pill {
         font-family: var(--font-mono);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 700;
         white-space: nowrap;
     }
@@ -445,7 +445,7 @@
         #deadline-input-date {
             width: 100px;
             padding: 6px 4px;
-            font-size: 0.74rem;
+            font-size: max(0.74rem, var(--fs-min, 0px));
         }
 
         .task-input-form .btn-action-primary,

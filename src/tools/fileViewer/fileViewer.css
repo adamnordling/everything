@@ -60,7 +60,7 @@
     }
 
     .fv-chip {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         white-space: nowrap;
     }
@@ -109,7 +109,7 @@
 
     .fv-label-top {
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         letter-spacing: 0.06em;
         color: var(--text-muted);
@@ -147,7 +147,7 @@
         border-radius: 6px;
         padding: 4px 10px;
         font-family: var(--font-sans);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
         cursor: pointer;
@@ -164,7 +164,7 @@
         grid-template-columns: auto minmax(0, 1fr);
         min-width: min-content;
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         line-height: 1.55;
     }
 
@@ -198,7 +198,7 @@
     .fv-note {
         margin: 0;
         padding: 8px 12px;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: #fbbf24;
         border-top: 1px solid var(--border-subtle);
     }
@@ -223,7 +223,7 @@
     }
 
     .fv-count {
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -231,7 +231,7 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-secondary);
     }
 
@@ -241,7 +241,7 @@
 
     .fv-table {
         border-collapse: collapse;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         width: max-content;
         min-width: 100%;
     }
@@ -274,7 +274,7 @@
         background: transparent;
         border: none;
         font-family: var(--font-sans);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--text-primary);
         cursor: pointer;
@@ -284,7 +284,7 @@
     .fv-th-btn em {
         font-style: normal;
         font-family: var(--font-mono);
-        font-size: 0.6rem;
+        font-size: max(0.6rem, var(--fs-min, 0px));
         font-weight: 500;
         color: var(--text-muted);
     }
@@ -292,7 +292,7 @@
     .fv-table .fv-idx {
         color: var(--text-muted);
         font-family: var(--font-mono);
-        font-size: 0.66rem;
+        font-size: max(0.66rem, var(--fs-min, 0px));
         text-align: right;
         padding: 5px 8px;
     }
@@ -321,7 +321,7 @@
         margin: 0;
         padding: 0;
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
     }
 
     .fv-tree {
@@ -349,7 +349,7 @@
         border: none;
         color: var(--text-muted);
         cursor: pointer;
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
     }
 
     .fv-key {
@@ -448,7 +448,7 @@
 
     .fv-md code {
         font-family: var(--font-mono);
-        font-size: 0.82em;
+        font-size: max(0.82em, var(--fs-min, 0px));
         padding: 1px 5px;
         background: var(--bg-inner-glass);
         border-radius: 4px;
@@ -504,7 +504,7 @@
 
     .fv-md-img {
         padding: 1px 6px;
-        font-size: 0.8em;
+        font-size: max(0.8em, var(--fs-min, 0px));
         color: var(--text-muted);
         background: var(--bg-inner-glass);
         border-radius: 4px;
@@ -549,7 +549,7 @@
 
     .fv-meta-section h3 {
         margin: 0 0 6px;
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         font-weight: 700;
         letter-spacing: 0.06em;
         text-transform: uppercase;

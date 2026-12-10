@@ -97,7 +97,7 @@
 
     .fg-source-info {
         color: var(--accent-brand);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
     }
 
     .fg-design {
@@ -126,7 +126,7 @@
 
     .fg-label {
         flex: 0 0 82px;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
     }
@@ -151,7 +151,7 @@
     .fg-val {
         width: 44px;
         text-align: right;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -213,7 +213,7 @@
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
         font-family: var(--font-sans);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         cursor: pointer;
     }
@@ -231,7 +231,7 @@
 
     .fg-note {
         margin: 0;
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         line-height: 1.5;
         color: var(--text-muted);
     }
@@ -260,7 +260,7 @@
     }
 
     .fg-field > span {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
     }
@@ -281,7 +281,7 @@
         padding: 5px 12px;
         background: rgba(255, 255, 255, 0.1);
         border-radius: 8px 8px 0 0;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-secondary);
     }
 
@@ -336,7 +336,7 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -356,7 +356,7 @@
         justify-content: space-between;
         gap: 12px;
         padding: 6px 0;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         border-bottom: 1px solid var(--border-subtle);
     }
 
@@ -384,7 +384,7 @@
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         line-height: 1.55;
         color: var(--text-secondary);
         overflow-x: auto;
@@ -417,7 +417,7 @@
     }
 
     .fg-status {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 

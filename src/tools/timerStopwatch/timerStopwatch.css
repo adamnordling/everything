@@ -134,7 +134,7 @@
 
     .ts-cycle {
         letter-spacing: 4px;
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         color: var(--accent-brand);
     }
 
@@ -198,7 +198,7 @@
     }
 
     .ts-inputs span {
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -210,7 +210,7 @@
     }
 
     .ts-today {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -227,7 +227,7 @@
         content: 'Press Lap while running to record splits.';
         display: block;
         padding: 12px;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-muted);
         text-align: center;
     }
@@ -257,7 +257,7 @@
 
     .ts-label-top {
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         letter-spacing: 0.06em;
         color: var(--text-muted);
@@ -271,7 +271,7 @@
     }
 
     .ts-field > span {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
     }
@@ -295,13 +295,13 @@
     .ts-val {
         width: 40px;
         text-align: right;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
     .ts-note {
         margin: 0;
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         line-height: 1.45;
         color: var(--text-muted);
     }

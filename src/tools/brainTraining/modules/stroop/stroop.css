@@ -42,7 +42,7 @@
     }
 
     .st-rule-banner {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 800;
         letter-spacing: 0.06em;
         padding: 4px 12px;

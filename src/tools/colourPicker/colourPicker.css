@@ -51,7 +51,7 @@
     }
 
     .cp-drop span {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -101,7 +101,7 @@
 
     .cp-label-top {
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         letter-spacing: 0.06em;
         color: var(--text-muted);
@@ -158,13 +158,13 @@
     }
 
     .cp-loupe span {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-primary);
     }
 
     .cp-hint {
         margin: 0;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         line-height: 1.5;
         color: var(--text-muted);
     }
@@ -251,7 +251,7 @@
         padding: 10px;
         border-radius: 6px;
         border: 1px solid var(--border-subtle);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
     }
 
     .cp-contrast-card strong {

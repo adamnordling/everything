@@ -32,7 +32,7 @@
 
     .sc-label-top {
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 600;
         letter-spacing: 0.06em;
         color: var(--text-muted);
@@ -64,7 +64,7 @@
         display: flex;
         flex-direction: column;
         gap: 5px;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
         min-width: 0;
@@ -102,7 +102,7 @@
     .sc-chip {
         padding: 4px 10px;
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         background: var(--bg-inner-glass);
         border: 1px solid var(--border-subtle);
@@ -130,7 +130,7 @@
 
     .sc-hint {
         margin: 0;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         line-height: 1.5;
         color: var(--text-muted);
     }
@@ -155,7 +155,7 @@
 
     .sc-tag {
         padding: 2px 9px;
-        font-size: 0.7rem;
+        font-size: max(0.7rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--accent-brand);
         border: 1px solid currentColor;
@@ -223,7 +223,7 @@
     }
 
     .sc-bin-label {
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
@@ -317,7 +317,7 @@
 
     .sc-note {
         margin: 0;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 

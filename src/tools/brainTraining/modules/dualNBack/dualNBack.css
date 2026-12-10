@@ -40,7 +40,7 @@
     }
 
     .dnb-stim-label {
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 600;
         color: var(--text-muted);
         letter-spacing: 0.04em;

@@ -212,7 +212,7 @@ export function initProjectScaffolder(stage: HTMLElement): void {
             btn.setAttribute('data-path', f.path);
             btn.innerHTML = `
                 <span class="file-name-line">${f.path}</span>
-                <span class="pill-badge" style="font-size:0.62rem;">${f.badge}</span>
+                <span class="pill-badge" style="font-size:max(0.62rem, var(--fs-min, 0px));">${f.badge}</span>
             `;
 
             btn.addEventListener('click', () => {
@@ -298,13 +298,13 @@ export function initProjectScaffolder(stage: HTMLElement): void {
                         </div>
 
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                            <span class="pill-badge" style="font-size: 0.68rem;">Learning Curve: ${escapeHtml(ide.learningCurve)}</span>
+                            <span class="pill-badge" style="font-size: max(0.68rem, var(--fs-min, 0px));">Learning Curve: ${escapeHtml(ide.learningCurve)}</span>
                             <a href="${ide.downloadUrl}" target="_blank" rel="noopener" class="link-chip">
                                 Official Download Portal ↗
                             </a>
                         </div>
 
-                        <p style="font-size: 0.74rem; color: var(--text-secondary); line-height: 1.45; margin: 2px 0 0 0;">
+                        <p style="font-size: max(0.74rem, var(--fs-min, 0px)); color: var(--text-secondary); line-height: 1.45; margin: 2px 0 0 0;">
                             <strong>Architectural Verdict:</strong> ${escapeHtml(ide.verdict)}
                         </p>
 
@@ -324,7 +324,7 @@ export function initProjectScaffolder(stage: HTMLElement): void {
                         </div>
 
                         <div>
-                            <span style="font-size: 0.72rem; font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); text-transform: uppercase;">
+                            <span style="font-size: max(0.72rem, var(--fs-min, 0px)); font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); text-transform: uppercase;">
                                 Essential Extensions &amp; Tooling:
                             </span>
                             <div class="ide-addon-list" style="margin-top: 6px;">
@@ -346,7 +346,7 @@ export function initProjectScaffolder(stage: HTMLElement): void {
                                 ? `
                         <div style="margin-top: 6px;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
-                                <span style="font-size: 0.72rem; font-family: var(--font-mono); font-weight: 700; color: var(--text-primary);">
+                                <span style="font-size: max(0.72rem, var(--fs-min, 0px)); font-family: var(--font-mono); font-weight: 700; color: var(--text-primary);">
                                     ${escapeHtml(ide.debloatSettingsTitle ?? 'Debloat Configuration')}:
                                 </span>
                                 <button type="button" class="btn-action-pill copy-btn-trigger" data-copy="${escapeHtml(ide.debloatJsonSnippet)}">Copy settings.json</button>
@@ -360,7 +360,7 @@ export function initProjectScaffolder(stage: HTMLElement): void {
                         }
 
                         <div style="margin-top: 6px;">
-                            <span style="font-size: 0.72rem; font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); text-transform: uppercase;">
+                            <span style="font-size: max(0.72rem, var(--fs-min, 0px)); font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); text-transform: uppercase;">
                                 Workstation Tips &amp; Guidance:
                             </span>
                             <ul class="clean-bullet-list" style="margin-top: 4px;">

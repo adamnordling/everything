@@ -407,7 +407,7 @@ export function initWeather(): void {
                     col.className = 'day-mini-card';
                     col.title = info.name;
                     col.innerHTML = `
-                        <span style="font-size:0.7rem; font-family:var(--font-mono); font-weight:700;">${i === 0 ? 'Today' : dayNames[d.getDay()]}</span>
+                        <span style="font-size:max(0.7rem, var(--fs-min, 0px)); font-family:var(--font-mono); font-weight:700;">${i === 0 ? 'Today' : dayNames[d.getDay()]}</span>
                         <div>${info.svg}</div>
                         <span style="font-size:0.75rem; font-family:var(--font-mono); font-weight:700;">${max}° <small style="color:var(--text-muted);">${min}°</small></span>
                     `;
@@ -435,9 +435,9 @@ export function initWeather(): void {
                     chip.className = 'hour-chip';
                     chip.title = info.name;
                     chip.innerHTML = `
-                        <span style="font-size:0.65rem; color:var(--text-muted);">${String(hDate.getHours()).padStart(2, '0')}:00</span>
+                        <span style="font-size:max(0.65rem, var(--fs-min, 0px)); color:var(--text-muted);">${String(hDate.getHours()).padStart(2, '0')}:00</span>
                         <div>${info.svg}</div>
-                        <span style="font-size:0.72rem; font-weight:700;">${temp}°</span>
+                        <span style="font-size:max(0.72rem, var(--fs-min, 0px)); font-weight:700;">${temp}°</span>
                     `;
                     hourlyStrip.appendChild(chip);
                 }

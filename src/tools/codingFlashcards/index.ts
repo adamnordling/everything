@@ -299,7 +299,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
                 item.className = `cf-grid-item ${!card.isHotkey ? 'hide-visual-unflipped' : ''} ${isCardDone ? 'revealed' : ''}`;
                 item.innerHTML = `
                     <div class="cf-grid-item-top">
-                        <span class="pill-badge ${isCardDone ? 'is-complete' : ''}" style="font-size:0.62rem;">
+                        <span class="pill-badge ${isCardDone ? 'is-complete' : ''}" style="font-size:max(0.62rem, var(--fs-min, 0px));">
                             ${isCardDone ? '✓ ' : ''}${escapeHtml(card.topic)}
                         </span>
                     </div>

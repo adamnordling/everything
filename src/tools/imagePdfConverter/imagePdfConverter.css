@@ -228,7 +228,7 @@
         bottom: 10px;
         padding: 3px 8px;
         border-radius: 4px;
-        font-size: 0.65rem;
+        font-size: max(0.65rem, var(--fs-min, 0px));
         font-weight: 700;
         background: rgba(6, 10, 22, 0.78);
         color: #ffffff;
@@ -301,7 +301,7 @@
 
     .ip-setting-title {
         font-family: var(--font-sans);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--accent-brand);
         letter-spacing: 0.05em;
@@ -348,7 +348,7 @@
     }
 
     .ip-warn-note {
-        font-size: 0.73rem;
+        font-size: max(0.73rem, var(--fs-min, 0px));
         color: var(--accent-amber);
         line-height: 1.45;
         background: rgba(251, 191, 36, 0.08);
@@ -439,7 +439,7 @@
         align-items: center;
         justify-content: center;
         font-family: var(--font-mono);
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--accent-brand);
     }
@@ -466,7 +466,7 @@
         align-items: center;
         gap: 6px;
         flex-wrap: wrap;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
