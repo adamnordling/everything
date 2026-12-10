@@ -297,6 +297,11 @@
         font-weight: 700 !important;
     }
 
+    /* A loaded row of chips is ~84px tall; reserve it so the calendar below does not jump when the forecast arrives */
+    .hourly-strip {
+        min-height: 84px;
+    }
+
     /* Bottom: Full-width 24-Hour Trajectory */
     .weather-block > div:last-child {
         grid-area: trajectory !important;

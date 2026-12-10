@@ -98,10 +98,12 @@ export function initDashboard(): void {
         }
     });
 
-    // Tier 2: Defer secondary background integrations to yield the main thread
-    window.setTimeout(() => {
+    // Tier 2: secondary integrations wait for an idle moment so first input is not blocked by their setup
+    const runTier2 = (): void => {
         initWeather();
         initScratchpad();
         initBackup();
-    }, 0);
+    };
+    if ('requestIdleCallback' in window) window.requestIdleCallback(runTier2, { timeout: 1500 });
+    else setTimeout(runTier2, 200); // Safari has no requestIdleCallback
 }
