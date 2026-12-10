@@ -616,7 +616,7 @@ export function initClockAndConverter(): () => void {
                     <span class="converter-result-value">${time24}</span>
                     <span class="converter-result-secondary">(${time12})</span>
                     <span style="font-weight: 600; color: var(--text-primary); margin-left: 2px;">${ordinalDate}</span>
-                    <span class="pill-badge" style="background: var(--accent-brand-subtle); color: var(--accent-brand);">
+                    <span style="color: var(--text-muted);">
                         ${relativeText}
                     </span>
                 </div>

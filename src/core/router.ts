@@ -106,7 +106,17 @@ function saveNavState(touchActivity: boolean, scrollOffset = cachedScrollY): voi
     }
 }
 
+/** Lets Android's Back button close the drawer instead of leaving the page (Chromium only). */
+interface BackWatcher {
+    onclose: (() => void) | null;
+    destroy(): void;
+}
+const BackWatcherCtor = (window as unknown as { CloseWatcher?: new () => BackWatcher }).CloseWatcher;
+let drawerWatcher: BackWatcher | null = null;
+
 export function closeMobileDrawer(): void {
+    drawerWatcher?.destroy();
+    drawerWatcher = null;
     sidebar?.classList.remove('drawer-open');
     backdrop?.classList.remove('active');
     document.documentElement.classList.remove('drawer-scroll-lock');
@@ -139,6 +149,10 @@ function paintDrawerBackground(): void {
 
 export function openMobileDrawer(): void {
     paintDrawerBackground();
+    if (BackWatcherCtor && !drawerWatcher) {
+        drawerWatcher = new BackWatcherCtor();
+        drawerWatcher.onclose = closeMobileDrawer;
+    }
     sidebar?.classList.add('drawer-open');
     backdrop?.classList.add('active');
     document.documentElement.classList.add('drawer-scroll-lock');
@@ -164,7 +178,7 @@ export async function switchView(targetView: string, restoreScroll = false, anim
     if (activeView !== safeView) return;
 
     const targetTop = restoreScroll ? (navState.scrollY[safeView] ?? 0) : 0;
-    document.querySelectorAll<HTMLButtonElement>('.sidebar-nav .nav-item').forEach(btn => {
+    document.querySelectorAll<HTMLAnchorElement>('.sidebar-nav .nav-item').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
     });
 
@@ -259,7 +273,7 @@ function initNavSearch(): void {
 
     input.addEventListener('input', filter);
     input.addEventListener('keydown', event => {
-        if (event.key === 'Enter') nav.querySelector<HTMLButtonElement>('.nav-item:not(.is-hidden)')?.click();
+        if (event.key === 'Enter') nav.querySelector<HTMLAnchorElement>('.nav-item:not(.is-hidden)')?.click();
         else if (event.key === 'Escape' && input.value) {
             event.stopPropagation(); // the first Escape only clears, the next closes the drawer
             reset();
@@ -283,7 +297,7 @@ export function initRouter(): void {
         history.scrollRestoration = 'manual';
     }
 
-    const navButtons = document.querySelectorAll<HTMLButtonElement>('.sidebar-nav .nav-item');
+    const navButtons = document.querySelectorAll<HTMLAnchorElement>('.sidebar-nav .nav-item');
     navButtons.forEach(btn => {
         const triggerPreload = (): void => {
             const target = btn.getAttribute('data-view');
@@ -294,6 +308,9 @@ export function initRouter(): void {
         btn.addEventListener('focus', triggerPreload, { once: true, passive: true });
 
         btn.addEventListener('click', event => {
+            // Ctrl, Cmd or Shift click: let the browser open the link in a new tab or window
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
             const target = btn.getAttribute('data-view') || 'dashboard';
             const opened = navigate(target);
             // detail is 0 when the click came from the keyboard
@@ -430,13 +447,20 @@ export function initRouter(): void {
     if (!opened) void switchView(isNewVisit ? navState.view : 'dashboard', true);
 
     if (!isNewVisit) return;
-    const entry = location.href;
-    if (activeView === 'dashboard') {
-        history.replaceState({ view: activeView }, '', entry);
-    } else {
-        // Arriving straight in a tool: put the dashboard underneath, so Back reaches it before leaving the site
-        const target = location.hash ? entry : viewUrl(activeView);
+    const view = activeView;
+    const target = location.hash || view === 'dashboard' ? location.href : viewUrl(view);
+    history.replaceState({ view }, '', target);
+    if (view === 'dashboard') return;
+
+    // Arriving straight in a tool: put the dashboard underneath, so Back reaches it before leaving the site.
+    // Done on the first tap or key press, because browsers skip history entries added without one.
+    const addDashboardBelow = (): void => {
+        window.removeEventListener('click', addDashboardBelow, true);
+        window.removeEventListener('keydown', addDashboardBelow, true);
+        if (activeView !== view) return;
         history.replaceState({ view: 'dashboard' }, '', viewUrl('dashboard'));
-        history.pushState({ view: activeView }, '', target);
-    }
+        history.pushState({ view }, '', target);
+    };
+    window.addEventListener('click', addDashboardBelow, true);
+    window.addEventListener('keydown', addDashboardBelow, true);
 }

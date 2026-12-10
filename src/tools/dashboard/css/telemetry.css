@@ -82,10 +82,6 @@
 }
 
 .sys-chip-tag {
-    background: var(--bg-elevated);
-    border: 1px solid transparent;
-    padding: 3px 8px;
-    border-radius: 4px;
     font-size: 0.75rem;
     color: var(--text-secondary);
     font-weight: 600;
@@ -383,10 +379,8 @@
 
 /* THE SPEED TEST CARD */
 .speedtest-embedded-box {
-    background: var(--bg-inner-glass);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--card-radius);
-    padding: 10px 14px;
+    border-left: 1px solid var(--border-subtle);
+    padding: 4px 0 4px 14px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -395,7 +389,6 @@
     flex: 1 1 310px;
     box-sizing: border-box;
     position: relative;
-    box-shadow: none;
 }
 
 /* IDLE STATE */
@@ -412,14 +405,8 @@
 }
 
 .st-icon-bubble {
-    width: 26px;
-    height: 26px;
-    border-radius: 6px;
-    background: var(--accent-brand-subtle);
-    color: var(--accent-brand);
+    color: var(--text-secondary);
     display: flex;
-    align-items: center;
-    justify-content: center;
     flex-shrink: 0;
 }
 
@@ -431,10 +418,8 @@
 }
 
 .st-idle-title {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
+    font-size: 0.8rem;
+    font-weight: 700;
     color: var(--text-primary);
 }
 
@@ -449,28 +434,25 @@
 }
 
 .btn-st-start {
-    background: var(--accent-brand);
-    color: #ffffff;
-    border: none;
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--text-primary);
+    border: 1px solid var(--border-bold);
     border-radius: 6px;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.76rem;
-    font-weight: 700;
+    font-weight: 600;
     padding: 7px 12px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    transition:
-        background 0.15s ease,
-        transform 0.1s ease;
+    transition: background 0.15s ease;
     width: 100%;
 }
 
 .btn-st-start:hover {
-    background: var(--accent-brand-hover);
-    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.22);
 }
 
 /* ACTIVE / RESULTS STATE */
@@ -525,9 +507,8 @@
     display: flex;
     align-items: center;
     justify-content: space-around;
-    background: var(--bg-elevated);
-    border-radius: 6px;
-    padding: 6px 10px;
+    border-block: 1px solid var(--border-subtle);
+    padding: 8px 0;
 }
 
 .st-speed-col {
@@ -795,4 +776,11 @@
     .st-submetrics-row {
         grid-template-columns: repeat(2, 1fr);
     }
+}
+
+/* The M-Lab label is plain text here */
+.speedtest-embedded-box .pill-edge-sm {
+    background: none;
+    border: none;
+    color: var(--text-muted);
 }

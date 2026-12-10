@@ -10,14 +10,15 @@
     display: flex;
     gap: 4px;
     min-height: 28px;
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .news-tab {
     flex: 1;
     padding: 5px 8px;
-    background: var(--bg-elevated);
-    border: 1px solid transparent;
-    border-radius: 6px;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
     color: var(--text-muted);
     font-family: inherit;
     font-size: 0.74rem;
@@ -30,9 +31,8 @@
 }
 
 .news-tab[aria-pressed='true'] {
-    border-color: var(--border-bold);
+    border-bottom-color: var(--text-primary);
     color: var(--text-primary);
-    background: var(--bg-hover);
 }
 
 /* Takes the leftover height and scrolls, so loading headlines never resizes the row */
@@ -109,7 +109,6 @@
 }
 
 .news-item.is-read .news-link {
-    background: var(--bg-elevated);
     color: var(--text-muted);
 }
 
@@ -127,20 +126,19 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     align-self: stretch;
     min-width: 58px;
     min-height: 44px;
-    margin: 5px 4px 5px 0;
-    background: var(--accent-brand-subtle);
-    border-radius: 6px;
-    color: var(--accent-brand);
-    font-size: 0.74rem;
-    font-weight: 700;
+    padding-right: 6px;
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
     text-decoration: none;
 }
 
 .news-link:hover {
+    color: var(--text-primary);
     text-decoration: underline;
 }
 

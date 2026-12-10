@@ -139,7 +139,7 @@ const hackerNews: Source = {
                 stats: [`${hit.points ?? 0} points`],
                 publishedAt: hit.created_at_i * 1000,
                 commentCount: hit.num_comments ?? 0,
-                link: hasArticle ? { label: 'Read', href: url } : undefined
+                link: hasArticle ? { label: 'Open ↗', href: url } : undefined
             };
         });
     },
@@ -212,7 +212,7 @@ const huggingFace: Source = {
                     stats: [`${paper.upvotes ?? 0} upvotes`],
                     publishedAt: Date.parse(paper.submittedOnDailyAt || publishedAt),
                     commentCount: numComments ?? 0,
-                    link: { label: 'PDF', href: `https://arxiv.org/pdf/${id}` },
+                    link: { label: 'PDF ↗', href: `https://arxiv.org/pdf/${id}` },
                     summaryLabel: paper.ai_summary ? 'AI summary by Hugging Face' : 'Abstract',
                     summary: paper.ai_summary || paper.summary
                 };
@@ -272,7 +272,7 @@ const devTo: Source = {
                 stats: [`${article.public_reactions_count} reactions`, `${article.reading_time_minutes} min read`],
                 publishedAt: Date.parse(article.published_timestamp),
                 commentCount: article.comments_count,
-                link: { label: 'Read', href: webUrl(article.url, this.home) },
+                link: { label: 'Open ↗', href: webUrl(article.url, this.home) },
                 summaryLabel: 'Excerpt',
                 summary: article.description
             };

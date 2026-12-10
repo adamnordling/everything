@@ -346,6 +346,7 @@
         cursor: pointer;
         width: 100%;
         text-align: left;
+        text-decoration: none;
         transition:
             background-color 0.15s ease,
             color 0.15s ease;

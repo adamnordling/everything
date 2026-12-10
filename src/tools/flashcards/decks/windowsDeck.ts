@@ -17,6 +17,32 @@ export const WINDOWS_DECK: FlashcardDeck = {
             visual: { type: 'ui-scene', scene: 'win-x' }
         },
         {
+            id: 'win-x-admin',
+            topic: 'System',
+            prompt: 'Fastest way to open an **Admin** Terminal / PowerShell',
+            answer: 'Win+X  ➔  A',
+            hint: 'Press them one after another, then Yes. Without admin: Win+X ➔ I',
+            isHotkey: true,
+            visual: { type: 'ui-scene', scene: 'win-x' }
+        },
+        {
+            id: 'win-x-tools',
+            topic: 'System',
+            prompt: '**Device Manager** / **Disk Management** / **Event Viewer** in two keystrokes',
+            answer: 'Win+X  ➔  M  /  K  /  V',
+            hint: 'Faster than typing the .msc name in Win+R. Also G = Computer Management',
+            isHotkey: true,
+            visual: { type: 'ui-scene', scene: 'win-x' }
+        },
+        {
+            id: 'win-x-power',
+            topic: 'System',
+            prompt: '**Shut down** / **Restart** / **Sleep** without the mouse',
+            answer: 'Win+X  ➔  U  ➔  U  /  R  /  S',
+            isHotkey: true,
+            visual: { type: 'ui-scene', scene: 'win-x' }
+        },
+        {
             id: 'win-2',
             topic: 'System',
             prompt: 'Open Task Manager directly (skip Ctrl+Alt+Del)',
@@ -29,6 +55,7 @@ export const WINDOWS_DECK: FlashcardDeck = {
             topic: 'System',
             prompt: 'Run any command in `Win+R` or Start Search **as Administrator**',
             answer: 'Ctrl+Shift+Enter',
+            hint: 'For an admin terminal alone, Win+X ➔ A is quicker',
             isHotkey: true,
             visual: { type: 'ui-scene', scene: 'run-admin' }
         },
@@ -166,6 +193,7 @@ export const WINDOWS_DECK: FlashcardDeck = {
             topic: 'Win+R Run',
             prompt: 'Open **Device Manager** / **Disk Management** / **Services**',
             answer: 'devmgmt.msc  /  diskmgmt.msc  /  services.msc',
+            hint: 'Quicker for the first two: Win+X ➔ M or K',
             isHotkey: true,
             visual: { type: 'ui-scene', scene: 'win-run-msc' }
         },
@@ -174,6 +202,7 @@ export const WINDOWS_DECK: FlashcardDeck = {
             topic: 'Win+R Run',
             prompt: 'Open **Programs & Features** (classic fast uninstaller)',
             answer: 'appwiz.cpl',
+            hint: 'Win+X ➔ F opens the newer Installed apps page',
             isHotkey: true,
             visual: { type: 'ui-scene', scene: 'win-run-cpl' }
         },
@@ -230,6 +259,7 @@ export const WINDOWS_DECK: FlashcardDeck = {
             topic: 'Win+R Run',
             prompt: 'Open **Windows Terminal** or **PowerShell** (add Ctrl+Shift+Enter for Admin)',
             answer: 'wt  (or powershell / cmd)  +  Ctrl+Shift+Enter',
+            hint: 'Quicker: Win+X ➔ A (admin) or Win+X ➔ I',
             isHotkey: true,
             visual: { type: 'ui-scene', scene: 'run-admin' }
         },
