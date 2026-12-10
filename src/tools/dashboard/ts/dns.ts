@@ -181,6 +181,21 @@ export async function detectDns(userIsp: string): Promise<DnsResult> {
     }
 }
 
+/** Replaces a hover card's content; shared by the IP, ISP and DNS chips. */
+export function fillCard(card: HTMLElement, title: string, blurb: string, rows: [string, string][] = [], hint = ''): void {
+    card.replaceChildren(el('strong', 'dns-title', title), el('p', 'dns-blurb', blurb));
+    if (rows.length) {
+        const dl = el('dl', 'dns-rows');
+        for (const [k, v] of rows) {
+            const row = el('div');
+            row.append(el('dt', '', k), el('dd', '', v));
+            dl.appendChild(row);
+        }
+        card.appendChild(dl);
+    }
+    if (hint) card.appendChild(el('p', 'dns-hint', hint));
+}
+
 /** Fills the DNS chip and its hover card. Resolves once detection finished. */
 export async function renderDns(
     chip: HTMLElement,
@@ -217,18 +232,24 @@ export async function renderDns(
             ['Seen by this site', `${r.ip} (${r.geo})`]
         );
         copy = r.ip;
-        chip.textContent = 'Default';
+        chip.textContent = userIsp ? `Default: ${userIsp}` : 'Default (ISP)';
     } else if (r.kind === 'custom') {
-        title = 'Custom or unrecognised DNS';
-        blurb =
-            'A resolver that is not one of the well-known public services. This could be a company network, a VPN, a self-hosted resolver or a smaller provider.';
+        const host = r.geo.split(' - ').pop() || '';
+        // Quad9 runs many of its nodes on i3D.net and CSC/Funet, so the host name shows up instead of the brand
+        const likelyQuad9 = /i3d|funet/i.test(host);
+        title = likelyQuad9 ? 'Likely Quad9' : 'Custom or unrecognised DNS';
+        blurb = likelyQuad9
+            ? `The resolver answers from ${host}, a network that hosts Quad9 servers. If you did not set Quad9, it may be another service on the same network.`
+            : 'A resolver that is not one of the well-known public services. This could be a company network, a VPN, a self-hosted resolver or a smaller provider.';
         rows.push(['Seen by this site', `${r.ip} (${r.geo || 'unknown operator'})`]);
         rows.push([
             'Note',
-            "Public DNS services often run their servers inside other companies' data centres, so the name shown can be the host rather than the brand. If you set Quad9, AdGuard or similar yourself, this is probably it. Quad9 users can confirm at on.quad9.net."
+            likelyQuad9
+                ? 'You can confirm at on.quad9.net.'
+                : "Public DNS services often run their servers inside other companies' data centres, so the name shown can be the host rather than the brand."
         ]);
         copy = r.ip;
-        chip.textContent = r.geo ? r.geo.split(' - ').pop() || 'Custom' : 'Custom';
+        chip.textContent = likelyQuad9 ? 'Quad9 (likely)' : host ? `Other: ${host}` : 'Custom';
     } else {
         title = 'DNS not detected';
         blurb =
@@ -236,25 +257,13 @@ export async function renderDns(
         chip.textContent = 'Unavailable';
     }
 
-    card.replaceChildren(el('strong', 'dns-title', title), el('p', 'dns-blurb', blurb));
-    if (rows.length) {
-        const dl = el('dl', 'dns-rows');
-        for (const [k, v] of rows) {
-            const row = el('div');
-            row.append(el('dt', '', k), el('dd', '', v));
-            dl.appendChild(row);
-        }
-        card.appendChild(dl);
-    }
+    const hint = !copy
+        ? ''
+        : r.kind === 'provider'
+          ? "Click the DNS label to copy this provider's server addresses."
+          : 'Click the DNS label to copy the resolver address.';
+    fillCard(card, title, blurb, rows, hint);
     if (copy) {
-        const note = el(
-            'p',
-            'dns-hint',
-            r.kind === 'provider'
-                ? "Click the DNS label to copy this provider's server addresses."
-                : 'Click the DNS label to copy the resolver address.'
-        );
-        card.appendChild(note);
         chip.dataset['copy'] = copy;
         chip.addEventListener('click', () => {
             void navigator.clipboard.writeText(copy);

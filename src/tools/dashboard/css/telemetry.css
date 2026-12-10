@@ -277,21 +277,6 @@
     flex-shrink: 1;
 }
 
-.privacy-blur {
-    filter: blur(5px);
-    user-select: none;
-    transition: filter 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    cursor: pointer;
-    border-radius: 3px;
-    display: inline-block;
-}
-
-.privacy-blur:hover,
-.privacy-blur:focus-visible {
-    filter: blur(0px);
-    user-select: text;
-}
-
 .copyable {
     cursor: pointer;
     transition: all 0.15s ease;
@@ -687,12 +672,17 @@
     position: relative;
 }
 
-#sys-dns {
-    cursor: default;
+.net-value {
+    background: none;
+    border: none;
+    padding: 1px 4px;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
 }
 
-#sys-dns.copyable {
-    cursor: pointer;
+.net-value:hover {
+    color: var(--accent-brand);
 }
 
 .dns-popover {

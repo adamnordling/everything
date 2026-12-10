@@ -2,7 +2,7 @@
 // VERIFIED WORKSTATION HUD ENGINE (CLEAN STRINGS + LINKED AMBER FARBLE STATE)
 // =============================================================================
 
-import { renderDns } from './dns';
+import { fillCard, renderDns } from './dns';
 
 interface HighEntropyValues {
     platform?: string;
@@ -46,6 +46,8 @@ export function initSystemIntel(): void {
     const ispText = document.getElementById('sys-isp');
     const dnsText = document.getElementById('sys-dns');
     const dnsCard = document.getElementById('dns-popover');
+    const ipCard = document.getElementById('ip-popover');
+    const ispCard = document.getElementById('isp-popover');
     const pingText = document.getElementById('sys-ping-val');
     const pingDot = document.getElementById('sys-ping-dot');
     const shieldTag = document.getElementById('sys-shield-tag');
@@ -139,7 +141,6 @@ export function initSystemIntel(): void {
             ipv6Text.textContent = 'IPv4-Only (Probing Blocked)';
         }
     };
-    void probeIPv6();
 
     // 4. Power profile
     const inspectPowerProfile = (): void => {
@@ -239,7 +240,15 @@ export function initSystemIntel(): void {
         if (document.visibilityState === 'visible') void pingPulse();
     }, 30000);
 
-    // 8. IP & ISP
+    // 8. IP, ISP & DNS: third-party lookups, so nothing is sent until the visitor asks
+    const makeCopyable = (chip: HTMLElement, value: string): void => {
+        chip.classList.add('copyable');
+        chip.addEventListener('click', () => {
+            void navigator.clipboard.writeText(value);
+            showCopyPopup(chip);
+        });
+    };
+
     const fetchNetworkInfo = async (): Promise<void> => {
         let ispName = '';
         try {
@@ -252,26 +261,75 @@ export function initSystemIntel(): void {
                 city?: string;
                 country_code?: string;
             };
+            if (!data.success) throw new Error();
 
-            if (data.success) {
-                if (ipText) ipText.textContent = data.ip;
-                if (ispText) {
-                    const org = data.connection?.isp || data.connection?.org || 'Unknown ISP';
-                    ispName = org;
-                    const asn = data.connection?.asn ? `AS${data.connection.asn}` : '';
-                    const location = data.city || data.country_code || '';
-                    ispText.textContent = `${org} ${asn ? `(${asn})` : ''} · ${location}`;
-                }
-            } else {
-                throw new Error();
+            ispName = data.connection?.isp || data.connection?.org || 'Unknown ISP';
+            const asn = data.connection?.asn ? `AS${data.connection.asn}` : '';
+            const location = data.city || data.country_code || '';
+            const ispLabel = asn ? `${ispName} (${asn})` : ispName;
+
+            if (ipText) {
+                ipText.textContent = data.ip;
+                makeCopyable(ipText, data.ip);
+            }
+            if (ispText) {
+                ispText.textContent = `${ispLabel} · ${location}`;
+                makeCopyable(ispText, ispLabel);
+            }
+            if (ipCard) {
+                fillCard(
+                    ipCard,
+                    'Your public IP address',
+                    'The address websites see when you connect. It belongs to your router, VPN or mobile network, not to this device.',
+                    [['Version', data.ip.includes(':') ? 'IPv6' : 'IPv4']],
+                    'Click the address to copy it.'
+                );
+            }
+            if (ispCard) {
+                fillCard(
+                    ispCard,
+                    ispName,
+                    'The network your public IP belongs to. With a VPN, this is the VPN provider.',
+                    [
+                        ['Network number', asn || 'Unknown'],
+                        ['Approximate location', location || 'Unknown']
+                    ],
+                    'Click the provider to copy it.'
+                );
             }
         } catch {
             if (ipText) ipText.textContent = 'Protected Gateway';
             if (ispText) ispText.textContent = 'Shielded by Client';
+            for (const card of [ipCard, ispCard]) {
+                if (card) fillCard(card, 'Lookup blocked', 'An ad blocker or strict network stopped the check.');
+            }
         }
         if (dnsText && dnsCard) await renderDns(dnsText, dnsCard, ispName, showCopyPopup);
     };
-    void fetchNetworkInfo();
+
+    const networkChips = [ipText, ispText, dnsText];
+    for (const card of [ipCard, ispCard, dnsCard]) {
+        if (card) {
+            fillCard(
+                card,
+                'Click to reveal',
+                'Looks up your IP address, internet provider, IPv6 support and DNS resolver. Your IP is sent to ipwho.is, ipify and ip-api.com only when you click.'
+            );
+        }
+    }
+
+    let networkRevealed = false;
+    const revealNetworkInfo = (): void => {
+        if (networkRevealed) return;
+        networkRevealed = true;
+        for (const chip of networkChips) {
+            if (chip) chip.textContent = 'Checking...';
+        }
+        if (ipv6Text) ipv6Text.textContent = 'Probing IPv6...';
+        void probeIPv6();
+        void fetchNetworkInfo();
+    };
+    for (const chip of networkChips) chip?.addEventListener('click', revealNetworkInfo);
 
     // 9. Heap memory & OS detection
     const updateMemory = (): void => {

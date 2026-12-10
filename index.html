@@ -889,29 +889,49 @@
                                                     <div class="ping-pulse-indicator">
                                                         <span class="telemetry-label-prefix">IP:</span>
                                                         <span class="live-ping-dot good" id="sys-ping-dot"></span>
-                                                        <span
-                                                            class="telemetry-ip privacy-blur copyable"
-                                                            id="sys-ip"
-                                                            title="Click to copy IP"
-                                                            >---.---.---.---</span
-                                                        >
+                                                        <div class="dns-tooltip-wrapper">
+                                                            <button
+                                                                type="button"
+                                                                class="telemetry-ip net-value"
+                                                                id="sys-ip"
+                                                                aria-describedby="ip-popover"
+                                                            >
+                                                                Click to reveal
+                                                            </button>
+                                                            <div
+                                                                class="shield-popover dns-popover"
+                                                                role="tooltip"
+                                                                id="ip-popover"
+                                                            ></div>
+                                                        </div>
                                                         <span class="telemetry-ping" id="sys-ping-val">-- ms</span>
                                                     </div>
-                                                    <div class="telemetry-isp-row">
+                                                    <div class="telemetry-isp-row dns-tooltip-wrapper">
                                                         <span class="telemetry-label-prefix">ISP:</span>
-                                                        <span
-                                                            class="telemetry-isp privacy-blur copyable"
+                                                        <button
+                                                            type="button"
+                                                            class="telemetry-isp net-value"
                                                             id="sys-isp"
-                                                            title="Click to copy ISP & Location"
+                                                            aria-describedby="isp-popover"
                                                         >
-                                                            Resolving ISP &amp; ASN...
-                                                        </span>
+                                                            Click to reveal
+                                                        </button>
+                                                        <div
+                                                            class="shield-popover dns-popover"
+                                                            role="tooltip"
+                                                            id="isp-popover"
+                                                        ></div>
                                                     </div>
                                                     <div class="telemetry-isp-row dns-tooltip-wrapper">
                                                         <span class="telemetry-label-prefix">DNS:</span>
-                                                        <span class="telemetry-isp" id="sys-dns" tabindex="0"
-                                                            >Detecting DNS...</span
+                                                        <button
+                                                            type="button"
+                                                            class="telemetry-isp net-value"
+                                                            id="sys-dns"
+                                                            aria-describedby="dns-popover"
                                                         >
+                                                            Click to reveal
+                                                        </button>
                                                         <div
                                                             class="shield-popover dns-popover"
                                                             role="tooltip"
@@ -1103,7 +1123,7 @@
                                                 </div>
                                                 <div class="hud-row">
                                                     <span class="hud-k">IPV6 CONNECTIVITY</span>
-                                                    <span class="hud-v" id="sys-ipv6">Probing IPv6...</span>
+                                                    <span class="hud-v" id="sys-ipv6">Reveal IP to check</span>
                                                 </div>
                                                 <div class="hud-row">
                                                     <span class="hud-k">POWER PROFILE</span>
