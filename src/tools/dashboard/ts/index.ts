@@ -5,7 +5,7 @@ import { initCalendar, getDayInfo } from './calendar';
 import { initWeather } from './weather';
 import { initTasks } from './tasks';
 import { initWater } from './water';
-import { initScratchpad } from './scratchpad';
+import { initNews } from './news';
 import { initBackup } from './backup';
 import { initInlineSpeedtest } from './speedtest';
 
@@ -101,7 +101,7 @@ export function initDashboard(): void {
     // Tier 2: secondary integrations wait for an idle moment so first input is not blocked by their setup
     const runTier2 = (): void => {
         initWeather();
-        initScratchpad();
+        initNews();
         initBackup();
     };
     if ('requestIdleCallback' in window) window.requestIdleCallback(runTier2, { timeout: 1500 });

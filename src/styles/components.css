@@ -559,55 +559,11 @@
         font-size: 0.78rem;
     }
 
-    /* SCRATCHPAD */
-    .scratchpad-block {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        min-height: 330px;
-        gap: 8px;
-    }
-
-    .scratchpad-actions {
+    .news-actions {
         display: flex;
         align-items: center;
         gap: 4px;
         flex-shrink: 0;
-    }
-
-    .scratchpad-counter {
-        font-size: 0.72rem;
-        color: var(--text-muted);
-        margin-right: 4px;
-        white-space: nowrap;
-    }
-
-    .scratchpad-area {
-        flex: 1;
-        width: 100%;
-        background: var(--bg-elevated);
-        border: 1px solid transparent;
-        border-radius: 8px;
-        padding: 12px 14px;
-        color: var(--text-primary);
-        font-family: var(--font-mono);
-        font-size: 0.82rem;
-        line-height: 1.6;
-        resize: none;
-        outline: none;
-        transition:
-            background-color 0.15s ease,
-            border-color 0.15s ease;
-    }
-
-    .scratchpad-area:focus {
-        background: rgba(6, 10, 22, 0.45);
-        border-color: var(--border-bold);
-    }
-
-    .scratchpad-area::placeholder {
-        color: var(--text-muted);
-        opacity: 0.6;
     }
 }
 

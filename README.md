@@ -16,7 +16,7 @@ Local-first developer & system utility suite. Built with pure TypeScript, native
 
 Everything is split into high-performance, single-purpose workstation modules:
 
-- Frameless Dashboard: Real-time chronometry (Unix epoch, solar horizon, DST), adaptive timezone converter, hardware telemetry HUD, Swedish calendar with verified name days and red days, live Open-Meteo weather, and a local scratchpad buffer.
+- Frameless Dashboard: Real-time chronometry (Unix epoch, solar horizon, DST), adaptive timezone converter, hardware telemetry HUD, Swedish calendar with verified name days and red days, live Open-Meteo weather, and Hacker News tech headlines.
 - Brain Gym: 9-stage daily cognitive and motor circuit training (Zetamac math, UFOV Flash Focus, Dual N-Back, Spatial Grid memory, Stroop inhibition, CNS Reaction PVT, Wordle, Aim Precision, and TypeRacer Pro).
 - CS & Hotkey Flashcards: Visual flashcards for Vim/Neovim, Chromium shortcuts, Windows hotkeys, Linux terminal commands, CS fundamentals, AppSec, and AI engineering.
 - Developer Handbook: Cross-stack project scaffolder, dual-bundle library generator, IDE benchmark/debloat hub, and code comment hygiene studio.

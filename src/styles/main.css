@@ -16,6 +16,7 @@
 @import '../tools/dashboard/css/weather.css';
 @import '../tools/dashboard/css/calendar.css';
 @import '../tools/dashboard/css/tasks.css';
+@import '../tools/dashboard/css/news.css';
 
 /* NOTE: Standalone sub-tools now import their own CSS inside their index.ts
    so their CSS is only fetched and parsed when that tool is opened! */

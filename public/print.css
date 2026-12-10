@@ -71,7 +71,7 @@
     .wo-side-rail,
     .modal-backdrop,
     .backup-actions-bar,
-    .scratchpad-actions,
+    .news-actions,
     .routine-toolbar,
     .cal-nav-bar,
     .bl-daily-run-controls,
@@ -197,8 +197,7 @@
     .terminal-code-area,
     .file-code-area,
     .cs-code-area,
-    .ide-config-code,
-    .scratchpad-area {
+    .ide-config-code {
         white-space: pre-wrap !important;
         word-break: break-word !important;
         overflow: visible !important;
