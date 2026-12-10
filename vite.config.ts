@@ -20,7 +20,8 @@ function inlineMainCssAndMinifyPlugin(): Plugin {
 
                     const normalizedKey = href.replace(/^\/+/, '');
                     const asset = bundle[normalizedKey];
-                    if (asset.type === 'asset') {
+                    // Files from public/ (print.css) are not in the bundle: leave their link as it is
+                    if (asset?.type === 'asset') {
                         const cssText =
                             typeof asset.source === 'string' ? asset.source : new TextDecoder().decode(asset.source);
                         processed = processed.replace(fullTag, `<style>${cssText}</style>`);

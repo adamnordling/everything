@@ -15,7 +15,7 @@ interface DnsProvider {
     v6: string[];
 }
 
-const PROVIDERS: DnsProvider[] = [
+export const PROVIDERS: DnsProvider[] = [
     {
         name: 'Cloudflare 1.1.1.1',
         match: /cloudflare/i,

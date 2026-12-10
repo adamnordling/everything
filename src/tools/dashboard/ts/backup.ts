@@ -30,7 +30,7 @@ const GROUPS: BackupGroup[] = [
     },
     { label: 'Weather Location', desc: 'Saved coordinates and city', keys: ['wx_lat', 'wx_lon', 'wx_city'] },
     { label: 'Brain Gym', desc: 'Scores and training history', keys: ['everything_brainlab_v1'] },
-    { label: 'Windows Playbook', desc: 'Checklist progress and profile', keys: ['everything_winopt_profile_v11'] },
+    { label: 'Windows Playbook', desc: 'Hardware profile', keys: ['everything_winopt_profile_v12'] },
     { label: 'Developer Handbook', desc: 'Scaffolder and IDE settings', keys: ['everything_dev_handbook_v10'] },
     { label: 'YouTube Extractor', desc: 'Command builder settings', keys: ['everything_yt_settings_v3'] },
     { label: 'OG Maker', desc: 'Saved design settings', keys: ['everything_ogmaker_v1'] },
