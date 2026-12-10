@@ -31,13 +31,8 @@ function ctxOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
     return ctx;
 }
 
-let isInitialized = false;
-
-export function initColourPicker(): void {
-    const stage = document.getElementById('view-tool-colour-picker');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
+export function initColourPicker(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     // --- elements ---
     const dropEl = req('#cp-drop', stage);

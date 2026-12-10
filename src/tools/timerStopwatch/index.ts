@@ -1,3 +1,4 @@
+import { readRecord, writeJson } from '../../core/storage';
 import { req } from '../../core/dom';
 import { createAlarm, SOUND_LABELS, type SoundId } from './sound';
 import './timerStopwatch.css';
@@ -70,18 +71,11 @@ const num = (v: unknown, fb: number, min: number, max: number): number =>
     typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, Math.round(v))) : fb;
 const rec = (v: unknown): Record<string, unknown> =>
     typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
-const readJson = (key: string): Record<string, unknown> => {
-    try {
-        return rec(JSON.parse(localStorage.getItem(key) ?? 'null'));
-    } catch {
-        return {};
-    }
-};
 const today = (): string => new Date().toLocaleDateString('en-CA');
 
 function loadPrefs(): Prefs {
     const D = DEFAULT_PREFS;
-    const r = readJson(PREFS_KEY);
+    const r = readRecord(PREFS_KEY);
     const p = rec(r['pomo']);
     const mode = r['mode'];
     const sound = r['sound'];
@@ -121,19 +115,14 @@ function loadCountdown(v: unknown, fallbackTotal: number): Countdown {
     };
 }
 
-let isInitialized = false;
-
-export function initTimerStopwatch(): void {
-    const stage = document.getElementById('view-tool-timer-stopwatch');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
+export function initTimerStopwatch(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     const prefs = loadPrefs();
     const phaseMs = (ph: Phase): number =>
         prefs.pomo[ph === 'focus' ? 'focus' : ph === 'short' ? 'short' : 'long'] * 60000;
 
-    const saved = readJson(RUN_KEY);
+    const saved = readRecord(RUN_KEY);
     const savedPomo = rec(saved['pomo']);
     const savedSw = rec(saved['sw']);
     const savedToday = rec(saved['today']);
@@ -240,12 +229,8 @@ export function initTimerStopwatch(): void {
     };
 
     const save = (): void => {
-        try {
-            localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-            localStorage.setItem(RUN_KEY, JSON.stringify(run));
-        } catch {
-            // Storage unavailable: state just won't survive a reload.
-        }
+        writeJson(PREFS_KEY, prefs);
+        writeJson(RUN_KEY, run);
     };
 
     const anyRunning = (): boolean =>

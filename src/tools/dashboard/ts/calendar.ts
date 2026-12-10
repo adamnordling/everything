@@ -2,6 +2,7 @@
 // SWEDISH CALENDAR, VERIFIED NAME DAYS (2022-2027) & KEYBOARD/WHEEL ENGINE
 // =============================================================================
 
+import { readJson, readList } from '../../../core/storage';
 import { internationalDays } from './internationalDays';
 import { COMPACT_LAYOUT } from '../../../core/dom';
 
@@ -689,43 +690,29 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
 
     function loadDeadlineMap(): Record<string, string[] | undefined> {
         const deadlineMap: Record<string, string[] | undefined> = {};
-        const saved = localStorage.getItem('everything:deadlines:v1');
-        if (saved) {
-            try {
-                const list = JSON.parse(saved) as Array<{ title: string; dueDate: string }>;
-                list.forEach(item => {
-                    const currentList = deadlineMap[item.dueDate] ?? [];
-                    currentList.push(item.title);
-                    deadlineMap[item.dueDate] = currentList;
-                });
-            } catch {
-                // Ignore parse errors
-            }
-        }
+        (readList('everything:deadlines:v1') as Array<{ title: string; dueDate: string }>).forEach(item => {
+            const currentList = deadlineMap[item.dueDate] ?? [];
+            currentList.push(item.title);
+            deadlineMap[item.dueDate] = currentList;
+        });
         return deadlineMap;
     }
 
     function loadRoutineMap(): Record<string, { done: number; total: number } | undefined> {
         const map: Record<string, { done: number; total: number } | undefined> = {};
-        const saved = localStorage.getItem('everything:routines:v1');
-        if (!saved) return map;
-        try {
-            const parsed: unknown = JSON.parse(saved);
-            if (!Array.isArray(parsed) || parsed.length === 0) return map;
-            const total = parsed.length;
-            for (const item of parsed) {
-                if (typeof item !== 'object' || item === null) continue;
-                const hist = (item as { history?: Record<string, boolean> }).history;
-                if (!hist || typeof hist !== 'object') continue;
-                for (const [dateKey, isDone] of Object.entries(hist)) {
-                    if (!isDone) continue;
-                    const entry = map[dateKey] ?? { done: 0, total };
-                    entry.done += 1;
-                    map[dateKey] = entry;
-                }
+        const parsed = readJson('everything:routines:v1');
+        if (!Array.isArray(parsed) || parsed.length === 0) return map;
+        const total = parsed.length;
+        for (const item of parsed) {
+            if (typeof item !== 'object' || item === null) continue;
+            const hist = (item as { history?: Record<string, boolean> }).history;
+            if (!hist || typeof hist !== 'object') continue;
+            for (const [dateKey, isDone] of Object.entries(hist)) {
+                if (!isDone) continue;
+                const entry = map[dateKey] ?? { done: 0, total };
+                entry.done += 1;
+                map[dateKey] = entry;
             }
-        } catch {
-            // Ignore parse errors
         }
         return map;
     }

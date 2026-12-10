@@ -1,3 +1,4 @@
+import { readRecord, writeJson } from '../../core/storage';
 import { copyText, req, el, debounce } from '../../core/dom';
 import {
     ACTIONS,
@@ -37,38 +38,23 @@ interface Prefs {
 const DEFAULTS: Prefs = { tab: 'count', n: 3, unit: 'paragraphs', fmt: 'text', classic: true };
 
 function loadPrefs(): Prefs {
-    try {
-        const r: unknown = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null');
-        if (typeof r !== 'object' || r === null) return { ...DEFAULTS };
-        const o = r as Record<string, unknown>;
-        const tab = TABS.find(t => t === o['tab']) ?? DEFAULTS.tab;
-        const unit = o['unit'] === 'sentences' || o['unit'] === 'words' ? o['unit'] : 'paragraphs';
-        const fmt = o['fmt'] === 'html' || o['fmt'] === 'list' ? o['fmt'] : 'text';
-        const n =
-            typeof o['n'] === 'number' && Number.isFinite(o['n'])
-                ? Math.max(1, Math.min(200, Math.round(o['n'])))
-                : DEFAULTS.n;
-        return { tab, n, unit, fmt, classic: o['classic'] !== false };
-    } catch {
-        return { ...DEFAULTS };
-    }
+    const o = readRecord(PREFS_KEY);
+    const tab = TABS.find(t => t === o['tab']) ?? DEFAULTS.tab;
+    const unit = o['unit'] === 'sentences' || o['unit'] === 'words' ? o['unit'] : 'paragraphs';
+    const fmt = o['fmt'] === 'html' || o['fmt'] === 'list' ? o['fmt'] : 'text';
+    const n =
+        typeof o['n'] === 'number' && Number.isFinite(o['n'])
+            ? Math.max(1, Math.min(200, Math.round(o['n'])))
+            : DEFAULTS.n;
+    return { tab, n, unit, fmt, classic: o['classic'] !== false };
 }
 
-let isInitialized = false;
-
-export function initTextTools(): void {
-    const stage = document.getElementById('view-tool-text-tools');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
+export function initTextTools(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     const prefs = loadPrefs();
     const save = (): void => {
-        try {
-            localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-        } catch {
-            // Storage unavailable.
-        }
+        writeJson(PREFS_KEY, prefs);
     };
 
     const tabs = stage.querySelectorAll<HTMLButtonElement>('#tt-tabs button');

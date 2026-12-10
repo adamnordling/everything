@@ -1,3 +1,4 @@
+import { readRecord, writeJson } from '../../core/storage';
 import { copyText, escapeHtml as esc } from '../../core/dom';
 import {
     type CttItemBlueprint,
@@ -87,18 +88,14 @@ const SCAN_KEY: Partial<Record<Field, string>> = { cpu: 'CPU', gpu: 'GPU', maker
 
 function loadProfile(): Profile {
     const profile: Profile = { ...EMPTY_PROFILE, scan: {} };
-    try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Profile>;
-        // Only accept known options: the value may come from an imported backup
-        for (const key of FIELD_KEYS) {
-            if (FIELDS[key].some(([v]) => v === String(saved[key]))) Object.assign(profile, { [key]: saved[key] });
-        }
-        profile.hybrid = saved.hybrid === true;
-        for (const [k, v] of Object.entries(saved.scan ?? {})) {
-            if (typeof v === 'string') profile.scan[k] = v;
-        }
-    } catch {
-        // Corrupt or blocked storage: start empty
+    const saved = readRecord(STORAGE_KEY) as Partial<Profile>;
+    // Only accept known options: the value may come from an imported backup
+    for (const key of FIELD_KEYS) {
+        if (FIELDS[key].some(([v]) => v === String(saved[key]))) Object.assign(profile, { [key]: saved[key] });
+    }
+    profile.hybrid = saved.hybrid === true;
+    for (const [k, v] of Object.entries(saved.scan ?? {})) {
+        if (typeof v === 'string') profile.scan[k] = v;
     }
     return profile;
 }
@@ -187,12 +184,7 @@ function renderCttRow(item: CttItemBlueprint, words: BadgeText): string {
     return `<div class="ctt-row-card"><div class="ctt-row-header"><span class="status-indicator ${CTT_TONES[item.action]}">${item.badge ?? words[item.action]}</span><span class="ctt-row-label">${item.label}</span></div><div class="ctt-row-why">${item.why}</div></div>`;
 }
 
-let isInitialized = false;
-
-export function initWindowsOptimization(): void {
-    const view = document.getElementById('view-tool-windows-optimization');
-    if (!view || isInitialized) return;
-    isInitialized = true;
+export function initWindowsOptimization(view: HTMLElement): void {
     view.innerHTML = template;
 
     const el = (id: string): HTMLElement | null => view.querySelector<HTMLElement>(`#${id}`);
@@ -216,7 +208,7 @@ export function initWindowsOptimization(): void {
     );
 
     function render(): void {
-        view?.querySelectorAll<HTMLSelectElement>('[data-field]').forEach(select => {
+        view.querySelectorAll<HTMLSelectElement>('[data-field]').forEach(select => {
             select.value = String(profile[select.dataset['field'] as Field]);
         });
         fill('winopt-exact-specs-list', renderSpecs(profile));
@@ -228,7 +220,7 @@ export function initWindowsOptimization(): void {
         fill('wo-tweaks-mount', renderTweaks(profile));
         fill('wo-dns-mount', renderDns(profile));
         const unknown = unrecognised(profile.scan);
-        view?.querySelectorAll<HTMLSelectElement>('[data-field]').forEach(select => {
+        view.querySelectorAll<HTMLSelectElement>('[data-field]').forEach(select => {
             const key = select.dataset['field'] === 'cpu' ? 'CPU' : select.dataset['field'] === 'gpu' ? 'GPU' : null;
             select.classList.toggle('is-missing', key !== null && unknown.includes(key));
         });
@@ -239,18 +231,14 @@ export function initWindowsOptimization(): void {
         fill('ctt-box-advanced', rows(getCttAdvancedItems(profile)));
         fill('ctt-box-preferences', rows(getCttPreferenceItems(profile), SWITCH));
         fill('ctt-box-features', rows(getCttFeatureItems(profile)));
-        view?.querySelectorAll<HTMLButtonElement>('.ctt-accordion-header').forEach(header => {
+        view.querySelectorAll<HTMLButtonElement>('.ctt-accordion-header').forEach(header => {
             const badge = header.querySelector('.pill-badge');
             if (badge) badge.textContent = `${el(header.dataset['target'] ?? '')?.childElementCount ?? 0} items`;
         });
     }
 
     function save(): void {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-        } catch {
-            // Storage unavailable: the page still works for this visit
-        }
+        writeJson(STORAGE_KEY, profile);
     }
 
     view.addEventListener('change', e => {

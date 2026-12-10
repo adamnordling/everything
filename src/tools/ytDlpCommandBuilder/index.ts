@@ -2,7 +2,7 @@
 // YOUTUBE PRECISION STREAM STUDIO & EXTRACTOR (STRICT TYPESCRIPT)
 // =============================================================================
 
-import { req } from '../../core/dom';
+import { readRecord, writeJson } from '../../core/storage';
 import template from './ytDlpCommandBuilderView.html?raw';
 import './ytDlpCommandBuilder.css';
 
@@ -47,37 +47,17 @@ const DEFAULT_STATE: CommandBuilderState = {
     playlistEnd: 0
 };
 
-let isCommandBuilderInitialized = false;
+export function initYtDlpCommandBuilder(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
-export function initYtDlpCommandBuilder(): void {
-    const stage = req('#view-tool-yt-dlp-command-builder');
-    if (!stage.hasChildNodes()) {
-        stage.innerHTML = template;
-    }
-
-    if (isCommandBuilderInitialized) return;
-    isCommandBuilderInitialized = true;
-
-    let state: CommandBuilderState = { ...DEFAULT_STATE };
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-        try {
-            state = { ...DEFAULT_STATE, ...(JSON.parse(saved) as Partial<CommandBuilderState>) };
-            if (!state.url) {
-                state.url = DEFAULT_VIDEO_URL;
-                state.videoId = 'aqz-KE-bpKQ';
-            }
-        } catch {
-            state = { ...DEFAULT_STATE };
-        }
+    const state: CommandBuilderState = { ...DEFAULT_STATE, ...(readRecord(STORAGE_KEY) as Partial<CommandBuilderState>) };
+    if (!state.url) {
+        state.url = DEFAULT_VIDEO_URL;
+        state.videoId = 'aqz-KE-bpKQ';
     }
 
     const persist = (): void => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch {
-            // Storage quota safety
-        }
+        writeJson(STORAGE_KEY, state);
     };
 
     // DOM Elements

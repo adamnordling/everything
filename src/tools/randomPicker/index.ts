@@ -1,3 +1,4 @@
+import { readRecord, writeJson } from '../../core/storage';
 import { req } from '../../core/dom';
 import { mountCards } from './cards';
 import { mountCoin } from './coin';
@@ -25,30 +26,16 @@ const MOUNTS: Record<Tab, (host: HTMLElement) => void> = {
 };
 
 function loadPrefs(): { tab: Tab } {
-    try {
-        const r: unknown = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null');
-        const o = typeof r === 'object' && r !== null ? (r as Record<string, unknown>) : {};
-        return { tab: TABS.find(t => t === o['tab']) ?? 'dice' };
-    } catch {
-        return { tab: 'dice' };
-    }
+    const o = readRecord(PREFS_KEY);
+    return { tab: TABS.find(t => t === o['tab']) ?? 'dice' };
 }
 
-let isInitialized = false;
-
-export function initRandomPicker(): void {
-    const stage = document.getElementById('view-tool-random-picker');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
+export function initRandomPicker(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     const prefs = loadPrefs();
     const save = (): void => {
-        try {
-            localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-        } catch {
-            // Storage unavailable.
-        }
+        writeJson(PREFS_KEY, prefs);
     };
 
     const tabs = stage.querySelectorAll<HTMLButtonElement>('#rp-tabs button');

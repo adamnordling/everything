@@ -16,13 +16,8 @@ const MOUNTS: Record<Tab, (host: HTMLElement) => void> = {
     keys: mountKeys
 };
 
-let isInitialized = false;
-
-export function initPasswordGenerator(): void {
-    const stage = document.getElementById('view-tool-password-generator');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
+export function initPasswordGenerator(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     const tabs = stage.querySelectorAll<HTMLButtonElement>('#pg-tabs button');
     const mounted = new Set<Tab>();

@@ -1,3 +1,4 @@
+import { readJson, writeJson } from '../../core/storage';
 import { copyText, escapeHtml, downloadBlob } from '../../core/dom';
 import { safeHex, safeNum } from '../../core/validate';
 import { ensureFontLoaded, getAllFonts } from './fonts';
@@ -36,52 +37,44 @@ const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 const MAX_UPLOAD_PIXELS = 40_000_000;
 const MAX_STORED_DIM_PX = 2400;
 
-let isInitialized = false;
-
 const VALID_BG_KINDS = new Set<string>(['painterly', 'mesh', 'linear', 'solid']);
 const VALID_BG_FITS = new Set<string>(['cover', 'contain', 'inset', 'fill']);
 
 function loadState(): OpenGraphMakerState {
     const fallback = createDefaultOgState();
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return fallback;
-        const parsed: unknown = JSON.parse(raw);
-        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-            return fallback;
-        }
-        const rec = parsed as Record<string, unknown>;
-        const merged = { ...fallback, ...(parsed as Partial<OpenGraphMakerState>) };
-
-        const rawKind = rec['bgKind'];
-        if (rawKind === 'image' || typeof rawKind !== 'string' || !VALID_BG_KINDS.has(rawKind)) {
-            merged.bgKind = 'painterly';
-        }
-        const rawFit = rec['bgImageFit'];
-        if (typeof rawFit !== 'string' || !VALID_BG_FITS.has(rawFit)) {
-            merged.bgImageFit = fallback.bgImageFit;
-        }
-
-        merged.bgImageOpacity = safeNum(merged.bgImageOpacity, fallback.bgImageOpacity, 0, 100);
-        merged.bgImageScale = safeNum(merged.bgImageScale, fallback.bgImageScale, 50, 150);
-        merged.bgImagePosY = safeNum(merged.bgImagePosY, fallback.bgImagePosY, -50, 50);
-        merged.bgImageBlur = safeNum(merged.bgImageBlur, fallback.bgImageBlur, 0, 24);
-        merged.bgImageDim = safeNum(merged.bgImageDim, fallback.bgImageDim, 0, 85);
-        merged.patternOpacity = safeNum(merged.patternOpacity, fallback.patternOpacity, 0, 45);
-        merged.grainAmount = safeNum(merged.grainAmount, fallback.grainAmount, 0, 40);
-
-        merged.bgColor1 = safeHex(merged.bgColor1, fallback.bgColor1);
-        merged.bgColor2 = safeHex(merged.bgColor2, fallback.bgColor2);
-        merged.bgColor3 = safeHex(merged.bgColor3, fallback.bgColor3);
-        merged.textColor = safeHex(merged.textColor, fallback.textColor);
-        merged.mutedColor = safeHex(merged.mutedColor, fallback.mutedColor);
-        merged.accentColor = safeHex(merged.accentColor, fallback.accentColor);
-        merged.cardColor = safeHex(merged.cardColor, fallback.cardColor);
-        merged.borderColor = safeHex(merged.borderColor, fallback.borderColor);
-        return merged;
-    } catch {
+    const parsed = readJson(STORAGE_KEY);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
         return fallback;
     }
+    const rec = parsed as Record<string, unknown>;
+    const merged = { ...fallback, ...(parsed as Partial<OpenGraphMakerState>) };
+
+    const rawKind = rec['bgKind'];
+    if (rawKind === 'image' || typeof rawKind !== 'string' || !VALID_BG_KINDS.has(rawKind)) {
+        merged.bgKind = 'painterly';
+    }
+    const rawFit = rec['bgImageFit'];
+    if (typeof rawFit !== 'string' || !VALID_BG_FITS.has(rawFit)) {
+        merged.bgImageFit = fallback.bgImageFit;
+    }
+
+    merged.bgImageOpacity = safeNum(merged.bgImageOpacity, fallback.bgImageOpacity, 0, 100);
+    merged.bgImageScale = safeNum(merged.bgImageScale, fallback.bgImageScale, 50, 150);
+    merged.bgImagePosY = safeNum(merged.bgImagePosY, fallback.bgImagePosY, -50, 50);
+    merged.bgImageBlur = safeNum(merged.bgImageBlur, fallback.bgImageBlur, 0, 24);
+    merged.bgImageDim = safeNum(merged.bgImageDim, fallback.bgImageDim, 0, 85);
+    merged.patternOpacity = safeNum(merged.patternOpacity, fallback.patternOpacity, 0, 45);
+    merged.grainAmount = safeNum(merged.grainAmount, fallback.grainAmount, 0, 40);
+
+    merged.bgColor1 = safeHex(merged.bgColor1, fallback.bgColor1);
+    merged.bgColor2 = safeHex(merged.bgColor2, fallback.bgColor2);
+    merged.bgColor3 = safeHex(merged.bgColor3, fallback.bgColor3);
+    merged.textColor = safeHex(merged.textColor, fallback.textColor);
+    merged.mutedColor = safeHex(merged.mutedColor, fallback.mutedColor);
+    merged.accentColor = safeHex(merged.accentColor, fallback.accentColor);
+    merged.cardColor = safeHex(merged.cardColor, fallback.cardColor);
+    merged.borderColor = safeHex(merged.borderColor, fallback.borderColor);
+    return merged;
 }
 
 async function validateAndNormalizeUpload(file: File): Promise<string> {
@@ -146,15 +139,8 @@ async function validateAndNormalizeUpload(file: File): Promise<string> {
     }
 }
 
-export function initOpenGraphMaker(): void {
-    const stage = document.getElementById('view-tool-open-graph-maker');
-    if (!stage) return;
-    if (isInitialized) return;
-    isInitialized = true;
-
-    if (!stage.hasChildNodes()) {
-        stage.innerHTML = template;
-    }
+export function initOpenGraphMaker(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     let state: OpenGraphMakerState = loadState();
     let activePlatform: OgSocialPreviewPlatform = 'linkedin';
@@ -166,21 +152,15 @@ export function initOpenGraphMaker(): void {
     const loadedSrcCache = { logo: '', portrait: '', bg: '' };
 
     const persist = (): void => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch {
-            try {
-                const lean: OpenGraphMakerState = {
-                    ...state,
-                    customLogoDataUrl: state.customLogoDataUrl.length > 400_000 ? '' : state.customLogoDataUrl,
-                    portraitDataUrl: state.portraitDataUrl.length > 400_000 ? '' : state.portraitDataUrl,
-                    bgImageDataUrl: state.bgImageDataUrl.length > 400_000 ? '' : state.bgImageDataUrl
-                };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(lean));
-            } catch {
-                // Storage safe
-            }
-        }
+        if (writeJson(STORAGE_KEY, state)) return;
+        // Most likely the quota: try again without the large images
+        const lean: OpenGraphMakerState = {
+            ...state,
+            customLogoDataUrl: state.customLogoDataUrl.length > 400_000 ? '' : state.customLogoDataUrl,
+            portraitDataUrl: state.portraitDataUrl.length > 400_000 ? '' : state.portraitDataUrl,
+            bgImageDataUrl: state.bgImageDataUrl.length > 400_000 ? '' : state.bgImageDataUrl
+        };
+        writeJson(STORAGE_KEY, lean);
     };
 
     const starterWrap = document.getElementById('og-starter-presets');

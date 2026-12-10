@@ -18,13 +18,8 @@ const CALCS: Record<string, (n: number[]) => string> = {
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 
-let isInitialized = false;
-
-export function initUnitConverter(): void {
-    const stage = document.getElementById('view-tool-unit-converter');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
+export function initUnitConverter(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     const input = (id: string): HTMLInputElement => req<HTMLInputElement>(`#${id}`, stage);
 

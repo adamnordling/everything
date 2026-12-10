@@ -114,13 +114,8 @@ function message(host: HTMLElement, text: string): void {
     host.replaceChildren(el('p', 'fv-note', text));
 }
 
-let isInitialized = false;
-
-export function initFileViewer(): void {
-    const stage = document.getElementById('view-tool-file-viewer');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
+export function initFileViewer(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     const root = req('.fv-studio', stage);
     const dropEl = req('#fv-drop', stage);

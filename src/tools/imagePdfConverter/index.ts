@@ -27,8 +27,6 @@ import {
 } from './types';
 import { escapeHtml, bindDropzone, downloadBlob } from '../../core/dom';
 
-let isInitialized = false;
-
 function formatBytes(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -61,15 +59,8 @@ function triggerDownload(blob: Blob, filename: string): void {
     downloadBlob(blob, sanitizeFilename(filename));
 }
 
-export function initImagePdfConverter(): void {
-    const stage = document.getElementById('view-tool-image-pdf-converter');
-    if (!stage) return;
-    if (isInitialized) return;
-    isInitialized = true;
-
-    if (!stage.hasChildNodes()) {
-        stage.innerHTML = template;
-    }
+export function initImagePdfConverter(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     const worker = new Worker(new URL('./engines/imageWorker.ts', import.meta.url), { type: 'module' });
     let nextJobSeq = 1;

@@ -2,6 +2,7 @@
 // TECH NEWS PANEL: SOURCE TABS + EXPANDABLE STORIES WITH COMMENTS
 // =============================================================================
 
+import { readJson, readText, writeJson, writeText } from '../../../core/storage';
 import { COMPACT_LAYOUT, debounce, el } from '../../../core/dom';
 import { SOURCES, countReplies, type Comment, type Source, type Story, type Thread } from './newsSources';
 import {
@@ -44,24 +45,15 @@ function createHistory(
     storageKey: string,
     limit: number
 ): { has(id: string): boolean; set(id: string, on: boolean): void } {
-    let ids = new Set<string>();
-    try {
-        const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-        if (Array.isArray(saved)) ids = new Set(saved.filter(id => typeof id === 'string'));
-    } catch {
-        // Start empty on corrupt data
-    }
+    const saved = readJson(storageKey);
+    const ids = new Set(Array.isArray(saved) ? saved.filter(id => typeof id === 'string') : []);
     return {
         has: id => ids.has(id),
         set(id, on): void {
             if (ids.has(id) === on) return;
             if (on) ids.add(id);
             else ids.delete(id);
-            try {
-                localStorage.setItem(storageKey, JSON.stringify([...ids].slice(-limit)));
-            } catch {
-                // Ignore quota limits
-            }
+            writeJson(storageKey, [...ids].slice(-limit));
         }
     };
 }
@@ -70,12 +62,8 @@ const readStories = createHistory(READ_KEY, READ_LIMIT);
 const foldedComments = createHistory(FOLDED_KEY, FOLDED_LIMIT);
 
 function readSession(): Session | null {
-    try {
-        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as Session | null;
-        return saved && Date.now() - saved.at < SESSION_MS ? saved : null;
-    } catch {
-        return null;
-    }
+    const saved = readJson(SESSION_KEY) as Session | null;
+    return saved && Date.now() - saved.at < SESSION_MS ? saved : null;
 }
 
 function timeAgo(timestamp: number): string {
@@ -294,7 +282,7 @@ export function initNews(): void {
     let active: Source | null = null;
 
     const findSource = (id: string | null): Source | undefined => SOURCES.find(source => source.id === id);
-    const preferred = (): Source => findSource(localStorage.getItem(TAB_KEY)) ?? SOURCES[0];
+    const preferred = (): Source => findSource(readText(TAB_KEY)) ?? SOURCES[0];
 
     const showStatus = (message: string): void => {
         list.replaceChildren(el('li', 'news-status', message));
@@ -366,11 +354,7 @@ export function initNews(): void {
             listScroll: list.scrollTop,
             panelScroll: open?.querySelector('.news-panel')?.scrollTop ?? 0
         };
-        try {
-            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        } catch {
-            // Ignore quota limits
-        }
+        writeJson(SESSION_KEY, session);
     };
 
     const resume = async (source: Source, session: Session): Promise<void> => {
@@ -395,7 +379,7 @@ export function initNews(): void {
                 list.replaceChildren();
                 return;
             }
-            localStorage.setItem(TAB_KEY, source.id);
+            writeText(TAB_KEY, source.id);
             void show(source);
         });
         tabs.appendChild(tab);

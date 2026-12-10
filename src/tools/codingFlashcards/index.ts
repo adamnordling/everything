@@ -1,3 +1,4 @@
+import { readRecord, writeJson } from '../../core/storage';
 import { FLASHCARD_DECKS } from './flashcardsData';
 import type { CategoryId, FlashcardDeck, FlashcardItem, FlashcardProgressState } from './types';
 import { renderVisual } from './visuals';
@@ -15,18 +16,8 @@ const CATEGORY_ORDER: Array<{ id: CategoryId; label: string }> = [
     { id: 'devops', label: 'DevOps & Git' }
 ];
 
-let isInitialized = false;
-
-export function initCodingFlashcards(): void {
-    const stage = document.getElementById('view-tool-coding-flashcards');
-    if (!stage) return;
-
-    if (isInitialized) return;
-    isInitialized = true;
-
-    if (!stage.hasChildNodes()) {
-        stage.innerHTML = template;
-    }
+export function initCodingFlashcards(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     let state: FlashcardProgressState = {
         activeDeckId: FLASHCARD_DECKS[0].id,
@@ -34,34 +25,25 @@ export function initCodingFlashcards(): void {
         doneIds: []
     };
 
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-        try {
-            const parsed = JSON.parse(saved) as Partial<FlashcardProgressState & { masteredIds?: string[] }>;
-            const rawIds = Array.isArray(parsed.doneIds)
-                ? parsed.doneIds
-                : Array.isArray(parsed.masteredIds)
-                  ? parsed.masteredIds
-                  : [];
-            state = {
-                activeDeckId:
-                    typeof parsed.activeDeckId === 'string' && FLASHCARD_DECKS.some(d => d.id === parsed.activeDeckId)
-                        ? parsed.activeDeckId
-                        : FLASHCARD_DECKS[0].id,
-                layoutMode: parsed.layoutMode === 'grid' ? 'grid' : 'drill',
-                doneIds: rawIds
-            };
-        } catch {
-            // Keep default
-        }
+    const parsed = readRecord(STORAGE_KEY) as Partial<FlashcardProgressState & { masteredIds?: string[] }>;
+    if (Object.keys(parsed).length) {
+        const rawIds = Array.isArray(parsed.doneIds)
+            ? parsed.doneIds
+            : Array.isArray(parsed.masteredIds)
+              ? parsed.masteredIds
+              : [];
+        state = {
+            activeDeckId:
+                typeof parsed.activeDeckId === 'string' && FLASHCARD_DECKS.some(d => d.id === parsed.activeDeckId)
+                    ? parsed.activeDeckId
+                    : FLASHCARD_DECKS[0].id,
+            layoutMode: parsed.layoutMode === 'grid' ? 'grid' : 'drill',
+            doneIds: rawIds
+        };
     }
 
     const persist = (): void => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch {
-            // Storage safe
-        }
+        writeJson(STORAGE_KEY, state);
     };
 
     // DOM refs

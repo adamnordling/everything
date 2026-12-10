@@ -1,3 +1,4 @@
+import { readJson, writeJson } from './storage';
 import { $, req } from './dom';
 import type { ToolId } from './tools';
 
@@ -7,8 +8,11 @@ const backdrop = $('#sidebar-backdrop');
 const NAV_STORAGE_KEY = 'everything:nav:v1';
 const INACTIVITY_LIMIT_MS = 10 * 60 * 1000;
 
+/** Builds a tool inside its empty panel; called once, the first time the tool is opened. */
+type Mount = (panel: HTMLElement) => void;
+
 /** How each tool in `tools.ts` is loaded on demand; TypeScript reports one that is missing here. */
-const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<() => void>> = {
+const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<Mount>> = {
     about: () => import('../tools/about/index').then(m => m.initAbout),
     'yt-dlp-command-builder': () => import('../tools/ytDlpCommandBuilder/index').then(m => m.initYtDlpCommandBuilder),
     'windows-optimization': () => import('../tools/windowsOptimization/index').then(m => m.initWindowsOptimization),
@@ -36,6 +40,7 @@ const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<() => void>> =
 
 /** Looked up by view id, `tool-<id>`. */
 const VIEWS = new Map(Object.entries(LOADERS).map(([id, load]) => [`tool-${id}`, load]));
+const mounted = new Set<string>();
 
 const VALID_VIEWS = new Set(['dashboard', ...VIEWS.keys()]);
 
@@ -70,33 +75,27 @@ let navState: NavState = {
 };
 
 function loadNavState(): NavState {
-    try {
-        const raw = localStorage.getItem(NAV_STORAGE_KEY);
-        if (!raw) return { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };
-        const parsed: unknown = JSON.parse(raw);
-        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-            return { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };
-        }
-
-        const record = parsed as Record<string, unknown>;
-        const rawScroll = record['scrollY'];
-        const scrollY: Record<string, number> = {};
-        if (typeof rawScroll === 'object' && rawScroll !== null && !Array.isArray(rawScroll)) {
-            for (const [key, val] of Object.entries(rawScroll)) {
-                if (typeof val === 'number' && Number.isFinite(val)) {
-                    scrollY[key] = val;
-                }
-            }
-        }
-
-        return {
-            view: typeof record['view'] === 'string' && VALID_VIEWS.has(record['view']) ? record['view'] : 'dashboard',
-            scrollY,
-            lastActiveAt: typeof record['lastActiveAt'] === 'number' ? record['lastActiveAt'] : 0
-        };
-    } catch {
+    const parsed = readJson(NAV_STORAGE_KEY);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
         return { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };
     }
+
+    const record = parsed as Record<string, unknown>;
+    const rawScroll = record['scrollY'];
+    const scrollY: Record<string, number> = {};
+    if (typeof rawScroll === 'object' && rawScroll !== null && !Array.isArray(rawScroll)) {
+        for (const [key, val] of Object.entries(rawScroll)) {
+            if (typeof val === 'number' && Number.isFinite(val)) {
+                scrollY[key] = val;
+            }
+        }
+    }
+
+    return {
+        view: typeof record['view'] === 'string' && VALID_VIEWS.has(record['view']) ? record['view'] : 'dashboard',
+        scrollY,
+        lastActiveAt: typeof record['lastActiveAt'] === 'number' ? record['lastActiveAt'] : 0
+    };
 }
 
 let cachedScrollY = 0;
@@ -107,11 +106,7 @@ function saveNavState(touchActivity: boolean, scrollOffset = cachedScrollY): voi
     if (touchActivity) {
         navState.lastActiveAt = Date.now();
     }
-    try {
-        localStorage.setItem(NAV_STORAGE_KEY, JSON.stringify(navState));
-    } catch {
-        // Ignore quota limits
-    }
+    writeJson(NAV_STORAGE_KEY, navState);
 }
 
 /** Lets Android's Back button close the drawer instead of leaving the page (Chromium only). */
@@ -181,7 +176,7 @@ export async function switchView(targetView: string, restoreScroll = false, anim
     activeView = safeView;
 
     // Loaded before anything changes, so the old view stays on screen until the new one is ready
-    const init = await VIEWS.get(safeView)?.();
+    const mount = await VIEWS.get(safeView)?.();
     // Another view was chosen while this one was loading
     if (activeView !== safeView) return;
 
@@ -194,10 +189,13 @@ export async function switchView(targetView: string, restoreScroll = false, anim
     Object.values(panels).forEach(panel => {
         panel.style.display = 'none';
     });
-    panels[init ? safeView : 'dashboard'].classList.toggle('view-enter', shouldAnimate);
-    if (init) {
+    panels[mount ? safeView : 'dashboard'].classList.toggle('view-enter', shouldAnimate);
+    if (mount) {
         panels[safeView].style.display = 'flex';
-        init();
+        if (!mounted.has(safeView)) {
+            mounted.add(safeView);
+            mount(panels[safeView]);
+        }
     } else {
         panels.dashboard.style.display = 'block';
     }

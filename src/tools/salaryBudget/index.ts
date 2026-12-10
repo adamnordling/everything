@@ -1,3 +1,4 @@
+import { readRecord, writeJson } from '../../core/storage';
 import { el, req } from '../../core/dom';
 import './salaryBudget.css';
 import template from './salaryBudgetView.html?raw';
@@ -55,25 +56,22 @@ function loadSaved(): Saved {
         other: '',
         costs: DEFAULT_COSTS.map(([name, type]) => ({ name, type, amount: '' }))
     };
-    try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Saved>;
-        for (const key of ['gross', 'municipality', 'parish', 'other'] as const) {
-            const value = raw[key];
-            if (typeof value === 'string') saved[key] = value;
-        }
-        if (raw.tab === 'budget') saved.tab = 'budget';
-        saved.church = raw.church === true;
-        saved.over66 = raw.over66 === true;
-        if (Array.isArray(raw.costs)) {
-            // Whatever was stored, each field has to come out as text
-            saved.costs = (raw.costs as Array<Record<keyof Cost, unknown>>).map(c => ({
-                name: String(c.name),
-                amount: String(c.amount),
-                type: TYPES.find(t => t === c.type) ?? 'Needs'
-            }));
-        }
-    } catch {
-        // Unreadable or blocked storage: start from the defaults
+    const raw = readRecord(STORAGE_KEY) as Partial<Saved>;
+    for (const key of ['gross', 'municipality', 'parish', 'other'] as const) {
+        const value = raw[key];
+        if (typeof value === 'string') saved[key] = value;
+    }
+    if (raw.tab === 'budget') saved.tab = 'budget';
+    saved.church = raw.church === true;
+    saved.over66 = raw.over66 === true;
+    if (Array.isArray(raw.costs)) {
+        // Whatever was stored, each field has to come out as text
+        const stored = (raw.costs as unknown[]).filter(c => typeof c === 'object' && c !== null);
+        saved.costs = (stored as Array<Record<keyof Cost, unknown>>).map(c => ({
+            name: String(c.name),
+            amount: String(c.amount),
+            type: TYPES.find(t => t === c.type) ?? 'Needs'
+        }));
     }
     return saved;
 }
@@ -91,15 +89,9 @@ const stat = (label: string, value: string, big = false): HTMLElement => {
     return box;
 };
 
-let isInitialized = false;
+export function initSalaryBudget(root: HTMLElement): void {
+    root.innerHTML = template;
 
-export function initSalaryBudget(): void {
-    const stage = document.getElementById('view-tool-salary-budget');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
-
-    const root: HTMLElement = stage;
     const saved = loadSaved();
     const gross = req<HTMLInputElement>('#sb-gross', root);
     const compare = req<HTMLInputElement>('#sb-compare', root);
@@ -118,11 +110,7 @@ export function initSalaryBudget(): void {
     let request = 0;
 
     const persist = (): void => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-        } catch {
-            // Storage unavailable: the figures last for this visit
-        }
+        writeJson(STORAGE_KEY, saved);
     };
     const say = (text: string): void => {
         status.textContent = text;

@@ -3,6 +3,8 @@
  * Finnhub (US stocks), which needs the visitor's own.
  */
 
+import { readRecord, writeJson } from '../../core/storage';
+
 /** A key of CURRENCIES. */
 export type Money = string;
 
@@ -192,12 +194,7 @@ const finnhub = <T>(path: string, key: string): Promise<T> =>
     getJson<T>(`${FINNHUB}/${path}&token=${encodeURIComponent(key)}`);
 
 async function fetchProfiles(symbols: string[], key: string): Promise<Profiles> {
-    let profiles: Profiles = {};
-    try {
-        profiles = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? '{}') as Profiles;
-    } catch {
-        // Unreadable: ask again
-    }
+    const profiles = readRecord(PROFILE_KEY) as Profiles;
     const stale = symbols.filter(symbol => !(Date.now() - (profiles[symbol]?.at ?? 0) < PROFILE_MS));
     // One at a time: all at once would pass the free limit of calls per second
     for (const symbol of stale) {
@@ -211,11 +208,7 @@ async function fetchProfiles(symbols: string[], key: string): Promise<Profiles> 
             // Shown without a logo or size for now, and asked for again next time
         }
     }
-    try {
-        if (stale.length) localStorage.setItem(PROFILE_KEY, JSON.stringify(profiles));
-    } catch {
-        // Storage unavailable
-    }
+    if (stale.length) writeJson(PROFILE_KEY, profiles);
     return profiles;
 }
 

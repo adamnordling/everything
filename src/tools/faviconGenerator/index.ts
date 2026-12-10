@@ -1,3 +1,4 @@
+import { readJson, writeJson } from '../../core/storage';
 import { copyText, req, bindDropzone, downloadBlob } from '../../core/dom';
 import { safeHex, safeNum } from '../../core/validate';
 import { DEFAULT_DESIGN, ICONS, PRESETS, buildDesignSvg, type BgType, type DesignState, type IconId } from './builder';
@@ -52,64 +53,53 @@ function loadState(): StoredState {
         design: { ...DEFAULT_DESIGN },
         settings: { ...DEFAULT_SETTINGS }
     };
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return fresh;
-        const parsed: unknown = JSON.parse(raw);
-        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return fresh;
-        const rec = parsed as Record<string, unknown>;
-        const asRecord = (v: unknown): Record<string, unknown> =>
-            typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
-        const d = asRecord(rec['design']);
-        const s = asRecord(rec['settings']);
-        const D = DEFAULT_DESIGN;
-        const S = DEFAULT_SETTINGS;
+    const parsed = readJson(STORAGE_KEY);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return fresh;
+    const rec = parsed as Record<string, unknown>;
+    const asRecord = (v: unknown): Record<string, unknown> =>
+        typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+    const d = asRecord(rec['design']);
+    const s = asRecord(rec['settings']);
+    const D = DEFAULT_DESIGN;
+    const S = DEFAULT_SETTINGS;
 
-        const design: DesignState = {
-            mode: d['mode'] === 'icon' ? 'icon' : 'text',
-            text: safeStr(d['text'], D.text, 3),
-            icon: typeof d['icon'] === 'string' && Object.hasOwn(ICONS, d['icon']) ? (d['icon'] as IconId) : D.icon,
-            bgType: d['bgType'] === 'solid' || d['bgType'] === 'none' ? d['bgType'] : 'gradient',
-            bg1: safeHex(d['bg1'], D.bg1),
-            bg2: safeHex(d['bg2'], D.bg2),
-            angle: safeNum(d['angle'], D.angle, 0, 360),
-            fg: safeHex(d['fg'], D.fg),
-            radius: safeNum(d['radius'], D.radius, 0, 50),
-            glyphSize: safeNum(d['glyphSize'], D.glyphSize, 30, 90),
-            weight: ['600', '700', '800', '900'].includes(String(d['weight']))
-                ? (String(d['weight']) as DesignState['weight'])
-                : D.weight,
-            strokeWidth: safeNum(d['strokeWidth'], D.strokeWidth, 1.5, 3.5)
-        };
-        const settings: FaviconSettings = {
-            folder: sanitizeName(safeStr(s['folder'], S.folder, 48), S.folder),
-            base: sanitizeName(safeStr(s['base'], S.base, 48), S.base),
-            siteName: safeStr(s['siteName'], S.siteName, 60),
-            shortName: safeStr(s['shortName'], S.shortName, 16),
-            theme: safeHex(s['theme'], S.theme),
-            background: safeHex(s['background'], S.background),
-            path: safeStr(s['path'], S.path, 80),
-            padding: safeNum(s['padding'], S.padding, 0, 0.3),
-            maskable: s['maskable'] !== false
-        };
-        return {
-            tab: rec['tab'] === 'upload' ? 'upload' : 'design',
-            colorsTouched: rec['colorsTouched'] === true,
-            design,
-            settings
-        };
-    } catch {
-        return fresh;
-    }
+    const design: DesignState = {
+        mode: d['mode'] === 'icon' ? 'icon' : 'text',
+        text: safeStr(d['text'], D.text, 3),
+        icon: typeof d['icon'] === 'string' && Object.hasOwn(ICONS, d['icon']) ? (d['icon'] as IconId) : D.icon,
+        bgType: d['bgType'] === 'solid' || d['bgType'] === 'none' ? d['bgType'] : 'gradient',
+        bg1: safeHex(d['bg1'], D.bg1),
+        bg2: safeHex(d['bg2'], D.bg2),
+        angle: safeNum(d['angle'], D.angle, 0, 360),
+        fg: safeHex(d['fg'], D.fg),
+        radius: safeNum(d['radius'], D.radius, 0, 50),
+        glyphSize: safeNum(d['glyphSize'], D.glyphSize, 30, 90),
+        weight: ['600', '700', '800', '900'].includes(String(d['weight']))
+            ? (String(d['weight']) as DesignState['weight'])
+            : D.weight,
+        strokeWidth: safeNum(d['strokeWidth'], D.strokeWidth, 1.5, 3.5)
+    };
+    const settings: FaviconSettings = {
+        folder: sanitizeName(safeStr(s['folder'], S.folder, 48), S.folder),
+        base: sanitizeName(safeStr(s['base'], S.base, 48), S.base),
+        siteName: safeStr(s['siteName'], S.siteName, 60),
+        shortName: safeStr(s['shortName'], S.shortName, 16),
+        theme: safeHex(s['theme'], S.theme),
+        background: safeHex(s['background'], S.background),
+        path: safeStr(s['path'], S.path, 80),
+        padding: safeNum(s['padding'], S.padding, 0, 0.3),
+        maskable: s['maskable'] !== false
+    };
+    return {
+        tab: rec['tab'] === 'upload' ? 'upload' : 'design',
+        colorsTouched: rec['colorsTouched'] === true,
+        design,
+        settings
+    };
 }
 
-let isInitialized = false;
-
-export function initFaviconGenerator(): void {
-    const stage = document.getElementById('view-tool-favicon-generator');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
+export function initFaviconGenerator(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     const state = loadState();
     let { tab, design, settings, colorsTouched } = state;
@@ -164,11 +154,7 @@ export function initFaviconGenerator(): void {
     };
 
     const persist = (): void => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ tab, colorsTouched, design, settings }));
-        } catch {
-            // Storage unavailable: settings just won't persist.
-        }
+        writeJson(STORAGE_KEY, { tab, colorsTouched, design, settings });
     };
 
     iconGrid.innerHTML = (Object.keys(ICONS) as IconId[])

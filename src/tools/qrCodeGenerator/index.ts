@@ -1,3 +1,4 @@
+import { readJson, writeJson } from '../../core/storage';
 import { req, loadImage, downloadBlob } from '../../core/dom';
 import { readDimensions } from '../faviconGenerator/export';
 import { validatePixelBounds } from '../imagePdfConverter/security';
@@ -51,38 +52,28 @@ const pick = <T extends string>(v: unknown, allowed: readonly T[], fb: T): T =>
 /** Only appearance is persisted; typed content (Wi-Fi passwords, contacts) never touches storage. */
 function loadStored(): Stored {
     const D = DEFAULT_STORED;
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const p: unknown = raw ? JSON.parse(raw) : null;
-        if (typeof p !== 'object' || p === null || Array.isArray(p)) return structuredClone(D);
-        const r = p as Record<string, unknown>;
-        const s = (typeof r['style'] === 'object' && r['style'] !== null ? r['style'] : {}) as Record<string, unknown>;
-        return {
-            type: pick(r['type'], TYPES, D.type),
-            ecc: pick(r['ecc'], ['L', 'M', 'Q', 'H'] as const, D.ecc),
-            exportSize: Number(pick(String(r['exportSize']), ['256', '512', '1024', '2048'] as const, '1024')),
-            style: {
-                fg: hex(s['fg'], D.style.fg),
-                bg: hex(s['bg'], D.style.bg),
-                transparent: s['transparent'] === true,
-                moduleShape: pick<ModuleShape>(s['moduleShape'], ['square', 'rounded', 'dots'], 'square'),
-                eyeShape: pick<EyeShape>(s['eyeShape'], ['square', 'rounded', 'circle'], 'square'),
-                margin: num(s['margin'], D.style.margin, 0, 8),
-                logoSize: num(s['logoSize'], D.style.logoSize, 10, 26)
-            }
-        };
-    } catch {
-        return structuredClone(D);
-    }
+    const p = readJson(STORAGE_KEY);
+    if (typeof p !== 'object' || p === null || Array.isArray(p)) return structuredClone(D);
+    const r = p as Record<string, unknown>;
+    const s = (typeof r['style'] === 'object' && r['style'] !== null ? r['style'] : {}) as Record<string, unknown>;
+    return {
+        type: pick(r['type'], TYPES, D.type),
+        ecc: pick(r['ecc'], ['L', 'M', 'Q', 'H'] as const, D.ecc),
+        exportSize: Number(pick(String(r['exportSize']), ['256', '512', '1024', '2048'] as const, '1024')),
+        style: {
+            fg: hex(s['fg'], D.style.fg),
+            bg: hex(s['bg'], D.style.bg),
+            transparent: s['transparent'] === true,
+            moduleShape: pick<ModuleShape>(s['moduleShape'], ['square', 'rounded', 'dots'], 'square'),
+            eyeShape: pick<EyeShape>(s['eyeShape'], ['square', 'rounded', 'circle'], 'square'),
+            margin: num(s['margin'], D.style.margin, 0, 8),
+            logoSize: num(s['logoSize'], D.style.logoSize, 10, 26)
+        }
+    };
 }
 
-let isInitialized = false;
-
-export function initQrCodeGenerator(): void {
-    const stage = document.getElementById('view-tool-qr-code-generator');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
+export function initQrCodeGenerator(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     let { type, ecc, exportSize, style } = loadStored();
     let fields: QrFields = { ...EMPTY_FIELDS };
@@ -114,11 +105,7 @@ export function initQrCodeGenerator(): void {
     const logoInput = req<HTMLInputElement>('#qr-logo-input', stage);
 
     const persist = (): void => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({ type, ecc, exportSize, style }));
-        } catch {
-            // Storage unavailable: appearance just won't persist.
-        }
+        writeJson(STORAGE_KEY, { type, ecc, exportSize, style });
     };
 
     const syncControls = (): void => {

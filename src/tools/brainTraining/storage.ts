@@ -1,3 +1,4 @@
+import { readJson, writeJson } from '../../core/storage';
 import type { BrainTrainingState, ModuleId } from './types';
 
 export const BRAIN_TRAINING_STORAGE_KEY = 'everything:brain-training:v1';
@@ -65,75 +66,65 @@ export function loadBrainTrainingState(): BrainTrainingState {
     const yesterdayKey = getYesterdayDateKey();
     const fallback = createDefaultState();
 
-    try {
-        const raw = localStorage.getItem(BRAIN_TRAINING_STORAGE_KEY);
-        if (!raw) return fallback;
-        const parsed: unknown = JSON.parse(raw);
-        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-            return fallback;
-        }
-        const rec = parsed as Partial<BrainTrainingState>;
-        const rawPbs: unknown = rec.pbs;
-        const pbsObj =
-            typeof rawPbs === 'object' && rawPbs !== null && !Array.isArray(rawPbs)
-                ? (rawPbs as Partial<BrainTrainingState['pbs']>)
-                : {};
-        const rawZeta: unknown = pbsObj.zetamacByPreset;
-        const rawTypeModes: unknown = pbsObj.typeRacerBestByMode;
-        const pbs: BrainTrainingState['pbs'] = {
-            ...fallback.pbs,
-            ...pbsObj,
-            zetamacByPreset:
-                typeof rawZeta === 'object' && rawZeta !== null && !Array.isArray(rawZeta)
-                    ? (rawZeta as Record<string, number>)
-                    : {},
-            typeRacerBestByMode:
-                typeof rawTypeModes === 'object' && rawTypeModes !== null && !Array.isArray(rawTypeModes)
-                    ? (rawTypeModes as Record<string, number>)
-                    : {}
-        };
-
-        let streakDays = typeof rec.streakDays === 'number' ? rec.streakDays : 0;
-        const lastCompletedDate = typeof rec.lastCompletedDate === 'string' ? rec.lastCompletedDate : null;
-        if (lastCompletedDate && lastCompletedDate !== todayKey && lastCompletedDate !== yesterdayKey) {
-            streakDays = 0;
-        }
-
-        const isSameDay = rec.today?.date === todayKey;
-        const todayState: BrainTrainingState['today'] =
-            isSameDay && rec.today
-                ? {
-                      date: todayKey,
-                      completed: rec.today.completed,
-                      externalDone: Array.isArray(rec.today.externalDone) ? rec.today.externalDone : [],
-                      circuitElapsedMs: typeof rec.today.circuitElapsedMs === 'number' ? rec.today.circuitElapsedMs : 0,
-                      circuitFinishedAt:
-                          typeof rec.today.circuitFinishedAt === 'number' ? rec.today.circuitFinishedAt : null
-                  }
-                : fallback.today;
-
-        const wordleDaily = rec.wordleDaily && rec.wordleDaily.date === todayKey ? rec.wordleDaily : null;
-
-        return {
-            streakDays,
-            lastCompletedDate,
-            fastestCircuitMs: typeof rec.fastestCircuitMs === 'number' ? rec.fastestCircuitMs : null,
-            autoAdvance: typeof rec.autoAdvance === 'boolean' ? rec.autoAdvance : false,
-            pbs,
-            today: todayState,
-            wordleDaily
-        };
-    } catch {
+    const parsed = readJson(BRAIN_TRAINING_STORAGE_KEY);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
         return fallback;
     }
+    const rec = parsed as Partial<BrainTrainingState>;
+    const rawPbs: unknown = rec.pbs;
+    const pbsObj =
+        typeof rawPbs === 'object' && rawPbs !== null && !Array.isArray(rawPbs)
+            ? (rawPbs as Partial<BrainTrainingState['pbs']>)
+            : {};
+    const rawZeta: unknown = pbsObj.zetamacByPreset;
+    const rawTypeModes: unknown = pbsObj.typeRacerBestByMode;
+    const pbs: BrainTrainingState['pbs'] = {
+        ...fallback.pbs,
+        ...pbsObj,
+        zetamacByPreset:
+            typeof rawZeta === 'object' && rawZeta !== null && !Array.isArray(rawZeta)
+                ? (rawZeta as Record<string, number>)
+                : {},
+        typeRacerBestByMode:
+            typeof rawTypeModes === 'object' && rawTypeModes !== null && !Array.isArray(rawTypeModes)
+                ? (rawTypeModes as Record<string, number>)
+                : {}
+    };
+
+    let streakDays = typeof rec.streakDays === 'number' ? rec.streakDays : 0;
+    const lastCompletedDate = typeof rec.lastCompletedDate === 'string' ? rec.lastCompletedDate : null;
+    if (lastCompletedDate && lastCompletedDate !== todayKey && lastCompletedDate !== yesterdayKey) {
+        streakDays = 0;
+    }
+
+    const isSameDay = rec.today?.date === todayKey;
+    const todayState: BrainTrainingState['today'] =
+        isSameDay && rec.today
+            ? {
+                  date: todayKey,
+                  completed: rec.today.completed,
+                  externalDone: Array.isArray(rec.today.externalDone) ? rec.today.externalDone : [],
+                  circuitElapsedMs: typeof rec.today.circuitElapsedMs === 'number' ? rec.today.circuitElapsedMs : 0,
+                  circuitFinishedAt:
+                      typeof rec.today.circuitFinishedAt === 'number' ? rec.today.circuitFinishedAt : null
+              }
+            : fallback.today;
+
+    const wordleDaily = rec.wordleDaily && rec.wordleDaily.date === todayKey ? rec.wordleDaily : null;
+
+    return {
+        streakDays,
+        lastCompletedDate,
+        fastestCircuitMs: typeof rec.fastestCircuitMs === 'number' ? rec.fastestCircuitMs : null,
+        autoAdvance: typeof rec.autoAdvance === 'boolean' ? rec.autoAdvance : false,
+        pbs,
+        today: todayState,
+        wordleDaily
+    };
 }
 
 export function saveBrainTrainingState(state: BrainTrainingState): void {
-    try {
-        localStorage.setItem(BRAIN_TRAINING_STORAGE_KEY, JSON.stringify(state));
-    } catch {
-        // Ignore quota limits
-    }
+    writeJson(BRAIN_TRAINING_STORAGE_KEY, state);
 }
 
 export function formatDurationMs(ms: number): string {

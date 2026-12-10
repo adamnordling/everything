@@ -37,18 +37,8 @@ interface StandardDrillHandle {
     stop: () => void;
 }
 
-let isInitialized = false;
-
-export function initBrainTraining(): void {
-    const stage = document.getElementById('view-tool-brain-training');
-    if (!stage) return;
-
-    if (isInitialized) return;
-    isInitialized = true;
-
-    if (!stage.hasChildNodes()) {
-        stage.innerHTML = template;
-    }
+export function initBrainTraining(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     const state: BrainTrainingState = loadBrainTrainingState();
 

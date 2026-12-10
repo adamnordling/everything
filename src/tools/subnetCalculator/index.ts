@@ -71,13 +71,8 @@ const blockRow = (b: Block): string[] => {
     ];
 };
 
-let isInitialized = false;
-
-export function initSubnetCalculator(): void {
-    const stage = document.getElementById('view-tool-subnet-calculator');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
+export function initSubnetCalculator(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     const tabs = stage.querySelectorAll<HTMLButtonElement>('#sc-tabs button');
     const panes = stage.querySelectorAll<HTMLElement>('.sc-studio > [data-pane]');

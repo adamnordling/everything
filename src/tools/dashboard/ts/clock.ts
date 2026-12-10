@@ -2,6 +2,8 @@
 // ACCURATE TIMEZONE CONVERTER & CHRONOMETRY STATION (STRICT TYPESCRIPT)
 // =============================================================================
 
+import { readText } from '../../../core/storage';
+
 export interface TimezoneOption {
     label: string;
     shortLabel: string;
@@ -226,13 +228,13 @@ export function initClockAndConverter(): () => void {
         const now = new Date();
         const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: activeTz });
         const render = (target: HTMLElement, label: string, todayKey: string, nextKey: string): void => {
-            const today = localStorage.getItem(todayKey);
+            const today = readText(todayKey);
             if (!today) {
                 target.textContent = 'Awaiting solar data...';
                 return;
             }
             const todayDate = new Date(today);
-            const next = localStorage.getItem(nextKey);
+            const next = readText(nextKey);
             const upcoming = todayDate > now ? todayDate : next ? new Date(next) : null;
             if (!upcoming || upcoming < now) {
                 target.textContent = `${label} was at ${fmt.format(todayDate)}`;

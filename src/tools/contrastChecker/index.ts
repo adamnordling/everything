@@ -70,13 +70,8 @@ function passing(fg: Rgb, bg: Rgb): Rgb | null {
     return null;
 }
 
-let isInitialized = false;
-
-export function initContrastChecker(): void {
-    const stage = document.getElementById('view-tool-contrast-checker');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
+export function initContrastChecker(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
     interface Field {
         text: HTMLInputElement;

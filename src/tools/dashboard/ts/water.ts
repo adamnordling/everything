@@ -1,3 +1,5 @@
+import { readJson, writeJson } from '../../../core/storage';
+
 const WATER_STORAGE_KEY = 'everything:water:v1';
 const DISPLAY_GLASS_COUNT = 8;
 
@@ -60,34 +62,24 @@ export function initWater(): () => void {
     const loadState = (): WaterState => {
         const today = getLocalDateKey();
         const fallback: WaterState = { date: today, goalMl: 4000, pours: [] };
-        try {
-            const raw = localStorage.getItem(WATER_STORAGE_KEY);
-            if (!raw) return fallback;
-            const parsed: unknown = JSON.parse(raw);
-            if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return fallback;
-            const rec = parsed as Partial<WaterState>;
-            const goalMl =
-                typeof rec.goalMl === 'number' && Number.isFinite(rec.goalMl)
-                    ? Math.max(500, Math.min(10000, rec.goalMl))
-                    : 4000;
-            const pours =
-                rec.date === today && Array.isArray(rec.pours)
-                    ? rec.pours.filter((n): n is number => typeof n === 'number' && n > 0)
-                    : [];
-            return { date: today, goalMl, pours };
-        } catch {
-            return fallback;
-        }
+        const parsed = readJson(WATER_STORAGE_KEY);
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return fallback;
+        const rec = parsed as Partial<WaterState>;
+        const goalMl =
+            typeof rec.goalMl === 'number' && Number.isFinite(rec.goalMl)
+                ? Math.max(500, Math.min(10000, rec.goalMl))
+                : 4000;
+        const pours =
+            rec.date === today && Array.isArray(rec.pours)
+                ? rec.pours.filter((n): n is number => typeof n === 'number' && n > 0)
+                : [];
+        return { date: today, goalMl, pours };
     };
 
     const state = loadState();
 
     const persist = (): void => {
-        try {
-            localStorage.setItem(WATER_STORAGE_KEY, JSON.stringify(state));
-        } catch {
-            // Storage quota safe
-        }
+        writeJson(WATER_STORAGE_KEY, state);
     };
 
     const syncMidnightReset = (): void => {

@@ -1,3 +1,5 @@
+import { readText, writeText } from '../../../core/storage';
+
 // =============================================================================
 // WEATHER SUITE WITH ACCURATE WMO CONDITIONS, DAY/NIGHT ICONS & WORLD MAP
 // =============================================================================
@@ -188,9 +190,9 @@ export function initWeather(): void {
     const lonInput = document.getElementById('coord-lon-input') as HTMLInputElement | null;
     const nameInput = document.getElementById('coord-name-input') as HTMLInputElement | null;
 
-    let lat = parseFloat(localStorage.getItem('everything:weather:lat:v1') || '59.3293');
-    let lon = parseFloat(localStorage.getItem('everything:weather:lon:v1') || '18.0686');
-    let locName = localStorage.getItem('everything:weather:city:v1') || 'Stockholm, SE';
+    let lat = parseFloat(readText('everything:weather:lat:v1') || '59.3293');
+    let lon = parseFloat(readText('everything:weather:lon:v1') || '18.0686');
+    let locName = readText('everything:weather:city:v1') || 'Stockholm, SE';
 
     if (locPill) locPill.textContent = locName;
 
@@ -301,9 +303,9 @@ export function initWeather(): void {
         const newCity = nameInput?.value.trim() || `${newLat.toFixed(2)}, ${newLon.toFixed(2)}`;
 
         if (!isNaN(newLat) && !isNaN(newLon)) {
-            localStorage.setItem('everything:weather:lat:v1', String(newLat));
-            localStorage.setItem('everything:weather:lon:v1', String(newLon));
-            localStorage.setItem('everything:weather:city:v1', newCity);
+            writeText('everything:weather:lat:v1', String(newLat));
+            writeText('everything:weather:lon:v1', String(newLon));
+            writeText('everything:weather:city:v1', newCity);
 
             lat = newLat;
             lon = newLon;
@@ -352,12 +354,12 @@ export function initWeather(): void {
             const data = (await res.json()) as WxResponse;
 
             if (data.daily.sunset[0]) {
-                localStorage.setItem('everything:weather:sunset:v1', data.daily.sunset[0]);
-                if (data.daily.sunrise[0]) localStorage.setItem('everything:weather:sunrise:v1', data.daily.sunrise[0]);
+                writeText('everything:weather:sunset:v1', data.daily.sunset[0]);
+                if (data.daily.sunrise[0]) writeText('everything:weather:sunrise:v1', data.daily.sunrise[0]);
                 if (data.daily.sunrise[1])
-                    localStorage.setItem('everything:weather:sunrise-next:v1', data.daily.sunrise[1]);
+                    writeText('everything:weather:sunrise-next:v1', data.daily.sunrise[1]);
                 if (data.daily.sunset[1])
-                    localStorage.setItem('everything:weather:sunset-next:v1', data.daily.sunset[1]);
+                    writeText('everything:weather:sunset-next:v1', data.daily.sunset[1]);
                 window.dispatchEvent(new CustomEvent('sunset-updated'));
             }
 

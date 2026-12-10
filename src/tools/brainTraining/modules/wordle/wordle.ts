@@ -1,3 +1,4 @@
+import { readJson, removeKey, writeJson } from '../../../../core/storage';
 import { getTodayDateKey } from '../../storage';
 import type { ModuleCallbacks, WordleDailyProgress } from '../../types';
 import { EN_ANSWERS, EN_VALID_SET, SV_ANSWERS, SV_VALID_SET, type WordleLang } from './wordleDictionary';
@@ -70,39 +71,29 @@ function statePriority(st: TileState | undefined): number {
 
 function loadLangDailyMap(): Partial<Record<WordleLang, WordleDailyProgress>> {
     const todayKey = getTodayDateKey();
-    try {
-        const raw = localStorage.getItem(DAILY_BY_LANG_KEY);
-        if (!raw) return {};
-        const parsed: unknown = JSON.parse(raw);
-        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
-        const obj = parsed as Record<string, unknown>;
-        const out: Partial<Record<WordleLang, WordleDailyProgress>> = {};
-        (['en', 'sv'] as const).forEach(lang => {
-            const entry = obj[lang];
-            if (typeof entry === 'object' && entry !== null && !Array.isArray(entry)) {
-                const rec = entry as Partial<WordleDailyProgress>;
-                if (rec.date === todayKey && typeof rec.target === 'string' && Array.isArray(rec.guesses)) {
-                    out[lang] = {
-                        date: todayKey,
-                        target: rec.target,
-                        guesses: rec.guesses.filter((g): g is string => typeof g === 'string'),
-                        status: rec.status === 'won' || rec.status === 'lost' ? rec.status : 'playing'
-                    };
-                }
+    const parsed = readJson(DAILY_BY_LANG_KEY);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
+    const obj = parsed as Record<string, unknown>;
+    const out: Partial<Record<WordleLang, WordleDailyProgress>> = {};
+    (['en', 'sv'] as const).forEach(lang => {
+        const entry = obj[lang];
+        if (typeof entry === 'object' && entry !== null && !Array.isArray(entry)) {
+            const rec = entry as Partial<WordleDailyProgress>;
+            if (rec.date === todayKey && typeof rec.target === 'string' && Array.isArray(rec.guesses)) {
+                out[lang] = {
+                    date: todayKey,
+                    target: rec.target,
+                    guesses: rec.guesses.filter((g): g is string => typeof g === 'string'),
+                    status: rec.status === 'won' || rec.status === 'lost' ? rec.status : 'playing'
+                };
             }
-        });
-        return out;
-    } catch {
-        return {};
-    }
+        }
+    });
+    return out;
 }
 
 function saveLangDailyMap(map: Partial<Record<WordleLang, WordleDailyProgress>>): void {
-    try {
-        localStorage.setItem(DAILY_BY_LANG_KEY, JSON.stringify(map));
-    } catch {
-        // Ignore quota errors
-    }
+    writeJson(DAILY_BY_LANG_KEY, map);
 }
 
 export function mountWordle(
@@ -637,11 +628,7 @@ export function mountWordle(
         resetToday: (): void => {
             dailyMap.en = undefined;
             dailyMap.sv = undefined;
-            try {
-                localStorage.removeItem(DAILY_BY_LANG_KEY);
-            } catch {
-                // Ignore storage errors
-            }
+            removeKey(DAILY_BY_LANG_KEY);
             callbacks.getState().wordleDaily = null;
             if (mode === 'daily') {
                 loadDailyState();

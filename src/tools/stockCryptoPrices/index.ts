@@ -1,3 +1,4 @@
+import { readRecord, readText, removeKey, writeJson, writeText } from '../../core/storage';
 import { el, req } from '../../core/dom';
 import {
     CURRENCIES,
@@ -50,23 +51,6 @@ const SOURCES: Record<Kind, [string, string]> = {
     fx: ['Frankfurter (European Central Bank)', 'https://frankfurter.dev']
 };
 
-function readStorage(key: string): string {
-    try {
-        return localStorage.getItem(key) ?? '';
-    } catch {
-        return '';
-    }
-}
-
-function writeStorage(key: string, value: string): void {
-    try {
-        if (value) localStorage.setItem(key, value);
-        else localStorage.removeItem(key);
-    } catch {
-        // Storage unavailable: the choice lasts for this visit
-    }
-}
-
 function loadSaved(): Saved {
     const saved: Saved = {
         tab: 'overview',
@@ -74,18 +58,14 @@ function loadSaved(): Saved {
         stars: ['stock:NVDA', 'bitcoin', 'ethereum', 'USD', 'EUR'],
         stocks: { ...POPULAR_STOCKS }
     };
-    try {
-        const raw = JSON.parse(readStorage(STORAGE_KEY) || '{}') as Partial<Saved>;
-        saved.tab = TABS.find(t => t === raw.tab) ?? saved.tab;
-        if (raw.money && raw.money in CURRENCIES) saved.money = raw.money;
-        if (Array.isArray(raw.stars)) saved.stars = raw.stars.filter(s => typeof s === 'string');
-        if (raw.stocks) {
-            saved.stocks = Object.fromEntries(
-                Object.entries(raw.stocks).filter(([, name]) => typeof name === 'string')
-            );
-        }
-    } catch {
-        // Unreadable storage: start from the defaults
+    const raw = readRecord(STORAGE_KEY) as Partial<Saved>;
+    saved.tab = TABS.find(t => t === raw.tab) ?? saved.tab;
+    if (raw.money && raw.money in CURRENCIES) saved.money = raw.money;
+    if (Array.isArray(raw.stars)) saved.stars = raw.stars.filter(s => typeof s === 'string');
+    if (raw.stocks) {
+        saved.stocks = Object.fromEntries(
+            Object.entries(raw.stocks).filter(([, name]) => typeof name === 'string')
+        );
     }
     return saved;
 }
@@ -147,17 +127,11 @@ const button = (className: string, text: string, onClick: () => void): HTMLButto
     return node;
 };
 
-let isInitialized = false;
+export function initStockCryptoPrices(root: HTMLElement): void {
+    root.innerHTML = template;
 
-export function initStockCryptoPrices(): void {
-    const stage = document.getElementById('view-tool-stock-crypto-prices');
-    if (!stage || isInitialized) return;
-    isInitialized = true;
-    if (!stage.hasChildNodes()) stage.innerHTML = template;
-
-    const root: HTMLElement = stage;
     const saved = loadSaved();
-    let apiKey = readStorage(API_KEY);
+    let apiKey = readText(API_KEY) ?? '';
     const cache = new Map<string, Entry>();
     const pending = new Map<string, Promise<Entry>>();
     const failed = new Map<Kind, string>();
@@ -179,7 +153,7 @@ export function initStockCryptoPrices(): void {
     currency.value = saved.money;
 
     const persist = (): void => {
-        writeStorage(STORAGE_KEY, JSON.stringify(saved));
+        writeJson(STORAGE_KEY, saved);
     };
 
     /** What the current tab shows; stocks only once there is a key. */
@@ -554,7 +528,8 @@ export function initStockCryptoPrices(): void {
 
     const setKey = (value: string): void => {
         apiKey = value;
-        writeStorage(API_KEY, value);
+        if (value) writeText(API_KEY, value);
+        else removeKey(API_KEY);
         forgetStocks();
         void load();
     };

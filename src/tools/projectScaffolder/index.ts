@@ -1,3 +1,4 @@
+import { readRecord, writeJson } from '../../core/storage';
 import { copyText, escapeHtml } from '../../core/dom';
 import { initCommentStudio } from './commentStudio';
 import {
@@ -28,35 +29,13 @@ const STORAGE_KEY = 'everything:project-scaffolder:v1';
 type ScaffolderSectionId = 'scaffolder' | 'explorer' | 'ide' | 'comments';
 const HB_SECTION_ORDER: ScaffolderSectionId[] = ['scaffolder', 'explorer', 'ide', 'comments'];
 
-let isInitialized = false;
+export function initProjectScaffolder(stage: HTMLElement): void {
+    stage.innerHTML = template;
 
-export function initProjectScaffolder(): void {
-    const stage = document.getElementById('view-tool-project-scaffolder');
-    if (!stage) return;
-
-    if (isInitialized) return;
-    isInitialized = true;
-
-    if (!stage.hasChildNodes()) {
-        stage.innerHTML = template;
-    }
-
-    let state: ScaffolderState = getDefaultState();
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-        try {
-            state = { ...getDefaultState(), ...(JSON.parse(saved) as Partial<ScaffolderState>) };
-        } catch {
-            // Keep default
-        }
-    }
+    const state: ScaffolderState = { ...getDefaultState(), ...(readRecord(STORAGE_KEY) as Partial<ScaffolderState>) };
 
     const persist = (): void => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch {
-            // Storage safe
-        }
+        writeJson(STORAGE_KEY, state);
     };
 
     const nameInput = document.getElementById('ps-input-project-name') as HTMLInputElement | null;

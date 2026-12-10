@@ -1,3 +1,4 @@
+import { readText, writeText } from '../../../core/storage';
 import { downloadBlob } from '../../../core/dom';
 import { toolName } from '../../../core/tools';
 // =============================================================================
@@ -129,7 +130,7 @@ export function initBackup(): void {
         const source = mode === 'import' ? loaded : null;
         const out: Record<string, string> = {};
         selectedKeys().forEach(k => {
-            const v = source ? source[k] : localStorage.getItem(k);
+            const v = source ? source[k] : readText(k);
             if (typeof v === 'string') out[k] = v;
         });
         return out;
@@ -287,16 +288,18 @@ export function initBackup(): void {
         if (mode === 'import') {
             const data = loaded;
             if (!data) return;
-            keys.forEach(k => {
-                if (k in data) localStorage.setItem(k, data[k]);
-            });
+            const saved = keys.map(k => !(k in data) || writeText(k, data[k]));
+            if (saved.includes(false)) {
+                setStatus('This browser could not store all of it: storage is full or blocked.', true);
+                return;
+            }
             window.location.reload();
             return;
         }
 
         const payload: Record<string, string> = {};
         keys.forEach(k => {
-            const v = localStorage.getItem(k);
+            const v = readText(k);
             if (v !== null) payload[k] = v;
         });
         downloadBlob(
