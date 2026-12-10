@@ -29,7 +29,10 @@ export function initTooltips(root: HTMLElement): void {
         tip.textContent = node.dataset['tip'] ?? '';
 
         const box = node.getBoundingClientRect();
-        const left = Math.max(8, Math.min(box.left + (box.width - tip.offsetWidth) / 2, window.innerWidth - tip.offsetWidth - 8));
+        const left = Math.max(
+            8,
+            Math.min(box.left + (box.width - tip.offsetWidth) / 2, window.innerWidth - tip.offsetWidth - 8)
+        );
         const above = box.bottom + 8 + tip.offsetHeight > window.innerHeight;
         tip.style.left = `${left}px`;
         tip.style.top = `${above ? box.top - tip.offsetHeight - 8 : box.bottom + 8}px`;

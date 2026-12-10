@@ -174,10 +174,11 @@ export function initYoutube(): void {
     /** Seconds from "90", "1:30", "01:02:03" or "1h2m3s"; null when it is none of those. */
     function parseTimeStringToSeconds(timeStr: string): number | null {
         const clean = timeStr.trim().toLowerCase();
-        if (/^\d+(:\d{1,2}){0,2}$/.test(clean)) return clean.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
+        if (/^\d+(:\d{1,2}){0,2}$/.test(clean))
+            return clean.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
         const units = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(clean);
         if (!clean || !units) return null;
-        return Number(units[1] ?? 0) * 3600 + Number(units[2] ?? 0) * 60 + Number(units[3] ?? 0);
+        return Number(units[1] || 0) * 3600 + Number(units[2] || 0) * 60 + Number(units[3] || 0);
     }
 
     /** The chosen range, or null when a time cannot be read or the end is not after the start. */
@@ -313,7 +314,8 @@ export function initYoutube(): void {
         const flags: string[] = [];
 
         if (format === 'mp4') flags.push(`-S "${res},vcodec:h264,acodec:aac"`);
-        else if (format === 'webm') flags.push(`-S "${res},vcodec:vp9,acodec:opus"`, '-f "bv*[ext=webm]+ba[ext=webm]/b[ext=webm]"');
+        else if (format === 'webm')
+            flags.push(`-S "${res},vcodec:vp9,acodec:opus"`, '-f "bv*[ext=webm]+ba[ext=webm]/b[ext=webm]"');
         else flags.push(`-S "${res}"`);
 
         flags.push(`--merge-output-format ${format}`);
@@ -337,7 +339,8 @@ export function initYoutube(): void {
 
         // Shown instead of a command that would do the wrong thing
         if (state.timeTrimEnabled && !range) return '# Fix the clip times: the end must be after the start';
-        if (isPl && last > 0 && last < first) return '# Fix the playlist numbers: the last must not be before the first';
+        if (isPl && last > 0 && last < first)
+            return '# Fix the playlist numbers: the last must not be before the first';
 
         const flags: string[] = ['-P "~/Downloads"', '--trim-filenames 150'];
         // Clips of one video would otherwise share a name, and the second would be skipped

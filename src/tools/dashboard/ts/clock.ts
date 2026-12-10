@@ -20,8 +20,18 @@ export const TIMEZONES: TimezoneOption[] = [
     { label: 'Central European (CET / CEST)', shortLabel: 'CET / CEST', zone: 'Europe/Stockholm', code: 'CET/CEST' },
     { label: 'India Standard Time (IST)', shortLabel: 'IST (India)', zone: 'Asia/Kolkata', code: 'IST' },
     { label: 'Japan / Korea (JST / KST)', shortLabel: 'JST / KST (Tokyo)', zone: 'Asia/Tokyo', code: 'JST/KST' },
-    { label: 'Australian Eastern (AEST / AEDT)', shortLabel: 'AEST / AEDT (Sydney)', zone: 'Australia/Sydney', code: 'Sydney' },
-    { label: 'New Zealand (NZST / NZDT)', shortLabel: 'NZST / NZDT (Auckland)', zone: 'Pacific/Auckland', code: 'Auckland' }
+    {
+        label: 'Australian Eastern (AEST / AEDT)',
+        shortLabel: 'AEST / AEDT (Sydney)',
+        zone: 'Australia/Sydney',
+        code: 'Sydney'
+    },
+    {
+        label: 'New Zealand (NZST / NZDT)',
+        shortLabel: 'NZST / NZDT (Auckland)',
+        zone: 'Pacific/Auckland',
+        code: 'Auckland'
+    }
 ];
 
 const US_12H_ZONES = new Set(['America/Los_Angeles', 'America/Denver', 'America/Chicago', 'America/New_York']);

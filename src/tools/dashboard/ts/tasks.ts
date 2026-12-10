@@ -581,7 +581,8 @@ export function initTasks(
             return;
         }
 
-        const now = new Date();        const todayKey = getTodayKey(now);
+        const now = new Date();
+        const todayKey = getTodayKey(now);
 
         const timedEntries = habits
             .map(h => ({ id: h.id, title: h.title, ts: h.completedAt?.[todayKey] }))

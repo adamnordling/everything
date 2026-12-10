@@ -18,10 +18,18 @@
     <form class="mk-key" id="mk-key-form" hidden>
         <p>
             US stocks need your own free key from
-            <a href="https://finnhub.io/register" target="_blank" rel="noopener">Finnhub</a>. It stays in this
-            browser and is only sent to Finnhub.
+            <a href="https://finnhub.io/register" target="_blank" rel="noopener">Finnhub</a>. It stays in this browser
+            and is only sent to Finnhub.
         </p>
-        <input type="password" class="mk-search" id="mk-key" placeholder="API key" aria-label="Finnhub API key" autocomplete="off" required />
+        <input
+            type="password"
+            class="mk-search"
+            id="mk-key"
+            placeholder="API key"
+            aria-label="Finnhub API key"
+            autocomplete="off"
+            required
+        />
         <button type="submit" class="btn-action-pill">Save key</button>
     </form>
 
@@ -60,7 +68,9 @@
                 <th class="mk-name"><button type="button" data-sort="rank">Name</button></th>
                 <th><button type="button" data-sort="price">Price</button></th>
                 <th id="mk-day-head"><button type="button" data-sort="day">Day</button></th>
-                <th class="mk-wide"><button type="button" data-sort="period" id="mk-period-head">7 days</button></th>
+                <th class="mk-wide mk-period">
+                    <button type="button" data-sort="period" id="mk-period-head">7 days</button>
+                </th>
                 <th class="mk-wide mk-chart">Chart</th>
                 <th class="mk-wide mk-cap"><button type="button" data-sort="cap">Market value</button></th>
             </tr>

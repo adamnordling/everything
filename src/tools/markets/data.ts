@@ -179,6 +179,8 @@ export const POPULAR_STOCKS: Record<string, string> = {
     INTC: 'Intel'
 };
 
+type Profiles = Partial<Record<string, Profile>>;
+
 interface Profile {
     at: number;
     logo?: string;
@@ -189,10 +191,10 @@ interface Profile {
 const finnhub = <T>(path: string, key: string): Promise<T> =>
     getJson<T>(`${FINNHUB}/${path}&token=${encodeURIComponent(key)}`);
 
-async function fetchProfiles(symbols: string[], key: string): Promise<Record<string, Profile>> {
-    let profiles: Record<string, Profile> = {};
+async function fetchProfiles(symbols: string[], key: string): Promise<Profiles> {
+    let profiles: Profiles = {};
     try {
-        profiles = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? '{}') as Record<string, Profile>;
+        profiles = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? '{}') as Profiles;
     } catch {
         // Unreadable: ask again
     }

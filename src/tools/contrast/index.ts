@@ -78,7 +78,13 @@ export function initContrast(): void {
     isInitialized = true;
     if (!stage.hasChildNodes()) stage.innerHTML = template;
 
-    const field = (role: 'fg' | 'bg') => {
+    interface Field {
+        text: HTMLInputElement;
+        picker: HTMLInputElement;
+        eye: HTMLButtonElement;
+        formats: HTMLElement;
+    }
+    const field = (role: 'fg' | 'bg'): Field => {
         const root = req(`[data-role="${role}"]`, stage);
         return {
             text: req<HTMLInputElement>('.cc-text', root),
@@ -98,7 +104,9 @@ export function initContrast(): void {
             ...[hex(rgb), `rgb(${rgb.join(' ')})`, hsl(rgb)].map(value => {
                 const chip = el('button', 'btn-text-link', value);
                 chip.type = 'button';
-                chip.addEventListener('click', () => { copyText(value, chip); });
+                chip.addEventListener('click', () => {
+                    copyText(value, chip);
+                });
                 return chip;
             })
         );

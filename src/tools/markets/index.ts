@@ -80,7 +80,9 @@ function loadSaved(): Saved {
         if (raw.money && raw.money in CURRENCIES) saved.money = raw.money;
         if (Array.isArray(raw.stars)) saved.stars = raw.stars.filter(s => typeof s === 'string');
         if (raw.stocks) {
-            saved.stocks = Object.fromEntries(Object.entries(raw.stocks).filter(([, name]) => typeof name === 'string'));
+            saved.stocks = Object.fromEntries(
+                Object.entries(raw.stocks).filter(([, name]) => typeof name === 'string')
+            );
         }
     } catch {
         // Unreadable storage: start from the defaults
@@ -171,10 +173,14 @@ export function initMarkets(): void {
     const keyForm = req<HTMLFormElement>('#mk-key-form', root);
 
     const currency = req<HTMLSelectElement>('#mk-money', root);
-    currency.replaceChildren(...Object.entries(CURRENCIES).map(([code, name]) => new Option(`${code} · ${name}`, code)));
+    currency.replaceChildren(
+        ...Object.entries(CURRENCIES).map(([code, name]) => new Option(`${code} · ${name}`, code))
+    );
     currency.value = saved.money;
 
-    const persist = (): void => { writeStorage(STORAGE_KEY, JSON.stringify(saved)); };
+    const persist = (): void => {
+        writeStorage(STORAGE_KEY, JSON.stringify(saved));
+    };
 
     /** What the current tab shows; stocks only once there is a key. */
     const kinds = (): Kind[] => {
@@ -308,7 +314,13 @@ export function initMarkets(): void {
         const columns: Array<[string, Asset[]]> = [
             ['Stocks: biggest moves', largest('stock')],
             ['Crypto: up the most', coins.filter(a => a.day > 0).slice(0, 5)],
-            ['Crypto: down the most', coins.filter(a => a.day < 0).slice(-5).reverse()],
+            [
+                'Crypto: down the most',
+                coins
+                    .filter(a => a.day < 0)
+                    .slice(-5)
+                    .reverse()
+            ],
             ['Currencies: biggest moves', largest('fx')]
         ];
         into.replaceChildren(
@@ -358,7 +370,7 @@ export function initMarkets(): void {
         if (a.kind === 'stock') {
             cell.append(
                 button('btn-text-link mk-remove', 'Remove from the stock list', () => {
-                    delete saved.stocks[a.symbol];
+                    saved.stocks = Object.fromEntries(Object.entries(saved.stocks).filter(([s]) => s !== a.symbol));
                     saved.stars = saved.stars.filter(s => s !== a.id);
                     persist();
                     forgetStocks();
@@ -401,7 +413,10 @@ export function initMarkets(): void {
             const assets = saved.tab === 'overview' && kinds().includes(kind) ? entry(kind)?.assets : undefined;
             // A map needs its size, so it is shown before it is drawn
             req(block, root).hidden = !assets;
-            if (assets) renderHeatmap(req(map, root), assets, price, id => { openOn(tab, id); });
+            if (assets)
+                renderHeatmap(req(map, root), assets, price, id => {
+                    openOn(tab, id);
+                });
         }
     }
 
@@ -484,7 +499,6 @@ export function initMarkets(): void {
         );
         // The longer period means something different per kind, so the mixed list leaves it out
         toggle('.mk-period', !overview);
-        req('#mk-period-head', root).closest('th')!.hidden = overview;
         // The free stock key has no price history, so there is nothing to draw
         toggle('.mk-chart', tab !== 'stocks');
         toggle('.mk-cap', tab === 'crypto' || tab === 'stocks');
@@ -524,7 +538,9 @@ export function initMarkets(): void {
                 found.replaceChildren(
                     ...(results.length
                         ? results.map(r =>
-                              button('preset-chip-btn', `+ ${r.symbol} ${r.name}`, () => { addStock(r.symbol, r.name); })
+                              button('preset-chip-btn', `+ ${r.symbol} ${r.name}`, () => {
+                                  addStock(r.symbol, r.name);
+                              })
                           )
                         : [el('span', 'mk-status', 'No US stock found.')])
                 );
@@ -548,7 +564,9 @@ export function initMarkets(): void {
         setKey(input.value.trim());
         input.value = '';
     });
-    req('#mk-forget', root).addEventListener('click', () => { setKey(''); });
+    req('#mk-forget', root).addEventListener('click', () => {
+        setKey('');
+    });
 
     // ---- other events ----
 

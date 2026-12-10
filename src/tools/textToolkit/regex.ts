@@ -91,11 +91,17 @@ export function initRegex(stage: HTMLElement): void {
     };
 
     const soon = debounce(run, 150);
-    [pattern, text, replacement].forEach(field => { field.addEventListener('input', soon); });
-    flags.forEach(flag => { flag.addEventListener('change', run); });
+    [pattern, text, replacement].forEach(field => {
+        field.addEventListener('input', soon);
+    });
+    flags.forEach(flag => {
+        flag.addEventListener('change', run);
+    });
 
     const copy = req('#tx-re-copy', stage);
-    copy.addEventListener('click', () => { copyText(replaced.value, copy); });
+    copy.addEventListener('click', () => {
+        copyText(replaced.value, copy);
+    });
 
     const examples = req('#tx-re-examples', stage);
     for (const [name, [source, sample]] of Object.entries(EXAMPLES)) {

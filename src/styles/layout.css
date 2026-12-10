@@ -760,7 +760,14 @@
     .app-workstation-footer {
         background: var(--bg-footer);
         border-top: 1px solid;
-        border-image: linear-gradient(to right, transparent, var(--border-bold) 30%, var(--border-bold) 70%, transparent) 1;
+        border-image: linear-gradient(
+                to right,
+                transparent,
+                var(--border-bold) 30%,
+                var(--border-bold) 70%,
+                transparent
+            )
+            1;
         padding: 20px 0 16px 0;
         width: 100%;
         z-index: 1;

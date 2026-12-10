@@ -3,7 +3,8 @@
         <div>
             <h1>Text Toolkit</h1>
             <p class="tool-sub">
-                Word counter, Lorem Ipsum, case converter, text cleanup, diff and regex tester. Your text never leaves the browser.
+                Word counter, Lorem Ipsum, case converter, text cleanup, diff and regex tester. Your text never leaves
+                the browser.
             </p>
         </div>
         <div class="tool-tabs" id="tx-tabs" role="tablist">
@@ -168,20 +169,49 @@
     <div class="tx-tab" data-pane="regex" hidden>
         <div class="card tx-panel">
             <span class="tx-label-top">PATTERN (JAVASCRIPT)</span>
-            <input id="tx-re-pattern" class="input-field tx-re-input" spellcheck="false" autocomplete="off" aria-label="Pattern" placeholder="\d{4}-\d{2}" />
+            <input
+                id="tx-re-pattern"
+                class="input-field tx-re-input"
+                spellcheck="false"
+                autocomplete="off"
+                aria-label="Pattern"
+                placeholder="\d{4}-\d{2}"
+            />
             <div class="tx-actions tx-re-flags">
-                <label class="feature-toggle-label"><input type="checkbox" class="task-check-custom" data-flag="g" checked /><span>All matches (g)</span></label>
-                <label class="feature-toggle-label"><input type="checkbox" class="task-check-custom" data-flag="i" /><span>Ignore case (i)</span></label>
-                <label class="feature-toggle-label"><input type="checkbox" class="task-check-custom" data-flag="m" /><span>Per line (m)</span></label>
-                <label class="feature-toggle-label"><input type="checkbox" class="task-check-custom" data-flag="s" /><span>Dot matches newline (s)</span></label>
-                <label class="feature-toggle-label"><input type="checkbox" class="task-check-custom" data-flag="u" /><span>Unicode (u)</span></label>
+                <label class="feature-toggle-label"
+                    ><input type="checkbox" class="task-check-custom" data-flag="g" checked /><span
+                        >All matches (g)</span
+                    ></label
+                >
+                <label class="feature-toggle-label"
+                    ><input type="checkbox" class="task-check-custom" data-flag="i" /><span
+                        >Ignore case (i)</span
+                    ></label
+                >
+                <label class="feature-toggle-label"
+                    ><input type="checkbox" class="task-check-custom" data-flag="m" /><span>Per line (m)</span></label
+                >
+                <label class="feature-toggle-label"
+                    ><input type="checkbox" class="task-check-custom" data-flag="s" /><span
+                        >Dot matches newline (s)</span
+                    ></label
+                >
+                <label class="feature-toggle-label"
+                    ><input type="checkbox" class="task-check-custom" data-flag="u" /><span>Unicode (u)</span></label
+                >
             </div>
             <div class="tx-actions" id="tx-re-examples"><span class="tx-muted">Examples:</span></div>
         </div>
         <div class="tx-two">
             <div class="card tx-panel">
                 <span class="tx-label-top">TEXT</span>
-                <textarea id="tx-re-text" class="input-field tx-area tx-area-sm" maxlength="100000" spellcheck="false" placeholder="Text to search…"></textarea>
+                <textarea
+                    id="tx-re-text"
+                    class="input-field tx-area tx-area-sm"
+                    maxlength="100000"
+                    spellcheck="false"
+                    placeholder="Text to search…"
+                ></textarea>
             </div>
             <div class="card tx-panel">
                 <span class="tx-label-top" id="tx-re-summary" role="status">TYPE A PATTERN</span>
@@ -193,8 +223,20 @@
                 <span class="tx-label-top">REPLACE WITH ($1, $&lt;name&gt;)</span>
                 <button type="button" class="btn-action-pill highlight" id="tx-re-copy">Copy result</button>
             </div>
-            <input id="tx-re-replace" class="input-field tx-re-input" spellcheck="false" autocomplete="off" aria-label="Replacement" />
-            <textarea id="tx-re-out" class="input-field tx-area tx-area-sm" readonly spellcheck="false" aria-label="Replaced text"></textarea>
+            <input
+                id="tx-re-replace"
+                class="input-field tx-re-input"
+                spellcheck="false"
+                autocomplete="off"
+                aria-label="Replacement"
+            />
+            <textarea
+                id="tx-re-out"
+                class="input-field tx-area tx-area-sm"
+                readonly
+                spellcheck="false"
+                aria-label="Replaced text"
+            ></textarea>
         </div>
         <div class="card tx-panel" id="tx-re-matches"></div>
     </div>
