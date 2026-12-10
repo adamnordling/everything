@@ -259,6 +259,18 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
     };
     openers.set(item, open);
 
+    // A mouse resting on a story usually means a click is coming, so start fetching its comments
+    let hover: number | undefined;
+    toggle.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'mouse' || story.commentCount === 0) return;
+        hover = window.setTimeout(() => {
+            getThread(source, story).catch(() => undefined); // opening the story retries and reports
+        }, 150);
+    });
+    toggle.addEventListener('pointerleave', () => {
+        window.clearTimeout(hover);
+    });
+
     toggle.addEventListener('click', () => {
         if (panel.hidden) void open(COMMENT_PAGE);
         else setOpen(false);
@@ -412,7 +424,7 @@ export function initNews(): void {
         else if (!mobileMedia.matches || location.hash === '#news') await show(preferred());
     });
 
-    // The first sign of use warms every tab, so opening them is instant
+    // The first sign of use fetches every tab, so switching between them is instant
     const intents = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'scroll'] as const;
     const warm = (): void => {
         for (const type of intents) window.removeEventListener(type, warm, { capture: true });

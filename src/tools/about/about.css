@@ -1,0 +1,140 @@
+.ab-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    min-width: 0;
+    font-family: var(--font-sans);
+    line-height: 1.6;
+}
+
+.ab-panel {
+    padding: 20px 24px;
+    background: rgba(8, 13, 25, 0.26);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.ab-panel p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.ab-panel h2 {
+    margin: 0 0 6px;
+    font-size: 0.98rem;
+    color: var(--text-primary);
+}
+
+.ab-panel p a {
+    color: var(--accent-brand);
+}
+
+.ab-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-block: 28px;
+}
+
+.ab-hero p {
+    max-width: 65ch;
+}
+
+.ab-hero .ab-eyebrow {
+    color: var(--accent-mint);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.ab-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.ab-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--border-bold);
+    border-radius: var(--card-radius);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ab-link:hover {
+    background: var(--bg-hover);
+}
+
+.ab-link.is-primary {
+    background: var(--accent-brand);
+    border-color: var(--accent-brand);
+    color: #0e1d3b;
+}
+
+.ab-link.is-primary:hover {
+    background: var(--accent-brand-hover);
+}
+
+.ab-principles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.ab-group {
+    margin: 18px 0 8px;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.ab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 8px;
+}
+
+.ab-tool {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    background: var(--bg-subtle);
+    border: 1px solid transparent;
+    border-radius: var(--card-radius);
+    text-decoration: none;
+}
+
+.ab-tool:hover,
+.ab-tool:focus-visible {
+    background: var(--bg-elevated);
+    border-color: var(--border-bold);
+}
+
+.ab-tool strong {
+    color: var(--text-primary);
+    font-size: 0.88rem;
+}
+
+.ab-tool span {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+    .ab-panel {
+        padding: 16px;
+    }
+}

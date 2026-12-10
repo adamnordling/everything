@@ -42,8 +42,6 @@ export interface Source {
     /** Pages start at 0; an empty result means there is nothing more */
     list(page: number): Promise<Story[]>;
     thread(story: Story): Promise<Thread>;
-    /** For APIs with a strict rate limit: how many threads to preload, and the pause before each */
-    preload?: { threads: number; gapMs: number };
 }
 
 const HN_API = 'https://hn.algolia.com/api/v1';
@@ -261,8 +259,6 @@ function devComments(entries: DevComment[]): Comment[] {
 
 const devTo: Source = {
     id: 'dev',
-    // Anonymous visitors get 25 API requests a minute: leave most of them for the reader
-    preload: { threads: 8, gapMs: 700 },
     label: 'dev.to',
     home: 'https://dev.to/t/ai',
     async list(page) {

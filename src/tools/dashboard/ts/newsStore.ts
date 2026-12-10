@@ -15,7 +15,6 @@ export const SESSION_MS = 60 * 60 * 1000;
 
 const CACHE_NAME = 'everything-news';
 const CACHE_URL = '/news-session.json';
-const PRELOAD_MAX_FAILURES = 3;
 
 const feeds = new Map<string, Feed>();
 const threads = new Map<string, Thread>();
@@ -118,22 +117,9 @@ export function forget(source: Source): void {
     }
 }
 
-/** Warms every tab and its comment threads: one request at a time per API, so none is flooded. */
+/** Fetches every tab's headlines; comments wait until a story is wanted, which keeps within API limits. */
 export async function preload(): Promise<void> {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
-
-    const warmSource = async (source: Source): Promise<void> => {
-        const feed = await getFeed(source);
-        const stories = feed.stories.filter(story => story.commentCount > 0).slice(0, source.preload?.threads);
-        let failures = 0;
-        for (const story of stories) {
-            if (threads.has(`${source.id}:${story.id}`)) continue;
-            if (source.preload) await new Promise(resolve => window.setTimeout(resolve, source.preload?.gapMs));
-            await getThread(source, story).catch(() => (failures += 1));
-            // Repeated errors usually mean a rate limit: leave the rest to load on demand
-            if (failures >= PRELOAD_MAX_FAILURES) return;
-        }
-    };
-    await Promise.allSettled(SOURCES.map(warmSource));
+    await Promise.allSettled(SOURCES.map(getFeed));
 }

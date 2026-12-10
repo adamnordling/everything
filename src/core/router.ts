@@ -8,6 +8,7 @@ const INACTIVITY_LIMIT_MS = 10 * 60 * 1000;
 
 /** Every tool, loaded on demand. Add a tool here, plus its nav button and `#view-<id>` panel in index.html. */
 const TOOLS: Record<string, (() => Promise<() => void>) | undefined> = {
+    'tool-about': () => import('../tools/about/index').then(m => m.initAbout),
     'tool-youtube': () => import('../tools/youtube/index').then(m => m.initYoutube),
     'tool-winopt': () => import('../tools/windowsOptimizer/index').then(m => m.initWindowsOptimizer),
     'tool-handbook': () => import('../tools/developerHandbook/index').then(m => m.initDeveloperHandbook),
