@@ -29,14 +29,15 @@ const GROUPS: BackupGroup[] = [
         keys: ['everything_news_read', 'everything_news_folded', 'everything_news_tab']
     },
     { label: 'Weather Location', desc: 'Saved coordinates and city', keys: ['wx_lat', 'wx_lon', 'wx_city'] },
-    { label: 'Brain Gym', desc: 'Scores and training history', keys: ['everything_brainlab_v1'] },
-    { label: 'Windows Playbook', desc: 'Hardware profile', keys: ['everything_winopt_profile_v12'] },
-    { label: 'Developer Handbook', desc: 'Scaffolder and IDE settings', keys: ['everything_dev_handbook_v10'] },
-    { label: 'YouTube Extractor', desc: 'Command builder settings', keys: ['everything_yt_settings_v4'] },
-    { label: 'Markets', desc: 'Watchlist and currency', keys: ['everything_markets_v1'] },
-    { label: 'OG Maker', desc: 'Saved design settings', keys: ['everything_ogmaker_v1'] },
-    { label: 'QR Code Studio', desc: 'Style and export settings', keys: ['everything_qr_v1'] },
-    { label: 'Favicon Studio', desc: 'Design and export settings', keys: ['everything_favicon_v1'] },
+    { label: 'Brain Training', desc: 'Scores and training history', keys: ['everything_brainlab_v1'] },
+    { label: 'Windows Setup Guide', desc: 'Hardware profile', keys: ['everything_winopt_profile_v12'] },
+    { label: 'Project Scaffolder', desc: 'Scaffolder and IDE settings', keys: ['everything_dev_handbook_v10'] },
+    { label: 'yt-dlp Command Builder', desc: 'Command builder settings', keys: ['everything_yt_settings_v4'] },
+    { label: 'Stock & Crypto Prices', desc: 'Watchlist and currency', keys: ['everything_markets_v1'] },
+    { label: 'Salary & Budget', desc: 'Salary, municipality and costs', keys: ['everything_salary_v1'] },
+    { label: 'Open Graph Image Maker', desc: 'Saved design settings', keys: ['everything_ogmaker_v1'] },
+    { label: 'QR Code Generator', desc: 'Style and export settings', keys: ['everything_qr_v1'] },
+    { label: 'Favicon Generator', desc: 'Design and export settings', keys: ['everything_favicon_v1'] },
     { label: 'Theme', desc: 'Appearance preference', keys: ['app_theme'] }
 ];
 

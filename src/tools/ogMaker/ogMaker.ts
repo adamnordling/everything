@@ -26,7 +26,7 @@ export const OG_STARTER_PRESETS: OgStarterPreset[] = [
             safeGuide: 'universal',
             eyebrow: 'LOCAL-FIRST · ZERO TELEMETRY',
             headline: 'Everything: *Developer* & Utility Suite',
-            subtitle: 'Image & PDF WASM converter, SHA & CSP studio, flashcards, Brain Gym & Windows playbook.',
+            subtitle: 'Image & PDF WASM converter, SHA & CSP studio, flashcards, brain training & Windows setup guide.',
             brandName: 'Everything',
             domain: 'everything.adamnordling.se',
             metaTag: 'Open Source',

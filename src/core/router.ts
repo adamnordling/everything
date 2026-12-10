@@ -23,6 +23,7 @@ const TOOLS: Record<string, (() => Promise<() => void>) | undefined> = {
     'tool-timer': () => import('../tools/timer/index').then(m => m.initTimer),
     'tool-text': () => import('../tools/textToolkit/index').then(m => m.initTextToolkit),
     'tool-convert': () => import('../tools/converter/index').then(m => m.initConverter),
+    'tool-salary': () => import('../tools/salary/index').then(m => m.initSalary),
     'tool-contrast': () => import('../tools/contrast/index').then(m => m.initContrast),
     'tool-markets': () => import('../tools/markets/index').then(m => m.initMarkets),
     'tool-network': () => import('../tools/subnetEngine/index').then(m => m.initSubnetEngine),
