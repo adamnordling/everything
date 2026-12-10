@@ -880,3 +880,12 @@
         border-top: 0;
     }
 }
+
+.hb-rail-title,
+.hb-rail-num {
+    color: var(--text-primary);
+}
+
+.hb-rail-btn.is-in-view {
+    background: rgba(255, 255, 255, 0.16);
+}

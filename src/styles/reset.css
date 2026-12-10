@@ -54,6 +54,12 @@
     }
 
     /* Browser defaults are too faint on this background */
+    option,
+    optgroup {
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+    }
+
     ::placeholder {
         color: var(--text-muted);
         opacity: 1;

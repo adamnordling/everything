@@ -961,3 +961,12 @@ ul#p2-bios-settings-list li.bios-setting-tree-item::before {
         scroll-margin-top: 16px;
     }
 }
+
+.wo-rail-title,
+.wo-rail-num {
+    color: var(--text-primary);
+}
+
+.wo-rail-btn.is-in-view {
+    background: rgba(255, 255, 255, 0.16);
+}

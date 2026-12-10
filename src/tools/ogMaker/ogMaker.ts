@@ -10,7 +10,7 @@ export interface OgStarterPreset {
 export const OG_STARTER_PRESETS: OgStarterPreset[] = [
     {
         id: 'everything-suite',
-        label: 'Everything Suite',
+        label: 'Website',
         patch: {
             template: 'painterly-glass',
             paletteId: 'cobalt-sandstone',
@@ -40,35 +40,8 @@ export const OG_STARTER_PRESETS: OgStarterPreset[] = [
         }
     },
     {
-        id: 'screenshot-hero',
-        label: 'Screenshot Glass',
-        patch: {
-            template: 'painterly-glass',
-            paletteId: 'cobalt-sandstone',
-            bgKind: 'painterly',
-            bgImageFit: 'inset',
-            bgImageOpacity: 50,
-            bgImageScale: 100,
-            bgImagePosY: 0,
-            bgImageBlur: 3,
-            bgImageDim: 32,
-            safeGuide: 'universal',
-            eyebrow: 'LOCAL-FIRST WORKSTATION',
-            headline: 'Everything: *Developer* & Utility Suite',
-            subtitle: 'Chronometry, hardware telemetry, converters, flashcards & cognitive drills in one place.',
-            brandName: 'Everything',
-            domain: 'everything.adamnordling.se',
-            metaTag: 'Zero Telemetry',
-            tagsCsv: 'Dashboard, WASM, TypeScript',
-            iconPreset: 'everything',
-            glassEnabled: true,
-            glassOpacity: 56,
-            glassRadius: 14
-        }
-    },
-    {
         id: 'portfolio',
-        label: 'Portfolio Card',
+        label: 'Portfolio',
         patch: {
             template: 'portrait-card',
             safeGuide: 'linkedin',
@@ -85,7 +58,7 @@ export const OG_STARTER_PRESETS: OgStarterPreset[] = [
     },
     {
         id: 'cli-oss',
-        label: 'CLI / Open Source',
+        label: 'Open source',
         patch: {
             template: 'terminal-dev',
             safeGuide: 'universal',
@@ -102,7 +75,7 @@ export const OG_STARTER_PRESETS: OgStarterPreset[] = [
     },
     {
         id: 'saas-launch',
-        label: 'SaaS Launch',
+        label: 'Product launch',
         patch: {
             template: 'split-mockup',
             safeGuide: 'universal',
@@ -119,7 +92,7 @@ export const OG_STARTER_PRESETS: OgStarterPreset[] = [
     },
     {
         id: 'blog-post',
-        label: 'Engineering Blog',
+        label: 'Blog post',
         patch: {
             template: 'editorial-blog',
             safeGuide: 'universal',

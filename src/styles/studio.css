@@ -36,6 +36,65 @@
         max-width: 1100px;
         min-width: 0;
         margin: 0 auto;
+        padding-left: 28px;
+    }
+
+    /* A soft line down the left side of every page */
+    :is(
+        .ab-page,
+        .bl-container,
+        .dn-studio,
+        .fav-studio,
+        .fc-studio-container,
+        .handbook-container,
+        .hs-studio-container,
+        .im-studio,
+        .mc-studio-container,
+        .og-studio-container,
+        .pv-studio,
+        .qr-studio,
+        .rd-studio,
+        .sn-studio,
+        .tk-studio,
+        .tm-studio,
+        .tx-studio,
+        .winopt-container,
+        .youtube-studio-container
+    )::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 1px;
+        background: linear-gradient(transparent, var(--border-bold) 8%, var(--border-bold) 92%, transparent);
+        pointer-events: none;
+    }
+
+    @media (max-width: 600px) {
+        :is(
+            .ab-page,
+            .bl-container,
+            .dn-studio,
+            .fav-studio,
+            .fc-studio-container,
+            .handbook-container,
+            .hs-studio-container,
+            .im-studio,
+            .mc-studio-container,
+            .og-studio-container,
+            .pv-studio,
+            .qr-studio,
+            .rd-studio,
+            .sn-studio,
+            .tk-studio,
+            .tm-studio,
+            .tx-studio,
+            .winopt-container,
+            .youtube-studio-container
+        ) {
+            padding-left: 16px;
+        }
     }
 
     /* Header: title, optional action on the right, tabs sitting on the line */
@@ -300,9 +359,9 @@
 
 @layer components {
     :is(.bl-side-rail, .hb-side-rail, .wo-side-rail) {
-        background: none !important;
+        background: rgba(6, 10, 22, 0.4) !important;
         border: 0 !important;
-        border-left: 1px solid var(--line-layout) !important;
+        border-left: 2px solid var(--border-bold) !important;
         border-radius: 0 !important;
         backdrop-filter: none !important;
     }
