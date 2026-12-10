@@ -1,0 +1,96 @@
+<div class="uc-studio">
+    <div class="card tool-head">
+        <div>
+            <h1>Units &amp; Calculator</h1>
+            <p class="tool-sub">
+                Convert units and work out percentages, proportions, picture sizes and CSS sizes. Type with a comma or a
+                dot; click a result to copy it.
+            </p>
+        </div>
+        <div class="tool-tabs" id="uc-tabs" role="tablist">
+            <button type="button" data-tab="units" class="active">Units</button>
+            <button type="button" data-tab="percent">Percent</button>
+            <button type="button" data-tab="three">Rule of three</button>
+            <button type="button" data-tab="ratio">Aspect ratio</button>
+            <button type="button" data-tab="rem">px / rem</button>
+        </div>
+    </div>
+
+    <div class="uc-pane" data-pane="units">
+        <div class="uc-chips" id="uc-categories"></div>
+        <div class="uc-line">
+            <input id="uc-value" class="uc-input" inputmode="decimal" value="1" aria-label="Value to convert" />
+            <select id="uc-from" class="uc-select" aria-label="From unit"></select>
+            <button type="button" class="btn-action-pill" id="uc-swap" aria-label="Swap units">⇄</button>
+            <button type="button" class="uc-result uc-big" id="uc-result" data-copy></button>
+            <select id="uc-to" class="uc-select" aria-label="To unit"></select>
+        </div>
+        <div class="uc-all" id="uc-all"></div>
+    </div>
+
+    <div class="uc-pane" data-pane="percent" hidden>
+        <div class="uc-line" data-calc="of">
+            What is <input class="uc-input" inputmode="decimal" value="25" aria-label="Percent" /> % of
+            <input class="uc-input" inputmode="decimal" value="200" aria-label="Total" />?
+            <button type="button" class="uc-result" data-copy></button>
+        </div>
+        <div class="uc-line" data-calc="share">
+            <input class="uc-input" inputmode="decimal" value="50" aria-label="Part" /> is what % of
+            <input class="uc-input" inputmode="decimal" value="200" aria-label="Total" />?
+            <button type="button" class="uc-result" data-copy></button>
+        </div>
+        <div class="uc-line" data-calc="change">
+            Change from <input class="uc-input" inputmode="decimal" value="80" aria-label="Old value" /> to
+            <input class="uc-input" inputmode="decimal" value="100" aria-label="New value" />
+            <button type="button" class="uc-result" data-copy></button>
+        </div>
+        <div class="uc-line" data-calc="add">
+            <input class="uc-input" inputmode="decimal" value="200" aria-label="Value" /> plus
+            <input class="uc-input" inputmode="decimal" value="25" aria-label="Percent to add" /> %
+            <button type="button" class="uc-result" data-copy></button>
+        </div>
+        <div class="uc-line" data-calc="subtract">
+            <input class="uc-input" inputmode="decimal" value="200" aria-label="Value" /> minus
+            <input class="uc-input" inputmode="decimal" value="25" aria-label="Percent to remove" /> %
+            <button type="button" class="uc-result" data-copy></button>
+        </div>
+    </div>
+
+    <div class="uc-pane" data-pane="three" hidden>
+        <p class="uc-note">When two things grow together: if 3 kg costs 60 kr, what do 5 kg cost?</p>
+        <div class="uc-line" data-calc="three">
+            If <input class="uc-input" inputmode="decimal" value="3" aria-label="First amount" /> gives
+            <input class="uc-input" inputmode="decimal" value="60" aria-label="First result" />, then
+            <input class="uc-input" inputmode="decimal" value="5" aria-label="Second amount" /> gives
+            <button type="button" class="uc-result uc-big" data-copy></button>
+        </div>
+    </div>
+
+    <div class="uc-pane" data-pane="ratio" hidden>
+        <p class="uc-note">The shape of a picture or screen. Resize it without stretching.</p>
+        <div class="uc-line">
+            Size <input class="uc-input" inputmode="decimal" id="uc-w" value="1920" aria-label="Width" /> ×
+            <input class="uc-input" inputmode="decimal" id="uc-h" value="1080" aria-label="Height" />
+            <span>is</span>
+            <button type="button" class="uc-result uc-big" id="uc-ratio" data-copy></button>
+        </div>
+        <div class="uc-line">
+            New width <input class="uc-input" inputmode="decimal" id="uc-nw" value="1280" aria-label="New width" /> ×
+            new height <input class="uc-input" inputmode="decimal" id="uc-nh" aria-label="New height" />
+        </div>
+        <div class="uc-chips" id="uc-presets"></div>
+    </div>
+
+    <div class="uc-pane" data-pane="rem" hidden>
+        <p class="uc-note">CSS sizes: 1 rem is the page’s root font size, normally 16 px.</p>
+        <div class="uc-line">
+            Root size <input class="uc-input" inputmode="decimal" id="uc-base" value="16" aria-label="Root font size" />
+            px
+        </div>
+        <div class="uc-line">
+            <input class="uc-input" inputmode="decimal" id="uc-px" value="24" aria-label="Pixels" /> px =
+            <input class="uc-input" inputmode="decimal" id="uc-rem" aria-label="Rem" /> rem
+        </div>
+        <div class="uc-all" id="uc-rem-table"></div>
+    </div>
+</div>

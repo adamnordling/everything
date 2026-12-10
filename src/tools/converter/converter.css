@@ -1,0 +1,121 @@
+/* Flat like the dashboard converter: no cards, a line under whatever can be typed or chosen */
+.uc-studio {
+    box-sizing: border-box;
+    font-family: var(--font-sans);
+}
+
+.uc-studio [hidden] {
+    display: none !important;
+}
+
+.uc-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.uc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+}
+
+.uc-note {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.uc-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.uc-input,
+.uc-select {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    height: 34px;
+    box-sizing: border-box;
+}
+
+.uc-input {
+    width: 8ch;
+    padding: 0 2px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.uc-input:focus {
+    outline: none;
+    border-bottom-color: var(--text-primary);
+}
+
+.uc-select {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.uc-result {
+    min-height: 34px;
+    padding: 0 4px;
+    background: none;
+    border: 0;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.uc-result.uc-big {
+    font-size: 1.7rem;
+}
+
+.uc-all {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    column-gap: 28px;
+}
+
+.uc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 4px;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line-layout);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.8rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.uc-row:hover {
+    background: var(--bg-hover);
+}
+
+.uc-row strong {
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+    text-align: right;
+}

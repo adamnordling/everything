@@ -12,7 +12,7 @@ export interface YtStudioState {
     playlistId: string | null;
     isPlaylistMode: boolean;
     mediaType: 'audio' | 'video';
-    audioFormat: 'mp3' | 'wav' | 'flac' | 'opus' | 'm4a';
+    audioFormat: 'original' | 'mp3' | 'wav' | 'flac' | 'opus' | 'm4a';
     videoFormat: 'mp4' | 'mkv' | 'webm';
     videoQuality: 'best' | '2160' | '1440' | '1080' | '720';
     timeTrimEnabled: boolean;
@@ -24,7 +24,7 @@ export interface YtStudioState {
     playlistEnd: number;
 }
 
-const STORAGE_KEY = 'everything_yt_settings_v3';
+const STORAGE_KEY = 'everything_yt_settings_v4';
 const DEFAULT_VIDEO_URL = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ'; // Big Buck Bunny 4K
 const BLACK_THUMBNAIL =
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='100%25' height='100%25' fill='%23000000'/%3E%3C/svg%3E";
@@ -35,7 +35,7 @@ const DEFAULT_STATE: YtStudioState = {
     playlistId: null,
     isPlaylistMode: false,
     mediaType: 'audio',
-    audioFormat: 'mp3',
+    audioFormat: 'original',
     videoFormat: 'mp4',
     videoQuality: '1080',
     timeTrimEnabled: false,
@@ -44,7 +44,7 @@ const DEFAULT_STATE: YtStudioState = {
     volumePercent: 100,
     ignorePlaylistErrors: true,
     playlistStart: 1,
-    playlistEnd: 50
+    playlistEnd: 0
 };
 
 let isYoutubeInitialized = false;
@@ -91,6 +91,7 @@ export function initYoutube(): void {
     const previewBadge = document.getElementById('yt-preview-badge');
 
     // Presets
+    const presetOriginal = document.getElementById('yt-preset-original');
     const presetMp3 = document.getElementById('yt-preset-mp3');
     const presetWav = document.getElementById('yt-preset-wav');
     const preset1080p = document.getElementById('yt-preset-1080p');
@@ -139,19 +140,23 @@ export function initYoutube(): void {
     let currentPlatform: 'ytdlp' | 'bash' = 'ytdlp';
 
     function parseYouTubeUrl(urlStr: string): { videoId: string; playlistId: string | null } {
-        const cleanUrl = urlStr.trim();
+        let cleanUrl = urlStr.trim();
+        if (/^((www|m|music)\.)?(youtube\.com|youtu\.be)\//i.test(cleanUrl)) cleanUrl = `https://${cleanUrl}`;
         let videoId = '';
         let playlistId: string | null = null;
 
         try {
             const urlObj = new URL(cleanUrl);
             const listParam = urlObj.searchParams.get('list');
-            if (listParam) playlistId = listParam;
+            // "RD…" lists are endless Mixes YouTube adds to a link; they are not meant as a playlist
+            if (listParam && !listParam.startsWith('RD')) playlistId = listParam;
 
             if (urlObj.hostname.includes('youtu.be')) {
                 videoId = urlObj.pathname.slice(1);
             } else if (urlObj.pathname.includes('/shorts/')) {
                 videoId = urlObj.pathname.split('/shorts/')[1]?.split(/[?&]/)[0] ?? '';
+            } else if (urlObj.pathname.includes('/embed/')) {
+                videoId = urlObj.pathname.split('/embed/')[1]?.split(/[?&]/)[0] ?? '';
             } else if (urlObj.pathname.includes('/live/')) {
                 videoId = urlObj.pathname.split('/live/')[1]?.split(/[?&]/)[0] ?? '';
             } else {
@@ -166,13 +171,20 @@ export function initYoutube(): void {
         return { videoId, playlistId };
     }
 
-    function parseTimeStringToSeconds(timeStr: string): number {
-        const clean = timeStr.replace(/[^\d:hms]/g, '');
-        const parts = clean.split(':').map(p => parseInt(p, 10) || 0);
-        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-        if (parts.length === 2) return parts[0] * 60 + parts[1];
-        if (parts.length === 1) return parts[0];
-        return 0;
+    /** Seconds from "90", "1:30", "01:02:03" or "1h2m3s"; null when it is none of those. */
+    function parseTimeStringToSeconds(timeStr: string): number | null {
+        const clean = timeStr.trim().toLowerCase();
+        if (/^\d+(:\d{1,2}){0,2}$/.test(clean)) return clean.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
+        const units = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(clean);
+        if (!clean || !units) return null;
+        return Number(units[1] ?? 0) * 3600 + Number(units[2] ?? 0) * 60 + Number(units[3] ?? 0);
+    }
+
+    /** The chosen range, or null when a time cannot be read or the end is not after the start. */
+    function trimRange(): { start: number; end: number } | null {
+        const start = parseTimeStringToSeconds(state.startTime);
+        const end = parseTimeStringToSeconds(state.endTime);
+        return start === null || end === null || end <= start ? null : { start, end };
     }
 
     function formatSecondsToTimeString(sec: number): string {
@@ -221,6 +233,9 @@ export function initYoutube(): void {
                 if (previewTitle) previewTitle.textContent = data.title;
                 if (previewAuthor) previewAuthor.textContent = `Channel: ${data.author_name}`;
                 if (previewThumb && data.thumbnail_url) previewThumb.src = data.thumbnail_url;
+            } else {
+                if (previewTitle) previewTitle.textContent = 'No information for this link';
+                if (previewAuthor) previewAuthor.textContent = 'It may be private, removed or mistyped';
             }
         } catch {
             if (previewTitle)
@@ -236,31 +251,18 @@ export function initYoutube(): void {
     function updateDurationCalculation(): void {
         if (!state.timeTrimEnabled) {
             if (trimDurationDisplay) {
-                trimDurationDisplay.textContent = 'Slicing Inactive (Full stream will be extracted)';
+                trimDurationDisplay.textContent = 'Off: the whole video is downloaded';
                 trimDurationDisplay.style.color = 'var(--text-secondary)';
             }
             return;
         }
 
-        const startSec = parseTimeStringToSeconds(state.startTime);
-        const endSec = parseTimeStringToSeconds(state.endTime);
-
-        if (endSec <= startSec) {
-            if (trimDurationDisplay) {
-                trimDurationDisplay.textContent = 'End time must be greater than start time';
-                trimDurationDisplay.style.color = 'var(--accent-rose)';
-            }
-            return;
-        }
-
-        const diffSec = endSec - startSec;
-        const diffStr = formatSecondsToTimeString(diffSec);
-        const minutes = Math.round(diffSec / 60);
-
-        if (trimDurationDisplay) {
-            trimDurationDisplay.textContent = `Active Range Slice: ${diffStr} (~${minutes} mins extracted via HTTP Range)`;
-            trimDurationDisplay.style.color = 'var(--accent-mint)';
-        }
+        const range = trimRange();
+        if (!trimDurationDisplay) return;
+        trimDurationDisplay.textContent = range
+            ? `Clip length: ${formatSecondsToTimeString(range.end - range.start)}`
+            : 'Enter times like 1:30 or 01:02:03, with the end after the start';
+        trimDurationDisplay.style.color = range ? 'var(--accent-mint)' : 'var(--accent-rose)';
     }
 
     function updateVolumeDbDisplay(pct: number): void {
@@ -279,68 +281,89 @@ export function initYoutube(): void {
         return val.replace(/["`$\\]/g, '').trim();
     }
 
+    /** yt-dlp options for audio only. Copies the stream when it can, and re-encodes only when it must. */
+    function audioFlags(): string[] {
+        const louder = state.volumePercent !== 100;
+        // A filter needs a re-encode, so "original" becomes Opus when the volume is changed
+        const format = state.audioFormat === 'original' && louder ? 'opus' : state.audioFormat;
+        const flags: string[] = [];
+
+        // Ask for the stream already in the wanted codec, so nothing is converted
+        if (format === 'm4a' && !louder) flags.push('-f "ba[ext=m4a]/ba/b"');
+        else if (format === 'm4a') flags.push('-f "ba[acodec=opus]/ba/b"');
+        else flags.push('-f "ba/b"');
+
+        flags.push('-x');
+        if (format !== 'original') flags.push(`--audio-format ${format}`);
+        if (format === 'mp3') flags.push('--audio-quality 320K');
+
+        if (louder) {
+            const filter = `-filter:a volume=${(state.volumePercent / 100).toFixed(2)}`;
+            // Opus from YouTube would otherwise be copied, which cannot be filtered
+            const codec = format === 'opus' ? '-c:a libopus -b:a 160k ' : '';
+            flags.push(`--postprocessor-args "ExtractAudio+ffmpeg_o:${codec}${filter}"`);
+        }
+        return flags;
+    }
+
+    function videoFlags(): string[] {
+        const format = state.videoFormat;
+        // "res" prefers the largest picture up to the cap; the codecs only break ties
+        const res = state.videoQuality === 'best' ? 'res' : `res:${state.videoQuality}`;
+        const flags: string[] = [];
+
+        if (format === 'mp4') flags.push(`-S "${res},vcodec:h264,acodec:aac"`);
+        else if (format === 'webm') flags.push(`-S "${res},vcodec:vp9,acodec:opus"`, '-f "bv*[ext=webm]+ba[ext=webm]/b[ext=webm]"');
+        else flags.push(`-S "${res}"`);
+
+        flags.push(`--merge-output-format ${format}`);
+        // WebM is already picked by the filter above; the others may need rewrapping
+        if (format !== 'webm') flags.push(`--remux-video ${format}`);
+
+        if (state.volumePercent !== 100) {
+            const codec = format === 'webm' ? 'libopus -b:a 160k' : 'aac -b:a 192k';
+            const filter = `-filter:a volume=${(state.volumePercent / 100).toFixed(2)}`;
+            flags.push(`--postprocessor-args "Merger+ffmpeg_o:-c:a ${codec} ${filter}"`);
+        }
+        return flags;
+    }
+
     function getGeneratedCommand(): string {
         const isAudio = state.mediaType === 'audio';
         const isPl = state.isPlaylistMode;
         const targetUrl = sanitizeShellArg(state.url);
+        const range = state.timeTrimEnabled ? trimRange() : null;
+        const { playlistStart: first, playlistEnd: last } = state;
 
-        const flags: string[] = [];
+        // Shown instead of a command that would do the wrong thing
+        if (state.timeTrimEnabled && !range) return '# Fix the clip times: the end must be after the start';
+        if (isPl && last > 0 && last < first) return '# Fix the playlist numbers: the last must not be before the first';
 
-        flags.push('-P "~/Downloads"');
+        const flags: string[] = ['-P "~/Downloads"', '--trim-filenames 150'];
+        // Clips of one video would otherwise share a name, and the second would be skipped
+        const clip = range ? ' [%(section_start)s-%(section_end)s]' : '';
 
         if (isPl) {
-            flags.push('-o "%(playlist_index)02d - %(title)s.%(ext)s"');
+            flags.push(`-o "%(playlist_index)02d - %(title)s${clip}.%(ext)s"`, '--yes-playlist');
             if (state.ignorePlaylistErrors) {
-                flags.push('--ignore-errors');
-                flags.push('--no-abort-on-error');
-                flags.push('--compat-options no-youtube-unavailable-videos');
-                flags.push('--no-warnings');
-            }
-            if (state.playlistStart > 1) flags.push(`--playlist-start ${state.playlistStart}`);
-            if (state.playlistEnd > 0) flags.push(`--playlist-end ${state.playlistEnd}`);
-        } else {
-            flags.push('-o "%(title)s.%(ext)s"');
-            flags.push('--no-playlist');
-        }
-
-        // Precision Range Slicing
-        if (state.timeTrimEnabled) {
-            const safeStart = sanitizeShellArg(state.startTime);
-            const safeEnd = sanitizeShellArg(state.endTime);
-            flags.push(`--download-sections "*${safeStart}-${safeEnd}"`);
-            flags.push('--force-keyframes-at-cuts');
-        }
-
-        if (isAudio) {
-            flags.push('-x');
-            flags.push(`--audio-format ${state.audioFormat}`);
-            flags.push('--audio-quality 0');
-
-            if (state.volumePercent !== 100) {
-                const volRatio = (state.volumePercent / 100).toFixed(2);
-                flags.push(`--postprocessor-args "ExtractAudio+ffmpeg:-filter:a volume=${volRatio}"`);
-            }
-        } else {
-            if (state.videoQuality === 'best') {
-                flags.push(`-f "bv*[ext=${state.videoFormat}]+ba[ext=m4a]/b[ext=${state.videoFormat}]/bv*+ba/b"`);
+                flags.push('--ignore-errors', '--compat-options no-youtube-unavailable-videos');
             } else {
-                flags.push(
-                    `-f "bv*[height<=${state.videoQuality}][ext=${state.videoFormat}]+ba/b[height<=${state.videoQuality}]/bv*+ba/b"`
-                );
+                flags.push('--abort-on-error');
             }
-            flags.push(`--merge-output-format ${state.videoFormat}`);
-
-            if (state.volumePercent !== 100) {
-                const volRatio = (state.volumePercent / 100).toFixed(2);
-                flags.push(`--postprocessor-args "ffmpeg:-filter:a volume=${volRatio}"`);
-            }
-        }
-
-        if (targetUrl) {
-            flags.push(`"${targetUrl}"`);
+            if (first > 1 || last > 0) flags.push(`-I ${Math.max(1, first)}:${last > 0 ? last : ''}`);
         } else {
-            flags.push('"<PASTE_YOUTUBE_URL_HERE>"');
+            flags.push(`-o "%(title)s${clip}.%(ext)s"`, '--no-playlist');
         }
+
+        if (range) {
+            const at = formatSecondsToTimeString;
+            flags.push(`--download-sections "*${at(range.start)}-${at(range.end)}"`);
+            // Exact video cuts need a re-encode around them; audio cuts cleanly without
+            if (!isAudio) flags.push('--force-keyframes-at-cuts');
+        }
+
+        flags.push(...(isAudio ? audioFlags() : videoFlags()));
+        flags.push(targetUrl ? `"${targetUrl}"` : '"<PASTE_YOUTUBE_URL_HERE>"');
 
         if (currentPlatform === 'bash') {
             return `yt-dlp \\\n  ${flags.join(' \\\n  ')}`;
@@ -374,6 +397,7 @@ export function initYoutube(): void {
 
         if (volumeSlider) volumeSlider.value = String(state.volumePercent);
         if (volumeNumber) volumeNumber.value = String(state.volumePercent);
+        volumePresetBtns.forEach(btn => btn.classList.toggle('active', btn.id === `yt-vol-${state.volumePercent}-btn`));
 
         if (ignoreErrorsCheck) ignoreErrorsCheck.checked = state.ignorePlaylistErrors;
         if (plStartInput) plStartInput.value = String(state.playlistStart);
@@ -393,7 +417,7 @@ export function initYoutube(): void {
 
         if (parsed.playlistId) {
             state.isPlaylistMode = true;
-        } else if (!state.url.includes('list=')) {
+        } else {
             state.isPlaylistMode = false;
         }
 
@@ -410,6 +434,17 @@ export function initYoutube(): void {
     }
 
     // Bind Presets
+    presetOriginal?.addEventListener('click', (): void => {
+        state.mediaType = 'audio';
+        state.audioFormat = 'original';
+        state.timeTrimEnabled = false;
+        state.volumePercent = 100;
+        state.isPlaylistMode = false;
+        setActivePresetChip(presetOriginal);
+        persist();
+        syncUiFromState();
+    });
+
     presetMp3?.addEventListener('click', (): void => {
         state.mediaType = 'audio';
         state.audioFormat = 'mp3';
@@ -581,7 +616,7 @@ export function initYoutube(): void {
     });
 
     const setVolume = (val: number, activeBtn?: HTMLElement | null): void => {
-        state.volumePercent = Math.max(0, Math.min(200, val));
+        state.volumePercent = Math.max(0, Math.min(150, val));
         if (volumeSlider) volumeSlider.value = String(state.volumePercent);
         if (volumeNumber) volumeNumber.value = String(state.volumePercent);
         volumePresetBtns.forEach(btn => {
@@ -594,11 +629,11 @@ export function initYoutube(): void {
     };
 
     volumeSlider?.addEventListener('input', (): void => {
-        setVolume(parseInt(volumeSlider.value, 10) || 100);
+        setVolume(Number(volumeSlider.value));
     });
 
     volumeNumber?.addEventListener('input', (): void => {
-        setVolume(parseInt(volumeNumber.value, 10) || 100);
+        if (volumeNumber.value !== '') setVolume(Number(volumeNumber.value));
     });
 
     btnVol5?.addEventListener('click', (): void => {
@@ -652,8 +687,16 @@ export function initYoutube(): void {
         'windows-winget': 'winget install yt-dlp ffmpeg deno',
         'windows-scoop': 'scoop install yt-dlp ffmpeg deno',
         macos: 'brew install yt-dlp ffmpeg deno',
-        linux: 'sudo apt update && sudo apt install -y ffmpeg yt-dlp deno',
-        python: 'pip install -U yt-dlp'
+        // APT's yt-dlp is often too old for YouTube and it has no deno package
+        linux: 'sudo apt update && sudo apt install -y ffmpeg pipx && pipx install "yt-dlp[default]" && curl -fsSL https://deno.land/install.sh | sh',
+        python: 'pip install -U "yt-dlp[default]"'
+    };
+    const UPDATE_COMMANDS: Record<OsKey, string> = {
+        'windows-winget': 'winget upgrade yt-dlp',
+        'windows-scoop': 'scoop update yt-dlp',
+        macos: 'brew upgrade yt-dlp',
+        linux: 'pipx upgrade yt-dlp',
+        python: 'pip install -U "yt-dlp[default]"'
     };
 
     const osTabs = document.querySelectorAll<HTMLButtonElement>('.os-tab-bar .os-pill-btn');
@@ -676,6 +719,7 @@ export function initYoutube(): void {
             if (setupCodeDisplay) {
                 setupCodeDisplay.textContent = OS_COMMANDS[currentOsKey];
             }
+            if (setupUpdateBtn) setupUpdateBtn.textContent = UPDATE_COMMANDS[currentOsKey];
         });
     });
 
@@ -690,7 +734,7 @@ export function initYoutube(): void {
     });
 
     setupUpdateBtn?.addEventListener('click', (): void => {
-        void navigator.clipboard.writeText('yt-dlp -U');
+        void navigator.clipboard.writeText(UPDATE_COMMANDS[currentOsKey]);
         const originalText = setupUpdateBtn.textContent;
         setupUpdateBtn.textContent = '✓ Copied!';
         setTimeout((): void => {

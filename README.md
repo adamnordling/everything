@@ -123,12 +123,7 @@ crypto up and down news
 
 News? finance, crypto up and down
 
-Ctrl R powershell-admin? i windows playbook?
-
-QR code generator
 fixa bättre readme minimialistc
-
-scroll bar på developerhandbook, gör den för varje drill > gör om koden som en base kanske? BEHÖVS för windows playbook 100%
 
 get memory usage down
 get cpu down

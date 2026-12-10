@@ -25,6 +25,7 @@
         .tk-studio,
         .tm-studio,
         .tx-studio,
+        .uc-studio,
         .winopt-container,
         .youtube-studio-container
     ) {
@@ -58,6 +59,7 @@
         .tk-studio,
         .tm-studio,
         .tx-studio,
+        .uc-studio,
         .winopt-container,
         .youtube-studio-container
     )::before {
@@ -95,6 +97,7 @@
             .tk-studio,
             .tm-studio,
             .tx-studio,
+            .uc-studio,
             .winopt-container,
             .youtube-studio-container
         ) {
