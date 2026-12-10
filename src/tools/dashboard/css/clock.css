@@ -314,3 +314,8 @@
         font-size: 0.7rem;
     }
 }
+
+/* Keyboard focus ring; !important beats the field styles that remove the outline */
+#tz-source-select:focus-visible {
+    outline: 2px solid var(--accent-brand) !important;
+}

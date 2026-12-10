@@ -161,9 +161,14 @@
             }
         </script>
         <link rel="stylesheet" href="/print.css" media="print" />
+        <!-- Hold the first paint until the dashboard is parsed: phones reorder it with CSS, so late blocks would push earlier ones -->
+        <link rel="expect" href="#view-tool-about" blocking="render" />
     </head>
     <body>
-        <a class="skip-link" href="#main-stage">Skip to content</a>
+        <a class="skip-link" href="#main-stage">
+            Skip to content
+            <kbd aria-hidden="true">Enter &#8629;</kbd>
+        </a>
         <canvas id="ambient-bg-canvas" class="ambient-bg-canvas" aria-hidden="true"></canvas>
         <div class="app-layout">
             <header class="mobile-top-bar" aria-label="Mobile Navigation Bar">

@@ -1,11 +1,13 @@
 // src/main.ts
 import { initRouter } from './core/router';
+import { initOverlayFocus } from './core/focus';
 import { initAmbientBackground } from './core/ambientBg';
 import { initDashboard } from './tools/dashboard/ts/index';
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Core routing and initial UI
     initRouter();
+    initOverlayFocus();
     initDashboard();
 
     // 2. Background canvas runs in animation frame after initial layout is clean

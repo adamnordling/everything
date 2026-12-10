@@ -747,6 +747,20 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
         );
     }
 
+    function createDayCell(date: Date, className: string): HTMLDivElement {
+        const cell = document.createElement('div');
+        cell.id = `cal-day-${formatFullDateStr(date)}`;
+        cell.className = className;
+        cell.textContent = String(date.getDate());
+        cell.setAttribute('role', 'option');
+        cell.setAttribute('aria-selected', 'false');
+        cell.setAttribute(
+            'aria-label',
+            date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+        );
+        return cell;
+    }
+
     function selectAndRender(nextDate: Date, focusGrid = false): void {
         selectedDate = new Date(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate());
         viewDate.setFullYear(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
@@ -783,11 +797,7 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
         for (let i = firstDayIdx; i > 0; i--) {
             const dayNum = daysInPrev - i + 1;
             const prevDate = new Date(y, m - 1, dayNum);
-            const cell = document.createElement('button');
-            cell.type = 'button';
-            cell.className = 'cal-cell outside-month';
-            cell.tabIndex = -1;
-            cell.textContent = String(dayNum);
+            const cell = createDayCell(prevDate, 'cal-cell outside-month');
             cell.addEventListener('click', (): void => {
                 selectAndRender(prevDate, true);
             });
@@ -801,11 +811,7 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
             const intel = getDayInfo(thisDate);
             const dayDeadlines = deadlineMap[dateStr] ?? [];
 
-            const cell = document.createElement('button');
-            cell.type = 'button';
-            cell.className = 'cal-cell';
-            cell.tabIndex = -1;
-            cell.textContent = String(i);
+            const cell = createDayCell(thisDate, 'cal-cell');
 
             if (intel.isRedDay) {
                 cell.classList.add('red-day');
@@ -853,11 +859,7 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
         const trailingCount = remainder === 0 ? 0 : 7 - remainder;
         for (let i = 1; i <= trailingCount; i++) {
             const nextDate = new Date(y, m + 1, i);
-            const cell = document.createElement('button');
-            cell.type = 'button';
-            cell.className = 'cal-cell outside-month';
-            cell.tabIndex = -1;
-            cell.textContent = String(i);
+            const cell = createDayCell(nextDate, 'cal-cell outside-month');
             cell.addEventListener('click', (): void => {
                 selectAndRender(nextDate, true);
             });
@@ -867,6 +869,12 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
         // Single DOM insert: 1 layout pass instead of 42
         grid.appendChild(fragment);
 
+        // Focus stays on the grid; this tells screen readers which day the arrows are on
+        const active = grid.querySelector('.active-day');
+        active?.setAttribute('aria-selected', 'true');
+        if (active) grid.setAttribute('aria-activedescendant', active.id);
+        else grid.removeAttribute('aria-activedescendant');
+
         if (selectedLabel) {
             selectedLabel.textContent = `${monthsShort[selectedDate.getMonth()]} ${selectedDate.getDate()}, ${selectedDate.getFullYear()}`;
         }
@@ -874,6 +882,7 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
 
     if (grid) {
         grid.tabIndex = 0;
+        grid.setAttribute('role', 'listbox');
         grid.setAttribute('aria-label', 'Interactive Calendar Grid. Use arrow keys to change date.');
     }
 

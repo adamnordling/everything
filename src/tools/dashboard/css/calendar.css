@@ -209,6 +209,12 @@
     border: 1px solid rgba(255, 255, 255, 0.38);
 }
 
-#cal-days-grid:focus {
+#cal-days-grid:focus:not(:focus-visible) {
     outline: none;
+}
+
+/* Keyboard focus: mark the day the arrow keys will move from */
+#cal-days-grid:focus-visible .cal-cell.active-day {
+    outline: 2px solid var(--accent-brand);
+    outline-offset: -2px;
 }

@@ -192,6 +192,11 @@ function preloadView(targetView: string): void {
     void TOOLS[targetView]?.();
 }
 
+/** Puts keyboard users inside the view they just opened, not back at the top of the menu. */
+function focusStage(): void {
+    $('#main-stage')?.focus({ preventScroll: true });
+}
+
 /** Handles /#water (dashboard section) and /#timer (tool). Returns false for any other hash. */
 function openHashTarget(): boolean {
     const name = location.hash.slice(1).toLowerCase();
@@ -277,10 +282,12 @@ export function initRouter(): void {
         btn.addEventListener('touchstart', triggerPreload, { once: true, passive: true });
         btn.addEventListener('focus', triggerPreload, { once: true, passive: true });
 
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', event => {
             const target = btn.getAttribute('data-view') || 'dashboard';
             clearHash();
-            void switchView(target, false);
+            const opened = switchView(target, false);
+            // detail is 0 when the click came from the keyboard
+            if (event.detail === 0) void opened.then(focusStage);
         });
     });
 
@@ -387,7 +394,10 @@ export function initRouter(): void {
         saveNavState(false);
     });
 
-    window.addEventListener('hashchange', openHashTarget);
+    window.addEventListener('hashchange', () => {
+        // In-page links such as the About cards leave focus on a view that is now hidden
+        if (openHashTarget()) focusStage();
+    });
 
     navState = loadNavState();
     const elapsedMs = Date.now() - navState.lastActiveAt;

@@ -1,0 +1,71 @@
+// =============================================================================
+// KEYBOARD SUPPORT FOR OVERLAYS: FOCUS MOVES IN, STAYS IN, AND COMES BACK
+// =============================================================================
+
+const OVERLAYS = '.modal-backdrop, .app-sidebar.drawer-open';
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+
+const isShown = (node: Element): boolean => node.getClientRects().length > 0;
+
+/** The overlay on top, if any is open. */
+const openOverlay = (): HTMLElement | undefined =>
+    [...document.querySelectorAll<HTMLElement>(OVERLAYS)].filter(isShown).at(-1);
+
+const stops = (root: HTMLElement): HTMLElement[] =>
+    [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+        node => isShown(node) && !node.matches(':disabled, .visually-hidden')
+    );
+
+/** One set of listeners covers every modal and the mobile drawer, including ones loaded later. */
+export function initOverlayFocus(): void {
+    let opener: HTMLElement | null = null;
+
+    // Capture phase: note what was focused before a click opens something
+    document.addEventListener(
+        'click',
+        event => {
+            const wasOpen = openOverlay();
+            const trigger = event.target instanceof Element ? event.target.closest<HTMLElement>(FOCUSABLE) : null;
+            requestAnimationFrame(() => {
+                const overlay = openOverlay();
+                if (overlay && !wasOpen) {
+                    opener = trigger;
+                    if (!overlay.contains(document.activeElement)) stops(overlay)[0]?.focus();
+                } else if (!overlay && wasOpen) {
+                    // Only if nothing else has claimed focus, such as a tool opened from the drawer
+                    if (document.activeElement === document.body || wasOpen.contains(document.activeElement)) {
+                        opener?.focus({ preventScroll: true });
+                    }
+                    opener = null;
+                }
+            });
+        },
+        true
+    );
+
+    document.addEventListener(
+        'keydown',
+        event => {
+            const overlay = openOverlay();
+            if (!overlay) return;
+            if (event.key === 'Escape') {
+                overlay.querySelector<HTMLElement>('[id*="close"]')?.click();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const items = stops(overlay);
+            const first = items[0];
+            const last = items.at(-1);
+            if (!first || !last) return;
+            const inside = overlay.contains(document.activeElement);
+            if (event.shiftKey && (!inside || document.activeElement === first)) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && (!inside || document.activeElement === last)) {
+                event.preventDefault();
+                first.focus();
+            }
+        },
+        true
+    );
+}
