@@ -12,6 +12,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. Background canvas runs in animation frame after initial layout is clean
     requestAnimationFrame(() => {
+        // Dev only: /ambientbg2 previews the dark colours, /ambientbg1 and / keep the blue ones
+        if (import.meta.env.DEV && location.pathname === '/ambientbg2') {
+            void import('./core/ambientBg2').then(({ initAmbientBackground2 }) => {
+                initAmbientBackground2();
+            });
+            return;
+        }
         initAmbientBackground();
     });
 });

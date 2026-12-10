@@ -816,7 +816,7 @@ export function initWindowsOptimizer(): void {
 
         const step6Win11Html = isWin11
             ? `
-                <div class="step-content-box" style="border-left: 3px solid var(--accent-brand);">
+                <div class="step-content-box is-callout">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                         <strong style="color:var(--text-primary);">Step ${nextStep()}: Windows 11 Global Timer Resolution &amp; Windowed Optimizations</strong>
                         <span class="pill-badge" style="font-size:0.65rem;">Windows 11 Exclusive</span>

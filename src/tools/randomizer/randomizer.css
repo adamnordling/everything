@@ -1,11 +1,4 @@
 .rd-studio {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
 }
@@ -17,89 +10,16 @@
 .rd-panel,
 .rd-card {
     position: relative;
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 14px;
     min-width: 0;
 }
 
-.rd-hero {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.rd-title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.rd-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.rd-h1 {
-    font-size: 1.15rem;
-    font-weight: 800;
-    margin: 0;
-}
-
-.rd-sub {
-    margin: 2px 0 0;
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-}
-
-.rd-seg {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3px;
-    padding: 3px;
-    background: var(--bg-inner-glass);
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-}
-
-.rd-seg button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    flex: 1;
-    background: transparent;
-    border: none;
-    border-radius: 7px;
-    padding: 8px 12px;
-    font-family: var(--font-sans);
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-    white-space: nowrap;
-    transition:
-        background-color 0.15s ease,
-        color 0.15s ease;
-}
-
-.rd-seg button.active {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text-primary);
-}
-
 .rd-pane {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
     min-width: 0;
 }
 
@@ -107,6 +27,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: start;
+    gap: 24px 32px;
 }
 
 .rd-table {
@@ -155,7 +76,7 @@
     color: var(--text-secondary);
     background: var(--bg-inner-glass);
     border: 1px solid var(--border-subtle);
-    border-radius: 99px;
+    border-radius: 6px;
     cursor: pointer;
     transition:
         color 0.15s ease,
@@ -265,9 +186,8 @@
 }
 
 .rd-history li {
-    padding: 5px 10px;
-    background: var(--bg-inner-glass);
-    border-radius: 6px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--line-layout);
 }
 
 .rd-confetti {
@@ -668,7 +588,7 @@
     color: var(--text-primary);
     background: rgba(129, 140, 248, 0.18);
     border: 1px solid rgba(129, 140, 248, 0.4);
-    border-radius: 99px;
+    border-radius: 6px;
 }
 
 .rd-team {
@@ -676,11 +596,9 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
-    padding: 12px 14px;
     min-width: 150px;
-    background: var(--bg-inner-glass);
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--line-layout);
 }
 
 /* ---------- cards ---------- */
@@ -850,20 +768,6 @@
 }
 
 @media (max-width: 600px) {
-    .rd-panel,
-    .rd-card {
-        padding: 14px;
-    }
-
-    .rd-hero {
-        align-items: stretch;
-    }
-
-    .rd-seg button {
-        padding: 8px 8px;
-        font-size: 0.74rem;
-    }
-
     .rd-tray {
         gap: 34px 22px;
     }
@@ -877,4 +781,11 @@
 
 #rd-mute.is-muted {
     color: var(--text-muted);
+}
+
+@media (min-width: 901px) {
+    .rd-pane-split > .rd-card {
+        padding-top: 0;
+        border-top: 0;
+    }
 }

@@ -60,11 +60,11 @@ export function initCommentStudio(mount: HTMLElement): void {
         <div class="cs-studio-wrap">
             <!-- TOOLBAR: MODE SWITCHER & LANGUAGE -->
             <div class="cs-toolbar">
-                <div class="cs-mode-tabs" id="cs-mode-tabs">
-                    <button type="button" class="hb-tab-btn active" data-cs-mode="strip">1. Strip Comments</button>
-                    <button type="button" class="hb-tab-btn" data-cs-mode="translate">2. Translate Comments</button>
-                    <button type="button" class="hb-tab-btn" data-cs-mode="extract">3. Extract &amp; TODOs</button>
-                    <button type="button" class="hb-tab-btn" data-cs-mode="diff">4. Diff Preview</button>
+                <div class="tool-tabs" id="cs-mode-tabs">
+                    <button type="button" class="hb-tab-btn active" data-cs-mode="strip">Strip</button>
+                    <button type="button" class="hb-tab-btn" data-cs-mode="translate">Translate</button>
+                    <button type="button" class="hb-tab-btn" data-cs-mode="extract">Extract</button>
+                    <button type="button" class="hb-tab-btn" data-cs-mode="diff">Diff</button>
                 </div>
 
                 <div class="cs-file-controls">
@@ -83,23 +83,23 @@ export function initCommentStudio(mount: HTMLElement): void {
             <div class="cs-options-bar" id="cs-strip-options">
                 <label class="feature-toggle-label">
                     <input type="checkbox" id="cs-keep-licenses" class="task-check-custom" checked />
-                    <span>Keep Licenses (/*! / @license)</span>
+                    <span title="/*! and @license">Keep licences</span>
                 </label>
                 <label class="feature-toggle-label">
                     <input type="checkbox" id="cs-keep-directives" class="task-check-custom" checked />
-                    <span>Keep Directives (@ts-ignore / eslint / #!)</span>
+                    <span title="@ts-ignore, eslint, #!">Keep directives</span>
                 </label>
                 <label class="feature-toggle-label">
                     <input type="checkbox" id="cs-keep-todos" class="task-check-custom" />
-                    <span>Keep TODO / FIXME</span>
+                    <span>Keep TODOs</span>
                 </label>
                 <label class="feature-toggle-label">
                     <input type="checkbox" id="cs-keep-docs" class="task-check-custom" />
-                    <span>Keep Doc Comments (/** / /// / """)</span>
+                    <span title="/**, /// and docstrings">Keep doc comments</span>
                 </label>
                 <label class="feature-toggle-label">
                     <input type="checkbox" id="cs-collapse-lines" class="task-check-custom" checked />
-                    <span>Collapse Blank Lines</span>
+                    <span>Collapse blank lines</span>
                 </label>
             </div>
 
@@ -142,7 +142,7 @@ export function initCommentStudio(mount: HTMLElement): void {
                 <!-- LEFT: SOURCE CODE INPUT -->
                 <div class="cs-pane">
                     <div class="cs-pane-header">
-                        <span class="cs-pane-title font-mono">INPUT SOURCE (Drop file ≤ 5 MB or paste code)</span>
+                        <span class="cs-pane-title font-mono">INPUT</span>
                         <div class="cs-pane-actions">
                             <span class="pill-badge font-mono" id="cs-input-stats">0 lines</span>
                             <button type="button" class="btn-action-pill" id="cs-clear-input-btn">Clear</button>
@@ -159,7 +159,7 @@ export function initCommentStudio(mount: HTMLElement): void {
                 <!-- RIGHT: DYNAMIC OUTPUT (CODE / EXTRACT / DIFF) -->
                 <div class="cs-pane">
                     <div class="cs-pane-header">
-                        <span class="cs-pane-title font-mono" id="cs-output-title">CLEANED OUTPUT</span>
+                        <span class="cs-pane-title font-mono" id="cs-output-title">OUTPUT</span>
                         <div class="cs-pane-actions">
                             <span class="pill-badge font-mono" id="cs-output-stats">Ready</span>
                             <button type="button" class="btn-action-pill" id="cs-use-as-input-btn" title="Send output back to input">
@@ -377,7 +377,7 @@ export function initCommentStudio(mount: HTMLElement): void {
 
         if (activeMode === 'strip') {
             lastActionSource = 'strip';
-            if (outputTitleEl) outputTitleEl.textContent = 'CLEANED CODE OUTPUT';
+            if (outputTitleEl) outputTitleEl.textContent = 'OUTPUT';
             if (outputArea) outputArea.value = stripRes.output;
             const savedChars = Math.max(0, stripRes.charsBefore - stripRes.charsAfter);
             const pct = stripRes.charsBefore > 0 ? Math.round((savedChars / stripRes.charsBefore) * 100) : 0;
@@ -386,14 +386,14 @@ export function initCommentStudio(mount: HTMLElement): void {
                 outputStatsEl.classList.toggle('is-complete', stripRes.removedCount > 0);
             }
         } else if (activeMode === 'translate') {
-            if (outputTitleEl) outputTitleEl.textContent = 'TRANSLATED COMMENTS OUTPUT';
+            if (outputTitleEl) outputTitleEl.textContent = 'TRANSLATED';
             if (outputArea) outputArea.value = translatedCodeCache || code;
             if (outputStatsEl) {
                 outputStatsEl.textContent = `${stripRes.tokens.length} comments detected`;
                 outputStatsEl.classList.remove('is-complete');
             }
         } else if (activeMode === 'extract') {
-            if (outputTitleEl) outputTitleEl.textContent = 'EXTRACTED COMMENTS & TODOS';
+            if (outputTitleEl) outputTitleEl.textContent = 'COMMENTS & TODOS';
             if (outputStatsEl) {
                 const todoCount = stripRes.tokens.filter(t => t.kind === 'todo').length;
                 outputStatsEl.textContent = `${stripRes.tokens.length} total · ${todoCount} TODOs`;
@@ -401,7 +401,7 @@ export function initCommentStudio(mount: HTMLElement): void {
             }
             renderExtractList(stripRes.tokens);
         } else {
-            if (outputTitleEl) outputTitleEl.textContent = 'LINE-BY-LINE DIFF PREVIEW';
+            if (outputTitleEl) outputTitleEl.textContent = 'DIFF';
             if (outputStatsEl) outputStatsEl.textContent = 'Before vs After';
             renderDiffPreview(code, activeOutputText);
         }

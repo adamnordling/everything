@@ -29,6 +29,8 @@
         --bg-base: rgba(255, 255, 255, 0.055);
         --bg-elevated: rgba(255, 255, 255, 0.085);
         --bg-subtle: rgba(255, 255, 255, 0.04);
+        /* Dark fill behind anything typed into, so text stays readable over light patches */
+        --bg-field: rgba(6, 10, 22, 0.34);
         --bg-hover: rgba(255, 255, 255, 0.13);
 
         --border-subtle: rgba(255, 255, 255, 0.15);
@@ -38,7 +40,7 @@
 
         --text-primary: #ffffff;
         --text-secondary: #e2e8f0;
-        --text-muted: #a8b7cc;
+        --text-muted: #bfcbdd;
 
         --accent-brand: #b4c9e4;
         --accent-brand-hover: #d3e1f2;

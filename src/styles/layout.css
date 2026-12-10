@@ -10,114 +10,6 @@
         background: transparent;
     }
 
-    /* UNIFIED OUTER GLASS SHELL FOR ALL SUB-TOOLS */
-    .youtube-studio-container,
-    .winopt-container,
-    .handbook-container,
-    .fc-studio-container,
-    .bl-container,
-    .mc-studio-container,
-    .hs-studio-container,
-    .og-studio-container,
-    .fav-studio,
-    .qr-studio,
-    .pv-studio,
-    .tm-studio,
-    .tx-studio,
-    .sn-studio,
-    .im-studio,
-    .rd-studio,
-    .dn-studio,
-    .tk-studio,
-    .ab-page {
-        position: relative;
-        padding: 18px;
-        border-radius: 12px;
-    }
-
-    .youtube-studio-container::before,
-    .winopt-container::before,
-    .handbook-container::before,
-    .fc-studio-container::before,
-    .bl-container::before,
-    .mc-studio-container::before,
-    .hs-studio-container::before,
-    .og-studio-container::before,
-    .fav-studio::before,
-    .qr-studio::before,
-    .pv-studio::before,
-    .tm-studio::before,
-    .tx-studio::before,
-    .sn-studio::before,
-    .im-studio::before,
-    .rd-studio::before,
-    .dn-studio::before,
-    .tk-studio::before,
-    .ab-page::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-        border-radius: inherit;
-        background: rgba(8, 13, 25, 0.34);
-        -webkit-backdrop-filter: blur(14px);
-        backdrop-filter: blur(14px);
-        border: 1px solid var(--border-subtle);
-        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.32);
-    }
-    /* Phones: the shell covers the screen, so its drop shadow reads as a dark band over the page background */
-    @media (max-width: 1024px) {
-        .youtube-studio-container::before,
-        .winopt-container::before,
-        .handbook-container::before,
-        .fc-studio-container::before,
-        .bl-container::before,
-        .mc-studio-container::before,
-        .hs-studio-container::before,
-        .og-studio-container::before,
-        .fav-studio::before,
-        .qr-studio::before,
-        .pv-studio::before,
-        .tm-studio::before,
-        .tx-studio::before,
-        .sn-studio::before,
-        .im-studio::before,
-        .rd-studio::before,
-        .dn-studio::before,
-        .tk-studio::before,
-        .ab-page::before {
-            box-shadow: none;
-            -webkit-backdrop-filter: none;
-            backdrop-filter: none;
-        }
-    }
-
-    @media (max-width: 600px) {
-        .youtube-studio-container,
-        .winopt-container,
-        .handbook-container,
-        .fc-studio-container,
-        .bl-container,
-        .mc-studio-container,
-        .hs-studio-container,
-        .og-studio-container,
-        .fav-studio,
-        .qr-studio,
-        .pv-studio,
-        .tm-studio,
-        .tx-studio,
-        .sn-studio,
-        .im-studio,
-        .rd-studio,
-        .dn-studio,
-        .tk-studio,
-        .ab-page {
-            padding: 12px;
-            border-radius: 10px;
-        }
-    }
-
     /* LOCK TEXT DRAGGING */
     .app-sidebar,
     .mobile-top-bar,
@@ -330,23 +222,6 @@
         width: 1.25px;
     }
 
-    .brand-icon-box {
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
-        background: var(--accent-brand);
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .brand-icon-box.sm {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-    }
-
     .brand-text {
         display: flex;
         flex-direction: column;
@@ -383,8 +258,8 @@
     .nav-search {
         margin: 6px 14px 0;
         padding: 7px 12px;
-        background: var(--bg-subtle);
-        border: 1px solid transparent;
+        background: var(--bg-field);
+        border: 1px solid var(--line-layout);
         border-radius: 8px;
         color: var(--text-primary);
         font: inherit;

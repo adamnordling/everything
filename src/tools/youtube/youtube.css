@@ -1,50 +1,6 @@
 .youtube-studio-container {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
-}
-
-.studio-hero-card {
-    padding: 16px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.studio-hero-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.studio-hero-top p {
-    font-family: var(--font-sans) !important;
-    font-size: 0.78rem !important;
-    margin-top: 2px !important;
-}
-
-.studio-title-badge {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.studio-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 }
 
 .studio-preset-bar {
@@ -66,7 +22,7 @@
 .studio-workbench-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 16px;
+    gap: 24px 32px;
     align-items: start;
 }
 
@@ -80,12 +36,11 @@
 .studio-terminal-column {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 24px;
     min-width: 0;
 }
 
 .studio-block {
-    padding: 16px 18px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -148,7 +103,7 @@
 
 .format-selectors-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
 }
 
@@ -392,7 +347,6 @@
 }
 
 .technical-masterclass-card {
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -470,4 +424,18 @@
     .video-preview-details {
         align-items: center;
     }
+}
+
+.youtube-studio-container .tool-head > .studio-preset-bar {
+    flex: 0 0 100%;
+}
+
+/* Long headings wrap on phones */
+.youtube-studio-container .dash-block-header {
+    flex-wrap: wrap;
+}
+
+.youtube-studio-container .dash-header-title {
+    min-width: 0;
+    white-space: normal;
 }

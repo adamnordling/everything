@@ -1,51 +1,17 @@
 .winopt-container {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     overflow-x: clip;
     font-family: var(--font-sans);
 }
 
 .winopt-hero {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 16px 20px;
     min-width: 0;
-}
-
-.winopt-hero-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.winopt-hero-left p {
-    font-family: var(--font-sans) !important;
-    font-size: 0.78rem !important;
-    margin-top: 2px !important;
-}
-
-.winopt-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 }
 
 .winopt-hero-workbench {
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
     align-items: stretch;
     width: 100%;
     min-width: 0;
@@ -59,11 +25,17 @@
 
 .winopt-profile-selectors {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 10px 12px;
     width: 100%;
     min-width: 0;
     align-content: start;
+}
+
+@media (max-width: 900px) {
+    .winopt-profile-selectors {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 560px) {
@@ -73,10 +45,6 @@
 }
 
 .winopt-exact-setup-card {
-    background: rgba(6, 10, 22, 0.24);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
-    padding: 12px 14px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -206,7 +174,7 @@
 .winopt-steps-grid {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 24px;
     width: 100%;
     min-width: 0;
 }
@@ -215,7 +183,6 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 18px 20px;
     min-width: 0;
     overflow-x: hidden;
 }
@@ -465,7 +432,6 @@
 }
 
 .spec-scanner-card {
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -530,8 +496,8 @@
 }
 
 .advisory-pill {
-    padding: 10px 14px;
-    border-radius: 8px;
+    padding: 4px 0 4px 12px;
+    border-radius: 0;
     font-size: 0.78rem;
     line-height: 1.5;
     min-width: 0;
@@ -539,21 +505,18 @@
 }
 
 .advisory-pill.warn {
-    background: rgba(251, 191, 36, 0.08);
-    border: 1px solid rgba(251, 191, 36, 0.22);
     color: #fbbf24;
+    border-left: 2px solid rgba(251, 191, 36, 0.6);
 }
 
 .advisory-pill.danger {
-    background: rgba(251, 113, 133, 0.08);
-    border: 1px solid rgba(251, 113, 133, 0.25);
     color: #fb7185;
+    border-left: 2px solid rgba(251, 113, 133, 0.6);
 }
 
 .advisory-pill.info {
-    background: rgba(180, 201, 228, 0.08);
-    border: 1px solid rgba(180, 201, 228, 0.2);
     color: var(--text-primary);
+    border-left: 2px solid rgba(180, 201, 228, 0.5);
 }
 
 /* CHRIS TITUS TECH WORKBENCH (CLEAN HAIRLINE ACCORDIONS) */
@@ -766,9 +729,7 @@
     .ctt-workbench-layout {
         grid-template-columns: 1fr;
     }
-    .winopt-step-card {
-        padding: 14px 12px;
-    }
+
     .step-content-box {
         padding: 10px 10px;
     }
@@ -913,7 +874,7 @@ ul#p2-bios-settings-list li.bios-setting-tree-item::before {
     flex-direction: column;
     gap: 2px;
     padding: 8px 6px;
-    border-radius: 10px;
+    border-radius: 6px;
     background: rgba(11, 20, 38, 0.56);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);

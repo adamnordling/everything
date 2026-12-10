@@ -53,6 +53,12 @@
         font-family: inherit;
     }
 
+    /* Browser defaults are too faint on this background */
+    ::placeholder {
+        color: var(--text-muted);
+        opacity: 1;
+    }
+
     :focus-visible {
         outline: 2px solid var(--accent-brand);
         outline-offset: 2px;

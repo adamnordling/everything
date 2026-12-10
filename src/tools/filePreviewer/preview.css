@@ -1,11 +1,4 @@
 .pv-studio {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1380px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
 }
@@ -15,47 +8,10 @@
 }
 
 .pv-panel {
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     min-width: 0;
-}
-
-.pv-hero {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.pv-title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.pv-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.pv-h1 {
-    font-size: 1.15rem;
-    font-weight: 800;
-    margin: 0;
-}
-
-.pv-sub {
-    margin: 2px 0 0;
-    font-size: 0.78rem;
-    color: var(--text-secondary);
 }
 
 .pv-drop {
@@ -70,6 +26,8 @@
     transition:
         background-color 0.15s ease,
         border-color 0.15s ease;
+    background: rgba(6, 10, 22, 0.28);
+    border-radius: 6px;
 }
 
 .pv-drop strong {
@@ -96,17 +54,13 @@
 .pv-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 6px 18px;
     align-items: center;
 }
 
 .pv-chip {
-    padding: 3px 9px;
     font-size: 0.72rem;
     color: var(--text-secondary);
-    background: var(--bg-inner-glass);
-    border: 1px solid var(--border-subtle);
-    border-radius: 6px;
     white-space: nowrap;
 }
 
@@ -120,14 +74,11 @@
 
 .pv-chip.is-kind {
     color: var(--accent-brand);
-    border-color: var(--accent-brand);
     font-weight: 700;
 }
 
 .pv-chip.is-warn {
     color: #fbbf24;
-    border-color: rgba(251, 191, 36, 0.4);
-    background: rgba(251, 191, 36, 0.08);
 }
 
 .pv-error {
@@ -143,7 +94,7 @@
 .pv-workbench {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 16px;
+    gap: 24px 32px;
     align-items: start;
 }
 
@@ -176,7 +127,7 @@
     overflow: auto;
     overscroll-behavior: contain;
     border: 1px solid var(--border-subtle);
-    border-radius: 8px;
+    border-radius: 6px;
     background: rgba(6, 10, 22, 0.28);
 }
 
@@ -186,7 +137,7 @@
     padding: 3px;
     background: var(--bg-inner-glass);
     border: 1px solid var(--border-subtle);
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 .pv-seg button {
@@ -506,7 +457,7 @@
     padding: 12px 14px;
     background: rgba(6, 10, 22, 0.6);
     border: 1px solid var(--border-subtle);
-    border-radius: 8px;
+    border-radius: 6px;
     overflow-x: auto;
 }
 
@@ -626,13 +577,14 @@
 
 .pv-alert {
     margin: 10px 14px 0;
-    padding: 9px 12px;
+    padding: 4px 0 4px 12px;
     font-size: 0.76rem;
     line-height: 1.45;
     color: #fbbf24;
-    background: rgba(251, 191, 36, 0.08);
-    border: 1px solid rgba(251, 191, 36, 0.3);
-    border-radius: 8px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    border-left: 2px solid rgba(251, 191, 36, 0.7);
 }
 
 .pv-alert ul {
@@ -655,10 +607,6 @@
 }
 
 @media (max-width: 600px) {
-    .pv-panel {
-        padding: 14px;
-    }
-
     .pv-meta-row {
         grid-template-columns: minmax(0, 1fr);
         gap: 0;
@@ -668,4 +616,11 @@
 .pv-hex {
     grid-column: 1 / -1;
     padding-left: 12px !important;
+}
+
+@media (min-width: 1025px) {
+    .pv-workbench > .pv-panel {
+        padding-top: 0;
+        border-top: 0;
+    }
 }

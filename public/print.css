@@ -23,6 +23,7 @@
         --bg-elevated: #f1f5f9;
         --bg-subtle: #f8fafc;
         --bg-hover: #f1f5f9;
+        --bg-field: #f8fafc;
         --border-subtle: #cbd5e1;
         --border-bold: #94a3b8;
         --line-layout: #cbd5e1;
@@ -113,7 +114,7 @@
         max-width: 100% !important;
     }
 
-    /* Remove outer glass shells */
+    /* Full width on paper */
     .youtube-studio-container,
     .winopt-container,
     .handbook-container,
@@ -124,18 +125,6 @@
     .og-studio-container {
         padding: 0 !important;
         max-width: 100% !important;
-        border: none !important;
-    }
-
-    .youtube-studio-container::before,
-    .winopt-container::before,
-    .handbook-container::before,
-    .fc-studio-container::before,
-    .bl-container::before,
-    .mc-studio-container::before,
-    .hs-studio-container::before,
-    .og-studio-container::before {
-        display: none !important;
     }
 
     /* Single-column flow for clean page breaks */

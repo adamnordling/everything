@@ -1,11 +1,4 @@
 .fav-studio {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1380px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
 }
@@ -15,64 +8,26 @@
 }
 
 .fav-panel {
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     min-width: 0;
 }
 
-.fav-hero {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.fav-title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.fav-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.fav-h1 {
-    font-size: 1.15rem;
-    font-weight: 800;
-    margin: 0;
-}
-
-.fav-sub {
-    margin: 2px 0 0;
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-}
-
 .fav-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 16px;
+    gap: 24px 32px;
     align-items: start;
 }
 
 .fav-col {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
     min-width: 0;
 }
 
-.fav-tabs,
 .fav-seg {
     display: grid;
     grid-auto-flow: column;
@@ -81,14 +36,13 @@
     padding: 3px;
     background: var(--bg-inner-glass);
     border: 1px solid var(--border-subtle);
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 .fav-seg {
     min-width: 140px;
 }
 
-.fav-tab,
 .fav-seg button {
     background: transparent;
     border: none;
@@ -104,7 +58,6 @@
         color 0.15s ease;
 }
 
-.fav-tab.active,
 .fav-seg button.active {
     background: rgba(255, 255, 255, 0.1);
     color: var(--text-primary);
@@ -118,7 +71,7 @@
     padding: 28px 16px;
     text-align: center;
     border: 1.5px dashed var(--border-bold);
-    border-radius: 10px;
+    border-radius: 6px;
     background: var(--bg-subtle);
     font-size: 0.78rem;
     color: var(--text-muted);
@@ -232,7 +185,7 @@
     justify-content: center;
     background: var(--bg-inner-glass);
     border: 1px solid var(--border-subtle);
-    border-radius: 7px;
+    border-radius: 6px;
     color: var(--text-secondary);
     cursor: pointer;
     transition:
@@ -358,7 +311,7 @@
     align-items: center;
     justify-content: center;
     border: 1px solid var(--border-subtle);
-    border-radius: 8px;
+    border-radius: 6px;
     background: conic-gradient(
             rgba(255, 255, 255, 0.08) 25%,
             transparent 0 50%,
@@ -395,15 +348,13 @@
     max-height: 150px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    border: 1px solid var(--border-subtle);
-    border-radius: 8px;
 }
 
 .fav-files li {
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    padding: 6px 12px;
+    padding: 6px 0;
     font-size: 0.74rem;
     border-bottom: 1px solid var(--border-subtle);
 }
@@ -430,7 +381,7 @@
     padding: 10px 12px;
     background: var(--bg-inner-glass);
     border: 1px solid var(--border-subtle);
-    border-radius: 8px;
+    border-radius: 6px;
     font-family: var(--font-mono);
     font-size: 0.7rem;
     line-height: 1.55;
@@ -476,10 +427,6 @@
 }
 
 @media (max-width: 600px) {
-    .fav-panel {
-        padding: 14px;
-    }
-
     .fav-fields {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -495,7 +442,7 @@
         padding: 10px 12px;
         background: var(--bg-glass-strong);
         border: 1px solid var(--border-subtle);
-        border-radius: 10px;
+        border-radius: 6px;
         -webkit-backdrop-filter: var(--glass-blur);
         backdrop-filter: var(--glass-blur);
     }

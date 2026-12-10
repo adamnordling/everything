@@ -6,6 +6,7 @@
 @import './reset.css';
 @import './layout.css';
 @import './components.css';
+@import './studio.css';
 
 /* 3. Dashboard Tool Styles (Needed for initial view) */
 @import '../tools/dashboard/css/clock.css';

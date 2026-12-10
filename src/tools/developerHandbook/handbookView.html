@@ -49,36 +49,10 @@
     </nav>
 
     <!-- STICKY TOP NAVBAR -->
-    <div class="card hb-nav-card" id="hb-nav-bar">
-        <div class="hb-nav-top">
-            <div class="handbook-hero-left">
-                <div class="brand-icon-box handbook-brand-icon">
-                    <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.5"
-                    >
-                        <polyline points="16 18 22 12 16 6"></polyline>
-                        <polyline points="8 6 2 12 8 18"></polyline>
-                    </svg>
-                </div>
-                <div>
-                    <h1 style="font-size: 1.15rem; font-weight: 800; margin: 0">Developer Handbook &amp; Studio</h1>
-                    <p
-                        style="
-                            font-size: 0.75rem;
-                            color: var(--text-secondary);
-                            margin: 0;
-                            font-family: var(--font-mono);
-                        "
-                    >
-                        Project scaffolder, IDE benchmark &amp; code comment hygiene studio
-                    </p>
-                </div>
-            </div>
+    <div class="card hb-nav-card tool-head" id="hb-nav-bar">
+        <div>
+            <h1>Developer Handbook &amp; Studio</h1>
+            <p class="tool-sub">Project scaffolder, IDE benchmark &amp; code comment hygiene studio</p>
         </div>
     </div>
 
@@ -106,32 +80,31 @@
                     </select>
                 </div>
             </div>
-        </div>
 
-        <!-- LAYER 2: MULTI-LANGUAGE SELECTION -->
-        <div class="selector-field">
-            <label>PROGRAMMING LANGUAGES (SELECT ALL THAT APPLY)</label>
-            <div class="language-pill-matrix" id="hb-lang-checkboxes">
-                <label class="lang-checkbox-label">
-                    <input type="checkbox" value="typescript" checked class="task-check-custom" />
-                    <span>TypeScript</span>
-                </label>
-                <label class="lang-checkbox-label">
-                    <input type="checkbox" value="javascript" class="task-check-custom" />
-                    <span>JavaScript</span>
-                </label>
-                <label class="lang-checkbox-label">
-                    <input type="checkbox" value="python" class="task-check-custom" />
-                    <span>Python</span>
-                </label>
-                <label class="lang-checkbox-label">
-                    <input type="checkbox" value="rust" class="task-check-custom" />
-                    <span>Rust</span>
-                </label>
-                <label class="lang-checkbox-label">
-                    <input type="checkbox" value="go" class="task-check-custom" />
-                    <span>Go</span>
-                </label>
+            <div class="selector-field">
+                <label>LANGUAGES</label>
+                <div class="language-pill-matrix" id="hb-lang-checkboxes">
+                    <label class="lang-checkbox-label">
+                        <input type="checkbox" value="typescript" checked class="task-check-custom" />
+                        <span>TypeScript</span>
+                    </label>
+                    <label class="lang-checkbox-label">
+                        <input type="checkbox" value="javascript" class="task-check-custom" />
+                        <span>JavaScript</span>
+                    </label>
+                    <label class="lang-checkbox-label">
+                        <input type="checkbox" value="python" class="task-check-custom" />
+                        <span>Python</span>
+                    </label>
+                    <label class="lang-checkbox-label">
+                        <input type="checkbox" value="rust" class="task-check-custom" />
+                        <span>Rust</span>
+                    </label>
+                    <label class="lang-checkbox-label">
+                        <input type="checkbox" value="go" class="task-check-custom" />
+                        <span>Go</span>
+                    </label>
+                </div>
             </div>
         </div>
 
@@ -260,7 +233,7 @@
                         Run in your terminal to create all directories and files:
                     </span>
                 </div>
-                <div class="terminal-tab-group" id="hb-bootstrapper-tabs">
+                <div class="tool-tabs" id="hb-bootstrapper-tabs">
                     <button type="button" class="hb-tab-btn active" data-platform="bash">Bash / macOS / Linux</button>
                     <button type="button" class="hb-tab-btn" data-platform="powershell">Windows PowerShell</button>
                 </div>
@@ -350,7 +323,7 @@
 
         <div class="ide-cards-grid" id="hb-ide-cards-mount"></div>
 
-        <div class="step-content-box" style="margin-top: 14px; border-left: 3px solid var(--accent-brand)">
+        <div class="step-content-box is-callout" style="margin-top: 14px">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px">
                 <strong style="color: var(--text-primary); font-size: 0.8rem">
                     Universal 1-Click Git Configuration (Safe Rebase, Auto-Prune &amp; Clean Diffs):
@@ -375,15 +348,7 @@
     <!-- 04. CODE COMMENT & HYGIENE STUDIO -->
     <section class="card cs-studio-card hb-section-anchor" id="hb-section-comments">
         <div class="ide-guide-header">
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
-                <span class="pill-badge">04 · CODE COMMENT &amp; HYGIENE STUDIO</span>
-                <span style="font-size: 0.94rem; font-weight: 800; color: var(--text-primary)">
-                    Clean Strip, Comment Translation, TODO Extraction &amp; Diff Preview
-                </span>
-            </div>
-            <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono)">
-                String &amp; Regex-Safe Lexer · 22+ Languages · Zero Syntax Breakage
-            </span>
+            <span class="pill-badge">04 · CODE COMMENTS</span>
         </div>
 
         <div id="hb-mount-comment-studio" style="margin-top: 12px"></div>

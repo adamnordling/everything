@@ -1,65 +1,38 @@
 .handbook-container {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
-}
-
-.hb-nav-card {
-    padding: 16px 20px;
-}
-
-.hb-nav-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.hb-nav-top p {
-    font-family: var(--font-sans) !important;
-    font-size: 0.78rem !important;
-    margin-top: 2px !important;
 }
 
 .handbook-hero {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding: 18px 20px;
-}
-
-.handbook-hero-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.handbook-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 }
 
 .handbook-grid-tier {
     display: grid;
-    grid-template-columns: minmax(180px, 240px) 1fr;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr) auto;
     gap: 12px;
+    align-items: start;
+}
+
+@media (max-width: 1100px) {
+    .handbook-grid-tier {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .handbook-grid-tier > :last-child {
+        grid-column: span 2;
+    }
 }
 
 @media (max-width: 700px) {
     .handbook-grid-tier {
         grid-template-columns: 1fr;
+    }
+
+    .handbook-grid-tier > :last-child {
+        grid-column: auto;
     }
 }
 
@@ -69,8 +42,7 @@
     flex-wrap: wrap;
     background: transparent;
     border: none;
-    border-bottom: 1px solid var(--border-subtle);
-    padding: 4px 0 10px 0;
+    padding: 7px 0 0;
     border-radius: 0;
 }
 
@@ -106,13 +78,12 @@
 
 .handbook-profile-selectors {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
     gap: 12px;
     width: 100%;
 }
 
 .handbook-bootstrapper-card {
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
 }
@@ -139,7 +110,7 @@
 .handbook-workbench-layout {
     display: grid;
     grid-template-columns: 300px minmax(0, 1fr);
-    gap: 16px;
+    gap: 24px 32px;
     align-items: stretch;
 }
 
@@ -151,7 +122,6 @@
 
 .tree-card,
 .inspector-card {
-    padding: 14px 16px;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -238,7 +208,7 @@
     min-height: 330px;
     background: rgba(6, 10, 22, 0.34);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 12px 14px;
     color: var(--text-primary);
     font-family: var(--font-mono);
@@ -253,7 +223,6 @@
    IDE BENCHMARK & DEBLOAT HUB (CLEAN HAIRLINE ACCORDION)
    ========================================================================= */
 .ide-guide-card {
-    padding: 18px 20px;
     display: flex;
     flex-direction: column;
 }
@@ -519,7 +488,7 @@
 .ide-config-window {
     background: rgba(6, 10, 22, 0.42);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
+    border-radius: 6px;
     overflow: hidden;
     width: 100%;
 }
@@ -549,7 +518,7 @@
 .hb-section-stack {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
 }
 
 .hb-side-rail {
@@ -562,7 +531,7 @@
     flex-direction: column;
     gap: 2px;
     padding: 8px 6px;
-    border-radius: 10px;
+    border-radius: 6px;
     background: rgba(11, 20, 38, 0.56);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
@@ -654,7 +623,6 @@
    CODE COMMENT & HYGIENE STUDIO
    ========================================================================= */
 .cs-studio-card {
-    padding: 18px 20px;
     display: flex;
     flex-direction: column;
 }
@@ -671,9 +639,13 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
+    border-bottom: 1px solid var(--line-layout);
 }
 
-.cs-mode-tabs,
+.cs-toolbar .tool-tabs {
+    border-bottom: 0;
+}
+
 .cs-file-controls,
 .cs-tr-group,
 .cs-pane-actions,
@@ -767,7 +739,7 @@
     flex: 1;
     background: rgba(6, 10, 22, 0.34);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 12px;
     color: var(--text-primary);
     font-family: var(--font-mono);
@@ -808,7 +780,7 @@
     overflow: auto;
     background: rgba(6, 10, 22, 0.34);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 8px 10px;
     display: flex;
     flex-direction: column;
@@ -900,4 +872,11 @@
 .cs-diff-mk {
     font-weight: 700;
     user-select: none;
+}
+
+@media (min-width: 901px) {
+    .handbook-workbench-layout > .inspector-card {
+        padding-top: 0;
+        border-top: 0;
+    }
 }

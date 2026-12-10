@@ -13,13 +13,6 @@
    ============================================================================ */
 
 .bl-container {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1120px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
 }
@@ -34,7 +27,6 @@
 .bl-container .btn-action-primary,
 .bl-container .preset-chip-btn,
 .bl-container .select-studio,
-.bl-container .bl-hero-subtitle,
 .bl-container .bl-guide-toggle,
 .bl-container .bl-guide-badge {
     font-family: var(--font-sans);
@@ -66,59 +58,18 @@
 }
 
 /* ============================================================================
-   DOUBLE-CONTAINER CARDS (NO REDUNDANT 2ND BLUR INSIDE OUTER SHELL)
-   ============================================================================ */
-.bl-container .bl-hero-card,
-.bl-container .bl-module-card,
-.bl-container .bl-highscores-panel,
-.bl-container .bl-complete-banner {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: rgba(8, 13, 25, 0.26);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    box-shadow: none;
-}
-
-/* ============================================================================
    STICKY CIRCUIT HERO & TELEMETRY STRIP
    ============================================================================ */
 .bl-hero-card {
-    padding: 16px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
     position: sticky;
     top: 8px;
     z-index: 20;
-    background: rgba(11, 20, 38, 0.52) !important;
+    background: rgba(11, 20, 38, 0.56) !important;
     -webkit-backdrop-filter: blur(18px) !important;
     backdrop-filter: blur(18px) !important;
-    border-color: rgba(255, 255, 255, 0.13) !important;
-}
-
-.bl-hero-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.bl-title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.bl-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+    padding: 12px 16px 16px;
+    margin: 0 -16px;
+    border-radius: 0;
 }
 
 .bl-hero-heading {
@@ -127,12 +78,6 @@
     letter-spacing: -0.02em;
     margin: 0;
     color: var(--text-primary);
-}
-
-.bl-hero-subtitle {
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-    margin: 2px 0 0 0;
 }
 
 /* Flat typographic telemetry strip (replaces rounded pill bubbles) */
@@ -205,8 +150,7 @@
 }
 
 .bl-jump-btn:hover {
-    color: var(--text-primary);
-    border-bottom-color: var(--text-muted);
+    border-bottom-color: var(--border-bold);
 }
 
 .bl-jump-btn.is-done {
@@ -243,15 +187,14 @@
    ============================================================================ */
 .bl-highscores-panel,
 .bl-complete-banner {
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
 
 .bl-complete-banner {
-    background: rgba(16, 185, 129, 0.07) !important;
-    border-color: rgba(52, 211, 153, 0.28) !important;
+    border-left: 2px solid rgba(52, 211, 153, 0.6);
+    padding-left: 12px;
 }
 
 .bl-hs-header,
@@ -347,20 +290,25 @@
    ============================================================================ */
 .bl-module-card {
     position: relative;
-    padding: 18px 22px;
     display: flex;
     flex-direction: column;
     gap: 14px;
     scroll-margin-top: 135px;
-    transition: border-color 0.18s ease;
 }
 
-.bl-module-card.is-armed {
-    border-color: rgba(180, 201, 228, 0.3);
+.bl-module-card.is-armed::before,
+.bl-module-card.is-done-section::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    bottom: 0;
+    left: -14px;
+    width: 2px;
+    background: rgba(180, 201, 228, 0.6);
 }
 
-.bl-module-card.is-done-section {
-    border-color: rgba(52, 211, 153, 0.28);
+.bl-module-card.is-done-section::before {
+    background: rgba(52, 211, 153, 0.6);
 }
 
 .bl-module-header {
@@ -490,26 +438,6 @@
 }
 
 /* Flat preset & mode chips */
-.bl-container .preset-chip-btn {
-    background: transparent;
-    border-color: transparent;
-    border-radius: 5px;
-    padding: 4px 9px;
-    color: var(--text-secondary);
-}
-
-.bl-container .preset-chip-btn:hover {
-    background: var(--bg-hover);
-    border-color: transparent;
-    color: var(--text-primary);
-}
-
-.bl-container .preset-chip-btn.active {
-    background: var(--accent-brand-subtle);
-    border-color: transparent;
-    color: var(--text-primary);
-    font-weight: 600;
-}
 
 /* TypeRacer Gauntlet chips */
 .bl-container .tr-g-chip {
@@ -542,9 +470,10 @@
 .bl-container .wd-arena,
 .bl-container .ap-arena,
 .bl-container .tr-arena {
-    background: rgba(6, 10, 22, 0.32);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 8px;
+    background: transparent;
+    border: 0;
+    border-block: 1px solid var(--line-layout);
+    border-radius: 0;
 }
 
 .bl-container .ap-idle-overlay {
@@ -686,7 +615,7 @@
     flex-direction: column;
     gap: 2px;
     padding: 8px 6px;
-    border-radius: 10px;
+    border-radius: 6px;
     background: rgba(11, 20, 38, 0.56);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
@@ -796,10 +725,18 @@
 }
 
 @media (max-width: 768px) {
+    /* Not sticky here, so no backing is needed */
     .bl-hero-card {
         position: static;
+        margin: 0;
+        padding: 0 0 16px;
+        background: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
     }
-    .bl-module-card {
-        padding: 14px 12px;
-    }
+}
+
+.bl-container .tool-head > .bl-stats-strip,
+.bl-container .tool-head > .bl-circuit-bar {
+    flex: 0 0 100%;
 }

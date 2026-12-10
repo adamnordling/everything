@@ -170,7 +170,7 @@ function meter(bits: number): HTMLElement {
 
 export function mountPasswords(host: HTMLElement): void {
     host.innerHTML = `
-        <div class="tk-seg" id="tk-pw-tabs">
+        <div class="tool-tabs" id="tk-pw-tabs">
             <button type="button" data-m="password" class="active">Password</button>
             <button type="button" data-m="phrase">Passphrase</button>
             <button type="button" data-m="check">Check a password</button>

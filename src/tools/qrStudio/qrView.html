@@ -1,29 +1,11 @@
 <div class="qr-studio">
-    <div class="card qr-panel qr-hero">
-        <div class="qr-title-group">
-            <div class="brand-icon-box qr-brand-icon">
-                <svg
-                    width="19"
-                    height="19"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linejoin="round"
-                >
-                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                    <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path>
-                </svg>
-            </div>
-            <div>
-                <h1 class="qr-h1">QR Code Studio</h1>
-                <p class="qr-sub">
-                    URLs, Wi-Fi, contacts and more. Style it, add a logo, export PNG or SVG. 100% local; nothing you
-                    type leaves this device.
-                </p>
-            </div>
+    <div class="card tool-head">
+        <div>
+            <h1>QR Code Studio</h1>
+            <p class="tool-sub">
+                URLs, Wi-Fi, contacts and more. Style it, add a logo, export PNG or SVG. 100% local; nothing you type
+                leaves this device.
+            </p>
         </div>
         <button type="button" class="btn-action-pill" id="qr-reset">Reset</button>
     </div>
@@ -32,7 +14,7 @@
         <!-- LEFT: CONTENT + STYLE -->
         <div class="qr-col">
             <div class="card qr-panel">
-                <div class="qr-types" id="qr-types" role="tablist">
+                <div class="tool-tabs" id="qr-types" role="tablist">
                     <button type="button" class="qr-type" data-type="text">Text / URL</button>
                     <button type="button" class="qr-type" data-type="wifi">Wi-Fi</button>
                     <button type="button" class="qr-type" data-type="contact">Contact</button>

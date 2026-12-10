@@ -1,0 +1,309 @@
+/* =============================================================================
+   TOOL PAGES
+   No outer shell and no cards: space and thin lines group things. Boxes are kept
+   for what you use (fields, buttons, drop zones, code and previews).
+   Tool stylesheets are unlayered, so anything they declare wins over this file.
+   ============================================================================= */
+
+@layer components {
+    /* Page */
+    :is(
+        .ab-page,
+        .bl-container,
+        .dn-studio,
+        .fav-studio,
+        .fc-studio-container,
+        .handbook-container,
+        .hs-studio-container,
+        .im-studio,
+        .mc-studio-container,
+        .og-studio-container,
+        .pv-studio,
+        .qr-studio,
+        .rd-studio,
+        .sn-studio,
+        .tk-studio,
+        .tm-studio,
+        .tx-studio,
+        .winopt-container,
+        .youtube-studio-container
+    ) {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        width: 100%;
+        max-width: 1100px;
+        min-width: 0;
+        margin: 0 auto;
+    }
+
+    /* Header: title, optional action on the right, tabs sitting on the line */
+    .tool-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line-layout);
+    }
+
+    .tool-head > :first-child {
+        flex: 1 1 260px;
+        min-width: 0;
+    }
+
+    .tool-sub {
+        margin: 4px 0 0;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+
+    .tool-head:has(> .tool-tabs:last-child) {
+        padding-bottom: 0;
+    }
+
+    /* Underlined tabs */
+    .tool-tabs,
+    .terminal-tabs-left {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 24px;
+        min-width: 0;
+        border-bottom: 1px solid var(--line-layout);
+    }
+
+    .tool-head > .tool-tabs {
+        flex: 0 0 100%;
+        border-bottom: 0;
+    }
+
+    .tool-tabs > button,
+    .hb-tab-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        margin-bottom: -1px;
+        padding: 8px 0;
+        background: transparent;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        font-family: var(--font-sans);
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+            border-color 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .tool-tabs > button:hover,
+    .hb-tab-btn:hover {
+        border-bottom-color: var(--border-bold);
+    }
+
+    .tool-tabs > button.active,
+    .hb-tab-btn.active {
+        border-bottom-color: var(--text-primary);
+        color: var(--text-primary);
+    }
+
+    /* Phones: a short tab row spreads over the full width; longer ones wrap */
+    @media (max-width: 600px) {
+        .tool-tabs:not(:has(> button:nth-child(5))) {
+            justify-content: space-between;
+            column-gap: 12px;
+        }
+    }
+
+    /* The code window's own bar already has a line under it */
+    .terminal-bar .terminal-tabs-left {
+        border-bottom: 0;
+    }
+
+    /* Sections */
+    :is(
+        .ab-panel,
+        .bl-complete-banner,
+        .bl-highscores-panel,
+        .bl-module-card,
+        .cs-studio-card,
+        .dn-card,
+        .dn-panel,
+        .fav-panel,
+        .fc-sidebar-card,
+        .fc-stage-card,
+        .handbook-bootstrapper-card,
+        .handbook-hero,
+        .hs-panel,
+        .ide-guide-card,
+        .inspector-card,
+        .mc-batch-queue-card,
+        .mc-preview-card,
+        .mc-settings-card,
+        .og-panel,
+        .pv-panel,
+        .qr-panel,
+        .rd-card,
+        .rd-panel,
+        .sn-panel,
+        .spec-scanner-card,
+        .studio-block,
+        .technical-masterclass-card,
+        .tk-card,
+        .tk-panel,
+        .tm-panel,
+        .tree-card,
+        .tx-panel,
+        .winopt-step-card
+    ) {
+        min-width: 0;
+        padding: 0;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    /* A line between stacked sections. Side-by-side ones switch it off in their tool's stylesheet. */
+    :is(
+            .ab-panel,
+            .ab-principles,
+            .bl-complete-banner,
+            .bl-highscores-panel,
+            .bl-module-card,
+            .cs-studio-card,
+            .dn-card,
+            .dn-panel,
+            .fav-grid,
+            .fav-panel,
+            .fc-sidebar-card,
+            .fc-stage-card,
+            .fc-workbench-layout,
+            .handbook-bootstrapper-card,
+            .handbook-hero,
+            .handbook-workbench-layout,
+            .hb-section-stack,
+            .hs-panel,
+            .ide-guide-card,
+            .inspector-card,
+            .mc-batch-queue-card,
+            .mc-preview-card,
+            .mc-settings-card,
+            .og-panel,
+            .og-workbench-grid,
+            .pv-panel,
+            .pv-workbench,
+            .qr-grid,
+            .qr-panel,
+            .rd-card,
+            .rd-panel,
+            .sn-panel,
+            .sn-tab,
+            .sn-two,
+            .spec-scanner-card,
+            .studio-block,
+            .studio-workbench-grid,
+            .technical-masterclass-card,
+            .tk-card,
+            .tk-panel,
+            .tm-grid,
+            .tm-panel,
+            .tree-card,
+            .tx-panel,
+            .winopt-step-card,
+            .winopt-steps-grid
+        ):not([hidden], .is-hidden)
+        ~ :is(
+            .ab-panel,
+            .ab-principles,
+            .bl-complete-banner,
+            .bl-highscores-panel,
+            .bl-module-card,
+            .cs-studio-card,
+            .dn-card,
+            .dn-panel,
+            .fav-grid,
+            .fav-panel,
+            .fc-sidebar-card,
+            .fc-stage-card,
+            .fc-workbench-layout,
+            .handbook-bootstrapper-card,
+            .handbook-hero,
+            .handbook-workbench-layout,
+            .hb-section-stack,
+            .hs-panel,
+            .ide-guide-card,
+            .inspector-card,
+            .mc-batch-queue-card,
+            .mc-preview-card,
+            .mc-settings-card,
+            .og-panel,
+            .og-workbench-grid,
+            .pv-panel,
+            .pv-workbench,
+            .qr-grid,
+            .qr-panel,
+            .rd-card,
+            .rd-panel,
+            .sn-panel,
+            .sn-tab,
+            .sn-two,
+            .spec-scanner-card,
+            .studio-block,
+            .studio-workbench-grid,
+            .technical-masterclass-card,
+            .tk-card,
+            .tk-panel,
+            .tm-grid,
+            .tm-panel,
+            .tree-card,
+            .tx-panel,
+            .winopt-step-card,
+            .winopt-steps-grid
+        ) {
+        border-top: 1px solid var(--line-layout);
+        padding-top: 20px;
+    }
+
+    /* Keep clear of the fixed section rail while there is no spare margin for it */
+    @media (min-width: 1121px) and (max-width: 1560px) {
+        :is(.bl-container, .handbook-container, .winopt-container) {
+            padding-right: 52px;
+        }
+    }
+
+    /* Labels inside tools are plain text, not boxes */
+    :is(
+            .bl-container,
+            .fav-studio,
+            .fc-studio-container,
+            .handbook-container,
+            .hs-studio-container,
+            .mc-studio-container,
+            .og-studio-container,
+            .winopt-container,
+            .youtube-studio-container
+        )
+        .pill-badge {
+        padding: 0;
+        background: none !important;
+        border: 0;
+    }
+}
+
+@layer components {
+    :is(.bl-side-rail, .hb-side-rail, .wo-side-rail) {
+        background: none !important;
+        border: 0 !important;
+        border-left: 1px solid var(--line-layout) !important;
+        border-radius: 0 !important;
+        backdrop-filter: none !important;
+    }
+}

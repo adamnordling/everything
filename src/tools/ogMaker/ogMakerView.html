@@ -1,43 +1,17 @@
 <div class="og-studio-container">
     <!-- TOP HERO BAR -->
-    <div class="card og-hero-card">
-        <div class="og-hero-top">
-            <div class="og-title-group">
-                <div class="brand-icon-box og-brand-icon">
-                    <svg
-                        width="19"
-                        height="19"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.2"
-                    >
-                        <rect x="3" y="4" width="18" height="14" rx="2"></rect>
-                        <path d="M7 14l3-3 3 3 4-4 2 2"></path>
-                        <line x1="7" y1="21" x2="17" y2="21"></line>
-                    </svg>
-                </div>
-                <div>
-                    <h1 style="font-size: 1.15rem; font-weight: 800; margin: 0">OG Image &amp; Meta Card Studio</h1>
-                    <p
-                        style="
-                            font-size: 0.75rem;
-                            color: var(--text-secondary);
-                            margin: 0;
-                            font-family: var(--font-mono);
-                        "
-                    >
-                        100% Local Canvas · LinkedIn/Mobile Safe-Zone Guides · Real Feed Previews &amp; &lt;head&gt;
-                        Tags
-                    </p>
-                </div>
-            </div>
+    <div class="card tool-head">
+        <div>
+            <h1>OG Image &amp; Meta Card Studio</h1>
+            <p class="tool-sub">
+                100% Local Canvas · LinkedIn/Mobile Safe-Zone Guides · Real Feed Previews &amp; &lt;head&gt; Tags
+            </p>
+        </div>
 
-            <div class="og-preset-strip">
-                <span class="og-label font-mono">STARTERS:</span>
-                <div id="og-starter-presets" class="og-chip-row"></div>
-                <button type="button" class="btn-action-pill" id="og-reset-btn">Reset</button>
-            </div>
+        <div class="og-preset-strip">
+            <span class="og-label font-mono">STARTERS:</span>
+            <div id="og-starter-presets" class="og-chip-row"></div>
+            <button type="button" class="btn-action-pill" id="og-reset-btn">Reset</button>
         </div>
     </div>
 
@@ -129,7 +103,7 @@
             <!-- LOWER INSPECTOR: REAL PLATFORM PREVIEWS + HTML META TAGS -->
             <div class="card og-panel">
                 <div class="og-subtabs-header">
-                    <div class="terminal-tab-group">
+                    <div class="tool-tabs">
                         <button type="button" class="hb-tab-btn active" data-og-lower="feeds">
                             Live Social Feed Previews
                         </button>
@@ -175,7 +149,7 @@
 
         <!-- RIGHT COLUMN: DESIGNER INSPECTOR -->
         <aside class="card og-panel og-inspector-col">
-            <div class="terminal-tab-group" id="og-inspector-tabs">
+            <div class="tool-tabs" id="og-inspector-tabs">
                 <button type="button" class="hb-tab-btn active" data-og-tab="content">1. Copy</button>
                 <button type="button" class="hb-tab-btn" data-og-tab="layout">2. Layout</button>
                 <button type="button" class="hb-tab-btn" data-og-tab="style">3. Style</button>

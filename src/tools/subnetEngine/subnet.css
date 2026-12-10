@@ -1,11 +1,4 @@
 .sn-studio {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
 }
@@ -18,88 +11,21 @@
 .sn-col {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
     min-width: 0;
 }
 
 .sn-panel {
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     min-width: 0;
 }
 
-.sn-hero {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.sn-title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.sn-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.sn-h1 {
-    font-size: 1.15rem;
-    font-weight: 800;
-    margin: 0;
-}
-
-.sn-sub {
-    margin: 2px 0 0;
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-}
-
-.sn-seg {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 3px;
-    padding: 3px;
-    background: var(--bg-inner-glass);
-    border: 1px solid var(--border-subtle);
-    border-radius: 8px;
-}
-
-.sn-seg button {
-    background: transparent;
-    border: none;
-    border-radius: 6px;
-    padding: 6px 14px;
-    font-family: var(--font-sans);
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition:
-        background-color 0.15s ease,
-        color 0.15s ease;
-}
-
-.sn-seg button.active {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text-primary);
-}
-
 .sn-two {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 24px 32px;
     align-items: start;
 }
 
@@ -179,7 +105,7 @@
     color: var(--text-secondary);
     background: var(--bg-inner-glass);
     border: 1px solid var(--border-subtle);
-    border-radius: 99px;
+    border-radius: 6px;
     cursor: pointer;
     transition:
         color 0.15s ease,
@@ -232,7 +158,7 @@
     font-weight: 700;
     color: var(--accent-brand);
     border: 1px solid currentColor;
-    border-radius: 99px;
+    border-radius: 6px;
 }
 
 .sn-bitbar {
@@ -345,9 +271,8 @@
 .sn-table-wrap {
     overflow: auto;
     max-height: 560px;
-    border: 1px solid var(--border-subtle);
-    border-radius: 8px;
     overscroll-behavior: contain;
+    border-block: 1px solid var(--line-layout);
 }
 
 .sn-sheet {
@@ -406,21 +331,15 @@
 }
 
 @media (max-width: 600px) {
-    .sn-panel {
-        padding: 14px;
-    }
-
-    .sn-hero {
-        align-items: stretch;
-    }
-
-    .sn-seg button {
-        flex: 1;
-        padding: 7px 6px;
-    }
-
     .sn-row {
         grid-template-columns: minmax(0, 1fr);
         gap: 2px;
+    }
+}
+
+@media (min-width: 901px) {
+    .sn-two > .sn-panel {
+        padding-top: 0;
+        border-top: 0;
     }
 }

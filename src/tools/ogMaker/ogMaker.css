@@ -1,52 +1,13 @@
 .og-studio-container {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1380px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
 }
 
-.og-hero-card,
 .og-panel {
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     min-width: 0;
-}
-
-.og-hero-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.og-hero-top p {
-    font-family: var(--font-sans) !important;
-    font-size: 0.78rem !important;
-    margin-top: 2px !important;
-}
-
-.og-title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.og-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 }
 
 .og-preset-strip,
@@ -76,7 +37,7 @@
 .og-workbench-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.45fr) minmax(320px, 390px);
-    gap: 16px;
+    gap: 24px 32px;
     align-items: start;
 }
 
@@ -89,7 +50,7 @@
 .og-stage-col {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
     min-width: 0;
 }
 
@@ -138,7 +99,7 @@
 /* LIVE CANVAS STAGE */
 .og-canvas-frame {
     width: 100%;
-    border-radius: 8px;
+    border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     padding: 10px;
     display: flex;
@@ -447,7 +408,7 @@
 .og-feed-card {
     width: 100%;
     max-width: 520px;
-    border-radius: 8px;
+    border-radius: 6px;
     overflow: hidden;
     border: 1px solid var(--border-subtle);
     background: #111827;
@@ -555,4 +516,31 @@
 
 .og-meta-textarea {
     height: 240px;
+}
+
+.og-studio-container .tool-head > .og-preset-strip {
+    flex: 0 0 100%;
+}
+
+/* Flat pickers: the chosen one is underlined, like the tabs */
+.og-studio-container :is(.og-tpl-btn, .og-pal-btn) {
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid var(--line-layout);
+    border-radius: 0;
+    padding-inline: 0;
+}
+
+.og-studio-container :is(.og-tpl-btn, .og-pal-btn):hover {
+    border-bottom-color: var(--border-bold);
+}
+
+.og-studio-container :is(.og-tpl-btn, .og-pal-btn).active {
+    border-bottom-color: var(--text-primary);
+}
+
+.og-studio-container .og-color-chip {
+    background: transparent;
+    border: 0;
+    padding-inline: 0;
 }

@@ -407,7 +407,7 @@ export function initRouter(): void {
     window.addEventListener('popstate', event => {
         const isReturn = event.state !== null;
         // A back swipe the browser already animated must not animate a second time
-        const isAnimated = 'hasUAVisualTransition' in event && event.hasUAVisualTransition === true;
+        const isAnimated = 'hasUAVisualTransition' in event && event.hasUAVisualTransition;
         if (!openHashTarget(isReturn, !isAnimated) || isReturn) return;
         history.replaceState({ view: activeView }, '', location.href);
         // The link that was followed is now hidden

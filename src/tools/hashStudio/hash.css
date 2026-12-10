@@ -1,52 +1,13 @@
 .hs-studio-container {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
 }
 
-.hs-hero-card,
 .hs-panel {
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 14px;
     min-width: 0;
-}
-
-.hs-hero-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.hs-hero-top p {
-    font-family: var(--font-sans) !important;
-    font-size: 0.78rem !important;
-    margin-top: 2px !important;
-}
-
-.hs-title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.hs-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 }
 
 /* Hairline toolbar (no nested box) */
@@ -83,7 +44,7 @@
 .hs-split-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    gap: 18px;
+    gap: 24px 32px;
     align-items: stretch;
 }
 
@@ -132,7 +93,7 @@
     flex: 1;
     background: rgba(6, 10, 22, 0.34);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 12px;
     color: var(--text-primary);
     font-size: 0.78rem;
@@ -153,7 +114,7 @@
     min-height: 92px;
     background: rgba(6, 10, 22, 0.34);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 10px 12px;
     color: var(--text-primary);
     font-size: 0.74rem;
@@ -230,7 +191,7 @@
 /* FILE DROPZONE */
 .hs-dropzone {
     border: 1.5px dashed rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 26px 16px;
     text-align: center;
     background: rgba(6, 10, 22, 0.28);

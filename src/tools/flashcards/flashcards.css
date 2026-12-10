@@ -1,69 +1,13 @@
 .fc-studio-container {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
-}
-
-.fc-hero-card {
-    padding: 16px 20px;
-}
-
-.fc-hero-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.fc-hero-top p {
-    font-family: var(--font-sans) !important;
-    font-size: 0.78rem !important;
-    margin-top: 2px !important;
-}
-
-.fc-title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.fc-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.fc-hero-controls {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.fc-hero-controls .pill-badge {
-    background: transparent;
-    border: none;
-    padding: 0;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
 }
 
 /* 2-COLUMN WORKBENCH */
 .fc-workbench-layout {
     display: grid;
     grid-template-columns: 290px minmax(0, 1fr);
-    gap: 16px;
+    gap: 24px 32px;
     align-items: start;
 }
 
@@ -75,7 +19,6 @@
 
 .fc-sidebar-card,
 .fc-stage-card {
-    padding: 16px 18px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -266,7 +209,7 @@
     min-height: 310px;
     background: rgba(6, 10, 22, 0.32);
     border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 10px;
+    border-radius: 6px;
     padding: 20px 24px;
     display: flex;
     flex-direction: column;
@@ -365,7 +308,7 @@
     align-items: center;
     gap: 5px;
     padding: 12px 18px;
-    border-radius: 8px;
+    border-radius: 6px;
     background: rgba(255, 255, 255, 0.045);
     border: 1px solid rgba(255, 255, 255, 0.08);
     max-width: 100%;
@@ -453,7 +396,7 @@
 .fc-grid-item {
     background: rgba(6, 10, 22, 0.28);
     border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 12px 14px;
     display: flex;
     flex-direction: column;
@@ -549,4 +492,11 @@
     font-size: 0.71rem;
     color: var(--text-muted);
     line-height: 1.35;
+}
+
+@media (min-width: 901px) {
+    .fc-workbench-layout > .fc-stage-card {
+        padding-top: 0;
+        border-top: 0;
+    }
 }

@@ -51,68 +51,33 @@
     }
 
     /* =========================================================================
-       TABS & SEGMENTED SWITCHERS (Flat Ghost Tabs Instead of Box Soup)
+       OPTION CHIPS
        ========================================================================= */
-    .terminal-tab-group,
-    .terminal-tabs-left {
-        display: flex;
-        align-items: center;
-        gap: 3px;
-        flex-wrap: wrap;
-    }
-
-    .hb-tab-btn {
-        background: transparent;
-        border: 1px solid transparent;
-        color: var(--text-secondary);
-        font-family: var(--font-sans);
-        font-size: 0.76rem;
-        font-weight: 500;
-        padding: 5px 10px;
-        border-radius: 6px;
-        cursor: pointer;
-        transition:
-            background-color 0.15s ease,
-            color 0.15s ease;
-        white-space: nowrap;
-    }
-
-    .hb-tab-btn:hover {
-        background: rgba(255, 255, 255, 0.06);
-        color: var(--text-primary);
-    }
-
-    .hb-tab-btn.active {
-        background: rgba(255, 255, 255, 0.12);
-        color: var(--text-primary);
-        font-weight: 600;
-    }
-
     .preset-chip-btn {
         background: transparent;
-        border: 1px solid transparent;
-        color: var(--text-secondary);
+        border: 0;
+        border-bottom: 2px solid transparent;
+        color: var(--text-muted);
         font-family: var(--font-sans);
         font-size: 0.76rem;
-        font-weight: 500;
-        padding: 4px 9px;
-        border-radius: 5px;
+        font-weight: 600;
+        margin: 0 5px;
+        padding: 5px 0;
+        border-radius: 0;
         cursor: pointer;
-        transition:
-            background-color 0.15s ease,
-            color 0.15s ease;
         white-space: nowrap;
+        transition:
+            border-color 0.15s ease,
+            color 0.15s ease;
     }
 
     .preset-chip-btn:hover {
-        background: rgba(255, 255, 255, 0.06);
-        color: var(--text-primary);
+        border-bottom-color: var(--border-bold);
     }
 
     .preset-chip-btn.active {
-        background: var(--accent-brand-subtle);
+        border-bottom-color: var(--text-primary);
         color: var(--text-primary);
-        font-weight: 600;
     }
 
     /* =========================================================================
@@ -230,8 +195,8 @@
     }
 
     .input-field {
-        background: var(--bg-elevated);
-        border: 1px solid transparent;
+        background: var(--bg-field);
+        border: 1px solid var(--line-layout);
         color: var(--text-primary);
         padding: 7px 11px;
         border-radius: 6px;
@@ -253,7 +218,7 @@
     .terminal-code-window {
         background: rgba(6, 10, 22, 0.42);
         border: 1px solid var(--border-subtle);
-        border-radius: 8px;
+        border-radius: 6px;
         overflow: hidden;
         width: 100%;
         min-width: 0;
@@ -343,12 +308,16 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
-        background: rgba(6, 10, 22, 0.22);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 8px;
-        padding: 12px 14px;
+        border-top: 1px solid var(--line-layout);
+        padding-top: 14px;
         min-width: 0;
         overflow-x: hidden;
+    }
+
+    .step-content-box.is-callout {
+        border-top: 0;
+        border-left: 2px solid var(--accent-brand);
+        padding: 2px 0 2px 14px;
     }
 
     .clean-bullet-list {
@@ -608,51 +577,6 @@
         border: 0;
     }
 
-    /* Inner Double-Container Panels: clean recessed tint inside outer blurred shell (NO 2nd blur) */
-    /* Inner Double-Container Panels */
-    .studio-hero-card,
-    .studio-block,
-    .technical-masterclass-card,
-    .winopt-hero,
-    .winopt-step-card,
-    .spec-scanner-card,
-    .hb-nav-card,
-    .handbook-hero,
-    .handbook-bootstrapper-card,
-    .tree-card,
-    .inspector-card,
-    .ide-guide-card,
-    .cs-studio-card,
-    .fc-hero-card,
-    .fc-sidebar-card,
-    .fc-stage-card,
-    .bl-hero-card,
-    .bl-module-card,
-    .bl-complete-banner,
-    .bl-highscores-panel,
-    .hs-hero-card,
-    .hs-panel,
-    .mc-hero-card,
-    .mc-preview-card,
-    .mc-settings-card,
-    .mc-batch-queue-card,
-    .og-hero-card,
-    .og-panel,
-    .fav-panel,
-    .qr-panel,
-    .pv-panel,
-    .tm-panel,
-    .tx-panel,
-    .sn-panel,
-    .im-panel,
-    .rd-panel,
-    .rd-card {
-        background: rgba(8, 13, 25, 0.26);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        box-shadow: none;
-    }
-
     /* Guarantee identical <h1> size, weight & kerning across ALL 8 tools */
     .view-panel[id^='view-tool-'] h1 {
         font-size: 1.15rem !important;
@@ -660,31 +584,6 @@
         line-height: 1.2 !important;
         letter-spacing: -0.015em !important;
         margin: 0 !important;
-    }
-
-    /* Tool Hero Icons */
-    .bl-brand-icon,
-    .studio-brand-icon,
-    .handbook-brand-icon,
-    .fc-brand-icon,
-    .winopt-brand-icon,
-    .hs-brand-icon,
-    .mc-brand-icon,
-    .og-brand-icon,
-    .fav-brand-icon,
-    .qr-brand-icon,
-    .pv-brand-icon,
-    .tm-brand-icon,
-    .tx-brand-icon,
-    .sn-brand-icon,
-    .im-brand-icon,
-    .rd-brand-icon,
-    .dn-brand-icon,
-    .tk-brand-icon {
-        background: var(--bg-inner-glass) !important;
-        border: 1px solid var(--border-bold) !important;
-        color: var(--text-primary) !important;
-        box-shadow: none !important;
     }
 
     .btn-st-start {

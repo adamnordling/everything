@@ -1,11 +1,4 @@
 .tk-studio {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
 }
@@ -17,40 +10,12 @@
 .tk-panel,
 .tk-card {
     position: relative;
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 14px;
     min-width: 0;
-    background: rgba(8, 13, 25, 0.26);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
 }
 
-.tk-title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.tk-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.tk-h1 {
-    font-size: 1.15rem;
-    font-weight: 800;
-    margin: 0;
-}
-
-.tk-subtitle,
 .tk-sub,
 .tk-hint {
     margin: 2px 0 0;
@@ -71,42 +36,10 @@
     font-weight: 700;
 }
 
-.tk-seg {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3px;
-    padding: 3px;
-    background: var(--bg-inner-glass);
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-}
-
-.tk-seg button {
-    flex: 1;
-    background: transparent;
-    border: none;
-    border-radius: 7px;
-    padding: 8px 12px;
-    font-family: var(--font-sans);
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-    white-space: nowrap;
-    transition:
-        background-color 0.15s ease,
-        color 0.15s ease;
-}
-
-.tk-seg button.active {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text-primary);
-}
-
 .tk-pane {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
     min-width: 0;
 }
 
@@ -117,9 +50,9 @@
     padding: 10px 12px;
     font-size: 0.85rem;
     color: var(--text-primary);
-    background: var(--bg-inner-glass);
+    background: var(--bg-field);
     border: 1px solid var(--border-subtle);
-    border-radius: 8px;
+    border-radius: 6px;
     box-sizing: border-box;
 }
 
@@ -190,16 +123,13 @@
 .tk-two {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 12px;
+    gap: 24px 32px;
 }
 
 .tk-box {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 12px;
-    background: var(--bg-inner-glass);
-    border-radius: 8px;
     min-width: 0;
 }
 
@@ -216,7 +146,7 @@
     font-size: 0.78rem;
     line-height: 1.6;
     background: var(--bg-inner-glass);
-    border-radius: 8px;
+    border-radius: 6px;
     overflow-wrap: anywhere;
 }
 
@@ -270,11 +200,12 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    padding: 8px 12px;
+    padding: 4px 0 4px 12px;
     font-size: 0.8rem;
     line-height: 1.5;
-    border-radius: 8px;
+    border-radius: 0;
     border: 1px solid transparent;
+    border-width: 0 0 0 2px;
 }
 
 .tk-dot {
@@ -305,7 +236,6 @@
 .tk-finding.tk-ok,
 .tk-finding.tk-warn,
 .tk-finding.tk-bad {
-    background: rgba(255, 255, 255, 0.05);
     border-color: currentColor;
 }
 
@@ -318,17 +248,14 @@
     font-size: 0.8rem;
     color: #f87171;
     background: rgba(248, 113, 113, 0.1);
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 .tk-pill {
     display: inline-flex;
     align-self: flex-start;
-    padding: 2px 10px;
     font-size: 0.7rem;
     font-weight: 700;
-    border-radius: 99px;
-    border: 1px solid currentColor;
 }
 
 .tk-totp-live {
@@ -338,7 +265,7 @@
     gap: 10px;
     padding: 18px;
     background: var(--bg-inner-glass);
-    border-radius: 10px;
+    border-radius: 6px;
 }
 
 .tk-totp-live.tk-dim {
@@ -387,7 +314,7 @@
     gap: 10px;
     padding: 12px;
     background: var(--bg-inner-glass);
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 .tk-result-top,
@@ -398,9 +325,8 @@
 }
 
 .tk-valrow {
-    padding: 8px 10px;
-    background: var(--bg-inner-glass);
-    border-radius: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line-layout);
 }
 
 .tk-valrow .tk-label {

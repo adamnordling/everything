@@ -1,60 +1,19 @@
 .mc-studio-container {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1380px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
-}
-
-.mc-hero-card {
-    padding: 16px 20px;
-}
-
-.mc-hero-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.mc-hero-top p {
-    font-family: var(--font-sans) !important;
-    font-size: 0.78rem !important;
-    margin-top: 2px !important;
-}
-
-.mc-title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.mc-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
 }
 
 .mc-view-pane {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
 }
 
 /* DROPZONE */
 .mc-dropzone {
     background: rgba(6, 10, 22, 0.28);
     border: 1.5px dashed rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
+    border-radius: 6px;
     padding: 38px 20px;
     text-align: center;
     cursor: pointer;
@@ -106,7 +65,7 @@
 .mc-batch-workbench {
     display: grid;
     grid-template-columns: minmax(0, 1.55fr) minmax(300px, 370px);
-    gap: 16px;
+    gap: 24px 32px;
     align-items: start;
 }
 
@@ -120,7 +79,6 @@
 .mc-preview-card,
 .mc-settings-card,
 .mc-batch-queue-card {
-    padding: 16px 18px;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -160,7 +118,7 @@
     position: relative;
     width: 100%;
     height: clamp(320px, 54vh, 620px);
-    border-radius: 8px;
+    border-radius: 6px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     overflow: hidden;
     background-color: #141923;
@@ -520,4 +478,12 @@
 
 .mc-override-dialog {
     max-width: 440px;
+}
+
+@media (min-width: 1051px) {
+    .mc-single-workbench > .mc-settings-card,
+    .mc-batch-workbench > .mc-settings-card {
+        padding-top: 0;
+        border-top: 0;
+    }
 }

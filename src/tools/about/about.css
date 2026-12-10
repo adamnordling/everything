@@ -1,20 +1,7 @@
 .ab-page {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
     max-width: 1000px;
-    margin: 0 auto;
-    min-width: 0;
     font-family: var(--font-sans);
     line-height: 1.6;
-}
-
-.ab-panel {
-    padding: 20px 24px;
-    background: rgba(8, 13, 25, 0.26);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
 }
 
 .ab-panel p {
@@ -37,7 +24,6 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding-block: 28px;
 }
 
 .ab-hero p {
@@ -106,7 +92,7 @@
 .ab-principles {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 16px;
+    gap: 24px 32px;
 }
 
 .ab-group {
@@ -121,6 +107,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 8px;
+    margin-inline: -12px;
 }
 
 .ab-tool {
@@ -128,9 +115,9 @@
     flex-direction: column;
     gap: 2px;
     padding: 12px 14px;
-    background: var(--bg-subtle);
+    background: transparent;
     border: 1px solid transparent;
-    border-radius: var(--card-radius);
+    border-radius: 6px;
     text-decoration: none;
 }
 
@@ -153,13 +140,33 @@
     font-size: 0.8rem;
 }
 
-@media (max-width: 768px) {
-    .ab-panel {
-        padding: 16px;
-    }
-}
-
 .ab-tool svg {
     flex-shrink: 0;
     color: var(--accent-brand);
+}
+
+.ab-principles > .ab-panel {
+    padding-top: 0;
+    border-top: 0;
+}
+
+/* Trial: a soft line down the left side of the page */
+.ab-page {
+    padding-left: 28px;
+}
+
+.ab-page::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    background: linear-gradient(transparent, var(--border-bold) 8%, var(--border-bold) 92%, transparent);
+}
+
+@media (max-width: 600px) {
+    .ab-page {
+        padding-left: 16px;
+    }
 }

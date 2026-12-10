@@ -1,5 +1,27 @@
 import { createPrng } from './prng';
 
+export interface AmbientPalette {
+    base: string;
+    anchor: string;
+    strokes: string[];
+    shadows: string[];
+    accents: string[];
+    wisp: string;
+}
+
+const COBALT: AmbientPalette = {
+    base: '#0e2144',
+    anchor: '#122e63',
+    strokes: ['#194691', '#265eb5', '#2f6bc4', '#133570'],
+    shadows: ['#070b16', '#0c1324'],
+    // Sandstone. Earlier accents:
+    // const reds = ['#ba3722', '#cf4c2d', '#a32b19']; // OLD COLOR
+    // const accents = ['#0f5e73', '#19798a', '#134e6f']; // Petrol / Deep Teal (alpha 0.34 - 0.48)
+    // const accents = ['#2b2f7a', '#3a3b8c', '#1c2459'];
+    accents: ['#7d5e3f', '#94714e', '#614830'],
+    wisp: '#dce9f8'
+};
+
 function buildCrispGrainTile(): HTMLCanvasElement {
     const size = 128; // 16k pixels instead of 65k (4x faster, identical visual grain)
     const tile = document.createElement('canvas');
@@ -46,7 +68,7 @@ function drawPainterlyStroke(
     ctx.restore();
 }
 
-function buildPaintedBuffer(sessionSeed: number): HTMLCanvasElement {
+function buildPaintedBuffer(sessionSeed: number, palette: AmbientPalette): HTMLCanvasElement {
     const pw = 420;
     const ph = 260;
     const paint = document.createElement('canvas');
@@ -57,18 +79,17 @@ function buildPaintedBuffer(sessionSeed: number): HTMLCanvasElement {
 
     const rand = createPrng(sessionSeed);
 
-    // Core Deep Blue Base
-    pCtx.fillStyle = '#0e2144';
+    // Core base
+    pCtx.fillStyle = palette.base;
     pCtx.fillRect(0, 0, pw, ph);
     pCtx.filter = 'blur(20px)';
 
-    // Calm Cobalt Anchor along Sidebar
-    drawPainterlyStroke(pCtx, pw * 0.1, ph * 0.45, pw * 0.22, ph * 0.65, (rand() - 0.5) * 0.35, '#122e63', 0.85);
+    // Calm anchor along Sidebar
+    drawPainterlyStroke(pCtx, pw * 0.1, ph * 0.45, pw * 0.22, ph * 0.65, (rand() - 0.5) * 0.35, palette.anchor, 0.85);
 
-    // 1. Majority Blue Paint Strokes (~68% core blue coverage)
-    const blues = ['#194691', '#265eb5', '#2f6bc4', '#133570'];
+    // 1. Majority paint strokes (~68% core coverage)
     for (let i = 0; i < 16; i++) {
-        const col = blues[Math.floor(rand() * blues.length)];
+        const col = palette.strokes[Math.floor(rand() * palette.strokes.length)];
         drawPainterlyStroke(
             pCtx,
             (0.08 + rand() * 0.9) * pw,
@@ -82,9 +103,8 @@ function buildPaintedBuffer(sessionSeed: number): HTMLCanvasElement {
     }
 
     // 2. Subtle Light-Black Shadow Pockets (kept light so it never gets muddy)
-    const darks = ['#070b16', '#0c1324'];
     for (let i = 0; i < 4; i++) {
-        const col = darks[Math.floor(rand() * darks.length)];
+        const col = palette.shadows[Math.floor(rand() * palette.shadows.length)];
         drawPainterlyStroke(
             pCtx,
             (0.2 + rand() * 0.7) * pw,
@@ -97,14 +117,9 @@ function buildPaintedBuffer(sessionSeed: number): HTMLCanvasElement {
         );
     }
 
-    // 3. Lot of different colouring, now using sandstone cobalt.
-    // const reds = ['#ba3722', '#cf4c2d', '#a32b19']; // OLD COLOR
-    // const accents = ['#0f5e73', '#19798a', '#134e6f']; // Petrol / Deep Teal (alpha 0.34 - 0.48)// Petrol / Deep Teal (alpha 0.34 - 0.48)
-    // const accents = ['#2b2f7a', '#3a3b8c', '#1c2459'];
-    const accents = ['#7d5e3f', '#94714e', '#614830']; // Use alpha 0.18 + rand() * 0.12
+    // 3. Lot of different colouring
     for (let i = 0; i < 5; i++) {
-        //const col = reds[Math.floor(rand() * reds.length)];
-        const col = accents[Math.floor(rand() * accents.length)];
+        const col = palette.accents[Math.floor(rand() * palette.accents.length)]; // Use alpha 0.18 + rand() * 0.12
         drawPainterlyStroke(
             pCtx,
             (0.22 + rand() * 0.74) * pw,
@@ -127,7 +142,7 @@ function buildPaintedBuffer(sessionSeed: number): HTMLCanvasElement {
             (0.045 + rand() * 0.065) * pw,
             (0.13 + rand() * 0.22) * ph,
             (rand() - 0.5) * 1.1,
-            '#dce9f8',
+            palette.wisp,
             0.22 + rand() * 0.1
         );
     }
@@ -136,7 +151,7 @@ function buildPaintedBuffer(sessionSeed: number): HTMLCanvasElement {
     return paint;
 }
 
-export function initAmbientBackground(): void {
+export function initAmbientBackground(palette: AmbientPalette = COBALT): void {
     const existing = document.getElementById('ambient-bg-canvas');
     let bgCanvas: HTMLCanvasElement;
 
@@ -151,7 +166,7 @@ export function initAmbientBackground(): void {
     }
 
     const sessionSeed = Math.floor(Math.random() * 1_000_000) + 1;
-    const cachedPaint = buildPaintedBuffer(sessionSeed);
+    const cachedPaint = buildPaintedBuffer(sessionSeed, palette);
     const cachedGrain = buildCrispGrainTile();
 
     const isMobile = window.matchMedia('(max-width: 768px)').matches;

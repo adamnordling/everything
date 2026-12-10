@@ -159,6 +159,7 @@ Specific docker run command on docker generation
 
 Mobil tool bakgrund har konstig opacity, ska vara samma som footer
 
+windows playbook rework, dynamic things.. also dns test? use your own?
 Kolla alla tools mobile o fixa css
 
 med claude code uber:

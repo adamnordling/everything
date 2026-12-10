@@ -1,11 +1,4 @@
 .tx-studio {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    min-width: 0;
     box-sizing: border-box;
     font-family: var(--font-sans);
 }
@@ -14,91 +7,25 @@
     display: none !important;
 }
 
+/* No cards: sections are told apart by space and a line, as on the dashboard */
 .tx-tab {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
     min-width: 0;
 }
 
 .tx-panel {
-    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 12px;
     min-width: 0;
-}
-
-.tx-hero {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.tx-title-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.tx-brand-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.tx-h1 {
-    font-size: 1.15rem;
-    font-weight: 800;
-    margin: 0;
-}
-
-.tx-sub {
-    margin: 2px 0 0;
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-}
-
-.tx-seg {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 3px;
-    padding: 3px;
-    background: var(--bg-inner-glass);
-    border: 1px solid var(--border-subtle);
-    border-radius: 8px;
-}
-
-.tx-seg button {
-    background: transparent;
-    border: none;
-    border-radius: 6px;
-    padding: 6px 14px;
-    font-family: var(--font-sans);
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition:
-        background-color 0.15s ease,
-        color 0.15s ease;
-}
-
-.tx-seg button.active {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text-primary);
 }
 
 .tx-two {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 24px 32px;
 }
 
 .tx-bar {
@@ -139,24 +66,21 @@
 }
 
 .tx-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-    gap: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
 }
 
 .tx-stat {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 12px;
-    background: var(--bg-inner-glass);
-    border: 1px solid var(--border-subtle);
-    border-radius: 9px;
+    align-items: baseline;
+    gap: 6px;
     min-width: 0;
 }
 
 .tx-stat strong {
-    font-size: 1.05rem;
+    max-width: 22ch;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--text-primary);
     overflow: hidden;
@@ -165,8 +89,9 @@
 }
 
 .tx-stat span {
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     color: var(--text-muted);
+    text-transform: lowercase;
 }
 
 .tx-limits,
@@ -217,7 +142,7 @@
     padding: 5px 10px;
     font-size: 0.78rem;
     color: var(--text-secondary);
-    border-radius: 7px;
+    border-radius: 6px;
 }
 
 .tx-kw i {
@@ -279,7 +204,7 @@
     overflow: auto;
     overscroll-behavior: contain;
     border: 1px solid var(--border-subtle);
-    border-radius: 8px;
+    border-radius: 6px;
     font-family: var(--font-mono);
     font-size: 0.78rem;
 }
@@ -323,17 +248,9 @@
     }
 }
 
-@media (max-width: 600px) {
-    .tx-panel {
-        padding: 14px;
-    }
-
-    .tx-hero {
-        align-items: stretch;
-    }
-
-    .tx-seg button {
-        flex: 1;
-        padding: 7px 8px;
+@media (min-width: 801px) {
+    .tx-two > .tx-panel {
+        padding-top: 0;
+        border-top: 0;
     }
 }

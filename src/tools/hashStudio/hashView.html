@@ -1,43 +1,20 @@
 <div class="hs-studio-container">
     <!-- TOP HERO & MODE BAR -->
-    <div class="card hs-hero-card">
-        <div class="hs-hero-top">
-            <div class="hs-title-group">
-                <div class="brand-icon-box hs-brand-icon">
-                    <svg
-                        width="19"
-                        height="19"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2.2"
-                    >
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    </svg>
-                </div>
-                <div>
-                    <h1 style="font-size: 1.15rem; font-weight: 800; margin: 0">SHA, Checksum &amp; CSP Studio</h1>
-                    <p
-                        style="
-                            font-size: 0.75rem;
-                            color: var(--text-secondary);
-                            margin: 0;
-                            font-family: var(--font-mono);
-                        "
-                    >
-                        100% Local Web Crypto &amp; Streaming Worker · SHA-256/384/512/1, MD5, CRC32, ISO Verify &amp;
-                        _headers CSP
-                    </p>
-                </div>
-            </div>
+    <div class="card tool-head">
+        <div>
+            <h1>SHA, Checksum &amp; CSP Studio</h1>
+            <p class="tool-sub">
+                100% Local Web Crypto &amp; Streaming Worker · SHA-256/384/512/1, MD5, CRC32, ISO Verify &amp; _headers
+                CSP
+            </p>
+        </div>
 
-            <div class="terminal-tab-group" id="hs-mode-tabs">
-                <button type="button" class="hb-tab-btn active" data-hs-mode="text">1. Text &amp; Batch</button>
-                <button type="button" class="hb-tab-btn" data-hs-mode="file">2. File &amp; ISO Verify</button>
-                <button type="button" class="hb-tab-btn" data-hs-mode="csp">3. CSP &lt;head&gt; &amp; SRI</button>
-                <button type="button" class="hb-tab-btn" data-hs-mode="hmac">4. HMAC &amp; KDF</button>
-                <button type="button" class="hb-tab-btn" data-hs-mode="secrets">5. Identify &amp; Secrets</button>
-            </div>
+        <div class="tool-tabs" id="hs-mode-tabs">
+            <button type="button" class="hb-tab-btn active" data-hs-mode="text">1. Text &amp; Batch</button>
+            <button type="button" class="hb-tab-btn" data-hs-mode="file">2. File &amp; ISO Verify</button>
+            <button type="button" class="hb-tab-btn" data-hs-mode="csp">3. CSP &lt;head&gt; &amp; SRI</button>
+            <button type="button" class="hb-tab-btn" data-hs-mode="hmac">4. HMAC &amp; KDF</button>
+            <button type="button" class="hb-tab-btn" data-hs-mode="secrets">5. Identify &amp; Secrets</button>
         </div>
     </div>
 
