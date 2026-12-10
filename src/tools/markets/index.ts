@@ -1,5 +1,6 @@
 import { el, req } from '../../core/dom';
 import {
+    CURRENCIES,
     POPULAR_STOCKS,
     fetchCoins,
     fetchMarketOpen,
@@ -12,6 +13,7 @@ import {
     type Money,
     type Overview
 } from './data';
+import { renderHeatmap } from './heatmap';
 import './markets.css';
 import template from './marketsView.html?raw';
 
@@ -31,6 +33,7 @@ interface Entry {
     at: number;
     assets: Asset[];
     overview?: Overview;
+    /** Whether the US stock market is trading. */
     open?: boolean;
 }
 
@@ -40,7 +43,7 @@ const API_KEY = 'everything_finnhub_key';
 /** How old prices may get; the free services also limit how often they can be asked. */
 const REFRESH_MS = 5 * 60_000;
 const RATES_MS = 60 * 60_000;
-const MAX_STOCKS = 25;
+const MAX_STOCKS = 24;
 const SOURCES: Record<Kind, [string, string]> = {
     stock: ['Finnhub', 'https://finnhub.io'],
     crypto: ['CoinGecko', 'https://www.coingecko.com'],
@@ -74,7 +77,7 @@ function loadSaved(): Saved {
     try {
         const raw = JSON.parse(readStorage(STORAGE_KEY) || '{}') as Partial<Saved>;
         saved.tab = TABS.find(t => t === raw.tab) ?? saved.tab;
-        if (raw.money === 'USD' || raw.money === 'EUR') saved.money = raw.money;
+        if (raw.money && raw.money in CURRENCIES) saved.money = raw.money;
         if (Array.isArray(raw.stars)) saved.stars = raw.stars.filter(s => typeof s === 'string');
         if (raw.stocks) {
             saved.stocks = Object.fromEntries(Object.entries(raw.stocks).filter(([, name]) => typeof name === 'string'));
@@ -166,9 +169,12 @@ export function initMarkets(): void {
     const status = req('#mk-status', root);
     const found = req('#mk-found', root);
     const keyForm = req<HTMLFormElement>('#mk-key-form', root);
-    const keyInput = req<HTMLInputElement>('#mk-key', root);
 
-    const persist = (): void => writeStorage(STORAGE_KEY, JSON.stringify(saved));
+    const currency = req<HTMLSelectElement>('#mk-money', root);
+    currency.replaceChildren(...Object.entries(CURRENCIES).map(([code, name]) => new Option(`${code} · ${name}`, code)));
+    currency.value = saved.money;
+
+    const persist = (): void => { writeStorage(STORAGE_KEY, JSON.stringify(saved)); };
 
     /** What the current tab shows; stocks only once there is a key. */
     const kinds = (): Kind[] => {
@@ -187,8 +193,8 @@ export function initMarkets(): void {
     // ---- loading ----
 
     /** The cached entry while it is fresh, otherwise one shared request for a new one. */
-    function get(kind: Kind, currency: Money, force: boolean): Promise<Entry> {
-        const id = `${kind}:${currency}`;
+    function get(kind: Kind, wanted: Money, force: boolean): Promise<Entry> {
+        const id = `${kind}:${wanted}`;
         const hit = cache.get(id);
         if (!force && hit && Date.now() - hit.at < (kind === 'fx' ? RATES_MS : REFRESH_MS)) return Promise.resolve(hit);
         const running = pending.get(id);
@@ -197,19 +203,17 @@ export function initMarkets(): void {
         const request = (async (): Promise<Entry> => {
             let next: Entry;
             if (kind === 'fx') {
-                next = { at: Date.now(), assets: await fetchRates(currency) };
+                next = { at: Date.now(), assets: await fetchRates(wanted) };
             } else if (kind === 'crypto') {
                 // The table matters more than the totals above it
                 const [assets, overview] = await Promise.all([
-                    fetchCoins(currency),
-                    fetchOverview(currency).catch(() => undefined)
+                    fetchCoins(wanted),
+                    fetchOverview(wanted).catch(() => undefined)
                 ]);
                 next = { at: Date.now(), assets, overview };
             } else {
                 const usd =
-                    currency === 'USD'
-                        ? 1
-                        : (await get('fx', currency, false)).assets.find(a => a.id === 'USD')?.price;
+                    wanted === 'USD' ? 1 : (await get('fx', wanted, false)).assets.find(a => a.id === 'USD')?.price;
                 if (!usd) throw new Error('no rate');
                 const [assets, isOpen] = await Promise.all([
                     fetchStocks(saved.stocks, apiKey, usd),
@@ -227,18 +231,20 @@ export function initMarkets(): void {
 
     const problem = (kind: Kind, error: unknown): string => {
         const code = error instanceof Error ? error.message : '';
-        if (kind === 'stock' && (code === '401' || code === '403')) return 'Finnhub did not accept the key.';
+        if (kind === 'stock' && (code === '401' || code === '403')) {
+            return 'Finnhub did not accept the key: remove it and paste it again.';
+        }
         const what = { stock: 'stock', crypto: 'crypto', fx: 'currency' }[kind];
         return `No new ${what} prices: the free service has a limit, so try again in a minute.`;
     };
 
     async function load(force = false): Promise<void> {
-        const currency = saved.money;
+        const wanted = saved.money;
         render();
         await Promise.all(
             kinds().map(async kind => {
                 try {
-                    await get(kind, currency, force);
+                    await get(kind, wanted, force);
                     failed.delete(kind);
                 } catch (error) {
                     failed.set(kind, problem(kind, error));
@@ -254,19 +260,10 @@ export function initMarkets(): void {
         const tab = saved.tab;
         const stocks = entry('stock');
         const crypto = entry('crypto');
-        const all = [stocks, crypto, entry('fx')].flatMap(e => e?.assets ?? []);
-        const find = (id: string): Asset | undefined => all.find(a => a.id === id);
+        const rates = entry('fx')?.assets ?? [];
         const boxes: HTMLElement[] = [];
-
-        if (tab === 'overview' || tab === 'stocks') {
-            if (stocks?.open !== undefined) boxes.push(stat('US stock market', stocks.open ? 'Open' : 'Closed'));
-            for (const [id, label] of [
-                ['stock:SPY', 'S&P 500'],
-                ['stock:QQQ', 'Nasdaq 100']
-            ]) {
-                const a = find(id);
-                if (a) boxes.push(stat(label, change(a.day)));
-            }
+        if ((tab === 'overview' || tab === 'stocks') && stocks?.open !== undefined) {
+            boxes.push(stat('US stock market', stocks.open ? 'Open' : 'Closed'));
         }
         if ((tab === 'overview' || tab === 'crypto') && crypto?.overview) {
             const { cap, capChange, btcShare } = crypto.overview;
@@ -275,25 +272,51 @@ export function initMarkets(): void {
                 stat('Bitcoin share', `${btcShare.toFixed(1)}%`)
             );
         }
-        if (tab === 'overview') {
-            const dollar = find(saved.money === 'USD' ? 'EUR' : 'USD');
-            if (dollar)
-                boxes.push(stat(`1 ${dollar.id}`, `${money(dollar.price, saved.money)} `, change(dollar.day)));
+        // The dollar and euro sit beside the currency choice, on the overview only
+        const quotes = tab === 'overview' ? rates.filter(a => a.id === 'USD' || a.id === 'EUR') : [];
+        req('#mk-rates', root).replaceChildren(
+            ...quotes.map(rate => {
+                const quote = el('span', 'mk-rate', `1 ${rate.id} `);
+                quote.append(el('strong', undefined, money(rate.price, saved.money)), ' ', change(rate.day));
+                return quote;
+            })
+        );
+        if (tab !== 'overview') {
+            // The best and worst of the list shown below
+            const ordered = [...(entry(kinds()[0])?.assets ?? [])].sort((a, b) => b.day - a.day);
+            if (ordered.length) {
+                const worst = ordered[ordered.length - 1];
+                boxes.push(
+                    stat('Best today', `${ordered[0].symbol} `, change(ordered[0].day)),
+                    stat('Worst today', `${worst.symbol} `, change(worst.day))
+                );
+            }
         }
         req('#mk-summary', root).replaceChildren(...boxes);
     }
 
-    /** The largest moves of each kind, only on the overview. */
+    /** Winners, losers and currencies side by side, only on the overview. */
     function renderMovers(): void {
-        const titles: Record<Kind, string> = { stock: 'Stocks', crypto: 'Crypto', fx: 'Currencies' };
-        const columns = saved.tab === 'overview' ? kinds() : [];
-        req('#mk-movers', root).replaceChildren(
-            ...columns.flatMap(kind => {
-                const assets = entry(kind)?.assets;
-                if (!assets) return [];
+        const into = req('#mk-movers', root);
+        if (saved.tab !== 'overview') {
+            into.replaceChildren();
+            return;
+        }
+        const largest = (kind: Kind): Asset[] =>
+            [...(entry(kind)?.assets ?? [])].sort((a, b) => Math.abs(b.day) - Math.abs(a.day)).slice(0, 5);
+        const coins = [...(entry('crypto')?.assets ?? [])].sort((a, b) => b.day - a.day);
+        const columns: Array<[string, Asset[]]> = [
+            ['Stocks: biggest moves', largest('stock')],
+            ['Crypto: up the most', coins.filter(a => a.day > 0).slice(0, 5)],
+            ['Crypto: down the most', coins.filter(a => a.day < 0).slice(-5).reverse()],
+            ['Currencies: biggest moves', largest('fx')]
+        ];
+        into.replaceChildren(
+            ...columns.flatMap(([title, assets]) => {
+                if (!assets.length) return [];
                 const column = el('div');
-                column.append(el('h2', 'mk-heading', `${titles[kind]}: biggest moves`));
-                for (const a of [...assets].sort((x, y) => Math.abs(y.day) - Math.abs(x.day)).slice(0, 4)) {
+                column.append(el('h2', 'mk-heading', title));
+                for (const a of assets) {
                     const line = el('div', 'mk-mover');
                     line.append(el('span', undefined, a.symbol), change(a.day));
                     column.append(line);
@@ -308,8 +331,8 @@ export function initMarkets(): void {
         const cell = el('td');
         cell.colSpan = 7;
         const facts = el('div', 'mk-summary');
-        const price = (label: string, v: number | undefined): HTMLElement[] =>
-            v === undefined ? [] : [stat(label, money(v, saved.money))];
+        const price = (label: string, v: number | undefined, compact = false): HTMLElement[] =>
+            v === undefined ? [] : [stat(label, money(v, saved.money, compact))];
         // Outside dollars the week's crypto figures are converted at today's rate
         const about = a.kind === 'crypto' && saved.money !== 'USD' ? '≈ ' : '';
         const span = a.kind === 'fx' ? '30 days' : '7 days';
@@ -319,7 +342,8 @@ export function initMarkets(): void {
             ...price(`Low, ${today}`, a.low),
             ...price('Opened at', a.open),
             ...price('Previous close', a.previous),
-            ...(a.volume === undefined ? [] : [stat('Traded, 24h', money(a.volume, saved.money, true))]),
+            ...price('Market value', a.cap, true),
+            ...price('Traded, 24h', a.volume, true),
             ...price('All-time high', a.ath),
             ...(a.ath ? [stat('From that high', change(((a.price - a.ath) / a.ath) * 100))] : []),
             ...(a.series.length
@@ -353,10 +377,32 @@ export function initMarkets(): void {
         const shown = kinds()
             .flatMap(kind => entry(kind)?.assets ?? [])
             .filter(a => !(overview || onlyStarred) || saved.stars.includes(a.id))
-            .filter(a => `${a.name} ${a.symbol}`.toLowerCase().includes(query));
+            .filter(a => overview || `${a.name} ${a.symbol}`.toLowerCase().includes(query));
         // Unsorted, the overview keeps stocks, crypto and currencies together
         if (overview && sort === 'rank') return shown;
         return shown.sort((a, b) => ((a[sort] ?? 0) - (b[sort] ?? 0)) * (ascending ? 1 : -1));
+    }
+
+    /** A click on a tile opens that row on its own tab. */
+    const openOn = (tab: Tab, id: string): void => {
+        saved.tab = tab;
+        open = id;
+        persist();
+        void load();
+        rows.querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'center' });
+    };
+
+    function renderMaps(): void {
+        const price = (value: number): string => money(value, saved.money);
+        for (const [kind, tab, block, map] of [
+            ['stock', 'stocks', '#mk-stock-block', '#mk-stock-map'],
+            ['crypto', 'crypto', '#mk-map-block', '#mk-map']
+        ] as const) {
+            const assets = saved.tab === 'overview' && kinds().includes(kind) ? entry(kind)?.assets : undefined;
+            // A map needs its size, so it is shown before it is drawn
+            req(block, root).hidden = !assets;
+            if (assets) renderHeatmap(req(map, root), assets, price, id => { openOn(tab, id); });
+        }
     }
 
     function render(): void {
@@ -370,28 +416,25 @@ export function initMarkets(): void {
         root.querySelectorAll<HTMLButtonElement>('#mk-tabs button').forEach(b =>
             b.classList.toggle('active', b.dataset['tab'] === tab)
         );
-        root.querySelectorAll<HTMLButtonElement>('#mk-money button').forEach(b =>
-            b.classList.toggle('active', b.dataset['money'] === saved.money)
-        );
-        keyForm.hidden = !(needsKey || (overview && !apiKey));
+        keyForm.hidden = !!apiKey || !(overview || tab === 'stocks');
         toggle('#mk-controls, .mk-table, #mk-source', !needsKey);
         toggle('#mk-starred, #mk-search', !overview);
         toggle('#mk-watch-head', overview);
-        toggle('#mk-forget', tab === 'stocks' && !!apiKey);
+        toggle('#mk-forget', !!apiKey && (overview || tab === 'stocks'));
+        search.placeholder = tab === 'stocks' ? 'Search, or Enter to add' : 'Search';
+
         req('#mk-day-head button', root).textContent = tab === 'crypto' ? '24h' : 'Day';
         req('#mk-period-head', root).textContent =
             tab === 'fx' ? '30 days' : tab === 'stocks' ? 'Since open' : '7 days';
-        search.placeholder = tab === 'stocks' ? 'Search, or Enter to add' : 'Search';
 
-        const links = kinds().flatMap((kind, i) => {
-            const [name, href] = SOURCES[kind];
-            return [
-                i ? ', ' : 'Data from ',
-                Object.assign(el('a', undefined, name), { href, target: '_blank', rel: 'noopener' })
-            ];
-        });
         req('#mk-source', root).replaceChildren(
-            ...links,
+            ...kinds().flatMap((kind, i) => {
+                const [name, href] = SOURCES[kind];
+                return [
+                    i ? ', ' : 'Data from ',
+                    Object.assign(el('a', undefined, name), { href, target: '_blank', rel: 'noopener' })
+                ];
+            }),
             '. Refreshes about every 5 minutes; currencies change once per bank day.'
         );
 
@@ -405,6 +448,7 @@ export function initMarkets(): void {
 
         renderSummary();
         renderMovers();
+        renderMaps();
 
         const shown = visibleAssets();
         rows.replaceChildren(
@@ -441,8 +485,9 @@ export function initMarkets(): void {
         // The longer period means something different per kind, so the mixed list leaves it out
         toggle('.mk-period', !overview);
         req('#mk-period-head', root).closest('th')!.hidden = overview;
+        // The free stock key has no price history, so there is nothing to draw
         toggle('.mk-chart', tab !== 'stocks');
-        toggle('.mk-cap', tab === 'crypto');
+        toggle('.mk-cap', tab === 'crypto' || tab === 'stocks');
 
         if (loaded.length && !shown.length) {
             const nothing = overview || onlyStarred ? 'Nothing starred yet: press ☆ on a row.' : 'No match.';
@@ -454,7 +499,7 @@ export function initMarkets(): void {
         }
     }
 
-    // ---- adding a stock ----
+    // ---- stocks: adding and the key ----
 
     function addStock(symbol: string, name: string): void {
         found.hidden = true;
@@ -479,7 +524,7 @@ export function initMarkets(): void {
                 found.replaceChildren(
                     ...(results.length
                         ? results.map(r =>
-                              button('preset-chip-btn', `+ ${r.symbol} ${r.name}`, () => addStock(r.symbol, r.name))
+                              button('preset-chip-btn', `+ ${r.symbol} ${r.name}`, () => { addStock(r.symbol, r.name); })
                           )
                         : [el('span', 'mk-status', 'No US stock found.')])
                 );
@@ -491,35 +536,32 @@ export function initMarkets(): void {
             });
     });
 
-    // ---- events ----
-
+    const setKey = (value: string): void => {
+        apiKey = value;
+        writeStorage(API_KEY, value);
+        forgetStocks();
+        void load();
+    };
     keyForm.addEventListener('submit', e => {
         e.preventDefault();
-        apiKey = keyInput.value.trim();
-        writeStorage(API_KEY, apiKey);
-        keyInput.value = '';
-        forgetStocks();
-        void load();
+        const input = req<HTMLInputElement>('#mk-key', keyForm);
+        setKey(input.value.trim());
+        input.value = '';
     });
-    req('#mk-forget', root).addEventListener('click', () => {
-        apiKey = '';
-        writeStorage(API_KEY, '');
-        forgetStocks();
-        void load();
-    });
+    req('#mk-forget', root).addEventListener('click', () => { setKey(''); });
+
+    // ---- other events ----
 
     root.addEventListener('click', e => {
         if (!(e.target instanceof Element)) return;
         const target = e.target;
         const tabName = target.closest<HTMLElement>('[data-tab]')?.dataset['tab'];
         const tab = TABS.find(t => t === tabName);
-        const currency = target.closest<HTMLElement>('[data-money]')?.dataset['money'] as Money | undefined;
         const column = target.closest<HTMLElement>('[data-sort]')?.dataset['sort'] as Sort | undefined;
         const row = target.closest<HTMLElement>('.mk-row');
 
-        if (tab || currency) {
-            if (tab) saved.tab = tab;
-            if (currency) saved.money = currency;
+        if (tab) {
+            saved.tab = tab;
             open = '';
             sort = 'rank';
             ascending = true;
@@ -547,6 +589,11 @@ export function initMarkets(): void {
         }
     });
 
+    currency.addEventListener('change', () => {
+        saved.money = currency.value;
+        persist();
+        void load();
+    });
     const starred = req('#mk-starred', root);
     starred.addEventListener('click', () => {
         onlyStarred = !onlyStarred;
@@ -559,6 +606,13 @@ export function initMarkets(): void {
         render();
     });
     req('#mk-refresh', root).addEventListener('click', () => void load(true));
+    // The maps are laid out for their size: redraw when that changes, or when the tool is shown again
+    let mapSize = '';
+    new ResizeObserver(([map]) => {
+        const size = `${map.contentRect.width}x${map.contentRect.height}`;
+        if (size !== mapSize && map.contentRect.width) render();
+        mapSize = size;
+    }).observe(req('#mk-map', root));
 
     // Only while the page is on screen. Checked each minute; only prices past their age are fetched.
     window.setInterval(() => {

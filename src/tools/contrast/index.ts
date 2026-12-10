@@ -98,7 +98,7 @@ export function initContrast(): void {
             ...[hex(rgb), `rgb(${rgb.join(' ')})`, hsl(rgb)].map(value => {
                 const chip = el('button', 'btn-text-link', value);
                 chip.type = 'button';
-                chip.addEventListener('click', () => copyText(value, chip));
+                chip.addEventListener('click', () => { copyText(value, chip); });
                 return chip;
             })
         );

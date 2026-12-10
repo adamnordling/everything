@@ -3,9 +3,10 @@
  * Finnhub (US stocks), which needs the visitor's own.
  */
 
-export type Money = 'SEK' | 'USD' | 'EUR';
+/** A key of CURRENCIES. */
+export type Money = string;
 
-export type Kind = 'stock' | 'crypto' | 'fx';
+export type Kind = 'crypto' | 'fx' | 'stock';
 
 export interface Asset {
     kind: Kind;
@@ -24,6 +25,7 @@ export interface Asset {
     high?: number;
     low?: number;
     ath?: number;
+    logo?: string;
     open?: number;
     previous?: number;
 }
@@ -39,6 +41,7 @@ interface CoinRow {
     market_cap_rank: number | null;
     name: string;
     symbol: string;
+    image?: string;
     current_price: number | null;
     market_cap: number | null;
     total_volume: number | null;
@@ -90,6 +93,7 @@ export async function fetchCoins(money: Money): Promise<Asset[]> {
             rank: r.market_cap_rank ?? 0,
             name: r.name,
             symbol: r.symbol.toUpperCase(),
+            logo: r.image,
             price: r.current_price ?? 0,
             day: r.price_change_percentage_24h ?? 0,
             period: r.price_change_percentage_7d_in_currency ?? 0,
@@ -147,38 +151,80 @@ export async function fetchRates(money: Money): Promise<Asset[]> {
 }
 
 const FINNHUB = 'https://finnhub.io/api/v1';
+/** Logos and company sizes hardly move, so they are asked for once a week. */
+const PROFILE_KEY = 'everything_stock_profiles_v2';
+const PROFILE_MS = 7 * 86400000;
 
-/** Shown until the visitor adds or removes some. SPY and QQQ follow the S&P 500 and the Nasdaq 100. */
+/** The list until the visitor adds or removes some. */
 export const POPULAR_STOCKS: Record<string, string> = {
     NVDA: 'Nvidia',
     AAPL: 'Apple',
     MSFT: 'Microsoft',
-    GOOGL: 'Alphabet (Google)',
+    GOOGL: 'Alphabet',
     AMZN: 'Amazon',
     META: 'Meta',
     TSLA: 'Tesla',
-    AMD: 'AMD',
     AVGO: 'Broadcom',
+    AMD: 'AMD',
     NFLX: 'Netflix',
-    SPY: 'S&P 500 (SPY fund)',
-    QQQ: 'Nasdaq 100 (QQQ fund)'
+    ORCL: 'Oracle',
+    JPM: 'JPMorgan',
+    V: 'Visa',
+    LLY: 'Eli Lilly',
+    WMT: 'Walmart',
+    COST: 'Costco',
+    XOM: 'Exxon Mobil',
+    KO: 'Coca-Cola',
+    DIS: 'Disney',
+    INTC: 'Intel'
 };
+
+interface Profile {
+    at: number;
+    logo?: string;
+    /** Millions of dollars. */
+    cap?: number;
+}
 
 const finnhub = <T>(path: string, key: string): Promise<T> =>
     getJson<T>(`${FINNHUB}/${path}&token=${encodeURIComponent(key)}`);
+
+async function fetchProfiles(symbols: string[], key: string): Promise<Record<string, Profile>> {
+    let profiles: Record<string, Profile> = {};
+    try {
+        profiles = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? '{}') as Record<string, Profile>;
+    } catch {
+        // Unreadable: ask again
+    }
+    const stale = symbols.filter(symbol => !(Date.now() - (profiles[symbol]?.at ?? 0) < PROFILE_MS));
+    // One at a time: all at once would pass the free limit of calls per second
+    for (const symbol of stale) {
+        try {
+            const p = await finnhub<{ logo?: string; marketCapitalization?: number }>(
+                `stock/profile2?symbol=${encodeURIComponent(symbol)}`,
+                key
+            );
+            profiles[symbol] = { at: Date.now(), logo: p.logo, cap: p.marketCapitalization };
+        } catch {
+            // Shown without a logo or size for now, and asked for again next time
+        }
+    }
+    try {
+        if (stale.length) localStorage.setItem(PROFILE_KEY, JSON.stringify(profiles));
+    } catch {
+        // Storage unavailable
+    }
+    return profiles;
+}
 
 /** `rate` is what one dollar costs in the chosen money; Finnhub answers in dollars. */
 export async function fetchStocks(names: Record<string, string>, key: string, rate: number): Promise<Asset[]> {
     const results = await Promise.allSettled(
         Object.entries(names).map(async ([symbol, name], i): Promise<Asset> => {
-            const q = await finnhub<{
-                c: number;
-                dp: number | null;
-                h: number;
-                l: number;
-                o: number;
-                pc: number;
-            }>(`quote?symbol=${encodeURIComponent(symbol)}`, key);
+            const q = await finnhub<{ c: number; dp: number | null; h: number; l: number; o: number; pc: number }>(
+                `quote?symbol=${encodeURIComponent(symbol)}`,
+                key
+            );
             // An unknown symbol is answered with zeroes rather than an error
             if (!q.c) throw new Error('unknown');
             return {
@@ -201,7 +247,15 @@ export async function fetchStocks(names: Record<string, string>, key: string, ra
     const assets = results.flatMap(r => (r.status === 'fulfilled' ? [r.value] : []));
     const failed = results.find(r => r.status === 'rejected');
     if (!assets.length && failed) throw failed.reason;
-    return assets;
+
+    const profiles = await fetchProfiles(
+        assets.map(a => a.symbol),
+        key
+    );
+    return assets.map(a => {
+        const { logo, cap } = profiles[a.symbol] ?? {};
+        return { ...a, logo, cap: cap ? cap * 1e6 * rate : undefined };
+    });
 }
 
 export async function searchStocks(query: string, key: string): Promise<Array<{ symbol: string; name: string }>> {

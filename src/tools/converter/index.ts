@@ -92,7 +92,7 @@ export function initConverter(): void {
         const chip = el('button', 'preset-chip-btn', c.name);
         chip.type = 'button';
         chip.dataset['id'] = c.id;
-        chip.addEventListener('click', () => pickCategory(c));
+        chip.addEventListener('click', () => { pickCategory(c); });
         chips.append(chip);
     }
     input('uc-value').addEventListener('input', renderUnits);
@@ -111,7 +111,7 @@ export function initConverter(): void {
             const result = CALCS[line.dataset['calc'] ?? ''](fields.map(f => parseNumber(f.value)));
             show(req('.uc-result', line), /NaN|Infinity|–/.test(result) ? '–' : result);
         };
-        fields.forEach(f => f.addEventListener('input', run));
+        fields.forEach(f => { f.addEventListener('input', run); });
         run();
     });
 
@@ -133,8 +133,8 @@ export function initConverter(): void {
     };
     input('uc-w').addEventListener('input', renderRatio);
     input('uc-h').addEventListener('input', renderRatio);
-    input('uc-nw').addEventListener('input', () => fillSide('uc-nw'));
-    input('uc-nh').addEventListener('input', () => fillSide('uc-nh'));
+    input('uc-nw').addEventListener('input', () => { fillSide('uc-nw'); });
+    input('uc-nh').addEventListener('input', () => { fillSide('uc-nh'); });
     for (const ratio of RATIOS) {
         const chip = el('button', 'preset-chip-btn', ratio);
         chip.type = 'button';

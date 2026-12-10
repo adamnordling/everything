@@ -15,30 +15,37 @@
         </div>
     </div>
 
-    <div class="mk-summary" id="mk-summary"></div>
-
     <form class="mk-key" id="mk-key-form" hidden>
         <p>
-            Stock prices need your own free key:
-            <a href="https://finnhub.io/register" target="_blank" rel="noopener">get one at Finnhub</a> and paste it here.
-            It stays in this browser and is only sent to Finnhub.
+            US stocks need your own free key from
+            <a href="https://finnhub.io/register" target="_blank" rel="noopener">Finnhub</a>. It stays in this
+            browser and is only sent to Finnhub.
         </p>
-        <input type="password" class="mk-search" id="mk-key" placeholder="API key" aria-label="Finnhub API key" autocomplete="off" />
+        <input type="password" class="mk-search" id="mk-key" placeholder="API key" aria-label="Finnhub API key" autocomplete="off" required />
         <button type="submit" class="btn-action-pill">Save key</button>
     </form>
 
     <div class="mk-controls" id="mk-controls">
-        <div class="mk-chips" id="mk-money">
-            <button type="button" class="preset-chip-btn" data-money="SEK">SEK</button>
-            <button type="button" class="preset-chip-btn" data-money="USD">USD</button>
-            <button type="button" class="preset-chip-btn" data-money="EUR">EUR</button>
-        </div>
+        <select class="mk-currency" id="mk-money" aria-label="Currency"></select>
+        <span class="mk-rates" id="mk-rates"></span>
         <button type="button" class="preset-chip-btn" id="mk-starred" aria-pressed="false">★ Watchlist</button>
         <input type="search" class="mk-search" id="mk-search" placeholder="Search" aria-label="Search by name" />
         <span class="mk-updated" id="mk-updated"></span>
-        <button type="button" class="btn-text-link" id="mk-forget" hidden>Remove key</button>
         <button type="button" class="btn-text-link" id="mk-refresh">Refresh</button>
+        <button type="button" class="btn-text-link" id="mk-forget" hidden>Remove key</button>
     </div>
+
+    <div class="mk-summary" id="mk-summary"></div>
+
+    <section id="mk-stock-block" hidden>
+        <h2 class="mk-heading">US stock heatmap, today</h2>
+        <div class="mk-map" id="mk-stock-map"></div>
+    </section>
+
+    <section id="mk-map-block" hidden>
+        <h2 class="mk-heading">Crypto heatmap, 24h</h2>
+        <div class="mk-map" id="mk-map"></div>
+    </section>
 
     <div class="mk-found" id="mk-found" hidden></div>
 

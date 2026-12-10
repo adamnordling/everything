@@ -35,9 +35,37 @@
     gap: 8px 20px;
 }
 
-.mk-chips {
+.mk-currency {
+    max-width: 100%;
+    height: 30px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.mk-currency option {
+    background: var(--bg-main, #0e1d3b);
+}
+
+.mk-rates {
     display: flex;
-    gap: 14px;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+}
+
+.mk-rate {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.mk-rate strong {
+    color: var(--text-primary);
+    font-family: var(--font-mono);
 }
 
 .mk-search {
@@ -211,32 +239,8 @@
     margin: 0 0 14px;
 }
 
-.mk-key {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 16px;
-}
-
-.mk-key p {
-    flex-basis: 100%;
-    margin: 0;
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-}
-
-.mk-key a {
-    color: var(--text-primary);
-}
-
-.mk-found {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-}
-
 .mk-heading {
-    margin: 0 0 -8px;
+    margin: 0 0 8px;
     font-size: 0.85rem;
     color: var(--text-primary);
 }
@@ -260,6 +264,85 @@
     font-family: var(--font-mono);
     font-size: 0.8rem;
     color: var(--text-primary);
+}
+
+.mk-map {
+    position: relative;
+    height: 540px;
+}
+
+.mk-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+}
+
+.mk-key p {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.mk-key a {
+    color: var(--text-primary);
+}
+
+.mk-tile {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 0;
+    /* The border is the gap between tiles */
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    border-radius: 5px;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.mk-tile img {
+    width: 22px;
+    height: 22px;
+    margin-bottom: 3px;
+    border-radius: 50%;
+}
+
+.mk-tile small {
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-secondary);
+    font-size: 0.85em;
+}
+
+.mk-tile:hover,
+.mk-tile:focus-visible {
+    border-color: var(--text-primary);
+}
+
+.mk-tile.is-large {
+    font-size: 1rem;
+}
+
+.mk-tile.is-large img {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+}
+
+.mk-found {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
 }
 
 .mk-remove {

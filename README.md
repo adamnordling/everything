@@ -157,3 +157,5 @@ qwen svg??? crazy svgs?
 think like a whitehacker, using my github open with everything except git ignore
 what is the scurity issues - what can i do, can my site ever crash? users? etc
 having lots of api safe? CORS? I just wanna be most safe ever and wanna have users use the site all they can and i dont have any problems.
+
+check naming for every tool adn everything - does it suit it? Will an user understand what it does by name? Does the name describe it perfectly so the user can even google for it to find it? (example)
