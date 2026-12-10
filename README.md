@@ -140,41 +140,21 @@ fixa beavercheck A+ på allt literally, cpu gärna, hur? är inte typecsript vit
 
 kolla bugs/fixes/duplicated shit in my code, time to clean up! Bättre ordning på grejer? fold structure?
 
-Behöver inte ladda mobile speed test relemtri och allt det förrän man klickar på knappen?✔️✔️✔️✔️
-Preloading på mobilen elr inte?✔️✔️✔️
-
 Breadcrumb back to top > footer reader.md linka and home button, in the middle vid back to top,
 Bättre modal för export import? Guidance hur det funkar och vad som exports, kunna välja och inte välja vad att exporta importa✔️✔️
 
-Fixa mer coming soon?
-
-ändra design på tools, ingen rounded ai slop - bättre containers eller utan containers med något annat?
-
-Keyboard shortcuts. Perfect tabbing
-. Search?
 Dark mode > black colour's ambient bg?
 
 Kolla it tools sidan
 Specific docker run command on docker generation
 
-Mobil tool bakgrund har konstig opacity, ska vara samma som footer
-
-windows playbook rework, dynamic things.. also dns test? use your own?
-Kolla alla tools mobile o fixa css
-
 med claude code uber:
 
 Gå igenom hela din sida - mistakes? Design? Fixa det. clean u p code, gör sidan snabbare, allt sånt
 research, is all im using perfect? new vite, old vite, installation depecnecides, pacakge json, vite, eslint, tech stack, code strucutre, code? ALLT
-Gå igenom varje tool, vad saknas, vad är limited? Windows playbook is a big deal här.
-DNS propagation: I'd skip it. A browser can't query authoritative servers worldwide, so it would only compare a handful of public resolvers. A DNS lookup tool is better: A, AAAA, MX, TXT, NS, CNAME, SPF/DMARC and DNSSEC through DoH resolvers.
 
-- Security tools worth adding:
-- A password and passphrase generator with entropy, plus a breach-check using k-anonymity (only 5 hash characters leave the browser).
-- A JWT decoder and a security-headers analyser that explains each header.
-- A TOTP and 2FA code tester.
-- A certificate or CSR decoder, and a secrets and .env leak scanner.
-- Hash Studio already covers hashing.
+ng.
+
 - Other ideas for the suite: a regex tester, JSON/YAML/TOML converter, cron explainer, diff/merge, markdown editor, unit and timezone converters, and a QR scanner.
 
 qwen svg??? crazy svgs?
