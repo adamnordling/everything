@@ -1,4 +1,4 @@
-import { el } from '../../../core/dom';
+import { el, writeClipboard } from '../../../core/dom';
 /**
  * DNS resolver detection for the telemetry card.
  * The browser looks up a unique throwaway hostname; the answering service reports which resolver asked.
@@ -272,8 +272,9 @@ export async function renderDns(
     if (copy) {
         chip.dataset['copy'] = copy;
         chip.addEventListener('click', () => {
-            void navigator.clipboard.writeText(copy);
-            onCopy(chip);
+            void writeClipboard(copy).then(ok => {
+                if (ok) onCopy(chip);
+            });
         });
         chip.classList.add('copyable');
     }

@@ -1,3 +1,4 @@
+import { copyText } from '../../../core/dom';
 import { readList, writeJson } from '../../../core/storage';
 
 // =============================================================================
@@ -324,12 +325,7 @@ export function initTasks(
             dueDate: d.dueDate,
             ...(d.dueTime ? { dueTime: d.dueTime } : {})
         }));
-        void navigator.clipboard.writeText(JSON.stringify(exportArr));
-        const orig = dCopyBtn.textContent;
-        dCopyBtn.textContent = '✓ Copied!';
-        window.setTimeout((): void => {
-            dCopyBtn.textContent = orig;
-        }, 1400);
+        copyText(JSON.stringify(exportArr), dCopyBtn);
     });
 
     dInsertToggleBtn?.addEventListener('click', (): void => {
@@ -730,12 +726,7 @@ export function initTasks(
     copyRoutineBtn?.addEventListener('click', (): void => {
         if (habits.length === 0) return;
         const arrText = JSON.stringify(habits.map(h => h.title));
-        void navigator.clipboard.writeText(arrText);
-        const orig = copyRoutineBtn.textContent;
-        copyRoutineBtn.textContent = '✓ Copied!';
-        window.setTimeout((): void => {
-            copyRoutineBtn.textContent = orig;
-        }, 1400);
+        copyText(arrText, copyRoutineBtn);
     });
 
     insertToggleBtn?.addEventListener('click', (): void => {

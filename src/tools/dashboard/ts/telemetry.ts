@@ -2,6 +2,7 @@
 // VERIFIED WORKSTATION HUD ENGINE (CLEAN STRINGS + LINKED AMBER FARBLE STATE)
 // =============================================================================
 
+import { writeClipboard } from '../../../core/dom';
 import { fillCard, renderDns } from './dns';
 
 interface HighEntropyValues {
@@ -96,8 +97,9 @@ export function initSystemIntel(): void {
             const rawText = el.textContent.trim();
             const cleanText = rawText.split('·')[0]?.trim() || rawText;
             if (cleanText && !cleanText.startsWith('---') && !cleanText.startsWith('Resolving')) {
-                void navigator.clipboard.writeText(cleanText);
-                showCopyPopup(el as HTMLElement);
+                void writeClipboard(cleanText).then(ok => {
+                    if (ok) showCopyPopup(el as HTMLElement);
+                });
             }
         });
     });
@@ -246,8 +248,9 @@ export function initSystemIntel(): void {
         chip.classList.add('copyable');
         chip.title = 'Click to copy';
         chip.addEventListener('click', () => {
-            void navigator.clipboard.writeText(value);
-            showCopyPopup(chip);
+            void writeClipboard(value).then(ok => {
+                if (ok) showCopyPopup(chip);
+            });
         });
     };
 

@@ -1,5 +1,7 @@
 /** Pure text helpers: statistics, case conversion, cleanup, lorem ipsum and line diff. */
 
+import { shuffle } from '../randomPicker/rng';
+
 const wordSeg = new Intl.Segmenter(undefined, { granularity: 'word' });
 const graphemeSeg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 const sentenceSeg = new Intl.Segmenter(undefined, { granularity: 'sentence' });
@@ -214,17 +216,6 @@ export const ACTIONS: Action[] = [
     },
     { id: 'shuffle', label: 'Shuffle lines', group: 'Lines', run: t => shuffle(lines(t)).join('\n') }
 ];
-
-function shuffle(arr: string[]): string[] {
-    const a = arr.slice();
-    const rnd = new Uint32Array(a.length);
-    crypto.getRandomValues(rnd);
-    for (let i = a.length - 1; i > 0; i--) {
-        const j = (rnd[i] as number) % (i + 1);
-        [a[i], a[j]] = [a[j] as string, a[i] as string];
-    }
-    return a;
-}
 
 // --- lorem ipsum -------------------------------------------------------------
 const LOREM =

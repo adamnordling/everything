@@ -1,16 +1,13 @@
 /** Byte and text encodings shared by the tools in this view. */
+import { bytesToBase64, bytesToHex } from '../../core/bytes';
+
+export { bytesToBase64, bytesToHex };
 
 const enc = new TextEncoder();
 const dec = new TextDecoder('utf-8', { fatal: true });
 
 export const utf8Bytes = (s: string): Uint8Array => enc.encode(s);
 export const utf8Text = (b: Uint8Array): string => dec.decode(b);
-
-export function bytesToBase64(b: Uint8Array): string {
-    let bin = '';
-    for (const x of b) bin += String.fromCharCode(x);
-    return btoa(bin);
-}
 
 export function base64ToBytes(s: string): Uint8Array {
     const bin = atob(s);
@@ -26,8 +23,6 @@ export function base64UrlToBytes(s: string): Uint8Array {
     const clean = s.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
     return base64ToBytes(clean + '='.repeat((4 - (clean.length % 4)) % 4));
 }
-
-export const bytesToHex = (b: Uint8Array): string => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
 
 export function hexToBytes(s: string): Uint8Array {
     const clean = s.replace(/[\s:]/g, '').replace(/^0x/i, '');

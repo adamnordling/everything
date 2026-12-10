@@ -1,3 +1,7 @@
+import { bytesToBase64, bytesToHex } from '../../core/bytes';
+
+export { bytesToBase64, bytesToHex };
+
 export type HashAlgoId = 'sha256' | 'sha384' | 'sha512' | 'sha1' | 'md5' | 'crc32';
 export type OutputEncoding = 'hex' | 'HEX' | 'base64' | 'base64url' | 'sri' | 'colon';
 export type InputEncoding = 'utf8' | 'hex' | 'base64';
@@ -557,22 +561,6 @@ export class Sha512Stream {
         }
         return out;
     }
-}
-
-export function bytesToHex(bytes: Uint8Array, upper = false): string {
-    let hex = '';
-    for (let i = 0; i < bytes.length; i++) {
-        hex += (bytes[i] as number).toString(16).padStart(2, '0');
-    }
-    return upper ? hex.toUpperCase() : hex;
-}
-
-export function bytesToBase64(bytes: Uint8Array): string {
-    let bin = '';
-    for (let i = 0; i < bytes.length; i++) {
-        bin += String.fromCharCode(bytes[i] as number);
-    }
-    return btoa(bin);
 }
 
 export function formatDigest(bytes: Uint8Array, encoding: OutputEncoding, algo: HashAlgoId): string {

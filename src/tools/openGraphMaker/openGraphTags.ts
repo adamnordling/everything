@@ -1,5 +1,5 @@
 import type { OpenGraphMakerState, OgSocialPreviewPlatform } from './types';
-import { escapeHtml as escapeAttr } from '../../core/dom';
+import { escapeHtml } from '../../core/dom';
 
 export interface OgStarterPreset {
     id: string;
@@ -109,10 +109,6 @@ export const OG_STARTER_PRESETS: OgStarterPreset[] = [
     }
 ];
 
-function escapeHtml(text: string): string {
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
 export function getExportExtension(format: OpenGraphMakerState['exportFormat']): string {
     if (format === 'image/webp') return 'webp';
     if (format === 'image/jpeg') return 'jpg';
@@ -142,36 +138,36 @@ export function buildOgMetaTagsHtml(state: OpenGraphMakerState): string {
     const lines: string[] = [
         `<!-- Primary Meta -->`,
         `<title>${escapeHtml(title)}</title>`,
-        `<meta name="description" content="${escapeAttr(desc)}" />`,
+        `<meta name="description" content="${escapeHtml(desc)}" />`,
         ``,
         `<!-- Open Graph / LinkedIn / Facebook / Discord / Slack -->`,
-        `<meta property="og:site_name" content="${escapeAttr(siteName)}" />`,
-        `<meta property="og:title" content="${escapeAttr(title)}" />`,
-        `<meta property="og:description" content="${escapeAttr(desc)}" />`,
+        `<meta property="og:site_name" content="${escapeHtml(siteName)}" />`,
+        `<meta property="og:title" content="${escapeHtml(title)}" />`,
+        `<meta property="og:description" content="${escapeHtml(desc)}" />`,
         `<meta property="og:type" content="${state.ogType}" />`,
-        `<meta property="og:url" content="${escapeAttr(url)}" />`,
-        `<meta property="og:locale" content="${escapeAttr(state.ogLocale.trim() || 'en_US')}" />`,
-        `<meta property="og:image" content="${escapeAttr(imgUrl)}" />`,
-        `<meta property="og:image:secure_url" content="${escapeAttr(imgUrl)}" />`,
+        `<meta property="og:url" content="${escapeHtml(url)}" />`,
+        `<meta property="og:locale" content="${escapeHtml(state.ogLocale.trim() || 'en_US')}" />`,
+        `<meta property="og:image" content="${escapeHtml(imgUrl)}" />`,
+        `<meta property="og:image:secure_url" content="${escapeHtml(imgUrl)}" />`,
         `<meta property="og:image:type" content="${state.exportFormat}" />`,
         `<meta property="og:image:width" content="${outW}" />`,
         `<meta property="og:image:height" content="${outH}" />`,
-        `<meta property="og:image:alt" content="${escapeAttr(alt)}" />`,
+        `<meta property="og:image:alt" content="${escapeHtml(alt)}" />`,
         ``,
         `<!-- Twitter / X -->`,
         `<meta name="twitter:card" content="${state.twitterCard}" />`
     ];
 
     if (twitterHandle) {
-        lines.push(`<meta name="twitter:site" content="${escapeAttr(twitterHandle)}" />`);
-        lines.push(`<meta name="twitter:creator" content="${escapeAttr(twitterHandle)}" />`);
+        lines.push(`<meta name="twitter:site" content="${escapeHtml(twitterHandle)}" />`);
+        lines.push(`<meta name="twitter:creator" content="${escapeHtml(twitterHandle)}" />`);
     }
 
     lines.push(
-        `<meta name="twitter:title" content="${escapeAttr(title)}" />`,
-        `<meta name="twitter:description" content="${escapeAttr(desc)}" />`,
-        `<meta name="twitter:image" content="${escapeAttr(imgUrl)}" />`,
-        `<meta name="twitter:image:alt" content="${escapeAttr(alt)}" />`
+        `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+        `<meta name="twitter:description" content="${escapeHtml(desc)}" />`,
+        `<meta name="twitter:image" content="${escapeHtml(imgUrl)}" />`,
+        `<meta name="twitter:image:alt" content="${escapeHtml(alt)}" />`
     );
 
     return lines.join('\n');
@@ -227,7 +223,7 @@ export function renderSocialFeedPreview(
 
     if (platform === 'discord') {
         return `
-            <div class="og-feed-card og-feed-discord" style="border-left-color: ${escapeAttr(state.accentColor)};">
+            <div class="og-feed-card og-feed-discord" style="border-left-color: ${escapeHtml(state.accentColor)};">
                 <div class="og-feed-site">${siteName}</div>
                 <div class="og-feed-title is-link">${title}</div>
                 <div class="og-feed-desc">${desc}</div>

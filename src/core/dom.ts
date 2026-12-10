@@ -11,17 +11,29 @@ export function req<T extends HTMLElement = HTMLElement>(selector: string, paren
     return found;
 }
 
+/** False when the browser refuses, e.g. without permission or outside a secure context. */
+export async function writeClipboard(text: string): Promise<boolean> {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** Copies and says so on the button, or says that it failed. */
 export function copyText(text: string, buttonEl?: HTMLElement, feedbackText = '✓ Copied!'): void {
     if (!text.trim()) return;
-    void navigator.clipboard.writeText(text);
-
-    if (buttonEl) {
+    void writeClipboard(text).then(ok => {
+        const message = ok ? feedbackText : 'Copy failed';
+        // A second click while the message shows must not store it as the original label
+        if (!buttonEl || buttonEl.textContent === message) return;
         const original = buttonEl.textContent;
-        buttonEl.textContent = feedbackText;
+        buttonEl.textContent = message;
         setTimeout(() => {
             buttonEl.textContent = original;
         }, 1400);
-    }
+    });
 }
 
 /** Escapes text for safe use in HTML content and double-quoted attributes. */

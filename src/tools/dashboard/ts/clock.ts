@@ -2,6 +2,7 @@
 // ACCURATE TIMEZONE CONVERTER & CHRONOMETRY STATION (STRICT TYPESCRIPT)
 // =============================================================================
 
+import { writeClipboard } from '../../../core/dom';
 import { readText } from '../../../core/storage';
 
 export interface TimezoneOption {
@@ -148,27 +149,29 @@ export function initClockAndConverter(): () => void {
 
     epochBtn?.addEventListener('click', (): void => {
         const currentSec = String(Math.floor(Date.now() / 1000));
-        void navigator.clipboard.writeText(currentSec);
+        void writeClipboard(currentSec).then(ok => {
+            if (!ok) return;
 
-        document.querySelectorAll('.inline-copy-badge').forEach(el => {
-            el.remove();
-        });
-        const rect = epochBtn.getBoundingClientRect();
-        const badge = document.createElement('div');
-        badge.className = 'inline-copy-badge';
-        badge.textContent = `✓ Copied Epoch: ${currentSec}`;
-        document.body.appendChild(badge);
+            document.querySelectorAll('.inline-copy-badge').forEach(el => {
+                el.remove();
+            });
+            const rect = epochBtn.getBoundingClientRect();
+            const badge = document.createElement('div');
+            badge.className = 'inline-copy-badge';
+            badge.textContent = `✓ Copied Epoch: ${currentSec}`;
+            document.body.appendChild(badge);
 
-        const badgeRect = badge.getBoundingClientRect();
-        badge.style.top = `${Math.max(8, rect.top - badgeRect.height - 6)}px`;
-        badge.style.left = `${Math.max(8, rect.left + (rect.width - badgeRect.width) / 2)}px`;
+            const badgeRect = badge.getBoundingClientRect();
+            badge.style.top = `${Math.max(8, rect.top - badgeRect.height - 6)}px`;
+            badge.style.left = `${Math.max(8, rect.left + (rect.width - badgeRect.width) / 2)}px`;
 
-        setTimeout((): void => {
-            badge.classList.add('fade-out');
             setTimeout((): void => {
-                badge.remove();
-            }, 200);
-        }, 1200);
+                badge.classList.add('fade-out');
+                setTimeout((): void => {
+                    badge.remove();
+                }, 200);
+            }, 1200);
+        });
     });
 
     function calculateDstHorizon(tz: string): string {

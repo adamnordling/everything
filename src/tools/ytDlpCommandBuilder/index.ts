@@ -2,6 +2,7 @@
 // YOUTUBE PRECISION STREAM STUDIO & EXTRACTOR (STRICT TYPESCRIPT)
 // =============================================================================
 
+import { copyText } from '../../core/dom';
 import { readRecord, writeJson } from '../../core/storage';
 import template from './ytDlpCommandBuilderView.html?raw';
 import './ytDlpCommandBuilder.css';
@@ -713,31 +714,16 @@ export function initYtDlpCommandBuilder(stage: HTMLElement): void {
 
     setupCopyBtn?.addEventListener('click', (): void => {
         const cmdToCopy = OS_COMMANDS[currentOsKey];
-        void navigator.clipboard.writeText(cmdToCopy);
-        const originalText = setupCopyBtn.textContent;
-        setupCopyBtn.textContent = '✓ Copied!';
-        setTimeout((): void => {
-            setupCopyBtn.textContent = originalText;
-        }, 1400);
+        copyText(cmdToCopy, setupCopyBtn);
     });
 
     setupUpdateBtn?.addEventListener('click', (): void => {
-        void navigator.clipboard.writeText(UPDATE_COMMANDS[currentOsKey]);
-        const originalText = setupUpdateBtn.textContent;
-        setupUpdateBtn.textContent = '✓ Copied!';
-        setTimeout((): void => {
-            setupUpdateBtn.textContent = originalText;
-        }, 1400);
+        copyText(UPDATE_COMMANDS[currentOsKey], setupUpdateBtn);
     });
 
     copyCommandBtn?.addEventListener('click', (): void => {
         if (!commandTextarea) return;
-        void navigator.clipboard.writeText(commandTextarea.value);
-        const originalText = copyCommandBtn.textContent;
-        copyCommandBtn.textContent = '✓ Copied!';
-        setTimeout((): void => {
-            copyCommandBtn.textContent = originalText;
-        }, 1400);
+        copyText(commandTextarea.value, copyCommandBtn);
     });
 
     // Boot
