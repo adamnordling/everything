@@ -586,6 +586,18 @@
         display: none;
     }
 
+    /* Set by the router when switching, never on first load. Restarts each time the panel is shown again */
+    .view-enter {
+        animation: view-enter 140ms ease-out;
+    }
+
+    @keyframes view-enter {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+    }
+
     /* MODALS */
     .modal-backdrop {
         position: fixed;

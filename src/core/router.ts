@@ -144,42 +144,45 @@ export function openMobileDrawer(): void {
     document.documentElement.classList.add('drawer-scroll-lock');
 }
 
-export async function switchView(targetView: string, restoreScroll = false): Promise<void> {
+let hasShownView = false;
+
+export async function switchView(targetView: string, restoreScroll = false, animate = true): Promise<void> {
     closeMobileDrawer();
 
     const safeView = VALID_VIEWS.has(targetView) ? targetView : 'dashboard';
     if (activeView !== safeView) {
         navState.scrollY[activeView] = cachedScrollY;
     }
+    // The first view just appears, and so does a click on the view already shown
+    const shouldAnimate = animate && hasShownView && activeView !== safeView;
+    hasShownView = true;
     activeView = safeView;
 
-    const navButtons = document.querySelectorAll<HTMLButtonElement>('.sidebar-nav .nav-item');
-    const panels = getPanels();
+    // Loaded before anything changes, so the old view stays on screen until the new one is ready
+    const init = await TOOLS[safeView]?.();
+    // Another view was chosen while this one was loading
+    if (activeView !== safeView) return;
 
-    navButtons.forEach(btn => {
+    const targetTop = restoreScroll ? (navState.scrollY[safeView] ?? 0) : 0;
+    document.querySelectorAll<HTMLButtonElement>('.sidebar-nav .nav-item').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
     });
 
+    const panels = getPanels();
     Object.values(panels).forEach(panel => {
         panel.style.display = 'none';
     });
-
-    const load = TOOLS[safeView];
-    if (load) {
+    panels[init ? safeView : 'dashboard'].classList.toggle('view-enter', shouldAnimate);
+    if (init) {
         panels[safeView].style.display = 'flex';
-        (await load())();
-        // Back pressed again while the tool was loading
-        if (activeView !== safeView) return;
+        init();
     } else {
         panels.dashboard.style.display = 'block';
     }
 
-    const targetTop = restoreScroll ? (navState.scrollY[safeView] ?? 0) : 0;
     if (targetTop > 0 || cachedScrollY > 0) {
-        requestAnimationFrame(() => {
-            window.scrollTo(0, targetTop);
-            cachedScrollY = targetTop;
-        });
+        window.scrollTo(0, targetTop);
+        cachedScrollY = targetTop;
     }
 
     saveNavState(true, targetTop);
@@ -200,19 +203,19 @@ function focusStage(): void {
 }
 
 /** Shows what the hash names, such as /#water (dashboard section) or /#timer (tool). False for any other hash. */
-function openHashTarget(restoreScroll: boolean): boolean {
+function openHashTarget(restoreScroll: boolean, animate = true): boolean {
     const name = location.hash.slice(1).toLowerCase();
     const section = SECTIONS[name];
     const view = section || !name || name === 'dashboard' ? 'dashboard' : `tool-${name}`;
     if (!VALID_VIEWS.has(view)) return false;
 
-    void switchView(view, restoreScroll);
-    if (section && !restoreScroll) {
+    void switchView(view, restoreScroll, animate).then(() => {
+        if (!section || restoreScroll) return;
         // Next frame, once the dashboard has rendered its lists
         requestAnimationFrame(() => {
             $(section)?.scrollIntoView({ block: 'start' });
         });
-    }
+    });
     return true;
 }
 
@@ -403,7 +406,9 @@ export function initRouter(): void {
     // Fires for Back and Forward (state set) and for in-page links such as the About cards (no state yet)
     window.addEventListener('popstate', event => {
         const isReturn = event.state !== null;
-        if (!openHashTarget(isReturn) || isReturn) return;
+        // A back swipe the browser already animated must not animate a second time
+        const isAnimated = 'hasUAVisualTransition' in event && event.hasUAVisualTransition === true;
+        if (!openHashTarget(isReturn, !isAnimated) || isReturn) return;
         history.replaceState({ view: activeView }, '', location.href);
         // The link that was followed is now hidden
         focusStage();
