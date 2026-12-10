@@ -176,3 +176,5 @@ DNS propagation: I'd skip it. A browser can't query authoritative servers worldw
 - A certificate or CSR decoder, and a secrets and .env leak scanner.
 - Hash Studio already covers hashing.
 - Other ideas for the suite: a regex tester, JSON/YAML/TOML converter, cron explainer, diff/merge, markdown editor, unit and timezone converters, and a QR scanner.
+
+qwen svg??? crazy svgs?

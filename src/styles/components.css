@@ -123,6 +123,68 @@
         background: rgba(6, 10, 22, 0.52);
     }
 
+    /* Own dropdown list on mouse devices; phones and older browsers keep their native picker */
+    @media (pointer: fine) {
+        @supports (appearance: base-select) {
+            select,
+            ::picker(select) {
+                /* beats the tool classes that set appearance: none */
+                appearance: base-select !important;
+            }
+
+            select:not([hidden], .is-hidden) {
+                display: inline-flex !important;
+                align-items: center;
+                min-block-size: 0;
+                white-space: nowrap;
+                /* long values stop before the arrow instead of running under it */
+                overflow: clip !important;
+                overflow-clip-margin: content-box;
+            }
+
+            .select-wrapper select::picker-icon {
+                display: none;
+            }
+
+            select::picker-icon {
+                color: var(--text-muted);
+            }
+
+            ::picker(select) {
+                max-block-size: 320px;
+                margin-block: 4px;
+                padding: 4px 0;
+                background: var(--bg-canvas);
+                border: 1px solid var(--border-bold);
+                border-radius: 6px;
+                box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+            }
+
+            option {
+                min-block-size: 0;
+                padding: 7px 14px 7px 10px;
+                border-left: 2px solid transparent;
+                font-size: 0.78rem;
+                cursor: pointer;
+            }
+
+            option::checkmark {
+                display: none;
+            }
+
+            option:hover,
+            option:focus-visible {
+                background: var(--bg-hover);
+                border-left-color: var(--border-bold);
+            }
+
+            option:checked {
+                border-left-color: var(--text-primary);
+                font-weight: 600;
+            }
+        }
+    }
+
     .select-wrapper {
         position: relative;
         width: 100%;

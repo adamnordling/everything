@@ -374,6 +374,11 @@ export const IDE_TIER_DATABASE: IdeDetail[] = [
 -XX:ReservedCodeCacheSize=512m
 -XX:+UseG1GC`,
         keyTips: [
+            'No settings.json: JetBrains keeps its settings in the app, so debloat it with the steps below plus the VM options.',
+            'Plugins: Settings -> Plugins -> Installed, and disable every bundled plugin for languages and tools you never use.',
+            'Code Vision: Settings -> Editor -> Inlay Hints -> Code vision, and turn it off (it is costly on large projects).',
+            'Power Save Mode: File -> Power Save Mode stops background analysis when you need battery or speed, at the cost of live inspections.',
+            'Memory: Help -> Change Memory Settings sets the heap without editing files; 4 GB is usually plenty.',
             'Exclude Generated Folders: Right-click `dist/`, `target/`, or `.venv/` -> Mark Directory as -> Excluded.',
             'Tune JVM Heap: On 32 GB+ RAM rigs, raise `-Xmx` to `4096m` to prevent garbage-collection micro-stutters.'
         ]

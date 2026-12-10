@@ -9,51 +9,46 @@
     gap: 16px;
 }
 
-.handbook-grid-tier {
-    display: grid;
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr) auto;
-    gap: 12px;
-    align-items: start;
-}
-
-@media (max-width: 1100px) {
-    .handbook-grid-tier {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .handbook-grid-tier > :last-child {
-        grid-column: span 2;
-    }
-}
-
-@media (max-width: 700px) {
-    .handbook-grid-tier {
-        grid-template-columns: 1fr;
-    }
-
-    .handbook-grid-tier > :last-child {
-        grid-column: auto;
-    }
-}
-
+/* Languages toggle like the tabs: underlined when picked */
 .language-pill-matrix {
     display: flex;
-    gap: 10px 16px;
     flex-wrap: wrap;
-    background: transparent;
-    border: none;
-    padding: 7px 0 0;
-    border-radius: 0;
+    gap: 0 18px;
 }
 
 .lang-checkbox-label {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 7px;
-    font-size: 0.8rem;
-    font-weight: 500;
+    height: 32px;
+    border-bottom: 2px solid transparent;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--text-muted);
     cursor: pointer;
+}
+
+.lang-checkbox-label:hover {
+    border-bottom-color: var(--border-bold);
+}
+
+.lang-checkbox-label:has(:checked) {
+    border-bottom-color: var(--text-primary);
     color: var(--text-primary);
+}
+
+.lang-checkbox-label:has(:focus-visible) {
+    outline: 2px solid var(--accent-brand);
+    outline-offset: 2px;
+}
+
+.lang-checkbox-label input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
 }
 
 .features-pill-row {
@@ -78,9 +73,43 @@
 
 .handbook-profile-selectors {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 12px;
     width: 100%;
+}
+
+.hb-lang-field {
+    grid-column: span 2;
+}
+
+@media (max-width: 960px) {
+    .handbook-profile-selectors {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .handbook-profile-selectors {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hb-lang-field {
+        grid-column: auto;
+    }
+}
+
+.hb-title {
+    margin: 0;
+    font-size: 1.04rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+}
+
+.hb-desc {
+    margin: 2px 0 0;
+    font-size: 0.76rem;
+    color: var(--text-secondary);
 }
 
 .handbook-bootstrapper-card {
@@ -94,17 +123,6 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-}
-
-.bootstrapper-header .pill-badge,
-.ide-guide-header .pill-badge {
-    background: transparent;
-    border: none;
-    padding: 0;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--accent-brand);
 }
 
 .handbook-workbench-layout {
@@ -235,10 +253,6 @@
     gap: 8px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--line-layout);
-}
-
-.ide-guide-header > span:last-child {
-    font-family: var(--font-sans) !important;
 }
 
 .ide-cards-grid {

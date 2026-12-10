@@ -58,8 +58,8 @@
 
     <!-- 01. TOP WORKBENCH HEADER / SCAFFOLDER CONFIG -->
     <section class="card handbook-hero hb-section-anchor" id="hb-section-scaffolder">
-        <!-- LAYER 1: PROJECT METADATA & ARCHETYPE -->
-        <div class="handbook-grid-tier">
+        <!-- PROJECT AND TECH CHOICES -->
+        <div class="handbook-profile-selectors">
             <div class="selector-field">
                 <label for="hb-input-project-name">PROJECT NAME</label>
                 <input type="text" id="hb-input-project-name" class="handbook-input" value="my-project" />
@@ -69,19 +69,19 @@
                 <label for="hb-select-archetype">APPLICATION TYPE</label>
                 <div class="select-wrapper">
                     <select id="hb-select-archetype" class="handbook-select">
-                        <option value="web-spa" selected>Web Application (SPA / Static / Edge Client)</option>
-                        <option value="fullstack-ssr">Full-Stack Web (Next.js 15)</option>
-                        <option value="backend-api">Backend REST &amp; Microservice API</option>
-                        <option value="python-ml">Python Machine Learning / AI Intelligence</option>
-                        <option value="systems-cli">Systems CLI / Low-Latency Daemon</option>
-                        <option value="desktop-tauri">Desktop Application (Tauri 2.0 / Rust + Web)</option>
-                        <option value="browser-extension">Browser Extension (Manifest V3)</option>
-                        <option value="library-package">Reusable Library / Package (Dual ESM/CJS)</option>
+                        <option value="web-spa" selected>Web app (SPA / static)</option>
+                        <option value="fullstack-ssr">Full-stack (Next.js 15)</option>
+                        <option value="backend-api">Backend API</option>
+                        <option value="python-ml">Python ML / AI</option>
+                        <option value="systems-cli">CLI / daemon</option>
+                        <option value="desktop-tauri">Desktop (Tauri 2)</option>
+                        <option value="browser-extension">Browser extension (MV3)</option>
+                        <option value="library-package">Library (ESM + CJS)</option>
                     </select>
                 </div>
             </div>
 
-            <div class="selector-field">
+            <div class="selector-field hb-lang-field">
                 <label>LANGUAGES</label>
                 <div class="language-pill-matrix" id="hb-lang-checkboxes">
                     <label class="lang-checkbox-label">
@@ -106,10 +106,7 @@
                     </label>
                 </div>
             </div>
-        </div>
 
-        <!-- LAYER 3: DYNAMIC TECH CHOICES -->
-        <div class="handbook-profile-selectors">
             <div class="selector-field">
                 <label for="hb-select-framework">FRAMEWORK / UI</label>
                 <div class="select-wrapper">
@@ -227,11 +224,9 @@
         <!-- 1-CLICK TERMINAL BOOTSTRAPPER COMPONENT -->
         <div class="card handbook-bootstrapper-card">
             <div class="bootstrapper-header">
-                <div style="display: flex; align-items: center; gap: 8px">
-                    <span class="pill-badge">02 · 1-CLICK TERMINAL BOOTSTRAPPER</span>
-                    <span style="font-size: 0.84rem; font-weight: 700; color: var(--text-primary)">
-                        Run in your terminal to create all directories and files:
-                    </span>
+                <div>
+                    <h2 class="hb-title">Bootstrap script</h2>
+                    <p class="hb-desc">Run it in your terminal to create every folder and file</p>
                 </div>
                 <div class="tool-tabs" id="hb-bootstrapper-tabs">
                     <button type="button" class="hb-tab-btn active" data-platform="bash">Bash / macOS / Linux</button>
@@ -305,21 +300,11 @@
     <!-- 03. DEVELOPER WORKSTATION & IDE MASTER GUIDE -->
     <section class="card ide-guide-card hb-section-anchor" id="hb-section-ide">
         <div class="ide-guide-header">
-            <div style="display: flex; align-items: center; gap: 8px">
-                <span class="pill-badge">03 · IDE BENCHMARK &amp; DEBLOAT HUB</span>
-                <span style="font-size: 0.94rem; font-weight: 800; color: var(--text-primary)">
-                    Developer Workstation Engineering &amp; IDE Tier List
-                </span>
+            <div>
+                <h2 class="hb-title">Editors</h2>
+                <p class="hb-desc">Memory use, start time and clean settings for each, fastest first</p>
             </div>
-            <span style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono)">
-                Memory Footprint · Telemetry Posture · Debloat Configurations
-            </span>
         </div>
-
-        <p style="font-size: 0.76rem; color: var(--text-secondary); line-height: 1.5; margin: 4px 0 12px 0">
-            A slow, bloated editor drains battery and introduces typing input lag. Below is our codified benchmark of
-            popular editors, their memory footprints, cold start times, and zero-lag configurations:
-        </p>
 
         <div class="ide-cards-grid" id="hb-ide-cards-mount"></div>
 
@@ -348,7 +333,10 @@
     <!-- 04. CODE COMMENT & HYGIENE STUDIO -->
     <section class="card cs-studio-card hb-section-anchor" id="hb-section-comments">
         <div class="ide-guide-header">
-            <span class="pill-badge">04 · CODE COMMENTS</span>
+            <div>
+                <h2 class="hb-title">Code comments</h2>
+                <p class="hb-desc">Strip, translate, extract TODOs or compare the changes</p>
+            </div>
         </div>
 
         <div id="hb-mount-comment-studio" style="margin-top: 12px"></div>
