@@ -98,10 +98,12 @@ export function initDashboard(): void {
         }
     });
 
+    // Not deferred: a restored mobile session must unfold before the router restores the scroll position
+    initNews();
+
     // Tier 2: secondary integrations wait for an idle moment so first input is not blocked by their setup
     const runTier2 = (): void => {
         initWeather();
-        initNews();
         initBackup();
     };
     if ('requestIdleCallback' in window) window.requestIdleCallback(runTier2, { timeout: 1500 });

@@ -2,10 +2,23 @@
 // TECH NEWS PANEL: SOURCE TABS + EXPANDABLE STORIES WITH COMMENTS
 // =============================================================================
 
-import { el } from '../../../core/dom';
+import { debounce, el } from '../../../core/dom';
 import { SOURCES, countReplies, type Comment, type Source, type Story, type Thread } from './newsSources';
+import {
+    SESSION_MS,
+    forget,
+    getFeed,
+    getThread,
+    isLoadingPage,
+    loadPage,
+    peekFeed,
+    preload,
+    restoreCache,
+    type Feed
+} from './newsStore';
 
 const TAB_KEY = 'everything_news_tab';
+const SESSION_KEY = 'everything_news_session';
 const READ_KEY = 'everything_news_read';
 const READ_LIMIT = 500;
 const FOLDED_KEY = 'everything_news_folded';
@@ -13,16 +26,24 @@ const FOLDED_LIMIT = 2000;
 const COMMENT_PAGE = 10;
 const MAX_INDENT = 4;
 
-interface Feed {
-    items: HTMLLIElement[];
-    ids: Set<string>;
-    nextPage: number;
-    /** Last row of the list: the "load more" button, or the end notice */
-    footer: HTMLLIElement;
+/** Where a phone user left off, so a reload returns to the same spot. */
+interface Session {
+    at: number;
+    tab: string | null;
+    story: string | null;
+    comments: number;
+    listScroll: number;
+    panelScroll: number;
 }
 
+/** Opens a rendered story with at least `comments` threads shown; resolves once they are on screen. */
+const openers = new WeakMap<HTMLLIElement, (comments: number) => Promise<void>>();
+
 /** A capped set of ids that survives reloads; the oldest entries drop off first. */
-function createHistory(storageKey: string, limit: number): { has(id: string): boolean; set(id: string, on: boolean): void } {
+function createHistory(
+    storageKey: string,
+    limit: number
+): { has(id: string): boolean; set(id: string, on: boolean): void } {
     let ids = new Set<string>();
     try {
         const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
@@ -47,6 +68,15 @@ function createHistory(storageKey: string, limit: number): { has(id: string): bo
 
 const readStories = createHistory(READ_KEY, READ_LIMIT);
 const foldedComments = createHistory(FOLDED_KEY, FOLDED_LIMIT);
+
+function readSession(): Session | null {
+    try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as Session | null;
+        return saved && Date.now() - saved.at < SESSION_MS ? saved : null;
+    } catch {
+        return null;
+    }
+}
 
 function timeAgo(timestamp: number): string {
     const minutes = Math.max(1, Math.round((Date.now() - timestamp) / 60000));
@@ -97,7 +127,7 @@ function renderComment(sourceId: string, comment: Comment, depth = 0): HTMLDetai
     return node;
 }
 
-function renderThread(sourceId: string, thread: Thread): HTMLElement[] {
+function renderThread(sourceId: string, thread: Thread, atLeast: number): HTMLElement[] {
     const nodes: HTMLElement[] = [];
     if (thread.text) nodes.push(el('p', 'news-text', thread.text));
 
@@ -106,18 +136,20 @@ function renderThread(sourceId: string, thread: Thread): HTMLElement[] {
         return nodes;
     }
 
-    const container = el('div');
+    const container = el('div', 'news-thread');
     const more = el('button', 'news-more', 'Show more comments');
     more.type = 'button';
     let shown = 0;
-    const showMore = (): void => {
-        const page = thread.comments.slice(shown, shown + COMMENT_PAGE);
+    const showMore = (count: number): void => {
+        const page = thread.comments.slice(shown, shown + count);
         container.append(...page.map(comment => renderComment(sourceId, comment)));
         shown += page.length;
         more.hidden = shown >= thread.comments.length;
     };
-    more.addEventListener('click', showMore);
-    showMore();
+    more.addEventListener('click', () => {
+        showMore(COMMENT_PAGE);
+    });
+    showMore(Math.max(COMMENT_PAGE, atLeast));
 
     nodes.push(el('h4', 'news-subhead', 'Comments'), container, more);
     return nodes;
@@ -125,6 +157,7 @@ function renderThread(sourceId: string, thread: Thread): HTMLElement[] {
 
 function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIElement {
     const item = el('li', 'news-item');
+    item.dataset['id'] = story.id;
     const readKey = `${source.id}:${story.id}`;
     if (readStories.has(readKey)) item.classList.add('is-read');
     const markRead = (): void => {
@@ -170,17 +203,22 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
     collapse.type = 'button';
     panel.append(discussion, collapse);
 
-    let loaded = false;
-    const loadThread = async (): Promise<void> => {
-        if (loaded) return;
-        loaded = true;
-        discussion.replaceChildren(el('p', 'news-note', 'Loading comments...'));
-        try {
-            discussion.replaceChildren(...renderThread(source.id, await source.thread(story)));
-        } catch {
-            loaded = false; // reopening the story retries
-            discussion.replaceChildren(el('p', 'news-note', 'Comments unavailable. Collapse and open to retry.'));
+    let loading: Promise<void> | null = null;
+    const loadThread = (atLeast: number): Promise<void> => {
+        if (!loading) {
+            discussion.replaceChildren(el('p', 'news-note', 'Loading comments...'));
+            loading = getThread(source, story)
+                .then(thread => {
+                    discussion.replaceChildren(...renderThread(source.id, thread, atLeast));
+                })
+                .catch(() => {
+                    loading = null; // reopening the story retries
+                    discussion.replaceChildren(
+                        el('p', 'news-note', 'Comments unavailable. Collapse and open to retry.')
+                    );
+                });
         }
+        return loading;
     };
 
     // Armed only after the open story has been seen, then closes it once it is scrolled out of sight
@@ -211,15 +249,19 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
         else if (top < position) list.scrollTop = top;
     };
 
-    toggle.addEventListener('click', () => {
-        const willOpen = panel.hidden;
+    const open = (atLeast: number): Promise<void> => {
         // One open story at a time keeps the list readable
         list.querySelector<HTMLElement>('.news-item.is-open .news-collapse')?.click();
-        if (!willOpen) return;
         setOpen(true);
         markRead();
         list.scrollTop = item.offsetTop;
-        void loadThread();
+        return loadThread(atLeast);
+    };
+    openers.set(item, open);
+
+    toggle.addEventListener('click', () => {
+        if (panel.hidden) void open(COMMENT_PAGE);
+        else setOpen(false);
     });
     collapse.addEventListener('click', close);
 
@@ -234,56 +276,48 @@ export function initNews(): void {
     const homeLink = document.getElementById('news-home') as HTMLAnchorElement | null;
     if (!list || !tabs) return;
 
-    const feeds = new Map<string, Feed>();
-    const block = list.closest('.news-block');
+    const block = list.closest<HTMLElement>('.news-block');
     const mobileMedia = window.matchMedia('(max-width: 768px)');
+    const rendered = new WeakMap<Feed, HTMLLIElement[]>();
     let active: Source | null = null;
-    const preferred = (): Source => SOURCES.find(source => source.id === localStorage.getItem(TAB_KEY)) ?? SOURCES[0];
+
+    const findSource = (id: string | null): Source | undefined => SOURCES.find(source => source.id === id);
+    const preferred = (): Source => findSource(localStorage.getItem(TAB_KEY)) ?? SOURCES[0];
 
     const showStatus = (message: string): void => {
         list.replaceChildren(el('li', 'news-status', message));
     };
 
-    const render = (feed: Feed): void => {
-        list.replaceChildren(...feed.items, feed.footer);
-    };
+    const render = (source: Source, feed: Feed): void => {
+        const items = rendered.get(feed) ?? [];
+        items.push(...feed.stories.slice(items.length).map(story => renderStory(source, story, list)));
+        rendered.set(feed, items);
 
-    const loadPage = async (source: Source, feed: Feed): Promise<void> => {
-        const stories = await source.list(feed.nextPage);
-        feed.nextPage += 1;
-        // Rankings shift between requests, so a story can come back on a later page
-        const fresh = stories.filter(story => story.title && !feed.ids.has(story.id));
-        for (const story of fresh) {
-            feed.ids.add(story.id);
-            feed.items.push(renderStory(source, story, list));
+        const footer = el('li');
+        if (feed.done) {
+            footer.append(el('p', 'news-note', 'You are all caught up.'));
+        } else {
+            const more = el('button', 'news-more', isLoadingPage(source) ? 'Loading...' : 'Load more');
+            more.type = 'button';
+            more.disabled = isLoadingPage(source);
+            more.addEventListener('click', () => {
+                more.disabled = true;
+                more.textContent = 'Loading...';
+                loadPage(source)
+                    .then(() => {
+                        if (active !== source) return;
+                        const position = list.scrollTop;
+                        render(source, feed);
+                        list.scrollTop = position;
+                    })
+                    .catch(() => {
+                        more.disabled = false;
+                        more.textContent = 'Failed to load. Try again';
+                    });
+            });
+            footer.append(more);
         }
-        if (stories.length === 0) feed.footer.replaceChildren(el('p', 'news-note', 'You are all caught up.'));
-    };
-
-    const createFeed = (source: Source): Feed => {
-        const feed: Feed = { items: [], ids: new Set(), nextPage: 0, footer: el('li') };
-        const more = el('button', 'news-more', 'Load more');
-        more.type = 'button';
-        more.addEventListener('click', () => {
-            more.disabled = true;
-            more.textContent = 'Loading...';
-            void loadPage(source, feed)
-                .then(() => {
-                    more.textContent = 'Load more';
-                })
-                .catch(() => {
-                    more.textContent = 'Failed to load. Try again';
-                })
-                .finally(() => {
-                    more.disabled = false;
-                    if (active !== source) return;
-                    const position = list.scrollTop;
-                    render(feed);
-                    list.scrollTop = position;
-                });
-        });
-        feed.footer.append(more);
-        return feed;
+        list.replaceChildren(...items, footer);
     };
 
     /** `null` folds the panel away, which only the mobile layout offers */
@@ -296,26 +330,46 @@ export function initNews(): void {
         if (homeLink && source) homeLink.href = source.home;
     };
 
-    const show = async (source: Source, force = false): Promise<void> => {
+    const show = async (source: Source): Promise<void> => {
         select(source);
-
-        let feed = force ? undefined : feeds.get(source.id);
-        if (!feed) {
-            showStatus('Loading headlines...');
-            try {
-                feed = createFeed(source);
-                await loadPage(source, feed);
-                if (feed.items.length === 0) throw new Error('Empty feed');
-                feeds.set(source.id, feed);
-            } catch {
-                if (active === source) showStatus('Headlines unavailable. Try Refresh.');
-                return;
-            }
+        if (!peekFeed(source)) showStatus('Loading headlines...');
+        try {
+            const feed = await getFeed(source);
+            // A slow feed must not overwrite a tab the user has since switched to
+            if (active !== source) return;
+            render(source, feed);
+            list.scrollTop = 0;
+        } catch {
+            if (active === source) showStatus('Headlines unavailable. Try Refresh.');
         }
-        // A slow feed must not overwrite a tab the user has since switched to
-        if (active !== source) return;
-        render(feed);
-        list.scrollTop = 0;
+    };
+
+    const saveSession = (): void => {
+        const open = list.querySelector<HTMLLIElement>('.news-item.is-open');
+        const session: Session = {
+            at: Date.now(),
+            tab: active?.id ?? null,
+            story: open?.dataset['id'] ?? null,
+            comments: open?.querySelectorAll('.news-thread > .news-comment').length ?? 0,
+            listScroll: list.scrollTop,
+            panelScroll: open?.querySelector('.news-panel')?.scrollTop ?? 0
+        };
+        try {
+            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        } catch {
+            // Ignore quota limits
+        }
+    };
+
+    const resume = async (source: Source, session: Session): Promise<void> => {
+        await show(source);
+        const item = [...list.querySelectorAll<HTMLLIElement>('.news-item')].find(
+            node => node.dataset['id'] === session.story
+        );
+        if (item) await openers.get(item)?.(session.comments);
+        list.scrollTop = session.listScroll;
+        const panel = item?.querySelector('.news-panel');
+        if (panel) panel.scrollTop = session.panelScroll;
     };
 
     for (const source of SOURCES) {
@@ -336,11 +390,36 @@ export function initNews(): void {
     }
 
     refreshBtn?.addEventListener('click', () => {
-        if (active) void show(active, true);
+        if (!active) return;
+        forget(active);
+        void show(active);
     });
 
-    // Mobile starts folded and fetches nothing until a source is tapped, unless /#news asked for it
-    if (!mobileMedia.matches || location.hash === '#news') void show(preferred());
+    // Remember the spot after taps and scrolling, and when the page is hidden or reloaded
+    const saveSoon = debounce(saveSession, 300);
+    block?.addEventListener('click', saveSoon);
+    block?.addEventListener('scroll', saveSoon, { capture: true, passive: true });
+    window.addEventListener('pagehide', saveSession);
+
+    const session = mobileMedia.matches ? readSession() : null;
+    const resumed = session ? findSource(session.tab) : undefined;
+    // Unfold right away so the page keeps its height while the saved copy loads
+    if (resumed) select(resumed);
+
+    const ready = restoreCache().then(async () => {
+        if (resumed && session) await resume(resumed, session);
+        // Mobile otherwise starts folded, unless /#news asked for it
+        else if (!mobileMedia.matches || location.hash === '#news') await show(preferred());
+    });
+
+    // The first sign of use warms every tab, so opening them is instant
+    const intents = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'scroll'] as const;
+    const warm = (): void => {
+        for (const type of intents) window.removeEventListener(type, warm, { capture: true });
+        void ready.then(preload);
+    };
+    for (const type of intents) window.addEventListener(type, warm, { capture: true, passive: true });
+
     mobileMedia.addEventListener('change', () => {
         if (!mobileMedia.matches && !active) void show(preferred());
     });
