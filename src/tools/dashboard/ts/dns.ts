@@ -182,7 +182,13 @@ export async function detectDns(userIsp: string): Promise<DnsResult> {
 }
 
 /** Replaces a hover card's content; shared by the IP, ISP and DNS chips. */
-export function fillCard(card: HTMLElement, title: string, blurb: string, rows: [string, string][] = [], hint = ''): void {
+export function fillCard(
+    card: HTMLElement,
+    title: string,
+    blurb: string,
+    rows: [string, string][] = [],
+    hint = ''
+): void {
     card.replaceChildren(el('strong', 'dns-title', title), el('p', 'dns-blurb', blurb));
     if (rows.length) {
         const dl = el('dl', 'dns-rows');

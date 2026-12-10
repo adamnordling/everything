@@ -25,6 +25,7 @@
 
 .ping-pulse-indicator {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
 }
@@ -58,8 +59,10 @@
 
 .telemetry-ping {
     font-size: 0.75rem;
-    color: #047857;
-    background: rgba(4, 120, 87, 0.1);
+    color: var(--accent-emerald);
+    background: rgba(52, 211, 153, 0.12);
+    white-space: nowrap;
+    flex-shrink: 0;
     padding: 1px 6px;
     border-radius: 4px;
     font-weight: 700;
@@ -678,6 +681,7 @@
     padding: 1px 4px;
     font-family: inherit;
     text-align: left;
+    overflow-wrap: anywhere;
     cursor: pointer;
 }
 
@@ -699,10 +703,16 @@
 }
 
 .dns-tooltip-wrapper:hover .dns-popover,
-.dns-tooltip-wrapper:focus-within .dns-popover {
+.dns-tooltip-wrapper:has(:focus-visible) .dns-popover {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+}
+
+/* Hidden right after the reveal click, until the pointer leaves */
+.dns-tooltip-wrapper.is-dismissed .dns-popover {
+    opacity: 0;
+    visibility: hidden;
 }
 
 .dns-title {
