@@ -322,6 +322,7 @@ export function initSystemIntel(): void {
     const revealNetworkInfo = (): void => {
         if (networkRevealed) return;
         networkRevealed = true;
+        for (const card of [ipCard, ispCard, dnsCard]) card?.replaceChildren();
         for (const chip of networkChips) {
             if (chip) chip.textContent = 'Checking...';
         }
@@ -329,22 +330,7 @@ export function initSystemIntel(): void {
         void probeIPv6();
         void fetchNetworkInfo();
     };
-    const dismissCard = (chip: HTMLElement): void => {
-        const wrapper = chip.closest('.dns-tooltip-wrapper');
-        if (!wrapper) return;
-        wrapper.classList.add('is-dismissed');
-        const restore = (): void => {
-            wrapper.classList.remove('is-dismissed');
-        };
-        wrapper.addEventListener('mouseleave', restore, { once: true });
-        chip.addEventListener('blur', restore, { once: true });
-    };
-    for (const chip of networkChips) {
-        chip?.addEventListener('click', () => {
-            if (!networkRevealed) dismissCard(chip);
-            revealNetworkInfo();
-        });
-    }
+    for (const chip of networkChips) chip?.addEventListener('click', revealNetworkInfo);
 
     // 9. Heap memory & OS detection
     const updateMemory = (): void => {

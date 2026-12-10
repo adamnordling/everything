@@ -709,8 +709,8 @@
     transform: translateY(0);
 }
 
-/* Hidden right after the reveal click, until the pointer leaves */
-.dns-tooltip-wrapper.is-dismissed .dns-popover {
+/* Emptied on reveal, so the card is hidden until its result arrives */
+.dns-tooltip-wrapper .dns-popover:empty {
     opacity: 0;
     visibility: hidden;
 }
