@@ -95,16 +95,14 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
     );
     toggle.append(el('span', 'news-title', story.title), meta);
 
-    // Source links sit beside the toggle, not inside it, so opening one never expands the story
-    const links = el('div', 'news-links');
-    for (const { label, href } of story.links) {
-        const link = externalLink(href, 'news-link', label);
-        link.setAttribute('aria-label', `${label}: ${story.title}`);
-        links.append(link);
-    }
-
+    // The source link sits beside the toggle, not inside it, so tapping it never expands the story
     const row = el('div', 'news-row');
-    row.append(toggle, links);
+    row.append(toggle);
+    if (story.link) {
+        const link = externalLink(story.link.href, 'news-link', story.link.label);
+        link.setAttribute('aria-label', `${story.link.label}: ${story.title}`);
+        row.append(link);
+    }
 
     const panel = el('div', 'news-panel');
     panel.hidden = true;

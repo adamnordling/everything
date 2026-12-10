@@ -60,7 +60,7 @@
 
 .news-row {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 6px;
     border-radius: 6px;
 }
@@ -100,23 +100,21 @@
     color: var(--text-muted);
 }
 
-.news-links {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    flex-shrink: 0;
-    gap: 3px;
-    padding: 7px 6px 7px 0;
-}
-
+/* Full row height and a wide box: an easy thumb target */
 .news-link {
-    padding: 3px 8px;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    min-width: 58px;
+    min-height: 44px;
+    margin: 5px 4px 5px 0;
     background: var(--accent-brand-subtle);
-    border-radius: 5px;
+    border-radius: 6px;
     color: var(--accent-brand);
-    font-size: 0.68rem;
+    font-size: 0.74rem;
     font-weight: 700;
-    text-align: center;
     text-decoration: none;
 }
 

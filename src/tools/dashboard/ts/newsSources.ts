@@ -18,12 +18,12 @@ export interface Comment {
 export interface Story {
     id: string;
     title: string;
-    url: string;
     origin: string;
     stats: string[];
     publishedAt: number;
     commentCount: number;
-    links: Link[];
+    /** The one outbound link; text posts have none because their body is shown inline */
+    link?: Link;
     summaryLabel?: string;
     summary?: string;
 }
@@ -109,18 +109,15 @@ const hackerNews: Source = {
         return data.hits.map(hit => {
             const discussion = `https://news.ycombinator.com/item?id=${encodeURIComponent(hit.objectID)}`;
             const url = webUrl(hit.url, discussion);
+            const hasArticle = url !== discussion;
             return {
                 id: hit.objectID,
                 title: hit.title || '',
-                url,
                 origin: hostOf(url),
                 stats: [`${hit.points ?? 0} points`],
                 publishedAt: hit.created_at_i * 1000,
                 commentCount: hit.num_comments ?? 0,
-                links: [
-                    ...(url === discussion ? [] : [{ label: 'Article', href: url }]),
-                    { label: 'HN', href: discussion }
-                ]
+                link: hasArticle ? { label: 'Read', href: url } : undefined
             };
         });
     },
@@ -147,7 +144,6 @@ interface HfEntry {
         summary?: string;
         ai_summary?: string;
         upvotes?: number;
-        githubRepo?: string;
         submittedOnDailyAt?: string;
     };
     publishedAt: string;
@@ -186,21 +182,14 @@ const huggingFace: Source = {
             .sort((a, b) => (b.paper.upvotes ?? 0) - (a.paper.upvotes ?? 0))
             .map(({ paper, publishedAt, numComments, organization }) => {
                 const id = encodeURIComponent(paper.id);
-                const url = `https://huggingface.co/papers/${id}`;
-                const links = [
-                    { label: 'Paper', href: url },
-                    { label: 'arXiv', href: `https://arxiv.org/abs/${id}` }
-                ];
-                if (paper.githubRepo) links.push({ label: 'Code', href: webUrl(paper.githubRepo, url) });
                 return {
                     id: paper.id,
                     title: paper.title,
-                    url,
                     origin: organization?.fullname || 'arXiv',
                     stats: [`${paper.upvotes ?? 0} upvotes`],
                     publishedAt: Date.parse(paper.submittedOnDailyAt || publishedAt),
                     commentCount: numComments ?? 0,
-                    links,
+                    link: { label: 'PDF', href: `https://arxiv.org/pdf/${id}` },
                     summaryLabel: paper.ai_summary ? 'AI summary by Hugging Face' : 'Abstract',
                     summary: paper.ai_summary || paper.summary
                 };
@@ -250,16 +239,14 @@ const devTo: Source = {
     async list() {
         const data = await getJson<DevArticle[]>(`${DEV_API}/articles?tag=ai&top=7&per_page=${FEED_SIZE}`);
         return data.map(article => {
-            const url = webUrl(article.url, this.home);
             return {
                 id: String(article.id),
                 title: article.title,
-                url,
                 origin: article.user.name,
                 stats: [`${article.public_reactions_count} reactions`, `${article.reading_time_minutes} min read`],
                 publishedAt: Date.parse(article.published_timestamp),
                 commentCount: article.comments_count,
-                links: [{ label: 'Article', href: url }],
+                link: { label: 'Read', href: webUrl(article.url, this.home) },
                 summaryLabel: 'Excerpt',
                 summary: article.description
             };
