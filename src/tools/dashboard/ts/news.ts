@@ -2,7 +2,7 @@
 // TECH NEWS PANEL: SOURCE TABS + EXPANDABLE STORIES WITH COMMENTS
 // =============================================================================
 
-import { debounce, el } from '../../../core/dom';
+import { COMPACT_LAYOUT, debounce, el } from '../../../core/dom';
 import { SOURCES, countReplies, type Comment, type Source, type Story, type Thread } from './newsSources';
 import {
     SESSION_MS,
@@ -289,7 +289,7 @@ export function initNews(): void {
     if (!list || !tabs) return;
 
     const block = list.closest<HTMLElement>('.news-block');
-    const mobileMedia = window.matchMedia('(max-width: 768px)');
+    const mobileMedia = window.matchMedia(COMPACT_LAYOUT);
     const rendered = new WeakMap<Feed, HTMLLIElement[]>();
     let active: Source | null = null;
 

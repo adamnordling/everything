@@ -2,6 +2,7 @@
 // NEWS DATA: IN-MEMORY FEEDS AND THREADS, BACKGROUND PRELOAD, MOBILE SESSION CACHE
 // =============================================================================
 
+import { COMPACT_LAYOUT } from '../../../core/dom';
 import { SOURCES, type Source, type Story, type Thread } from './newsSources';
 
 export interface Feed {
@@ -22,7 +23,7 @@ const pendingPages = new Map<string, Promise<Feed>>();
 const pendingThreads = new Map<string, Promise<Thread>>();
 
 // Only phones keep a copy between reloads; desktop always starts from fresh data
-const mobileMedia = window.matchMedia('(max-width: 768px)');
+const mobileMedia = window.matchMedia(COMPACT_LAYOUT);
 const canPersist = (): boolean => mobileMedia.matches && 'caches' in window;
 
 let saveTimer: number | undefined;

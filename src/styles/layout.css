@@ -1026,6 +1026,30 @@
         text-decoration: underline;
     }
 
+    /* Wraps the legal links so narrow screens can give them their own row */
+    .footer-legal {
+        display: contents;
+    }
+
+    @media (max-width: 870px) {
+        .footer-copy-left {
+            width: 100%;
+        }
+
+        .footer-legal {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            margin-top: 8px;
+            white-space: nowrap;
+        }
+
+        .footer-dot-before-legal {
+            display: none;
+        }
+    }
+
     .mobile-drawer-close {
         display: none;
     }
@@ -1159,7 +1183,9 @@
         }
     }
 
-    @media (max-width: 768px) {
+    /* Phones and tablets: one reordered column with the system tools folded away.
+       Keep in step with COMPACT_LAYOUT in core/dom.ts. */
+    @media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
         #view-dashboard:not([style*='display: none']) {
             display: flex !important;
             flex-direction: column !important;
@@ -1214,32 +1240,6 @@
         .water-agenda-item,
         .habits-agenda-item {
             order: 4 !important;
-        }
-
-        /* BACKUP MODAL (MOBILE): single column, preview moves to its own overlay */
-        .backup-modal-body {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        .backup-preview-pane {
-            display: none;
-        }
-
-        .backup-preview-btn {
-            display: inline-flex;
-        }
-
-        .backup-footer {
-            justify-content: space-between;
-        }
-
-        .backup-group-list {
-            max-height: 38dvh;
-        }
-
-        .backup-modal {
-            padding: 16px;
-            max-height: calc(100dvh - 24px);
         }
 
         /* 5. MOBILE COLLAPSIBLE DROPDOWN */
@@ -1315,6 +1315,43 @@
         .news-block.is-collapsed .news-list,
         .news-block.is-collapsed #news-refresh {
             display: none !important;
+        }
+    }
+
+    /* Tablets: a readable column instead of stretching across the screen */
+    @media (min-width: 769px) and (max-width: 1024px), (min-width: 1025px) and (max-width: 1366px) and (pointer: coarse) {
+        #view-dashboard {
+            width: 100%;
+            max-width: 760px;
+            margin-inline: auto;
+        }
+    }
+
+    @media (max-width: 768px) {
+        /* BACKUP MODAL (MOBILE): single column, preview moves to its own overlay */
+        .backup-modal-body {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .backup-preview-pane {
+            display: none;
+        }
+
+        .backup-preview-btn {
+            display: inline-flex;
+        }
+
+        .backup-footer {
+            justify-content: space-between;
+        }
+
+        .backup-group-list {
+            max-height: 38dvh;
+        }
+
+        .backup-modal {
+            padding: 16px;
+            max-height: calc(100dvh - 24px);
         }
 
         .app-workstation-footer {

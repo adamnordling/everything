@@ -2,6 +2,8 @@
 // SWEDISH CALENDAR, VERIFIED NAME DAYS (2022-2027) & KEYBOARD/WHEEL ENGINE
 // =============================================================================
 
+import { COMPACT_LAYOUT } from '../../../core/dom';
+
 export interface SwedishDayIntel {
     isRedDay: boolean;
     isKlamdag: boolean;
@@ -907,7 +909,7 @@ export function initCalendar(onSelectDate: (dateStr: string, activeDeadlines: st
     calendarBox?.addEventListener(
         'wheel',
         (e: WheelEvent): void => {
-            if (window.matchMedia('(max-width: 768px)').matches) return;
+            if (window.matchMedia(COMPACT_LAYOUT).matches) return;
             const primaryDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
             if (Math.abs(primaryDelta) < 4) return;
             e.preventDefault();

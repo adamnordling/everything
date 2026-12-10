@@ -1,4 +1,5 @@
 // src/tools/dashboard/ts/index.ts
+import { COMPACT_LAYOUT } from '../../../core/dom';
 import { initClockAndConverter } from './clock';
 import { initSystemIntel } from './telemetry';
 import { initCalendar, getDayInfo } from './calendar';
@@ -30,7 +31,7 @@ export function initDashboard(): void {
     };
 
     // Matches the CSS collapse breakpoint; widening to desktop un-hides the blocks, so they must be live.
-    const mobileMedia = window.matchMedia('(max-width: 768px)');
+    const mobileMedia = window.matchMedia(COMPACT_LAYOUT);
     if (mobileMedia.matches) {
         mobileMedia.addEventListener('change', () => {
             if (!mobileMedia.matches) loadCollapsedTools();
