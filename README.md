@@ -148,6 +148,8 @@ Bättre modal för export import? Guidance hur det funkar och vad som exports, k
 
 Fixa mer coming soon?
 
+ändra design på tools, ingen rounded ai slop - bättre containers eller utan containers med något annat?
+
 Keyboard shortcuts. Perfect tabbing
 . Search?
 Dark mode > black colour's ambient bg?

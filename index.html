@@ -697,54 +697,6 @@
 
             <main class="app-main" id="main-stage">
                 <div class="stage-content">
-                    <section class="visually-hidden" aria-label="Suite Overview and Documentation">
-                        <h2>About Everything Suite</h2>
-                        <p>
-                            Everything is a client-side developer workstation and utility toolkit designed for private,
-                            local execution. All computation, media conversion, cryptography, and telemetry benchmarking
-                            take place entirely within the local browser runtime using WebAssembly, Web Workers, and
-                            modern Web APIs.
-                        </p>
-
-                        <h3>Tool Capabilities and Workstation Modules</h3>
-                        <ul>
-                            <li>
-                                <strong>Workstation Dashboard:</strong> Includes high-precision chronometry, Unix epoch
-                                clock, solar horizon tracking, daylight saving time calculations, dual-stack network
-                                verification, hardware telemetry HUD, and Open-Meteo atmospheric readings. Features an
-                                interactive Swedish calendar supporting name days, bridge days, and red days alongside
-                                an integrated local task and deadline tracker.
-                            </li>
-                            <li>
-                                <strong>Brain Gym Cognitive Drills:</strong> A nine-stage cognitive and motor training
-                                circuit featuring Zetamac mental arithmetic, Useful Field of View visual processing,
-                                Dual N-Back working memory updating, spatial constellation memory, Stroop executive
-                                inhibition, Psychomotor Vigilance reaction timing, Wordle lexical analysis, aim
-                                acquisition, and full-spectrum typing drills.
-                            </li>
-                            <li>
-                                <strong>Developer Handbook and Scaffolder:</strong> Multi-stack project generator
-                                configuring strict TypeScript, Rust, Python, and Go architectures. Features an
-                                interactive IDE tier list comparing memory footprints and startup times, alongside an
-                                automated code comment stripper, translator, and TODO extractor.
-                            </li>
-                            <li>
-                                <strong>Media and File Studio:</strong> Browser-based file converter operating with zero
-                                server communication. Converts WebP, AVIF, MozJPEG, OxiPNG, JPEG XL, ICO, SVG, and
-                                multi-page PDF documents locally.
-                            </li>
-                            <li>
-                                <strong>Cryptographic Hash Studio:</strong> Streaming hash calculator supporting
-                                SHA-256, SHA-384, SHA-512, SHA-1, MD5, and CRC32 algorithms. Generates Content Security
-                                Policy hashes, Subresource Integrity attributes, and HMAC signatures.
-                            </li>
-                            <li>
-                                <strong>Windows Optimization Playbook:</strong> Deployment and performance guide
-                                covering clean UEFI installation, Motherboard firmware updates, DDU graphics driver
-                                isolation, CTT WinUtil configuration, and kernel latency mitigation.
-                            </li>
-                        </ul>
-                    </section>
                     <!-- =========================================================================
                          VIEW 1: FRAMELESS DASHBOARD (2 HARMONIZED TIERS WITH DIVIDERS)
                          ========================================================================= -->
@@ -1657,7 +1609,196 @@
                     </div>
 
                     <!-- VIEW 2: YOUTUBE STUDIO (Loaded dynamically via router) -->
-                    <div class="view-panel" id="view-tool-about"></div>
+                    <div class="view-panel" id="view-tool-about">
+                        <div class="ab-page">
+                            <header class="ab-panel ab-hero">
+                                <div class="brand-lockup">
+                                    <svg
+                                        class="brand-mark"
+                                        width="26"
+                                        height="26"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        aria-hidden="true"
+                                    >
+                                        <polygon
+                                            points="12 2.5 2.5 7.2 12 12 21.5 7.2 12 2.5"
+                                            stroke="currentColor"
+                                            stroke-width="1.9"
+                                            stroke-linejoin="round"
+                                            fill="currentColor"
+                                            fill-opacity="0.18"
+                                        ></polygon>
+                                        <polyline
+                                            points="2.5 12 12 16.8 21.5 12"
+                                            stroke="currentColor"
+                                            stroke-width="1.9"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        ></polyline>
+                                        <polyline
+                                            points="2.5 16.8 12 21.5 21.5 16.8"
+                                            stroke="currentColor"
+                                            stroke-width="1.9"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        ></polyline>
+                                        <path
+                                            d="M20 2.5L20.5 4L22 4.5L20.5 5L20 6.5L19.5 5L18 4.5L19.5 4L20 2.5Z"
+                                            fill="currentColor"
+                                        ></path>
+                                    </svg>
+                                    <span class="brand-divider" aria-hidden="true"></span>
+                                    <div class="brand-text">
+                                        <span class="brand-title">Everything</span>
+                                        <span class="brand-subtitle">Developer &amp; Utility Suite</span>
+                                    </div>
+                                </div>
+                                <h2 class="ab-title">One place for the tools I actually use</h2>
+                                <p>
+                                    I&#39;m Adam Nordling, a software developer. I built Everything so that the small jobs of a working day, from
+                                    checking a subnet to converting an image, don&#39;t need a different website full of ads and sign-up forms
+                                    each time.
+                                </p>
+                                <p>
+                                    It is a dashboard for the day and eighteen focused tools around it, for developers and for anyone who likes
+                                    things quick and private. Pick one below or from the sidebar, and your settings will be here next time.
+                                </p>
+                                <div class="ab-links">
+                                    <a class="ab-link is-primary" href="https://adamnordling.se/" target="_blank" rel="noopener">
+                                        Visit my portfolio &#8599;
+                                    </a>
+                                    <a class="ab-link" href="https://github.com/adamnordling/everything" target="_blank" rel="noopener">
+                                        Source on GitHub
+                                    </a>
+                                    <a class="ab-link" href="https://www.linkedin.com/in/adamnordling" target="_blank" rel="noopener">
+                                        LinkedIn
+                                    </a>
+                                </div>
+                            </header>
+
+                            <div class="ab-principles">
+                                <section class="ab-panel">
+                                    <h2>Private by default</h2>
+                                    <p>
+                                        No accounts, analytics or ads. Your files are processed on your own device. A few features, such as
+                                        weather and news, ask outside services, and the <a href="/privacy">privacy policy</a> lists them.
+                                    </p>
+                                </section>
+                                <section class="ab-panel">
+                                    <h2>Fast and lean</h2>
+                                    <p>Plain TypeScript and CSS with no UI framework. Each tool is only downloaded when you open it.</p>
+                                </section>
+                                <section class="ab-panel">
+                                    <h2>Open source</h2>
+                                    <p>The whole site is MIT licensed, so you can read how it works, report a problem or reuse it.</p>
+                                </section>
+                            </div>
+
+                            <section class="ab-panel">
+                                <h2>What&#39;s inside</h2>
+                                <h3 class="ab-group">Overview</h3>
+                                <div class="ab-grid">
+                                    <a class="ab-tool" href="#dashboard">
+                                        <strong>Dashboard</strong>
+                                        <span>The home screen: a precise clock with Unix time, sunrise, sunset and daylight saving details, a time zone converter, live weather from Open-Meteo, network and hardware telemetry with a speed test, and a Swedish calendar with name days, red days and bridge days. Tasks, deadlines, water, daily routine and tech news with comments live here too.</span>
+                                    </a>
+                                </div>
+
+                                <h3 class="ab-group">Learn &amp; reference</h3>
+                                <div class="ab-grid">
+                                    <a class="ab-tool" href="#brainlab">
+                                        <strong>Brain Gym</strong>
+                                        <span>A daily circuit of nine cognitive and motor drills: Zetamac mental arithmetic, a useful-field-of-view flash test, Dual N-Back, spatial memory, Stroop, reaction time, Wordle, aim and typing. It keeps your streak, best times and personal records.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#flashcards">
+                                        <strong>CS &amp; Hotkey Flashcards</strong>
+                                        <span>Visual cards for editors, browsers, operating system shortcuts, languages, security and DevOps. Drill them one at a time or reveal them in a study grid.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#handbook">
+                                        <strong>Developer Handbook</strong>
+                                        <span>Scaffolds new projects for web, backend, desktop, CLI and extension work, with your choice of language, linter, tests, Docker and CI. Also compares IDEs by memory use and startup time, and cleans up or extracts code comments.</span>
+                                    </a>
+                                </div>
+
+                                <h3 class="ab-group">Web &amp; design</h3>
+                                <div class="ab-grid">
+                                    <a class="ab-tool" href="#favicon">
+                                        <strong>Favicon Studio</strong>
+                                        <span>Design an icon or upload one, then download everything a website needs in one ZIP: .ico, .svg, PNG sizes, Apple and Android icons, a web manifest and the matching head snippet.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#image">
+                                        <strong>Image Studio</strong>
+                                        <span>Remove the background from a photo, touch up the edges with a brush and export it. The colour picker finds dominant colours, checks WCAG contrast and exports palettes. The image never leaves your device.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#ogmaker">
+                                        <strong>OG Image Maker</strong>
+                                        <span>Design 1200 &times; 630 social preview images with crop-safe guides, see how they look on LinkedIn, X, Discord, Slack and WhatsApp, and copy the matching Open Graph tags.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#qr">
+                                        <strong>QR Code Generator</strong>
+                                        <span>QR codes for links, Wi-Fi, contacts, email, phone and locations. Choose colours, dot and corner shapes, add a logo and export as PNG or SVG.</span>
+                                    </a>
+                                </div>
+
+                                <h3 class="ab-group">Files &amp; text</h3>
+                                <div class="ab-grid">
+                                    <a class="ab-tool" href="#preview">
+                                        <strong>File Previewer</strong>
+                                        <span>Open CSV, TSV, JSON, XML, Markdown, code or images and see the raw file next to a structured view: sortable tables, collapsible trees, rendered Markdown, image metadata and a hex view for binaries.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#media">
+                                        <strong>Media Converter</strong>
+                                        <span>Convert and compress PNG, JPG, WebP, AVIF, JPEG XL, SVG, ICO and PDF files with WebAssembly. Compare before and after, or process a whole batch and download it as a ZIP or a single PDF.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#text">
+                                        <strong>Text Toolkit</strong>
+                                        <span>Count words and keywords against length limits, convert between cases, clean up messy text, compare two versions line by line and generate Lorem Ipsum.</span>
+                                    </a>
+                                </div>
+
+                                <h3 class="ab-group">Security &amp; network</h3>
+                                <div class="ab-grid">
+                                    <a class="ab-tool" href="#hasher">
+                                        <strong>SHA &amp; Hash Calculator</strong>
+                                        <span>SHA-256, SHA-384, SHA-512, SHA-1, MD5 and CRC32 for text and for files as large as a Windows ISO. Verifies checksums, builds CSP and Subresource Integrity hashes, and signs with HMAC.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#network">
+                                        <strong>Subnet &amp; CIDR Engine</strong>
+                                        <span>IPv4 and IPv6 subnet calculations, network splitting, VLSM planning and CIDR aggregation, with a binary view and a prefix cheat sheet.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#dns">
+                                        <strong>DNS Lookup</strong>
+                                        <span>Look up any record and compare resolvers, check a domain&#39;s security and email setup, and race public DNS providers to find the fastest one for you. Queries use encrypted DNS.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#tokens">
+                                        <strong>Tokens &amp; Secrets</strong>
+                                        <span>Decode and verify JWTs, generate 2FA codes, create strong passwords and passphrases, and make keys and IDs. Nothing is saved.</span>
+                                    </a>
+                                </div>
+
+                                <h3 class="ab-group">Productivity, system &amp; media</h3>
+                                <div class="ab-grid">
+                                    <a class="ab-tool" href="#random">
+                                        <strong>Randomizer</strong>
+                                        <span>Dice, a spin wheel, coin flips, numbers, list and team shuffling, playing cards and a magic 8-ball, all using your browser&#39;s secure random generator.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#timer">
+                                        <strong>Timer</strong>
+                                        <span>Countdown, Pomodoro and stopwatch with laps, alarm sounds and notifications. It keeps accurate time while you use other tools.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#winopt">
+                                        <strong>Windows Playbook</strong>
+                                        <span>A step-by-step guide from a clean Windows install through BIOS settings, graphics drivers, WinUtil and latency tweaks, adjusted to your own hardware.</span>
+                                    </a>
+                                    <a class="ab-tool" href="#youtube">
+                                        <strong>YouTube Extractor</strong>
+                                        <span>Builds ready-to-run yt-dlp commands for audio, video, playlists and precise time slices, with presets and volume adjustment.</span>
+                                    </a>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
 
                     <div class="view-panel" id="view-tool-youtube"></div>
 

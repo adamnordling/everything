@@ -44,12 +44,11 @@
     max-width: 65ch;
 }
 
-.ab-hero .ab-eyebrow {
-    color: var(--accent-mint);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+.ab-title {
+    margin: 10px 0 0;
+    font-size: 1.35rem;
+    line-height: 1.25;
+    color: var(--text-primary);
 }
 
 .ab-links {
@@ -102,7 +101,7 @@
 
 .ab-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 8px;
 }
 

@@ -28,7 +28,8 @@
     .im-studio,
     .rd-studio,
     .dn-studio,
-    .tk-studio {
+    .tk-studio,
+    .ab-page {
         position: relative;
         padding: 18px;
         border-radius: 12px;
@@ -51,7 +52,8 @@
     .im-studio::before,
     .rd-studio::before,
     .dn-studio::before,
-    .tk-studio::before {
+    .tk-studio::before,
+    .ab-page::before {
         content: '';
         position: absolute;
         inset: 0;
@@ -83,7 +85,8 @@
         .im-studio::before,
         .rd-studio::before,
         .dn-studio::before,
-        .tk-studio::before {
+        .tk-studio::before,
+        .ab-page::before {
             box-shadow: none;
             -webkit-backdrop-filter: none;
             backdrop-filter: none;
@@ -108,7 +111,8 @@
         .im-studio,
         .rd-studio,
         .dn-studio,
-        .tk-studio {
+        .tk-studio,
+        .ab-page {
             padding: 12px;
             border-radius: 10px;
         }
