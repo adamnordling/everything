@@ -1,455 +1,457 @@
-/* Pre-allocate structural space so content mounting does not shift layout */
-.deadlines-agenda-item {
-    min-height: 105px;
-    contain: layout;
-}
-.tasks-agenda-item {
-    min-height: 120px;
-    contain: layout;
-}
+@layer tools {
+    /* Pre-allocate structural space so content mounting does not shift layout */
+    .deadlines-agenda-item {
+        min-height: 105px;
+        contain: layout;
+    }
+    .tasks-agenda-item {
+        min-height: 120px;
+        contain: layout;
+    }
 
-.habits-agenda-item {
-    min-height: 110px;
-    contain: layout;
-}
+    .habits-agenda-item {
+        min-height: 110px;
+        contain: layout;
+    }
 
-.deadlines-stream {
-    min-height: 38px;
-}
+    .deadlines-stream {
+        min-height: 38px;
+    }
 
-.task-rows-stream {
-    min-height: 42px;
-}
+    .task-rows-stream {
+        min-height: 42px;
+    }
 
-.habits-container {
-    min-height: 48px;
-}
+    .habits-container {
+        min-height: 48px;
+    }
 
-/* UNIFIED INPUT FORMS */
-.task-input-form,
-.habit-input-form {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 10px;
-    width: 100%;
-    min-width: 0;
-}
-
-#deadline-input-title,
-#daily-task-input,
-#habit-add-input {
-    flex: 1;
-    min-width: 0;
-}
-
-#deadline-input-date {
-    width: 110px;
-    flex-shrink: 0;
-    padding: 7px 6px;
-    font-size: 0.78rem;
-}
-
-.deadlines-stream,
-.task-rows-stream,
-.habits-container {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.deadline-row,
-.task-card-row {
-    background: transparent;
-    border: none;
-    border-radius: 6px;
-    padding: 6px 6px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.84rem;
-    transition: background 0.15s ease;
-    min-width: 0;
-}
-
-.deadline-row:hover,
-.task-card-row:hover {
-    background: var(--bg-hover);
-}
-
-.deadline-row > div:first-child {
-    min-width: 0;
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.task-check-custom {
-    appearance: none;
-    width: 17px;
-    height: 17px;
-    border: 1.5px solid var(--border-bold);
-    border-radius: 4px;
-    background: transparent;
-    cursor: pointer;
-    display: grid;
-    place-content: center;
-    flex-shrink: 0;
-    transition: all 0.15s ease;
-    margin-right: 10px;
-}
-
-.task-check-custom:checked {
-    background: rgba(255, 255, 255, 0.22);
-    border-color: rgba(255, 255, 255, 0.8);
-}
-
-.task-check-custom:checked::after {
-    content: '';
-    width: 5px;
-    height: 3px;
-    border-left: 2px solid #ffffff;
-    border-bottom: 2px solid #ffffff;
-    transform: rotate(-45deg) translate(1px, -1px);
-}
-
-.task-card-row.is-done .task-label {
-    text-decoration: line-through;
-    color: var(--text-muted);
-}
-
-/* MORNING ROUTINE CARDS */
-.habit-item-card {
-    background: transparent;
-    border-radius: 6px;
-    padding: 6px 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    transition: background 0.15s ease;
-    min-width: 0;
-}
-
-.habit-item-card:hover {
-    background: var(--bg-hover);
-}
-
-.habit-top-row {
-    display: flex;
-    align-items: center;
-}
-
-.habit-drag-grip {
-    color: var(--text-muted);
-    cursor: grab;
-    display: flex;
-    align-items: center;
-    margin-right: 6px;
-}
-
-/* WATER TRACKER */
-.water-agenda-item {
-    min-height: 118px;
-    contain: layout;
-}
-
-.water-goal-controls {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.74rem;
-    color: var(--text-muted);
-}
-
-.water-goal-input {
-    width: 52px;
-    padding: 3px 5px;
-    text-align: center;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-}
-
-.water-unit-text,
-.water-oz-hint {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-}
-
-.water-actions-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 10px;
-}
-
-.water-pour-group,
-.water-util-group {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.water-pour-btn.active {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: var(--border-bold);
-    color: var(--text-primary);
-}
-
-.water-progress-pill {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-}
-
-.water-progress-pill.is-complete {
-    background: rgba(52, 211, 153, 0.16);
-    color: var(--accent-mint);
-}
-
-.water-glasses-grid {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.water-glass-btn {
-    background: transparent;
-    border: none;
-    padding: 2px;
-    border-radius: 6px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition:
-        transform 0.12s ease,
-        background 0.12s ease;
-}
-
-.water-glass-btn:hover {
-    background: var(--bg-hover);
-    transform: translateY(-1px);
-}
-
-.water-glass-svg {
-    width: 26px;
-    height: 34px;
-    display: block;
-}
-
-/* ROUTINE TOOLBAR, INSERT BOX, TIMESTAMPS & TOTAL DURATION */
-.routine-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.routine-insert-box {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 10px;
-    padding: 8px;
-    background: var(--bg-inner-glass);
-    border: 1px solid var(--border-subtle);
-    border-radius: 6px;
-}
-
-.routine-insert-area {
-    width: 100%;
-    resize: vertical;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    line-height: 1.4;
-}
-
-.routine-insert-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-}
-
-.routine-time-badge {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: var(--accent-mint);
-    margin-right: 4px;
-    white-space: nowrap;
-}
-
-.routine-summary-bar {
-    margin-top: 8px;
-    padding: 0 6px;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    line-height: 1.4;
-}
-
-.routine-summary-bar.is-complete {
-    color: var(--accent-mint);
-}
-
-/* DEADLINE 2-ROW FORM & URGENCY WARNINGS */
-.deadline-form-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 10px;
-    width: 100%;
-    min-width: 0;
-}
-
-.deadline-row-top {
-    display: flex;
-    gap: 6px;
-    width: 100%;
-    min-width: 0;
-}
-
-.deadline-row-meta {
-    display: grid;
-    grid-template-columns: 1fr 112px;
-    gap: 6px;
-    width: 100%;
-    min-width: 0;
-}
-
-#deadline-input-date,
-#deadline-input-time {
-    width: 100%;
-    padding: 6px 8px;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-}
-
-.deadline-info-left {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    min-width: 0;
-    flex: 1;
-    overflow: hidden;
-}
-
-.deadline-title-text {
-    font-weight: 600;
-    color: var(--text-primary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.deadline-when-text {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--text-muted);
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-.deadline-right-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-}
-
-.deadline-urgency-pill {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.deadline-urgency-pill.urgency-normal {
-    color: var(--text-secondary);
-}
-
-.deadline-urgency-pill.urgency-upcoming {
-    color: var(--accent-amber);
-}
-
-.deadline-urgency-pill.urgency-soon {
-    color: var(--accent-amber);
-}
-
-.deadline-urgency-pill.urgency-critical,
-.deadline-urgency-pill.urgency-overdue {
-    color: var(--accent-rose);
-}
-
-.deadline-row.urgency-critical,
-.deadline-row.urgency-overdue {
-    border-radius: 0;
-    border-left: 2px solid var(--accent-rose);
-    padding-left: 8px;
-}
-
-.deadline-row.urgency-soon {
-    border-radius: 0;
-    border-left: 2px solid var(--accent-amber);
-    padding-left: 8px;
-}
-
-.task-card-row,
-.habit-item-card {
-    cursor: pointer;
-}
-
-.habit-drag-grip {
-    color: var(--text-muted);
-    cursor: grab;
-    display: flex;
-    align-items: center;
-    padding: 6px 8px 6px 2px;
-    margin-left: -2px;
-    margin-right: 4px;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-}
-
-.habit-drag-grip:active {
-    cursor: grabbing;
-    color: var(--text-primary);
-}
-
-.habits-container.is-drag-sorting .habit-item-card:not(.is-dragging) {
-    transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.habit-item-card.is-dragging {
-    position: relative;
-    z-index: 20;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid var(--border-bold);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    transition: none;
-}
-
-/* COMPACT MOBILE FINE-TUNING */
-@media (max-width: 480px) {
+    /* UNIFIED INPUT FORMS */
     .task-input-form,
     .habit-input-form {
-        gap: 5px;
+        display: flex;
+        gap: 6px;
+        margin-bottom: 10px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #deadline-input-title,
+    #daily-task-input,
+    #habit-add-input {
+        flex: 1;
+        min-width: 0;
     }
 
     #deadline-input-date {
-        width: 100px;
-        padding: 6px 4px;
+        width: 110px;
+        flex-shrink: 0;
+        padding: 7px 6px;
+        font-size: 0.78rem;
+    }
+
+    .deadlines-stream,
+    .task-rows-stream,
+    .habits-container {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .deadline-row,
+    .task-card-row {
+        background: transparent;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.84rem;
+        transition: background 0.15s ease;
+        min-width: 0;
+    }
+
+    .deadline-row:hover,
+    .task-card-row:hover {
+        background: var(--bg-hover);
+    }
+
+    .deadline-row > div:first-child {
+        min-width: 0;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .task-check-custom {
+        appearance: none;
+        width: 17px;
+        height: 17px;
+        border: 1.5px solid var(--border-bold);
+        border-radius: 4px;
+        background: transparent;
+        cursor: pointer;
+        display: grid;
+        place-content: center;
+        flex-shrink: 0;
+        transition: all 0.15s ease;
+        margin-right: 10px;
+    }
+
+    .task-check-custom:checked {
+        background: rgba(255, 255, 255, 0.22);
+        border-color: rgba(255, 255, 255, 0.8);
+    }
+
+    .task-check-custom:checked::after {
+        content: '';
+        width: 5px;
+        height: 3px;
+        border-left: 2px solid #ffffff;
+        border-bottom: 2px solid #ffffff;
+        transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .task-card-row.is-done .task-label {
+        text-decoration: line-through;
+        color: var(--text-muted);
+    }
+
+    /* MORNING ROUTINE CARDS */
+    .habit-item-card {
+        background: transparent;
+        border-radius: 6px;
+        padding: 6px 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        transition: background 0.15s ease;
+        min-width: 0;
+    }
+
+    .habit-item-card:hover {
+        background: var(--bg-hover);
+    }
+
+    .habit-top-row {
+        display: flex;
+        align-items: center;
+    }
+
+    .habit-drag-grip {
+        color: var(--text-muted);
+        cursor: grab;
+        display: flex;
+        align-items: center;
+        margin-right: 6px;
+    }
+
+    /* WATER TRACKER */
+    .water-agenda-item {
+        min-height: 118px;
+        contain: layout;
+    }
+
+    .water-goal-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.74rem;
+        color: var(--text-muted);
+    }
+
+    .water-goal-input {
+        width: 52px;
+        padding: 3px 5px;
+        text-align: center;
+        font-family: var(--font-mono);
         font-size: 0.74rem;
     }
 
-    .task-input-form .btn-action-primary,
-    .habit-input-form .btn-action-primary {
-        padding: 6px 10px;
+    .water-unit-text,
+    .water-oz-hint {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+    }
+
+    .water-actions-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 10px;
+    }
+
+    .water-pour-group,
+    .water-util-group {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .water-pour-btn.active {
+        background: rgba(255, 255, 255, 0.16);
+        border-color: var(--border-bold);
+        color: var(--text-primary);
+    }
+
+    .water-progress-pill {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+    }
+
+    .water-progress-pill.is-complete {
+        background: rgba(52, 211, 153, 0.16);
+        color: var(--accent-mint);
+    }
+
+    .water-glasses-grid {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .water-glass-btn {
+        background: transparent;
+        border: none;
+        padding: 2px;
+        border-radius: 6px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+            transform 0.12s ease,
+            background 0.12s ease;
+    }
+
+    .water-glass-btn:hover {
+        background: var(--bg-hover);
+        transform: translateY(-1px);
+    }
+
+    .water-glass-svg {
+        width: 26px;
+        height: 34px;
+        display: block;
+    }
+
+    /* ROUTINE TOOLBAR, INSERT BOX, TIMESTAMPS & TOTAL DURATION */
+    .routine-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .routine-insert-box {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 10px;
+        padding: 8px;
+        background: var(--bg-inner-glass);
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+    }
+
+    .routine-insert-area {
+        width: 100%;
+        resize: vertical;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        line-height: 1.4;
+    }
+
+    .routine-insert-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+
+    .routine-time-badge {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--accent-mint);
+        margin-right: 4px;
+        white-space: nowrap;
+    }
+
+    .routine-summary-bar {
+        margin-top: 8px;
+        padding: 0 6px;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        line-height: 1.4;
+    }
+
+    .routine-summary-bar.is-complete {
+        color: var(--accent-mint);
+    }
+
+    /* DEADLINE 2-ROW FORM & URGENCY WARNINGS */
+    .deadline-form-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 10px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .deadline-row-top {
+        display: flex;
+        gap: 6px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .deadline-row-meta {
+        display: grid;
+        grid-template-columns: 1fr 112px;
+        gap: 6px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #deadline-input-date,
+    #deadline-input-time {
+        width: 100%;
+        padding: 6px 8px;
+        font-family: var(--font-mono);
         font-size: 0.76rem;
+    }
+
+    .deadline-info-left {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        min-width: 0;
+        flex: 1;
+        overflow: hidden;
+    }
+
+    .deadline-title-text {
+        font-weight: 600;
+        color: var(--text-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .deadline-when-text {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .deadline-right-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .deadline-urgency-pill {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .deadline-urgency-pill.urgency-normal {
+        color: var(--text-secondary);
+    }
+
+    .deadline-urgency-pill.urgency-upcoming {
+        color: var(--accent-amber);
+    }
+
+    .deadline-urgency-pill.urgency-soon {
+        color: var(--accent-amber);
+    }
+
+    .deadline-urgency-pill.urgency-critical,
+    .deadline-urgency-pill.urgency-overdue {
+        color: var(--accent-rose);
+    }
+
+    .deadline-row.urgency-critical,
+    .deadline-row.urgency-overdue {
+        border-radius: 0;
+        border-left: 2px solid var(--accent-rose);
+        padding-left: 8px;
+    }
+
+    .deadline-row.urgency-soon {
+        border-radius: 0;
+        border-left: 2px solid var(--accent-amber);
+        padding-left: 8px;
+    }
+
+    .task-card-row,
+    .habit-item-card {
+        cursor: pointer;
+    }
+
+    .habit-drag-grip {
+        color: var(--text-muted);
+        cursor: grab;
+        display: flex;
+        align-items: center;
+        padding: 6px 8px 6px 2px;
+        margin-left: -2px;
+        margin-right: 4px;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    .habit-drag-grip:active {
+        cursor: grabbing;
+        color: var(--text-primary);
+    }
+
+    .habits-container.is-drag-sorting .habit-item-card:not(.is-dragging) {
+        transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .habit-item-card.is-dragging {
+        position: relative;
+        z-index: 20;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid var(--border-bold);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        transition: none;
+    }
+
+    /* COMPACT MOBILE FINE-TUNING */
+    @media (max-width: 480px) {
+        .task-input-form,
+        .habit-input-form {
+            gap: 5px;
+        }
+
+        #deadline-input-date {
+            width: 100px;
+            padding: 6px 4px;
+            font-size: 0.74rem;
+        }
+
+        .task-input-form .btn-action-primary,
+        .habit-input-form .btn-action-primary {
+            padding: 6px 10px;
+            font-size: 0.76rem;
+        }
     }
 }

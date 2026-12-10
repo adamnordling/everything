@@ -1,152 +1,154 @@
-.st-shell {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
+@layer tools {
+    .st-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
 
-.st-mode-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
+    .st-mode-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
 
-.st-arena {
-    background: var(--bg-base);
-    border: 1px solid var(--border-bold);
-    border-radius: 8px;
-    padding: 22px 16px;
-    min-height: 250px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    transition:
-        border-color 0.15s ease,
-        background-color 0.15s ease;
-}
+    .st-arena {
+        background: var(--bg-base);
+        border: 1px solid var(--border-bold);
+        border-radius: 8px;
+        padding: 22px 16px;
+        min-height: 250px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition:
+            border-color 0.15s ease,
+            background-color 0.15s ease;
+    }
 
-.st-arena.st-lockout {
-    border-color: var(--accent-rose);
-    background: rgba(244, 63, 94, 0.06);
-}
+    .st-arena.st-lockout {
+        border-color: var(--accent-rose);
+        background: rgba(244, 63, 94, 0.06);
+    }
 
-.st-idle-view,
-.st-play-view {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    text-align: center;
-    width: 100%;
-}
+    .st-idle-view,
+    .st-play-view {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        text-align: center;
+        width: 100%;
+    }
 
-.st-rule-banner {
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: var(--accent-brand-subtle);
-    color: var(--accent-brand);
-    border: 1px solid rgba(67, 81, 232, 0.25);
-}
+    .st-rule-banner {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: var(--accent-brand-subtle);
+        color: var(--accent-brand);
+        border: 1px solid rgba(67, 81, 232, 0.25);
+    }
 
-.st-rule-banner.is-word-rule {
-    background: rgba(245, 158, 11, 0.14);
-    color: var(--accent-amber);
-    border-color: rgba(245, 158, 11, 0.35);
-}
+    .st-rule-banner.is-word-rule {
+        background: rgba(245, 158, 11, 0.14);
+        color: var(--accent-amber);
+        border-color: rgba(245, 158, 11, 0.35);
+    }
 
-.st-stimulus-word {
-    font-size: clamp(2.1rem, 5vw, 3rem);
-    font-weight: 900;
-    letter-spacing: 0.04em;
-    line-height: 1.1;
-    user-select: none;
-}
+    .st-stimulus-word {
+        font-size: clamp(2.1rem, 5vw, 3rem);
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        line-height: 1.1;
+        user-select: none;
+    }
 
-/* High-contrast Stroop colors */
-.st-color-red {
-    color: #ef4444;
-}
-.st-color-blue {
-    color: #3b82f6;
-}
-.st-color-green {
-    color: #10b981;
-}
-.st-color-yellow {
-    color: #eab308;
-}
+    /* High-contrast Stroop colors */
+    .st-color-red {
+        color: #ef4444;
+    }
+    .st-color-blue {
+        color: #3b82f6;
+    }
+    .st-color-green {
+        color: #10b981;
+    }
+    .st-color-yellow {
+        color: #eab308;
+    }
 
-.st-choices-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(110px, 145px));
-    gap: 10px;
-    justify-content: center;
-    width: 100%;
-}
-
-.st-choice-btn {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-bold);
-    border-radius: 8px;
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    cursor: pointer;
-    color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 800;
-    transition:
-        border-color 0.12s ease,
-        transform 0.1s ease,
-        background-color 0.12s ease;
-}
-
-.st-choice-btn:hover {
-    border-color: var(--accent-brand);
-    background: var(--bg-hover);
-    transform: translateY(-1px);
-}
-
-.st-swatch {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.st-swatch.st-color-red {
-    background-color: #ef4444;
-}
-.st-swatch.st-color-blue {
-    background-color: #3b82f6;
-}
-.st-swatch.st-color-green {
-    background-color: #10b981;
-}
-.st-swatch.st-color-yellow {
-    background-color: #eab308;
-}
-
-.st-choice-label {
-    letter-spacing: 0.02em;
-}
-
-.st-play-footer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    flex-wrap: wrap;
-}
-
-@media (max-width: 600px) {
     .st-choices-grid {
-        grid-template-columns: repeat(2, 1fr);
+        display: grid;
+        grid-template-columns: repeat(4, minmax(110px, 145px));
+        gap: 10px;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .st-choice-btn {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-bold);
+        border-radius: 8px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 800;
+        transition:
+            border-color 0.12s ease,
+            transform 0.1s ease,
+            background-color 0.12s ease;
+    }
+
+    .st-choice-btn:hover {
+        border-color: var(--accent-brand);
+        background: var(--bg-hover);
+        transform: translateY(-1px);
+    }
+
+    .st-swatch {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .st-swatch.st-color-red {
+        background-color: #ef4444;
+    }
+    .st-swatch.st-color-blue {
+        background-color: #3b82f6;
+    }
+    .st-swatch.st-color-green {
+        background-color: #10b981;
+    }
+    .st-swatch.st-color-yellow {
+        background-color: #eab308;
+    }
+
+    .st-choice-label {
+        letter-spacing: 0.02em;
+    }
+
+    .st-play-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+        .st-choices-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
     }
 }

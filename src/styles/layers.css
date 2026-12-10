@@ -1,6 +1,7 @@
 /* =============================================================================
    MASTER CSS LAYER CASCADE
    Precedence runs strictly from lowest to highest specificity:
-   reset < base < layout < components < utilities
+   reset < base < layout < components < utilities < tools
+   `tools` holds the dashboard and tool stylesheets and is last, so they can override everything shared.
    ============================================================================= */
-@layer reset, base, layout, components, utilities;
+@layer reset, base, layout, components, utilities, tools;

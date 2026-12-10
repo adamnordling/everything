@@ -1,502 +1,504 @@
-.cf-studio-container {
-    box-sizing: border-box;
-    font-family: var(--font-sans);
-}
+@layer tools {
+    .cf-studio-container {
+        box-sizing: border-box;
+        font-family: var(--font-sans);
+    }
 
-/* 2-COLUMN WORKBENCH */
-.cf-workbench-layout {
-    display: grid;
-    grid-template-columns: 290px minmax(0, 1fr);
-    gap: 24px 32px;
-    align-items: start;
-}
-
-@media (max-width: 900px) {
+    /* 2-COLUMN WORKBENCH */
     .cf-workbench-layout {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: 290px minmax(0, 1fr);
+        gap: 24px 32px;
+        align-items: start;
     }
-}
 
-.cf-sidebar-card,
-.cf-stage-card {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-width: 0;
-}
-
-.cf-sidebar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-}
-
-.cf-search-input {
-    height: 34px;
-    font-size: 0.78rem;
-}
-
-.cf-deck-tree {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    max-height: 560px;
-    overflow-y: auto;
-    padding-right: 2px;
-    scrollbar-width: thin;
-}
-
-.cf-cat-group {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.cf-cat-heading {
-    font-family: var(--font-sans);
-    font-size: 0.66rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    padding: 2px 8px;
-}
-
-.cf-deck-btn {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding: 7px 10px;
-    border-radius: 6px;
-    border: none;
-    background: transparent;
-    color: var(--text-secondary);
-    font-size: 0.8rem;
-    font-weight: 500;
-    text-align: left;
-    cursor: pointer;
-    transition:
-        background-color 0.15s ease,
-        color 0.15s ease;
-}
-
-.cf-deck-btn:hover {
-    background: var(--bg-hover);
-    color: var(--text-primary);
-}
-
-.cf-deck-btn.active {
-    background: var(--accent-brand-subtle);
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-.cf-deck-count {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 0.68rem;
-    color: var(--text-muted);
-    flex-shrink: 0;
-}
-
-.cf-deck-btn.active .cf-deck-count {
-    color: var(--accent-brand);
-    font-weight: 600;
-}
-
-.cf-deck-count.is-complete {
-    background: transparent !important;
-    color: var(--accent-mint) !important;
-    font-weight: 700;
-    padding: 0;
-}
-
-/* STAGE HEADER & TOPICS */
-.cf-stage-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--line-layout);
-}
-
-.cf-stage-header .pill-badge {
-    background: transparent;
-    border: none;
-    padding: 0;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-}
-
-.cf-stage-actions {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
-.cf-topic-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 10px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.hotkey-cat-btn {
-    background: transparent;
-    border: none;
-    border-bottom: 1.5px solid transparent;
-    color: var(--text-secondary);
-    font-family: var(--font-sans);
-    font-size: 0.75rem;
-    font-weight: 500;
-    padding: 4px 2px;
-    border-radius: 0;
-    cursor: pointer;
-    transition:
-        color 0.15s ease,
-        border-color 0.15s ease;
-}
-
-.hotkey-cat-btn:hover {
-    color: var(--text-primary);
-    border-bottom-color: var(--text-muted);
-}
-
-.hotkey-cat-btn.active {
-    background: transparent;
-    border-bottom-color: var(--accent-brand);
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-.cf-progress-track {
-    width: 100%;
-    height: 4px;
-    background: var(--border-subtle);
-    border-radius: 999px;
-    overflow: hidden;
-}
-
-.cf-progress-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--accent-brand);
-    transition:
-        width 0.25s ease,
-        background-color 0.25s ease;
-}
-
-.cf-progress-fill.is-complete {
-    background: var(--accent-mint);
-}
-
-/* FOCUS FLASHCARD SURFACE */
-.cf-drill-stage {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-.cf-hero-flashcard {
-    width: 100%;
-    min-height: 310px;
-    background: rgba(6, 10, 22, 0.32);
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 6px;
-    padding: 20px 24px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: stretch;
-    gap: 16px;
-    cursor: pointer;
-    text-align: center;
-    transition:
-        border-color 0.15s ease,
-        background-color 0.15s ease;
-}
-
-.cf-hero-flashcard:hover {
-    border-color: rgba(255, 255, 255, 0.26);
-}
-
-.cf-card-top-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-}
-
-.cf-card-top-meta .pill-badge {
-    background: transparent;
-    border: none;
-    padding: 0;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--text-muted);
-}
-
-.cf-card-counter {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--text-muted);
-}
-
-.cf-card-center {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    margin: auto 0;
-    width: 100%;
-}
-
-.cf-card-question {
-    font-size: clamp(1rem, 2.2vw, 1.2rem);
-    font-weight: 600;
-    color: var(--text-primary);
-    line-height: 1.45;
-    max-width: 640px;
-}
-
-.cf-visual-mount {
-    width: 340px;
-    max-width: 100%;
-    display: flex;
-    justify-content: center;
-    transition: none;
-}
-
-.cf-hero-flashcard.flipped .cf-visual-mount {
-    transition:
-        filter 0.2s ease,
-        opacity 0.2s ease;
-}
-
-.cf-visual-svg {
-    width: 100%;
-    max-width: 340px;
-    aspect-ratio: 320 / 92;
-    height: auto;
-    display: block;
-}
-
-.cf-hero-flashcard.hide-visual-unflipped:not(.flipped) .cf-visual-mount {
-    filter: blur(8px);
-    opacity: 0.35;
-}
-
-.cf-card-hint {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    font-style: italic;
-}
-
-.cf-card-answer-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    padding: 12px 18px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    max-width: 100%;
-    transition: none;
-}
-
-.cf-hero-flashcard.flipped .cf-card-answer-box {
-    transition:
-        filter 0.2s ease,
-        opacity 0.2s ease;
-}
-
-.cf-hero-flashcard:not(.flipped) .cf-card-answer-box {
-    filter: blur(8px);
-    opacity: 0.35;
-    user-select: none;
-}
-
-.cf-answer-label {
-    font-family: var(--font-sans);
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-}
-
-.cf-card-answer {
-    font-size: 0.92rem;
-    font-weight: 500;
-    color: var(--text-primary);
-    line-height: 1.55;
-    word-break: break-word;
-}
-
-.cf-card-answer.is-hotkey {
-    font-family: var(--font-mono);
-    font-size: 1.02rem;
-    font-weight: 700;
-    color: var(--accent-brand);
-}
-
-.cf-card-footer-hint {
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
-    color: var(--text-muted);
-}
-
-/* DRILL CONTROLS */
-.cf-drill-controls {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.cf-deck-done-banner {
-    font-family: var(--font-sans);
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: var(--accent-mint);
-}
-
-/* GRID STUDY MODE */
-.cf-grid-stage {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.cf-grid-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.cf-grid-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    gap: 10px;
-}
-
-.cf-grid-item {
-    background: rgba(6, 10, 22, 0.28);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 6px;
-    padding: 12px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    cursor: pointer;
-    text-align: left;
-    transition: border-color 0.15s ease;
-}
-
-.cf-grid-item:hover {
-    border-color: rgba(255, 255, 255, 0.24);
-}
-
-.cf-grid-item-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-}
-
-.cf-grid-item-top .pill-badge {
-    background: transparent;
-    border: none;
-    padding: 0;
-    font-size: 0.68rem;
-    color: var(--text-muted);
-}
-
-.cf-grid-visual {
-    width: 100%;
-}
-
-.cf-grid-answer {
-    font-size: 0.78rem;
-    line-height: 1.5;
-    padding: 7px 10px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.045);
-    color: var(--text-primary);
-    transition: none;
-}
-
-.cf-grid-item.revealed .cf-grid-answer {
-    transition: filter 0.2s ease;
-}
-
-.cf-grid-answer.is-hotkey {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    color: var(--accent-brand);
-}
-
-.cf-grid-cards.study-mode .cf-grid-item:not(.revealed) .cf-grid-answer,
-.cf-grid-cards.study-mode .cf-grid-item.hide-visual-unflipped:not(.revealed) .cf-grid-visual {
-    filter: blur(6px);
-    user-select: none;
-}
-
-/* SVG ANIMATIONS */
-.cf-svg-cursor {
-    animation: fcBlink 1.1s steps(2, start) infinite;
-}
-
-.cf-svg-pulse-box {
-    animation: fcPulse 2.2s ease-in-out infinite;
-}
-
-@keyframes fcBlink {
-    to {
-        opacity: 0.15;
+    @media (max-width: 900px) {
+        .cf-workbench-layout {
+            grid-template-columns: 1fr;
+        }
     }
-}
 
-@keyframes fcPulse {
-    0%,
-    100% {
-        opacity: 0.85;
+    .cf-sidebar-card,
+    .cf-stage-card {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
     }
-    50% {
-        opacity: 1;
+
+    .cf-sidebar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
     }
-}
 
-.hotkey-action-text {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    line-height: 1.4;
-}
+    .cf-search-input {
+        height: 34px;
+        font-size: 0.78rem;
+    }
 
-.hotkey-note-text {
-    font-size: 0.71rem;
-    color: var(--text-muted);
-    line-height: 1.35;
-}
+    .cf-deck-tree {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: 560px;
+        overflow-y: auto;
+        padding-right: 2px;
+        scrollbar-width: thin;
+    }
 
-@media (min-width: 901px) {
-    .cf-workbench-layout > .cf-stage-card {
-        padding-top: 0;
-        border-top: 0;
+    .cf-cat-group {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .cf-cat-heading {
+        font-family: var(--font-sans);
+        font-size: 0.66rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 2px 8px;
+    }
+
+    .cf-deck-btn {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 7px 10px;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+        transition:
+            background-color 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .cf-deck-btn:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .cf-deck-btn.active {
+        background: var(--accent-brand-subtle);
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .cf-deck-count {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.68rem;
+        color: var(--text-muted);
+        flex-shrink: 0;
+    }
+
+    .cf-deck-btn.active .cf-deck-count {
+        color: var(--accent-brand);
+        font-weight: 600;
+    }
+
+    .cf-deck-count.is-complete {
+        background: transparent !important;
+        color: var(--accent-mint) !important;
+        font-weight: 700;
+        padding: 0;
+    }
+
+    /* STAGE HEADER & TOPICS */
+    .cf-stage-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--line-layout);
+    }
+
+    .cf-stage-header .pill-badge {
+        background: transparent;
+        border: none;
+        padding: 0;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+    }
+
+    .cf-stage-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .cf-topic-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .hotkey-cat-btn {
+        background: transparent;
+        border: none;
+        border-bottom: 1.5px solid transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
+        font-weight: 500;
+        padding: 4px 2px;
+        border-radius: 0;
+        cursor: pointer;
+        transition:
+            color 0.15s ease,
+            border-color 0.15s ease;
+    }
+
+    .hotkey-cat-btn:hover {
+        color: var(--text-primary);
+        border-bottom-color: var(--text-muted);
+    }
+
+    .hotkey-cat-btn.active {
+        background: transparent;
+        border-bottom-color: var(--accent-brand);
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .cf-progress-track {
+        width: 100%;
+        height: 4px;
+        background: var(--border-subtle);
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .cf-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent-brand);
+        transition:
+            width 0.25s ease,
+            background-color 0.25s ease;
+    }
+
+    .cf-progress-fill.is-complete {
+        background: var(--accent-mint);
+    }
+
+    /* FOCUS FLASHCARD SURFACE */
+    .cf-drill-stage {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .cf-hero-flashcard {
+        width: 100%;
+        min-height: 310px;
+        background: rgba(6, 10, 22, 0.32);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        border-radius: 6px;
+        padding: 20px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: stretch;
+        gap: 16px;
+        cursor: pointer;
+        text-align: center;
+        transition:
+            border-color 0.15s ease,
+            background-color 0.15s ease;
+    }
+
+    .cf-hero-flashcard:hover {
+        border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .cf-card-top-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+    }
+
+    .cf-card-top-meta .pill-badge {
+        background: transparent;
+        border: none;
+        padding: 0;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .cf-card-counter {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .cf-card-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin: auto 0;
+        width: 100%;
+    }
+
+    .cf-card-question {
+        font-size: clamp(1rem, 2.2vw, 1.2rem);
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.45;
+        max-width: 640px;
+    }
+
+    .cf-visual-mount {
+        width: 340px;
+        max-width: 100%;
+        display: flex;
+        justify-content: center;
+        transition: none;
+    }
+
+    .cf-hero-flashcard.flipped .cf-visual-mount {
+        transition:
+            filter 0.2s ease,
+            opacity 0.2s ease;
+    }
+
+    .cf-visual-svg {
+        width: 100%;
+        max-width: 340px;
+        aspect-ratio: 320 / 92;
+        height: auto;
+        display: block;
+    }
+
+    .cf-hero-flashcard.hide-visual-unflipped:not(.flipped) .cf-visual-mount {
+        filter: blur(8px);
+        opacity: 0.35;
+    }
+
+    .cf-card-hint {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-style: italic;
+    }
+
+    .cf-card-answer-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        padding: 12px 18px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        max-width: 100%;
+        transition: none;
+    }
+
+    .cf-hero-flashcard.flipped .cf-card-answer-box {
+        transition:
+            filter 0.2s ease,
+            opacity 0.2s ease;
+    }
+
+    .cf-hero-flashcard:not(.flipped) .cf-card-answer-box {
+        filter: blur(8px);
+        opacity: 0.35;
+        user-select: none;
+    }
+
+    .cf-answer-label {
+        font-family: var(--font-sans);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+    }
+
+    .cf-card-answer {
+        font-size: 0.92rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        line-height: 1.55;
+        word-break: break-word;
+    }
+
+    .cf-card-answer.is-hotkey {
+        font-family: var(--font-mono);
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: var(--accent-brand);
+    }
+
+    .cf-card-footer-hint {
+        font-family: var(--font-sans);
+        font-size: 0.72rem;
+        color: var(--text-muted);
+    }
+
+    /* DRILL CONTROLS */
+    .cf-drill-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .cf-deck-done-banner {
+        font-family: var(--font-sans);
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--accent-mint);
+    }
+
+    /* GRID STUDY MODE */
+    .cf-grid-stage {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .cf-grid-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .cf-grid-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 10px;
+    }
+
+    .cf-grid-item {
+        background: rgba(6, 10, 22, 0.28);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 6px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 0.15s ease;
+    }
+
+    .cf-grid-item:hover {
+        border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .cf-grid-item-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .cf-grid-item-top .pill-badge {
+        background: transparent;
+        border: none;
+        padding: 0;
+        font-size: 0.68rem;
+        color: var(--text-muted);
+    }
+
+    .cf-grid-visual {
+        width: 100%;
+    }
+
+    .cf-grid-answer {
+        font-size: 0.78rem;
+        line-height: 1.5;
+        padding: 7px 10px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.045);
+        color: var(--text-primary);
+        transition: none;
+    }
+
+    .cf-grid-item.revealed .cf-grid-answer {
+        transition: filter 0.2s ease;
+    }
+
+    .cf-grid-answer.is-hotkey {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: var(--accent-brand);
+    }
+
+    .cf-grid-cards.study-mode .cf-grid-item:not(.revealed) .cf-grid-answer,
+    .cf-grid-cards.study-mode .cf-grid-item.hide-visual-unflipped:not(.revealed) .cf-grid-visual {
+        filter: blur(6px);
+        user-select: none;
+    }
+
+    /* SVG ANIMATIONS */
+    .cf-svg-cursor {
+        animation: fcBlink 1.1s steps(2, start) infinite;
+    }
+
+    .cf-svg-pulse-box {
+        animation: fcPulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes fcBlink {
+        to {
+            opacity: 0.15;
+        }
+    }
+
+    @keyframes fcPulse {
+        0%,
+        100% {
+            opacity: 0.85;
+        }
+        50% {
+            opacity: 1;
+        }
+    }
+
+    .hotkey-action-text {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.4;
+    }
+
+    .hotkey-note-text {
+        font-size: 0.71rem;
+        color: var(--text-muted);
+        line-height: 1.35;
+    }
+
+    @media (min-width: 901px) {
+        .cf-workbench-layout > .cf-stage-card {
+            padding-top: 0;
+            border-top: 0;
+        }
     }
 }

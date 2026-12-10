@@ -1,342 +1,344 @@
-.ts-studio {
-    box-sizing: border-box;
-    font-family: var(--font-sans);
-}
-
-.ts-studio [hidden] {
-    display: none !important;
-}
-
-.ts-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-width: 0;
-}
-
-.ts-dot {
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    margin-left: 6px;
-    border-radius: 50%;
-    background: var(--accent-mint);
-    vertical-align: middle;
-    animation: ts-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes ts-pulse {
-    50% {
-        opacity: 0.35;
+@layer tools {
+    .ts-studio {
+        box-sizing: border-box;
+        font-family: var(--font-sans);
     }
-}
 
-.ts-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 24px 32px;
-    align-items: start;
-}
+    .ts-studio [hidden] {
+        display: none !important;
+    }
 
-.ts-display {
-    align-items: center;
-}
+    .ts-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+    }
 
-.ts-banner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 4px 0 4px 12px;
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: #fbbf24;
-    background: none;
-    border: 0;
-    border-radius: 0;
-    border-left: 2px solid rgba(251, 191, 36, 0.7);
-}
+    .ts-dot {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin-left: 6px;
+        border-radius: 50%;
+        background: var(--accent-mint);
+        vertical-align: middle;
+        animation: ts-pulse 1.6s ease-in-out infinite;
+    }
 
-.ts-ring-wrap {
-    position: relative;
-    width: min(100%, 300px);
-    aspect-ratio: 1;
-}
+    @keyframes ts-pulse {
+        50% {
+            opacity: 0.35;
+        }
+    }
 
-.ts-ring {
-    width: 100%;
-    height: 100%;
-}
-
-.ts-ring circle {
-    fill: none;
-    stroke-width: 7;
-}
-
-.ts-ring-track {
-    stroke: rgba(255, 255, 255, 0.1);
-}
-
-.ts-ring-bar {
-    stroke: var(--accent-brand);
-    stroke-linecap: round;
-    stroke-dasharray: 565.487;
-    stroke-dashoffset: 0;
-    transform: rotate(-90deg);
-    transform-origin: 50% 50%;
-    transition: stroke 0.3s ease;
-}
-
-.ts-ring-bar.is-short {
-    stroke: var(--accent-mint);
-}
-
-.ts-ring-bar.is-long {
-    stroke: var(--accent-sky);
-}
-
-.ts-ring-bar.is-done {
-    stroke: var(--accent-rose);
-    animation: ts-pulse 0.9s ease-in-out infinite;
-}
-
-.ts-readout {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    text-align: center;
-}
-
-.ts-time {
-    font-size: clamp(2rem, 9vw, 3.1rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-primary);
-}
-
-.ts-phase {
-    max-width: 70%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-muted);
-}
-
-.ts-cycle {
-    letter-spacing: 4px;
-    font-size: 0.7rem;
-    color: var(--accent-brand);
-}
-
-.ts-controls {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-}
-
-.ts-start {
-    min-width: 96px;
-}
-
-.ts-icon-btn {
-    padding: 5px 9px;
-}
-
-.ts-icon-btn .ts-ico-off,
-.ts-icon-btn.is-muted .ts-ico-on {
-    display: none;
-}
-
-.ts-icon-btn.is-muted .ts-ico-off {
-    display: block;
-    color: #f87171;
-}
-
-.ts-pane {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
-    max-width: 440px;
-}
-
-.ts-inputs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-}
-
-.ts-inputs-4 {
-    grid-template-columns: repeat(4, 1fr);
-}
-
-.ts-inputs label {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    align-items: center;
-    min-width: 0;
-}
-
-.ts-inputs input {
-    width: 100%;
-    text-align: center;
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    box-sizing: border-box;
-}
-
-.ts-inputs span {
-    font-size: 0.68rem;
-    color: var(--text-muted);
-}
-
-.ts-presets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    justify-content: center;
-}
-
-.ts-today {
-    font-size: 0.74rem;
-    color: var(--text-muted);
-}
-
-.ts-laps {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    max-height: 220px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-}
-
-.ts-laps:empty::before {
-    content: 'Press Lap while running to record splits.';
-    display: block;
-    padding: 12px;
-    font-size: 0.74rem;
-    color: var(--text-muted);
-    text-align: center;
-}
-
-.ts-laps li {
-    display: grid;
-    grid-template-columns: 44px 1fr 1fr;
-    gap: 8px;
-    padding: 6px 0;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    color: var(--text-secondary);
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-.ts-laps li:last-child {
-    border-bottom: none;
-}
-
-.ts-laps li.is-best {
-    color: var(--accent-mint);
-}
-
-.ts-laps li.is-worst {
-    color: #f87171;
-}
-
-.ts-label-top {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-}
-
-.ts-field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    min-width: 0;
-}
-
-.ts-field > span {
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--text-muted);
-}
-
-.ts-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.ts-row .select-studio {
-    flex: 1;
-    min-width: 0;
-}
-
-.ts-row input[type='range'] {
-    flex: 1;
-    min-width: 0;
-}
-
-.ts-val {
-    width: 40px;
-    text-align: right;
-    font-size: 0.72rem;
-    color: var(--text-muted);
-}
-
-.ts-note {
-    margin: 0;
-    font-size: 0.7rem;
-    line-height: 1.45;
-    color: var(--text-muted);
-}
-
-.ts-note:empty {
-    display: none;
-}
-
-.ts-display:fullscreen {
-    justify-content: center;
-    gap: 28px;
-    background: var(--bg-canvas);
-    border-radius: 0;
-}
-
-.ts-display:fullscreen .ts-ring-wrap {
-    width: min(70vh, 86vw);
-}
-
-.ts-display:fullscreen .ts-time {
-    font-size: clamp(3rem, 14vmin, 8rem);
-}
-
-.ts-display:fullscreen .ts-pane {
-    display: none;
-}
-
-@media (max-width: 1024px) {
     .ts-grid {
-        grid-template-columns: minmax(0, 1fr);
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 24px 32px;
+        align-items: start;
     }
-}
 
-@media (min-width: 1025px) {
-    .ts-grid > .ts-panel {
-        padding-top: 0;
-        border-top: 0;
+    .ts-display {
+        align-items: center;
+    }
+
+    .ts-banner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 4px 0 4px 12px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: #fbbf24;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        border-left: 2px solid rgba(251, 191, 36, 0.7);
+    }
+
+    .ts-ring-wrap {
+        position: relative;
+        width: min(100%, 300px);
+        aspect-ratio: 1;
+    }
+
+    .ts-ring {
+        width: 100%;
+        height: 100%;
+    }
+
+    .ts-ring circle {
+        fill: none;
+        stroke-width: 7;
+    }
+
+    .ts-ring-track {
+        stroke: rgba(255, 255, 255, 0.1);
+    }
+
+    .ts-ring-bar {
+        stroke: var(--accent-brand);
+        stroke-linecap: round;
+        stroke-dasharray: 565.487;
+        stroke-dashoffset: 0;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+        transition: stroke 0.3s ease;
+    }
+
+    .ts-ring-bar.is-short {
+        stroke: var(--accent-mint);
+    }
+
+    .ts-ring-bar.is-long {
+        stroke: var(--accent-sky);
+    }
+
+    .ts-ring-bar.is-done {
+        stroke: var(--accent-rose);
+        animation: ts-pulse 0.9s ease-in-out infinite;
+    }
+
+    .ts-readout {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        text-align: center;
+    }
+
+    .ts-time {
+        font-size: clamp(2rem, 9vw, 3.1rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+    }
+
+    .ts-phase {
+        max-width: 70%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .ts-cycle {
+        letter-spacing: 4px;
+        font-size: 0.7rem;
+        color: var(--accent-brand);
+    }
+
+    .ts-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .ts-start {
+        min-width: 96px;
+    }
+
+    .ts-icon-btn {
+        padding: 5px 9px;
+    }
+
+    .ts-icon-btn .ts-ico-off,
+    .ts-icon-btn.is-muted .ts-ico-on {
+        display: none;
+    }
+
+    .ts-icon-btn.is-muted .ts-ico-off {
+        display: block;
+        color: #f87171;
+    }
+
+    .ts-pane {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        max-width: 440px;
+    }
+
+    .ts-inputs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+
+    .ts-inputs-4 {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .ts-inputs label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        align-items: center;
+        min-width: 0;
+    }
+
+    .ts-inputs input {
+        width: 100%;
+        text-align: center;
+        font-family: var(--font-mono);
+        font-size: 1rem;
+        box-sizing: border-box;
+    }
+
+    .ts-inputs span {
+        font-size: 0.68rem;
+        color: var(--text-muted);
+    }
+
+    .ts-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+    }
+
+    .ts-today {
+        font-size: 0.74rem;
+        color: var(--text-muted);
+    }
+
+    .ts-laps {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        max-height: 220px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .ts-laps:empty::before {
+        content: 'Press Lap while running to record splits.';
+        display: block;
+        padding: 12px;
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        text-align: center;
+    }
+
+    .ts-laps li {
+        display: grid;
+        grid-template-columns: 44px 1fr 1fr;
+        gap: 8px;
+        padding: 6px 0;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .ts-laps li:last-child {
+        border-bottom: none;
+    }
+
+    .ts-laps li.is-best {
+        color: var(--accent-mint);
+    }
+
+    .ts-laps li.is-worst {
+        color: #f87171;
+    }
+
+    .ts-label-top {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+    }
+
+    .ts-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .ts-field > span {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .ts-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .ts-row .select-studio {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ts-row input[type='range'] {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ts-val {
+        width: 40px;
+        text-align: right;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+    }
+
+    .ts-note {
+        margin: 0;
+        font-size: 0.7rem;
+        line-height: 1.45;
+        color: var(--text-muted);
+    }
+
+    .ts-note:empty {
+        display: none;
+    }
+
+    .ts-display:fullscreen {
+        justify-content: center;
+        gap: 28px;
+        background: var(--bg-canvas);
+        border-radius: 0;
+    }
+
+    .ts-display:fullscreen .ts-ring-wrap {
+        width: min(70vh, 86vw);
+    }
+
+    .ts-display:fullscreen .ts-time {
+        font-size: clamp(3rem, 14vmin, 8rem);
+    }
+
+    .ts-display:fullscreen .ts-pane {
+        display: none;
+    }
+
+    @media (max-width: 1024px) {
+        .ts-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (min-width: 1025px) {
+        .ts-grid > .ts-panel {
+            padding-top: 0;
+            border-top: 0;
+        }
     }
 }

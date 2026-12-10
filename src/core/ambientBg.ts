@@ -1,6 +1,6 @@
 import { createPrng } from './prng';
 
-export interface AmbientPalette {
+interface AmbientPalette {
     base: string;
     anchor: string;
     strokes: string[];
@@ -151,7 +151,7 @@ function buildPaintedBuffer(sessionSeed: number, palette: AmbientPalette): HTMLC
     return paint;
 }
 
-export function initAmbientBackground(palette: AmbientPalette = COBALT): void {
+export function initAmbientBackground(): void {
     const existing = document.getElementById('ambient-bg-canvas');
     let bgCanvas: HTMLCanvasElement;
 
@@ -166,7 +166,7 @@ export function initAmbientBackground(palette: AmbientPalette = COBALT): void {
     }
 
     const sessionSeed = Math.floor(Math.random() * 1_000_000) + 1;
-    const cachedPaint = buildPaintedBuffer(sessionSeed, palette);
+    const cachedPaint = buildPaintedBuffer(sessionSeed, COBALT);
     const cachedGrain = buildCrispGrainTile();
 
     const isMobile = window.matchMedia('(max-width: 768px)').matches;

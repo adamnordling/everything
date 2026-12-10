@@ -2,7 +2,7 @@
    TOOL PAGES
    No outer shell and no cards: space and thin lines group things. Boxes are kept
    for what you use (fields, buttons, drop zones, code and previews).
-   Tool stylesheets are unlayered, so anything they declare wins over this file.
+   Tool stylesheets are in the later `tools` layer, so anything they declare wins over this file.
    ============================================================================= */
 
 @layer components {

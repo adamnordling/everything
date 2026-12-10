@@ -1,269 +1,271 @@
-.news-block {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 330px;
-    gap: 8px;
-}
+@layer tools {
+    .news-block {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 330px;
+        gap: 8px;
+    }
 
-.news-tabs {
-    display: flex;
-    gap: 4px;
-    min-height: 28px;
-    border-bottom: 1px solid var(--border-subtle);
-}
+    .news-tabs {
+        display: flex;
+        gap: 4px;
+        min-height: 28px;
+        border-bottom: 1px solid var(--border-subtle);
+    }
 
-.news-tab {
-    flex: 1;
-    padding: 5px 8px;
-    background: transparent;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    color: var(--text-muted);
-    font-family: inherit;
-    font-size: 0.74rem;
-    font-weight: 600;
-    cursor: pointer;
-}
+    .news-tab {
+        flex: 1;
+        padding: 5px 8px;
+        background: transparent;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.74rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
 
-.news-tab:hover {
-    color: var(--text-primary);
-}
+    .news-tab:hover {
+        color: var(--text-primary);
+    }
 
-.news-tab[aria-pressed='true'] {
-    border-bottom-color: var(--text-primary);
-    color: var(--text-primary);
-}
+    .news-tab[aria-pressed='true'] {
+        border-bottom-color: var(--text-primary);
+        color: var(--text-primary);
+    }
 
-/* Takes the leftover height and scrolls, so loading headlines never resizes the row */
-.news-list {
-    position: relative;
-    container-type: size;
-    flex: 1 1 0;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    /* Auto-collapse adjusts the scroll position itself */
-    overflow-anchor: none;
-    list-style: none;
-    margin: 0;
-    padding: 0 6px 0 0;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-bold) transparent;
-}
+    /* Takes the leftover height and scrolls, so loading headlines never resizes the row */
+    .news-list {
+        position: relative;
+        container-type: size;
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        /* Auto-collapse adjusts the scroll position itself */
+        overflow-anchor: none;
+        list-style: none;
+        margin: 0;
+        padding: 0 6px 0 0;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-bold) transparent;
+    }
 
-/* Same fade as the telemetry list. Off while a story is open, so its Collapse button stays clear */
-.news-list:not(:has(.news-item.is-open)) {
-    padding-bottom: 18px;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
-}
+    /* Same fade as the telemetry list. Off while a story is open, so its Collapse button stays clear */
+    .news-list:not(:has(.news-item.is-open)) {
+        padding-bottom: 18px;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+    }
 
-.news-item {
-    border-bottom: 1px solid var(--border-subtle);
-}
+    .news-item {
+        border-bottom: 1px solid var(--border-subtle);
+    }
 
-.news-item:last-child {
-    border-bottom: none;
-}
+    .news-item:last-child {
+        border-bottom: none;
+    }
 
-.news-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    border-radius: 6px;
-}
+    .news-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 6px;
+    }
 
-.news-row:hover,
-.news-item.is-open .news-row {
-    background: var(--bg-hover);
-}
+    .news-row:hover,
+    .news-item.is-open .news-row {
+        background: var(--bg-hover);
+    }
 
-.news-toggle {
-    flex: 1;
-    min-width: 0;
-    padding: 7px 6px;
-    background: none;
-    border: none;
-    color: inherit;
-    font-family: inherit;
-    text-align: left;
-    cursor: pointer;
-}
+    .news-toggle {
+        flex: 1;
+        min-width: 0;
+        padding: 7px 6px;
+        background: none;
+        border: none;
+        color: inherit;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
 
-.news-title {
-    display: block;
-    font-size: 0.82rem;
-    font-weight: 600;
-    line-height: 1.35;
-    color: var(--text-primary);
-    overflow-wrap: anywhere;
-}
+    .news-title {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--text-primary);
+        overflow-wrap: anywhere;
+    }
 
-/* Read stories fade back and keep a small tick */
-.news-item.is-read .news-title {
-    color: var(--text-muted);
-    font-weight: 500;
-}
+    /* Read stories fade back and keep a small tick */
+    .news-item.is-read .news-title {
+        color: var(--text-muted);
+        font-weight: 500;
+    }
 
-.news-read {
-    display: none;
-}
+    .news-read {
+        display: none;
+    }
 
-.news-item.is-read .news-read {
-    display: inline;
-    color: var(--accent-emerald);
-}
+    .news-item.is-read .news-read {
+        display: inline;
+        color: var(--accent-emerald);
+    }
 
-.news-item.is-read .news-link {
-    color: var(--text-muted);
-}
+    .news-item.is-read .news-link {
+        color: var(--text-muted);
+    }
 
-.news-meta {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 10px;
-    margin-top: 2px;
-    font-size: 0.72rem;
-    color: var(--text-muted);
-}
+    .news-meta {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 10px;
+        margin-top: 2px;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+    }
 
-/* Full row height and a wide box: an easy thumb target */
-.news-link {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: flex-end;
-    align-self: stretch;
-    min-width: 58px;
-    min-height: 44px;
-    padding-right: 6px;
-    color: var(--text-secondary);
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-decoration: none;
-}
+    /* Full row height and a wide box: an easy thumb target */
+    .news-link {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: flex-end;
+        align-self: stretch;
+        min-width: 58px;
+        min-height: 44px;
+        padding-right: 6px;
+        color: var(--text-secondary);
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
 
-.news-link:hover {
-    color: var(--text-primary);
-    text-decoration: underline;
-}
+    .news-link:hover {
+        color: var(--text-primary);
+        text-decoration: underline;
+    }
 
-/* An open story fills the visible list, so there is effectively one scrollbar to use */
-.news-panel {
-    max-height: max(200px, calc(100cqh - 70px));
-    overflow-y: auto;
-    margin: 4px 0 8px;
-    padding: 0 8px 0 10px;
-    border-left: 2px solid var(--border-bold);
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-bold) transparent;
-}
+    /* An open story fills the visible list, so there is effectively one scrollbar to use */
+    .news-panel {
+        max-height: max(200px, calc(100cqh - 70px));
+        overflow-y: auto;
+        margin: 4px 0 8px;
+        padding: 0 8px 0 10px;
+        border-left: 2px solid var(--border-bold);
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-bold) transparent;
+    }
 
-.news-summary {
-    margin: 6px 0 8px;
-    padding: 6px 10px;
-    background: var(--bg-elevated);
-    border-radius: 6px;
-}
+    .news-summary {
+        margin: 6px 0 8px;
+        padding: 6px 10px;
+        background: var(--bg-elevated);
+        border-radius: 6px;
+    }
 
-.news-subhead {
-    margin: 6px 0 4px;
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-}
+    .news-subhead {
+        margin: 6px 0 4px;
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+    }
 
-summary.news-subhead {
-    margin: 0;
-    cursor: pointer;
-}
+    summary.news-subhead {
+        margin: 0;
+        cursor: pointer;
+    }
 
-.news-comment {
-    padding-top: 6px;
-}
+    .news-comment {
+        padding-top: 6px;
+    }
 
-.news-author {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 8px;
-    list-style: none;
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    cursor: pointer;
-}
+    .news-author {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 8px;
+        list-style: none;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        cursor: pointer;
+    }
 
-.news-author::-webkit-details-marker {
-    display: none;
-}
+    .news-author::-webkit-details-marker {
+        display: none;
+    }
 
-.news-author::before {
-    content: '[\2212]';
-    font-family: var(--font-mono);
-}
+    .news-author::before {
+        content: '[\2212]';
+        font-family: var(--font-mono);
+    }
 
-.news-comment:not([open]) > .news-author::before {
-    content: '[+]';
-}
+    .news-comment:not([open]) > .news-author::before {
+        content: '[+]';
+    }
 
-.news-votes {
-    color: var(--accent-amber);
-}
+    .news-votes {
+        color: var(--accent-amber);
+    }
 
-.news-comment > .news-text {
-    cursor: pointer;
-}
+    .news-comment > .news-text {
+        cursor: pointer;
+    }
 
-.news-replies {
-    margin-left: 4px;
-    padding-left: 9px;
-    border-left: 1px solid var(--border-subtle);
-}
+    .news-replies {
+        margin-left: 4px;
+        padding-left: 9px;
+        border-left: 1px solid var(--border-subtle);
+    }
 
-.news-replies.is-flat {
-    margin-left: 0;
-    padding-left: 0;
-    border-left: none;
-}
+    .news-replies.is-flat {
+        margin-left: 0;
+        padding-left: 0;
+        border-left: none;
+    }
 
-.news-text {
-    margin: 3px 0 0;
-    font-size: 0.76rem;
-    line-height: 1.5;
-    color: var(--text-secondary);
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-}
+    .news-text {
+        margin: 3px 0 0;
+        font-size: 0.76rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
 
-.news-more,
-.news-collapse {
-    width: 100%;
-    margin-top: 8px;
-    padding: 5px 10px;
-    border: none;
-    border-radius: 6px;
-    background: var(--bg-elevated);
-    color: var(--accent-brand);
-    font-family: inherit;
-    font-size: 0.72rem;
-    font-weight: 700;
-    cursor: pointer;
-}
+    .news-more,
+    .news-collapse {
+        width: 100%;
+        margin-top: 8px;
+        padding: 5px 10px;
+        border: none;
+        border-radius: 6px;
+        background: var(--bg-elevated);
+        color: var(--accent-brand);
+        font-family: inherit;
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
 
-/* Stays reachable however far down the thread you are */
-.news-collapse {
-    position: sticky;
-    bottom: 0;
-    background: rgba(9, 14, 28, 0.95);
-}
+    /* Stays reachable however far down the thread you are */
+    .news-collapse {
+        position: sticky;
+        bottom: 0;
+        background: rgba(9, 14, 28, 0.95);
+    }
 
-.news-note,
-.news-status {
-    padding: 8px 0;
-    font-size: 0.76rem;
-    color: var(--text-muted);
+    .news-note,
+    .news-status {
+        padding: 8px 0;
+        font-size: 0.76rem;
+        color: var(--text-muted);
+    }
 }

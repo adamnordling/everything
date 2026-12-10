@@ -1,311 +1,313 @@
-.weather-block {
-    contain: layout;
-}
-
-.weather-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.weather-title-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.weather-header-label {
-    font-size: 0.94rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.weather-top-split {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 24px;
-    align-items: center;
-}
-
-.weather-reading-block {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.weather-reading-row {
-    display: flex;
-    align-items: baseline;
-    gap: 4px;
-}
-
-.weather-degrees {
-    font-size: 3rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--text-primary);
-    font-variant-numeric: tabular-nums;
-}
-
-.weather-deg-symbol {
-    font-size: 1.4rem;
-    color: var(--text-muted);
-    font-weight: 600;
-}
-
-.wx-condition-container {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-}
-
-.sun-arc-box {
-    width: 100%;
-    height: 90px;
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-}
-
-.sun-svg-canvas {
-    width: 100%;
-    max-width: 250px;
-    height: 85px;
-    overflow: visible;
-}
-
-.sun-arc-curve {
-    stroke: var(--border-bold);
-}
-
-.sun-horizon-line {
-    stroke: var(--border-subtle);
-}
-
-#solar-sun-dot {
-    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.4));
-}
-
-.metrics-quad {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    padding: 12px 0;
-    border-top: 1px solid var(--border-subtle);
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-.metric-box {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.metric-sub-label {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-}
-
-.metric-main-val {
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    font-variant-numeric: tabular-nums;
-}
-
-.five-day-strip {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-    text-align: center;
-}
-
-.day-mini-card {
-    padding: 8px 4px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    border-radius: 6px;
-    transition: background 0.15s ease;
-}
-
-.day-mini-card:hover {
-    background: var(--bg-hover);
-}
-
-.strip-section-title {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.hourly-strip {
-    display: flex;
-    gap: 8px;
-    width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-x pan-y;
-    padding-bottom: 6px;
-    margin-top: 6px;
-    min-height: 64px;
-    contain: layout;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-bold) transparent;
-}
-
-.hourly-strip::-webkit-scrollbar {
-    height: 4px;
-}
-
-.hourly-strip::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.hourly-strip::-webkit-scrollbar-thumb {
-    background: var(--border-bold);
-    border-radius: 999px;
-}
-
-.hour-chip {
-    min-width: 50px;
-    padding: 6px 4px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-}
-
-.real-map-container {
-    width: 100%;
-    height: 280px;
-    border-radius: 8px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-subtle);
-    overflow: hidden;
-}
-
-/* =============================================================================
-   MOBILE COMPACT WEATHER (<= 768px)
-   ============================================================================= */
-@media (max-width: 768px) {
-    /* Hide sun arc curve and 5-day strip to save vertical space */
-    .sun-arc-box,
-    .five-day-strip {
-        display: none !important;
-    }
-
-    /* Convert weather reading to a clean two-column grid on mobile */
+@layer tools {
     .weather-block {
-        display: grid !important;
-        grid-template-columns: 1fr auto !important;
-        grid-template-areas:
-            'header header'
-            'temp-row uv-box'
-            'trajectory trajectory' !important;
-        row-gap: 8px !important;
-        column-gap: 12px !important;
+        contain: layout;
     }
 
     .weather-card-header {
-        grid-area: header !important;
-        margin: 0 !important;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
     }
 
-    /* Left: Temperature + Condition on one line */
+    .weather-title-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .weather-header-label {
+        font-size: 0.94rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
     .weather-top-split {
-        grid-area: temp-row !important;
-        display: flex !important;
-        align-items: center !important;
-        margin: 0 !important;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 24px;
+        align-items: center;
     }
 
     .weather-reading-block {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: baseline !important;
-        gap: 8px !important;
-        flex-wrap: wrap !important;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .weather-reading-row {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
     }
 
     .weather-degrees {
-        font-size: 1.35rem !important;
-        font-weight: 700 !important;
+        font-size: 3rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
     }
 
     .weather-deg-symbol {
-        font-size: 0.9rem !important;
+        font-size: 1.4rem;
+        color: var(--text-muted);
+        font-weight: 600;
     }
 
     .wx-condition-container {
-        font-size: 0.75rem !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-secondary);
     }
 
-    .wx-condition-container svg {
-        width: 15px !important;
-        height: 15px !important;
+    .sun-arc-box {
+        width: 100%;
+        height: 90px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
     }
 
-    /* Right: UV Index on the EXACT same row */
+    .sun-svg-canvas {
+        width: 100%;
+        max-width: 250px;
+        height: 85px;
+        overflow: visible;
+    }
+
+    .sun-arc-curve {
+        stroke: var(--border-bold);
+    }
+
+    .sun-horizon-line {
+        stroke: var(--border-subtle);
+    }
+
+    #solar-sun-dot {
+        filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.4));
+    }
+
     .metrics-quad {
-        grid-area: uv-box !important;
-        display: flex !important;
-        align-items: center !important;
-        padding: 0 !important;
-        border: none !important;
-        margin: 0 !important;
-        align-self: center !important;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        padding: 12px 0;
+        border-top: 1px solid var(--border-subtle);
+        border-bottom: 1px solid var(--border-subtle);
     }
 
-    .metrics-quad .metric-box:nth-child(n + 2) {
-        display: none !important;
-    }
-
-    .metrics-quad .metric-box:first-child {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: center !important;
-        gap: 5px !important;
-        background: var(--bg-elevated) !important;
-        padding: 4px 8px !important;
-        border-radius: 6px !important;
-        border: 1px solid var(--border-subtle) !important;
+    .metric-box {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
     }
 
     .metric-sub-label {
-        font-size: 0.75rem !important;
-        color: var(--text-muted) !important;
-        margin: 0 !important;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.04em;
     }
 
     .metric-main-val {
-        font-size: 0.75rem !important;
-        color: var(--accent-amber) !important;
-        font-weight: 700 !important;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
     }
 
-    /* A loaded row of chips is ~84px tall; reserve it so the calendar below does not jump when the forecast arrives */
+    .five-day-strip {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        text-align: center;
+    }
+
+    .day-mini-card {
+        padding: 8px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        border-radius: 6px;
+        transition: background 0.15s ease;
+    }
+
+    .day-mini-card:hover {
+        background: var(--bg-hover);
+    }
+
+    .strip-section-title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
     .hourly-strip {
-        min-height: 84px;
+        display: flex;
+        gap: 8px;
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
+        padding-bottom: 6px;
+        margin-top: 6px;
+        min-height: 64px;
+        contain: layout;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-bold) transparent;
     }
 
-    /* Bottom: Full-width 24-Hour Trajectory */
-    .weather-block > div:last-child {
-        grid-area: trajectory !important;
-        min-width: 0 !important;
-        width: 100% !important;
+    .hourly-strip::-webkit-scrollbar {
+        height: 4px;
+    }
+
+    .hourly-strip::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .hourly-strip::-webkit-scrollbar-thumb {
+        background: var(--border-bold);
+        border-radius: 999px;
+    }
+
+    .hour-chip {
+        min-width: 50px;
+        padding: 6px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+    }
+
+    .real-map-container {
+        width: 100%;
+        height: 280px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-subtle);
+        overflow: hidden;
+    }
+
+    /* =============================================================================
+       MOBILE COMPACT WEATHER (<= 768px)
+       ============================================================================= */
+    @media (max-width: 768px) {
+        /* Hide sun arc curve and 5-day strip to save vertical space */
+        .sun-arc-box,
+        .five-day-strip {
+            display: none !important;
+        }
+
+        /* Convert weather reading to a clean two-column grid on mobile */
+        .weather-block {
+            display: grid !important;
+            grid-template-columns: 1fr auto !important;
+            grid-template-areas:
+                'header header'
+                'temp-row uv-box'
+                'trajectory trajectory' !important;
+            row-gap: 8px !important;
+            column-gap: 12px !important;
+        }
+
+        .weather-card-header {
+            grid-area: header !important;
+            margin: 0 !important;
+        }
+
+        /* Left: Temperature + Condition on one line */
+        .weather-top-split {
+            grid-area: temp-row !important;
+            display: flex !important;
+            align-items: center !important;
+            margin: 0 !important;
+        }
+
+        .weather-reading-block {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: baseline !important;
+            gap: 8px !important;
+            flex-wrap: wrap !important;
+        }
+
+        .weather-degrees {
+            font-size: 1.35rem !important;
+            font-weight: 700 !important;
+        }
+
+        .weather-deg-symbol {
+            font-size: 0.9rem !important;
+        }
+
+        .wx-condition-container {
+            font-size: 0.75rem !important;
+        }
+
+        .wx-condition-container svg {
+            width: 15px !important;
+            height: 15px !important;
+        }
+
+        /* Right: UV Index on the EXACT same row */
+        .metrics-quad {
+            grid-area: uv-box !important;
+            display: flex !important;
+            align-items: center !important;
+            padding: 0 !important;
+            border: none !important;
+            margin: 0 !important;
+            align-self: center !important;
+        }
+
+        .metrics-quad .metric-box:nth-child(n + 2) {
+            display: none !important;
+        }
+
+        .metrics-quad .metric-box:first-child {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            gap: 5px !important;
+            background: var(--bg-elevated) !important;
+            padding: 4px 8px !important;
+            border-radius: 6px !important;
+            border: 1px solid var(--border-subtle) !important;
+        }
+
+        .metric-sub-label {
+            font-size: 0.75rem !important;
+            color: var(--text-muted) !important;
+            margin: 0 !important;
+        }
+
+        .metric-main-val {
+            font-size: 0.75rem !important;
+            color: var(--accent-amber) !important;
+            font-weight: 700 !important;
+        }
+
+        /* A loaded row of chips is ~84px tall; reserve it so the calendar below does not jump when the forecast arrives */
+        .hourly-strip {
+            min-height: 84px;
+        }
+
+        /* Bottom: Full-width 24-Hour Trajectory */
+        .weather-block > div:last-child {
+            grid-area: trajectory !important;
+            min-width: 0 !important;
+            width: 100% !important;
+        }
     }
 }

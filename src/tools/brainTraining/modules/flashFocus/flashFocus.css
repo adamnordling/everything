@@ -1,181 +1,183 @@
-.ff-shell {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.ff-stage {
-    background: var(--bg-base);
-    border: 1px solid var(--border-bold);
-    border-radius: 8px;
-    padding: 20px 16px;
-    min-height: 290px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-.ff-idle-view,
-.ff-arena {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    text-align: center;
-    width: 100%;
-}
-
-.ff-ring {
-    position: relative;
-    width: 230px;
-    height: 230px;
-    border-radius: 50%;
-    border: 1px dashed var(--border-bold);
-    background: var(--bg-surface);
-}
-
-.ff-center-box {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 54px;
-    height: 54px;
-    border-radius: 50%;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-bold);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: var(--text-primary);
-    user-select: none;
-}
-
-.ff-node {
-    position: absolute;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 2px solid var(--border-bold);
-    background: var(--bg-elevated);
-    transform: translate(-50%, -50%);
-    cursor: default;
-    transition: all 0.12s ease;
-}
-
-/* 8 radial positions around center (radius ~41%) */
-.ff-node-0 {
-    left: 50%;
-    top: 9%;
-}
-.ff-node-1 {
-    left: 79%;
-    top: 21%;
-}
-.ff-node-2 {
-    left: 91%;
-    top: 50%;
-}
-.ff-node-3 {
-    left: 79%;
-    top: 79%;
-}
-.ff-node-4 {
-    left: 50%;
-    top: 91%;
-}
-.ff-node-5 {
-    left: 21%;
-    top: 79%;
-}
-.ff-node-6 {
-    left: 9%;
-    top: 50%;
-}
-.ff-node-7 {
-    left: 21%;
-    top: 21%;
-}
-
-.ff-node.is-target {
-    background: var(--accent-amber);
-    border-color: var(--accent-amber);
-    box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
-}
-
-.ff-node.is-distractor {
-    background: var(--bg-hover);
-    border-color: var(--text-muted);
-}
-
-.ff-node.is-pickable {
-    cursor: pointer;
-    border-color: var(--accent-brand);
-}
-
-.ff-node.is-pickable:hover {
-    background: var(--accent-brand-subtle);
-    transform: translate(-50%, -50%) scale(1.12);
-}
-
-.ff-node.is-correct {
-    background: var(--accent-mint);
-    border-color: var(--accent-mint);
-}
-
-.ff-node.is-wrong {
-    background: var(--accent-rose);
-    border-color: var(--accent-rose);
-}
-
-.ff-prompt-panel {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-}
-
-.ff-prompt-step {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.ff-shape-btns {
-    display: flex;
-    gap: 8px;
-}
-
-.ff-feedback {
-    font-size: 0.78rem;
-    font-weight: 700;
-    min-height: 20px;
-}
-
-.ff-node-key {
-    display: none;
-    font-size: 0.66rem;
-    font-weight: 800;
-    color: var(--text-primary);
-    pointer-events: none;
-}
-
-.ff-node.is-pickable .ff-node-key {
-    display: inline;
-}
-
-@media (hover: none) and (pointer: coarse) {
-    .ff-node.is-pickable .ff-node-key {
-        display: none;
+@layer tools {
+    .ff-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
     }
-}
 
-@media (max-width: 480px) {
+    .ff-stage {
+        background: var(--bg-base);
+        border: 1px solid var(--border-bold);
+        border-radius: 8px;
+        padding: 20px 16px;
+        min-height: 290px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ff-idle-view,
+    .ff-arena {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        text-align: center;
+        width: 100%;
+    }
+
+    .ff-ring {
+        position: relative;
+        width: 230px;
+        height: 230px;
+        border-radius: 50%;
+        border: 1px dashed var(--border-bold);
+        background: var(--bg-surface);
+    }
+
+    .ff-center-box {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-bold);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        user-select: none;
+    }
+
     .ff-node {
-        width: 34px;
-        height: 34px;
+        position: absolute;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 2px solid var(--border-bold);
+        background: var(--bg-elevated);
+        transform: translate(-50%, -50%);
+        cursor: default;
+        transition: all 0.12s ease;
+    }
+
+    /* 8 radial positions around center (radius ~41%) */
+    .ff-node-0 {
+        left: 50%;
+        top: 9%;
+    }
+    .ff-node-1 {
+        left: 79%;
+        top: 21%;
+    }
+    .ff-node-2 {
+        left: 91%;
+        top: 50%;
+    }
+    .ff-node-3 {
+        left: 79%;
+        top: 79%;
+    }
+    .ff-node-4 {
+        left: 50%;
+        top: 91%;
+    }
+    .ff-node-5 {
+        left: 21%;
+        top: 79%;
+    }
+    .ff-node-6 {
+        left: 9%;
+        top: 50%;
+    }
+    .ff-node-7 {
+        left: 21%;
+        top: 21%;
+    }
+
+    .ff-node.is-target {
+        background: var(--accent-amber);
+        border-color: var(--accent-amber);
+        box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+
+    .ff-node.is-distractor {
+        background: var(--bg-hover);
+        border-color: var(--text-muted);
+    }
+
+    .ff-node.is-pickable {
+        cursor: pointer;
+        border-color: var(--accent-brand);
+    }
+
+    .ff-node.is-pickable:hover {
+        background: var(--accent-brand-subtle);
+        transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    .ff-node.is-correct {
+        background: var(--accent-mint);
+        border-color: var(--accent-mint);
+    }
+
+    .ff-node.is-wrong {
+        background: var(--accent-rose);
+        border-color: var(--accent-rose);
+    }
+
+    .ff-prompt-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ff-prompt-step {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .ff-shape-btns {
+        display: flex;
+        gap: 8px;
+    }
+
+    .ff-feedback {
+        font-size: 0.78rem;
+        font-weight: 700;
+        min-height: 20px;
+    }
+
+    .ff-node-key {
+        display: none;
+        font-size: 0.66rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        pointer-events: none;
+    }
+
+    .ff-node.is-pickable .ff-node-key {
+        display: inline;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .ff-node.is-pickable .ff-node-key {
+            display: none;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .ff-node {
+            width: 34px;
+            height: 34px;
+        }
     }
 }

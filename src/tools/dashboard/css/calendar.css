@@ -1,220 +1,222 @@
-.calendar-agenda-item {
-    min-height: 310px;
-    contain: layout;
-}
+@layer tools {
+    .calendar-agenda-item {
+        min-height: 310px;
+        contain: layout;
+    }
 
-.cal-nav-bar {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
+    .cal-nav-bar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
 
-.cal-arrow-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-secondary);
-    padding: 3px;
-    border-radius: 4px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.15s ease;
-}
+    .cal-arrow-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        padding: 3px;
+        border-radius: 4px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s ease;
+    }
 
-.cal-arrow-btn:hover {
-    background: var(--bg-hover);
-}
+    .cal-arrow-btn:hover {
+        background: var(--bg-hover);
+    }
 
-#cal-header-title {
-    font-size: 0.86rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    min-width: 100px;
-    text-align: center;
-}
+    #cal-header-title {
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        min-width: 100px;
+        text-align: center;
+    }
 
-.calendar-weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    text-align: center;
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    margin-bottom: 2px;
-    font-weight: 600;
-}
+    .calendar-weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        text-align: center;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-bottom: 2px;
+        font-weight: 600;
+    }
 
-.calendar-days-grid {
-    touch-action: pan-y;
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 3px;
-    min-height: 177px;
-    contain: layout;
-}
+    .calendar-days-grid {
+        touch-action: pan-y;
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 3px;
+        min-height: 177px;
+        contain: layout;
+    }
 
-.cal-cell {
-    height: 27px;
-    background: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.78rem;
-    font-weight: 600;
-    border-radius: 4px;
-    border: none;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    position: relative;
-    color: var(--text-primary);
-}
+    .cal-cell {
+        height: 27px;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        font-weight: 600;
+        border-radius: 4px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        position: relative;
+        color: var(--text-primary);
+    }
 
-.cal-cell:hover {
-    background-color: var(--bg-hover);
-}
+    .cal-cell:hover {
+        background-color: var(--bg-hover);
+    }
 
-/* ROUTINE PROGRESS HEATMAP (BORDER + SOFT CENTER GLOW) */
-.cal-cell.routine-tier-1 {
-    border: 1px solid rgba(52, 211, 153, 0.36);
-    background-color: rgba(52, 211, 153, 0.06);
-}
+    /* ROUTINE PROGRESS HEATMAP (BORDER + SOFT CENTER GLOW) */
+    .cal-cell.routine-tier-1 {
+        border: 1px solid rgba(52, 211, 153, 0.36);
+        background-color: rgba(52, 211, 153, 0.06);
+    }
 
-.cal-cell.routine-tier-2 {
-    border: 1px solid rgba(52, 211, 153, 0.58);
-    background-color: rgba(52, 211, 153, 0.11);
-}
+    .cal-cell.routine-tier-2 {
+        border: 1px solid rgba(52, 211, 153, 0.58);
+        background-color: rgba(52, 211, 153, 0.11);
+    }
 
-.cal-cell.routine-tier-3 {
-    border: 1px solid rgba(52, 211, 153, 0.8);
-    background-color: rgba(52, 211, 153, 0.17);
-}
+    .cal-cell.routine-tier-3 {
+        border: 1px solid rgba(52, 211, 153, 0.8);
+        background-color: rgba(52, 211, 153, 0.17);
+    }
 
-.cal-cell.routine-tier-4 {
-    border: 1.5px solid #34d399;
-    background-color: rgba(52, 211, 153, 0.24);
-    box-shadow: inset 0 0 8px rgba(52, 211, 153, 0.16);
-}
+    .cal-cell.routine-tier-4 {
+        border: 1.5px solid #34d399;
+        background-color: rgba(52, 211, 153, 0.24);
+        box-shadow: inset 0 0 8px rgba(52, 211, 153, 0.16);
+    }
 
-/* Keep clicked day clear while preserving any green routine wash inside */
-.cal-cell.active-day {
-    border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
-}
+    /* Keep clicked day clear while preserving any green routine wash inside */
+    .cal-cell.active-day {
+        border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+    }
 
-/* Red Days */
-.cal-cell.red-day {
-    color: var(--accent-rose) !important;
-    font-weight: 700;
-}
+    /* Red Days */
+    .cal-cell.red-day {
+        color: var(--accent-rose) !important;
+        font-weight: 700;
+    }
 
-.cal-cell.red-day::after {
-    content: '';
-    position: absolute;
-    bottom: 2px;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background-color: var(--accent-rose);
-}
+    .cal-cell.red-day::after {
+        content: '';
+        position: absolute;
+        bottom: 2px;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background-color: var(--accent-rose);
+    }
 
-/* Flag Days */
-.cal-cell.flag-day::before {
-    content: '';
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background-color: var(--accent-sky);
-}
+    /* Flag Days */
+    .cal-cell.flag-day::before {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background-color: var(--accent-sky);
+    }
 
-/* Deadlines */
-.cal-cell.has-deadline::before {
-    content: '';
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background-color: var(--accent-amber);
-}
+    /* Deadlines */
+    .cal-cell.has-deadline::before {
+        content: '';
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background-color: var(--accent-amber);
+    }
 
-/* Aktiv vald dag */
-.cal-cell.active-day {
-    background-color: rgba(255, 255, 255, 0.2) !important;
-    border: 1px solid rgba(255, 255, 255, 0.65);
-    color: #ffffff !important;
-    font-weight: 700;
-}
+    /* Aktiv vald dag */
+    .cal-cell.active-day {
+        background-color: rgba(255, 255, 255, 0.2) !important;
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        color: #ffffff !important;
+        font-weight: 700;
+    }
 
-.cal-cell.outside-month {
-    color: #64748b !important; /* 4.6:1 contrast ratio on white (Passes WCAG AA!) */
-    opacity: 1 !important;
-    font-weight: 500;
-}
+    .cal-cell.outside-month {
+        color: #64748b !important; /* 4.6:1 contrast ratio on white (Passes WCAG AA!) */
+        opacity: 1 !important;
+        font-weight: 500;
+    }
 
-.cal-footer-meta {
-    margin-top: 6px;
-    padding-top: 6px;
-    border-top: 1px solid var(--border-subtle);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.75rem;
-    color: var(--text-muted);
-}
+    .cal-footer-meta {
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
 
-#cal-selected-label {
-    font-weight: 600;
-    color: var(--text-primary);
-}
+    #cal-selected-label {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
 
-.date-intel-card {
-    margin-top: 2px;
-    padding: 4px 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.75rem;
-    gap: 8px;
-    min-width: 0;
-}
+    .date-intel-card {
+        margin-top: 2px;
+        padding: 4px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.75rem;
+        gap: 8px;
+        min-width: 0;
+    }
 
-.date-intel-card > div:first-child {
-    min-width: 0;
-    flex: 1;
-    word-break: break-word;
-}
+    .date-intel-card > div:first-child {
+        min-width: 0;
+        flex: 1;
+        word-break: break-word;
+    }
 
-#intel-holiday-name {
-    font-weight: 700;
-    color: var(--text-primary);
-}
+    #intel-holiday-name {
+        font-weight: 700;
+        color: var(--text-primary);
+    }
 
-#intel-nameday-text {
-    color: var(--text-muted);
-    font-size: 0.75rem;
-}
+    #intel-nameday-text {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+    }
 
-#intel-countdown-badge {
-    flex-shrink: 0;
-}
+    #intel-countdown-badge {
+        flex-shrink: 0;
+    }
 
-.cal-cell {
-    background: transparent;
-}
+    .cal-cell {
+        background: transparent;
+    }
 
-.cal-cell.is-today:not(.active-day) {
-    border: 1px solid rgba(255, 255, 255, 0.38);
-}
+    .cal-cell.is-today:not(.active-day) {
+        border: 1px solid rgba(255, 255, 255, 0.38);
+    }
 
-#cal-days-grid:focus:not(:focus-visible) {
-    outline: none;
-}
+    #cal-days-grid:focus:not(:focus-visible) {
+        outline: none;
+    }
 
-/* Keyboard focus: mark the day the arrow keys will move from */
-#cal-days-grid:focus-visible .cal-cell.active-day {
-    outline: 2px solid var(--accent-brand);
-    outline-offset: -2px;
+    /* Keyboard focus: mark the day the arrow keys will move from */
+    #cal-days-grid:focus-visible .cal-cell.active-day {
+        outline: 2px solid var(--accent-brand);
+        outline-offset: -2px;
+    }
 }

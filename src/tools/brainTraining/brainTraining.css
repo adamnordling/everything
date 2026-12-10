@@ -8,719 +8,721 @@
 @import './modules/aimPrecision/aimPrecision.css';
 @import './modules/typeRacer/typeRacer.css';
 
-/* ============================================================================
-   BRAIN LAB — SMOOTH ARCHITECTURAL THEME (MATCHES DASHBOARD & NAVBAR)
-   ============================================================================ */
+@layer tools {
+    /* ============================================================================
+       BRAIN LAB — SMOOTH ARCHITECTURAL THEME (MATCHES DASHBOARD & NAVBAR)
+       ============================================================================ */
 
-.bt-container {
-    box-sizing: border-box;
-    font-family: var(--font-sans);
-}
-
-.bt-container button {
-    touch-action: manipulation;
-    font-family: var(--font-sans);
-}
-
-/* Override harsh monospace on UI controls & prose inside Brain Lab */
-.bt-container .btn-action-pill,
-.bt-container .btn-action-primary,
-.bt-container .preset-chip-btn,
-.bt-container .select-studio,
-.bt-container .bt-guide-toggle,
-.bt-container .bt-guide-badge {
-    font-family: var(--font-sans);
-    letter-spacing: 0;
-}
-
-.bt-container .btn-action-pill,
-.bt-container .preset-chip-btn {
-    font-weight: 500;
-    font-size: 0.76rem;
-}
-
-/* Numbers, timers & code stay crisp tabular mono */
-.bt-container .zm-hud-v,
-.bt-container .zm-question-text,
-.bt-container .zm-answer-input,
-.bt-container .zm-live-pb,
-.bt-container .tr-text-flow,
-.bt-container .wd-tile,
-.bt-container .wd-key,
-.bt-container .sg-cell,
-.bt-container .dnb-big-letter,
-.bt-container .ff-feedback,
-.bt-container .bt-summary-score,
-.bt-container .bt-summary-pb,
-.bt-container .bt-rail-num {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-}
-
-/* ============================================================================
-   CIRCUIT HEADER & TELEMETRY STRIP
-   ============================================================================ */
-
-.bt-hero-heading {
-    font-size: 1.12rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin: 0;
-    color: var(--text-primary);
-}
-
-/* Flat typographic telemetry strip (replaces rounded pill bubbles) */
-.bt-stats-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    align-items: center;
-}
-
-.bt-stats-strip .pill-badge {
-    background: transparent !important;
-    border: none;
-    border-radius: 0;
-    padding: 0;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
-}
-
-.bt-stats-strip .pill-badge:not(:last-of-type)::after {
-    content: '·';
-    margin-left: 14px;
-    color: var(--border-bold);
-}
-
-.bt-stats-strip .pill-badge.is-complete {
-    background: transparent !important;
-    color: var(--accent-mint) !important;
-    font-weight: 600;
-}
-
-/* ============================================================================
-   CIRCUIT JUMP TABS & GUIDED RUN CONTROLS
-   ============================================================================ */
-.bt-circuit-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding-top: 10px;
-    border-top: 1px solid var(--line-layout);
-}
-
-.bt-jump-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-}
-
-.bt-jump-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: transparent;
-    border: none;
-    border-bottom: 1.5px solid transparent;
-    border-radius: 0;
-    padding: 5px 2px;
-    font-size: 0.76rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition:
-        color 0.15s ease,
-        border-color 0.15s ease;
-}
-
-.bt-jump-btn:hover {
-    border-bottom-color: var(--border-bold);
-}
-
-.bt-jump-btn.is-done {
-    color: var(--text-primary);
-    border-bottom-color: rgba(52, 211, 153, 0.65);
-}
-
-.bt-jump-status {
-    display: none;
-}
-
-.bt-daily-run-controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-.bt-daily-hint {
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--accent-mint);
-    letter-spacing: 0.01em;
-}
-
-.bt-daily-btn.is-active {
-    background: rgba(251, 113, 133, 0.14);
-    border-color: rgba(251, 113, 133, 0.45);
-    color: var(--accent-rose);
-}
-
-/* ============================================================================
-   ALL-TIME HIGHSCORES DRAWER & 9/9 COMPLETE SCORECARD (NO BOX SOUP)
-   ============================================================================ */
-.bt-highscores-panel,
-.bt-complete-banner {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.bt-complete-banner {
-    border-left: 2px solid rgba(52, 211, 153, 0.6);
-    padding-left: 12px;
-}
-
-.bt-hc-header,
-.bt-complete-inner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--line-layout);
-}
-
-/* De-pill the section titles inside Highscores & Complete banner */
-.bt-hc-header .pill-badge,
-.bt-complete-inner .pill-badge {
-    background: transparent !important;
-    border-radius: 0;
-    padding: 0;
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--text-primary);
-}
-
-.bt-complete-inner .pill-badge.is-complete {
-    color: var(--accent-mint) !important;
-}
-
-.bt-complete-text {
-    font-size: 0.78rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-}
-
-/* Architectural hairline scorecard grid (matches Dashboard HUD style) */
-.bt-summary-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2px 24px;
-}
-
-@media (max-width: 820px) {
-    .bt-summary-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .bt-container {
+        box-sizing: border-box;
+        font-family: var(--font-sans);
     }
-}
 
-@media (max-width: 520px) {
-    .bt-summary-grid {
-        grid-template-columns: 1fr;
+    .bt-container button {
+        touch-action: manipulation;
+        font-family: var(--font-sans);
     }
-}
 
-.bt-summary-card {
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 0;
-    padding: 9px 2px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    transition: background-color 0.12s ease;
-}
+    /* Override harsh monospace on UI controls & prose inside Brain Lab */
+    .bt-container .btn-action-pill,
+    .bt-container .btn-action-primary,
+    .bt-container .preset-chip-btn,
+    .bt-container .select-studio,
+    .bt-container .bt-guide-toggle,
+    .bt-container .bt-guide-badge {
+        font-family: var(--font-sans);
+        letter-spacing: 0;
+    }
 
-.bt-summary-card:hover {
-    background: rgba(255, 255, 255, 0.025);
-}
+    .bt-container .btn-action-pill,
+    .bt-container .preset-chip-btn {
+        font-weight: 500;
+        font-size: 0.76rem;
+    }
 
-.bt-summary-name {
-    font-family: var(--font-sans);
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-}
+    /* Numbers, timers & code stay crisp tabular mono */
+    .bt-container .zm-hud-v,
+    .bt-container .zm-question-text,
+    .bt-container .zm-answer-input,
+    .bt-container .zm-live-pb,
+    .bt-container .tr-text-flow,
+    .bt-container .wd-tile,
+    .bt-container .wd-key,
+    .bt-container .sg-cell,
+    .bt-container .dnb-big-letter,
+    .bt-container .ff-feedback,
+    .bt-container .bt-summary-score,
+    .bt-container .bt-summary-pb,
+    .bt-container .bt-rail-num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+    }
 
-.bt-summary-score {
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: var(--text-primary);
-}
+    /* ============================================================================
+       CIRCUIT HEADER & TELEMETRY STRIP
+       ============================================================================ */
 
-.bt-summary-pb {
-    font-size: 0.71rem;
-    color: var(--accent-brand);
-}
+    .bt-hero-heading {
+        font-size: 1.12rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0;
+        color: var(--text-primary);
+    }
 
-/* ============================================================================
-   MODULE CARDS & HEADERS
-   ============================================================================ */
-.bt-module-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    scroll-margin-top: 16px;
-}
+    /* Flat typographic telemetry strip (replaces rounded pill bubbles) */
+    .bt-stats-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: center;
+    }
 
-/* The first drill gets the same top space as the rest, so its marker lines up too */
-#bt-section-zetamac {
-    padding-top: 20px;
-}
+    .bt-stats-strip .pill-badge {
+        background: transparent !important;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+    }
 
-.bt-module-card.is-armed::before,
-.bt-module-card.is-done-section::before {
-    content: '';
-    position: absolute;
-    top: 20px;
-    bottom: 0;
-    left: -14px;
-    width: 2px;
-    background: rgba(180, 201, 228, 0.6);
-}
+    .bt-stats-strip .pill-badge:not(:last-of-type)::after {
+        content: '·';
+        margin-left: 14px;
+        color: var(--border-bold);
+    }
 
-.bt-module-card.is-done-section::before {
-    background: rgba(52, 211, 153, 0.6);
-}
+    .bt-stats-strip .pill-badge.is-complete {
+        background: transparent !important;
+        color: var(--accent-mint) !important;
+        font-weight: 600;
+    }
 
-.bt-module-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 10px;
-}
+    /* ============================================================================
+       CIRCUIT JUMP TABS & GUIDED RUN CONTROLS
+       ============================================================================ */
+    .bt-circuit-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line-layout);
+    }
 
-.bt-module-title-row {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    flex-wrap: wrap;
-}
+    .bt-jump-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+    }
 
-.bt-module-title {
-    font-size: 1.04rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    margin: 0;
-    color: var(--text-primary);
-}
+    .bt-jump-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: transparent;
+        border: none;
+        border-bottom: 1.5px solid transparent;
+        border-radius: 0;
+        padding: 5px 2px;
+        font-size: 0.76rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition:
+            color 0.15s ease,
+            border-color 0.15s ease;
+    }
 
-.bt-module-desc {
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-    margin: 3px 0 0 0;
-    line-height: 1.45;
-}
+    .bt-jump-btn:hover {
+        border-bottom-color: var(--border-bold);
+    }
 
-.bt-module-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
+    .bt-jump-btn.is-done {
+        color: var(--text-primary);
+        border-bottom-color: rgba(52, 211, 153, 0.65);
+    }
 
-/* Clean typographic labels instead of pill bubbles on module headers */
-.bt-module-header-actions .pill-badge {
-    background: transparent !important;
-    border-radius: 0;
-    padding: 0;
-    font-size: 0.7rem;
-    font-weight: 600;
-}
-
-.bt-module-header-actions .pill-badge {
-    font-family: var(--font-mono);
-    color: var(--text-muted);
-}
-
-.bt-module-header-actions .pill-badge.is-complete {
-    color: var(--accent-mint) !important;
-}
-
-/* ============================================================================
-   FLATTENED MODULE TOOLBARS, HUDS, RESULTS & ARENAS
-   ============================================================================ */
-.bt-container .zm-toolbar,
-.bt-container .zm-range-summary,
-.bt-container .zm-hud-bar,
-.bt-container .wd-settings-card,
-.bt-container .zm-custom-panel {
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid var(--border-subtle);
-    border-radius: 0;
-    padding: 8px 0;
-}
-
-.bt-container .zm-hud-bar {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
-    gap: 8px;
-    padding: 10px 0;
-}
-
-.zm-hud-stat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-}
-
-.zm-hud-k {
-    font-family: var(--font-sans);
-    font-size: 0.64rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-}
-
-.zm-hud-v {
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.zm-live-pb {
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: var(--accent-brand);
-}
-
-.zm-idle-copy {
-    font-size: 0.84rem;
-    color: var(--text-secondary);
-    margin: 0;
-    max-width: 540px;
-    line-height: 1.55;
-}
-
-.ff-feedback {
-    font-size: 0.78rem;
-    font-weight: 600;
-    min-height: 20px;
-}
-
-/* Flat preset & mode chips */
-
-/* TypeRacer Gauntlet chips */
-.bt-container .tr-g-chip {
-    background: transparent;
-    border: none;
-    border-bottom: 1.5px solid var(--border-subtle);
-    border-radius: 0;
-    padding: 5px 4px;
-}
-
-.bt-container .tr-g-chip.is-active {
-    background: transparent;
-    border-bottom-color: var(--accent-brand);
-    color: var(--text-primary);
-}
-
-.bt-container .tr-g-chip.is-done {
-    background: transparent;
-    border-bottom-color: var(--accent-mint);
-    color: var(--accent-mint);
-}
-
-/* Crisp focused play arenas */
-.bt-container .zm-arena,
-.bt-container .ff-stage,
-.bt-container .dnb-arena,
-.bt-container .sg-arena,
-.bt-container .st-arena,
-.bt-container .rx-arena,
-.bt-container .wd-arena,
-.bt-container .ap-arena,
-.bt-container .tr-arena {
-    background: transparent;
-    border: 0;
-    border-block: 1px solid var(--line-layout);
-    border-radius: 0;
-}
-
-.bt-container .ap-idle-overlay {
-    background: rgba(6, 10, 22, 0.72);
-}
-
-/* Post-run diagnostics panel */
-.bt-container .zm-results-panel {
-    background: transparent;
-    border: none;
-    border-top: 1px solid var(--border-subtle);
-    border-radius: 0;
-    padding: 12px 0 4px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.zm-results-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.zm-stats-quad {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 8px 16px;
-}
-
-.bt-container .zm-stat-box,
-.bt-container .zm-op-chip,
-.bt-container .zm-slow-pill {
-    background: transparent;
-    border: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 0;
-    padding: 6px 2px;
-}
-
-/* ============================================================================
-   GUIDE ACCORDION (MINIMAL HAIRLINE FOOTER)
-   ============================================================================ */
-.bt-guide-wrapper {
-    border: none;
-    border-top: 1px solid var(--line-layout);
-    border-radius: 0;
-    background: transparent;
-    overflow: hidden;
-}
-
-.bt-guide-toggle {
-    width: 100%;
-    background: transparent;
-    border: none;
-    padding: 9px 2px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    cursor: pointer;
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    text-align: left;
-    gap: 8px;
-    transition: color 0.15s ease;
-}
-
-.bt-guide-toggle:hover {
-    background: transparent;
-    color: var(--text-primary);
-}
-
-.bt-guide-body {
-    padding: 10px 0 2px 0;
-    border-top: 1px dashed var(--line-layout);
-}
-
-.bt-guide-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: 12px 20px;
-}
-
-.bt-guide-card {
-    background: transparent;
-    border: none;
-    border-left: 1.5px solid var(--border-subtle);
-    border-radius: 0;
-    padding: 4px 0 4px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.bt-guide-badge {
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--accent-brand);
-    text-transform: uppercase;
-}
-
-.bt-guide-card h4 {
-    margin: 0;
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.bt-guide-card p {
-    margin: 0;
-    font-size: 0.76rem;
-    color: var(--text-secondary);
-    line-height: 1.5;
-}
-
-.bt-guide-example {
-    background: rgba(255, 255, 255, 0.04);
-    border-radius: 5px;
-    padding: 6px 9px;
-    font-size: 0.73rem;
-    line-height: 1.5;
-    color: var(--text-primary);
-}
-
-/* ============================================================================
-   FLOATING RIGHT QUICK-JUMP RAIL
-   ============================================================================ */
-.bt-side-rail {
-    position: fixed;
-    right: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 35;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 8px 6px;
-    border-radius: 6px;
-    background: rgba(11, 20, 38, 0.56);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.bt-rail-title {
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-    text-align: center;
-    padding-bottom: 4px;
-    border-bottom: 1px solid var(--border-subtle);
-    margin-bottom: 2px;
-}
-
-.bt-rail-btn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: transparent;
-    border: none;
-    border-left: 2px solid transparent;
-    border-radius: 4px;
-    padding: 4px 7px;
-    cursor: pointer;
-    color: var(--text-secondary);
-    font-size: 0.72rem;
-    font-weight: 500;
-    text-align: left;
-    transition: all 0.14s ease;
-}
-
-.bt-rail-btn:hover {
-    background: var(--bg-hover);
-    color: var(--text-primary);
-}
-
-.bt-rail-btn.is-in-view {
-    background: rgba(255, 255, 255, 0.06);
-    border-left-color: var(--accent-brand);
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-.bt-rail-btn.is-done .bt-rail-num {
-    color: var(--accent-mint);
-    font-weight: 700;
-}
-
-.bt-rail-num {
-    font-size: 0.68rem;
-    min-width: 16px;
-    text-align: center;
-    color: var(--text-muted);
-}
-
-.bt-rail-top {
-    margin-top: 3px;
-    padding-top: 5px;
-    border-top: 1px solid var(--border-subtle);
-}
-
-.bt-container .wd-top-bar .pill-badge,
-.bt-container .tr-arena-footer .pill-badge {
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-}
-
-.bt-container .wd-top-bar .pill-badge,
-.bt-container .tr-arena-footer .pill-badge {
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    border-radius: 0 !important;
-}
-
-.bt-container .dnb-stimulus-banner {
-    background: transparent;
-    border: none;
-    padding: 2px 0;
-}
-
-.bt-container .st-rule-banner {
-    border-radius: 5px;
-}
-@media (max-width: 1520px) {
-    .bt-rail-label {
+    .bt-jump-status {
         display: none;
     }
-    .bt-side-rail {
-        right: 8px;
-        padding: 6px 4px;
+
+    .bt-daily-run-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
     }
+
+    .bt-daily-hint {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--accent-mint);
+        letter-spacing: 0.01em;
+    }
+
+    .bt-daily-btn.is-active {
+        background: rgba(251, 113, 133, 0.14);
+        border-color: rgba(251, 113, 133, 0.45);
+        color: var(--accent-rose);
+    }
+
+    /* ============================================================================
+       ALL-TIME HIGHSCORES DRAWER & 9/9 COMPLETE SCORECARD (NO BOX SOUP)
+       ============================================================================ */
+    .bt-highscores-panel,
+    .bt-complete-banner {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .bt-complete-banner {
+        border-left: 2px solid rgba(52, 211, 153, 0.6);
+        padding-left: 12px;
+    }
+
+    .bt-hc-header,
+    .bt-complete-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--line-layout);
+    }
+
+    /* De-pill the section titles inside Highscores & Complete banner */
+    .bt-hc-header .pill-badge,
+    .bt-complete-inner .pill-badge {
+        background: transparent !important;
+        border-radius: 0;
+        padding: 0;
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--text-primary);
+    }
+
+    .bt-complete-inner .pill-badge.is-complete {
+        color: var(--accent-mint) !important;
+    }
+
+    .bt-complete-text {
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+
+    /* Architectural hairline scorecard grid (matches Dashboard HUD style) */
+    .bt-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2px 24px;
+    }
+
+    @media (max-width: 820px) {
+        .bt-summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 520px) {
+        .bt-summary-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .bt-summary-card {
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 0;
+        padding: 9px 2px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        transition: background-color 0.12s ease;
+    }
+
+    .bt-summary-card:hover {
+        background: rgba(255, 255, 255, 0.025);
+    }
+
+    .bt-summary-name {
+        font-family: var(--font-sans);
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+
+    .bt-summary-score {
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .bt-summary-pb {
+        font-size: 0.71rem;
+        color: var(--accent-brand);
+    }
+
+    /* ============================================================================
+       MODULE CARDS & HEADERS
+       ============================================================================ */
+    .bt-module-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        scroll-margin-top: 16px;
+    }
+
+    /* The first drill gets the same top space as the rest, so its marker lines up too */
+    #bt-section-zetamac {
+        padding-top: 20px;
+    }
+
+    .bt-module-card.is-armed::before,
+    .bt-module-card.is-done-section::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        bottom: 0;
+        left: -14px;
+        width: 2px;
+        background: rgba(180, 201, 228, 0.6);
+    }
+
+    .bt-module-card.is-done-section::before {
+        background: rgba(52, 211, 153, 0.6);
+    }
+
+    .bt-module-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .bt-module-title-row {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .bt-module-title {
+        font-size: 1.04rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        margin: 0;
+        color: var(--text-primary);
+    }
+
+    .bt-module-desc {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+        margin: 3px 0 0 0;
+        line-height: 1.45;
+    }
+
+    .bt-module-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    /* Clean typographic labels instead of pill bubbles on module headers */
+    .bt-module-header-actions .pill-badge {
+        background: transparent !important;
+        border-radius: 0;
+        padding: 0;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    .bt-module-header-actions .pill-badge {
+        font-family: var(--font-mono);
+        color: var(--text-muted);
+    }
+
+    .bt-module-header-actions .pill-badge.is-complete {
+        color: var(--accent-mint) !important;
+    }
+
+    /* ============================================================================
+       FLATTENED MODULE TOOLBARS, HUDS, RESULTS & ARENAS
+       ============================================================================ */
+    .bt-container .zm-toolbar,
+    .bt-container .zm-range-summary,
+    .bt-container .zm-hud-bar,
+    .bt-container .wd-settings-card,
+    .bt-container .zm-custom-panel {
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid var(--border-subtle);
+        border-radius: 0;
+        padding: 8px 0;
+    }
+
+    .bt-container .zm-hud-bar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+        gap: 8px;
+        padding: 10px 0;
+    }
+
+    .zm-hud-stat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .zm-hud-k {
+        font-family: var(--font-sans);
+        font-size: 0.64rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    .zm-hud-v {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .zm-live-pb {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--accent-brand);
+    }
+
+    .zm-idle-copy {
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+        margin: 0;
+        max-width: 540px;
+        line-height: 1.55;
+    }
+
+    .ff-feedback {
+        font-size: 0.78rem;
+        font-weight: 600;
+        min-height: 20px;
+    }
+
+    /* Flat preset & mode chips */
+
+    /* TypeRacer Gauntlet chips */
+    .bt-container .tr-g-chip {
+        background: transparent;
+        border: none;
+        border-bottom: 1.5px solid var(--border-subtle);
+        border-radius: 0;
+        padding: 5px 4px;
+    }
+
+    .bt-container .tr-g-chip.is-active {
+        background: transparent;
+        border-bottom-color: var(--accent-brand);
+        color: var(--text-primary);
+    }
+
+    .bt-container .tr-g-chip.is-done {
+        background: transparent;
+        border-bottom-color: var(--accent-mint);
+        color: var(--accent-mint);
+    }
+
+    /* Crisp focused play arenas */
+    .bt-container .zm-arena,
+    .bt-container .ff-stage,
+    .bt-container .dnb-arena,
+    .bt-container .sg-arena,
+    .bt-container .st-arena,
+    .bt-container .rx-arena,
+    .bt-container .wd-arena,
+    .bt-container .ap-arena,
+    .bt-container .tr-arena {
+        background: transparent;
+        border: 0;
+        border-block: 1px solid var(--line-layout);
+        border-radius: 0;
+    }
+
+    .bt-container .ap-idle-overlay {
+        background: rgba(6, 10, 22, 0.72);
+    }
+
+    /* Post-run diagnostics panel */
+    .bt-container .zm-results-panel {
+        background: transparent;
+        border: none;
+        border-top: 1px solid var(--border-subtle);
+        border-radius: 0;
+        padding: 12px 0 4px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .zm-results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .zm-stats-quad {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 8px 16px;
+    }
+
+    .bt-container .zm-stat-box,
+    .bt-container .zm-op-chip,
+    .bt-container .zm-slow-pill {
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 0;
+        padding: 6px 2px;
+    }
+
+    /* ============================================================================
+       GUIDE ACCORDION (MINIMAL HAIRLINE FOOTER)
+       ============================================================================ */
+    .bt-guide-wrapper {
+        border: none;
+        border-top: 1px solid var(--line-layout);
+        border-radius: 0;
+        background: transparent;
+        overflow: hidden;
+    }
+
+    .bt-guide-toggle {
+        width: 100%;
+        background: transparent;
+        border: none;
+        padding: 9px 2px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-align: left;
+        gap: 8px;
+        transition: color 0.15s ease;
+    }
+
+    .bt-guide-toggle:hover {
+        background: transparent;
+        color: var(--text-primary);
+    }
+
+    .bt-guide-body {
+        padding: 10px 0 2px 0;
+        border-top: 1px dashed var(--line-layout);
+    }
+
+    .bt-guide-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: 12px 20px;
+    }
+
+    .bt-guide-card {
+        background: transparent;
+        border: none;
+        border-left: 1.5px solid var(--border-subtle);
+        border-radius: 0;
+        padding: 4px 0 4px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .bt-guide-badge {
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--accent-brand);
+        text-transform: uppercase;
+    }
+
+    .bt-guide-card h4 {
+        margin: 0;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .bt-guide-card p {
+        margin: 0;
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+
+    .bt-guide-example {
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 5px;
+        padding: 6px 9px;
+        font-size: 0.73rem;
+        line-height: 1.5;
+        color: var(--text-primary);
+    }
+
+    /* ============================================================================
+       FLOATING RIGHT QUICK-JUMP RAIL
+       ============================================================================ */
+    .bt-side-rail {
+        position: fixed;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 35;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 8px 6px;
+        border-radius: 6px;
+        background: rgba(11, 20, 38, 0.56);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .bt-rail-title {
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        text-align: center;
+        padding-bottom: 4px;
+        border-bottom: 1px solid var(--border-subtle);
+        margin-bottom: 2px;
+    }
+
     .bt-rail-btn {
-        justify-content: center;
-        padding: 5px 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: transparent;
+        border: none;
+        border-left: 2px solid transparent;
+        border-radius: 4px;
+        padding: 4px 7px;
+        cursor: pointer;
+        color: var(--text-secondary);
+        font-size: 0.72rem;
+        font-weight: 500;
+        text-align: left;
+        transition: all 0.14s ease;
     }
-}
 
-@media (max-width: 1120px) {
-    .bt-side-rail {
-        display: none;
+    .bt-rail-btn:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
     }
-}
 
-.bt-container .tool-head > .bt-stats-strip,
-.bt-container .tool-head > .bt-circuit-bar {
-    flex: 0 0 100%;
-}
+    .bt-rail-btn.is-in-view {
+        background: rgba(255, 255, 255, 0.06);
+        border-left-color: var(--accent-brand);
+        color: var(--text-primary);
+        font-weight: 600;
+    }
 
-.bt-rail-title,
-.bt-rail-num {
-    color: var(--text-primary);
-}
+    .bt-rail-btn.is-done .bt-rail-num {
+        color: var(--accent-mint);
+        font-weight: 700;
+    }
 
-.bt-rail-btn.is-in-view {
-    background: rgba(255, 255, 255, 0.16);
+    .bt-rail-num {
+        font-size: 0.68rem;
+        min-width: 16px;
+        text-align: center;
+        color: var(--text-muted);
+    }
+
+    .bt-rail-top {
+        margin-top: 3px;
+        padding-top: 5px;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .bt-container .wd-top-bar .pill-badge,
+    .bt-container .tr-arena-footer .pill-badge {
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+    }
+
+    .bt-container .wd-top-bar .pill-badge,
+    .bt-container .tr-arena-footer .pill-badge {
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+    }
+
+    .bt-container .dnb-stimulus-banner {
+        background: transparent;
+        border: none;
+        padding: 2px 0;
+    }
+
+    .bt-container .st-rule-banner {
+        border-radius: 5px;
+    }
+    @media (max-width: 1520px) {
+        .bt-rail-label {
+            display: none;
+        }
+        .bt-side-rail {
+            right: 8px;
+            padding: 6px 4px;
+        }
+        .bt-rail-btn {
+            justify-content: center;
+            padding: 5px 6px;
+        }
+    }
+
+    @media (max-width: 1120px) {
+        .bt-side-rail {
+            display: none;
+        }
+    }
+
+    .bt-container .tool-head > .bt-stats-strip,
+    .bt-container .tool-head > .bt-circuit-bar {
+        flex: 0 0 100%;
+    }
+
+    .bt-rail-title,
+    .bt-rail-num {
+        color: var(--text-primary);
+    }
+
+    .bt-rail-btn.is-in-view {
+        background: rgba(255, 255, 255, 0.16);
+    }
 }
