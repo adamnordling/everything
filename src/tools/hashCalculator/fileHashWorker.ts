@@ -33,7 +33,7 @@ const CHUNK_SIZE = 4 * 1024 * 1024;
 const workerScope = self as unknown as DedicatedWorkerGlobalScope;
 
 function toOwnedBuffer(bytes: Uint8Array): ArrayBuffer {
-    return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    return new Uint8Array(bytes).buffer;
 }
 
 workerScope.addEventListener('message', (event: MessageEvent<FileHashWorkerRequest>) => {

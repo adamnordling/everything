@@ -269,7 +269,7 @@ export function initFileViewer(stage: HTMLElement): void {
             if (!dims) throw new Error('Could not read the image dimensions.');
             validatePixelBounds(dims.width, dims.height);
         }
-        objectUrl = URL.createObjectURL(isSvg ? new Blob([bytes], { type: 'image/svg+xml' }) : file);
+        objectUrl = URL.createObjectURL(isSvg ? new Blob([new Uint8Array(bytes)], { type: 'image/svg+xml' }) : file);
         begin(file, `${meta.format || ext.toUpperCase()} image`, 'IMAGE', 'METADATA');
         const frame = el('div', 'fv-image-frame');
         const img = el('img');
@@ -488,7 +488,7 @@ export function initFileViewer(stage: HTMLElement): void {
         const err = doc.querySelector('parsererror');
         if (err) {
             rightTitle.textContent = 'ERROR';
-            message(right, `Not well-formed XML: ${(err.textContent ?? '').trim().slice(0, 400)}`);
+            message(right, `Not well-formed XML: ${err.textContent.trim().slice(0, 400)}`);
             setChips([['Not well-formed', 'is-warn']]);
             return;
         }

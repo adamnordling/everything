@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { base32ToBytes, base64UrlToBytes, bytesToBase32, bytesToBase64, hexToBytes, utf8Bytes, utf8Text } from './codec';
+import {
+    base32ToBytes,
+    base64UrlToBytes,
+    bytesToBase32,
+    bytesToBase64,
+    hexToBytes,
+    utf8Bytes,
+    utf8Text
+} from './codec';
 import { hotp } from './totp';
 
 describe('encodings', () => {

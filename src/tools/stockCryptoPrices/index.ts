@@ -63,9 +63,7 @@ function loadSaved(): Saved {
     if (raw.money && raw.money in CURRENCIES) saved.money = raw.money;
     if (Array.isArray(raw.stars)) saved.stars = raw.stars.filter(s => typeof s === 'string');
     if (raw.stocks) {
-        saved.stocks = Object.fromEntries(
-            Object.entries(raw.stocks).filter(([, name]) => typeof name === 'string')
-        );
+        saved.stocks = Object.fromEntries(Object.entries(raw.stocks).filter(([, name]) => typeof name === 'string'));
     }
     return saved;
 }

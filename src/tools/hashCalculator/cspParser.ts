@@ -82,7 +82,7 @@ export async function analyzeHtmlHeadForCsp(
             continue;
         }
 
-        const rawContent = sc.textContent ?? '';
+        const rawContent = sc.textContent;
         const isDataBlock = typeAttr !== '' && DATA_SCRIPT_TYPES.has(typeAttr);
 
         if (isDataBlock && !includeDataBlocks) {
@@ -114,7 +114,7 @@ export async function analyzeHtmlHeadForCsp(
 
     const styles = Array.from(doc.querySelectorAll('style'));
     for (const st of styles) {
-        const rawCss = st.textContent ?? '';
+        const rawCss = st.textContent;
         const token = await computeCspToken(rawCss, algo);
         if (!styleTokens.includes(token)) styleTokens.push(token);
 

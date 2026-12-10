@@ -455,10 +455,10 @@ export function initFaviconGenerator(stage: HTMLElement): void {
     });
 
     req('#fg-copy-snippet', stage).addEventListener('click', e => {
-        copyText(snippetEl.textContent ?? '', e.currentTarget as HTMLElement);
+        copyText(snippetEl.textContent, e.currentTarget as HTMLElement);
     });
     req('#fg-copy-manifest', stage).addEventListener('click', e => {
-        copyText(manifestEl.textContent ?? '', e.currentTarget as HTMLElement);
+        copyText(manifestEl.textContent, e.currentTarget as HTMLElement);
     });
     req('#fg-reset', stage).addEventListener('click', () => {
         design = { ...DEFAULT_DESIGN };

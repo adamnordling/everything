@@ -93,7 +93,7 @@ export function initSystemIntel(): void {
     document.querySelectorAll('.telemetry-block .copyable').forEach(el => {
         if (el instanceof HTMLElement) el.title ||= 'Click to copy';
         el.addEventListener('click', () => {
-            const rawText = el.textContent?.trim() || '';
+            const rawText = el.textContent.trim();
             const cleanText = rawText.split('·')[0]?.trim() || rawText;
             if (cleanText && !cleanText.startsWith('---') && !cleanText.startsWith('Resolving')) {
                 void navigator.clipboard.writeText(cleanText);

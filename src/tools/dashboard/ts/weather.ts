@@ -356,10 +356,8 @@ export function initWeather(): void {
             if (data.daily.sunset[0]) {
                 writeText('everything:weather:sunset:v1', data.daily.sunset[0]);
                 if (data.daily.sunrise[0]) writeText('everything:weather:sunrise:v1', data.daily.sunrise[0]);
-                if (data.daily.sunrise[1])
-                    writeText('everything:weather:sunrise-next:v1', data.daily.sunrise[1]);
-                if (data.daily.sunset[1])
-                    writeText('everything:weather:sunset-next:v1', data.daily.sunset[1]);
+                if (data.daily.sunrise[1]) writeText('everything:weather:sunrise-next:v1', data.daily.sunrise[1]);
+                if (data.daily.sunset[1]) writeText('everything:weather:sunset-next:v1', data.daily.sunset[1]);
                 window.dispatchEvent(new CustomEvent('sunset-updated'));
             }
 

@@ -625,12 +625,12 @@ export function decodeInputBytes(raw: string, encoding: InputEncoding, newlineMo
 }
 
 export async function hashBytesAll(bytes: Uint8Array): Promise<DigestSet> {
-    const ab = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    const data = new Uint8Array(bytes);
     const [d256, d384, d512, d1] = await Promise.all([
-        crypto.subtle.digest('SHA-256', ab),
-        crypto.subtle.digest('SHA-384', ab),
-        crypto.subtle.digest('SHA-512', ab),
-        crypto.subtle.digest('SHA-1', ab)
+        crypto.subtle.digest('SHA-256', data),
+        crypto.subtle.digest('SHA-384', data),
+        crypto.subtle.digest('SHA-512', data),
+        crypto.subtle.digest('SHA-1', data)
     ]);
 
     const md5 = new Md5Stream();
@@ -653,8 +653,8 @@ export async function computeHmac(
     keyBytes: Uint8Array,
     msgBytes: Uint8Array
 ): Promise<Uint8Array> {
-    const keyCopy = keyBytes.buffer.slice(keyBytes.byteOffset, keyBytes.byteOffset + keyBytes.byteLength);
-    const msgCopy = msgBytes.buffer.slice(msgBytes.byteOffset, msgBytes.byteOffset + msgBytes.byteLength);
+    const keyCopy = new Uint8Array(keyBytes);
+    const msgCopy = new Uint8Array(msgBytes);
     const key = await crypto.subtle.importKey('raw', keyCopy, { name: 'HMAC', hash: algo }, false, ['sign']);
     const sig = await crypto.subtle.sign('HMAC', key, msgCopy);
     return new Uint8Array(sig);
@@ -668,7 +668,7 @@ export async function derivePbkdf2(
     bits: number
 ): Promise<Uint8Array> {
     const pwBytes = new TextEncoder().encode(password);
-    const saltCopy = saltBytes.buffer.slice(saltBytes.byteOffset, saltBytes.byteOffset + saltBytes.byteLength);
+    const saltCopy = new Uint8Array(saltBytes);
     const baseKey = await crypto.subtle.importKey('raw', pwBytes, 'PBKDF2', false, ['deriveBits']);
     const derived = await crypto.subtle.deriveBits(
         { name: 'PBKDF2', salt: saltCopy, iterations, hash: algo },

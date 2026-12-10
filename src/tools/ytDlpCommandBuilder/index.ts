@@ -50,7 +50,10 @@ const DEFAULT_STATE: CommandBuilderState = {
 export function initYtDlpCommandBuilder(stage: HTMLElement): void {
     stage.innerHTML = template;
 
-    const state: CommandBuilderState = { ...DEFAULT_STATE, ...(readRecord(STORAGE_KEY) as Partial<CommandBuilderState>) };
+    const state: CommandBuilderState = {
+        ...DEFAULT_STATE,
+        ...(readRecord(STORAGE_KEY) as Partial<CommandBuilderState>)
+    };
     if (!state.url) {
         state.url = DEFAULT_VIDEO_URL;
         state.videoId = 'aqz-KE-bpKQ';

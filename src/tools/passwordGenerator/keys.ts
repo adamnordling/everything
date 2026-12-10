@@ -46,8 +46,7 @@ type Format = (typeof FORMATS)[number];
 
 const escapeHtml = (s: string): string =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-const unescapeHtml = (s: string): string =>
-    new DOMParser().parseFromString(s, 'text/html').documentElement.textContent ?? '';
+const unescapeHtml = (s: string): string => new DOMParser().parseFromString(s, 'text/html').documentElement.textContent;
 
 function encode(format: Format, text: string): string {
     switch (format) {

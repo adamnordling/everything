@@ -13,7 +13,7 @@
         "lint:fix": "eslint \"src/**/*.ts\" --fix",
         "format": "prettier --check \"*.html\" \"src/**/*.{ts,css,html}\"",
         "format:fix": "prettier --write \"*.html\" \"src/**/*.{ts,css,html}\"",
-        "fix": "npm run lint:fix && npm run format:fix",
+        "fix": "npm run lint:fix && npm run format:fix && npm run build",
         "validate": "npm run typecheck && npm run lint && npm run format && npm run test"
     },
     "prettier": {

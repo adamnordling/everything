@@ -155,7 +155,7 @@ export function mountTotp(host: HTMLElement): void {
             tick();
         }),
         button('Copy code', 'btn-action-pill', () => {
-            copyText((codeEl.textContent ?? '').replace(/\s/g, ''));
+            copyText(codeEl.textContent.replace(/\s/g, ''));
         })
     );
     req('#pg-uri-btns', host).appendChild(

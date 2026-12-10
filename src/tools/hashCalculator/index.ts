@@ -225,7 +225,7 @@ export function initHashCalculator(stage: HTMLElement): void {
             fileVerifyBadge.textContent = `✓ Match (${match.algo?.toUpperCase()} ${match.format})`;
             fileVerifyBadge.className = 'pill-badge font-mono is-complete';
             fileResults?.querySelectorAll('.hc-digest-row').forEach(r => {
-                const algoSpan = r.querySelector('.hc-digest-algo')?.textContent?.toLowerCase();
+                const algoSpan = r.querySelector('.hc-digest-algo')?.textContent.toLowerCase();
                 r.classList.toggle('is-match', algoSpan === match.algo);
             });
         } else {
