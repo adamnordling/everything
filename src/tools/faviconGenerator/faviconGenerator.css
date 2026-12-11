@@ -4,10 +4,6 @@
         font-family: var(--font-sans);
     }
 
-    .fg-studio [hidden] {
-        display: none !important;
-    }
-
     .fg-panel {
         display: flex;
         flex-direction: column;

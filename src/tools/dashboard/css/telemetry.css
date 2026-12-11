@@ -72,7 +72,8 @@
     .telemetry-isp {
         font-size: 0.75rem;
         color: var(--text-secondary);
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
     }
 
     .telemetry-quick-tags {
@@ -170,7 +171,7 @@
 
     /* FARBLED VALUES STYLING */
     .hud-v.is-farbled {
-        color: var(--accent-amber) !important;
+        color: var(--accent-amber);
         font-weight: 700;
         transition: all 0.2s ease;
     }
@@ -282,7 +283,6 @@
     }
 
     .copyable:hover {
-        color: var(--accent-brand) !important;
         background: var(--accent-brand-subtle);
     }
 
@@ -427,8 +427,8 @@
     }
 
     .pill-edge-sm {
-        font-size: max(0.65rem, var(--fs-min, 0px)) !important;
-        padding: 2px 6px !important;
+        font-size: max(0.65rem, var(--fs-min, 0px));
+        padding: 2px 6px;
     }
 
     .btn-st-start {
@@ -892,5 +892,12 @@
             order: 2;
             padding: 0 4px; /* room for the badge outline */
         }
+    }
+}
+
+@layer overrides {
+    /* The hover colour wins over whatever colour the copyable value has */
+    .copyable:hover {
+        color: var(--accent-brand);
     }
 }

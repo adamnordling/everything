@@ -83,7 +83,7 @@
         font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 500;
         color: var(--text-primary);
-        word-break: break-word;
+        word-break: normal;
         overflow-wrap: anywhere;
     }
 
@@ -102,8 +102,8 @@
     }
 
     .winopt-select {
-        width: 100% !important;
-        max-width: 100% !important;
+        width: 100%;
+        max-width: 100%;
         height: 36px;
         background-color: rgba(6, 10, 22, 0.36);
         border: 1px solid var(--border-subtle);
@@ -120,9 +120,9 @@
         transition:
             border-color 0.15s ease,
             background-color 0.15s ease;
-        white-space: nowrap !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         display: block;
         box-sizing: border-box;
     }
@@ -162,7 +162,8 @@
         gap: 8px;
         font-size: 0.78rem;
         font-family: var(--font-sans);
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
     }
 
     @media (max-width: 480px) {
@@ -217,7 +218,7 @@
         min-width: 0;
         max-width: 100%;
         overflow-wrap: anywhere;
-        word-break: break-word;
+        word-break: normal;
         box-sizing: border-box;
     }
 
@@ -233,7 +234,7 @@
         color: var(--text-secondary);
         line-height: 1.45;
         overflow-wrap: anywhere;
-        word-break: break-word;
+        word-break: normal;
     }
 
     .revert-text code,
@@ -268,8 +269,8 @@
         color: var(--text-secondary);
         line-height: 1.5;
         min-width: 0;
-        overflow-wrap: break-word;
-        word-break: break-word;
+        overflow-wrap: anywhere;
+        word-break: normal;
     }
 
     .latency-item strong {
@@ -324,7 +325,8 @@
         font-size: 0.78rem;
         line-height: 1.5;
         min-width: 0;
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
     }
 
     .advisory-pill.warn {
@@ -446,7 +448,8 @@
         flex-direction: column;
         gap: 4px;
         min-width: 0;
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
     }
 
     .ctt-row-card:last-child {
@@ -464,14 +467,16 @@
         font-size: 0.79rem;
         font-weight: 600;
         color: var(--text-primary);
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
     }
 
     .ctt-row-why {
         font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         line-height: 1.45;
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
     }
 
     .status-indicator {
@@ -510,33 +515,20 @@
         }
     }
 
-    ul#p2-bios-settings-list {
-        list-style: none !important;
-        padding: 0 !important;
-        margin: 4px 0 0 0 !important;
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-        min-width: 0;
-    }
-
-    ul#p2-bios-settings-list li.bios-setting-tree-item::before {
-        display: none !important;
-    }
-
     .bios-setting-tree-item {
         background: transparent;
         border: none;
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 0;
-        padding: 10px 2px !important;
+        padding: 10px 2px;
         margin-bottom: 0;
         display: flex;
         flex-direction: column;
         gap: 5px;
-        list-style: none !important;
+        list-style: none;
         min-width: 0;
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
     }
 
     .bios-setting-tree-item:last-child {
@@ -554,7 +546,8 @@
         width: fit-content;
         max-width: 100%;
         margin-bottom: 2px;
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -564,13 +557,14 @@
         font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-secondary);
         line-height: 1.45;
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
     }
 
     .winopt-container .pill-badge {
         white-space: normal;
-        overflow-wrap: break-word;
-        word-break: break-word;
+        overflow-wrap: anywhere;
+        word-break: normal;
         max-width: 100%;
         text-align: left;
         line-height: 1.35;

@@ -5,10 +5,6 @@
         font-family: var(--font-sans);
     }
 
-    .uc-studio [hidden] {
-        display: none !important;
-    }
-
     .uc-pane {
         display: flex;
         flex-direction: column;

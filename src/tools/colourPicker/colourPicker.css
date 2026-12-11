@@ -4,10 +4,6 @@
         font-family: var(--font-sans);
     }
 
-    .cp-studio [hidden] {
-        display: none !important;
-    }
-
     .cp-loaded {
         display: flex;
         flex-direction: column;

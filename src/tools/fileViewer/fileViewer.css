@@ -4,10 +4,6 @@
         font-family: var(--font-sans);
     }
 
-    .fv-studio [hidden] {
-        display: none !important;
-    }
-
     .fv-panel {
         display: flex;
         flex-direction: column;
@@ -146,7 +142,6 @@
     }
 
     .fv-gutter {
-        padding: 10px 10px 10px 12px !important;
         text-align: right;
         color: var(--text-muted);
         opacity: 0.7;
@@ -159,9 +154,17 @@
     }
 
     .fv-code {
-        padding-left: 12px !important;
-        padding-right: 16px !important;
         color: var(--text-secondary);
+    }
+
+    /* Two classes, to beat the padding of `.fv-raw pre` */
+    .fv-raw .fv-gutter {
+        padding: 10px 10px 10px 12px;
+    }
+
+    .fv-raw .fv-code {
+        padding-left: 12px;
+        padding-right: 16px;
     }
 
     .fv-note {
@@ -585,7 +588,6 @@
 
     .fv-hex {
         grid-column: 1 / -1;
-        padding-left: 12px !important;
     }
 
     @media (min-width: 1025px) {
@@ -593,8 +595,5 @@
             padding-top: 0;
             border-top: 0;
         }
-    }
-
-    @media (max-width: 599px) {
     }
 }

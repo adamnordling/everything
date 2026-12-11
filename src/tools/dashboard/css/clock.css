@@ -83,7 +83,7 @@
     }
 
     .ambient-row-btn.copyable {
-        padding: 5px 6px !important;
+        padding: 5px 6px;
     }
 
     .ambient-bullet {

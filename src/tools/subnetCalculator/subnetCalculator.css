@@ -4,10 +4,6 @@
         font-family: var(--font-sans);
     }
 
-    .sc-studio [hidden] {
-        display: none !important;
-    }
-
     .sc-tab,
     .sc-col {
         display: flex;

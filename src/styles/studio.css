@@ -369,18 +369,7 @@
         )
         .pill-badge {
         padding: 0;
-        background: none !important;
         border: 0;
-    }
-}
-
-@layer components {
-    :is(.bt-side-rail, .ps-side-rail, .wo-side-rail) {
-        background: rgba(6, 10, 22, 0.4) !important;
-        border: 0 !important;
-        border-left: 2px solid var(--border-bold) !important;
-        border-radius: 0 !important;
-        backdrop-filter: none !important;
     }
 }
 
@@ -501,5 +490,32 @@
         .terminal-bar:has(> .terminal-badge) > button {
             flex-shrink: 0;
         }
+    }
+}
+
+/* Must beat the tool stylesheets, which are in the later `tools` layer */
+@layer overrides {
+    /* Labels inside tools are plain text, not boxes. Comes after .pill-badge.is-complete on purpose */
+    :is(
+            .bt-container,
+            .fg-studio,
+            .cf-studio-container,
+            .handbook-container,
+            .hc-studio-container,
+            .ip-studio-container,
+            .og-studio-container,
+            .winopt-container,
+            .youtube-studio-container
+        )
+        .pill-badge {
+        background: none;
+    }
+
+    :is(.bt-side-rail, .ps-side-rail, .wo-side-rail) {
+        background: rgba(6, 10, 22, 0.4);
+        border: 0;
+        border-left: 2px solid var(--border-bold);
+        border-radius: 0;
+        backdrop-filter: none;
     }
 }

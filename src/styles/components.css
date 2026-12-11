@@ -126,19 +126,11 @@
     /* Own dropdown list on mouse devices; phones and older browsers keep their native picker */
     @media (pointer: fine) {
         @supports (appearance: base-select) {
-            select,
-            ::picker(select) {
-                /* beats the tool classes that set appearance: none */
-                appearance: base-select !important;
-            }
-
             select:not([hidden], .is-hidden) {
-                display: inline-flex !important;
                 align-items: center;
                 min-block-size: 0;
                 white-space: nowrap;
                 /* long values stop before the arrow instead of running under it */
-                overflow: clip !important;
                 overflow-clip-margin: content-box;
             }
 
@@ -391,7 +383,8 @@
         font-size: 0.78rem;
         line-height: 1.5;
         color: var(--text-secondary);
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
     }
 
     .clean-bullet-list li strong {
@@ -546,9 +539,6 @@
     }
 
     .pill-badge.is-complete {
-        background: rgba(52, 211, 153, 0.12) !important;
-        border-color: rgba(52, 211, 153, 0.3) !important;
-        color: var(--accent-mint) !important;
         font-weight: 600;
     }
 
@@ -626,17 +616,64 @@
         padding: 0;
         margin: -1px;
         overflow: hidden;
-        clip: rect(0, 0, 0, 0);
+        clip-path: inset(50%);
         white-space: nowrap;
         border: 0;
     }
 
-    /* Guarantee identical <h1> size, weight & kerning across ALL 8 tools */
+    /* A tool's own display rules must never reveal something marked hidden */
+    :is(
+            .cc-studio,
+            .cp-studio,
+            .dl-studio,
+            .fg-studio,
+            .fv-studio,
+            .pg-studio,
+            .qr-studio,
+            .rp-studio,
+            .sb-studio,
+            .sc-studio,
+            .scp-studio,
+            .ts-studio,
+            .tt-studio,
+            .uc-studio
+        )
+        [hidden] {
+        /* eslint-disable-next-line css/no-important -- utility: must beat any display rule */
+        display: none !important;
+    }
+}
+
+/* Must beat the tool stylesheets, which are in the later `tools` layer */
+@layer overrides {
+    .pill-badge.is-complete {
+        background: rgba(52, 211, 153, 0.12);
+        border-color: rgba(52, 211, 153, 0.3);
+        color: var(--accent-mint);
+    }
+
+    /* Identical <h1> size, weight and kerning across all tools */
     .view-panel[id^='view-tool-'] h1 {
-        font-size: 1.15rem !important;
-        font-weight: 700 !important;
-        line-height: 1.2 !important;
-        letter-spacing: -0.015em !important;
-        margin: 0 !important;
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+        margin: 0;
+    }
+
+    @media (pointer: fine) {
+        @supports (appearance: base-select) {
+            select,
+            ::picker(select) {
+                /* beats the tool classes that set appearance: none */
+                /* eslint-disable-next-line css/no-invalid-properties -- newer than the rule's data */
+                appearance: base-select;
+            }
+
+            select:not([hidden], .is-hidden) {
+                display: inline-flex;
+                overflow: clip;
+            }
+        }
     }
 }

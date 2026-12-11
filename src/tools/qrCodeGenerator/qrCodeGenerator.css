@@ -4,10 +4,6 @@
         font-family: var(--font-sans);
     }
 
-    .qr-studio [hidden] {
-        display: none !important;
-    }
-
     .qr-panel {
         display: flex;
         flex-direction: column;

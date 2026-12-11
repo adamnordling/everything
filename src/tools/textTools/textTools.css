@@ -4,10 +4,6 @@
         font-family: var(--font-sans);
     }
 
-    .tt-studio [hidden] {
-        display: none !important;
-    }
-
     /* No cards: sections are told apart by space and a line, as on the dashboard */
     .tt-tab {
         display: flex;

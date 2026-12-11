@@ -4,10 +4,6 @@
         font-family: var(--font-sans);
     }
 
-    .dl-studio [hidden] {
-        display: none !important;
-    }
-
     .dl-panel,
     .dl-card {
         position: relative;
@@ -177,7 +173,7 @@
         padding: 4px 0 4px 12px;
         font-size: 0.8rem;
         border-radius: 0;
-        background: none !important;
+        background: none;
         border-width: 0 0 0 2px;
         border-style: solid;
     }

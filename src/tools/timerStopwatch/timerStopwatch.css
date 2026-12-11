@@ -4,10 +4,6 @@
         font-family: var(--font-sans);
     }
 
-    .ts-studio [hidden] {
-        display: none !important;
-    }
-
     .ts-panel {
         display: flex;
         flex-direction: column;

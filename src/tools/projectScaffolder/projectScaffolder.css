@@ -830,25 +830,20 @@
         line-height: 1.45;
         color: var(--text-primary);
         white-space: pre-wrap;
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
     }
 
     .cs-kind-todo {
-        background: rgba(251, 191, 36, 0.14) !important;
-        border-color: rgba(251, 191, 36, 0.3) !important;
-        color: var(--accent-amber) !important;
+        color: var(--accent-amber);
     }
 
     .cs-kind-dir {
-        background: rgba(251, 113, 133, 0.14) !important;
-        border-color: rgba(251, 113, 133, 0.3) !important;
-        color: var(--accent-rose) !important;
+        color: var(--accent-rose);
     }
 
     .cs-kind-doc {
-        background: rgba(52, 211, 153, 0.14) !important;
-        border-color: rgba(52, 211, 153, 0.3) !important;
-        color: var(--accent-mint) !important;
+        color: var(--accent-mint);
     }
 
     .cs-diff-lines {
@@ -864,7 +859,8 @@
         grid-template-columns: 36px 36px 18px minmax(0, 1fr);
         padding: 1px 10px;
         white-space: pre-wrap;
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
     }
 
     .cs-diff-row.is-del {

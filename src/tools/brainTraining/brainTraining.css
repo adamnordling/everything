@@ -78,7 +78,6 @@
     }
 
     .bt-stats-strip .pill-badge {
-        background: transparent !important;
         border: none;
         border-radius: 0;
         padding: 0;
@@ -96,8 +95,6 @@
     }
 
     .bt-stats-strip .pill-badge.is-complete {
-        background: transparent !important;
-        color: var(--accent-mint) !important;
         font-weight: 600;
     }
 
@@ -200,17 +197,12 @@
     /* De-pill the section titles inside Highscores & Complete banner */
     .bt-hc-header .pill-badge,
     .bt-complete-inner .pill-badge {
-        background: transparent !important;
         border-radius: 0;
         padding: 0;
         font-size: 0.76rem;
         font-weight: 700;
         letter-spacing: 0.04em;
         color: var(--text-primary);
-    }
-
-    .bt-complete-inner .pill-badge.is-complete {
-        color: var(--accent-mint) !important;
     }
 
     .bt-complete-text {
@@ -344,7 +336,6 @@
 
     /* Clean typographic labels instead of pill bubbles on module headers */
     .bt-module-header-actions .pill-badge {
-        background: transparent !important;
         border-radius: 0;
         padding: 0;
         font-size: max(0.7rem, var(--fs-min, 0px));
@@ -354,10 +345,6 @@
     .bt-module-header-actions .pill-badge {
         font-family: var(--font-mono);
         color: var(--text-muted);
-    }
-
-    .bt-module-header-actions .pill-badge.is-complete {
-        color: var(--accent-mint) !important;
     }
 
     /* ============================================================================
@@ -669,17 +656,9 @@
 
     .bt-container .wd-top-bar .pill-badge,
     .bt-container .tr-arena-footer .pill-badge {
-        background: transparent !important;
-        border: none !important;
-        padding: 0 !important;
-    }
-
-    .bt-container .wd-top-bar .pill-badge,
-    .bt-container .tr-arena-footer .pill-badge {
-        background: transparent !important;
-        border: none !important;
-        padding: 0 !important;
-        border-radius: 0 !important;
+        border: none;
+        padding: 0;
+        border-radius: 0;
     }
 
     .bt-container .dnb-stimulus-banner {

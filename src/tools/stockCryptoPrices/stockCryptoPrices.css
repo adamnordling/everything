@@ -5,10 +5,6 @@
         font-family: var(--font-sans);
     }
 
-    .scp-studio [hidden] {
-        display: none !important;
-    }
-
     .scp-summary {
         display: flex;
         flex-wrap: wrap;

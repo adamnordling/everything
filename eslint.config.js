@@ -41,6 +41,28 @@ export default defineConfig(
         rules: {
             // Custom properties are defined in variables.css, which a per-file lint cannot see
             'css/no-invalid-properties': ['error', { allowUnknownVariables: true }],
+            // Progressive enhancements: a browser without one still shows a working page.
+            // Anything not listed here is still reported
+            'css/use-baseline': [
+                'error',
+                {
+                    allowProperties: [
+                        'accent-color',
+                        'backdrop-filter',
+                        'overflow-anchor',
+                        'overflow-clip-margin',
+                        'overscroll-behavior',
+                        'resize',
+                        'scrollbar-color',
+                        'scrollbar-gutter',
+                        'scrollbar-width',
+                        'text-size-adjust',
+                        'user-select',
+                        'zoom'
+                    ],
+                    allowSelectors: ['checkmark', 'fullscreen', 'picker', 'picker-icon', 'selection']
+                }
+            ],
             // Files wrap themselves in a layer, so their @imports need none
             'css/use-layers': ['error', { requireImportLayers: false }],
             'no-restricted-syntax': [

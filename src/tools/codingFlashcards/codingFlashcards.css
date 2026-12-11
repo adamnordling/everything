@@ -92,7 +92,7 @@
     @media (prefers-reduced-motion: reduce) {
         .cf-decks-body,
         .cf-decks-chevron {
-            transition: none !important;
+            transition: none;
         }
     }
 
@@ -173,10 +173,14 @@
     }
 
     .cf-deck-count.is-complete {
-        background: transparent !important;
-        color: var(--accent-mint) !important;
+        background: transparent;
         font-weight: 700;
         padding: 0;
+    }
+
+    /* Beats the colour of the active deck's count */
+    .cf-deck-btn .cf-deck-count.is-complete {
+        color: var(--accent-mint);
     }
 
     /* STAGE HEADER & TOPICS */
@@ -421,7 +425,8 @@
         font-weight: 500;
         color: var(--text-primary);
         line-height: 1.55;
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
     }
 
     .cf-card-answer.is-hotkey {

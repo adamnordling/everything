@@ -5,10 +5,6 @@
         font-family: var(--font-sans);
     }
 
-    .sb-studio [hidden] {
-        display: none !important;
-    }
-
     .sb-pane {
         display: flex;
         flex-direction: column;

@@ -4,10 +4,6 @@
         font-family: var(--font-sans);
     }
 
-    .rp-studio [hidden] {
-        display: none !important;
-    }
-
     .rp-panel,
     .rp-card {
         position: relative;

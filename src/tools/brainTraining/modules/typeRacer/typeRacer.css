@@ -120,7 +120,8 @@
         line-height: 1.7;
         letter-spacing: 0.01em;
         color: var(--text-muted);
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: anywhere;
         user-select: none;
         max-height: 180px;
         overflow-y: auto;
