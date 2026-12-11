@@ -12,7 +12,8 @@ import {
     normalise,
     pool,
     similarArtists,
-    similarSongs
+    similarSongs,
+    spotifyId
 } from './api';
 import { MAX_SEEDS, type Query, fromYouTube, linkKind, parseFile, parseLine } from './parse';
 import { type Ranked, rank, rankArtists } from './rank';
@@ -90,6 +91,8 @@ export function initSongFinder(view: HTMLElement): void {
     const perArtist = req<HTMLSelectElement>('#sf-per-artist', view);
     const discovery = req<HTMLInputElement>('#sf-discovery', view);
     const tools = req('#sf-result-tools', view);
+    const quick = req<HTMLInputElement>('#sf-quick', view);
+    const unhideBtn = req<HTMLButtonElement>('#sf-unhide', view);
 
     /** Similar songs already fetched, by style and song. */
     const cache = new Map<string, Recommendation[]>();
@@ -98,6 +101,9 @@ export function initSongFinder(view: HTMLElement): void {
     let shown = PAGE;
     let busy = false;
     let searched = false;
+    /** What adding reported, kept on screen after the search that follows it. */
+    let note = '';
+    const spotifyIds = new Map<string, string>();
 
     const save = (): void => {
         writeJson(STORAGE_KEY, prefs);
@@ -117,7 +123,7 @@ export function initSongFinder(view: HTMLElement): void {
                 const c = chosen(s);
                 const options =
                     s.choices.length > 1
-                        ? `<select data-seed="${s.id}" aria-label="Other matches for ${esc(c.title)}">${s.choices
+                        ? `<select class="select-studio" data-seed="${s.id}" aria-label="Other matches for ${esc(c.title)}">${s.choices
                               .map((o, i) => `<option value="${String(i)}"${i === s.picked ? ' selected' : ''}>${esc(o.title)} · ${esc(o.artist)}${o.release ? ` · ${esc(o.release)}` : ''}</option>`)
                               .join('')}</select>`
                         : '';
@@ -170,8 +176,13 @@ export function initSongFinder(view: HTMLElement): void {
         busy = false;
         save();
         renderSeeds();
-        say([added ? `Added ${String(added)} song${added === 1 ? '' : 's'}.` : 'Nothing was added.', ...missed].join('\n'), added === 0);
-        if (added) input.value = '';
+        note = [added ? `Added ${String(added)} song${added === 1 ? '' : 's'}.` : 'Nothing was added.', ...missed].join('\n');
+        say(note, added === 0);
+        if (added) {
+            input.value = '';
+            quick.value = '';
+            void findAll();
+        }
     }
 
     /** One line of text becomes a lookup: a name, or a link to read first. */
@@ -202,8 +213,8 @@ export function initSongFinder(view: HTMLElement): void {
         return { items, extra: [...new Set(extra)] };
     }
 
-    function addFromInput(): void {
-        const text = input.value.trim();
+    function addFromInput(field: HTMLInputElement | HTMLTextAreaElement): void {
+        const text = field.value.trim();
         if (!text) {
             say('Type or paste some songs first.', true);
             return;
@@ -234,7 +245,9 @@ export function initSongFinder(view: HTMLElement): void {
     function renderResults(): void {
         const picks = prefs.seeds.map(s => ({ seed: chosen(s), recs: cache.get(`${prefs.style}:${chosen(s).mbid}`) ?? [] }));
         ranked = rank(picks, { discovery: prefs.discovery, perArtist: prefs.perArtist, hidden: new Set(prefs.hidden) });
-        tools.hidden = ranked.length === 0;
+        tools.hidden = !searched;
+        unhideBtn.hidden = prefs.hidden.length === 0;
+        unhideBtn.textContent = `Show ${String(prefs.hidden.length)} hidden again`;
 
         if (!searched) {
             results.innerHTML = '<p class="sf-empty">Add a few songs you like, then press <strong>Find similar songs</strong>. They come from what real listeners play in the same sessions.</p>';
@@ -245,7 +258,7 @@ export function initSongFinder(view: HTMLElement): void {
             ? `<p class="sf-note">No listening data for ${noData.map(esc).join(', ')}${prefs.style === 'recent' ? ' in the last six months: try “All time”' : ': too few listeners'}.</p>`
             : '';
         if (!ranked.length) {
-            results.innerHTML = `${warn}<p class="sf-empty">Nothing to show. Try “All time”, allow artists from your list, or add more songs.</p>`;
+            results.innerHTML = `${warn}<p class="sf-empty">Nothing to show. Try “All time”, allow artists from your list, show hidden songs again, or add more songs.</p>`;
             return;
         }
         results.innerHTML = `${warn}<ol class="sf-songs">${ranked
@@ -308,7 +321,9 @@ export function initSongFinder(view: HTMLElement): void {
         busy = false;
         renderSeeds();
         renderResults();
-        say(failed ? `${String(failed)} song${failed === 1 ? '' : 's'} could not be loaded: check your connection and press Update songs.` : '', failed > 0);
+        const failure = failed ? `${String(failed)} song${failed === 1 ? '' : 's'} could not be loaded: check your connection and press Update songs.` : '';
+        say([note, failure].filter(Boolean).join('\n'), failed > 0);
+        note = '';
 
         // Related artists are a bonus: they load after the songs and can fail quietly
         const wanted = prefs.seeds.filter(s => !artistCache.has(chosen(s).mbid));
@@ -321,11 +336,22 @@ export function initSongFinder(view: HTMLElement): void {
 
     // ---- events -----------------------------------------------------------------------------
 
-    req('#sf-add', view).addEventListener('click', addFromInput);
+    req('#sf-add', view).addEventListener('click', () => {
+        addFromInput(input);
+    });
+    req('#sf-quick-add', view).addEventListener('click', () => {
+        addFromInput(quick);
+    });
+    quick.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addFromInput(quick);
+        }
+    });
     input.addEventListener('keydown', e => {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
             e.preventDefault();
-            addFromInput();
+            addFromInput(input);
         }
     });
     req('#sf-pick', view).addEventListener('click', () => {
@@ -427,6 +453,50 @@ export function initSongFinder(view: HTMLElement): void {
         renderResults();
     });
 
+    // Hiding what is on screen makes the next-best songs take its place
+    req('#sf-refresh', view).addEventListener('click', () => {
+        const next = ranked.slice(0, shown).map(r => r.mbid);
+        if (!next.length) return;
+        prefs.hidden = [...new Set([...prefs.hidden, ...next])].slice(-1000);
+        shown = PAGE;
+        save();
+        renderResults();
+    });
+    unhideBtn.addEventListener('click', () => {
+        prefs.hidden = [];
+        shown = PAGE;
+        save();
+        renderResults();
+    });
+    /** Resolves Spotify track links for what is on screen; the second press copies them (a copy right after a wait can be refused). */
+    const spotifyBtn = req<HTMLButtonElement>('#sf-spotify', view);
+    spotifyBtn.addEventListener('click', () => {
+        const list = ranked.slice(0, shown);
+        const missing = list.filter(r => !spotifyIds.has(r.mbid));
+        if (!missing.length) {
+            const links = list.flatMap(r => {
+                const id = spotifyIds.get(r.mbid);
+                return id ? [`https://open.spotify.com/track/${id}`] : [];
+            });
+            if (!links.length) {
+                say('Spotify has none of these songs.', true);
+                return;
+            }
+            copyText(links.join('\n'), spotifyBtn);
+            say(`Copied ${String(links.length)} of ${String(list.length)} songs as Spotify links. In Spotify, open a playlist (or make a new one) and paste with Ctrl+V.`);
+            return;
+        }
+        spotifyBtn.disabled = true;
+        let done = 0;
+        void pool(missing, 4, async r => {
+            spotifyIds.set(r.mbid, await spotifyId(r).catch(() => ''));
+            done++;
+            say(`Finding songs on Spotify… ${String(done)} of ${String(missing.length)}`);
+        }).then(() => {
+            spotifyBtn.disabled = false;
+            say('Spotify links ready: press “Copy Spotify links” again to copy them.');
+        });
+    });
     req('#sf-copy', view).addEventListener('click', e => {
         copyText(ranked.slice(0, 100).map(r => `${r.artist} - ${r.title}`).join('\n'), e.currentTarget as HTMLElement);
     });

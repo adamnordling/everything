@@ -136,6 +136,13 @@ export async function similarArtists(song: Candidate): Promise<SimilarArtist[]> 
         .filter(a => a.name);
 }
 
+/** The Spotify track id for a song, or '' when Spotify has no match. */
+export async function spotifyId(song: Candidate): Promise<string> {
+    const params = new URLSearchParams({ artist_name: song.artist, track_name: song.title, release_name: song.release });
+    const ids = rows(await getJson(`${LABS}/spotify-id-from-metadata/json?${params.toString()}`))[0]?.['spotify_track_ids'];
+    return Array.isArray(ids) ? str(ids[0]) : '';
+}
+
 /** A song's title (and channel or artist) from a Spotify or YouTube link. */
 export async function fromLink(url: string, kind: 'spotify' | 'youtube'): Promise<{ title: string; author: string }> {
     const endpoint =

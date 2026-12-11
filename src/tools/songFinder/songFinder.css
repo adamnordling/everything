@@ -176,10 +176,13 @@
 
     .sf-result-tools {
         display: flex;
-        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
     }
 
     .sf-result-tools[hidden],
+    .sf-result-tools [hidden],
     .sf-artists[hidden] {
         display: none;
     }
@@ -187,16 +190,54 @@
     .sf-controls {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 16px;
-        color: var(--text-muted);
-        font-size: 0.78rem;
+        align-items: flex-end;
+        gap: 10px 16px;
+        padding: 10px 12px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        background: var(--bg-inner-glass);
     }
 
-    .sf-controls label {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
+    .sf-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .sf-field span {
+        color: var(--text-muted);
+        font-size: max(0.7rem, var(--fs-min, 0px));
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .sf-controls .feature-toggle-label {
+        align-self: center;
+    }
+
+    .sf-quick {
+        display: flex;
+        gap: 8px;
+    }
+
+    .sf-quick .handbook-input {
+        flex: 1;
+    }
+
+    .sf-many summary {
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        cursor: pointer;
+    }
+
+    .sf-many[open] summary {
+        margin-bottom: 10px;
+    }
+
+    .sf-many > * + * {
+        margin-top: 10px;
     }
 
     .sf-empty {
