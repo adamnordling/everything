@@ -150,7 +150,7 @@
 
     /* WATER TRACKER */
     .water-agenda-item {
-        min-height: 118px;
+        min-height: 100px;
         contain: layout;
     }
 
@@ -158,54 +158,69 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        font-size: max(0.74rem, var(--fs-min, 0px));
+        font-size: max(0.72rem, var(--fs-min, 0px));
+        font-weight: 600;
         color: var(--text-muted);
     }
 
+    /* Underlined and borderless, like the time converter fields */
     .water-goal-input {
-        width: 52px;
-        padding: 3px 5px;
+        width: 34px;
+        height: 24px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--border-subtle);
+        border-radius: 0;
+        color: var(--text-primary);
         text-align: center;
-        font-family: var(--font-mono);
-        font-size: max(0.74rem, var(--fs-min, 0px));
+        font-size: max(0.75rem, var(--fs-min, 0px));
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        appearance: textfield;
     }
 
-    .water-unit-text,
-    .water-oz-hint {
-        font-family: var(--font-mono);
-        font-size: max(0.7rem, var(--fs-min, 0px));
+    .water-goal-input::-webkit-inner-spin-button {
+        appearance: none;
+    }
+
+    .water-goal-input:focus {
+        border-bottom-color: var(--text-primary);
     }
 
     .water-actions-row {
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 10px;
+        gap: 12px;
+        padding: 0 6px;
+        margin-bottom: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
     }
 
-    .water-pour-group,
-    .water-util-group {
-        display: flex;
-        align-items: center;
-        gap: 5px;
+    .water-progress {
+        margin-right: auto;
+        color: var(--text-secondary);
     }
 
-    .water-pour-btn.active {
-        background: rgba(255, 255, 255, 0.16);
-        border-color: var(--border-bold);
-        color: var(--text-primary);
-    }
-
-    .water-progress-pill {
-        font-family: var(--font-mono);
-        font-size: max(0.7rem, var(--fs-min, 0px));
-    }
-
-    .water-progress-pill.is-complete {
-        background: rgba(52, 211, 153, 0.16);
+    .water-progress.is-complete {
         color: var(--accent-mint);
+    }
+
+    .water-text-btn {
+        height: 28px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        color: var(--text-primary);
+        font: inherit;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .water-text-btn:hover {
+        text-decoration: underline;
     }
 
     .water-glasses-grid {

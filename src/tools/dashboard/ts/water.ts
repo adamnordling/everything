@@ -2,6 +2,7 @@ import { readJson, writeJson } from '../../../core/storage';
 
 const WATER_STORAGE_KEY = 'everything:water:v1';
 const DISPLAY_GLASS_COUNT = 8;
+const MAX_ML = 10000; // caps both the goal and the day's total
 
 interface WaterState {
     date: string;
@@ -51,12 +52,10 @@ function buildGlassSvg(fillPct: number, glassIdx: number, isGoalDone: boolean): 
 
 export function initWater(): () => void {
     const goalInput = document.getElementById('water-goal-input') as HTMLInputElement | null;
-    const ozHint = document.getElementById('water-oz-hint');
     const progressBadge = document.getElementById('water-progress-badge');
     const btn330 = document.getElementById('water-add-330');
     const btn500 = document.getElementById('water-add-500');
     const undoBtn = document.getElementById('water-undo-btn');
-    const resetBtn = document.getElementById('water-reset-btn');
     const glassesGrid = document.getElementById('water-glasses-grid');
 
     const loadState = (): WaterState => {
@@ -67,7 +66,7 @@ export function initWater(): () => void {
         const rec = parsed as Partial<WaterState>;
         const goalMl =
             typeof rec.goalMl === 'number' && Number.isFinite(rec.goalMl)
-                ? Math.max(500, Math.min(10000, rec.goalMl))
+                ? Math.max(500, Math.min(MAX_ML, rec.goalMl))
                 : 4000;
         const pours =
             rec.date === today && Array.isArray(rec.pours)
@@ -91,19 +90,21 @@ export function initWater(): () => void {
         }
     };
 
+    const formatGoal = (): string => {
+        const liters = state.goalMl / 1000;
+        return liters.toFixed(liters % 1 === 0 ? 1 : 2);
+    };
+
     const render = (): void => {
         syncMidnightReset();
 
         const consumedMl = state.pours.reduce((sum, ml) => sum + ml, 0);
         const goalLiters = state.goalMl / 1000;
         const consumedLiters = consumedMl / 1000;
-        const oz = Math.round(goalLiters * 33.814);
         const isGoalDone = consumedMl >= state.goalMl;
 
-        if (goalInput && document.activeElement !== goalInput) {
-            goalInput.value = goalLiters.toFixed(goalLiters % 1 === 0 ? 1 : 2);
-        }
-        if (ozHint) ozHint.textContent = `(${oz} oz)`;
+        if (goalInput && document.activeElement !== goalInput) goalInput.value = formatGoal();
+        if (undoBtn) undoBtn.hidden = state.pours.length === 0;
 
         if (progressBadge) {
             progressBadge.textContent = isGoalDone
@@ -114,6 +115,7 @@ export function initWater(): () => void {
 
         if (!glassesGrid) return;
         const unitMl = state.goalMl / DISPLAY_GLASS_COUNT;
+        const pourMl = Math.ceil(unitMl);
         glassesGrid.innerHTML = '';
 
         // In-memory container: renders all 8 glasses in 1 DOM operation
@@ -137,11 +139,11 @@ export function initWater(): () => void {
             btn.addEventListener('click', (): void => {
                 if (pct >= 100 && state.pours.length > 0) {
                     state.pours.pop();
+                    persist();
+                    render();
                 } else {
-                    state.pours.push(Math.round(unitMl));
+                    addPour(pourMl);
                 }
-                persist();
-                render();
             });
 
             fragment.appendChild(btn);
@@ -152,7 +154,9 @@ export function initWater(): () => void {
 
     const addPour = (ml: number): void => {
         syncMidnightReset();
-        state.pours.push(ml);
+        const room = MAX_ML - state.pours.reduce((sum, pour) => sum + pour, 0);
+        if (room <= 0) return;
+        state.pours.push(Math.min(ml, room));
         persist();
         render();
     };
@@ -172,19 +176,14 @@ export function initWater(): () => void {
         render();
     });
 
-    resetBtn?.addEventListener('click', (): void => {
-        if (state.pours.length === 0) return;
-        state.pours = [];
-        persist();
-        render();
-    });
-
     goalInput?.addEventListener('change', (): void => {
         const val = parseFloat(goalInput.value);
-        if (!Number.isFinite(val)) return;
-        const clampedL = Math.max(0.5, Math.min(10, val));
-        state.goalMl = Math.round(clampedL * 1000);
-        persist();
+        if (Number.isFinite(val)) {
+            state.goalMl = Math.round(Math.max(500, Math.min(MAX_ML, val * 1000)));
+            persist();
+        }
+        // Written even while focused, so an out-of-range entry never stays on screen
+        goalInput.value = formatGoal();
         render();
     });
 

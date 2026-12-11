@@ -16,7 +16,7 @@ Local-first developer & system utility suite. Built with pure TypeScript, native
 
 Everything is split into high-performance, single-purpose workstation modules:
 
-- Frameless Dashboard: Real-time chronometry (Unix epoch, solar horizon, DST), adaptive timezone converter, hardware telemetry HUD, Swedish calendar with verified name days and red days, live Open-Meteo weather, and tech news (Hacker News, Hugging Face papers, dev.to) with inline comments.
+- Frameless Dashboard: Real-time chronometry (Unix epoch, solar horizon, DST), adaptive timezone converter, hardware telemetry HUD, Swedish calendar with verified name days and red days, live Open-Meteo weather, and tech news (Hacker News, Hugging Face papers, Lemmy) with inline comments.
 - Brain Training: 9-stage daily cognitive and motor circuit training (Zetamac math, UFOV Flash Focus, Dual N-Back, Spatial Grid memory, Stroop inhibition, CNS Reaction PVT, Wordle, Aim Precision, and TypeRacer Pro).
 - Coding Flashcards: Visual flashcards for Vim/Neovim, Chromium shortcuts, Windows hotkeys, Linux terminal commands, CS fundamentals, AppSec, and AI engineering.
 - Project Scaffolder: Cross-stack project scaffolder, dual-bundle library generator, IDE benchmark/debloat hub, and code comment hygiene studio.
@@ -163,3 +163,39 @@ check naming for every tool adn everything - does it suit it? Will an user under
 apk calculator systembolaget lol
 
 news on mobile cant read it scroll properly
+
+Remove excerpt, only ai hugging face summary on news ✔️
+Dev.to news so weird? Use something else?✔️
+Fix water, över 10l bug. Ta bort x? Fixa containers idk
+Hide deadlines och tasks mobile?
+Timw converter tillbaks?
+Speed benchmark fit mobile 2 row
+Ha allt normalt, på dashboard så ska hemknappen istället göra så att du visar mer eller mindre grejer. Standard start är mindre!
+
+Kunna välja settings vad man väljer, så man gör sin egen dashboard hur man vill.
+Tid och dag och session centered middle mobile
+Guide; want to change how dashboard exist? Add or remove things.
+Klicka knappen till höger ger dig en setting choices som liknande våran export modal
+Dubbelkolla så backup funkar perfekt
+Ambient bakgrund bugg när jag går ut och in från appen? Blir en svart blå bakgrund typ
+Settings choices; kunna ha en stor väder , mellan eller mindre
+Samma för mkt annat eller bara gömma de överhuvudtaget
+Hover på ip is överdriven på mobile och kan hovera utanför och de funkar fortfarande
+
+Varje tool mobile fixes, favicln Bästa exempel
+About mobile fix
+Linux optimization? Linux different tierlist?
+Mobile optimization?
+Windows fixa dns test proper. Vadå current? Man vill ju checka detta och kanske låt den gå mer än några minuter och gör den supersäker så vi verkligen vet vilken dns vi ska använda och sen kanske ett script att ändra dns på ditt nätverk
+Ge detta dna testet också som tips under real dns test och förklara varför det kan vara mer accurate än browser
+
+Och varför är mullvad ens med om det inte finns?
+Gå igenom hela windows, saknas något? Cleaning bättre Uninstaller? Något annat?
+Spara collapse elr inte på windows i localstorage
+Lägg in activate mas windows när du är klar
+
+....
+Prettier/eslint för css? 12px grejen? Beavercheck? Bättre sidor än beavercheck?
+Kolla ihaveadhd claude MD, Fixa din claude md
+Ctx7 npx vs find docs?
+Import json ska funka med copy paste, dynamic ska funka för vissa bara sen inte röra andra men kan ha errors med!

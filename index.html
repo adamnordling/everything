@@ -1096,7 +1096,7 @@
                                             <input
                                                 type="number"
                                                 id="water-goal-input"
-                                                class="input-field water-goal-input"
+                                                class="water-goal-input"
                                                 min="0.5"
                                                 max="10"
                                                 step="0.25"
@@ -1104,48 +1104,20 @@
                                                 aria-label="Daily water goal in liters"
                                             />
                                             <span class="water-unit-text">L</span>
-                                            <span class="water-oz-hint" id="water-oz-hint">(135 oz)</span>
                                         </div>
                                     </div>
 
                                     <div class="water-actions-row">
-                                        <div class="water-pour-group">
-                                            <button
-                                                type="button"
-                                                class="btn-action-pill water-pour-btn"
-                                                id="water-add-330"
-                                            >
-                                                + 0.33L
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class="btn-action-pill water-pour-btn"
-                                                id="water-add-500"
-                                            >
-                                                + 0.50L
-                                            </button>
-                                        </div>
-                                        <div class="water-util-group">
-                                            <span class="pill-badge water-progress-pill" id="water-progress-badge"
-                                                >0.00 / 4.00 L</span
-                                            >
-                                            <button
-                                                type="button"
-                                                class="btn-text-link"
-                                                id="water-undo-btn"
-                                                title="Undo last glass"
-                                            >
-                                                Undo
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class="icon-action-btn btn-delete"
-                                                id="water-reset-btn"
-                                                title="Reset today's water"
-                                            >
-                                                &times;
-                                            </button>
-                                        </div>
+                                        <span class="water-progress" id="water-progress-badge">0.00 / 4.00 L</span>
+                                        <button type="button" class="water-text-btn" id="water-undo-btn" hidden>
+                                            Undo
+                                        </button>
+                                        <button type="button" class="water-text-btn" id="water-add-330">
+                                            +0.33 L
+                                        </button>
+                                        <button type="button" class="water-text-btn" id="water-add-500">
+                                            +0.50 L
+                                        </button>
                                     </div>
 
                                     <div class="water-glasses-grid" id="water-glasses-grid"></div>
