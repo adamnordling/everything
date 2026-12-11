@@ -1,0 +1,186 @@
+<div class="winopt-container wo-section-anchor" id="lo-section-specs">
+    <!-- FLOATING RIGHT QUICK-JUMP RAIL (Desktop) -->
+    <nav class="wo-side-rail" aria-label="Linux Optimization quick jump">
+        <div class="wo-rail-title font-mono">STEPS</div>
+        <button type="button" class="wo-rail-btn is-in-view" data-wo-jump="specs">
+            <span class="wo-rail-num font-mono">00</span>
+            <span class="wo-rail-label">PC</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-1">
+            <span class="wo-rail-num font-mono">01</span>
+            <span class="wo-rail-label">Files</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-2">
+            <span class="wo-rail-num font-mono">02</span>
+            <span class="wo-rail-label">BIOS</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-3">
+            <span class="wo-rail-num font-mono">03</span>
+            <span class="wo-rail-label">Install</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-4">
+            <span class="wo-rail-num font-mono">04</span>
+            <span class="wo-rail-label">Drivers</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-5">
+            <span class="wo-rail-num font-mono">05</span>
+            <span class="wo-rail-label">Apps</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-6">
+            <span class="wo-rail-num font-mono">06</span>
+            <span class="wo-rail-label">Tweaks</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-7">
+            <span class="wo-rail-num font-mono">07</span>
+            <span class="wo-rail-label">Desktop</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-8">
+            <span class="wo-rail-num font-mono">08</span>
+            <span class="wo-rail-label">Cleanup</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-9">
+            <span class="wo-rail-num font-mono">09</span>
+            <span class="wo-rail-label">Finish</span>
+        </button>
+        <button type="button" class="wo-rail-btn wo-rail-top" id="lo-rail-top-btn" title="Back to Top">
+            <span class="wo-rail-num font-mono">↑</span>
+            <span class="wo-rail-label">Top</span>
+        </button>
+    </nav>
+
+    <div class="winopt-hero tool-head">
+        <div>
+            <h1>Linux Optimization</h1>
+            <p class="tool-sub">
+                Pick a distro or scan the one you have, then follow the steps in order: back up, set the BIOS, install,
+                add drivers and apps, tune, clean up and back up. Commands are matched to your distro and hardware.
+            </p>
+        </div>
+    </div>
+
+    <nav class="wo-jump-pills" aria-label="Jump to a step">
+        <button type="button" class="preset-chip-btn" data-wo-jump="specs">0 · PC</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-1">1 · Files</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-2">2 · BIOS</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-3">3 · Install</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-4">4 · Drivers</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-5">5 · Apps</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-6">6 · Tweaks</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-7">7 · Desktop</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-8">8 · Cleanup</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-9">9 · Finish</button>
+    </nav>
+
+    <div class="card spec-scanner-card">
+        <div class="wo-head">
+            <h2>Scan your PC</h2>
+            <p>Already running Linux? The scan fills in your setup. It stays in your browser.</p>
+        </div>
+        <ol class="ordered-step-list">
+            <li>Press <strong>Copy scan</strong> below.</li>
+            <li>Open a terminal, usually <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>.</li>
+            <li>
+                Paste with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> and press <kbd>Enter</kbd>. It only reads
+                information and needs no <code>sudo</code>.
+            </li>
+            <li>Paste the result line into the field under the command.</li>
+        </ol>
+        <p class="wo-note">Not on Linux yet? Skip the scan and choose below.</p>
+        <div id="lo-scan-mount"></div>
+        <div class="spec-paste-bar">
+            <input
+                type="text"
+                id="lo-spec-paste-input"
+                class="spec-paste-field"
+                aria-label="Scan result"
+                placeholder="Paste the scan result here"
+            />
+            <button type="button" id="lo-spec-parse-btn" class="btn-action-pill">Apply</button>
+        </div>
+        <p class="wo-note" id="lo-spec-parse-status" role="status"></p>
+    </div>
+
+    <div class="card spec-scanner-card">
+        <div class="wo-head">
+            <h2>Your setup</h2>
+            <p>Check what the scan filled in, or set it by hand; the steps below follow these choices.</p>
+        </div>
+        <div class="winopt-profile-selectors" id="lo-selectors"></div>
+        <div class="wo-row">
+            <strong class="wo-step-title">What the scan found</strong>
+            <div class="exact-setup-actions">
+                <button type="button" class="btn-action-pill" id="lo-exact-copy-btn">Copy</button>
+                <button type="button" class="btn-action-pill" id="lo-exact-clear-btn">Clear</button>
+            </div>
+        </div>
+        <div class="exact-setup-grid" id="lo-specs-list"></div>
+    </div>
+
+    <div id="lo-advisory-banner" class="advisory-container"></div>
+
+    <div class="winopt-steps-grid">
+        <section class="card winopt-step-card wo-section-anchor" id="lo-section-phase-1">
+            <div class="wo-head">
+                <h2>Back up and download</h2>
+                <p>Installing can erase the drive, so save your files before anything else.</p>
+            </div>
+            <div class="wo-body" id="lo-prepare-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="lo-section-phase-2">
+            <div class="wo-head">
+                <h2>BIOS and firmware</h2>
+                <p>A few settings decide whether the installer starts and sees your drive.</p>
+            </div>
+            <div class="wo-body" id="lo-firmware-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="lo-section-phase-3">
+            <div class="wo-head">
+                <h2>Install</h2>
+                <p>Already installed? Skip to drivers.</p>
+            </div>
+            <div class="wo-body" id="lo-install-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="lo-section-phase-4">
+            <div class="wo-head">
+                <h2>Updates and drivers</h2>
+                <p>Update first, then add only what your hardware needs.</p>
+            </div>
+            <div class="wo-body" id="lo-drivers-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="lo-section-phase-5">
+            <div class="wo-head">
+                <h2>Apps</h2>
+                <p>Install from your distro or Flathub, not from random download pages.</p>
+            </div>
+            <div class="wo-body" id="lo-apps-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="lo-section-phase-6">
+            <div class="wo-head">
+                <h2>System tweaks</h2>
+                <p>Optional, and only ones that make a real difference. Each says how to undo it.</p>
+            </div>
+            <div class="wo-body" id="lo-tweaks-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="lo-section-phase-7">
+            <div class="wo-head">
+                <h2>Desktop settings</h2>
+                <p>The settings people most often miss.</p>
+            </div>
+            <div class="wo-body" id="lo-desktop-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="lo-section-phase-8">
+            <div class="wo-head">
+                <h2>Clean up</h2>
+                <p>Every few months is plenty.</p>
+            </div>
+            <div class="wo-body" id="lo-cleanup-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="lo-section-phase-9">
+            <div class="wo-head">
+                <h2>Snapshots and backup</h2>
+                <p>Make sure you can get back to a working system.</p>
+            </div>
+            <div class="wo-body" id="lo-finish-mount"></div>
+        </section>
+    </div>
+</div>
