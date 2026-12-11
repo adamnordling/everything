@@ -17,6 +17,7 @@ const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<Mount>> = {
     'yt-dlp-command-builder': () => import('../tools/ytDlpCommandBuilder/index').then(m => m.initYtDlpCommandBuilder),
     'linux-optimization': () => import('../tools/linuxOptimization/index').then(m => m.initLinuxOptimization),
     'phone-optimization': () => import('../tools/phoneOptimization/index').then(m => m.initPhoneOptimization),
+    'song-finder': () => import('../tools/songFinder/index').then(m => m.initSongFinder),
     'app-optimization': () => import('../tools/appOptimization/index').then(m => m.initAppOptimization),
     'tv-optimization': () => import('../tools/tvOptimization/index').then(m => m.initTvOptimization),
     'windows-optimization': () => import('../tools/windowsOptimization/index').then(m => m.initWindowsOptimization),

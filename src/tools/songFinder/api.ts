@@ -1,0 +1,148 @@
+// Public, key-free sources: ListenBrainz labs (matching and "listeners also play"), plus the oEmbed
+// endpoints Spotify and YouTube publish for links.
+import type { Query } from './parse';
+
+const LABS = 'https://labs.api.listenbrainz.org';
+
+/** What "similar" is measured over: how many days of listening sessions the data covers. */
+export const STYLES = {
+    all: { label: 'All time', algorithm: 'session_based_days_9000_session_300_contribution_5_threshold_15_limit_50_skip_30' },
+    years: {
+        label: 'Last few years',
+        algorithm: 'session_based_days_1500_session_300_contribution_5_threshold_15_limit_50_skip_30_top_n_listeners_1000'
+    },
+    recent: { label: 'Last 6 months', algorithm: 'session_based_days_180_session_300_contribution_5_threshold_15_limit_50_skip_30' }
+} as const;
+export type Style = keyof typeof STYLES;
+
+const ARTIST_ALGORITHM = STYLES.all.algorithm;
+
+export interface Candidate {
+    mbid: string;
+    title: string;
+    artist: string;
+    release: string;
+}
+
+export interface Recommendation extends Candidate {
+    score: number;
+    art: string;
+}
+
+export interface SimilarArtist {
+    mbid: string;
+    name: string;
+    score: number;
+}
+
+async function getJson(url: string): Promise<unknown> {
+    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`Request failed (${String(res.status)})`);
+    return res.json();
+}
+
+const rows = (data: unknown): Array<Record<string, unknown>> =>
+    Array.isArray(data) ? data.filter((r): r is Record<string, unknown> => typeof r === 'object' && r !== null) : [];
+
+const str = (value: unknown): string => (typeof value === 'string' ? value : '');
+
+/** Runs `fn` over `items`, a few at a time, keeping the order of the results. */
+export async function pool<T, R>(items: T[], size: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
+    const out: R[] = new Array<R>(items.length);
+    let next = 0;
+    const worker = async (): Promise<void> => {
+        while (next < items.length) {
+            const i = next++;
+            out[i] = await fn(items[i] as T, i);
+        }
+    };
+    await Promise.all(Array.from({ length: Math.min(size, items.length) }, worker));
+    return out;
+}
+
+/** Lowercase, accent-free, letters and digits only, so "Nights (Remastered)" and "nights" can match. */
+export function normalise(text: string): string {
+    return text
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .toLowerCase()
+        .replace(/\(.*?\)|\[.*?\]/g, '')
+        .replace(/[^a-z0-9]+/g, '');
+}
+
+/** The lead artist of "A feat. B", "A & B" or "A, B". */
+export const leadArtist = (credit: string): string =>
+    normalise(credit.split(/\s+(?:feat\.?|ft\.?|featuring|with|&|x)\s+|,\s*/i)[0] ?? credit);
+
+/** Best matches for a name, closest first. A title alone is ambiguous, so several come back. */
+export async function findSongs(query: Query): Promise<Candidate[]> {
+    const text = `${query.artist} ${query.title}`.trim();
+    const found = rows(await getJson(`${LABS}/recording-search/json?query=${encodeURIComponent(text)}`)).map(r => ({
+        mbid: str(r['recording_mbid']),
+        title: str(r['recording_name']),
+        artist: str(r['artist_credit_name']),
+        release: str(r['release_name'])
+    }));
+    const wantTitle = normalise(query.title);
+    const wantArtist = leadArtist(query.artist);
+    const closeness = (c: Candidate): number =>
+        (normalise(c.title) === wantTitle ? 2 : 0) + (wantArtist && leadArtist(c.artist) === wantArtist ? 2 : 0);
+
+    const seen = new Set<string>();
+    return found
+        .filter(c => c.mbid && c.title)
+        .map((c, i) => ({ c, i }))
+        .sort((a, b) => closeness(b.c) - closeness(a.c) || a.i - b.i)
+        .map(({ c }) => c)
+        .filter(c => {
+            const key = `${leadArtist(c.artist)}|${normalise(c.title)}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        })
+        .slice(0, 6);
+}
+
+const artUrl = (release: string, id: number): string =>
+    release && id ? `https://archive.org/download/mbid-${release}/mbid-${release}-${String(id)}_thumb250.jpg` : '';
+
+/** Songs that people who play this one also play, with how strongly. */
+export async function similarSongs(mbid: string, style: Style): Promise<Recommendation[]> {
+    const url = `${LABS}/similar-recordings/json?recording_mbids=${mbid}&algorithm=${STYLES[style].algorithm}`;
+    return rows(await getJson(url))
+        .map(r => ({
+            mbid: str(r['recording_mbid']),
+            title: str(r['recording_name']),
+            artist: str(r['artist_credit_name']),
+            release: str(r['release_name']),
+            score: typeof r['score'] === 'number' ? r['score'] : 0,
+            art: artUrl(str(r['caa_release_mbid']), typeof r['caa_id'] === 'number' ? r['caa_id'] : 0)
+        }))
+        .filter(r => r.mbid && r.title);
+}
+
+/** The MusicBrainz id of a song's artist, which the similar-artist data is keyed on. */
+async function artistId(song: Candidate): Promise<string> {
+    const url = `${LABS}/acr-lookup/json?artist_credit_name=${encodeURIComponent(song.artist)}&recording_name=${encodeURIComponent(song.title)}`;
+    const ids = rows(await getJson(url))[0]?.['artist_mbids'];
+    return Array.isArray(ids) ? str(ids[0]) : '';
+}
+
+export async function similarArtists(song: Candidate): Promise<SimilarArtist[]> {
+    const id = await artistId(song);
+    if (!id) return [];
+    return rows(await getJson(`${LABS}/similar-artists/json?artist_mbids=${id}&algorithm=${ARTIST_ALGORITHM}`))
+        .map(r => ({ mbid: str(r['artist_mbid']), name: str(r['name']), score: typeof r['score'] === 'number' ? r['score'] : 0 }))
+        .filter(a => a.name);
+}
+
+/** A song's title (and channel or artist) from a Spotify or YouTube link. */
+export async function fromLink(url: string, kind: 'spotify' | 'youtube'): Promise<{ title: string; author: string }> {
+    const endpoint =
+        kind === 'spotify'
+            ? `https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`
+            : `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`;
+    const data = await getJson(endpoint);
+    const record = typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : {};
+    return { title: str(record['title']), author: str(record['author_name']) };
+}

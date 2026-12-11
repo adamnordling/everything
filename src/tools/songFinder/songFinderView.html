@@ -1,0 +1,73 @@
+<div class="sf-studio">
+    <div class="card tool-head">
+        <div>
+            <h1>Song Finder</h1>
+            <p class="tool-sub">
+                Add songs you like and find more like them, from what real listeners play in the same sessions. No
+                AI-made music, no account.
+            </p>
+        </div>
+    </div>
+
+    <div class="sf-layout">
+        <section class="card sf-panel" aria-labelledby="sf-h-input">
+            <h2 id="sf-h-input">Songs you like</h2>
+            <div class="sf-input-wrap" id="sf-input-wrap">
+                <textarea
+                    id="sf-input"
+                    rows="5"
+                    spellcheck="false"
+                    aria-label="Songs you like"
+                    placeholder="One per line, for example:&#10;Frank Ocean - Nights&#10;Blinding Lights by The Weeknd&#10;https://www.youtube.com/watch?v=…"
+                ></textarea>
+            </div>
+            <div class="sf-actions">
+                <button type="button" class="btn-action-primary" id="sf-add">Add</button>
+                <button type="button" class="btn-action-pill" id="sf-pick">Import file</button>
+                <input type="file" id="sf-file" accept=".csv,.json,.txt" hidden />
+            </div>
+            <p class="sf-help">
+                Names, YouTube song links and Spotify song links work. For a whole playlist, import its CSV export or
+                your Spotify streaming-history file, or paste the names. Ctrl+Enter adds.
+            </p>
+            <p class="sf-status" id="sf-status" role="status"></p>
+            <ul class="sf-seeds" id="sf-seeds"></ul>
+            <div class="sf-actions">
+                <button type="button" class="btn-action-primary" id="sf-find" disabled>Find similar songs</button>
+                <button type="button" class="btn-text-link" id="sf-clear">Clear list</button>
+            </div>
+            <p class="sf-help">
+                Song names are sent to ListenBrainz (a public music database) to find matches. Nothing else leaves
+                your browser.
+            </p>
+        </section>
+
+        <section class="card sf-panel" aria-labelledby="sf-h-results">
+            <div class="sf-results-head">
+                <h2 id="sf-h-results">Songs you might like</h2>
+                <div class="sf-result-tools" id="sf-result-tools" hidden>
+                    <button type="button" class="btn-text-link" id="sf-copy">Copy list</button>
+                    <button type="button" class="btn-text-link" id="sf-csv">Download CSV</button>
+                </div>
+            </div>
+            <div class="sf-controls">
+                <label>Listening data <select id="sf-style"></select></label>
+                <label>
+                    Songs per artist
+                    <select id="sf-per-artist">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="5">5</option>
+                    </select>
+                </label>
+                <label class="sf-check">
+                    <input type="checkbox" id="sf-discovery" />
+                    Only new artists
+                </label>
+            </div>
+            <div id="sf-results"></div>
+            <div class="sf-artists" id="sf-artists" hidden></div>
+        </section>
+    </div>
+</div>
