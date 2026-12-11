@@ -1,0 +1,312 @@
+/* Dashboard grid and how its blocks are arranged on smaller screens */
+@layer layout {
+    /* Replaces the flex column every .view-panel gets */
+    #view-dashboard {
+        display: block;
+    }
+
+    /* UNIFIED 2-COLUMN DASHBOARD GRID */
+    .dashboard-stage-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 350px;
+        gap: 36px;
+        align-items: start;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .dash-stage-left {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .dash-duo-row {
+        display: grid;
+        gap: 28px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .hero-split-row {
+        grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.45fr);
+    }
+
+    .middle-split-row {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+
+    .dash-row-divider {
+        width: 100%;
+        height: 1px;
+        background-color: var(--line-layout);
+        position: relative;
+    }
+
+    .dash-row-divider::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 28px;
+        height: 1.5px;
+        background: var(--edge-tick);
+    }
+
+    /* RIGHT COLUMN: CONTIGUOUS AGENDA */
+    .dash-stage-right {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+        min-width: 0;
+        position: relative;
+    }
+
+    .agenda-item {
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line-layout);
+    }
+
+    .agenda-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .dash-block {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        position: relative;
+    }
+
+    .telemetry-block::before,
+    .weather-block::before,
+    .news-block::before,
+    .dash-stage-right::before {
+        content: '';
+        position: absolute;
+        top: -6px;
+        left: 0;
+        width: 22px;
+        height: 1.5px;
+        background: var(--edge-tick);
+        pointer-events: none;
+    }
+
+    .converter-stacked-module,
+    .telemetry-top-bar,
+    .metrics-quad,
+    .cal-footer-meta {
+        border-color: var(--line-layout);
+    }
+
+    @media (max-width: 1300px) {
+        .dashboard-stage-grid {
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 24px;
+        }
+        .hero-split-row,
+        .middle-split-row {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+    }
+
+    @media (max-width: 1024px) {
+        .dashboard-stage-grid {
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        .hero-split-row,
+        .middle-split-row {
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+    }
+
+    /* Phones and small tablets: one reordered column with the system tools folded away.
+       Keep in step with COMPACT_LAYOUT in core/dom.ts. */
+    @media (max-width: 899px) {
+        #view-dashboard {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        #view-dashboard .dashboard-stage-grid,
+        #view-dashboard .dash-stage-left,
+        #view-dashboard .dash-stage-right,
+        #view-dashboard .dash-duo-row,
+        #view-dashboard .clock-hero-block {
+            /* eslint-disable-next-line css/no-important -- must beat the single-column rules in print.css */
+            display: contents !important;
+        }
+
+        .dash-row-divider {
+            display: none;
+        }
+
+        /* eslint-disable css/no-important -- must beat the card box that print.css gives these blocks */
+        .weather-block,
+        .calendar-agenda-item {
+            padding-bottom: 14px !important;
+            border-bottom: 1px solid var(--line-layout) !important;
+        }
+
+        .telemetry-block {
+            padding-bottom: 10px !important;
+            border-bottom: none !important;
+        }
+        /* eslint-enable css/no-important */
+    }
+
+    /* Small tablets: a readable column instead of stretching across the screen */
+    @media (min-width: 769px) and (max-width: 899px) {
+        #view-dashboard {
+            width: 100%;
+            max-width: 760px;
+            margin-inline: auto;
+        }
+    }
+
+    /* Large tablets: calendar and agenda beside the rest, in the phone's order */
+    @media (min-width: 900px) and (max-width: 1024px),
+        (min-width: 1025px) and (max-width: 1366px) and (pointer: coarse) {
+        .dashboard-stage-grid {
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 24px;
+        }
+
+        .dash-stage-left {
+            gap: 16px;
+        }
+
+        /* Unwrapped so each block can be ordered on its own */
+        .hero-split-row,
+        .middle-split-row,
+        .clock-hero-block {
+            /* eslint-disable-next-line css/no-important -- must beat print.css on landscape pages */
+            display: contents !important;
+        }
+
+        .dash-row-divider {
+            display: none;
+        }
+
+        /* The clock stays first at the default order of 0; the dropdown button sits at 5 */
+        .year-progress-module,
+        .weather-block,
+        .news-block {
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line-layout);
+        }
+
+        .weather-block {
+            order: 1;
+        }
+
+        .news-block {
+            order: 2;
+            height: 420px;
+        }
+
+        .telemetry-block {
+            order: 6;
+        }
+
+        .telemetry-vertical-hud {
+            max-height: none;
+            overflow-y: visible;
+            -webkit-mask-image: none;
+            mask-image: none;
+        }
+    }
+
+    /* Deep links (/#water and friends) land below the mobile top bar */
+    .weather-block,
+    .news-block,
+    .calendar-agenda-item,
+    .agenda-item {
+        scroll-margin-top: 70px;
+    }
+}
+
+/* Adjusts the block stylesheets: same layer, and main.css loads this file after them */
+@layer tools {
+    @media (max-width: 1024px) {
+        .telemetry-vertical-hud {
+            max-height: none;
+            overflow-y: visible;
+            padding-right: 0;
+            padding-bottom: 0;
+            -webkit-mask-image: none;
+            mask-image: none;
+        }
+    }
+
+    @media (max-width: 899px) {
+        /* 1. CLOCK & PROGRESS */
+        .clock-top-bar,
+        .clock-ambient-stack {
+            order: 1;
+        }
+
+        .year-progress-module {
+            order: 1;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line-layout);
+        }
+
+        /* 2. ATMOSPHERE */
+        .weather-block {
+            order: 2;
+        }
+
+        /* 3. CALENDAR */
+        .calendar-agenda-item {
+            order: 3;
+        }
+
+        /* 4. DEADLINES, TASKS, WATER, ROUTINE */
+        .deadlines-agenda-item,
+        .tasks-agenda-item,
+        .water-agenda-item,
+        .habits-agenda-item {
+            order: 4;
+        }
+
+        /* 6. TELEMETRY HUD */
+        .telemetry-block {
+            order: 1;
+        }
+
+        /* TECH NEWS: between weather and calendar (same order as weather, later in the DOM).
+           Fixed height so the list scrolls and headlines never push the calendar down. */
+        .news-block {
+            order: 2;
+            height: max(380px, 75svh); /* most of the screen, so there is room to scroll inside */
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line-layout);
+        }
+
+        .news-list {
+            overscroll-behavior: auto;
+        }
+
+        /* Folded until a source is tapped: just the header and tabs */
+        .news-block.is-collapsed {
+            height: auto;
+            min-height: 0;
+        }
+
+        .news-block.is-collapsed .news-list,
+        .news-block.is-collapsed #news-refresh {
+            display: none;
+        }
+    }
+}

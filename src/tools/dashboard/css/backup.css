@@ -1,0 +1,226 @@
+/* Backup and restore dialog, on top of styles/layout/modals.css */
+@layer layout {
+    /* BACKUP MODAL */
+    .backup-modal {
+        max-width: 860px;
+        gap: 12px;
+        max-height: calc(100dvh - 32px);
+        overscroll-behavior: contain;
+    }
+
+    .backup-modal-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 20px;
+        min-height: 0;
+    }
+
+    .backup-controls,
+    .backup-preview-pane {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .backup-preview {
+        margin: 0;
+        flex: 1;
+        min-height: 220px;
+        max-height: 420px;
+        overflow: auto;
+        padding: 10px 12px;
+        background: var(--bg-inner-glass);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: max(0.7rem, var(--fs-min, 0px));
+        line-height: 1.5;
+        color: var(--text-secondary);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        overscroll-behavior: contain;
+        -webkit-user-select: text;
+        user-select: text;
+    }
+
+    .backup-footer {
+        gap: 8px;
+        align-items: center;
+    }
+
+    .backup-preview-btn {
+        display: none;
+    }
+
+    .backup-preview-backdrop {
+        z-index: 10001;
+    }
+
+    .backup-preview-backdrop .backup-preview {
+        max-height: none;
+    }
+
+    .backup-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 3px;
+        background: var(--bg-inner-glass);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+    }
+
+    .backup-tab {
+        background: transparent;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 0;
+        font-family: var(--font-sans);
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition:
+            background-color 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .backup-tab.active {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-primary);
+    }
+
+    .backup-guide {
+        margin: 0;
+        font-size: 0.75rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+    }
+
+    .backup-file-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .backup-file-row[hidden] {
+        display: none;
+    }
+
+    .backup-file-name {
+        font-size: max(0.74rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .backup-list-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .backup-group-list {
+        display: flex;
+        flex-direction: column;
+        max-height: 260px;
+        overflow-y: auto;
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        overscroll-behavior: contain;
+    }
+
+    .backup-group-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid var(--border-subtle);
+        transition: background-color 0.15s ease;
+    }
+
+    .backup-group-row:last-child {
+        border-bottom: none;
+    }
+
+    .backup-group-row:hover {
+        background: var(--bg-hover);
+    }
+
+    .backup-group-row input {
+        accent-color: var(--accent-brand);
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+    }
+
+    .backup-group-row:has(input:disabled) {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .backup-group-text {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+    }
+
+    .backup-group-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .backup-group-desc {
+        font-size: max(0.7rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    .backup-status {
+        margin: 0;
+        min-height: 0;
+        font-size: max(0.74rem, var(--fs-min, 0px));
+        color: var(--text-secondary);
+    }
+
+    .backup-status:empty {
+        display: none;
+    }
+
+    .backup-status.is-error {
+        color: #f87171;
+    }
+
+    @media (max-width: 768px) {
+        /* BACKUP MODAL (MOBILE): single column, preview moves to its own overlay */
+        .backup-modal-body {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .backup-preview-pane {
+            display: none;
+        }
+
+        .backup-preview-btn {
+            display: inline-flex;
+        }
+
+        .backup-footer {
+            justify-content: space-between;
+        }
+
+        .backup-group-list {
+            max-height: 38dvh;
+        }
+
+        .backup-modal {
+            padding: 16px;
+            max-height: calc(100dvh - 24px);
+        }
+    }
+}

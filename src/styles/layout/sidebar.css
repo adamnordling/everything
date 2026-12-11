@@ -1,0 +1,238 @@
+/* Sidebar, tool navigation and the mobile drawer */
+@layer layout {
+    /* BACKDROP */
+    .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(6, 11, 24, 0.4);
+        z-index: 998;
+        pointer-events: none;
+    }
+
+    .sidebar-backdrop.active {
+        display: block;
+        pointer-events: auto;
+        touch-action: none;
+    }
+
+    /* SIDEBAR */
+    .app-sidebar {
+        width: 250px;
+        background: var(--bg-sidebar);
+        border-right: 1px solid;
+        /* The line beside each tool, with longer fades: this one starts at the very top */
+        border-image: linear-gradient(transparent, var(--border-bold) 35%, var(--border-bold) 70%, transparent) 1;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        z-index: 999;
+        align-self: flex-start;
+    }
+
+    .sidebar-header {
+        padding: 24px 20px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .sidebar-nav {
+        flex: 1;
+        padding: 10px 14px 24px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        overscroll-behavior: contain;
+    }
+
+    /* Desktop: the sidebar stays put and only the tool list scrolls, fading out at the end */
+    @media (min-width: 1025px) {
+        .app-sidebar {
+            position: sticky;
+            top: 0;
+            align-self: stretch;
+            max-height: 100dvh;
+            contain: size; /* the tool list must not make the page taller */
+        }
+
+        .sidebar-nav {
+            min-height: 0;
+            overflow-y: auto;
+            padding-bottom: 48px;
+            scroll-padding-bottom: 48px;
+            /* The scrollbar takes about 10px of the right padding, so rows stay as wide as the search box */
+            padding-right: 4px;
+            scrollbar-gutter: stable;
+            scrollbar-width: thin;
+            scrollbar-color: transparent transparent;
+            -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+        }
+
+        .sidebar-nav:hover {
+            scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+        }
+
+        /* The list is a flex column, which would otherwise squeeze rows instead of scrolling */
+        .sidebar-nav > * {
+            flex-shrink: 0;
+        }
+    }
+
+    .nav-search {
+        margin: 6px 14px 0;
+        height: 38px; /* same box as a tool row */
+        box-sizing: border-box;
+        padding: 0 12px;
+        background: var(--bg-field);
+        border: 1px solid var(--line-layout);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font: inherit;
+        font-size: 0.86rem;
+        font-weight: 500;
+    }
+
+    /* Touch screens use 16px for typing, which made the hint look oversized */
+    .nav-search::placeholder {
+        font-size: 0.86rem;
+    }
+
+    .nav-search:focus {
+        border-color: var(--border-bold);
+        outline: none;
+    }
+
+    /* iOS zooms into inputs smaller than 16px */
+    @media (pointer: coarse) {
+        .nav-search {
+            font-size: 16px;
+        }
+    }
+
+    .nav-section-title {
+        font-size: max(0.7rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+        padding: 14px 12px 5px;
+        letter-spacing: 0.08em;
+        font-weight: 700;
+    }
+
+    .nav-section-title:first-child {
+        padding-top: 4px;
+    }
+
+    .nav-item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 0.86rem;
+        font-weight: 500;
+        cursor: pointer;
+        width: 100%;
+        text-align: left;
+        text-decoration: none;
+        transition:
+            background-color 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .nav-item:hover {
+        background-color: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .nav-item.active {
+        background: var(--accent-brand-subtle);
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .nav-item.active::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 2px;
+        height: 16px;
+        background: var(--edge-tick);
+        border-radius: 1px;
+    }
+
+    .nav-icon-badge {
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .mobile-drawer-close {
+        display: none;
+    }
+
+    @media (max-width: 1024px) {
+        .app-sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 280px;
+            max-width: 85vw;
+            height: 100vh;
+            height: 100dvh;
+            z-index: 1001;
+            transform: translateX(-100%);
+            /* Hidden while closed so Tab skips it; the delay lets the slide-out finish */
+            visibility: hidden;
+            transition:
+                transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0s 0.28s;
+            background-color: var(--bg-canvas);
+            background-image: var(--drawer-bg, none);
+            background-repeat: no-repeat;
+            background-position:
+                0 0,
+                0 0;
+            background-size:
+                100% 100%,
+                100vw 100vh; /* tint + snapshot of the ambient canvas, set on open */
+            border-right: none;
+        }
+        .app-sidebar.drawer-open {
+            visibility: visible;
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateX(0);
+            box-shadow: 10px 0 36px rgba(2, 6, 18, 0.45); /* soft falloff instead of a hard edge */
+        }
+        .sidebar-nav {
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+        .sidebar-nav::-webkit-scrollbar {
+            display: none;
+        }
+        .mobile-drawer-close {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-elevated);
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.4rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    }
+}
