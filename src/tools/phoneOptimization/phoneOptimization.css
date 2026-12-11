@@ -1,9 +1,139 @@
-/* Brand chips with logos; everything else is shared with the other optimization guides */
+/* Brand columns with their model lists; everything else is shared with the other optimization guides */
 @layer tools {
+    .po-columns {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: start;
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .po-column {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    /* The line under a make; it moves down with the list as that opens */
+    .po-cell {
+        border-bottom: 2px solid transparent;
+        transition: border-color 0.2s ease;
+    }
+
+    .po-cell:hover {
+        border-bottom-color: var(--border-bold);
+    }
+
+    .po-cell.is-active {
+        border-bottom-color: var(--text-primary);
+    }
+
+    .po-head,
+    .po-model {
+        width: 100%;
+        background: transparent;
+        border: 0;
+        color: var(--text-muted);
+        font-family: var(--font-sans);
+        font-size: 0.78rem;
+        cursor: pointer;
+    }
+
+    .po-head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 6px 0;
+        font-weight: 600;
+    }
+
+    .po-head:hover,
+    .po-cell.is-active .po-head {
+        color: var(--text-primary);
+    }
+
     .po-brand {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
+    }
+
+    .po-chosen {
+        color: var(--text-secondary);
+        font-weight: 400;
+    }
+
+    .po-chosen:empty {
+        display: none;
+    }
+
+    /* 0fr to 1fr animates to the list's own height */
+    .po-drop {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        transition:
+            grid-template-rows 0.25s ease,
+            visibility 0.25s;
+    }
+
+    .po-cell.is-open .po-drop {
+        grid-template-rows: 1fr;
+        visibility: visible;
+    }
+
+    .po-clip {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .po-models {
+        max-height: 320px;
+        overflow-y: auto;
+        padding-bottom: 6px;
+    }
+
+    .po-model {
+        display: block;
+        padding: 5px 4px;
+        text-align: center;
+    }
+
+    .po-model:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .po-model[aria-pressed='true'] {
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    /* The goals are not the ten-item grid of the distro finder */
+    #po-picker-mount > .lo-chips:first-child {
+        display: flex;
+    }
+
+    /* Two across: dissolve the columns and let an opened list push its row */
+    @media (max-width: 700px) {
+        .po-columns {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .po-column {
+            display: contents;
+        }
+
+        .po-cell {
+            order: var(--i);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .po-drop {
+            transition: none;
+        }
     }
 }

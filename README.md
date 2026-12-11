@@ -209,3 +209,6 @@ Remember your computer tool > what app u use? > settings, appdata, all that good
 wokrout routine, when how what sexercises preferences
 
 stpoify youtube api songs similar???
+
+App/programs optimization: bästa settings för discord, bästa för detta blbalba
+tv optimization
