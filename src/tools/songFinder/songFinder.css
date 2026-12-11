@@ -22,6 +22,7 @@
     .sf-panel h2 {
         margin: 0;
         font-size: 1rem;
+        line-height: 1.5;
     }
 
     .sf-input-wrap {
@@ -166,12 +167,17 @@
         color: var(--text-primary);
     }
 
+    /* Top-aligned, so the title stays level with "Songs you like" however tall the buttons are */
     .sf-results-head {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         gap: 8px;
+    }
+
+    .sf-results-head h2 {
+        line-height: 1.5;
     }
 
     .sf-playlist {
