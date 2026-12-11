@@ -361,5 +361,70 @@
         .sc-form > button {
             flex: 1;
         }
+
+        .sc-tab,
+        .sc-col {
+            gap: 16px;
+        }
+
+        /* Examples in two even columns; the two long ones get a row each */
+        #sc-calc-examples {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        #sc-calc-examples > :nth-child(3),
+        #sc-calc-examples > :nth-child(6) {
+            order: 1;
+            grid-column: 1 / -1;
+        }
+
+        #sc-sp-quick {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .sc-chip {
+            min-height: 34px;
+            padding-inline: 4px;
+        }
+
+        .sc-input {
+            font-size: 0.9rem;
+        }
+
+        .sc-area {
+            min-height: 110px;
+        }
+
+        .sc-area-lg {
+            min-height: 150px;
+        }
+
+        /* Name beside value keeps the details list half as tall */
+        .sc-row {
+            grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+            gap: 8px;
+            padding: 6px 0;
+            font-size: 0.76rem;
+        }
+
+        .sc-bin-row code {
+            gap: 4px 6px;
+            font-size: 0.74rem;
+        }
+
+        .sc-table-wrap {
+            max-height: 360px;
+        }
+
+        .sc-sheet {
+            max-height: none;
+        }
+
+        .sc-table th,
+        .sc-table td {
+            padding-inline: 6px;
+        }
     }
 }
