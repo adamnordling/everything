@@ -1,5 +1,5 @@
 @layer tools {
-    .cr-page {
+    .cr-studio {
         display: flex;
         flex-direction: column;
         gap: 16px;
