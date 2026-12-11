@@ -1,15 +1,16 @@
 /* =============================================================================
-   EVERYTHING SUITE — UNIVERSAL PRINT & PDF EXPORT STYLESHEET
-   Non-render-blocking via <link rel="stylesheet" href="/print.css" media="print" />
+   PRINT AND PDF: a plain ink-on-paper document
+   Deliberately outside every cascade layer: unlayered rules beat all layered ones,
+   whatever their specificity, so !important is only needed against inline styles.
    ============================================================================= */
 
 @page {
     size: A4;
-    margin: 14mm 14mm 16mm 14mm;
+    margin: 14mm 14mm 16mm;
 }
 
 @media print {
-    /* Flip design tokens to crisp ink-on-paper */
+    /* Flip the design tokens to ink on paper */
     :root {
         --bg-canvas: #ffffff;
         --bg-sidebar: #ffffff;
@@ -27,10 +28,12 @@
         --border-subtle: #cbd5e1;
         --border-bold: #94a3b8;
         --line-layout: #cbd5e1;
+        --edge-tick: transparent;
         --text-primary: #0f172a;
         --text-secondary: #334155;
         --text-muted: #475569;
         --accent-brand: #1e3a8a;
+        --accent-brand-hover: #1e3a8a;
         --accent-brand-subtle: #eff6ff;
         --accent-mint: #047857;
         --accent-emerald: #047857;
@@ -38,82 +41,81 @@
         --accent-rose: #be123c;
         --accent-sky: #0369a1;
         --accent-indigo: #3730a3;
+        --accent-periwinkle: #3730a3;
+        --accent-violet: #6b21a8;
     }
 
     *,
     *::before,
     *::after {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
-        -webkit-backdrop-filter: none !important;
-        backdrop-filter: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        box-shadow: none;
+        text-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 
     html,
     body {
-        background: #ffffff !important;
-        color: #0f172a !important;
+        background: #ffffff;
+        color: var(--text-primary);
         font-size: 11pt;
         line-height: 1.45;
-        height: auto !important;
-        overflow: visible !important;
+        height: auto;
+        overflow: visible;
     }
 
-    /* Hide non-printable navigation, overlays, inputs & action chrome */
+    /* --- Screen-only chrome and controls --- */
     .ambient-bg-canvas,
+    .skip-link,
     .mobile-top-bar,
     .app-sidebar,
     .sidebar-backdrop,
+    .app-workstation-footer,
     .bt-side-rail,
     .ps-side-rail,
     .wo-side-rail,
-    .modal-backdrop,
-    .backup-actions-bar,
     .news-block,
-    .routine-toolbar,
-    .cal-nav-bar,
+    .converter-stacked-module,
+    .st-idle-view,
+    .routine-insert-box,
+    .habit-drag-grip,
+    .hover-tip,
     .bt-daily-run-controls,
     .bt-jump-pills,
     .bt-guide-toggle,
     .wo-jump-pills,
     .og-preset-strip,
     .og-export-bar,
-    .hc-dropzone,
-    .ip-dropzone,
-    #wx-open-loc-btn,
-    #active-tz-btn,
-    #tz-format-toggle,
-    #btn-start-speedtest,
-    #btn-retest-speedtest,
+    .drop-zone,
+    form.deadline-form-stack,
+    form.task-input-form,
+    form.habit-input-form,
+    input[type='file'],
     .btn-action-pill,
     .btn-action-primary,
     .btn-text-link,
     .icon-action-btn,
-    .cal-arrow-btn,
-    input[type='file'],
-    form.deadline-form-stack,
-    form.task-input-form,
-    form.habit-input-form,
-    .water-actions-row,
-    button:not(.cf-hero-flashcard):not(.cf-grid-item):not(.ide-card-header-btn):not(.ctt-accordion-header) {
+    button:not(.cf-hero-flashcard, .cf-grid-item, .ide-card-header-btn, .ctt-accordion-header, .water-glass-btn) {
+        display: none;
+    }
+
+    /* An open dialog is shown with an inline style */
+    .modal-backdrop {
         display: none !important;
     }
 
+    /* --- One column, in reading order --- */
     .app-layout,
     .app-main,
-    .stage-content {
-        display: block !important;
-        background: #ffffff !important;
-        color: #0f172a !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        width: 100% !important;
-        max-width: 100% !important;
-    }
-
-    /* Full width on paper */
+    .stage-content,
+    #view-dashboard,
+    .dashboard-stage-grid,
+    .dash-stage-left,
+    .dash-stage-right,
+    .dash-duo-row,
+    .clock-hero-block,
     .youtube-studio-container,
     .winopt-container,
     .handbook-container,
@@ -121,41 +123,82 @@
     .bt-container,
     .ip-studio-container,
     .hc-studio-container,
-    .og-studio-container {
-        padding: 0 !important;
-        max-width: 100% !important;
-    }
-
-    /* Single-column flow for clean page breaks */
-    .dashboard-stage-grid,
-    .hero-split-row,
-    .middle-split-row,
+    .og-studio-container,
     .studio-workbench-grid,
     .handbook-workbench-layout,
     .cf-workbench-layout,
     .og-workbench-grid,
     .cs-workbench-grid,
-    .ctt-workbench-layout,
-    .winopt-hero-workbench {
-        display: block !important;
+    .ctt-workbench-layout {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
     }
 
+    .view-enter {
+        animation: none;
+    }
+
+    /* --- Dashboard: each block is a section under a thin rule --- */
     .dash-block,
+    .year-progress-module,
     .calendar-agenda-item,
-    .agenda-item,
+    .agenda-item {
+        min-height: 0;
+        margin: 0 0 14pt;
+        padding: 10pt 0 0;
+        background: none;
+        border: 0;
+        border-top: 1px solid var(--border-subtle);
+        contain: none;
+        break-inside: avoid;
+    }
+
+    .clock-hero-block {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .dash-row-divider,
+    .dash-block::before,
+    .dash-stage-right::before {
+        display: none;
+    }
+
+    /* All 24 hours, wrapped instead of scrolled */
+    .hourly-strip {
+        flex-wrap: wrap;
+        overflow: visible;
+    }
+
+    /* The selected day is white on screen */
+    .cal-cell.active-day {
+        color: var(--text-primary);
+        background: var(--bg-elevated);
+        border-color: var(--text-primary);
+    }
+
+    /* The glass outline is drawn in white */
+    .water-glass-svg path {
+        stroke: var(--text-muted);
+    }
+
+    /* --- Tools --- */
     .winopt-step-card,
     .studio-block,
     .hc-panel,
     .bt-module-card,
     .handbook-hero,
     .ide-guide-card {
-        background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
-        border-radius: 6px !important;
-        padding: 10px 12px !important;
-        margin-bottom: 12px !important;
+        margin-bottom: 12px;
+        padding: 10px 12px;
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
         break-inside: avoid;
-        page-break-inside: avoid;
     }
 
     .step-content-box,
@@ -164,72 +207,56 @@
     .cf-grid-item,
     .bt-summary-card {
         break-inside: avoid;
-        page-break-inside: avoid;
     }
 
-    /* Expand scrollable regions and wrap long CLI commands for paper */
+    /* Open up scrolling areas */
     .telemetry-vertical-hud,
     .file-list-stream,
     .cf-deck-tree,
     .hc-csp-entries,
     .cs-extract-list,
     .cs-diff-lines {
-        max-height: none !important;
-        overflow: visible !important;
-        -webkit-mask-image: none !important;
-        mask-image: none !important;
+        max-height: none;
+        overflow: visible;
+        -webkit-mask-image: none;
+        mask-image: none;
     }
 
+    /* Wrap long commands */
     .terminal-code-body,
     .terminal-code-body code,
     .terminal-code-area,
     .file-code-area,
     .cs-code-area,
     .ide-config-code {
-        white-space: pre-wrap !important;
-        word-break: break-word !important;
-        overflow: visible !important;
-        max-height: none !important;
-        height: auto !important;
-        background: #f8fafc !important;
-        color: #0f172a !important;
-        border-color: #cbd5e1 !important;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: var(--text-primary);
+        background: #f8fafc;
+        border-color: var(--border-subtle);
     }
 
-    /* Show answers cleanly on printed flashcards */
+    /* Show answers on printed flashcards */
     .cf-hero-flashcard:not(.flipped) .cf-card-answer-box,
     .cf-grid-cards.study-mode .cf-grid-item:not(.revealed) .cf-grid-answer {
-        filter: none !important;
-        opacity: 1 !important;
+        filter: none;
+        opacity: 1;
     }
 
-    /* Keep sticky headers inline during print */
+    /* Keep sticky headers in place */
     .bt-hero-card,
-    .ps-nav-card,
-    .wo-nav-card {
-        position: static !important;
-        background: #ffffff !important;
-    }
-
-    /* Clean footer & readable external URLs */
-    .app-workstation-footer {
-        border-top: 1px solid #cbd5e1 !important;
-        padding: 10px 0 !important;
-        margin-top: 12px !important;
-    }
-
-    .footer-links-col {
-        display: none !important;
+    .ps-nav-card {
+        position: static;
+        background: #ffffff;
     }
 
     a[href^='http']::after {
         content: ' (' attr(href) ')';
         font-size: 0.72rem;
-        color: #475569;
-        word-break: break-all;
-    }
-
-    .app-workstation-footer a[href]::after {
-        content: '';
+        color: var(--text-muted);
+        overflow-wrap: anywhere;
     }
 }
