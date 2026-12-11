@@ -545,4 +545,158 @@
         border: 0;
         padding-inline: 0;
     }
+
+    @media (max-width: 599px) {
+        /* Canvas, then its controls, then the previews, so edits are visible while making them */
+        .og-workbench-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .og-stage-col {
+            display: contents;
+        }
+
+        .og-stage-col > :first-child {
+            order: 1;
+        }
+
+        .og-inspector-col {
+            order: 2;
+        }
+
+        .og-stage-col > :last-child {
+            order: 3;
+        }
+
+        /* Examples: one slim row that scrolls sideways */
+        .og-preset-strip {
+            flex-wrap: nowrap;
+            gap: 8px;
+        }
+
+        .og-preset-strip .og-chip-row {
+            flex: 1;
+            min-width: 0;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+            /* Fades the edge so it reads as scrollable */
+            mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+        }
+
+        .og-preset-strip .og-chip-row > * {
+            flex-shrink: 0;
+            font-size: 0.72rem;
+            white-space: nowrap;
+        }
+
+        #og-reset-btn {
+            flex-shrink: 0;
+        }
+
+        /* Canvas toolbar and export */
+        .og-toolbar,
+        .og-export-bar,
+        .og-controls-row {
+            width: 100%;
+        }
+
+        .og-controls-row .select-studio {
+            flex: 1 1 140px;
+            min-width: 0;
+        }
+
+        .og-custom-dims,
+        .og-quality-wrap {
+            flex: 1 0 100%;
+            justify-content: center;
+        }
+
+        .og-quality-wrap {
+            width: 100%;
+        }
+
+        #og-export-status {
+            flex-basis: 100%;
+            text-align: center;
+        }
+
+        #og-export-status:empty {
+            display: none;
+        }
+
+        #og-copy-img-btn,
+        #og-download-btn {
+            flex: 1 1 130px;
+            min-height: 44px;
+            border-radius: var(--card-radius);
+        }
+
+        #og-download-btn {
+            color: var(--text-primary);
+            background: var(--accent-brand-subtle);
+            border: 1px solid var(--accent-brand);
+            box-shadow: none;
+        }
+
+        /* Tabs and pickers in even columns */
+        .og-subtabs-header .tool-tabs,
+        #og-inspector-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 8px;
+            width: 100%;
+        }
+
+        #og-inspector-tabs {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        #og-meta-health-badge {
+            margin-inline: auto;
+        }
+
+        #og-platform-pills {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .og-tpl-top {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0;
+        }
+
+        .og-tpl-name {
+            max-width: 100%;
+        }
+
+        .og-field-head {
+            flex-wrap: wrap;
+            row-gap: 2px;
+        }
+
+        /* Fields in a pair line up along their controls */
+        .og-field-2col {
+            align-items: end;
+        }
+
+        .og-field-2col .handbook-input {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .og-upload-row > .btn-action-pill {
+            flex: 1;
+            min-height: 38px;
+        }
+
+        .og-studio-container .terminal-bar {
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+    }
 }
