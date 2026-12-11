@@ -76,19 +76,61 @@ export function normalise(text: string): string {
 export const leadArtist = (credit: string): string =>
     normalise(credit.split(/\s+(?:feat\.?|ft\.?|featuring|with|&|x)\s+|,\s*/i)[0] ?? credit);
 
+/** The listener's storefront, so songs only sold in their country (a Swedish band, say) turn up. */
+const storefront = (): string => (navigator.language.split('-')[1] ?? 'US').toUpperCase();
+
+async function itunes(term: string, country: string): Promise<Array<Record<string, unknown>>> {
+    const url = `https://itunes.apple.com/search?media=music&entity=song&limit=10&country=${country}&term=${encodeURIComponent(term)}`;
+    return rows(record(await getJson(url))['results']);
+}
+
+/** Pins an iTunes hit to a MusicBrainz recording, which is what the listening data is keyed on. */
+async function toCandidate(hit: Record<string, unknown>): Promise<Candidate | null> {
+    const params = new URLSearchParams({ artist_credit_name: str(hit['artistName']), recording_name: str(hit['trackName']) });
+    const match = rows(await getJson(`${LABS}/acr-lookup/json?${params.toString()}`))[0];
+    const mbid = str(match?.['recording_mbid']);
+    if (!mbid) return null;
+    return {
+        mbid,
+        title: str(match?.['recording_name']) || str(hit['trackName']),
+        artist: str(match?.['artist_credit_name']) || str(hit['artistName']),
+        release: str(match?.['release_name']) || str(hit['collectionName'])
+    };
+}
+
 /** Best matches for a name, closest first. A title alone is ambiguous, so several come back. */
 export async function findSongs(query: Query): Promise<Candidate[]> {
     const text = `${query.artist} ${query.title}`.trim();
-    const found = rows(await getJson(`${LABS}/recording-search/json?query=${encodeURIComponent(text)}`)).map(r => ({
+    const wantTitle = normalise(query.title);
+    const wantArtist = leadArtist(query.artist);
+    // With no artist given, the text may be an artist's name ("kent")
+    const closeness = (c: Candidate): number =>
+        (normalise(c.title) === wantTitle ? 2 : 0) +
+        (wantArtist ? (leadArtist(c.artist) === wantArtist ? 2 : 0) : leadArtist(c.artist) === wantTitle ? 2 : 0);
+
+    const found: Candidate[] = rows(await getJson(`${LABS}/recording-search/json?query=${encodeURIComponent(text)}`)).map(r => ({
         mbid: str(r['recording_mbid']),
         title: str(r['recording_name']),
         artist: str(r['artist_credit_name']),
         release: str(r['release_name'])
     }));
-    const wantTitle = normalise(query.title);
-    const wantArtist = leadArtist(query.artist);
-    const closeness = (c: Candidate): number =>
-        (normalise(c.title) === wantTitle ? 2 : 0) + (wantArtist && leadArtist(c.artist) === wantArtist ? 2 : 0);
+    // Exact name and artist already: no need to ask a second source. Otherwise a catalogue
+    // search, which ranks by popularity, settles what a short or ambiguous name means.
+    const sure = wantArtist && found.some(c => closeness(c) === 4);
+    if (!sure) {
+        const hits = await itunes(text, storefront()).catch(() => []);
+        const seenHit = new Set<string>();
+        const top = hits
+            .filter(h => {
+                const key = `${leadArtist(str(h['artistName']))}|${normalise(str(h['trackName']))}`;
+                if (seenHit.has(key)) return false;
+                seenHit.add(key);
+                return true;
+            })
+            .slice(0, 5);
+        const resolved = await Promise.all(top.map(h => toCandidate(h).catch(() => null)));
+        found.unshift(...resolved.filter((c): c is Candidate => c !== null));
+    }
 
     const seen = new Set<string>();
     return found
@@ -260,14 +302,20 @@ export async function spotifyId(song: Candidate): Promise<string> {
 
 /** A 30-second sample from the iTunes catalogue, only when the match is clearly the same song. */
 export async function previewUrl(song: Candidate): Promise<string> {
-    const term = encodeURIComponent(`${song.artist} ${song.title}`);
-    const found = rows(
-        ((await getJson(`https://itunes.apple.com/search?media=music&entity=song&limit=8&term=${term}`)) as Record<string, unknown>)['results']
-    );
-    const title = normalise(song.title);
+    // "Song - 2011 Remaster" is the same song as "Song"
+    const core = (t: string): string => normalise(t.replace(/\s+-\s+.*$/, ''));
+    const title = core(song.title);
     const artist = leadArtist(song.artist);
-    const hit = found.find(r => normalise(str(r['trackName'])) === title && leadArtist(str(r['artistName'])) === artist);
-    return str(hit?.['previewUrl']);
+    const sameArtist = (name: string): boolean => {
+        const other = leadArtist(name);
+        return other === artist || (Math.min(other.length, artist.length) >= 3 && (other.includes(artist) || artist.includes(other)));
+    };
+    for (const country of new Set([storefront(), 'US'])) {
+        const found = await itunes(`${song.artist} ${song.title}`, country).catch(() => []);
+        const hit = found.find(r => str(r['previewUrl']) && core(str(r['trackName'])) === title && sameArtist(str(r['artistName'])));
+        if (hit) return str(hit['previewUrl']);
+    }
+    return '';
 }
 
 /** A song's title (and channel or artist) from a Spotify or YouTube link. */
