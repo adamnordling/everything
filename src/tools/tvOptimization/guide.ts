@@ -49,7 +49,13 @@ function groupsFor(p: Profile): Group[] {
         groups.push({
             title: 'Network',
             path: dns,
-            items: [['DNS server', '94.140.14.14', 'AdGuard: blocks many ads and trackers. 9.9.9.9 (Quad9) blocks malware only.']]
+            items: [
+                [
+                    'DNS server',
+                    '94.140.14.14',
+                    'AdGuard: blocks many ads and trackers. 9.9.9.9 (Quad9) blocks malware only.'
+                ]
+            ]
         });
     }
     return groups;
@@ -129,7 +135,10 @@ export function renderRemove(p: Profile): string {
         ${list(platform.clutter.map(([name, why]) => `<strong>${name}.</strong> ${why}`))}`
     );
     if (!platform.adb) {
-        return byRemote + warn('<strong>This TV can’t access this:</strong> built-in apps cannot be removed from a computer.', 'info');
+        return (
+            byRemote +
+            warn('<strong>This TV can’t access this:</strong> built-in apps cannot be removed from a computer.', 'info')
+        );
     }
     const levels = Object.entries(LEVELS)
         .map(

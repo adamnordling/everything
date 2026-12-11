@@ -86,7 +86,8 @@ export function initTvOptimization(view: HTMLElement): void {
         if (kind === 'model') open = null;
         // A model button sits in the cell of its make, which may not be the selected one yet
         const brand = target.closest<HTMLElement>('[data-cell]')?.dataset['cell'];
-        if (kind === 'model' && brand && brand !== profile.brand) Object.assign(profile, pick(profile, `brand:${brand}`));
+        if (kind === 'model' && brand && brand !== profile.brand)
+            Object.assign(profile, pick(profile, `brand:${brand}`));
         // Reopening the selected make keeps its model
         if (kind !== 'brand' || value !== profile.brand) Object.assign(profile, pick(profile, action));
         writeJson(STORAGE_KEY, profile);

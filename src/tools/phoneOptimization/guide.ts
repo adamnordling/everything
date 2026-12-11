@@ -25,7 +25,12 @@ const chip = (key: string, label: string, active: boolean): string =>
 const logo = ([key, color]: [string, string]): string =>
     `<svg class="lo-logo" viewBox="0 0 24 24" fill="${color}" aria-hidden="true"><path d="${LOGO_PATHS[key] ?? ''}"/></svg>`;
 
-const question = (title: string, prefix: string, options: Record<string, string>, active: (id: string) => boolean): string =>
+const question = (
+    title: string,
+    prefix: string,
+    options: Record<string, string>,
+    active: (id: string) => boolean
+): string =>
     `<div class="lo-chips" role="group" aria-label="${title}">
         <span class="wo-step-title">${title}</span>
         ${Object.entries(options)
@@ -193,7 +198,9 @@ export function renderBloat(p: Profile): string {
         settings +
         step(
             'Remove more',
-            note('Choose <strong>I can use a computer</strong> at the top to get reversible removal commands for your phone.')
+            note(
+                'Choose <strong>I can use a computer</strong> at the top to get reversible removal commands for your phone.'
+            )
         )
     );
 }
@@ -242,16 +249,20 @@ export function renderBattery(p: Profile): string {
                 ...general,
                 chargingAdvice(p),
                 has(p, 'lcd') && 'This screen is LCD: dark mode does not save power here, lower brightness does.',
-                has(p, 'alwaysOn') && 'Always-On Display uses some power; switch it off in the display settings if you do not use it.',
+                has(p, 'alwaysOn') &&
+                    'Always-On Display uses some power; switch it off in the display settings if you do not use it.',
                 has(p, 'fold') && 'The large inner screen drains fastest: use the outer screen for quick checks.',
                 has(p, 'flip') && 'Do quick things on the cover screen instead of opening the phone.',
-                has(p, 'glyph') && 'Glyph lights cost a little power; set a bedtime schedule or lower their brightness.',
+                has(p, 'glyph') &&
+                    'Glyph lights cost a little power; set a bedtime schedule or lower their brightness.',
                 'Screen brightness, refresh rate and timeout are big drains. Dark mode helps on OLED screens.',
                 'Avoid heat: no gaming or navigation in the sun while charging.',
                 'Task killers and “battery saver” apps do harm: reopening closed apps costs more.'
             ])
         ),
-        isOld(p) ? step('An old battery', list([health, 'A new battery is the cheapest way to make an old phone feel new.'])) : '',
+        isOld(p)
+            ? step('An old battery', list([health, 'A new battery is the cheapest way to make an old phone feel new.']))
+            : '',
         isIphone(p) || isHarmony(p)
             ? ''
             : step(
@@ -294,7 +305,8 @@ export function renderSpeed(p: Profile): string {
                 motion,
                 'Remove widgets and live wallpapers you do not use.',
                 isOld(p) && 'Use light versions or the website of heavy apps.',
-                has(p, 'budget') && 'Memory extension (RAM Plus, virtual RAM) uses storage as memory; try it off if the phone stutters.',
+                has(p, 'budget') &&
+                    'Memory extension (RAM Plus, virtual RAM) uses storage as memory; try it off if the phone stutters.',
                 has(p, 'budget') && 'Keep few apps installed and check for promoted apps after updates.',
                 isOld(p) && 'Still sluggish after all of this? Back up, factory reset and install only what you use.',
                 'Skip RAM cleaners and boosters; the system manages memory better than they do.'
@@ -307,7 +319,9 @@ function dnsStep(p: Profile): string {
     if (isHarmony(p)) {
         return step(
             'Block ads and trackers with DNS',
-            note('We know of no system-wide Private DNS setting on this version. Search Settings for “DNS”, or set it on your router to cover your whole home network.')
+            note(
+                'We know of no system-wide Private DNS setting on this version. Search Settings for “DNS”, or set it on your router to cover your whole home network.'
+            )
         );
     }
     if (isIphone(p)) {
@@ -343,10 +357,14 @@ export function renderPrivacy(p: Profile): string {
             step(
                 'Stronger protection',
                 list([
-                    !has(p, 'ios16') && 'Apple Account ➔ iCloud ➔ <strong>Advanced Data Protection</strong> encrypts most iCloud data end to end. Save the recovery key.',
+                    !has(p, 'ios16') &&
+                        'Apple Account ➔ iCloud ➔ <strong>Advanced Data Protection</strong> encrypts most iCloud data end to end. Save the recovery key.',
                     'Privacy & Security ➔ <strong>Safety Check</strong> reviews who can see your data.',
                     'In Safari’s settings, hide your IP address and, under Advanced, turn on Global Privacy Control if offered.'
-                ]) + (has(p, 'ios16') ? unavailable('Advanced Data Protection needs a newer iOS than this iPhone can run.') : '')
+                ]) +
+                    (has(p, 'ios16')
+                        ? unavailable('Advanced Data Protection needs a newer iOS than this iPhone can run.')
+                        : '')
             ),
             dnsStep(p)
         ].join('');
@@ -360,8 +378,10 @@ export function renderPrivacy(p: Profile): string {
                     : 'Settings ➔ Privacy ➔ Ads: turn off personalised ads.',
                 'Privacy dashboard (if your version has it) shows what used location, camera and microphone.',
                 'Permission manager: remove what apps do not need.',
-                hasGoogle(p) && 'Google Account ➔ Data & privacy: turn off activity and location history you do not want.',
-                p.brand === 'xiaomi' && 'Switch off personalised ad recommendations and the <strong>msa</strong> service (see section 9).'
+                hasGoogle(p) &&
+                    'Google Account ➔ Data & privacy: turn off activity and location history you do not want.',
+                p.brand === 'xiaomi' &&
+                    'Switch off personalised ad recommendations and the <strong>msa</strong> service (see section 9).'
             ])
         ),
         dnsStep(p)
@@ -393,25 +413,36 @@ function androidSecurity(p: Profile): string {
         'Lock it down',
         list([
             'Use a six-digit PIN or longer, with biometrics.',
-            google && 'Search Settings for <strong>Theft protection</strong> and turn on the detection and remote locks.',
-            google ? 'Turn on <strong>Find Hub</strong> (Find My Device).' : 'Turn on <strong>Find Device</strong> in your HUAWEI ID settings.',
-            blocker && '<strong>Auto Blocker</strong> (Security and privacy) blocks risky installs and USB commands: keep it on.',
+            google &&
+                'Search Settings for <strong>Theft protection</strong> and turn on the detection and remote locks.',
+            google
+                ? 'Turn on <strong>Find Hub</strong> (Find My Device).'
+                : 'Turn on <strong>Find Device</strong> in your HUAWEI ID settings.',
+            blocker &&
+                '<strong>Auto Blocker</strong> (Security and privacy) blocks risky installs and USB commands: keep it on.',
             blocker && '<strong>Maintenance mode</strong> hides your data before a repair.',
-            p.brand === 'pixel' && !has(p, 'android14') && '<strong>Private space</strong> (Security & privacy) hides apps behind a separate lock.',
+            p.brand === 'pixel' &&
+                !has(p, 'android14') &&
+                '<strong>Private space</strong> (Security & privacy) hides apps behind a separate lock.',
             'Set a SIM PIN so a thief cannot use your number.',
             google
                 ? 'Keep <strong>Play Protect</strong> on, and do not allow browsers or chat apps to install apps.'
                 : 'Do not allow browsers or chat apps to install apps; skip unofficial Google installers.',
             'Turn off 2G under your SIM settings if offered; fake base stations use it.',
             'Check Accessibility and Device admin apps: an unknown one there is a red flag.',
-            google && !isDated(p) && 'At high risk, and on Android 16 or newer? Turn on <strong>Advanced Protection</strong>.'
+            google &&
+                !isDated(p) &&
+                'At high risk, and on Android 16 or newer? Turn on <strong>Advanced Protection</strong>.'
         ]) + (isDated(p) ? unavailable('Advanced Protection needs Android 16, which this model does not get.') : '')
     );
 }
 
 export function renderSecurity(p: Profile): string {
     const ended = modelOf(p)?.support?.ended
-        ? warn('This phone no longer gets regular security updates. These settings help, but cannot fix unpatched flaws: avoid banking on it and plan a replacement.', 'danger')
+        ? warn(
+              'This phone no longer gets regular security updates. These settings help, but cannot fix unpatched flaws: avoid banking on it and plan a replacement.',
+              'danger'
+          )
         : '';
     if (isIphone(p)) return ended + iphoneSecurity(p);
     if (!isHarmony(p)) return ended + androidSecurity(p);
@@ -438,7 +469,10 @@ export function renderDeveloper(p: Profile): string {
         );
     }
     if (isHarmony(p)) {
-        return step('Developer options', unavailable('The Android developer switches in this guide do not exist on HarmonyOS 5 and newer.'));
+        return step(
+            'Developer options',
+            unavailable('The Android developer switches in this guide do not exist on HarmonyOS 5 and newer.')
+        );
     }
     const b = BRANDS[p.brand];
     return [
@@ -450,7 +484,10 @@ export function renderDeveloper(p: Profile): string {
                     `The new <strong>Developer options</strong> menu is ${b.developerMenu}.`
                 ],
                 'ol'
-            ) + warn('Change only what you know. Some banking and ID apps refuse to run while developer options or USB debugging are on.')
+            ) +
+                warn(
+                    'Change only what you know. Some banking and ID apps refuse to run while developer options or USB debugging are on.'
+                )
         ),
         step(
             'Worth changing',
@@ -487,9 +524,24 @@ interface AppPick {
 
 const SHARED_APPS: AppPick[] = [
     { name: 'Signal', why: 'Private messaging', url: 'https://signal.org/download/', goals: ['privacy'] },
-    { name: 'Organic Maps', why: 'Offline maps without tracking', url: 'https://organicmaps.app/', goals: ['privacy', 'battery'] },
-    { name: 'Immich', why: 'Self-hosted photo backup (needs your own server)', url: 'https://immich.app/', goals: ['storage', 'privacy'] },
-    { name: 'LocalSend', why: 'Send files to a computer over Wi-Fi', url: 'https://localsend.org/', goals: ['storage'] },
+    {
+        name: 'Organic Maps',
+        why: 'Offline maps without tracking',
+        url: 'https://organicmaps.app/',
+        goals: ['privacy', 'battery']
+    },
+    {
+        name: 'Immich',
+        why: 'Self-hosted photo backup (needs your own server)',
+        url: 'https://immich.app/',
+        goals: ['storage', 'privacy']
+    },
+    {
+        name: 'LocalSend',
+        why: 'Send files to a computer over Wi-Fi',
+        url: 'https://localsend.org/',
+        goals: ['storage']
+    },
     {
         name: 'Blackmagic Camera',
         why: 'Free manual video camera, on supported phones',
@@ -504,12 +556,36 @@ const SHARED_APPS: AppPick[] = [
 const ANDROID_APPS: AppPick[] = [
     { name: 'Bitwarden', why: 'Password manager', url: 'https://bitwarden.com/download/' },
     { name: 'Aegis', why: 'Offline two-factor codes with backups', url: 'https://getaegis.app/', goals: ['security'] },
-    { name: 'Firefox', why: 'Browser that supports uBlock Origin', url: 'https://www.mozilla.org/firefox/browsers/mobile/', goals: ['privacy', 'battery'] },
-    { name: 'SD Maid SE', why: 'Careful storage clean-up', url: 'https://github.com/d4rken-org/sdmaid-se', goals: ['storage'] },
-    { name: 'Shizuku + Canta', why: 'Remove bloat from the phone itself', url: 'https://github.com/samolego/Canta', goals: ['speed'] },
-    { name: 'Obtainium', why: 'Install and update apps from their source', url: 'https://github.com/ImranR98/Obtainium' },
+    {
+        name: 'Firefox',
+        why: 'Browser that supports uBlock Origin',
+        url: 'https://www.mozilla.org/firefox/browsers/mobile/',
+        goals: ['privacy', 'battery']
+    },
+    {
+        name: 'SD Maid SE',
+        why: 'Careful storage clean-up',
+        url: 'https://github.com/d4rken-org/sdmaid-se',
+        goals: ['storage']
+    },
+    {
+        name: 'Shizuku + Canta',
+        why: 'Remove bloat from the phone itself',
+        url: 'https://github.com/samolego/Canta',
+        goals: ['speed']
+    },
+    {
+        name: 'Obtainium',
+        why: 'Install and update apps from their source',
+        url: 'https://github.com/ImranR98/Obtainium'
+    },
     { name: 'F-Droid', why: 'Store with open-source apps only', url: 'https://f-droid.org/', goals: ['privacy'] },
-    { name: 'Olauncher', why: 'Minimal text-only home screen', url: 'https://github.com/tanujnotes/Olauncher', goals: ['focus'] },
+    {
+        name: 'Olauncher',
+        why: 'Minimal text-only home screen',
+        url: 'https://github.com/tanujnotes/Olauncher',
+        goals: ['focus']
+    },
     { name: 'Open Camera', why: 'Manual camera controls', url: 'https://opencamera.org.uk/', goals: ['camera'] },
     {
         name: 'Snapseed',
@@ -527,8 +603,17 @@ const ANDROID_APPS: AppPick[] = [
 ];
 
 const IPHONE_APPS: AppPick[] = [
-    { name: 'Bitwarden', why: 'Password manager (Apple Passwords also works well)', url: 'https://bitwarden.com/download/' },
-    { name: 'Ente Auth', why: 'Two-factor codes with encrypted sync', url: 'https://ente.io/auth/', goals: ['security'] },
+    {
+        name: 'Bitwarden',
+        why: 'Password manager (Apple Passwords also works well)',
+        url: 'https://bitwarden.com/download/'
+    },
+    {
+        name: 'Ente Auth',
+        why: 'Two-factor codes with encrypted sync',
+        url: 'https://ente.io/auth/',
+        goals: ['security']
+    },
     {
         name: 'uBlock Origin Lite',
         why: 'Ad blocking in Safari',
@@ -536,7 +621,12 @@ const IPHONE_APPS: AppPick[] = [
         goals: ['privacy', 'battery'],
         fits: p => !has(p, 'ios16')
     },
-    { name: 'Snapseed', why: 'Photo editing', url: 'https://apps.apple.com/app/snapseed/id439438619', goals: ['camera'] },
+    {
+        name: 'Snapseed',
+        why: 'Photo editing',
+        url: 'https://apps.apple.com/app/snapseed/id439438619',
+        goals: ['camera']
+    },
     { name: 'Halide', why: 'Manual camera (paid)', url: 'https://halide.cam/', goals: ['camera'] }
 ];
 
@@ -561,15 +651,26 @@ export function renderApps(p: Profile): string {
     return [
         step(
             'Picked for your phone',
-            (has(p, 'ios16') ? warn('This iPhone cannot get new iOS versions, so the newest release of some apps will not install.', 'info') : '') +
-                (has(p, 'noGoogle') ? warn('Without Google services, get these from the developer’s own download. Some may lack notifications.', 'info') : '') +
+            (has(p, 'ios16')
+                ? warn(
+                      'This iPhone cannot get new iOS versions, so the newest release of some apps will not install.',
+                      'info'
+                  )
+                : '') +
+                (has(p, 'noGoogle')
+                    ? warn(
+                          'Without Google services, get these from the developer’s own download. Some may lack notifications.',
+                          'info'
+                      )
+                    : '') +
                 rows
         ),
         step(
             'Installing safely',
             list([
                 'Prefer the official store. A copy of a paid app from a random site is the usual way malware gets in.',
-                !isIphone(p) && 'Installing a downloaded file? Check it comes from the developer’s own page, and switch the permission off again.',
+                !isIphone(p) &&
+                    'Installing a downloaded file? Check it comes from the developer’s own page, and switch the permission off again.',
                 hasGoogle(p) &&
                     'Android is adding developer verification: since September 2026 in Brazil, Indonesia, Singapore and Thailand, and elsewhere from 2027. Apps from unverified developers then need an “advanced flow” with a waiting period, or ADB.',
                 'Delete apps you have not opened in months; each one is another thing collecting data.'
@@ -580,9 +681,11 @@ export function renderApps(p: Profile): string {
 
 /** Advice that only applies to what this model has. */
 function modelTips(p: Profile): string[] {
-    let ai = 'Review the AI assistant’s settings: what it may read, keep and learn from, and switch off what you do not use.';
+    let ai =
+        'Review the AI assistant’s settings: what it may read, keep and learn from, and switch off what you do not use.';
     if (isIphone(p)) ai = 'Settings ➔ Apple Intelligence & Siri: switch off the features you do not use.';
-    else if (p.brand === 'samsung') ai = 'Galaxy AI settings can limit processing to the phone only; check which features send data online.';
+    else if (p.brand === 'samsung')
+        ai = 'Galaxy AI settings can limit processing to the phone only; check which features send data online.';
 
     const tips: Array<[Trait, string]> = [
         ['fold', 'Choose which apps open in full screen on the inner display, and use split screen.'],
@@ -591,12 +694,27 @@ function modelTips(p: Profile): string[] {
         ['spen', 'S Pen settings are under Advanced features ➔ S Pen: screen-off memo, shortcut menu and more.'],
         ['ai', ai],
         ['actionButton', 'Set the <strong>Action button</strong>: Settings ➔ Action Button.'],
-        ['cameraControl', 'Adjust or disable <strong>Camera Control</strong> under Settings ➔ Camera if you press it by accident.'],
-        ['sideTouchId', 'Touch ID is in the side button: add fingers from both hands, as you will hold it open and closed.'],
-        ['homeButton', 'Add two fingers per hand to Touch ID, and use Reachability by double-touching the Home button.'],
-        ['essentialKey', 'The <strong>Essential Key</strong> saves screenshots and voice notes to Essential Space; review what it keeps.'],
+        [
+            'cameraControl',
+            'Adjust or disable <strong>Camera Control</strong> under Settings ➔ Camera if you press it by accident.'
+        ],
+        [
+            'sideTouchId',
+            'Touch ID is in the side button: add fingers from both hands, as you will hold it open and closed.'
+        ],
+        [
+            'homeButton',
+            'Add two fingers per hand to Touch ID, and use Reachability by double-touching the Home button.'
+        ],
+        [
+            'essentialKey',
+            'The <strong>Essential Key</strong> saves screenshots and voice notes to Essential Space; review what it keeps.'
+        ],
         ['glyph', 'Glyph settings can show timers, ride progress and chosen contacts without waking the screen.'],
-        ['gaming', 'Use the built-in game mode’s per-game performance profiles, and bypass charging if offered, to reduce heat.'],
+        [
+            'gaming',
+            'Use the built-in game mode’s per-game performance profiles, and bypass charging if offered, to reduce heat.'
+        ],
         ['harmony', 'Get apps from AppGallery; Google services and APK files do not work.']
     ];
     return tips.filter(([trait]) => has(p, trait)).map(([, text]) => text);
@@ -626,7 +744,9 @@ function cameraStep(p: Profile): string {
             'Turn on grid lines, and tap to focus and set exposure.',
             'Use the highest-resolution or RAW mode only when you will edit; the files are large.',
             'If your phone has several lenses, use their zoom buttons instead of pinch zoom.',
-            noNight ? 'In low light, rest the phone on something and add light.' : 'In low light, hold still and use night mode if offered.'
+            noNight
+                ? 'In low light, rest the phone on something and add light.'
+                : 'In low light, hold still and use night mode if offered.'
         ]) + (noNight ? unavailable('This iPhone has no Night mode.') : '')
     );
 }

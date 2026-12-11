@@ -17,7 +17,8 @@ export type BrandId =
     | 'roku'
     | 'nvidia';
 
-export type PlatformId = 'tizen' | 'webos' | 'google' | 'firetv' | 'vega' | 'roku' | 'tvos' | 'vidaa' | 'titan' | 'smartcast' | 'other';
+export type PlatformId =
+    'tizen' | 'webos' | 'google' | 'firetv' | 'vega' | 'roku' | 'tvos' | 'vidaa' | 'titan' | 'smartcast' | 'other';
 
 export const LEVELS = {
     settings: 'Remote only',
@@ -164,18 +165,54 @@ export const PLATFORMS: Record<PlatformId, Platform> = {
 /** Preinstalled apps that can be disabled over ADB: only what the text says is lost. */
 export const BLOAT: Record<'google' | 'firetv', Array<[pkg: string, what: string, without: string]>> = {
     google: [
-        ['com.netflix.ninja', 'Netflix', 'The Netflix app. Without it, Netflix and the remote’s Netflix button stop working.'],
-        ['com.amazon.amazonvideo.livingroom', 'Prime Video', 'The Prime Video app. Without it, you cannot watch Prime until you enable it again.'],
+        [
+            'com.netflix.ninja',
+            'Netflix',
+            'The Netflix app. Without it, Netflix and the remote’s Netflix button stop working.'
+        ],
+        [
+            'com.amazon.amazonvideo.livingroom',
+            'Prime Video',
+            'The Prime Video app. Without it, you cannot watch Prime until you enable it again.'
+        ],
         ['com.disney.disneyplus', 'Disney+', 'The Disney+ app. Without it, you cannot watch Disney+ here.'],
-        ['com.google.android.youtube.tvmusic', 'YouTube Music', 'Music streaming on the TV. Without it, only YouTube Music stops; YouTube still works.'],
-        ['com.google.android.play.games', 'Play Games', 'Achievements and cloud saves. Without it, some games may not save progress to your account.'],
-        ['com.google.android.videos', 'Google TV films', 'Google’s film store. Without it, films bought from Google may not play.'],
-        ['com.google.android.feedback', 'Feedback', 'Sends problem reports to Google. Without it, nothing you use changes.']
+        [
+            'com.google.android.youtube.tvmusic',
+            'YouTube Music',
+            'Music streaming on the TV. Without it, only YouTube Music stops; YouTube still works.'
+        ],
+        [
+            'com.google.android.play.games',
+            'Play Games',
+            'Achievements and cloud saves. Without it, some games may not save progress to your account.'
+        ],
+        [
+            'com.google.android.videos',
+            'Google TV films',
+            'Google’s film store. Without it, films bought from Google may not play.'
+        ],
+        [
+            'com.google.android.feedback',
+            'Feedback',
+            'Sends problem reports to Google. Without it, nothing you use changes.'
+        ]
     ],
     firetv: [
-        ['com.netflix.ninja', 'Netflix', 'The Netflix app. Without it, Netflix and the remote’s Netflix button stop working.'],
-        ['com.amazon.bueller.photos', 'Amazon Photos', 'Shows your Amazon photos and screensaver albums. Without it, those are gone.'],
-        ['com.amazon.bueller.music', 'Amazon Music', 'Music streaming. Without it, Amazon Music and voice music requests stop working.']
+        [
+            'com.netflix.ninja',
+            'Netflix',
+            'The Netflix app. Without it, Netflix and the remote’s Netflix button stop working.'
+        ],
+        [
+            'com.amazon.bueller.photos',
+            'Amazon Photos',
+            'Shows your Amazon photos and screensaver albums. Without it, those are gone.'
+        ],
+        [
+            'com.amazon.bueller.music',
+            'Amazon Music',
+            'Music streaming. Without it, Amazon Music and voice music requests stop working.'
+        ]
     ]
 };
 
@@ -187,13 +224,48 @@ interface AppPick {
 }
 
 export const APPS: AppPick[] = [
-    { name: 'Jellyfin', why: 'Your own films and series, free and without ads', url: 'https://jellyfin.org/downloads/', on: ['google', 'firetv', 'webos', 'roku'] },
+    {
+        name: 'Jellyfin',
+        why: 'Your own films and series, free and without ads',
+        url: 'https://jellyfin.org/downloads/',
+        on: ['google', 'firetv', 'webos', 'roku']
+    },
     { name: 'Swiftfin', why: 'Jellyfin for Apple TV', url: 'https://github.com/jellyfin/Swiftfin', on: ['tvos'] },
-    { name: 'Plex', why: 'Home media library', url: 'https://www.plex.tv/apps-devices/', on: ['tizen', 'webos', 'google', 'firetv', 'roku', 'tvos', 'vidaa', 'smartcast'] },
-    { name: 'Kodi', why: 'Open-source media centre for local files', url: 'https://kodi.tv/download/', on: ['google', 'firetv'] },
-    { name: 'VLC', why: 'Plays almost any file', url: 'https://www.videolan.org/vlc/', on: ['google', 'firetv', 'tvos'] },
+    {
+        name: 'Plex',
+        why: 'Home media library',
+        url: 'https://www.plex.tv/apps-devices/',
+        on: ['tizen', 'webos', 'google', 'firetv', 'roku', 'tvos', 'vidaa', 'smartcast']
+    },
+    {
+        name: 'Kodi',
+        why: 'Open-source media centre for local files',
+        url: 'https://kodi.tv/download/',
+        on: ['google', 'firetv']
+    },
+    {
+        name: 'VLC',
+        why: 'Plays almost any file',
+        url: 'https://www.videolan.org/vlc/',
+        on: ['google', 'firetv', 'tvos']
+    },
     { name: 'Infuse', why: 'Polished player for network files', url: 'https://firecore.com/infuse', on: ['tvos'] },
-    { name: 'Projectivy Launcher', why: 'A home screen without ads', url: 'https://play.google.com/store/apps/details?id=com.spocky.projengmenu', on: ['google'] },
-    { name: 'Moonlight', why: 'Stream games from your PC', url: 'https://moonlight-stream.org/', on: ['google', 'firetv', 'tvos'] },
-    { name: 'Steam Link', why: 'Play your Steam games on the TV', url: 'https://store.steampowered.com/steamlink/about', on: ['google', 'tvos', 'tizen'] }
+    {
+        name: 'Projectivy Launcher',
+        why: 'A home screen without ads',
+        url: 'https://play.google.com/store/apps/details?id=com.spocky.projengmenu',
+        on: ['google']
+    },
+    {
+        name: 'Moonlight',
+        why: 'Stream games from your PC',
+        url: 'https://moonlight-stream.org/',
+        on: ['google', 'firetv', 'tvos']
+    },
+    {
+        name: 'Steam Link',
+        why: 'Play your Steam games on the TV',
+        url: 'https://store.steampowered.com/steamlink/about',
+        on: ['google', 'tvos', 'tizen']
+    }
 ];

@@ -286,9 +286,9 @@ export const TOOLS = [
         id: 'tv-optimization',
         name: 'TV Optimization',
         group: 'System & media',
-        keywords: 'smart tv samsung tizen lg webos sony google android fire stick roku apple tv acr picture settings ads adb',
-        summary:
-            'A checklist of the best settings for your smart TV or streaming box, plus apps to remove and add.',
+        keywords:
+            'smart tv samsung tizen lg webos sony google android fire stick roku apple tv acr picture settings ads adb',
+        summary: 'A checklist of the best settings for your smart TV or streaming box, plus apps to remove and add.',
         feature: 'Smart TV settings checklist and app clean-up',
         icon: '<rect x="2" y="4" width="20" height="13" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line>'
     },

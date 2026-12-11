@@ -140,8 +140,5 @@ export const MODELS: Record<BrandId, Model[]> = {
         ['roku', 'Roku Pro Series TV|Roku Plus / Select Series TV', ['lcd']],
         ['roku', 'Older Roku player', ['old']]
     ),
-    nvidia: build(
-        ['google', 'Shield TV Pro (2019)|Shield TV (2019)'],
-        ['google', 'Shield TV (2015–2017)', ['old']]
-    )
+    nvidia: build(['google', 'Shield TV Pro (2019)|Shield TV (2019)'], ['google', 'Shield TV (2015–2017)', ['old']])
 };

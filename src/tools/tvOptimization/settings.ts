@@ -125,15 +125,27 @@ function pictureGroups(tv: Tv): Group[] {
             path: picture.path,
             items: [
                 ...picture.items,
-                ['HDMI signal format', 'Enhanced', 'Per input; needed for 4K HDR. Called Input Signal Plus or Deep Colour on some.'],
-                ...when(tv.has('lcd'), ['Local dimming', 'High', 'If offered. Use Medium if you see halos around subtitles.']),
+                [
+                    'HDMI signal format',
+                    'Enhanced',
+                    'Per input; needed for 4K HDR. Called Input Signal Plus or Deep Colour on some.'
+                ],
+                ...when(tv.has('lcd'), [
+                    'Local dimming',
+                    'High',
+                    'If offered. Use Medium if you see halos around subtitles.'
+                ]),
                 ...when(
                     tv.has('oled'),
                     ['Pixel shift / Screen move', 'On'],
                     ['Logo dimming', 'On', 'Protects against burn-in.']
                 ),
                 ...when(tv.has('frame'), ['Art Mode motion sensor', 'On', 'Turns the art off in an empty room.']),
-                ...when(tv.has('ambilight'), ['Ambilight style', 'Follow video'], ['Ambilight wall colour', 'Match your wall'])
+                ...when(
+                    tv.has('ambilight'),
+                    ['Ambilight style', 'Follow video'],
+                    ['Ambilight wall colour', 'Match your wall']
+                )
             ]
         },
         {

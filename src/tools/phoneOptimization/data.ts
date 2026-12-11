@@ -74,13 +74,41 @@ export interface Brand {
 
 /** Shared by OnePlus, OPPO and realme, which run the same base software. */
 const COLOR_BLOAT: Brand['bloat'] = [
-    ['com.heytap.browser', 'HeyTap browser', 'The maker’s own web browser. Without it, use Chrome or another browser; install one first.'],
-    ['com.heytap.market', 'HeyTap app store', 'The maker’s app store. Without it, its apps stop updating there; the Play Store still works.'],
-    ['com.heytap.music', 'Stock music player', 'Plays music files stored on the phone. Without it, you need another player for local files.'],
-    ['com.coloros.video', 'Stock video player', 'Plays videos stored on the phone. Without it, the gallery may need another video player.'],
-    ['com.heytap.pictorial', 'Lock screen magazine', 'Rotating pictures and stories on the lock screen. Without it, the lock screen keeps your wallpaper.'],
-    ['com.opos.cs', 'Hot Apps (sponsored suggestions)', 'Suggests sponsored apps and games. Without it, fewer promotions; no feature is lost.'],
-    ['com.nearme.statistics.rom', 'User experience data collection', 'Sends usage statistics to the maker. Without it, nothing you use changes.']
+    [
+        'com.heytap.browser',
+        'HeyTap browser',
+        'The maker’s own web browser. Without it, use Chrome or another browser; install one first.'
+    ],
+    [
+        'com.heytap.market',
+        'HeyTap app store',
+        'The maker’s app store. Without it, its apps stop updating there; the Play Store still works.'
+    ],
+    [
+        'com.heytap.music',
+        'Stock music player',
+        'Plays music files stored on the phone. Without it, you need another player for local files.'
+    ],
+    [
+        'com.coloros.video',
+        'Stock video player',
+        'Plays videos stored on the phone. Without it, the gallery may need another video player.'
+    ],
+    [
+        'com.heytap.pictorial',
+        'Lock screen magazine',
+        'Rotating pictures and stories on the lock screen. Without it, the lock screen keeps your wallpaper.'
+    ],
+    [
+        'com.opos.cs',
+        'Hot Apps (sponsored suggestions)',
+        'Suggests sponsored apps and games. Without it, fewer promotions; no feature is lost.'
+    ],
+    [
+        'com.nearme.statistics.rom',
+        'User experience data collection',
+        'Sends usage statistics to the maker. Without it, nothing you use changes.'
+    ]
 ];
 
 export const BRANDS: Record<BrandId, Brand> = {
@@ -102,15 +130,51 @@ export const BRANDS: Record<BrandId, Brand> = {
             'RAM Plus (Device care ➔ Memory) uses storage as extra memory; switching it off can feel smoother on 8 GB or more.'
         ],
         bloat: [
-            ['com.samsung.android.bixby.wakeup', 'Bixby voice wake-up', 'Listens for "Hi Bixby". Without it, the voice wake-up stops working.'],
-            ['com.samsung.android.bixby.agent', 'Bixby voice assistant', 'Samsung’s voice assistant. Without it, Bixby commands, Routines by voice and the Bixby side button action stop working.'],
-            ['com.samsung.android.app.spage', 'Samsung Free / news feed', 'The news feed left of the home screen. Without it, that page is gone.'],
-            ['com.samsung.android.visionintelligence', 'Bixby Vision', 'Recognises objects and text through the camera. Without it, Bixby Vision no longer works; Google Lens can replace it.'],
-            ['com.samsung.android.arzone', 'AR Zone', 'Hub for augmented reality extras. Without it, AR Zone and its doodles are gone; the normal camera works.'],
-            ['com.samsung.android.aremoji', 'AR Emoji', 'Animated avatars of your face. Without it, AR Emoji stickers and avatars stop working.'],
-            ['com.samsung.android.app.tips', 'Tips', 'How-to notifications and articles. Without it, no more tips; no feature is lost.'],
-            ['com.samsung.android.kidsinstaller', 'Kids mode installer', 'Installs Samsung Kids mode. Without it, Kids mode cannot be set up.'],
-            ['com.samsung.android.game.gamehome', 'Game Launcher', 'Collects games in one place. Without it, the Game Launcher is gone; games still run.']
+            [
+                'com.samsung.android.bixby.wakeup',
+                'Bixby voice wake-up',
+                'Listens for "Hi Bixby". Without it, the voice wake-up stops working.'
+            ],
+            [
+                'com.samsung.android.bixby.agent',
+                'Bixby voice assistant',
+                'Samsung’s voice assistant. Without it, Bixby commands, Routines by voice and the Bixby side button action stop working.'
+            ],
+            [
+                'com.samsung.android.app.spage',
+                'Samsung Free / news feed',
+                'The news feed left of the home screen. Without it, that page is gone.'
+            ],
+            [
+                'com.samsung.android.visionintelligence',
+                'Bixby Vision',
+                'Recognises objects and text through the camera. Without it, Bixby Vision no longer works; Google Lens can replace it.'
+            ],
+            [
+                'com.samsung.android.arzone',
+                'AR Zone',
+                'Hub for augmented reality extras. Without it, AR Zone and its doodles are gone; the normal camera works.'
+            ],
+            [
+                'com.samsung.android.aremoji',
+                'AR Emoji',
+                'Animated avatars of your face. Without it, AR Emoji stickers and avatars stop working.'
+            ],
+            [
+                'com.samsung.android.app.tips',
+                'Tips',
+                'How-to notifications and articles. Without it, no more tips; no feature is lost.'
+            ],
+            [
+                'com.samsung.android.kidsinstaller',
+                'Kids mode installer',
+                'Installs Samsung Kids mode. Without it, Kids mode cannot be set up.'
+            ],
+            [
+                'com.samsung.android.game.gamehome',
+                'Game Launcher',
+                'Collects games in one place. Without it, the Game Launcher is gone; games still run.'
+            ]
         ]
     },
     pixel: {
@@ -162,17 +226,49 @@ export const BRANDS: Record<BrandId, Brand> = {
             'Autostart settings can reset after a system update, so check them again.'
         ],
         bloat: [
-            ['com.miui.msa.global', 'System ads service', 'Delivers ads inside system apps. Without it, fewer ads; some apps may still need ad switches turned off.'],
+            [
+                'com.miui.msa.global',
+                'System ads service',
+                'Delivers ads inside system apps. Without it, fewer ads; some apps may still need ad switches turned off.'
+            ],
             ['com.miui.analytics', 'Analytics', 'Sends usage data to Xiaomi. Without it, nothing you use changes.'],
-            ['com.xiaomi.mipicks', 'GetApps store', 'Xiaomi’s app store. Without it, Xiaomi apps stop updating there; the Play Store still works.'],
-            ['com.mi.globalbrowser', 'Mi Browser', 'Xiaomi’s web browser. Without it, use Chrome or another browser; install one first.'],
-            ['com.mi.android.globalminusscreen', 'App Vault feed', 'The cards and news page left of the home screen. Without it, that page is gone.'],
-            ['com.miui.player', 'Mi Music', 'Plays music files on the phone. Without it, you need another player for local files.'],
-            ['com.miui.videoplayer', 'Mi Video', 'Plays videos on the phone. Without it, you need another video player.'],
+            [
+                'com.xiaomi.mipicks',
+                'GetApps store',
+                'Xiaomi’s app store. Without it, Xiaomi apps stop updating there; the Play Store still works.'
+            ],
+            [
+                'com.mi.globalbrowser',
+                'Mi Browser',
+                'Xiaomi’s web browser. Without it, use Chrome or another browser; install one first.'
+            ],
+            [
+                'com.mi.android.globalminusscreen',
+                'App Vault feed',
+                'The cards and news page left of the home screen. Without it, that page is gone.'
+            ],
+            [
+                'com.miui.player',
+                'Mi Music',
+                'Plays music files on the phone. Without it, you need another player for local files.'
+            ],
+            [
+                'com.miui.videoplayer',
+                'Mi Video',
+                'Plays videos on the phone. Without it, you need another video player.'
+            ],
             ['com.xiaomi.midrop', 'ShareMe', 'Sends files to nearby phones. Without it, use Quick Share or LocalSend.'],
             ['com.xiaomi.glgm', 'Games', 'A games hub with promotions. Without it, your installed games still run.'],
-            ['com.miui.yellowpage', 'Yellow Pages', 'Business directory and caller lookup. Without it, some unknown callers are no longer named.'],
-            ['com.miui.cleanmaster', 'Cleaner', 'Built-in junk cleaner. Without it, the Cleaner shortcut stops working; Android’s storage settings still do.']
+            [
+                'com.miui.yellowpage',
+                'Yellow Pages',
+                'Business directory and caller lookup. Without it, some unknown callers are no longer named.'
+            ],
+            [
+                'com.miui.cleanmaster',
+                'Cleaner',
+                'Built-in junk cleaner. Without it, the Cleaner shortcut stops working; Android’s storage settings still do.'
+            ]
         ]
     },
     oneplus: {
@@ -190,7 +286,19 @@ export const BRANDS: Record<BrandId, Brand> = {
             'The alert slider or customisable key can be set under system settings.',
             'Turn off app suggestions in the app drawer and folder settings.'
         ],
-        bloat: [...COLOR_BLOAT, ['com.oneplus.membership', 'Red Cable Club', 'OnePlus member offers. Without it, no member rewards in an app.'], ['net.oneplus.forums', 'OnePlus Community', 'OnePlus community forum app. Without it, use the forum in a browser.']]
+        bloat: [
+            ...COLOR_BLOAT,
+            [
+                'com.oneplus.membership',
+                'Red Cable Club',
+                'OnePlus member offers. Without it, no member rewards in an app.'
+            ],
+            [
+                'net.oneplus.forums',
+                'OnePlus Community',
+                'OnePlus community forum app. Without it, use the forum in a browser.'
+            ]
+        ]
     },
     oppo: {
         name: 'OPPO / realme',
@@ -224,9 +332,21 @@ export const BRANDS: Record<BrandId, Brand> = {
             'Extended RAM uses storage as memory; try turning it off if the phone stutters.'
         ],
         bloat: [
-            ['com.vivo.browser', 'vivo browser', 'vivo’s web browser. Without it, use Chrome or another browser; install one first.'],
-            ['com.vivo.appstore', 'V-Appstore', 'vivo’s app store. Without it, vivo apps stop updating there; the Play Store still works.'],
-            ['com.vivo.assistant', 'Assistant', 'vivo’s assistant and suggestion cards. Without it, those cards and suggestions are gone.']
+            [
+                'com.vivo.browser',
+                'vivo browser',
+                'vivo’s web browser. Without it, use Chrome or another browser; install one first.'
+            ],
+            [
+                'com.vivo.appstore',
+                'V-Appstore',
+                'vivo’s app store. Without it, vivo apps stop updating there; the Play Store still works.'
+            ],
+            [
+                'com.vivo.assistant',
+                'Assistant',
+                'vivo’s assistant and suggestion cards. Without it, those cards and suggestions are gone.'
+            ]
         ]
     },
     motorola: {
@@ -244,10 +364,26 @@ export const BRANDS: Record<BrandId, Brand> = {
             'Check folders and the app drawer for promoted apps and switch off suggestions.'
         ],
         bloat: [
-            ['com.motorola.brapps', 'App Box promotions', 'Suggests partner apps. Without it, fewer promotions; no feature is lost.'],
-            ['com.motorola.paks', 'Bundled app packs', 'Installs bundled app packs. Without it, no extra apps get added this way.'],
-            ['com.motorola.gamemode', 'Game mode', 'Motorola’s game tools. Without it, blocking and performance options while gaming are gone.'],
-            ['com.motorola.help', 'Feedback', 'Sends feedback and offers help. Without it, you cannot report problems from that app.']
+            [
+                'com.motorola.brapps',
+                'App Box promotions',
+                'Suggests partner apps. Without it, fewer promotions; no feature is lost.'
+            ],
+            [
+                'com.motorola.paks',
+                'Bundled app packs',
+                'Installs bundled app packs. Without it, no extra apps get added this way.'
+            ],
+            [
+                'com.motorola.gamemode',
+                'Game mode',
+                'Motorola’s game tools. Without it, blocking and performance options while gaming are gone.'
+            ],
+            [
+                'com.motorola.help',
+                'Feedback',
+                'Sends feedback and offers help. Without it, you cannot report problems from that app.'
+            ]
         ]
     },
     nothing: {
@@ -280,7 +416,13 @@ export const BRANDS: Record<BrandId, Brand> = {
             'In App launch, allow auto-launch, secondary launch and background activity only for apps that must notify you.',
             'Turn off recommendations in HONOR Search and the app market.'
         ],
-        bloat: [['com.hihonor.search', 'HONOR Search', 'HONOR’s swipe-down search. Without it, that search and its suggestions stop working.']]
+        bloat: [
+            [
+                'com.hihonor.search',
+                'HONOR Search',
+                'HONOR’s swipe-down search. Without it, that search and its suggestions stop working.'
+            ]
+        ]
     },
     huawei: {
         name: 'Huawei',
@@ -297,10 +439,26 @@ export const BRANDS: Record<BrandId, Brand> = {
             'Turn off Petal Search suggestions and AppGallery promotions.'
         ],
         bloat: [
-            ['com.huawei.hifolder', 'Cloud folder service', 'Cloud-backed folders with suggested apps. Without it, folder recommendations are gone.'],
-            ['com.huawei.search', 'HiSearch', 'Huawei’s swipe-down search. Without it, that search and its suggestions stop working.'],
-            ['com.huawei.himovie.overseas', 'Huawei video', 'Huawei’s video streaming app. Without it, its subscriptions play nowhere on the phone.'],
-            ['com.huawei.tips', 'Feature tips', 'How-to notifications and articles. Without it, no more tips; no feature is lost.']
+            [
+                'com.huawei.hifolder',
+                'Cloud folder service',
+                'Cloud-backed folders with suggested apps. Without it, folder recommendations are gone.'
+            ],
+            [
+                'com.huawei.search',
+                'HiSearch',
+                'Huawei’s swipe-down search. Without it, that search and its suggestions stop working.'
+            ],
+            [
+                'com.huawei.himovie.overseas',
+                'Huawei video',
+                'Huawei’s video streaming app. Without it, its subscriptions play nowhere on the phone.'
+            ],
+            [
+                'com.huawei.tips',
+                'Feature tips',
+                'How-to notifications and articles. Without it, no more tips; no feature is lost.'
+            ]
         ]
     },
     sony: {
@@ -329,10 +487,14 @@ export const BRANDS: Record<BrandId, Brand> = {
         background: 'Battery ➔ the app’s background setting, and the auto-start manager',
         charging: 'Settings ➔ Battery ➔ charging limit',
         dns: 'Settings ➔ Network & internet ➔ Private DNS',
-        tips: [
-            'ROG phones: use Armoury Crate for per-game performance, and AirTriggers for shoulder buttons.'
-        ],
-        bloat: [['com.asus.ia.asusapp', 'MyASUS', 'Support, warranty and updates for ASUS products. Without it, check warranty on the ASUS website.']]
+        tips: ['ROG phones: use Armoury Crate for per-game performance, and AirTriggers for shoulder buttons.'],
+        bloat: [
+            [
+                'com.asus.ia.asusapp',
+                'MyASUS',
+                'Support, warranty and updates for ASUS products. Without it, check warranty on the ASUS website.'
+            ]
+        ]
     },
     fairphone: {
         name: 'Fairphone',
@@ -367,15 +529,55 @@ export const BRANDS: Record<BrandId, Brand> = {
 
 /** Preinstalled apps from other companies, found on many makes. */
 export const COMMON_BLOAT: Brand['bloat'] = [
-    ['com.facebook.appmanager', 'Facebook app manager', 'Updates preinstalled Facebook apps in the background. Without it, they update only through the app store.'],
-    ['com.facebook.services', 'Facebook services', 'Background service for Facebook apps. Without it, Facebook’s preinstalled hooks stop; the store version still works.'],
-    ['com.facebook.system', 'Facebook installer', 'Lets Facebook install apps itself. Without it, nothing you use changes.'],
-    ['com.facebook.katana', 'Facebook', 'The Facebook app. Without it, use the website or reinstall it from the store.'],
-    ['com.netflix.mediaclient', 'Netflix', 'The Netflix app. Without it, you cannot watch Netflix until you reinstall it.'],
-    ['com.netflix.partner.activation', 'Netflix activation', 'Handles bundled Netflix offers. Without it, a free Netflix offer with the phone may not activate.'],
-    ['com.linkedin.android', 'LinkedIn', 'The LinkedIn app. Without it, use the website or reinstall it from the store.'],
-    ['com.zhiliaoapp.musically', 'TikTok', 'The TikTok app. Without it, use the website or reinstall it from the store.'],
+    [
+        'com.facebook.appmanager',
+        'Facebook app manager',
+        'Updates preinstalled Facebook apps in the background. Without it, they update only through the app store.'
+    ],
+    [
+        'com.facebook.services',
+        'Facebook services',
+        'Background service for Facebook apps. Without it, Facebook’s preinstalled hooks stop; the store version still works.'
+    ],
+    [
+        'com.facebook.system',
+        'Facebook installer',
+        'Lets Facebook install apps itself. Without it, nothing you use changes.'
+    ],
+    [
+        'com.facebook.katana',
+        'Facebook',
+        'The Facebook app. Without it, use the website or reinstall it from the store.'
+    ],
+    [
+        'com.netflix.mediaclient',
+        'Netflix',
+        'The Netflix app. Without it, you cannot watch Netflix until you reinstall it.'
+    ],
+    [
+        'com.netflix.partner.activation',
+        'Netflix activation',
+        'Handles bundled Netflix offers. Without it, a free Netflix offer with the phone may not activate.'
+    ],
+    [
+        'com.linkedin.android',
+        'LinkedIn',
+        'The LinkedIn app. Without it, use the website or reinstall it from the store.'
+    ],
+    [
+        'com.zhiliaoapp.musically',
+        'TikTok',
+        'The TikTok app. Without it, use the website or reinstall it from the store.'
+    ],
     ['com.booking', 'Booking.com', 'The Booking.com app. Without it, use the website or reinstall it from the store.'],
-    ['com.google.android.videos', 'Google TV', 'Google’s film and TV app. Without it, films bought from Google will not play there.'],
-    ['com.google.android.apps.tachyon', 'Google Meet (formerly Duo)', 'Google’s video calling app. Without it, you cannot take Meet or Duo calls in the app.']
+    [
+        'com.google.android.videos',
+        'Google TV',
+        'Google’s film and TV app. Without it, films bought from Google will not play there.'
+    ],
+    [
+        'com.google.android.apps.tachyon',
+        'Google Meet (formerly Duo)',
+        'Google’s video calling app. Without it, you cannot take Meet or Duo calls in the app.'
+    ]
 ];
