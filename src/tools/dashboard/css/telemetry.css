@@ -436,18 +436,20 @@
     }
 
     .btn-st-start {
-        align-self: flex-start;
+        align-self: center;
         height: 28px;
         padding: 0;
         background: transparent;
         color: var(--text-primary);
         border: 0;
+        border-bottom: 1px solid var(--border-subtle);
         font-family: var(--font-sans);
         font-size: 0.75rem;
         font-weight: 700;
         cursor: pointer;
         display: flex;
         align-items: center;
+        justify-content: center;
         gap: 6px;
     }
 
