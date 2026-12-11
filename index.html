@@ -388,7 +388,7 @@
                                                     type="button"
                                                     class="btn-tz-date"
                                                     id="tz-target-date-btn"
-                                                    title="Selected target date. Click to reset to Today."
+                                                    title="Pick a day in the calendar to convert for that date. Click here to go back to today."
                                                 >
                                                     <span id="tz-date-display">Today</span>
                                                 </button>
@@ -982,21 +982,45 @@
                                             <span>Deadlines</span>
                                         </div>
                                         <div class="routine-toolbar">
+                                            <span class="routine-toolbar is-hidden" id="deadline-tools">
+                                                <button
+                                                    type="button"
+                                                    class="btn-text-link"
+                                                    id="deadline-copy-btn"
+                                                    title="Copy deadlines as JSON array"
+                                                >
+                                                    Copy
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="btn-text-link"
+                                                    id="deadline-insert-toggle-btn"
+                                                    title="Insert deadlines array"
+                                                >
+                                                    Insert
+                                                </button>
+                                            </span>
                                             <button
                                                 type="button"
                                                 class="btn-text-link"
-                                                id="deadline-copy-btn"
-                                                title="Copy deadlines as JSON array"
+                                                data-reveal="deadline-tools"
+                                                data-open-label="Options ▴"
+                                                aria-controls="deadline-tools"
+                                                aria-expanded="false"
+                                                title="Copy, insert and more"
                                             >
-                                                Copy
+                                                Options ▾
                                             </button>
                                             <button
                                                 type="button"
                                                 class="btn-text-link"
-                                                id="deadline-insert-toggle-btn"
-                                                title="Insert deadlines array"
+                                                data-reveal="deadline-form"
+                                                data-open-label="Close"
+                                                aria-controls="deadline-form"
+                                                aria-expanded="false"
+                                                title="Add a deadline"
                                             >
-                                                Insert
+                                                + Add
                                             </button>
                                         </div>
                                     </div>
@@ -1030,7 +1054,7 @@
                                         </div>
                                     </div>
 
-                                    <form id="deadline-form" class="deadline-form-stack">
+                                    <form id="deadline-form" class="deadline-form-stack is-hidden">
                                         <div class="deadline-row-top">
                                             <input
                                                 type="text"
@@ -1048,6 +1072,7 @@
                                                 id="deadline-input-date"
                                                 class="input-field"
                                                 aria-label="Deadline target due date"
+                                                title="Tip: click a day in the calendar to fill this in"
                                                 required
                                             />
                                             <input
@@ -1062,7 +1087,7 @@
 
                                     <div class="deadlines-stream" id="deadlines-stream">
                                         <div class="empty-state-notice" id="deadlines-empty">
-                                            No active deadlines. Select a date on the calendar to auto-fill.
+                                            No deadlines
                                         </div>
                                     </div>
                                 </div>
@@ -1072,8 +1097,19 @@
                                 <div class="agenda-item tasks-agenda-item">
                                     <div class="dash-block-header">
                                         <span class="agenda-section-title">Tasks</span>
+                                        <button
+                                            type="button"
+                                            class="btn-text-link"
+                                            data-reveal="daily-task-form"
+                                            data-open-label="Close"
+                                            aria-controls="daily-task-form"
+                                            aria-expanded="false"
+                                            title="Add a task"
+                                        >
+                                            + Add
+                                        </button>
                                     </div>
-                                    <form id="daily-task-form" class="task-input-form">
+                                    <form id="daily-task-form" class="task-input-form is-hidden">
                                         <input
                                             type="text"
                                             id="daily-task-input"
@@ -1082,7 +1118,7 @@
                                             aria-label="New task description"
                                             required
                                         />
-                                        <button type="submit" class="btn-action-primary">+ Task</button>
+                                        <button type="submit" class="btn-action-primary">Add</button>
                                     </form>
                                     <div class="task-rows-stream" id="daily-task-stream"></div>
                                 </div>
@@ -1128,29 +1164,53 @@
                                     <div class="dash-block-header">
                                         <span class="agenda-section-title">Routine</span>
                                         <div class="routine-toolbar">
+                                            <span class="routine-toolbar is-hidden" id="routine-tools">
+                                                <button
+                                                    type="button"
+                                                    class="btn-text-link"
+                                                    id="routine-copy-btn"
+                                                    title="Copy routine as shareable JSON array"
+                                                >
+                                                    Copy
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="btn-text-link"
+                                                    id="routine-insert-toggle-btn"
+                                                    title="Insert routine array from clipboard or friend"
+                                                >
+                                                    Insert
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="btn-text-link"
+                                                    id="routine-refresh-btn"
+                                                    title="Uncheck all routine items for today"
+                                                >
+                                                    Refresh All
+                                                </button>
+                                            </span>
                                             <button
                                                 type="button"
                                                 class="btn-text-link"
-                                                id="routine-copy-btn"
-                                                title="Copy routine as shareable JSON array"
+                                                data-reveal="routine-tools"
+                                                data-open-label="Options ▴"
+                                                aria-controls="routine-tools"
+                                                aria-expanded="false"
+                                                title="Copy, insert and more"
                                             >
-                                                Copy
+                                                Options ▾
                                             </button>
                                             <button
                                                 type="button"
                                                 class="btn-text-link"
-                                                id="routine-insert-toggle-btn"
-                                                title="Insert routine array from clipboard or friend"
+                                                data-reveal="habit-add-form"
+                                                data-open-label="Close"
+                                                aria-controls="habit-add-form"
+                                                aria-expanded="false"
+                                                title="Add a routine item"
                                             >
-                                                Insert
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class="btn-text-link"
-                                                id="routine-refresh-btn"
-                                                title="Uncheck all routine items for today"
-                                            >
-                                                Refresh All
+                                                + Add
                                             </button>
                                         </div>
                                     </div>
@@ -1184,7 +1244,7 @@
                                         </div>
                                     </div>
 
-                                    <form id="habit-add-form" class="habit-input-form">
+                                    <form id="habit-add-form" class="habit-input-form is-hidden">
                                         <input
                                             type="text"
                                             id="habit-add-input"
@@ -1193,7 +1253,7 @@
                                             aria-label="New routine item title"
                                             required
                                         />
-                                        <button type="submit" class="btn-action-primary">+ Item</button>
+                                        <button type="submit" class="btn-action-primary">Add</button>
                                     </form>
                                     <div class="habits-container" id="habits-stream"></div>
                                     <div class="routine-summary-bar is-hidden" id="routine-summary-bar"></div>

@@ -161,6 +161,7 @@ having lots of api safe? CORS? I just wanna be most safe ever and wanna have use
 check naming for every tool adn everything - does it suit it? Will an user understand what it does by name? Does the name describe it perfectly so the user can even google for it to find it? (example)
 
 apk calculator systembolaget lol
+coordinates laggy, comments laggy
 
 news on mobile cant read it scroll properly
 improve developer handbook with calude code debloat full settings etc.

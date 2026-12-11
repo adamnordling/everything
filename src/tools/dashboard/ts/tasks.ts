@@ -215,6 +215,30 @@ export function initTasks(
     onDataChanged?: () => void,
     onMidnightRollover?: () => void
 ): { setDeadlineDate: (dateStr: string) => void } {
+    // Add forms and extra tools stay tucked away until asked for
+    document.querySelectorAll<HTMLButtonElement>('[data-reveal]').forEach(button => {
+        const target = document.getElementById(button.dataset.reveal ?? '');
+        if (!target) return;
+        const closedLabel = button.textContent?.trim() ?? '';
+
+        const setOpen = (open: boolean): void => {
+            target.classList.toggle('is-hidden', !open);
+            button.setAttribute('aria-expanded', String(open));
+            button.textContent = open ? (button.dataset.openLabel ?? closedLabel) : closedLabel;
+        };
+
+        button.addEventListener('click', (): void => {
+            const open = target.classList.contains('is-hidden');
+            setOpen(open);
+            if (open) target.querySelector('input')?.focus();
+        });
+        target.addEventListener('keydown', (e: KeyboardEvent): void => {
+            if (e.key !== 'Escape') return;
+            setOpen(false);
+            button.focus();
+        });
+    });
+
     // 1. DEADLINES
     const dForm = document.getElementById('deadline-form') as HTMLFormElement | null;
     const dTitle = document.getElementById('deadline-input-title') as HTMLInputElement | null;
@@ -374,7 +398,7 @@ export function initTasks(
         if (dailyTasks.length === 0) {
             const emptyNotice = document.createElement('div');
             emptyNotice.className = 'empty-state-notice';
-            emptyNotice.textContent = 'No tasks logged. Add your first task above.';
+            emptyNotice.textContent = 'No tasks';
             tStream.appendChild(emptyNotice);
             return;
         }
@@ -549,7 +573,7 @@ export function initTasks(
         if (habits.length === 0) {
             const emptyNotice = document.createElement('div');
             emptyNotice.className = 'empty-state-notice';
-            emptyNotice.textContent = 'No routine items configured yet. Create one above or click Insert.';
+            emptyNotice.textContent = 'No routine yet';
             hStream.appendChild(emptyNotice);
             summaryBar?.classList.add('is-hidden');
             return;

@@ -1,16 +1,16 @@
 @layer tools {
     /* Pre-allocate structural space so content mounting does not shift layout */
     .deadlines-agenda-item {
-        min-height: 105px;
+        min-height: 70px;
         contain: layout;
     }
     .tasks-agenda-item {
-        min-height: 120px;
+        min-height: 70px;
         contain: layout;
     }
 
     .habits-agenda-item {
-        min-height: 110px;
+        min-height: 70px;
         contain: layout;
     }
 
