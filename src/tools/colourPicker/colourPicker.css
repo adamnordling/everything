@@ -282,4 +282,29 @@
             grid-template-columns: minmax(0, 1fr);
         }
     }
+
+    @media (max-width: 599px) {
+        #cp-eyedropper,
+        .cp-row > * {
+            flex: 1 1 0;
+            min-width: 0;
+            min-height: 38px;
+        }
+
+        #cp-eyedropper {
+            flex-basis: 100%;
+        }
+
+        .cp-filebar {
+            flex-wrap: nowrap;
+        }
+
+        .cp-file-name {
+            min-width: 0;
+        }
+
+        .cp-actions {
+            flex-shrink: 0;
+        }
+    }
 }
