@@ -14,7 +14,6 @@
     }
 
     .jt-pane[hidden],
-    .jt-main[hidden],
     #jt-more-feed[hidden] {
         display: none;
     }
@@ -365,18 +364,12 @@
         line-height: 1.4;
     }
 
-    .jt-full {
-        margin-top: 4px;
-    }
-
-    .jt-full summary {
-        color: var(--text-muted);
-        font-size: 0.78rem;
-        cursor: pointer;
-    }
-
-    .jt-full ul {
-        margin-top: 6px;
+    .jt-text {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.84rem;
+        line-height: 1.6;
+        white-space: pre-line;
     }
 
     .jt-chips,
@@ -567,8 +560,16 @@
     }
 
     /* ---- status colours, shared by pills, filter chips and sheet rows ---- */
-    :is(.jt-pill, .jt-count, .jt-sheet tr) {
+    :is(.jt-pill, .jt-count, .jt-sbtn, .jt-sheet tr) {
         --rgb: 148, 163, 184;
+    }
+
+    :is(.jt-pill, .jt-count, .jt-sbtn, .jt-sheet tr).is-declined {
+        --rgb: 167, 139, 250;
+    }
+
+    :is(.jt-pill, .jt-count, .jt-sbtn, .jt-sheet tr).is-noanswer {
+        --rgb: 100, 116, 139;
     }
 
     :is(.jt-pill, .jt-count, .jt-sheet tr).is-applied {
@@ -611,6 +612,37 @@
         display: flex;
         flex-wrap: wrap;
         gap: 6px 8px;
+    }
+
+    .jt-status-row {
+        gap: 6px;
+    }
+
+    .jt-sbtn {
+        padding: 6px 14px;
+        border: 1px solid rgba(var(--rgb), 0.5);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+            background-color 0.15s ease,
+            transform 0.15s ease;
+    }
+
+    .jt-sbtn:hover {
+        background: rgba(var(--rgb), 0.2);
+        color: var(--text-primary);
+        transform: translateY(-1px);
+    }
+
+    .jt-sbtn.is-on {
+        border-color: rgba(var(--rgb), 0.95);
+        background: rgba(var(--rgb), 0.3);
+        color: var(--text-primary);
     }
 
     .jt-count {
@@ -687,6 +719,35 @@
 
     .jt-c-job {
         min-width: 13rem;
+    }
+
+    .jt-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-family: var(--font-sans);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .jt-chev {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+
+    .jt-sheet tbody tr.jt-open-row {
+        background: transparent;
+        cursor: default;
+    }
+
+    .jt-open-row > td {
+        padding: 16px 18px 20px;
+        border-left: 3px solid rgba(var(--rgb), 0.85);
+        background: rgba(var(--rgb), 0.05);
     }
 
     .jt-c-job strong {

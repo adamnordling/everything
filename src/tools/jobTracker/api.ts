@@ -4,6 +4,7 @@ import { findSkills } from './skills';
 import { type Job, today } from './types';
 
 const BASE = 'https://jobsearch.api.jobtechdev.se';
+const MAX_TEXT = 12000;
 
 type Rec = Record<string, unknown>;
 
@@ -91,6 +92,7 @@ function fromAd(ad: Rec): Job {
         interest: '',
         occupation: label(ad['occupation']),
         orgNumber: str(employer['organization_number']),
+        text: text.slice(0, MAX_TEXT),
         companyUrl: str(employer['url']) || read.companyUrl
     };
 }
