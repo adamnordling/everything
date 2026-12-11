@@ -90,26 +90,21 @@ export function initWater(): () => void {
         }
     };
 
-    const formatGoal = (): string => {
-        const liters = state.goalMl / 1000;
-        return liters.toFixed(liters % 1 === 0 ? 1 : 2);
-    };
+    /** Liters with at most two decimals, so whole numbers read as just "4" */
+    const formatLiters = (ml: number): string => String(Number((ml / 1000).toFixed(2)));
 
     const render = (): void => {
         syncMidnightReset();
 
         const consumedMl = state.pours.reduce((sum, ml) => sum + ml, 0);
-        const goalLiters = state.goalMl / 1000;
-        const consumedLiters = consumedMl / 1000;
         const isGoalDone = consumedMl >= state.goalMl;
 
-        if (goalInput && document.activeElement !== goalInput) goalInput.value = formatGoal();
+        if (goalInput && document.activeElement !== goalInput) goalInput.value = formatLiters(state.goalMl);
         if (undoBtn) undoBtn.hidden = state.pours.length === 0;
 
         if (progressBadge) {
-            progressBadge.textContent = isGoalDone
-                ? `✓ ${consumedLiters.toFixed(2)} / ${goalLiters.toFixed(2)} L`
-                : `${consumedLiters.toFixed(2)} / ${goalLiters.toFixed(2)} L`;
+            const amount = `${formatLiters(consumedMl)} / ${formatLiters(state.goalMl)} L`;
+            progressBadge.textContent = isGoalDone ? `✓ ${amount}` : amount;
             progressBadge.classList.toggle('is-complete', isGoalDone);
         }
 
@@ -183,7 +178,7 @@ export function initWater(): () => void {
             persist();
         }
         // Written even while focused, so an out-of-range entry never stays on screen
-        goalInput.value = formatGoal();
+        goalInput.value = formatLiters(state.goalMl);
         render();
     });
 

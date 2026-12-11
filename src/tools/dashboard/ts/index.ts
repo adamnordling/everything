@@ -94,8 +94,9 @@ export function initDashboard(): void {
             today.setHours(0, 0, 0, 0);
             const diffDays = Math.round((dayDate.getTime() - today.getTime()) / 86400000);
 
-            if (diffDays === 0) intelCountdown.textContent = 'Today';
-            else if (diffDays === 1) intelCountdown.textContent = 'Tomorrow';
+            // Nothing to count down to when today is selected
+            intelCountdown.classList.toggle('is-hidden', diffDays === 0);
+            if (diffDays === 1) intelCountdown.textContent = 'Tomorrow';
             else if (diffDays === -1) intelCountdown.textContent = 'Yesterday';
             else if (diffDays > 0) intelCountdown.textContent = `In ${diffDays} days`;
             else intelCountdown.textContent = `${Math.abs(diffDays)} days ago`;

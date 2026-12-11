@@ -234,7 +234,8 @@ export function initWeather(): void {
 
         leafletMap.on('click', e => {
             const clickedLat = Number(e.latlng.lat.toFixed(4));
-            const clickedLon = Number(e.latlng.lng.toFixed(4));
+            // The map repeats sideways, so longitude has to be wrapped back into -180..180
+            const clickedLon = Number((((((e.latlng.lng + 180) % 360) + 360) % 360) - 180).toFixed(4));
 
             if (latInput) latInput.value = String(clickedLat);
             if (lonInput) lonInput.value = String(clickedLon);
@@ -302,7 +303,7 @@ export function initWeather(): void {
         const newLon = parseFloat(lonInput.value);
         const newCity = nameInput?.value.trim() || `${newLat.toFixed(2)}, ${newLon.toFixed(2)}`;
 
-        if (!isNaN(newLat) && !isNaN(newLon)) {
+        if (Math.abs(newLat) <= 90 && Math.abs(newLon) <= 180) {
             writeText('everything:weather:lat:v1', String(newLat));
             writeText('everything:weather:lon:v1', String(newLon));
             writeText('everything:weather:city:v1', newCity);
@@ -317,21 +318,27 @@ export function initWeather(): void {
         }
     });
 
+    let latestRequest = 0;
+    let lastLoadedAt = 0;
+
     async function fetchForecast(): Promise<void> {
+        const request = ++latestRequest;
         try {
             const res = await fetch(
-                `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,surface_pressure,is_day&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset&timezone=auto`
+                `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,pressure_msl,is_day&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset&timezone=auto&wind_speed_unit=ms`,
+                { signal: AbortSignal.timeout(10000) }
             );
             if (!res.ok) throw new Error();
 
             interface WxResponse {
+                utc_offset_seconds: number;
                 current: {
                     time?: string;
                     temperature_2m: number;
                     relative_humidity_2m: number;
                     weather_code: number;
                     wind_speed_10m: number;
-                    surface_pressure?: number;
+                    pressure_msl?: number;
                     is_day?: number;
                 };
                 daily: {
@@ -352,24 +359,33 @@ export function initWeather(): void {
             }
 
             const data = (await res.json()) as WxResponse;
+            // A slower answer for a previous location must not overwrite a newer one
+            if (request !== latestRequest) return;
+            lastLoadedAt = Date.now();
 
-            if (data.daily.sunset[0]) {
-                writeText('everything:weather:sunset:v1', data.daily.sunset[0]);
-                if (data.daily.sunrise[0]) writeText('everything:weather:sunrise:v1', data.daily.sunrise[0]);
-                if (data.daily.sunrise[1]) writeText('everything:weather:sunrise-next:v1', data.daily.sunrise[1]);
-                if (data.daily.sunset[1]) writeText('everything:weather:sunset-next:v1', data.daily.sunset[1]);
+            // The API answers in the location's own clock time; store real instants instead
+            const toInstant = (local: string): string =>
+                new Date(Date.parse(`${local}Z`) - data.utc_offset_seconds * 1000).toISOString();
+            const sunrises = data.daily.sunrise.map(toInstant);
+            const sunsets = data.daily.sunset.map(toInstant);
+
+            if (sunsets[0]) {
+                writeText('everything:weather:sunset:v1', sunsets[0]);
+                if (sunrises[0]) writeText('everything:weather:sunrise:v1', sunrises[0]);
+                if (sunrises[1]) writeText('everything:weather:sunrise-next:v1', sunrises[1]);
+                if (sunsets[1]) writeText('everything:weather:sunset-next:v1', sunsets[1]);
                 window.dispatchEvent(new CustomEvent('sunset-updated'));
             }
 
             if (tempEl) tempEl.textContent = String(Math.round(data.current.temperature_2m));
             if (humidityEl) humidityEl.textContent = `${data.current.relative_humidity_2m}%`;
             if (windEl) windEl.textContent = `${data.current.wind_speed_10m.toFixed(1)} m/s`;
-            if (barometerEl && data.current.surface_pressure !== undefined) {
-                barometerEl.textContent = `${Math.round(data.current.surface_pressure)} hPa`;
+            if (barometerEl && data.current.pressure_msl !== undefined) {
+                barometerEl.textContent = `${Math.round(data.current.pressure_msl)} hPa`;
             }
 
             const uv = data.daily.uv_index_max[0] ?? 1;
-            if (uvEl) uvEl.textContent = `${uv.toFixed(1)} (${uv <= 2 ? 'Low' : uv <= 5 ? 'Moderate' : 'High'})`;
+            if (uvEl) uvEl.textContent = `${uv.toFixed(1)} (${uv < 3 ? 'Low' : uv < 6 ? 'Moderate' : uv < 8 ? 'High' : uv < 11 ? 'Very High' : 'Extreme'})`;
 
             const isDayNow = data.current.is_day !== 0;
             const condition = getConditionInfo(data.current.weather_code, isDayNow);
@@ -378,9 +394,9 @@ export function initWeather(): void {
                 condPill.innerHTML = `${condition.svg} <span style="font-weight:600;">${condition.name}</span>`;
             }
 
-            if (sunDot && data.daily.sunrise[0] && data.daily.sunset[0]) {
-                const sr = new Date(data.daily.sunrise[0]).getTime();
-                const ss = new Date(data.daily.sunset[0]).getTime();
+            if (sunDot && sunrises[0] && sunsets[0]) {
+                const sr = Date.parse(sunrises[0]);
+                const ss = Date.parse(sunsets[0]);
                 const now = Date.now();
                 const progress = Math.max(0, Math.min(1, (now - sr) / (ss - sr)));
 
@@ -443,11 +459,21 @@ export function initWeather(): void {
                 }
             }
         } catch {
-            if (condLabel) condLabel.textContent = 'Weather Offline';
+            if (request !== latestRequest) return;
+            lastLoadedAt = 0;
+            // Written to the container: the first forecast replaces the original label element
+            if (condPill) condPill.textContent = 'Weather Offline';
         }
     }
 
     void fetchForecast();
+
+    // A dashboard left open would otherwise keep showing the forecast from page load
+    const refreshIfStale = (): void => {
+        if (document.visibilityState === 'visible' && Date.now() - lastLoadedAt > 15 * 60000) void fetchForecast();
+    };
+    window.setInterval(refreshIfStale, 60000);
+    document.addEventListener('visibilitychange', refreshIfStale);
 }
 
 function getConditionInfo(code: number, isDay = true): { name: string; svg: string } {

@@ -113,9 +113,13 @@ export function initSystemIntel(): void {
             const dnsTime = Math.max(0, Math.round(entry.domainLookupEnd - entry.domainLookupStart));
             const tcpTlsTime = Math.max(0, Math.round(entry.connectEnd - entry.connectStart));
             const protocol = entry.nextHopProtocol ? entry.nextHopProtocol.toUpperCase() : 'HTTP/2';
-            tlsDnsText.textContent = `DNS: ${dnsTime}ms · TLS: ${tcpTlsTime}ms (${protocol})`;
+            // Zero for both means nothing was looked up or connected: cache or a reused connection
+            tlsDnsText.textContent =
+                dnsTime || tcpTlsTime
+                    ? `DNS: ${dnsTime}ms · TLS: ${tcpTlsTime}ms (${protocol})`
+                    : `Cached (${protocol})`;
         } else {
-            tlsDnsText.textContent = 'Edge Cached (0ms)';
+            tlsDnsText.textContent = 'Cached';
         }
     };
     setTimeout(inspectDnsTls, 200);

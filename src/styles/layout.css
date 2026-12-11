@@ -492,6 +492,13 @@
         box-sizing: border-box;
     }
 
+    /* Blurring the whole page behind a draggable map makes panning stutter */
+    #modal-weather-loc {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: rgba(10, 14, 24, 0.8);
+    }
+
     .modal-dialog {
         background: var(--bg-glass-strong);
         -webkit-backdrop-filter: var(--glass-blur);
