@@ -1501,6 +1501,7 @@
     }
 }
 
+/* eslint-disable css/use-layers -- unlayered on purpose, so these beat every layer */
 .is-hidden {
     display: none !important;
 }

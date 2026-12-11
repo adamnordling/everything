@@ -166,7 +166,7 @@
 
         .cc-formats button {
             min-height: 30px;
-            font-size: 0.72rem;
+            font-size: max(0.72rem, var(--fs-min, 0px));
         }
 
         /* The fields are stacked, so the arrows point up and down */

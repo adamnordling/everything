@@ -9,8 +9,8 @@
         "preview": "vite preview",
         "typecheck": "tsc --noEmit",
         "test": "vitest run",
-        "lint": "eslint \"src/**/*.ts\" vite.config.ts eslint.config.js --max-warnings 0",
-        "lint:fix": "eslint \"src/**/*.ts\" vite.config.ts eslint.config.js --fix",
+        "lint": "eslint \"src/**/*.{ts,css}\" vite.config.ts eslint.config.js --max-warnings 0",
+        "lint:fix": "eslint \"src/**/*.{ts,css}\" vite.config.ts eslint.config.js --fix",
         "format": "prettier --check \"*.html\" \"src/**/*.{ts,css,html}\" vite.config.ts eslint.config.js",
         "format:fix": "prettier --write \"*.html\" \"src/**/*.{ts,css,html}\" vite.config.ts eslint.config.js",
         "fix": "npm run lint:fix && npm run format:fix && npm run build",
@@ -26,6 +26,7 @@
         "arrowParens": "avoid"
     },
     "devDependencies": {
+        "@eslint/css": "^2.0.1",
         "@eslint/js": "^10.0.1",
         "@types/html-minifier-terser": "^7.0.2",
         "@types/node": "^24.19.5",

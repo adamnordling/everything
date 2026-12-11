@@ -588,7 +588,7 @@
 
         .og-preset-strip .og-chip-row > * {
             flex-shrink: 0;
-            font-size: 0.72rem;
+            font-size: max(0.72rem, var(--fs-min, 0px));
             white-space: nowrap;
         }
 

@@ -742,7 +742,7 @@
         .bt-jump-btn {
             justify-content: center;
             text-align: center;
-            font-size: 0.7rem;
+            font-size: max(0.7rem, var(--fs-min, 0px));
             line-height: 1.2;
         }
 
@@ -788,7 +788,7 @@
         }
 
         .bt-container .preset-chip-btn {
-            font-size: 0.7rem;
+            font-size: max(0.7rem, var(--fs-min, 0px));
             padding-inline: 4px;
         }
 
@@ -806,7 +806,7 @@
         }
 
         .bt-container .zm-hud-k {
-            font-size: 0.58rem;
+            font-size: max(0.58rem, var(--fs-min, 0px));
             letter-spacing: 0;
         }
 

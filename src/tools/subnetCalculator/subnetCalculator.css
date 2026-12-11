@@ -411,7 +411,7 @@
 
         .sc-bin-row code {
             gap: 4px 6px;
-            font-size: 0.74rem;
+            font-size: max(0.74rem, var(--fs-min, 0px));
         }
 
         .sc-table-wrap {
