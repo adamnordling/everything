@@ -1,5 +1,7 @@
 import { copyText, req } from '../../core/dom';
 import { button, el, wait } from '../randomPicker/ui';
+import { dnsTestScript } from '../windowsOptimization/dnsTest';
+import { command } from '../windowsOptimization/ui';
 import { RESOLVERS, ping, type Resolver } from './doh';
 
 const POPULAR = ['google.com', 'wikipedia.org', 'cloudflare.com', 'github.com', 'amazon.com'];
@@ -47,7 +49,25 @@ export function mountRace(host: HTMLElement): void {
             <div class="dl-race-actions"></div>
         </div>
         <div class="dl-card"><div class="dl-status font-mono" id="dl-race-status">Ready when you are.</div><div class="dl-lanes" id="dl-lanes"></div></div>
-        <div id="dl-race-out"></div>`;
+        <div id="dl-race-out"></div>
+        <section class="dl-card dl-native">
+            <div>
+                <h3 class="dl-result-title">More accurate on Windows: test with PowerShell</h3>
+                <p class="dl-hint">A web page cannot send ordinary DNS queries, so the race above times encrypted DNS through your browser. This script asks each provider directly, the way Windows does by default, so it is the better guide for which address to put in your network settings.</p>
+            </div>
+            <ul class="dl-native-points">
+                <li><strong>Real DNS</strong><span>No browser or HTTPS overhead in the timings.</span></li>
+                <li><strong>Includes yours</strong><span>Tests the server your PC uses now, such as your router.</span></li>
+                <li><strong>Steadier</strong><span>Repeats eight popular sites and shows typical time, slow time and failures.</span></li>
+            </ul>
+            ${command('PowerShell: DNS speed test', dnsTestScript(), 'Copy test')}
+            <p class="dl-hint">Turn off any VPN, paste it into PowerShell and wait about a minute. Lowest <strong>Typical ms</strong> with no failures wins. It changes nothing. If your system uses encrypted DNS (DNS over HTTPS), the browser race is the closer match.</p>
+            <a class="dl-native-link" href="#windows-optimization">How to change your DNS: Windows Optimization →</a>
+        </section>`;
+    const copyTest = req<HTMLButtonElement>('.dl-native .copy-btn-trigger', host);
+    copyTest.addEventListener('click', () => {
+        copyText(copyTest.dataset['copy'] ?? '', copyTest);
+    });
     const actions = req('.dl-race-actions', host);
     const status = req('#dl-race-status', host);
     const lanesHost = req('#dl-lanes', host);

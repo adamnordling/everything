@@ -11,7 +11,7 @@ const PLAIN_V4: Record<string, string[]> = {
 
 const providers = PROVIDERS.map(p => ({ ...p, v4: PLAIN_V4[p.name] ?? p.v4 }));
 
-function script(): string {
+export function dnsTestScript(): string {
     const servers = providers
         .filter(p => p.v4[0])
         .map(p => `    '${p.name}' = '${p.v4[0]}'`)
@@ -80,7 +80,7 @@ export function renderDns(p: Profile): string {
         'DNS: which is fastest for you?',
         `${note('DNS turns names like youtube.com into addresses. A faster one makes sites start loading sooner; it does <strong>not</strong> change your download speed or ping in games.')}
         ${note('Turn off any VPN, then paste this into PowerShell. It asks every provider below for the same sites, plus the one you use now. <strong>Typical ms</strong> is what matters, lower is better; skip any with failures. Differences of a few milliseconds are not worth caring about. It changes nothing.')}
-        ${command('PowerShell: DNS speed test', script(), 'Copy test')}
+        ${command('PowerShell: DNS speed test', dnsTestScript(), 'Copy test')}
         ${note('<strong>“In use now”</strong> is whatever your PC is set to at the moment you run it; its address tells you which. An address like 192.168.x.x is your router, which passes lookups on and remembers answers, so it often wins. Any other address matching a provider below is that provider.')}
         <div class="wo-subhead">To use the one you pick</div>
         ${list(set, 'ol')}

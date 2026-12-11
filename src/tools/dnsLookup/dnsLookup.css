@@ -421,7 +421,53 @@
         }
     }
 
+    .dl-native {
+        margin-top: 12px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line-layout);
+    }
+
+    .dl-native-points {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+        gap: 12px 24px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .dl-native-points li {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding-left: 10px;
+        border-left: 2px solid var(--accent-brand);
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+    }
+
+    .dl-native-points strong {
+        color: var(--text-primary);
+    }
+
+    /* The script is for copying, not reading, so it stays a short scrolling box */
+    .dl-native .terminal-code-body {
+        max-height: 220px;
+        overflow: auto;
+    }
+
+    .dl-native-link {
+        align-self: flex-start;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
     @media (max-width: 599px) {
+        .dl-native .terminal-code-body {
+            max-height: 150px;
+        }
+
         .dl-form > * {
             flex: 1 1 120px;
         }
