@@ -25,8 +25,8 @@ export interface Story {
     commentCount: number;
     /** The one outbound link; text posts have none because their body is shown inline */
     link?: Link | undefined;
-    summaryLabel?: string;
-    summary?: string | undefined;
+    /** Only Hugging Face provides one */
+    aiSummary?: string | undefined;
 }
 
 export interface Thread {
@@ -163,7 +163,6 @@ interface HfEntry {
     paper: {
         id: string;
         title: string;
-        summary?: string;
         ai_summary?: string;
         upvotes?: number;
         submittedOnDailyAt?: string;
@@ -213,8 +212,7 @@ const huggingFace: Source = {
                     publishedAt: Date.parse(paper.submittedOnDailyAt || publishedAt),
                     commentCount: numComments ?? 0,
                     link: { label: 'PDF ↗', href: `https://arxiv.org/pdf/${id}` },
-                    summaryLabel: paper.ai_summary ? 'AI summary by Hugging Face' : 'Abstract',
-                    summary: paper.ai_summary || paper.summary
+                    aiSummary: paper.ai_summary
                 };
             });
     },
@@ -231,7 +229,6 @@ const huggingFace: Source = {
 interface DevArticle {
     id: number;
     title: string;
-    description?: string;
     url: string;
     public_reactions_count: number;
     comments_count: number;
@@ -272,9 +269,7 @@ const devTo: Source = {
                 stats: [`${article.public_reactions_count} reactions`, `${article.reading_time_minutes} min read`],
                 publishedAt: Date.parse(article.published_timestamp),
                 commentCount: article.comments_count,
-                link: { label: 'Open ↗', href: webUrl(article.url, this.home) },
-                summaryLabel: 'Excerpt',
-                summary: article.description
+                link: { label: 'Open ↗', href: webUrl(article.url, this.home) }
             };
         });
     },

@@ -181,9 +181,12 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
 
     const panel = el('div', 'news-panel');
     panel.hidden = true;
-    if (story.summary) {
+    if (story.aiSummary) {
         const summary = el('details', 'news-summary');
-        summary.append(el('summary', 'news-subhead', story.summaryLabel), el('p', 'news-text', story.summary));
+        summary.append(
+            el('summary', 'news-subhead', 'AI summary by Hugging Face'),
+            el('p', 'news-text', story.aiSummary)
+        );
         panel.append(summary);
     }
     const discussion = el('div', 'news-discussion');
