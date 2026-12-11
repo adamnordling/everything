@@ -120,4 +120,37 @@
         overflow-wrap: anywhere;
         text-align: right;
     }
+
+    @media (max-width: 599px) {
+        .uc-chips {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+        }
+
+        /* Value and unit side by side, with the swap button between the two rows */
+        [data-pane='units'] .uc-line {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+            gap: 10px;
+        }
+
+        [data-pane='units'] .uc-line > .uc-input,
+        [data-pane='units'] .uc-line > .uc-select {
+            width: 100%;
+        }
+
+        #uc-swap {
+            grid-column: 1 / -1;
+            justify-self: center;
+            rotate: 90deg;
+            width: 40px;
+            height: 40px;
+        }
+
+        #uc-result {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            text-align: left;
+        }
+    }
 }

@@ -262,4 +262,61 @@
             flex: 1 0 100%;
         }
     }
+
+    @media (max-width: 599px) {
+        /* The preview follows what is typed, ahead of the styling options */
+        .qr-grid {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .qr-col {
+            display: contents;
+        }
+
+        .qr-col:first-child > :first-child {
+            order: 1;
+        }
+
+        .qr-col:last-child > :first-child {
+            order: 2;
+        }
+
+        .qr-col:first-child > :last-child {
+            order: 3;
+        }
+
+        .qr-col:last-child > :last-child {
+            order: 4;
+        }
+
+        /* Six types: two even rows */
+        #qr-types {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            column-gap: 8px;
+        }
+
+        /* A long file name gets its own line instead of squeezing the buttons */
+        .qr-row:has(> .qr-file-name) {
+            flex-wrap: wrap;
+        }
+
+        .qr-file-name {
+            flex-basis: 100%;
+        }
+
+        .qr-actions > button {
+            flex: 1 1 100%;
+            min-height: 44px;
+            border-radius: var(--card-radius);
+        }
+
+        #qr-dl-png {
+            color: var(--text-primary);
+            background: var(--accent-brand-subtle);
+            border: 1px solid var(--accent-brand);
+            box-shadow: none;
+        }
+    }
 }

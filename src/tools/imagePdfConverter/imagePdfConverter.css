@@ -488,4 +488,44 @@
             border-top: 0;
         }
     }
+
+    @media (max-width: 599px) {
+        .ip-drop-actions {
+            width: 100%;
+        }
+
+        .ip-drop-actions > button {
+            flex: 1 1 130px;
+        }
+
+        .ip-preview-toolbar,
+        .ip-export-footer {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .ip-zoom-group {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        #ip-single-change-btn {
+            width: 100%;
+        }
+
+        .ip-batch-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            width: 100%;
+        }
+
+        .ip-batch-row {
+            grid-template-columns: 46px minmax(0, 1fr);
+        }
+
+        .ip-batch-row-actions {
+            grid-column: 1 / -1;
+            justify-content: flex-end;
+        }
+    }
 }

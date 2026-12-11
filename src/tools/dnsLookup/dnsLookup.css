@@ -420,4 +420,27 @@
             min-width: 880px;
         }
     }
+
+    @media (max-width: 599px) {
+        .dl-form > * {
+            flex: 1 1 120px;
+        }
+
+        .dl-form .dl-input {
+            flex-basis: 100%;
+        }
+
+        .dl-chips {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+        }
+
+        .dl-race-actions {
+            width: 100%;
+        }
+
+        .dl-race-actions > button {
+            flex: 1;
+        }
+    }
 }

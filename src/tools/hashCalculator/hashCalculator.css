@@ -324,4 +324,45 @@
             grid-template-columns: 1fr 1fr;
         }
     }
+
+    @media (max-width: 599px) {
+        .hc-controls-group {
+            width: 100%;
+        }
+
+        .hc-controls-group > .select-studio,
+        .hc-controls-group > button {
+            flex: 1 1 120px;
+            min-width: 0;
+        }
+
+        .hc-fmt-pills {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            width: 100%;
+        }
+
+        /* Name and copy button above, the digest across the full width */
+        .hc-digest-row {
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 4px 10px;
+        }
+
+        .hc-digest-val {
+            grid-column: 1 / -1;
+            grid-row: 2;
+        }
+
+        .hc-textarea {
+            min-height: 160px;
+        }
+
+        .hc-verify-bar > .handbook-input {
+            flex: 1 1 100%;
+        }
+
+        .hc-cli-box {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
 }

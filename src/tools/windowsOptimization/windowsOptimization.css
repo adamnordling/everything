@@ -953,4 +953,19 @@
         color: var(--text-muted);
         overflow-wrap: anywhere;
     }
+
+    @media (max-width: 599px) {
+        .links-action-bar > *,
+        .spec-paste-bar > button {
+            flex: 1 1 140px;
+        }
+
+        .exact-setup-actions {
+            flex-wrap: wrap;
+        }
+
+        .wo-dns {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
 }

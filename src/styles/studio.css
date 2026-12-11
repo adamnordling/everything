@@ -383,3 +383,37 @@
         backdrop-filter: none !important;
     }
 }
+
+@layer components {
+    /* Wording for drop zones: nothing can be dragged in with a finger */
+    .on-touch {
+        display: none;
+    }
+
+    @media (pointer: coarse) {
+        .on-pointer {
+            display: none;
+        }
+
+        .on-touch {
+            display: inline;
+        }
+    }
+
+    /* Tabs stay on one row on phones and scroll sideways when they do not fit */
+    @media (max-width: 599px) {
+        .tool-head > .tool-tabs {
+            flex-wrap: nowrap;
+            column-gap: 14px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tool-head > .tool-tabs > button {
+            flex: 1 0 auto;
+            margin-bottom: 0;
+            font-size: 0.78rem;
+            white-space: nowrap;
+        }
+    }
+}

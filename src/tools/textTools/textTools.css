@@ -303,4 +303,26 @@
         flex-wrap: wrap;
         gap: 10px 28px;
     }
+
+    @media (max-width: 599px) {
+        .tt-lorem-opts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: end;
+        }
+
+        .tt-field input,
+        .tt-field select {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .tt-lorem-opts > .feature-toggle-label {
+            grid-column: 1 / -1;
+        }
+
+        .tt-action-row > button {
+            flex: 1 1 120px;
+        }
+    }
 }

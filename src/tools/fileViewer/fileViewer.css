@@ -44,11 +44,8 @@
         outline: none;
     }
 
+    /* Clear brings the drop zone back; dropping onto the page still works meanwhile */
     .fv-studio.has-file .fv-drop {
-        padding: 12px 16px;
-    }
-
-    .fv-studio.has-file .fv-drop span {
         display: none;
     }
 
@@ -66,6 +63,7 @@
     }
 
     .fv-chip.is-name {
+        min-width: 0;
         color: var(--text-primary);
         font-weight: 700;
         max-width: 100%;
@@ -623,6 +621,22 @@
         .fv-workbench > .fv-panel {
             padding-top: 0;
             border-top: 0;
+        }
+    }
+
+    @media (max-width: 599px) {
+        .fv-studio .tool-head {
+            position: relative;
+        }
+
+        #fv-clear {
+            position: absolute;
+            top: 0;
+            right: 0;
+        }
+
+        .fv-drop {
+            padding-block: 18px;
         }
     }
 }

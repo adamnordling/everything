@@ -344,4 +344,22 @@
             border-top: 0;
         }
     }
+
+    @media (max-width: 599px) {
+        .sc-form > .sc-field {
+            flex: 1 1 100%;
+        }
+
+        .sc-grow {
+            min-width: 0;
+        }
+
+        .sc-field input[type='number'] {
+            width: 100%;
+        }
+
+        .sc-form > button {
+            flex: 1;
+        }
+    }
 }

@@ -440,4 +440,31 @@
         min-width: 0;
         white-space: normal;
     }
+
+    @media (max-width: 599px) {
+        .studio-preset-bar,
+        .volume-presets-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .studio-preset-bar > .preset-label,
+        .volume-presets-row > .preset-label,
+        .studio-preset-bar > :last-child:nth-child(even) {
+            grid-column: 1 / -1;
+        }
+
+        .format-box > div {
+            flex-direction: column;
+        }
+
+        .format-box select {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .slicer-footer-row button:not(.icon-action-btn) {
+            flex: 1;
+        }
+    }
 }
