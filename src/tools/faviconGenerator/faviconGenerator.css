@@ -95,6 +95,26 @@
         outline: none;
     }
 
+    .fg-on-touch {
+        display: none;
+    }
+
+    /* Nothing can be dragged in with a finger */
+    @media (pointer: coarse) {
+        .fg-drop .fg-on-pointer {
+            display: none;
+        }
+
+        .fg-drop .fg-on-touch {
+            display: block;
+        }
+
+        .fg-drop {
+            padding-block: 16px;
+            border-style: solid;
+        }
+    }
+
     .fg-source-info {
         color: var(--accent-brand);
         font-size: max(0.72rem, var(--fs-min, 0px));
@@ -446,6 +466,116 @@
             border-radius: 6px;
             -webkit-backdrop-filter: var(--glass-blur);
             backdrop-filter: var(--glass-blur);
+        }
+    }
+
+    @media (max-width: 599px) {
+        .fg-studio .tool-head {
+            position: relative;
+        }
+
+        #fg-reset {
+            position: absolute;
+            top: 0;
+            right: 0;
+        }
+
+        /* One column in working order, so the preview sits right under the design controls */
+        .fg-grid {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 20px;
+        }
+
+        .fg-col {
+            display: contents;
+        }
+
+        .fg-col:first-child > :first-child {
+            order: 1;
+        }
+
+        .fg-col:last-child > :first-child {
+            order: 2;
+        }
+
+        .fg-col:first-child > :last-child {
+            order: 3;
+        }
+
+        .fg-col:last-child > :nth-child(2) {
+            order: 4;
+        }
+
+        .fg-download-bar {
+            order: 5;
+        }
+
+        .fg-row-wrap {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+        }
+
+        .fg-row-wrap .fg-label {
+            flex: none;
+        }
+
+        .fg-row select {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* Background: the type on one line, its colours under it */
+        .fg-row:has(> #fg-d-bgtype) {
+            flex-wrap: wrap;
+        }
+
+        .fg-row > input.fg-color {
+            flex: 1 1 60px;
+            height: 36px;
+        }
+
+        .fg-icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+        }
+
+        .fg-icon-btn {
+            width: 100%;
+            height: 40px;
+        }
+
+        .fg-chip-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        }
+
+        .fg-swatch {
+            min-height: 36px;
+        }
+
+        /* The two colour fields share a row */
+        .fg-fields {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .fg-field:not(:has(input[type='color'])) {
+            grid-column: 1 / -1;
+        }
+
+        .fg-field:has(input[type='color']) {
+            justify-content: space-between;
+        }
+
+        .fg-preview-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .fg-download-bar button {
+            flex: 1;
+            min-height: 42px;
         }
     }
 }
