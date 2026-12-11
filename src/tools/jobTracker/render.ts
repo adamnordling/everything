@@ -123,6 +123,7 @@ export function renderCounts(jobs: Job[], filter: string): string {
 
 /** One job per line, coloured by how far it got: the sheet. */
 export function renderTable(jobs: Job[], all: Job[], open: Set<string>, known: Set<string>): string {
+    const showMatch = known.size > 0;
     if (!jobs.length) return '<p class="jt-empty">Nothing here yet. Save a job from Find jobs, or add one with a link or a pasted ad.</p>';
     const rows = jobs.map(job => {
         const match = matchOf(job, known);
@@ -136,11 +137,11 @@ export function renderTable(jobs: Job[], all: Job[], open: Set<string>, known: S
             <td${left !== null && left >= 0 && left <= 5 && job.status === 'saved' ? ' class="is-soon"' : ''}>${job.deadline ? esc(shortDate(job.deadline)) : '<span class="jt-unknown">–</span>'}</td>
             <td><span class="jt-pill is-${job.status}">${esc(labelOf(job.status))}</span></td>
             <td class="jt-c-path">${path(job)}</td>
-            <td>${match.pct !== null && known.size ? `${String(match.pct)}%` : '<span class="jt-unknown">–</span>'}</td>
-            <td><button type="button" class="jt-x" data-remove="${esc(job.id)}" aria-label="Remove ${esc(job.title)}" title="Remove this job">&times;</button></td>
-        </tr>${isOpen ? `<tr class="jt-open-row is-${job.status}"><td colspan="8">${renderDetail(job, known, true, same)}</td></tr>` : ''}`;
+            ${showMatch ? `<td>${match.pct !== null ? `${String(match.pct)}%` : '<span class="jt-unknown">–</span>'}</td>` : ''}
+            <td class="jt-c-x"><button type="button" class="jt-x" data-remove="${esc(job.id)}" aria-label="Remove ${esc(job.title)}" title="Remove this job">&times;</button></td>
+        </tr>${isOpen ? `<tr class="jt-open-row is-${job.status}"><td colspan="${showMatch ? 8 : 7}">${renderDetail(job, known, true, same)}</td></tr>` : ''}`;
     });
-    return `<div class="jt-sheet-wrap"><table class="jt-sheet"><thead><tr><th>Job</th><th>Place</th><th>Pay</th><th>Apply by</th><th>Status</th><th>How far it got</th><th>Match</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+    return `<div class="jt-sheet-wrap"><table class="jt-sheet"><thead><tr><th>Job</th><th>Place</th><th>Pay</th><th>Apply by</th><th>Status</th><th>How far it got</th>${showMatch ? '<th>Match</th>' : ''}<th class="jt-c-x"></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 
 // ---- one job ------------------------------------------------------------------------------------
@@ -174,16 +175,12 @@ function tracking(job: Job): string {
         <div class="jt-row jt-status-row" role="group" aria-label="Status">
             ${STATUSES.map(s => `<button type="button" class="jt-sbtn is-${s.id}${s.id === job.status ? ' is-on' : ''}" data-set-status="${s.id}" aria-pressed="${String(s.id === job.status)}">${s.label}</button>`).join('')}
         </div>
-        <p class="jt-note">Press where you are now: today's date is saved, and you can change it below.</p>
-        <ol class="jt-steps">${job.history
-            .map(
-                (s, i) => `<li><span class="jt-pill is-${s.status}">${esc(labelOf(s.status))}</span>
-                <input type="date" class="handbook-input" value="${esc(s.date)}" data-step="${String(i)}" aria-label="Date for ${esc(labelOf(s.status))}">
-                <button type="button" class="jt-x" data-del-step="${String(i)}" aria-label="Remove this step" title="Remove this step">&times;</button></li>`
-            )
-            .join('')}</ol>
+        <p class="jt-note">Press where you are now. Today's date is saved and shown under “How far it got”.</p>
         <textarea id="jt-notes" rows="3" spellcheck="true" aria-label="Notes" placeholder="Notes: who you spoke to, what to ask, how it went…">${esc(job.notes)}</textarea>
-        <div><button type="button" class="btn-text-link" id="jt-delete">Remove this job</button></div>
+        <div class="jt-row">
+            ${job.history.length > 1 ? '<button type="button" class="btn-text-link" id="jt-undo">Undo last step</button>' : ''}
+            <button type="button" class="btn-text-link" id="jt-delete">Remove this job</button>
+        </div>
     </section>`;
 }
 

@@ -344,9 +344,18 @@
 
     .jt-facts {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-        gap: 10px 16px;
+        grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+        column-gap: 28px;
         margin: 0;
+    }
+
+    .jt-facts > div {
+        display: grid;
+        grid-template-columns: 7.5rem minmax(0, 1fr);
+        gap: 12px;
+        align-items: baseline;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-subtle);
     }
 
     .jt-facts dt {
@@ -358,7 +367,7 @@
     }
 
     .jt-facts dd {
-        margin: 2px 0 0;
+        margin: 0;
         color: var(--text-primary);
         font-size: 0.84rem;
         line-height: 1.4;
@@ -518,31 +527,6 @@
         justify-content: space-between;
     }
 
-    .jt-steps {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .jt-steps li {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .jt-steps .jt-pill {
-        min-width: 6.5rem;
-        text-align: center;
-    }
-
-    .jt-steps .handbook-input {
-        width: auto;
-        height: 30px;
-    }
-
     .jt-x {
         width: 26px;
         height: 26px;
@@ -602,6 +586,7 @@
         font-family: var(--font-sans);
         font-size: 0.76rem;
         font-weight: 600;
+        white-space: nowrap;
     }
 
     select.jt-pill {
@@ -627,6 +612,7 @@
         font-family: var(--font-sans);
         font-size: 0.8rem;
         font-weight: 600;
+        white-space: nowrap;
         cursor: pointer;
         transition:
             background-color 0.15s ease,
@@ -653,6 +639,7 @@
         color: var(--text-secondary);
         font-family: var(--font-sans);
         font-size: 0.78rem;
+        white-space: nowrap;
         cursor: pointer;
         transition: background-color 0.15s ease;
     }
@@ -681,7 +668,7 @@
     }
 
     .jt-sheet th {
-        padding: 6px 10px;
+        padding: 6px 8px;
         border-bottom: 1px solid var(--border-bold);
         color: var(--text-muted);
         font-size: max(0.7rem, var(--fs-min, 0px));
@@ -693,7 +680,8 @@
     }
 
     .jt-sheet td {
-        padding: 9px 10px;
+        padding: 9px 8px;
+        overflow-wrap: anywhere;
         border-bottom: 1px solid var(--border-subtle);
         color: var(--text-secondary);
         vertical-align: middle;
@@ -718,7 +706,13 @@
     }
 
     .jt-c-job {
-        min-width: 13rem;
+        min-width: 10rem;
+    }
+
+    .jt-sheet .jt-c-x {
+        width: 2.2rem;
+        padding-inline: 2px;
+        text-align: center;
     }
 
     .jt-toggle {
@@ -745,7 +739,7 @@
     }
 
     .jt-open-row > td {
-        padding: 16px 18px 20px;
+        padding: 16px 14px 20px;
         border-left: 3px solid rgba(var(--rgb), 0.85);
         background: rgba(var(--rgb), 0.05);
     }
@@ -762,7 +756,7 @@
     }
 
     .jt-c-path {
-        min-width: 12rem;
+        min-width: 0;
     }
 
     .jt-c-path span {

@@ -352,10 +352,9 @@ export function initJobTracker(view: HTMLElement): void {
             refresh();
             return;
         }
-        const delStep = t.closest<HTMLElement>('[data-del-step]')?.dataset['delStep'];
         const target = jobFor(t);
-        if (delStep !== undefined && target?.isSaved) {
-            if (target.job.history.length > 1) target.job.history.splice(Number(delStep), 1);
+        if (t.closest('#jt-undo') && target?.isSaved) {
+            if (target.job.history.length > 1) target.job.history.pop();
             target.job.status = target.job.history[target.job.history.length - 1]?.status ?? 'saved';
             refresh();
             return;
@@ -385,10 +384,7 @@ export function initJobTracker(view: HTMLElement): void {
         const t = e.target as HTMLInputElement | HTMLSelectElement;
         const target = jobFor(t);
         if (!target?.isSaved) return;
-        if (t.dataset['step'] !== undefined) {
-            const step = target.job.history[Number(t.dataset['step'])];
-            if (step && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) step.date = t.value;
-        } else if (t.dataset['field']) (target.job as unknown as Record<string, string>)[t.dataset['field']] = t.value.trim();
+        if (t.dataset['field']) (target.job as unknown as Record<string, string>)[t.dataset['field']] = t.value.trim();
         else return;
         refresh();
     });
