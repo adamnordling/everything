@@ -828,4 +828,69 @@
         border-bottom-color: transparent;
         border-top-color: var(--border-bold);
     }
+
+    /* Large phones: the speed test fits beside IP, ISP and DNS */
+    @media (min-width: 400px) and (max-width: 600px) {
+        .telemetry-top-bar {
+            flex-wrap: nowrap;
+        }
+
+        .telemetry-info-group {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        .speedtest-embedded-box {
+            width: auto;
+            flex: 0 0 48%;
+            min-width: 0;
+            padding: 0 0 0 10px;
+        }
+
+        .st-idle-sub,
+        .st-icon-bubble,
+        .st-idle-header .pill-edge-sm {
+            display: none;
+        }
+
+        .st-speeds-row {
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .st-speed-divider {
+            display: none;
+        }
+
+        .st-submetrics-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    /* Narrow phones: one column of IP block, speed test, then the shield right above the device list */
+    @media (max-width: 399px) {
+        .telemetry-top-bar {
+            flex-direction: column;
+            align-items: stretch;
+            padding-bottom: 0;
+            border-bottom: 0;
+        }
+
+        .telemetry-info-group {
+            display: contents;
+        }
+
+        .speedtest-embedded-box {
+            order: 1;
+            flex: none;
+            min-width: 0;
+            padding: 0;
+            border-left: 0;
+        }
+
+        .telemetry-quick-tags {
+            order: 2;
+            padding: 0 4px; /* room for the badge outline */
+        }
+    }
 }

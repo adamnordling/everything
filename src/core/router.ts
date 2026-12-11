@@ -355,9 +355,11 @@ export function initRouter(): void {
         });
     });
 
-    $('#btn-mobile-home')?.addEventListener('click', () => {
+    $('#btn-mobile-home')?.addEventListener('click', event => {
         // On the dashboard it is the settings button instead
         if ($('#btn-mobile-home')?.classList.contains('is-settings')) return;
+        // The class flips during navigation, so keep this same tap from also opening settings
+        event.stopImmediatePropagation();
         void navigate('dashboard').then(() => {
             window.scrollTo({ top: 0 });
             $('#main-stage')?.scrollTo({ top: 0 });

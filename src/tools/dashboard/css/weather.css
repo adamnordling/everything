@@ -204,13 +204,13 @@
        ============================================================================= */
     @media (max-width: 768px) {
         /* Hide sun arc curve and 5-day strip to save vertical space */
-        .sun-arc-box,
-        .five-day-strip {
+        .weather-block:not(.wx-big) .sun-arc-box,
+        .weather-block:not(.wx-big) .five-day-strip {
             display: none !important;
         }
 
         /* Convert weather reading to a clean two-column grid on mobile */
-        .weather-block {
+        .weather-block:not(.wx-big) {
             display: grid !important;
             grid-template-columns: 1fr auto !important;
             grid-template-areas:
@@ -221,20 +221,20 @@
             column-gap: 12px !important;
         }
 
-        .weather-card-header {
+        .weather-block:not(.wx-big) .weather-card-header {
             grid-area: header !important;
             margin: 0 !important;
         }
 
         /* Left: Temperature + Condition on one line */
-        .weather-top-split {
+        .weather-block:not(.wx-big) .weather-top-split {
             grid-area: temp-row !important;
             display: flex !important;
             align-items: center !important;
             margin: 0 !important;
         }
 
-        .weather-reading-block {
+        .weather-block:not(.wx-big) .weather-reading-block {
             display: flex !important;
             flex-direction: row !important;
             align-items: baseline !important;
@@ -242,26 +242,26 @@
             flex-wrap: wrap !important;
         }
 
-        .weather-degrees {
+        .weather-block:not(.wx-big) .weather-degrees {
             font-size: 1.35rem !important;
             font-weight: 700 !important;
         }
 
-        .weather-deg-symbol {
+        .weather-block:not(.wx-big) .weather-deg-symbol {
             font-size: 0.9rem !important;
         }
 
-        .wx-condition-container {
+        .weather-block:not(.wx-big) .wx-condition-container {
             font-size: 0.75rem !important;
         }
 
-        .wx-condition-container svg {
+        .weather-block:not(.wx-big) .wx-condition-container svg {
             width: 15px !important;
             height: 15px !important;
         }
 
         /* Right: UV Index on the EXACT same row */
-        .metrics-quad {
+        .weather-block:not(.wx-big) .metrics-quad {
             grid-area: uv-box !important;
             display: flex !important;
             align-items: center !important;
@@ -271,11 +271,11 @@
             align-self: center !important;
         }
 
-        .metrics-quad .metric-box:nth-child(n + 2) {
+        .weather-block:not(.wx-big) .metrics-quad .metric-box:nth-child(n + 2) {
             display: none !important;
         }
 
-        .metrics-quad .metric-box:first-child {
+        .weather-block:not(.wx-big) .metrics-quad .metric-box:first-child {
             display: flex !important;
             flex-direction: row !important;
             align-items: center !important;
@@ -286,28 +286,65 @@
             border: 1px solid var(--border-subtle) !important;
         }
 
-        .metric-sub-label {
+        .weather-block:not(.wx-big) .metric-sub-label {
             font-size: 0.75rem !important;
             color: var(--text-muted) !important;
             margin: 0 !important;
         }
 
-        .metric-main-val {
+        .weather-block:not(.wx-big) .metric-main-val {
             font-size: 0.75rem !important;
             color: var(--accent-amber) !important;
             font-weight: 700 !important;
         }
 
         /* A loaded row of chips is ~84px tall; reserve it so the calendar below does not jump when the forecast arrives */
-        .hourly-strip {
+        .weather-block:not(.wx-big) .hourly-strip {
             min-height: 84px;
         }
 
         /* Bottom: Full-width 24-Hour Trajectory */
-        .weather-block > div:last-child {
+        .weather-block:not(.wx-big) > div:last-child {
             grid-area: trajectory !important;
             min-width: 0 !important;
             width: 100% !important;
+        }
+    }
+
+    /* "Small" keeps just the temperature and condition */
+    .weather-block.wx-small :is(.metrics-quad, .five-day-strip, .sun-arc-box),
+    .weather-block.wx-small > div:last-child {
+        display: none !important;
+    }
+
+    /* Narrow phones: title, city and the globe share one row */
+    @media (max-width: 399px) {
+        .weather-card-header {
+            flex-wrap: nowrap;
+        }
+
+        .weather-title-group {
+            min-width: 0;
+        }
+
+        .weather-header-label {
+            font-size: 0.86rem;
+            white-space: nowrap;
+        }
+
+        #wx-location-pill {
+            display: block;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #wx-open-loc-btn {
+            flex-shrink: 0;
+        }
+
+        #wx-open-loc-btn span {
+            display: none;
         }
     }
 }

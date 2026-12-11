@@ -230,6 +230,14 @@
         gap: 8px;
     }
 
+    /* The narrowest phones would wrap one glass onto its own line; two rows of four instead */
+    @media (max-width: 374px) {
+        .water-glasses-grid {
+            display: grid;
+            grid-template-columns: repeat(4, max-content);
+        }
+    }
+
     .water-glass-btn {
         background: transparent;
         border: none;
