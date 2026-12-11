@@ -143,9 +143,11 @@ export function initSystemIntel(): void {
                 } else {
                     ipv6Text.textContent = 'IPv4-Only Gateway';
                 }
+            } else {
+                ipv6Text.textContent = 'Unknown (check failed)';
             }
         } catch {
-            ipv6Text.textContent = 'IPv4-Only (Probing Blocked)';
+            ipv6Text.textContent = 'Unknown (check blocked)';
         }
     };
 
@@ -157,15 +159,20 @@ export function initSystemIntel(): void {
         if (typeof nav.getBattery === 'function') {
             nav.getBattery()
                 .then(bat => {
-                    const pct = Math.round(bat.level * 100);
-                    const state = bat.charging ? 'AC Connected' : 'Battery';
-                    powerProfileText.textContent = `${pct}% (${state})${isReducedMotion ? ' · Eco' : ''}`;
+                    const show = (): void => {
+                        const pct = Math.round(bat.level * 100);
+                        const state = bat.charging ? 'AC Connected' : 'Battery';
+                        powerProfileText.textContent = `${pct}% (${state})${isReducedMotion ? ' · Eco' : ''}`;
+                    };
+                    show();
+                    bat.addEventListener('levelchange', show);
+                    bat.addEventListener('chargingchange', show);
                 })
                 .catch(() => {
-                    powerProfileText.textContent = isReducedMotion ? 'Reduced Motion (Eco)' : 'Standard (AC Mains)';
+                    powerProfileText.textContent = 'Not shared by browser';
                 });
         } else {
-            powerProfileText.textContent = isReducedMotion ? 'Eco Mode (Reduced Motion)' : 'AC Mains / Protected';
+            powerProfileText.textContent = 'Not shared by browser';
         }
     };
     inspectPowerProfile();
@@ -243,6 +250,8 @@ export function initSystemIntel(): void {
         }
     };
     void pingPulse();
+    window.addEventListener('online', () => void pingPulse());
+    window.addEventListener('offline', () => void pingPulse());
     setInterval(() => {
         if (document.visibilityState === 'visible') void pingPulse();
     }, 30000);
@@ -307,6 +316,7 @@ export function initSystemIntel(): void {
                 );
             }
         } catch {
+            networkRevealed = false; // clicking again retries
             if (ipText) ipText.textContent = 'Protected Gateway';
             if (ispText) ispText.textContent = 'Shielded by Client';
             for (const card of [ipCard, ispCard]) {
@@ -453,8 +463,8 @@ export function initSystemIntel(): void {
             if (frames < 60) {
                 requestAnimationFrame(step);
             } else {
-                const avgDelta = deltas.reduce((a, b) => a + b, 0) / deltas.length;
-                const measuredHz = 1000 / avgDelta;
+                const median = deltas.sort((a, b) => a - b)[Math.floor(deltas.length / 2)] as number;
+                const measuredHz = 1000 / median;
                 const standardHz = [60, 75, 90, 120, 144, 165, 240, 360, 500];
                 const closest = standardHz.reduce((prev, curr) =>
                     Math.abs(curr - measuredHz) < Math.abs(prev - measuredHz) ? curr : prev
@@ -524,8 +534,8 @@ export function initSystemIntel(): void {
             let ops = 0;
             let sink = 0;
             while (performance.now() - t0 < 10) {
-                sink += Math.sin(ops) * Math.cos(ops);
-                ops += 1000;
+                // Batched so the loop measures the math rather than the clock reads
+                for (let i = 0; i < 1000; i++, ops++) sink += Math.sin(ops) * Math.cos(ops);
             }
             if (sink === 0) ops++;
             const duration = (performance.now() - t0) / 1000;
@@ -546,7 +556,7 @@ export function initSystemIntel(): void {
                     const tempCtx = new AudioContextClass();
                     const khz = (tempCtx.sampleRate / 1000).toFixed(1);
                     const channels = tempCtx.destination.maxChannelCount;
-                    audioText.textContent = `${khz} kHz · Stereo ${channels}.0`;
+                    audioText.textContent = `${khz} kHz · ${channels === 2 ? 'Stereo' : `${channels} channels`}`;
                     void tempCtx.close();
                 } else {
                     audioText.textContent = 'Audio API Blocked';
