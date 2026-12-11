@@ -99,9 +99,10 @@
     }
 
     .backup-file-row {
-        display: flex;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
         align-items: center;
-        gap: 10px;
+        gap: 8px 10px;
         min-width: 0;
     }
 
@@ -109,17 +110,33 @@
         display: none;
     }
 
+    /* Looks like the preview pane on the right, so the two read as one pair */
     .backup-paste {
-        flex: 1 1 100%;
+        grid-column: 1 / -1;
+        box-sizing: border-box;
+        width: 100%;
         min-width: 0;
+        height: 3.6rem;
+        max-height: 8rem;
         padding: 8px 10px;
+        background: var(--bg-inner-glass);
         border: 1px solid var(--border-subtle);
-        border-radius: 6px;
-        background: transparent;
-        color: var(--text-primary);
-        font-family: var(--font-mono);
-        font-size: max(0.75rem, var(--fs-min, 0px));
+        border-radius: 8px;
+        color: var(--text-secondary);
+        font-family: var(--font-mono, ui-monospace, monospace);
+        font-size: max(0.7rem, var(--fs-min, 0px));
+        line-height: 1.5;
         resize: vertical;
+        transition: border-color 0.15s ease;
+    }
+
+    .backup-paste::placeholder {
+        color: var(--text-muted);
+    }
+
+    .backup-paste:focus-visible {
+        border-color: var(--text-secondary);
+        outline: none;
     }
 
     .backup-file-name {
