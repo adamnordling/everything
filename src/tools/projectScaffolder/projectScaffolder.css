@@ -896,6 +896,70 @@
         }
     }
 
+    @media (max-width: 599px) {
+        .cs-toolbar > * {
+            width: 100%;
+        }
+
+        #cs-mode-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .cs-file-controls,
+        .cs-options-bar:not(.is-hidden),
+        .cs-filter-pills {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        #cs-translate-options:not(.is-hidden) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .cs-file-controls > :is(select, .pill-badge),
+        .cs-filter-pills > :last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
+
+        .cs-file-controls > .pill-badge {
+            justify-self: center;
+        }
+
+        .cs-lang-select,
+        .cs-mini-select {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .cs-tr-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .cs-pane-actions {
+            width: 100%;
+        }
+
+        .cs-pane-actions .pill-badge {
+            flex: 0 0 100%;
+        }
+
+        .cs-pane-actions button,
+        .cs-extract-toolbar button {
+            flex: 1;
+        }
+
+        .cs-extract-toolbar > div:not(.cs-filter-pills) {
+            flex: 1 0 100%;
+        }
+
+        .cs-extract-toolbar > .cs-filter-pills {
+            width: 100%;
+        }
+    }
+
     .ps-rail-title,
     .ps-rail-num {
         color: var(--text-primary);

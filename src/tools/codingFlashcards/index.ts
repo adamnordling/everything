@@ -51,6 +51,18 @@ export function initCodingFlashcards(stage: HTMLElement): void {
     const drillModeBtn = document.getElementById('cf-mode-drill-btn');
     const gridModeBtn = document.getElementById('cf-mode-grid-btn');
     const deckTreeEl = document.getElementById('cf-deck-tree');
+    const decksToggle = document.getElementById('cf-decks-toggle');
+    const decksBody = document.getElementById('cf-decks-body');
+
+    // Only collapses visually on narrow screens; desktop CSS keeps the list open
+    function setDecksOpen(open: boolean): void {
+        decksBody?.classList.toggle('is-open', open);
+        decksToggle?.setAttribute('aria-expanded', String(open));
+    }
+
+    decksToggle?.addEventListener('click', () => {
+        setDecksOpen(!decksBody?.classList.contains('is-open'));
+    });
     const searchInput = document.getElementById('cf-search-input') as HTMLInputElement | null;
 
     const activeTitleEl = document.getElementById('cf-active-title');
@@ -165,6 +177,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
                     currentCardIdx = 0;
                     isFlipped = false;
                     shuffledOrder = null;
+                    setDecksOpen(false);
                     persist();
                     renderAll();
                 });

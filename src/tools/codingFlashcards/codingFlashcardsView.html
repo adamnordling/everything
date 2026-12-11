@@ -19,19 +19,30 @@
     <div class="cf-workbench-layout">
         <!-- LEFT SIDEBAR: CATEGORIES & DECKS -->
         <aside class="card cf-sidebar-card" aria-label="Flashcard Decks">
-            <div class="cf-sidebar-header">
-                <span style="font-weight: 700; font-size: 0.82rem">Subjects &amp; Decks</span>
+            <button
+                type="button"
+                class="cf-sidebar-header"
+                id="cf-decks-toggle"
+                aria-expanded="false"
+                aria-controls="cf-decks-body"
+            >
+                <span>Subjects &amp; Decks</span>
+                <span class="cf-decks-chevron" aria-hidden="true">▾</span>
+            </button>
+
+            <div class="cf-decks-body" id="cf-decks-body">
+                <div class="cf-decks-inner">
+                    <input
+                        type="search"
+                        id="cf-search-input"
+                        class="handbook-input cf-search-input"
+                        placeholder="Search keybind or concept..."
+                        aria-label="Search flashcards"
+                    />
+
+                    <div class="cf-deck-tree" id="cf-deck-tree"></div>
+                </div>
             </div>
-
-            <input
-                type="search"
-                id="cf-search-input"
-                class="handbook-input cf-search-input"
-                placeholder="Search keybind or concept..."
-                aria-label="Search flashcards"
-            />
-
-            <div class="cf-deck-tree" id="cf-deck-tree"></div>
         </aside>
 
         <!-- RIGHT STAGE: FLASHCARD WORKBENCH -->
