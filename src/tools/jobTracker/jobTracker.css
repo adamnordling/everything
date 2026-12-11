@@ -759,19 +759,34 @@
         min-width: 0;
     }
 
-    .jt-c-path span {
+    .jt-path {
+        height: 1.5rem;
+        overflow-y: auto;
+        scroll-snap-type: y mandatory;
+        scrollbar-width: none;
+    }
+
+    .jt-path::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* A soft edge at the top says there is more above */
+    .jt-path.is-multi {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 0.55rem);
+        mask-image: linear-gradient(to bottom, transparent 0, #000 0.55rem);
+    }
+
+    .jt-step {
+        display: block;
+        height: 1.5rem;
+        line-height: 1.5rem;
+        scroll-snap-align: end;
         white-space: nowrap;
     }
 
-    .jt-c-path b {
+    .jt-step b {
         color: var(--text-primary);
         font-weight: 600;
-    }
-
-    .jt-c-path i {
-        margin: 0 6px;
-        color: var(--text-muted);
-        font-style: normal;
     }
 
     .jt-sheet td.is-soon {

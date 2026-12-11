@@ -137,6 +137,7 @@ export function initJobTracker(view: HTMLElement): void {
         const shown = jobs.filter(j => filter === 'all' || j.status === filter).sort((a, b) => lastUpdate(b).localeCompare(lastUpdate(a)) || b.added - a.added);
         req('#jt-counts', view).innerHTML = renderCounts(jobs, filter);
         req('#jt-table', view).innerHTML = renderTable(shown, jobs, open, set);
+        for (const w of view.querySelectorAll<HTMLElement>('.jt-path')) w.scrollTop = w.scrollHeight;
     }
 
     const refresh = (): void => {

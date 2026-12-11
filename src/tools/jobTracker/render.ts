@@ -106,10 +106,12 @@ export function renderFeed(jobs: Job[], selected: string, saved: Set<string>, kn
 
 // ---- my jobs ------------------------------------------------------------------------------------
 
-/** "Applied 3 Dec › Interview 10 Dec": how far each job got. */
+/** Every step, oldest first, in a one-line window that rests on the latest; scroll up for earlier ones. */
 function path(job: Job): string {
-    const steps = job.history.filter(s => s.status !== 'saved');
-    return (steps.length ? steps : job.history.slice(0, 1)).map(s => `<span><b>${esc(labelOf(s.status))}</b> ${esc(shortDate(s.date))}</span>`).join('<i>›</i>');
+    const title = job.history.map(s => `${labelOf(s.status)} ${shortDate(s.date)}`).join(' › ');
+    return `<div class="jt-path${job.history.length > 1 ? ' is-multi' : ''}" title="${esc(title)}">${job.history
+        .map(s => `<span class="jt-step"><b>${esc(labelOf(s.status))}</b> ${esc(shortDate(s.date))}</span>`)
+        .join('')}</div>`;
 }
 
 export function renderCounts(jobs: Job[], filter: string): string {
