@@ -15,7 +15,7 @@ export interface Profile extends Hardware {
 
 export const EMPTY_PROFILE: Profile = { os: 'windows', gpu: 'unknown', ram: 0, app: '' };
 
-const TIERS: Tier[] = ['S+', 'S', 'A', 'A-', 'B+', 'B'];
+const TIERS: Tier[] = ['S+', 'S', 'A', 'A-', 'B+', 'B', 'B-', 'C'];
 
 const appOf = (p: Profile): App | undefined => APPS.find(a => a.id === p.app);
 
@@ -144,6 +144,7 @@ export function renderApp(p: Profile): string {
             ${link('Get it', app.url)}
         </div>
         <p class="wo-note"><strong>${esc(app.verdict)}</strong> ${standing(app)}</p>
+        ${app.usedBy ? `<p class="wo-note"><strong>Who uses it:</strong> ${esc(app.usedBy)}</p>` : ''}
         ${warningsFor(app, p)}
         ${facts}
         <div class="ao-cols">

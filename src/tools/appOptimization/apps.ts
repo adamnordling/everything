@@ -1,6 +1,10 @@
 // The programs the guide knows: what to set, what people forget, and how they compare.
+import { MORE_EDITORS } from './dev';
 import { GAMES, group } from './games';
 import { IDE_TIER_DATABASE } from './ideData';
+import { AUDIO_APPS, IMAGE_APPS, MORE_MEDIA, MORE_MUSIC, MORE_RECORDING, VIDEO_EDITORS } from './media';
+import { CLEANERS, MORE_LAUNCHERS, MORE_UTILITIES, NOTES } from './system';
+import { MORE_BROWSERS, MORE_CHAT, MORE_PASSWORDS } from './web';
 
 export type Os = 'windows' | 'macos' | 'linux';
 export type Gpu = 'unknown' | 'nvidia' | 'amd' | 'intel';
@@ -15,20 +19,24 @@ export interface Hardware {
 /** A row of the settings list; rows with the same group sit under one heading. */
 export type Setting = [name: string, value: string, why?: string, group?: string];
 export type Warning = [text: string, tone?: 'info' | 'warn' | 'danger'];
-export type Tier = 'S+' | 'S' | 'A' | 'A-' | 'B+' | 'B';
+export type Tier = 'S+' | 'S' | 'A' | 'A-' | 'B+' | 'B' | 'B-' | 'C';
 
 export type CategoryId =
     | 'editors'
     | 'browsers'
-    | 'music'
+    | 'notes'
+    | 'passwords'
     | 'chat'
+    | 'music'
+    | 'media'
     | 'games'
     | 'launchers'
     | 'recording'
-    | 'media'
-    | 'creative'
+    | 'video'
+    | 'images'
+    | 'audio'
     | 'utilities'
-    | 'passwords';
+    | 'cleaners';
 
 export interface Category {
     name: string;
@@ -40,9 +48,24 @@ export interface Category {
 
 export const CATEGORIES: Record<CategoryId, Category> = {
     editors: { name: 'Code editors', icon: '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>' },
-    browsers: { name: 'Browsers', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>' },
-    music: { name: 'Music', icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' },
+    browsers: {
+        name: 'Browsers',
+        icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+        ranking: 'Ordered by the best everyday pick for most people. The privacy-focused ones suit threats most people don’t face.'
+    },
+    notes: { name: 'Notes', icon: '<path d="M4 4h12l4 4v12H4zM8 12h8M8 16h5"/>', ranking: 'Ordered by how well your notes last and stay yours.' },
+    passwords: {
+        name: 'Passwords',
+        icon: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        ranking: 'Ordered by security, track record and value for most people.'
+    },
     chat: { name: 'Chat', icon: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' },
+    music: {
+        name: 'Music',
+        icon: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+        ranking: 'Streaming services and local players together, ordered by sound and value for most listeners.'
+    },
+    media: { name: 'Video players', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/>' },
     games: {
         name: 'Games',
         icon: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M16 11.5h.01M18 14h.01"/>',
@@ -50,10 +73,19 @@ export const CATEGORIES: Record<CategoryId, Category> = {
     },
     launchers: { name: 'Launchers', icon: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>' },
     recording: { name: 'Recording', icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>' },
-    media: { name: 'Video players', icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/>' },
-    creative: { name: 'Creative', icon: '<path d="M12 19l7-7 3 3-7 7zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18zM2 2l7.5 7.5"/>' },
-    utilities: { name: 'Utilities', icon: '<path d="M14 7a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/>' },
-    passwords: { name: 'Passwords', icon: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>' }
+    video: { name: 'Video editing', icon: '<rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3"/>' },
+    images: {
+        name: 'Images & 3D',
+        icon: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+        ranking: 'Photo, painting, vector and 3D programs ordered together: choose by the job, not only the tier.'
+    },
+    audio: { name: 'Audio', icon: '<path d="M2 12h3l3-8 4 16 3-8h7"/>', ranking: 'Editors and music-making programs together: choose by the job.' },
+    utilities: { name: 'Utilities', icon: '<path d="M14 7a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/>', ranking: 'Different jobs, ordered by how useful and trustworthy each is.' },
+    cleaners: {
+        name: 'Cleaners',
+        icon: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+        ranking: 'Ordered by safety and usefulness. A healthy PC doesn’t need a cleaner, and registry cleaners give no speed gain.'
+    }
 };
 
 export interface App {
@@ -68,6 +100,8 @@ export interface App {
     bad: string[];
     settings: (hw: Hardware) => Setting[];
     tips: string[];
+    /** Who actually uses it, and why. */
+    usedBy?: string;
     /** Systems it runs on; every system when left out. */
     os?: Os[];
     /** Memory in GB below which the page warns. */
@@ -511,15 +545,21 @@ const OTHERS: App[] = [
     },
     {
         id: 'mpv', category: 'media', name: 'mpv', tier: 'S+', price: 'Free, open source', url: 'https://mpv.io/',
-        verdict: 'The best picture quality, configured with a text file.',
-        good: ['Superb scaling and HDR handling', 'Tiny and scriptable'],
-        bad: ['No settings window'],
-        settings: () => [['mpv.conf from below', 'Added'], ['Resume where you left off', 'On']],
-        tips: ['Press Shift+I for decoding statistics.'],
-        config: { title: 'mpv.conf', code: 'profile=high-quality\nvo=gpu-next\nhwdec=auto-safe\nsave-position-on-quit=yes' }
+        verdict: 'The best picture quality and the engine inside IINA and other players, configured with a text file instead of menus.',
+        good: ['Superb scaling, colour and HDR handling', 'Tiny, scriptable, and plays everything', 'No codec pack ever needed'],
+        bad: ['No settings window: you edit mpv.conf', 'Minimal on-screen controls without a script', 'Not for people who want menus'],
+        settings: hw => [
+            ['mpv.conf from below', 'Saved in the mpv folder', 'On Windows: %APPDATA%\\mpv\\mpv.conf.'],
+            ['Hardware decoding', hw.gpu === 'nvidia' ? 'auto-safe (NVDEC)' : 'auto-safe', 'The safe mode skips decoders that misbehave.'],
+            ['Video output', 'gpu-next', 'The newer renderer, with better HDR.'],
+            ['Smooth motion (interpolation)', 'Off, unless you like it', 'It changes the film look.'],
+            ['Resume where you left off', 'On']
+        ],
+        tips: ['Press Shift+I for decoding statistics.', 'Press I to see the live codec, bitrate and dropped frames.', 'mpv.net adds a Windows interface if you want menus.', 'You don’t need K-Lite or any codec pack with mpv.'],
+        config: { title: 'mpv.conf', code: 'profile=high-quality\nvo=gpu-next\nhwdec=auto-safe\nvideo-sync=display-resample\nsub-auto=fuzzy\nscreenshot-format=png\nsave-position-on-quit=yes' }
     },
     {
-        id: 'resolve', category: 'creative', name: 'DaVinci Resolve', tier: 'S', price: 'Free, or Studio', url: 'https://www.blackmagicdesign.com/products/davinciresolve',
+        id: 'resolve', category: 'video', name: 'DaVinci Resolve', tier: 'S', price: 'Free, or Studio', url: 'https://www.blackmagicdesign.com/products/davinciresolve',
         verdict: 'Professional editing and colour for free, if the PC can carry it.',
         good: ['Editing, colour, effects and audio in one'],
         bad: ['Wants a strong GPU and 16 GB or more', 'Free version lacks some codecs'],
@@ -534,7 +574,7 @@ const OTHERS: App[] = [
         tips: ['Check the supported codecs before recording footage for the free version.']
     },
     {
-        id: 'blender', category: 'creative', name: 'Blender', tier: 'S+', price: 'Free, open source', url: 'https://www.blender.org/download/',
+        id: 'blender', category: 'images', name: 'Blender', tier: 'S+', price: 'Free, open source', url: 'https://www.blender.org/download/',
         verdict: 'A full 3D suite; set the render device first.',
         good: ['Modelling, animation, rendering and video', 'Huge learning material'],
         bad: ['Steep at first'],
@@ -547,7 +587,7 @@ const OTHERS: App[] = [
         tips: ['F3 searches every command.']
     },
     {
-        id: 'gimp', category: 'creative', name: 'GIMP', tier: 'B+', price: 'Free, open source', url: 'https://www.gimp.org/downloads/',
+        id: 'gimp', category: 'images', name: 'GIMP', tier: 'B+', price: 'Free, open source', url: 'https://www.gimp.org/downloads/',
         verdict: 'Capable free image editing with its own way of doing things.',
         good: ['Layers, scripting and plugins'],
         bad: ['Interface takes getting used to'],
@@ -659,11 +699,66 @@ const LOW_GPU: Record<string, string> = {
     blender: 'Integrated graphics render far slower than a dedicated card: set Cycles to your processor if the GPU option fails.'
 };
 
-export const APPS: App[] = [...EDITORS, ...GAMES, ...OTHERS].map(app => {
+/** Who actually uses the programs written before the "who uses it" line existed. */
+const USED_BY: Record<string, string> = {
+    neovim: 'Terminal-first developers and sysadmins who want an editor that starts instantly over SSH.',
+    zed: 'Developers who want an editor that is fast and collaborative, mostly on Mac and Linux.',
+    vscode: 'Most developers: it led the 2025 Stack Overflow survey by a wide margin.',
+    cursor: 'Developers who work with AI help all day.',
+    jetbrains: 'Professionals in Java, Kotlin, Python and C++ who want deep refactoring.',
+    firefox: 'Developers and privacy-minded users who accept a little tweaking.',
+    brave: 'People who want Chrome’s compatibility with blocking out of the box.',
+    chrome: 'Most of the world, and every web developer for testing.',
+    edge: 'Windows users who keep the built-in browser.',
+    spotify: 'The largest music audience, and anyone who wants discovery.',
+    'apple-music': 'Apple device owners who care about lossless.',
+    tidal: 'Listeners who want hi-res and a good DAC.',
+    foobar2000: 'Audiophiles and people with large local collections.',
+    discord: 'Gaming communities, and a lot of open-source projects.',
+    telegram: 'Large public groups and channels.',
+    signal: 'Security professionals, journalists and privacy-minded people.',
+    steam: 'Nearly every PC gamer.',
+    epic: 'Players who want the free weekly games and Epic exclusives.',
+    battlenet: 'Players of Blizzard games.',
+    obs: 'Nearly all streamers and many YouTubers: it is the standard.',
+    sharex: 'People who capture screens all day, from support staff to bloggers.',
+    vlc: 'Everyone who needs a player that just works.',
+    mpv: 'Enthusiasts, developers and encoders who want the best picture and control.',
+    resolve: 'Colourists on Hollywood films, and a growing share of YouTubers.',
+    blender: 'Hobbyists, indie studios and a growing number of professionals.',
+    gimp: 'Linux users and anyone wanting a free Photoshop alternative.',
+    powertoys: 'Windows power users.',
+    everything: 'Anyone who loses files: it is what sysadmins install first.',
+    '7zip': 'Nearly everyone who unpacks archives on Windows.',
+    bitwarden: 'Security professionals and families: it is the most commonly recommended.',
+    '1password': 'Teams and people who want the smoothest experience.',
+    keepassxc: 'People who want no cloud at all.'
+};
+
+export const APPS: App[] = [
+    ...EDITORS,
+    ...MORE_EDITORS,
+    ...GAMES,
+    ...OTHERS,
+    ...MORE_BROWSERS,
+    ...MORE_CHAT,
+    ...MORE_PASSWORDS,
+    ...MORE_MUSIC,
+    ...MORE_MEDIA,
+    ...MORE_RECORDING,
+    ...VIDEO_EDITORS,
+    ...IMAGE_APPS,
+    ...AUDIO_APPS,
+    ...MORE_LAUNCHERS,
+    ...MORE_UTILITIES,
+    ...CLEANERS,
+    ...NOTES
+].map(app => {
     const lowGpu = LOW_GPU[app.id];
     const warnings = app.warnings;
     return {
         ...app,
+        ...(USED_BY[app.id] ? { usedBy: USED_BY[app.id] } : {}),
         ...REQUIREMENTS[app.id],
         ...(lowGpu ? { warnings: (hw: Hardware): Warning[] => [...(hw.gpu === 'intel' ? [[lowGpu, 'warn']] : []), ...(warnings?.(hw) ?? [])] } : {})
     };

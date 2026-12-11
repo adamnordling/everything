@@ -276,5 +276,111 @@ export const GAMES: App[] = [
             'Update graphics drivers before changing anything else.',
             'A strict loot filter helps here too.'
         ]
+    },
+    {
+        id: 'valorant', category: 'games', name: 'Valorant', tier: 'S', price: 'Free', url: 'https://playvalorant.com/',
+        verdict: 'Built to run at very high frame rates on modest PCs. The settings that matter are latency, not looks.',
+        good: ['Runs well on old hardware', 'Few settings, big effect', 'NVIDIA Reflex support'],
+        bad: ['Vanguard anti-cheat blocks Linux and needs TPM 2.0 and Secure Boot on Windows 11', 'Overlays and some tools get blocked'],
+        facts: [['Limited by', 'CPU and network'], ['Anti-cheat', 'Riot Vanguard'], ['Linux', 'No'], ['Shares', 'Vanguard with League']],
+        glance: 'Light · Linux: no',
+        os: ['windows', 'macos'],
+        warnings: riotWarnings,
+        settings: hw => [
+            ...group('Video (Settings ➔ Video)', [
+                ['Display mode', 'Fullscreen'],
+                ['Vertical sync', 'Off', 'Adds latency.'],
+                ['Material, detail and UI quality', 'Low'],
+                ['Texture quality', hw.gpu === 'intel' ? 'Low' : 'Medium'],
+                ['Vignette, bloom, distortion, cast shadows', 'Off'],
+                ['Anti-aliasing', hw.gpu === 'intel' ? 'None' : 'MSAA 4x', 'None gains frames, jagged edges are harder to read at range.'],
+                ['Anisotropic filtering', '4x'],
+                ['Improve clarity and sharpening', 'Off'],
+                ['Multithreaded rendering', 'On'],
+                ['NVIDIA Reflex low latency', hw.gpu === 'nvidia' ? 'On, or On + Boost' : 'Only on supported NVIDIA cards']
+            ]),
+            ...group('Mouse', [['Mouse acceleration (Windows)', 'Off', 'Settings ➔ Bluetooth & devices ➔ Mouse ➔ Enhance pointer precision.']]),
+            ...when(hw.os === 'windows', [...group('Windows', [SYSTEM_GRAPHICS, ['Overlays (Discord, GeForce, Steam)', 'Off', 'They can clash with Vanguard.']])])
+        ],
+        tips: [
+            'Vanguard starts with Windows: restart after installing it.',
+            'If the game won’t start, check TPM 2.0 and Secure Boot first.',
+            'A wired connection and a 144 Hz or faster display help more than any setting.',
+            'Sources conflict on pro settings: copy one pro’s sensitivity and crosshair, not their graphics.'
+        ]
+    },
+    {
+        id: 'cs2', category: 'games', name: 'Counter-Strike 2', tier: 'A', price: 'Free', url: 'https://www.counter-strike.net/',
+        verdict: 'A competitive shooter where frame time and latency decide. It likes a fast processor, and runs natively on Linux.',
+        good: ['Runs natively on Linux', 'NVIDIA Reflex and Vulkan on Linux', 'Strong, simple options'],
+        bad: ['More demanding than CS:GO was', 'Many old launch options no longer work', 'macOS is not supported'],
+        facts: [['Limited by', 'CPU'], ['Anti-cheat', 'VAC'], ['Linux', 'Native'], ['Renderer', 'DirectX 11, Vulkan on Linux']],
+        glance: 'CPU-bound · Linux: native',
+        os: ['windows', 'linux'],
+        warnings: hw => [
+            ...(hw.gpu === 'intel' ? [['Integrated graphics will manage low settings only.', 'warn']] : []),
+            ...(hw.ram > 0 && hw.ram <= 8 ? [['At 8 GB or less, close the browser: the game uses a lot of memory.', 'warn']] : [])
+        ],
+        settings: hw => [
+            ...group('Video', [
+                ['Display mode', 'Fullscreen'],
+                ['Resolution', 'Native, or 4:3 stretched if you prefer it', 'Many pros use 1280 x 960 stretched: it is taste, not an advantage.'],
+                ['Vertical sync', 'Off'],
+                ['NVIDIA Reflex low latency', hw.gpu === 'nvidia' ? 'Enabled' : 'Only on supported NVIDIA cards', 'Boost is a matter of taste.'],
+                ['Anti-aliasing', hw.gpu === 'intel' ? 'CMAA2' : '2x–4x MSAA'],
+                ['Global shadow quality', 'Medium or High', 'Enemy shadows give them away around corners.'],
+                ['Model and texture detail', 'Low to Medium'],
+                ['Boost player contrast', 'Enabled', 'Makes players stand out: guides disagree on whether you need it.'],
+                ['FidelityFX Super Resolution', 'Off', 'It softens the picture.']
+            ]),
+            ...group('Input and frame rate', [
+                ['Raw input', 'On'],
+                ['Mouse acceleration (Windows)', 'Off'],
+                ['Frame rate cap (fps_max)', '0 (uncapped), or a little above the refresh rate', 'Sources disagree: uncapped is the common pick.']
+            ]),
+            ...when(hw.os === 'windows', [...group('Windows', [SYSTEM_GRAPHICS, ['Game Mode', 'On']])])
+        ],
+        tips: [
+            'Keep launch options minimal: -tickrate, -novid and -d3d9ex no longer do anything.',
+            'Run the in-game benchmark map after changes: it gives you a number to compare.',
+            'On Linux, use the native build: no Proton needed.',
+            'A strict network setup (cable, no uploads) beats frame-rate tweaks for lag.'
+        ]
+    },
+    {
+        id: 'minecraft', category: 'games', name: 'Minecraft (Java)', tier: 'A-', price: 'Paid', url: 'https://www.minecraft.net/',
+        verdict: 'Vanilla runs poorly for what it draws. A handful of Fabric mods can double the frame rate.',
+        good: ['Huge gains from free mods', 'Runs on Windows, Mac and Linux', 'Lets you set memory yourself'],
+        bad: ['Too much memory causes stutter', 'Mods must match the game version', 'Bedrock Edition works differently'],
+        facts: [['Limited by', 'CPU, memory and Java'], ['Mods', 'Fabric: Sodium, Lithium, Iris'], ['Linux', 'Native'], ['Edition', 'Java (not Bedrock)']],
+        glance: 'Mods help · Linux: native',
+        warnings: hw => [
+            ...(hw.ram > 0 && hw.ram <= 8 ? [['At 8 GB or less give it 2–3 GB and keep render distance low.', 'warn']] : []),
+            ...(hw.gpu === 'intel' ? [['Sodium helps a lot on integrated graphics: install it first.', 'info']] : [])
+        ],
+        settings: hw => [
+            ...group('Mods (Fabric)', [
+                ['Sodium', 'Installed', 'The big rendering gain.'],
+                ['Lithium and FerriteCore', 'Installed', 'Lower processor and memory use.'],
+                ['Iris', 'Installed for shaders', 'Works with Sodium.']
+            ]),
+            ...group('Memory (launcher ➔ Installations ➔ More options)', [
+                ['Allocated memory (-Xmx)', hw.ram >= 32 ? '4–6 GB, 8 GB for big modpacks' : hw.ram >= 16 ? '4 GB, 6 GB for big modpacks' : hw.ram > 0 ? '2–3 GB' : '4 GB', 'Never more than half your memory. A huge heap causes long freezes.'],
+                ['-Xms', 'Same as -Xmx']
+            ]),
+            ...group('Video settings', [
+                ['Render distance', hw.gpu === 'intel' || (hw.ram > 0 && hw.ram <= 8) ? '6–8 chunks' : '10–12 chunks'],
+                ['Simulation distance', '5–8 chunks'],
+                ['Graphics', 'Fast'],
+                ['Vertical sync', 'Off'],
+                ['Max framerate', 'Refresh rate']
+            ])
+        ],
+        tips: [
+            'Download mods only from Modrinth or CurseForge, and match your game version.',
+            'Java 21 is needed for recent versions: the launcher bundles it.',
+            'More memory is not faster: the game stutters when the heap is too big.',
+            'Bedrock Edition has its own settings and no Fabric mods.'
+        ]
     }
 ];
