@@ -273,6 +273,16 @@ export const TOOLS = [
         icon: '<rect x="3" y="4" width="18" height="16" rx="2"></rect><polyline points="7 9 10 12 7 15"></polyline><line x1="13" y1="15" x2="17" y2="15"></line>'
     },
     {
+        id: 'phone-optimization',
+        name: 'Phone Optimization',
+        group: 'System & media',
+        keywords: 'android iphone ios samsung pixel xiaomi oneplus debloat adb battery privacy developer options',
+        summary:
+            'A guide for Android phones and iPhone: removing bloat, battery, speed, privacy, security, developer options and apps, matched to your make and goals.',
+        feature: 'Android and iPhone debloat, battery, privacy and security guide',
+        icon: '<rect x="6" y="2" width="12" height="20" rx="2"></rect><line x1="11" y1="18" x2="13" y2="18"></line>'
+    },
+    {
         id: 'windows-optimization',
         name: 'Windows Optimization',
         group: 'System & media',

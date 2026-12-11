@@ -1,0 +1,9 @@
+/* Brand chips with logos; everything else is shared with the other optimization guides */
+@layer tools {
+    .po-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+}

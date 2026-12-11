@@ -1,0 +1,147 @@
+<div class="winopt-container wo-section-anchor" id="po-section-specs">
+    <!-- FLOATING RIGHT QUICK-JUMP RAIL (Desktop) -->
+    <nav class="wo-side-rail" aria-label="Phone Optimization quick jump">
+        <div class="wo-rail-title font-mono">STEPS</div>
+        <button type="button" class="wo-rail-btn is-in-view" data-wo-jump="specs">
+            <span class="wo-rail-num font-mono">00</span>
+            <span class="wo-rail-label">Phone</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-1">
+            <span class="wo-rail-num font-mono">01</span>
+            <span class="wo-rail-label">Backup</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-2">
+            <span class="wo-rail-num font-mono">02</span>
+            <span class="wo-rail-label">Bloat</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-3">
+            <span class="wo-rail-num font-mono">03</span>
+            <span class="wo-rail-label">Battery</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-4">
+            <span class="wo-rail-num font-mono">04</span>
+            <span class="wo-rail-label">Speed</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-5">
+            <span class="wo-rail-num font-mono">05</span>
+            <span class="wo-rail-label">Privacy</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-6">
+            <span class="wo-rail-num font-mono">06</span>
+            <span class="wo-rail-label">Security</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-7">
+            <span class="wo-rail-num font-mono">07</span>
+            <span class="wo-rail-label">Developer</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-8">
+            <span class="wo-rail-num font-mono">08</span>
+            <span class="wo-rail-label">Apps</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-9">
+            <span class="wo-rail-num font-mono">09</span>
+            <span class="wo-rail-label">Extras</span>
+        </button>
+        <button type="button" class="wo-rail-btn wo-rail-top" id="po-rail-top-btn" title="Back to Top">
+            <span class="wo-rail-num font-mono">↑</span>
+            <span class="wo-rail-label">Top</span>
+        </button>
+    </nav>
+
+    <div class="winopt-hero tool-head">
+        <div>
+            <h1>Phone Optimization</h1>
+            <p class="tool-sub">
+                Pick your phone and what matters to you, then work down: back up, remove bloat, battery, speed,
+                privacy, security, developer options and apps.
+            </p>
+        </div>
+    </div>
+
+    <nav class="wo-jump-pills" aria-label="Jump to a step">
+        <button type="button" class="preset-chip-btn" data-wo-jump="specs">0 · Phone</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-1">1 · Backup</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-2">2 · Bloat</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-3">3 · Battery</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-4">4 · Speed</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-5">5 · Privacy</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-6">6 · Security</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-7">7 · Developer</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-8">8 · Apps</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-9">9 · Extras</button>
+    </nav>
+
+    <div class="card spec-scanner-card">
+        <div class="wo-head">
+            <h2>Your phone</h2>
+            <p>The steps below follow these choices. They stay in your browser.</p>
+        </div>
+        <div class="wo-body" id="po-picker-mount"></div>
+    </div>
+
+    <div class="winopt-steps-grid">
+        <section class="card winopt-step-card wo-section-anchor" id="po-section-phase-1">
+            <div class="wo-head">
+                <h2>Back up and update</h2>
+                <p>Do this before changing anything.</p>
+            </div>
+            <div class="wo-body" id="po-prepare-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="po-section-phase-2">
+            <div class="wo-head">
+                <h2>Remove bloat</h2>
+                <p>Preinstalled apps and promotions.</p>
+            </div>
+            <div class="wo-body" id="po-bloat-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="po-section-phase-3">
+            <div class="wo-head">
+                <h2>Battery</h2>
+                <p>Longer days and a longer-lasting battery.</p>
+            </div>
+            <div class="wo-body" id="po-battery-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="po-section-phase-4">
+            <div class="wo-head">
+                <h2>Speed and storage</h2>
+                <p>Make room and cut the waiting.</p>
+            </div>
+            <div class="wo-body" id="po-speed-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="po-section-phase-5">
+            <div class="wo-head">
+                <h2>Privacy</h2>
+                <p>Share less with apps and advertisers.</p>
+            </div>
+            <div class="wo-body" id="po-privacy-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="po-section-phase-6">
+            <div class="wo-head">
+                <h2>Security</h2>
+                <p>Protect the phone if it is lost, stolen or targeted.</p>
+            </div>
+            <div class="wo-body" id="po-security-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="po-section-phase-7">
+            <div class="wo-head">
+                <h2>Developer options</h2>
+                <p>A few useful switches, and the ones to leave alone.</p>
+            </div>
+            <div class="wo-body" id="po-developer-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="po-section-phase-8">
+            <div class="wo-head">
+                <h2>Recommended apps</h2>
+                <p>Well-regarded apps, matched to what you picked.</p>
+            </div>
+            <div class="wo-body" id="po-apps-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="po-section-phase-9">
+            <div class="wo-head">
+                <h2>Your phone and goals</h2>
+                <p>Make-specific settings and the goals you chose.</p>
+            </div>
+            <div class="wo-body" id="po-extras-mount"></div>
+        </section>
+    </div>
+</div>
