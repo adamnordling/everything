@@ -98,19 +98,15 @@
         align-items: center;
     }
 
+    /* Same box as the values that light up while hovering it */
     .shield-tooltip-wrapper .sys-chip-tag.active-shield {
         cursor: pointer;
-        background: rgba(245, 158, 11, 0.12);
-        padding: 2px 6px;
-        border-radius: 3px;
+        background: rgba(245, 158, 11, 0.14);
+        box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+        padding: 0 4px;
+        border-radius: 4px;
         color: var(--accent-amber);
         font-weight: 700;
-        transition: background 0.2s ease;
-    }
-
-    .shield-tooltip-wrapper .sys-chip-tag.active-shield:hover,
-    .shield-tooltip-wrapper .sys-chip-tag.active-shield:focus-visible {
-        background: rgba(245, 158, 11, 0.22);
     }
 
     /* Smooth window dropping UNDER the tag */
@@ -438,11 +434,12 @@
     .btn-st-start {
         align-self: center;
         height: 28px;
-        padding: 0;
+        padding: 0 8px;
         background: transparent;
         color: var(--text-primary);
         border: 0;
-        border-bottom: 1px solid var(--border-subtle);
+        border-radius: 4px;
+        transition: background 0.12s ease;
         font-family: var(--font-sans);
         font-size: 0.75rem;
         font-weight: 700;
@@ -454,7 +451,7 @@
     }
 
     .btn-st-start:hover {
-        text-decoration: underline;
+        background: var(--bg-hover);
     }
 
     /* ACTIVE / RESULTS STATE */

@@ -353,6 +353,31 @@ export function initSystemIntel(): void {
     updateMemory();
     setInterval(updateMemory, 10000);
 
+    // Browsers reveal little: Linux distros only show up when the user agent names one
+    const osFromUserAgent = (ua: string): string => {
+        const windows = /Windows NT (\d+\.\d+)/.exec(ua)?.[1];
+        if (windows) {
+            const names: Record<string, string> = {
+                '10.0': 'Windows 10/11',
+                '6.3': 'Windows 8.1',
+                '6.2': 'Windows 8',
+                '6.1': 'Windows 7',
+                '6.0': 'Windows Vista',
+                '5.2': 'Windows XP',
+                '5.1': 'Windows XP'
+            };
+            return names[windows] ?? 'Windows';
+        }
+        // iOS and Android go first: their user agents also mention Mac OS and Linux
+        if (/iPhone|iPad/i.test(ua)) return 'iOS';
+        if (/Android/i.test(ua)) return 'Android';
+        if (/CrOS/.test(ua)) return 'ChromeOS';
+        if (/Mac OS/i.test(ua)) return 'macOS';
+        const distro = /Ubuntu|Fedora|Debian|Linux Mint|Arch|openSUSE|Manjaro/.exec(ua)?.[0];
+        if (distro) return distro;
+        return /Linux/i.test(ua) ? 'Linux' : 'Workstation';
+    };
+
     const detectRealOS = async (): Promise<void> => {
         if (!osText) return;
         if (nav.userAgentData && typeof nav.userAgentData.getHighEntropyValues === 'function') {
@@ -360,26 +385,24 @@ export function initSystemIntel(): void {
                 const entropy = await nav.userAgentData.getHighEntropyValues(['platform', 'platformVersion']);
                 const platform = entropy.platform || nav.userAgentData.platform;
                 if (platform === 'Windows') {
-                    const major = parseInt((entropy.platformVersion || '').split('.')[0] as string, 10);
-                    osText.textContent = major >= 13 ? 'Windows 11' : 'Windows 10';
+                    // Chromium's own numbering: 13+ is Windows 11, 0.x is Windows 7 to 8.1
+                    const [major = 0, minor = 0] = (entropy.platformVersion || '').split('.').map(Number);
+                    const legacy = ['Windows', 'Windows 7', 'Windows 8', 'Windows 8.1'][minor] ?? 'Windows';
+                    osText.textContent = major >= 13 ? 'Windows 11' : major > 0 ? 'Windows 10' : legacy;
                     return;
                 }
-                osText.textContent = platform;
-                return;
+                if (platform && platform !== 'Linux') {
+                    osText.textContent = platform;
+                    return;
+                }
             } catch {
                 // Fallback below
             }
         }
 
-        const ua = navigator.userAgent;
-        if (/Windows/i.test(ua)) osText.textContent = 'Windows';
-        else if (/Mac OS/i.test(ua)) osText.textContent = 'macOS';
-        else if (/Android/i.test(ua)) osText.textContent = 'Android';
-        else if (/Linux/i.test(ua)) osText.textContent = 'Linux';
-        else if (/iPhone|iPad/i.test(ua)) osText.textContent = 'iOS';
-        else osText.textContent = 'Workstation';
+        osText.textContent = osFromUserAgent(navigator.userAgent);
     };
-    void detectRealOS();
+    const osDetected = detectRealOS();
 
     // 10. Heavy hardware probes (WebGL, Brave Shield, 60-frame Hz, CPU Bench, AudioContext)
     // Run on first user interaction or after 4.5s so boot stays zero-blocking for Lighthouse
@@ -453,6 +476,10 @@ export function initSystemIntel(): void {
                     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
                     if (dbg) {
                         const unmasked = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) as string;
+                        // Virtual graphics adapters are the one visible sign of a virtual machine
+                        if (/vmware|svga3d|virtualbox|parallels|qemu|virtio/i.test(unmasked)) {
+                            void osDetected.then(() => osText?.append(' · VM'));
+                        }
                         if (unmasked.toLowerCase().includes('brave')) {
                             isBraveShielded = true;
                             gpuText.textContent = 'Brave Shield (Masked)';
