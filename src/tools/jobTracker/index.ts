@@ -3,7 +3,7 @@ import { readRecord, writeJson } from '../../core/storage';
 import { adId, browse, fetchAd } from './api';
 import { extractAd } from './extract';
 import './jobTracker.css';
-import { renderCounts, renderDetail, renderFeed, renderTable } from './render';
+import { type SkillView, renderCounts, renderDetail, renderFeed, renderSkills, renderTable } from './render';
 import { SAMPLE_AD } from './sample';
 import { findSkills } from './skills';
 import { STATUSES, type Job, type Status, type Step, today } from './types';
@@ -12,7 +12,7 @@ import template from './jobTrackerView.html?raw';
 const STORAGE_KEY = 'everything:job-tracker:v1';
 const MAX_JOBS = 300;
 
-type Tab = 'find' | 'mine';
+type Tab = 'find' | 'mine' | 'skills';
 
 const blank = (): Job => ({
     id: '', source: 'pasted', added: Date.now(), status: 'saved', history: [{ status: 'saved', date: today() }], notes: '',
@@ -58,7 +58,9 @@ export function initJobTracker(view: HTMLElement): void {
     const known = list(stored['known']);
     const profile = { role: text(stored['role']), place: text(stored['place']) };
     const open = new Set<string>();
-    let tab: Tab = stored['tab'] === 'mine' && jobs.length ? 'mine' : 'find';
+    const savedTab = stored['tab'];
+    let tab: Tab = (savedTab === 'mine' || savedTab === 'skills') && jobs.length ? savedTab : 'find';
+    const sk: SkillView = { scope: 'active', group: 'all', q: '', missing: false };
     let filter = text(stored['filter']) || 'all';
 
     let feed: Job[] = [];
@@ -124,6 +126,11 @@ export function initJobTracker(view: HTMLElement): void {
             req('#jt-feed-detail', view).innerHTML = current
                 ? renderDetail(current.job, set, current.isSaved, sameCompany(current.job))
                 : '<p class="jt-empty">Pick a job on the left to read it here, without opening the ad.</p>';
+            return;
+        }
+
+        if (tab === 'skills') {
+            req('#jt-sk-out', view).innerHTML = renderSkills(jobs, known, sk);
             return;
         }
 
@@ -248,6 +255,24 @@ export function initJobTracker(view: HTMLElement): void {
             if (e.key === 'Enter') void loadFeed(true);
         });
     }
+    const skAdd = req<HTMLInputElement>('#jt-sk-add', view);
+    const addKnown = (): void => {
+        const raw = skAdd.value.trim();
+        if (!raw) return;
+        // A recognised skill keeps its proper spelling
+        const name = findSkills(raw)[0] ?? raw;
+        if (!known.some(k => k.toLowerCase() === name.toLowerCase())) known.push(name);
+        skAdd.value = '';
+        refresh();
+    };
+    req('#jt-sk-add-btn', view).addEventListener('click', addKnown);
+    skAdd.addEventListener('keydown', e => {
+        if (e.key === 'Enter') addKnown();
+    });
+    req<HTMLInputElement>('#jt-sk-q', view).addEventListener('input', e => {
+        sk.q = (e.target as HTMLInputElement).value;
+        draw();
+    });
     moreBtn.addEventListener('click', () => void loadFeed(false));
     req('#jt-add-link', view).addEventListener('click', addFromLink);
     linkInput.addEventListener('keydown', e => {
@@ -283,6 +308,32 @@ export function initJobTracker(view: HTMLElement): void {
         const removeId = t.closest<HTMLElement>('[data-remove]')?.dataset['remove'];
         if (removeId) {
             remove(removeId);
+            return;
+        }
+        const skGroup = t.closest<HTMLElement>('[data-sk-group]')?.dataset['skGroup'];
+        if (skGroup !== undefined) {
+            sk.group = skGroup;
+            draw();
+            return;
+        }
+        const skScope = t.closest<HTMLElement>('[data-sk-scope]')?.dataset['skScope'];
+        if (skScope) {
+            sk.scope = skScope === 'all' ? 'all' : 'active';
+            draw();
+            return;
+        }
+        if (t.closest('[data-sk-missing]')) {
+            sk.missing = !sk.missing;
+            draw();
+            return;
+        }
+        const goto = t.closest<HTMLElement>('[data-goto]')?.dataset['goto'];
+        if (goto) {
+            open.add(goto);
+            filter = 'all';
+            tab = 'mine';
+            refresh();
+            view.querySelector(`tr[data-job="${goto}"]`)?.scrollIntoView({ block: 'nearest' });
             return;
         }
         const filterId = t.closest<HTMLElement>('[data-filter]')?.dataset['filter'];

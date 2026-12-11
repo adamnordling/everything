@@ -10,6 +10,7 @@
         <div class="tool-tabs" id="jt-tabs" role="tablist">
             <button type="button" data-tab="find" class="active">Find jobs</button>
             <button type="button" data-tab="mine">My jobs <span id="jt-mine-count"></span></button>
+            <button type="button" data-tab="skills">Skills</button>
         </div>
     </div>
 
@@ -63,6 +64,23 @@
         <section class="card jt-wide" aria-label="Your jobs">
             <div class="jt-counts" id="jt-counts"></div>
             <div id="jt-table"></div>
+        </section>
+    </div>
+
+    <div class="jt-pane" data-pane="skills" hidden>
+        <section class="card jt-wide" aria-label="Skills across your jobs">
+            <div class="jt-looking">
+                <label class="jt-field">
+                    <span>Search skills</span>
+                    <input type="text" id="jt-sk-q" class="handbook-input" spellcheck="false" autocomplete="off" placeholder="e.g. python, docker" />
+                </label>
+                <label class="jt-field">
+                    <span>Add a skill you know</span>
+                    <input type="text" id="jt-sk-add" class="handbook-input" spellcheck="false" autocomplete="off" placeholder="e.g. TypeScript" />
+                </label>
+                <button type="button" class="btn-action-pill" id="jt-sk-add-btn">Add</button>
+            </div>
+            <div class="jt-skills-out" id="jt-sk-out"></div>
         </section>
     </div>
 </div>

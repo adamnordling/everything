@@ -270,3 +270,125 @@ export function renderDetail(job: Job, known: Set<string>, saved: boolean, sameC
         }
     </article>`;
 }
+
+// ---- skills across your jobs ----------------------------------------------------------------------
+
+export interface SkillView {
+    /** "active" leaves out jobs you have rejected, declined or never heard back from. */
+    scope: 'active' | 'all';
+    group: string;
+    q: string;
+    missing: boolean;
+}
+
+const DEAD: Status[] = ['rejected', 'declined', 'noanswer'];
+
+interface SkillRow {
+    name: string;
+    group: string;
+    need: Job[];
+    plus: Job[];
+}
+
+const jobCount = (n: number): string => `${String(n)} ${n === 1 ? 'job' : 'jobs'}`;
+const jobLabel = (j: Job): string => j.company || j.title || 'Untitled job';
+
+function skillRows(pool: Job[]): SkillRow[] {
+    const rows = new Map<string, SkillRow>();
+    for (const job of pool) {
+        for (const name of new Set([...job.must, ...job.nice, ...job.mentioned].filter(s => !isSoft(s)))) {
+            const row = rows.get(name) ?? { name, group: groupOf(name), need: [], plus: [] };
+            (job.must.includes(name) ? row.need : row.plus).push(job);
+            rows.set(name, row);
+        }
+    }
+    const total = (r: SkillRow): number => r.need.length + r.plus.length;
+    return [...rows.values()].sort((a, b) => total(b) - total(a) || b.need.length - a.need.length || a.name.localeCompare(b.name));
+}
+
+const chipBtn = (attr: string, value: string, label: string, on: boolean, n?: number): string =>
+    `<button type="button" class="jt-count${on ? ' is-on' : ''}" ${attr}="${esc(value)}" aria-pressed="${String(on)}">${esc(label)}${n === undefined ? '' : ` <b>${String(n)}</b>`}</button>`;
+
+/** What the jobs you saved have in common: the skills to learn first, and who is closest to ready. */
+export function renderSkills(jobs: Job[], known: string[], view: SkillView): string {
+    const pool = jobs.filter(j => view.scope === 'all' || !DEAD.includes(j.status));
+    const have = new Set(known.map(k => k.toLowerCase()));
+    const isHave = (name: string): boolean => have.has(name.toLowerCase());
+    const scope = `<div class="jt-counts">${chipBtn('data-sk-scope', 'active', 'Jobs still open', view.scope === 'active')}${chipBtn('data-sk-scope', 'all', 'All saved jobs', view.scope === 'all')}</div>`;
+    const mine = known.length
+        ? `<div class="jt-chips">${[...known].sort((a, b) => a.localeCompare(b)).map(k => `<button type="button" class="jt-skill is-have" data-skill="${esc(k)}" title="Click to remove">✓ ${esc(k)}</button>`).join('')}</div>`
+        : '<p class="jt-note">Nothing yet. Add what you already know, and every job shows how close you are.</p>';
+    const knownBlock = `<section class="jt-block"><h3>Skills you know <span class="jt-count-note">${String(known.length)}</span></h3>${mine}</section>`;
+
+    const all = skillRows(pool);
+    if (!all.length) {
+        return `${scope}<p class="jt-empty">${jobs.length ? 'No skills found in these jobs.' : 'Save a few jobs and this page shows which skills they share, and what to learn first.'}</p>${knownBlock}`;
+    }
+
+    const missingAll = all.filter(r => !isHave(r.name));
+    const coveredPct = Math.round(((all.length - missingAll.length) / all.length) * 100);
+    const next = [...missingAll].sort((a, b) => b.need.length - a.need.length || b.need.length + b.plus.length - (a.need.length + a.plus.length)).slice(0, 5);
+    const closest = pool
+        .map(job => ({ job, match: matchOf(job, have) }))
+        .filter(x => x.match.total > 0)
+        .sort((a, b) => (b.match.pct ?? 0) - (a.match.pct ?? 0) || a.match.todo.length - b.match.todo.length)
+        .slice(0, 5);
+
+    const groups = [...new Set(all.map(r => r.group))];
+    const q = view.q.trim().toLowerCase();
+    const shown = all.filter(r => (view.group === 'all' || r.group === view.group) && (!view.missing || !isHave(r.name)) && (!q || r.name.toLowerCase().includes(q)));
+    const CAP = 80;
+
+    const summary = `<div class="jt-sk-stats">
+        <div><b>${String(pool.length)}</b><span>${pool.length === 1 ? 'job' : 'jobs'} compared</span></div>
+        <div><b>${String(all.length)}</b><span>different skills</span></div>
+        <div><b>${String(coveredPct)}%</b><span>of them you know</span></div>
+        <div><b>${String(all.filter(r => r.need.length + r.plus.length > 1).length)}</b><span>shared by 2+ jobs</span></div>
+    </div>`;
+
+    const nextBlock = next.length
+        ? `<section class="jt-block"><h3>Learn these first</h3><p class="jt-note">The skills you are missing that most of your jobs ask for.</p>
+            <ul class="jt-learn jt-sk-next">${next
+                .map(
+                    r => `<li><span class="jt-learn-name">${esc(r.name)}</span><span class="jt-learn-kind is-${r.need.length ? 'must' : 'nice'}">${esc(jobCount(r.need.length + r.plus.length))} of ${String(pool.length)}</span><span class="jt-learn-group">${esc(r.group)}</span><span class="jt-learn-links">${learnLinks(r.name)}<button type="button" class="btn-text-link" data-skill="${esc(r.name)}">I know this</button></span></li>`
+                )
+                .join('')}</ul></section>`
+        : '<p class="jt-note">You know every skill these jobs mention.</p>';
+
+    const closestBlock = closest.length
+        ? `<section class="jt-block"><h3>Closest to ready</h3>
+            <ul class="jt-close">${closest
+                .map(({ job, match }) => {
+                    const left = match.todo.flatMap(u => u.names.slice(0, 1)).slice(0, 4);
+                    return `<li><button type="button" class="jt-close-job" data-goto="${esc(job.id)}"><strong>${esc(job.title || 'Untitled job')}</strong><small>${esc(job.company)}</small></button>
+                        <span class="jt-close-pct">${String(match.pct ?? 0)}%</span>
+                        <span class="jt-close-left">${left.length ? `Missing ${esc(left.join(', '))}${match.todo.length > left.length ? ` +${String(match.todo.length - left.length)}` : ''}` : 'You have everything'}</span></li>`;
+                })
+                .join('')}</ul></section>`
+        : '';
+
+    const list = shown
+        .slice(0, CAP)
+        .map(r => {
+            const n = r.need.length + r.plus.length;
+            const names = [...new Set([...r.need, ...r.plus].map(jobLabel))];
+            return `<li class="${isHave(r.name) ? 'is-have' : ''}">
+                <span class="jt-sk-name"><strong>${esc(r.name)}</strong><small>${esc(r.group)}</small></span>
+                <span class="jt-sk-demand"><span class="jt-bar" aria-hidden="true"><i style="width:${String(Math.round((n / pool.length) * 100))}%"></i></span>
+                    <small>${esc(jobCount(n))} of ${String(pool.length)}${r.need.length ? ` · ${String(r.need.length)} required` : ''}</small></span>
+                <span class="jt-sk-jobs" title="${esc(names.join(', '))}">${esc(names.slice(0, 3).join(', '))}${names.length > 3 ? ` +${String(names.length - 3)}` : ''}</span>
+                <span class="jt-sk-act">${
+                    isHave(r.name)
+                        ? `<button type="button" class="jt-skill is-have" data-skill="${esc(r.name)}" title="Click to undo">✓ You know</button>`
+                        : `${learnLinks(r.name)}<button type="button" class="btn-text-link" data-skill="${esc(r.name)}">I know this</button>`
+                }</span></li>`;
+        })
+        .join('');
+
+    return `${scope}${summary}${nextBlock}${closestBlock}
+        <section class="jt-block"><h3>All skills</h3>
+            <div class="jt-counts">${chipBtn('data-sk-group', 'all', 'All', view.group === 'all', all.length)}${groups.map(g => chipBtn('data-sk-group', g, g, view.group === g, all.filter(r => r.group === g).length)).join('')}${chipBtn('data-sk-missing', '1', 'Only what I am missing', view.missing)}</div>
+            ${shown.length ? `<ul class="jt-sk-list">${list}</ul>` : '<p class="jt-empty">No skills match.</p>'}
+            ${shown.length > CAP ? `<p class="jt-note">Showing the ${String(CAP)} most common of ${String(shown.length)}. Search or pick a group to narrow it.</p>` : ''}
+        </section>${knownBlock}`;
+}
