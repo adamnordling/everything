@@ -1,5 +1,6 @@
 // The picker and one renderer per section of the view.
 import { command, link, list, note, step, undo, warn } from '../windowsOptimization/ui';
+import { brandColumns, syncColumns } from './brandColumns';
 import { type Goal, type Profile, AGES, BRANDS, COMMON_BLOAT, GOALS, LEVELS } from './data';
 import { LOGO_PATHS } from './logos';
 import { type Model, type Trait, MODELS } from './models';
@@ -32,44 +33,20 @@ const question = (title: string, prefix: string, options: Record<string, string>
             .join('')}
     </div>`;
 
-const COLUMNS = 5;
-
-/** Brands stacked in columns, so an opened list only pushes down the ones under it. */
 export function renderBrands(): string {
-    const cells = Object.entries(BRANDS).map(([id, b], i) => {
-        const models = [...MODELS[id as keyof typeof MODELS], { id: '', name: 'Not sure / not listed' }];
-        // `--i` restores reading order where the columns are dissolved on narrow screens
-        return `<div class="po-cell" data-cell="${id}" style="--i: ${String(i)}">
-            <button type="button" class="po-head" data-pick="brand:${id}" aria-expanded="false">
-                <span class="po-brand">${logo(b.logo)}${b.name}</span>
-                <span class="po-chosen"></span>
-            </button>
-            <div class="po-drop"><div class="po-clip"><div class="po-models">${models
-                .map(m => `<button type="button" class="po-model" data-pick="model:${m.id}">${m.name}</button>`)
-                .join('')}</div></div></div>
-        </div>`;
-    });
-    const columns = Array.from({ length: COLUMNS }, (_, column) =>
-        cells.filter((_cell, i) => i % COLUMNS === column).join('')
+    return brandColumns(
+        'Which phone do you have?',
+        Object.entries(BRANDS).map(([id, brand]) => ({
+            id,
+            name: brand.name,
+            logo: logo(brand.logo),
+            models: MODELS[id as keyof typeof MODELS]
+        }))
     );
-    return `<span class="wo-step-title">Which phone do you have?</span>
-        <div class="po-columns">${columns.map(c => `<div class="po-column">${c}</div>`).join('')}</div>`;
 }
 
-/** Marks the chosen make and model, and which list is open. */
 export function syncBrands(root: HTMLElement, p: Profile, open: Profile['brand'] | null): void {
-    root.querySelectorAll<HTMLElement>('[data-cell]').forEach(cell => {
-        const id = cell.dataset['cell'];
-        const active = id === p.brand;
-        cell.classList.toggle('is-active', active);
-        cell.classList.toggle('is-open', id === open);
-        cell.querySelector('.po-head')?.setAttribute('aria-expanded', String(id === open));
-        const chosen = cell.querySelector('.po-chosen');
-        if (chosen) chosen.textContent = active ? (modelOf(p)?.name ?? '') : '';
-        cell.querySelectorAll<HTMLElement>('.po-model').forEach(btn => {
-            btn.setAttribute('aria-pressed', String(active && btn.dataset['pick'] === `model:${p.model}`));
-        });
-    });
+    syncColumns(root, { brand: p.brand, model: p.model, name: modelOf(p)?.name ?? '' }, open);
 }
 
 export function renderPicker(p: Profile): string {

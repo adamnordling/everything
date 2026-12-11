@@ -1,0 +1,77 @@
+<div class="winopt-container wo-section-anchor" id="tv-section-specs">
+    <!-- FLOATING RIGHT QUICK-JUMP RAIL (Desktop) -->
+    <nav class="wo-side-rail" aria-label="TV Optimization quick jump">
+        <div class="wo-rail-title font-mono">STEPS</div>
+        <button type="button" class="wo-rail-btn is-in-view" data-wo-jump="specs">
+            <span class="wo-rail-num font-mono">00</span>
+            <span class="wo-rail-label">TV</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-1">
+            <span class="wo-rail-num font-mono">01</span>
+            <span class="wo-rail-label">Settings</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-2">
+            <span class="wo-rail-num font-mono">02</span>
+            <span class="wo-rail-label">Remove</span>
+        </button>
+        <button type="button" class="wo-rail-btn" data-wo-jump="phase-3">
+            <span class="wo-rail-num font-mono">03</span>
+            <span class="wo-rail-label">Add</span>
+        </button>
+        <button type="button" class="wo-rail-btn wo-rail-top" id="tv-rail-top-btn" title="Back to Top">
+            <span class="wo-rail-num font-mono">↑</span>
+            <span class="wo-rail-label">Top</span>
+        </button>
+    </nav>
+
+    <div class="winopt-hero tool-head">
+        <div>
+            <h1>TV Optimization</h1>
+            <p class="tool-sub">
+                Pick your TV or streaming box, then tick through its settings and clear out the apps you do not need.
+            </p>
+        </div>
+    </div>
+
+    <nav class="wo-jump-pills" aria-label="Jump to a step">
+        <button type="button" class="preset-chip-btn" data-wo-jump="specs">0 · TV</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-1">1 · Settings</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-2">2 · Remove</button>
+        <button type="button" class="preset-chip-btn" data-wo-jump="phase-3">3 · Add</button>
+    </nav>
+
+    <div class="card spec-scanner-card">
+        <div class="wo-head">
+            <h2>Your TV</h2>
+            <p>The steps below follow these choices. They stay in your browser.</p>
+        </div>
+        <div class="wo-body">
+            <div id="tv-brands-mount"></div>
+            <div class="wo-body" id="tv-picker-mount"></div>
+        </div>
+    </div>
+
+    <div class="winopt-steps-grid">
+        <section class="card winopt-step-card wo-section-anchor" id="tv-section-phase-1">
+            <div class="wo-head">
+                <h2>Every setting</h2>
+                <p>Tick each one off as you set it. Names move a little between updates.</p>
+            </div>
+            <div class="wo-body" id="tv-settings-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="tv-section-phase-2">
+            <div class="wo-head">
+                <h2>Apps to remove</h2>
+                <p>Clear out what you do not use.</p>
+            </div>
+            <div class="wo-body" id="tv-remove-mount"></div>
+        </section>
+        <section class="card winopt-step-card wo-section-anchor" id="tv-section-phase-3">
+            <div class="wo-head">
+                <h2>Apps worth adding</h2>
+                <p>Matched to your TV’s software.</p>
+            </div>
+            <div class="wo-body" id="tv-install-mount"></div>
+        </section>
+    </div>
+</div>

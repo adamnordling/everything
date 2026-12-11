@@ -27,6 +27,7 @@ Everything is split into high-performance, single-purpose workstation modules:
 - QR Code Generator: Generate QR codes for URLs, Wi-Fi, contacts, email, SMS/calls and locations with custom dots, eyes, colors, error correction and a center logo. Export PNG or SVG. Built-in encoder, fully local.
 - Hash & Checksum Calculator: Streaming worker supporting SHA-256/384/512/1, MD5, CRC32, ISO file checksum verification, and CSP header generator.
 - Phone Optimization: Android and iPhone guide for bloat removal, battery, speed, privacy, security, developer options and apps, per make.
+- TV Optimization: Per-model settings checklist for smart TVs and streaming boxes, plus apps to remove and add.
 - Windows Optimization: Chronological optimization guide from clean Rufus installation through BIOS tuning, DDU driver hygiene, and CTT WinUtil configuration.
 - yt-dlp Command Builder: CLI command generator for lossless stream slicing, HTTP range clipping, volume normalization, and playlist batch filtering using `yt-dlp`.
 

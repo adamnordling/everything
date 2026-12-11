@@ -1,0 +1,49 @@
+/* The settings checklist; everything else is shared with the other optimization guides */
+@layer tools {
+    .tv-settings {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tv-setting {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 4px;
+        border-bottom: 1px solid var(--border-bold);
+        cursor: pointer;
+    }
+
+    .tv-setting:last-child {
+        border-bottom: 0;
+    }
+
+    .tv-setting:hover {
+        background: var(--bg-hover);
+    }
+
+    .tv-name {
+        color: var(--text-primary);
+        font-size: 0.85rem;
+    }
+
+    .tv-name small {
+        display: block;
+        color: var(--text-muted);
+        font-size: 0.76rem;
+    }
+
+    .tv-value {
+        max-width: 14em;
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        text-align: right;
+    }
+
+    /* Done settings fade back, so what is left stands out */
+    .tv-setting:has(input:checked) :is(.tv-name, .tv-value) {
+        opacity: 0.5;
+        text-decoration: line-through;
+    }
+}
