@@ -28,6 +28,7 @@ Everything is split into high-performance, single-purpose workstation modules:
 - QR Code Generator: Generate QR codes for URLs, Wi-Fi, contacts, email, SMS/calls and locations with custom dots, eyes, colors, error correction and a center logo. Export PNG or SVG. Built-in encoder, fully local.
 - Hash & Checksum Calculator: Streaming worker supporting SHA-256/384/512/1, MD5, CRC32, ISO file checksum verification, and CSP header generator.
 - Phone Optimization: Android and iPhone guide for bloat removal, battery, speed, privacy, security, developer options and apps, per make.
+- Job Tracker: Saves Platsbanken ads by link or pasted ads from anywhere, summarises requirements, pay and company, shows which skills to learn, and compares jobs.
 - Song Finder: Finds similar songs to ones you like, from names, YouTube or Spotify song links, or playlist exports, using ListenBrainz listening data. No AI-made music.
 - App Optimization: Settings checklists for popular programs, matched to your PC, with tier lists per category.
 - TV Optimization: Per-model settings checklist for smart TVs and streaming boxes, plus apps to remove and add.

@@ -102,6 +102,16 @@ export const TOOLS = [
         icon: '<path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle>'
     },
     {
+        id: 'job-tracker',
+        name: 'Job Tracker',
+        group: 'Everyday tools',
+        keywords: 'jobb jobs job ads annons platsbanken arbetsförmedlingen linkedin application apply career requirements skills salary compare resume cv',
+        summary:
+            'Saves job ads from Platsbanken by link, or any ad you paste, and pulls out the requirements, work tasks, pay and company info. It shows which skills you still need to learn and lines your jobs up side by side.',
+        feature: 'job ad summaries, skill gaps and job comparison',
+        icon: '<rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>'
+    },
+    {
         id: 'random-picker',
         name: 'Dice & Random Picker',
         group: 'Everyday tools',

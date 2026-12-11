@@ -46,6 +46,7 @@ const GROUPS: BackupGroup[] = [
     { label: toolName('text-tools'), desc: 'Tool preferences', keys: ['everything:text-tools:v1'] },
     { label: toolName('linux-optimization'), desc: 'Setup choices', keys: ['everything:linux-optimization:v1'] },
     { label: toolName('phone-optimization'), desc: 'Phone choices', keys: ['everything:phone-optimization:v1'] },
+    { label: toolName('job-tracker'), desc: 'Saved jobs and skills', keys: ['everything:job-tracker:v1'] },
     { label: toolName('song-finder'), desc: 'Liked songs and filters', keys: ['everything:song-finder:v1'] },
     { label: toolName('app-optimization'), desc: 'PC and program choices', keys: ['everything:app-optimization:v1'] },
     { label: toolName('tv-optimization'), desc: 'TV choices', keys: ['everything:tv-optimization:v1'] },
