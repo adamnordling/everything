@@ -195,5 +195,45 @@
         .sb-add {
             align-self: stretch;
         }
+
+        /* Smaller, calmer type so the figures stand out */
+        .sb-line,
+        .sb-line label {
+            font-size: 0.8rem;
+        }
+
+        .sb-input,
+        .sb-select {
+            height: 32px;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .sb-cost {
+            font-size: 0.76rem;
+        }
+
+        .sb-cost .sb-name {
+            font-weight: 700;
+        }
+
+        .sb-stat strong {
+            font-size: 0.9rem;
+        }
+
+        .sb-stat.is-big strong {
+            font-size: 1.6rem;
+        }
+
+        .sb-result {
+            padding-top: 6px;
+        }
+
+        .sb-share {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 3px;
+            padding: 6px 0;
+            font-size: 0.76rem;
+        }
     }
 }
