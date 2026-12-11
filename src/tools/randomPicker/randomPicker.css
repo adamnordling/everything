@@ -770,6 +770,17 @@
         }
     }
 
+    @media (min-width: 400px) and (max-width: 599px) {
+        .rp-studio #rp-tabs.tool-tabs {
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            column-gap: 2px;
+        }
+
+        .rp-studio #rp-tabs.tool-tabs button {
+            font-size: 0.62rem;
+        }
+    }
+
     @media (max-width: 599px) {
         .rp-studio #rp-tabs {
             display: grid;
@@ -812,10 +823,14 @@
             gap: 8px;
         }
 
+        /* A lone stepper and anything else in the row take the full width */
         .rp-row:has(> .rp-stepper) > :not(.rp-stepper),
-        .rp-stepper:only-of-type:first-child:last-child {
+        .rp-row > .rp-stepper:only-of-type {
             grid-column: 1 / -1;
-            justify-self: stretch;
+        }
+
+        .rp-row:has(> .rp-stepper) > label {
+            justify-self: center;
         }
 
         .rp-stepper {
