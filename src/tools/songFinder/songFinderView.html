@@ -12,6 +12,10 @@
     <div class="sf-layout">
         <section class="card sf-panel" aria-labelledby="sf-h-input">
             <h2 id="sf-h-input">Songs you like</h2>
+            <div class="sf-genres">
+                <span class="sf-genres-label">No songs in mind? Try a genre</span>
+                <div class="sf-genre-list" id="sf-genres"></div>
+            </div>
             <div class="sf-quick">
                 <input
                     type="text"
@@ -92,6 +96,10 @@
                         <option value="3">3</option>
                         <option value="5">5</option>
                     </select>
+                </label>
+                <label class="sf-field">
+                    <span>How well known</span>
+                    <select id="sf-niche" class="select-studio"></select>
                 </label>
                 <label class="feature-toggle-label">
                     <input type="checkbox" id="sf-discovery" class="task-check-custom" />

@@ -312,7 +312,7 @@
 
     .sf-song {
         display: grid;
-        grid-template-columns: 1.6rem 56px minmax(0, 1fr) auto;
+        grid-template-columns: 1.6rem 56px minmax(0, 1fr);
         gap: 12px;
         align-items: start;
         padding: 12px 0;
@@ -386,10 +386,59 @@
 
     .sf-song-actions {
         display: flex;
+        flex-wrap: wrap;
+        grid-column: 3;
+        align-items: center;
+        gap: 2px 4px;
+        margin-left: -8px;
+    }
+
+    .sf-added {
+        padding: 3px 8px;
+        color: var(--accent-mint);
+        font-size: max(0.7rem, var(--fs-min, 0px));
+        font-weight: 500;
+    }
+
+    .sf-genres {
+        display: flex;
         flex-direction: column;
-        align-items: flex-end;
-        gap: 4px;
-        white-space: nowrap;
+        gap: 6px;
+    }
+
+    .sf-genres-label {
+        color: var(--text-muted);
+        font-size: max(0.7rem, var(--fs-min, 0px));
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .sf-genre-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .sf-chip {
+        padding: 4px 10px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 999px;
+        background: var(--bg-inner-glass);
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 0.76rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease;
+    }
+
+    .sf-chip:hover {
+        border-color: var(--border-bold);
+        background: var(--bg-hover);
+        color: var(--text-primary);
     }
 
     #sf-more {
@@ -440,9 +489,6 @@
 
         .sf-song-actions {
             grid-column: 2;
-            flex-direction: row;
-            align-items: center;
-            gap: 14px;
         }
     }
 }

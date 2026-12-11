@@ -22,6 +22,8 @@ export interface Candidate {
     title: string;
     artist: string;
     release: string;
+    /** Spotify track id, when MusicBrainz already links one. */
+    spotify?: string;
 }
 
 export interface Recommendation extends Candidate {
@@ -136,16 +138,122 @@ export async function similarArtists(song: Candidate): Promise<SimilarArtist[]> 
         .filter(a => a.name);
 }
 
+/** How much to favour lesser-known songs, and how far up the popularity ladder a genre pick may come from (100 = anywhere). */
+export const NICHE = [
+    { label: 'Anything', exponent: 0, ceiling: 100 },
+    { label: 'Less known', exponent: 0.3, ceiling: 60 },
+    { label: 'Hidden gems', exponent: 0.6, ceiling: 25 }
+] as const;
+
+export const GENRES = [
+    'Shoegaze',
+    'Dream pop',
+    'Lo-fi',
+    'Phonk',
+    'Vaporwave',
+    'City pop',
+    'Synthwave',
+    'Post-punk',
+    'Indie rock',
+    'Hip hop',
+    'R&B',
+    'Jazz',
+    'Ambient',
+    'Drum and bass',
+    'Metal',
+    'Folk'
+];
+
+/** Total plays on ListenBrainz per song: a rough measure of how well known it is. */
+export async function popularity(mbids: string[]): Promise<Map<string, number>> {
+    const found = new Map<string, number>();
+    const chunks: string[][] = [];
+    for (let i = 0; i < mbids.length; i += 100) chunks.push(mbids.slice(i, i + 100));
+    await pool(chunks, 3, async chunk => {
+        const res = await fetch('https://api.listenbrainz.org/1/popularity/recording', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ recording_mbids: chunk }),
+            signal: AbortSignal.timeout(15000)
+        });
+        if (!res.ok) throw new Error(`Request failed (${String(res.status)})`);
+        for (const r of rows(await res.json())) {
+            if (typeof r['total_listen_count'] === 'number') found.set(str(r['recording_mbid']), r['total_listen_count']);
+        }
+    });
+    return found;
+}
+
+const record = (value: unknown): Record<string, unknown> =>
+    typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+
+/** Title, artist, cover and Spotify link for a list of song ids. */
+async function describe(ids: string[]): Promise<Recommendation[]> {
+    if (!ids.length) return [];
+    const meta = record(await getJson(`https://api.listenbrainz.org/1/metadata/recording/?inc=artist%20release&recording_mbids=${ids.join(',')}`));
+    return ids.flatMap(id => {
+        const m = record(meta[id]);
+        const recording = record(m['recording']);
+        const release = record(m['release']);
+        const title = str(recording['name']);
+        if (!title) return [];
+        const spotify = rows(recording['url_rels'])
+            .map(u => /open\.spotify\.com\/track\/(\w+)/.exec(str(u['url']))?.[1])
+            .find(Boolean);
+        return [
+            {
+                mbid: id,
+                title,
+                artist: str(record(m['artist'])['name']),
+                release: str(release['name']),
+                score: 0,
+                art: artUrl(str(release['caa_release_mbid']), typeof release['caa_id'] === 'number' ? release['caa_id'] : 0),
+                ...(spotify ? { spotify } : {})
+            }
+        ];
+    });
+}
+
+/** Random songs tagged with a genre, from the lower `ceiling` percent of the popularity range. */
+export async function genreSongs(tag: string, ceiling: number): Promise<Recommendation[]> {
+    const radio = rows(
+        await getJson(
+            `https://api.listenbrainz.org/1/lb-radio/tags?operator=OR&pop_begin=0&pop_end=${String(ceiling)}&count=30&tag=${encodeURIComponent(tag.toLowerCase())}`
+        )
+    );
+    return describe([...new Set(radio.map(r => str(r['recording_mbid'])).filter(Boolean))]);
+}
+
+/**
+ * Songs by artists similar to this song's artist. Artist data is far more common than data for
+ * one song, so this covers songs the listening sessions have never seen. Ranked below real matches.
+ */
+export async function artistSongs(song: Candidate): Promise<Recommendation[]> {
+    const id = await artistId(song);
+    if (!id) return [];
+    const radio = record(
+        await getJson(
+            `https://api.listenbrainz.org/1/lb-radio/artist/${id}?mode=easy&max_similar_artists=12&max_recordings_per_artist=4&pop_begin=0&pop_end=100`
+        )
+    );
+    const ids = [...new Set(Object.values(radio).flatMap(list => rows(list).map(r => str(r['recording_mbid']))))].filter(Boolean);
+    return (await describe(ids.slice(0, 60))).map(r => ({ ...r, score: 0.5 }));
+}
+
+const spotifyLive = (id: string): Promise<boolean> =>
+    fetch(`https://open.spotify.com/oembed?url=https://open.spotify.com/track/${id}`, { signal: AbortSignal.timeout(10000) }).then(
+        res => res.ok,
+        () => false
+    );
+
 /** The Spotify track id for a song, or '' when Spotify has no match. */
 export async function spotifyId(song: Candidate): Promise<string> {
+    if (song.spotify && (await spotifyLive(song.spotify))) return song.spotify;
     const params = new URLSearchParams({ artist_name: song.artist, track_name: song.title, release_name: song.release });
     const ids = rows(await getJson(`${LABS}/spotify-id-from-metadata/json?${params.toString()}`))[0]?.['spotify_track_ids'];
     // The database can hold ids Spotify has since removed, which open as "page not found"
     for (const id of Array.isArray(ids) ? ids.slice(0, 3) : []) {
-        const live = await fetch(`https://open.spotify.com/oembed?url=https://open.spotify.com/track/${str(id)}`, {
-            signal: AbortSignal.timeout(10000)
-        }).then(res => res.ok, () => false);
-        if (live) return str(id);
+        if (await spotifyLive(str(id))) return str(id);
     }
     return '';
 }

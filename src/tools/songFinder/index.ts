@@ -5,12 +5,17 @@ import {
     type SimilarArtist,
     type Recommendation,
     type Style,
+    GENRES,
+    NICHE,
     STYLES,
     findSongs,
+    artistSongs,
     fromLink,
+    genreSongs,
     leadArtist,
     normalise,
     pool,
+    popularity,
     similarArtists,
     similarSongs,
     previewUrl,
@@ -38,6 +43,7 @@ interface Prefs {
     style: Style;
     perArtist: number;
     discovery: boolean;
+    niche: number;
     hidden: string[];
 }
 
@@ -62,7 +68,8 @@ function loadPrefs(): Prefs {
     const style = Object.keys(STYLES).find(k => k === saved['style']) as Style | undefined;
     const perArtist = typeof saved['perArtist'] === 'number' ? Math.min(5, Math.max(1, Math.round(saved['perArtist']))) : 2;
     const hidden = Array.isArray(saved['hidden']) ? saved['hidden'].filter((h): h is string => typeof h === 'string') : [];
-    return { seeds: seeds.slice(0, MAX_SEEDS), style: style ?? 'all', perArtist, discovery: saved['discovery'] !== false, hidden };
+    const niche = typeof saved['niche'] === 'number' && NICHE[saved['niche']] ? saved['niche'] : 0;
+    return { seeds: seeds.slice(0, MAX_SEEDS), style: style ?? 'all', perArtist, discovery: saved['discovery'] !== false, niche, hidden };
 }
 
 interface Item {
@@ -74,8 +81,10 @@ const searchLinks = (c: Candidate): string => {
     const q = encodeURIComponent(`${c.artist} ${c.title}`);
     // spotify: opens the desktop app when it is installed
     return `<a href="spotify:search:${q}">Spotify app</a>
+        <a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener noreferrer">Spotify web</a>
         <a href="https://music.youtube.com/search?q=${q}" target="_blank" rel="noopener noreferrer">YouTube Music</a>
-        <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer">YouTube</a>`;
+        <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a href="https://www.youtube.com/results?search_query=${q}+slowed+reverb" target="_blank" rel="noopener noreferrer">Slowed + reverb</a>`;
 };
 
 export function initSongFinder(view: HTMLElement): void {
@@ -107,6 +116,15 @@ export function initSongFinder(view: HTMLElement): void {
     let note = '';
     const spotifyIds = new Map<string, string>();
     const previews = new Map<string, string>();
+    const plays = new Map<string, number>();
+    let nicheDown = false;
+    /** Songs that had no data of their own, and what stood in: all-time data, or similar artists. */
+    const stoodIn = new Map<string, 'all' | 'artists'>();
+    /** Set while the results are random picks from a genre rather than matches for your songs. */
+    let genre = '';
+    let genreList: Recommendation[] = [];
+    const genreBox = req('#sf-genres', view);
+    const nicheSelect = req<HTMLSelectElement>('#sf-niche', view);
     /** Songs picked from the results; temporary on purpose. */
     let playlist: Candidate[] = [];
     const playlistList = req('#sf-playlist', view);
@@ -253,7 +271,16 @@ export function initSongFinder(view: HTMLElement): void {
 
     function renderResults(): void {
         const picks = prefs.seeds.map(s => ({ seed: chosen(s), recs: cache.get(`${prefs.style}:${chosen(s).mbid}`) ?? [] }));
-        ranked = rank(picks, { discovery: prefs.discovery, perArtist: prefs.perArtist, hidden: new Set(prefs.hidden) });
+        const hidden = new Set(prefs.hidden);
+        ranked = genre
+            ? genreList.filter(r => !hidden.has(r.mbid)).map(r => ({ ...r, hits: 0, because: [genre] }))
+            : rank(picks, {
+                  discovery: prefs.discovery,
+                  perArtist: prefs.perArtist,
+                  hidden,
+                  popularity: plays,
+                  exponent: nicheDown ? 0 : (NICHE[prefs.niche]?.exponent ?? 0)
+              });
         tools.hidden = !searched;
         unhideBtn.hidden = prefs.hidden.length === 0;
         unhideBtn.textContent = `Show ${String(prefs.hidden.length)} hidden again`;
@@ -262,10 +289,20 @@ export function initSongFinder(view: HTMLElement): void {
             results.innerHTML = '<p class="sf-empty">Add a few songs you like, then press <strong>Find similar songs</strong>. They come from what real listeners play in the same sessions.</p>';
             return;
         }
-        const noData = picks.filter(p => p.recs.length === 0).map(p => p.seed.title);
-        const warn = noData.length
-            ? `<p class="sf-note">No listening data for ${noData.map(esc).join(', ')}${prefs.style === 'recent' ? ' in the last six months: try “All time”' : ': too few listeners'}.</p>`
-            : '';
+        const noData = genre ? [] : picks.filter(p => p.recs.length === 0).map(p => p.seed.title);
+        const named = (kind: 'all' | 'artists'): string =>
+            picks
+                .filter(p => stoodIn.get(p.seed.mbid) === kind && p.recs.length)
+                .map(p => esc(p.seed.title))
+                .join(', ');
+        const warn = [
+            noData.length ? `No listening data at all for ${noData.map(esc).join(', ')}: too few listeners, and no similar artists known.` : '',
+            named('artists') ? `Too few listeners for ${named('artists')}, so those results come from similar artists instead.` : '',
+            named('all') ? `Nothing recent for ${named('all')}: showing all-time data.` : ''
+        ]
+            .filter(Boolean)
+            .map(t => `<p class="sf-note">${t}</p>`)
+            .join('');
         if (!ranked.length) {
             results.innerHTML = `${warn}<p class="sf-empty">Nothing to show. Try “All time”, allow artists from your list, show hidden songs again, or add more songs.</p>`;
             return;
@@ -279,12 +316,12 @@ export function initSongFinder(view: HTMLElement): void {
                     <div class="sf-song-main">
                         <strong>${esc(r.title)}</strong>
                         <span>${esc(r.artist)}${r.release ? ` · ${esc(r.release)}` : ''}</span>
-                        <small>${r.hits > 1 ? `<b>${String(r.hits)} of your songs</b> point here: ` : 'Because you like '}${r.because.slice(0, 2).map(esc).join(', ')}${r.because.length > 2 ? ` +${String(r.because.length - 2)}` : ''}</small>
+                        <small>${r.hits === 0 ? `Random ${esc(genre)} pick` : `${r.hits > 1 ? `<b>${String(r.hits)} of your songs</b> point here: ` : 'Because you like '}${r.because.slice(0, 2).map(esc).join(', ')}${r.because.length > 2 ? ` +${String(r.because.length - 2)}` : ''}`}</small>
                         <span class="sf-links">${searchLinks(r)}</span>
                     </div>
                     <div class="sf-song-actions">
                         <button type="button" class="btn-text-link sf-play" data-play="${esc(r.mbid)}">▶ Listen</button>
-                        ${playlist.some(p => songKey(p) === songKey(r)) ? '<span class="sf-added">✓ In playlist</span>' : `<button type="button" class="btn-text-link" data-add="${esc(r.mbid)}">+ Playlist</button>`}
+                        ${playlist.some(p => songKey(p) === songKey(r)) ? '<span class="sf-added">✓ Added</span>' : `<button type="button" class="btn-text-link" data-add="${esc(r.mbid)}">+ Playlist</button>`}
                         <button type="button" class="btn-text-link" data-more="${esc(r.mbid)}">More like this</button>
                         <button type="button" class="btn-text-link" data-hide="${esc(r.mbid)}">Hide</button>
                     </div>
@@ -309,6 +346,7 @@ export function initSongFinder(view: HTMLElement): void {
         if (busy || !prefs.seeds.length) return;
         busy = true;
         searched = true;
+        genre = '';
         findBtn.disabled = true;
         shown = PAGE;
         const style = prefs.style;
@@ -322,7 +360,17 @@ export function initSongFinder(view: HTMLElement): void {
             const key = `${style}:${song.mbid}`;
             if (!cache.has(key)) {
                 try {
-                    cache.set(key, await similarSongs(song.mbid, style));
+                    let recs = await similarSongs(song.mbid, style);
+                    stoodIn.delete(song.mbid);
+                    if (!recs.length && style !== 'all') {
+                        recs = await similarSongs(song.mbid, 'all');
+                        if (recs.length) stoodIn.set(song.mbid, 'all');
+                    }
+                    if (!recs.length) {
+                        recs = await artistSongs(song).catch(() => []);
+                        if (recs.length) stoodIn.set(song.mbid, 'artists');
+                    }
+                    cache.set(key, recs);
                 } catch {
                     failed++;
                 }
@@ -330,11 +378,28 @@ export function initSongFinder(view: HTMLElement): void {
             done++;
             say(`Reading what listeners play next… ${String(done)} of ${String(total)}`);
         });
+        // Lesser-known filtering needs play counts for the strongest candidates only
+        nicheDown = false;
+        if ((NICHE[prefs.niche]?.exponent ?? 0) > 0) {
+            const top = rank(
+                prefs.seeds.map(s => ({ seed: chosen(s), recs: cache.get(`${style}:${chosen(s).mbid}`) ?? [] })),
+                { discovery: prefs.discovery, perArtist: 99, hidden: new Set(prefs.hidden), popularity: plays, exponent: 0 }
+            )
+                .slice(0, 300)
+                .map(r => r.mbid)
+                .filter(id => !plays.has(id));
+            try {
+                for (const [id, n] of await popularity(top)) plays.set(id, n);
+            } catch {
+                nicheDown = true;
+            }
+        }
         busy = false;
         renderSeeds();
         renderResults();
         const failure = failed ? `${String(failed)} song${failed === 1 ? '' : 's'} could not be loaded: check your connection and press Update songs.` : '';
-        say([note, failure].filter(Boolean).join('\n'), failed > 0);
+        const nicheNote = nicheDown ? 'Could not check how well known the songs are: showing the normal order.' : '';
+        say([note, failure, nicheNote].filter(Boolean).join('\n'), failed > 0);
         note = '';
 
         // Related artists are a bonus: they load after the songs and can fail quietly
@@ -405,7 +470,7 @@ export function initSongFinder(view: HTMLElement): void {
 
     function addToPlaylist(rec: Candidate): void {
         if (playlist.some(p => songKey(p) === songKey(rec))) return;
-        playlist.push({ mbid: rec.mbid, title: rec.title, artist: rec.artist, release: rec.release });
+        playlist.push({ mbid: rec.mbid, title: rec.title, artist: rec.artist, release: rec.release, ...(rec.spotify ? { spotify: rec.spotify } : {}) });
         renderPlaylist();
         // Looked up now, so copying later is instant
         if (!spotifyIds.has(rec.mbid)) spotifyIds.set(rec.mbid, '…');
@@ -434,6 +499,50 @@ export function initSongFinder(view: HTMLElement): void {
         renderPlaylist();
         if (searched) renderResults();
     });
+
+    /** Random songs from a genre: somewhere to start without any songs of your own. */
+    async function discover(tag: string): Promise<void> {
+        if (busy) return;
+        busy = true;
+        say(`Finding ${tag} songs…`);
+        try {
+            const list = await genreSongs(tag, NICHE[prefs.niche]?.ceiling ?? 100);
+            genre = tag;
+            genreList = list;
+            searched = true;
+            shown = PAGE;
+            renderResults();
+            say(
+                list.length
+                    ? `${String(list.length)} random ${tag} songs. Press Refresh for different ones, or “More like this” to start your list from one.`
+                    : `Nothing found for ${tag}. Try “Anything” under How well known.`,
+                list.length === 0
+            );
+        } catch {
+            say('Could not load songs: check your connection.', true);
+        }
+        busy = false;
+        renderSeeds();
+    }
+
+    genreBox.innerHTML = GENRES.map(g => `<button type="button" class="sf-chip" data-genre="${esc(g)}">${esc(g)}</button>`).join('');
+    genreBox.addEventListener('click', e => {
+        const tag = (e.target as HTMLElement).closest<HTMLElement>('[data-genre]')?.dataset['genre'];
+        if (tag) void discover(tag);
+    });
+    nicheSelect.innerHTML = NICHE.map((n, i) => `<option value="${String(i)}">${n.label}</option>`).join('');
+    nicheSelect.value = String(prefs.niche);
+    nicheSelect.addEventListener('change', () => {
+        prefs.niche = Number(nicheSelect.value);
+        save();
+        if (genre) void discover(genre);
+        else if (searched) void findAll();
+    });
+
+    // Music should not keep playing under another tool
+    new IntersectionObserver(entries => {
+        if (entries.some(e => !e.isIntersecting)) audio.pause();
+    }).observe(view);
 
     // ---- events -----------------------------------------------------------------------------
 
@@ -508,7 +617,7 @@ export function initSongFinder(view: HTMLElement): void {
             const song = ranked.find(r => r.mbid === add.dataset['add']);
             if (song) addToPlaylist(song);
             // In place, so the list keeps its scroll position
-            add.replaceWith(Object.assign(document.createElement('span'), { className: 'sf-added', textContent: '✓ In playlist' }));
+            add.replaceWith(Object.assign(document.createElement('span'), { className: 'sf-added', textContent: '✓ Added' }));
             return;
         }
         const hide = target.closest<HTMLElement>('[data-hide]')?.dataset['hide'];
@@ -569,6 +678,10 @@ export function initSongFinder(view: HTMLElement): void {
 
     // Hiding what is on screen makes the next-best songs take its place
     req('#sf-refresh', view).addEventListener('click', () => {
+        if (genre) {
+            void discover(genre);
+            return;
+        }
         const next = ranked.slice(0, shown).map(r => r.mbid);
         if (!next.length) return;
         prefs.hidden = [...new Set([...prefs.hidden, ...next])].slice(-1000);
@@ -613,6 +726,7 @@ export function initSongFinder(view: HTMLElement): void {
     req('#sf-clear', view).addEventListener('click', () => {
         prefs.seeds = [];
         prefs.hidden = [];
+        genre = '';
         searched = false;
         save();
         say('');

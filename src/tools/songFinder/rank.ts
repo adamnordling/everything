@@ -19,6 +19,9 @@ export interface RankOptions {
     /** Most songs from any one artist. */
     perArtist: number;
     hidden: Set<string>;
+    /** Plays per song, and how strongly to divide a song's score by them (0 = ignore). */
+    popularity: Map<string, number>;
+    exponent: number;
 }
 
 const songKey = (c: Candidate): string => `${leadArtist(c.artist)}|${normalise(c.title)}`;
@@ -38,6 +41,8 @@ export function rank(picks: Pick[], options: RankOptions): Ranked[] {
             const key = songKey(rec);
             if (owned.has(key) || options.hidden.has(rec.mbid)) continue;
             if (options.discovery && ownedArtists.has(leadArtist(rec.artist))) continue;
+            // Only songs whose popularity is known can be judged niche
+            if (options.exponent > 0 && !options.popularity.has(rec.mbid)) continue;
             const weight = rec.score / top;
             const found = byKey.get(key);
             if (found) {
@@ -52,8 +57,9 @@ export function rank(picks: Pick[], options: RankOptions): Ranked[] {
     }
 
     const counts = new Map<string, number>();
+    const adjusted = (r: Ranked): number => r.score / (1 + (options.popularity.get(r.mbid) ?? 0)) ** options.exponent;
     return [...byKey.values()]
-        .sort((a, b) => b.score - a.score)
+        .sort((a, b) => adjusted(b) - adjusted(a))
         .filter(rec => {
             const artist = leadArtist(rec.artist);
             const n = counts.get(artist) ?? 0;
