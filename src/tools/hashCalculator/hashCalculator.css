@@ -302,20 +302,53 @@
     }
 
     @media (max-width: 599px) {
+        /* Every control group is a full-width grid with its label on its own line */
+        .hc-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+        }
+
         .hc-controls-group {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
             width: 100%;
+        }
+
+        .hc-controls-group > .hc-label,
+        .hc-controls-group > .feature-toggle-label,
+        .hc-controls-group > .select-studio,
+        .hc-fmt-pills,
+        .hc-verify-bar > * {
+            grid-column: 1 / -1;
         }
 
         .hc-controls-group > .select-studio,
         .hc-controls-group > button {
-            flex: 1 1 120px;
+            width: 100%;
             min-width: 0;
         }
 
         .hc-fmt-pills {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            width: 100%;
+        }
+
+        .hc-fmt-pills > button {
+            min-height: 36px;
+            border: 1px solid var(--line-layout);
+            border-radius: var(--card-radius);
+        }
+
+        .hc-fmt-pills > button.active {
+            border-color: var(--accent-brand);
+        }
+
+        /* A long title wraps beside its button instead of pushing it onto a stray line */
+        .hc-subcard-head {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
         }
 
         /* Name and copy button above, the digest across the full width */
@@ -330,15 +363,48 @@
         }
 
         .hc-textarea {
-            min-height: 160px;
+            min-height: 150px;
         }
 
-        .hc-verify-bar > .handbook-input {
-            flex: 1 1 100%;
+        .hc-verify-bar,
+        .hc-sri-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .hc-verify-bar > .handbook-input,
+        .hc-sri-grid > .handbook-input {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .hc-verify-bar > .pill-badge {
+            justify-self: stretch;
+            text-align: center;
+        }
+
+        .hc-pbkdf2-inputs {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .hc-pbkdf2-inputs > * {
+            width: 100%;
+            min-width: 0;
+        }
+
+        #hc-pbkdf2-pw,
+        #hc-pbkdf2-salt {
+            grid-column: 1 / -1;
         }
 
         .hc-cli-box {
             grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (min-width: 400px) and (max-width: 599px) {
+        .hc-controls-group > .select-studio {
+            grid-column: auto;
         }
     }
 }
