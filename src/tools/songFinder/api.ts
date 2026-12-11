@@ -15,8 +15,6 @@ export const STYLES = {
 } as const;
 export type Style = keyof typeof STYLES;
 
-const ARTIST_ALGORITHM = STYLES.all.algorithm;
-
 export interface Candidate {
     mbid: string;
     title: string;
@@ -29,12 +27,6 @@ export interface Candidate {
 export interface Recommendation extends Candidate {
     score: number;
     art: string;
-}
-
-export interface SimilarArtist {
-    mbid: string;
-    name: string;
-    score: number;
 }
 
 async function getJson(url: string): Promise<unknown> {
@@ -170,14 +162,6 @@ async function artistId(song: Candidate): Promise<string> {
     const url = `${LABS}/acr-lookup/json?artist_credit_name=${encodeURIComponent(song.artist)}&recording_name=${encodeURIComponent(song.title)}`;
     const ids = rows(await getJson(url))[0]?.['artist_mbids'];
     return Array.isArray(ids) ? str(ids[0]) : '';
-}
-
-export async function similarArtists(song: Candidate): Promise<SimilarArtist[]> {
-    const id = await artistId(song);
-    if (!id) return [];
-    return rows(await getJson(`${LABS}/similar-artists/json?artist_mbids=${id}&algorithm=${ARTIST_ALGORITHM}`))
-        .map(r => ({ mbid: str(r['artist_mbid']), name: str(r['name']), score: typeof r['score'] === 'number' ? r['score'] : 0 }))
-        .filter(a => a.name);
 }
 
 /** How much to favour lesser-known songs, and how far up the popularity ladder a genre pick may come from (100 = anywhere). */

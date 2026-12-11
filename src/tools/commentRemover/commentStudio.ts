@@ -26,24 +26,24 @@ const MAX_CODE_FILE_BYTES = 5 * 1024 * 1024;
 const SAMPLE_SNIPPET = `/*! Copyright (c) 2026 Example Corp · @license MIT */
 import { z } from 'zod';
 
-// URL och regex får ALDRIG klippas sönder av en comment-stripper!
+// URLs and regexes must NEVER be cut apart by a comment stripper!
 const API_URL = 'https://api.example.com/v1/users';
 const URL_PATTERN = /https?:\\/\\/[^\\s]+/gi;
 
 /**
- * Kontrollerar om en användare har giltig åtkomst.
- * @param \`userId\` Unikt användar-ID
- * @returns \`true\` om behörighet finns
+ * Checks whether a user has valid access.
+ * @param \`userId\` Unique user ID
+ * @returns \`true\` if access is granted
  */
 export async function checkAccess(userId: string): Promise<boolean> {
-    // TODO: Lägg till Redis-cache för snabbare lookup
+    // TODO: Add a Redis cache for faster lookups
     // @ts-expect-error Legacy header format from v1 client
     const res = await fetch(\`\${API_URL}/\${userId}\`); /* inline block note */
 
     /* Multi-line block comment:
-       verifiera statuskod innan JSON-parsning */
+       check the status code before parsing JSON */
     if (!res.ok) {
-        return false; // Returnera false vid fel
+        return false; // Return false on error
     }
     return URL_PATTERN.test(res.url);
 }
@@ -115,7 +115,7 @@ export function initCommentStudio(mount: HTMLElement): void {
                     <select id="cs-tr-target" class="handbook-select cs-mini-select">
                         ${HUMAN_LANGUAGES.map(
                             l =>
-                                `<option value="${l.code}" ${l.code === 'en' ? 'selected' : ''}>${escapeHtml(l.label)}</option>`
+                                `<option value="${l.code}" ${l.code === 'sv' ? 'selected' : ''}>${escapeHtml(l.label)}</option>`
                         ).join('')}
                     </select>
                 </div>
@@ -435,7 +435,7 @@ export function initCommentStudio(mount: HTMLElement): void {
                 }
             }
 
-            const targetCode = trTargetSelect?.value ?? 'en';
+            const targetCode = trTargetSelect?.value ?? 'sv';
             const pref = (trEngineSelect?.value ?? 'auto') as TranslationEnginePreference;
             const protect = trProtectCheck?.checked ?? true;
 

@@ -1,5 +1,5 @@
 // Combines each liked song's "people also play" list into one ranking.
-import { type Candidate, type Recommendation, type SimilarArtist, leadArtist, normalise } from './api';
+import { type Candidate, type Recommendation, leadArtist, normalise } from './api';
 
 export interface Pick {
     /** The liked song these came from. */
@@ -66,21 +66,4 @@ export function rank(picks: Pick[], options: RankOptions): Ranked[] {
             counts.set(artist, n + 1);
             return n < options.perArtist;
         });
-}
-
-/** Artists that several of your songs' artists point to, leaving out the ones you already named. */
-export function rankArtists(lists: SimilarArtist[][], known: Candidate[]): SimilarArtist[] {
-    const skip = new Set(known.map(c => leadArtist(c.artist)));
-    const byName = new Map<string, SimilarArtist>();
-    for (const list of lists) {
-        const top = Math.max(1, ...list.map(a => a.score));
-        for (const artist of list) {
-            const key = normalise(artist.name);
-            if (skip.has(key)) continue;
-            const found = byName.get(key);
-            if (found) found.score += artist.score / top;
-            else byName.set(key, { ...artist, score: artist.score / top });
-        }
-    }
-    return [...byName.values()].sort((a, b) => b.score - a.score).slice(0, 14);
 }

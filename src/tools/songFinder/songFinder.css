@@ -206,8 +206,7 @@
     }
 
     .sf-result-tools[hidden],
-    .sf-result-tools [hidden],
-    .sf-artists[hidden] {
+    .sf-result-tools [hidden] {
         display: none;
     }
 
@@ -227,6 +226,10 @@
         flex-direction: column;
         gap: 4px;
         min-width: 0;
+    }
+
+    .sf-panel > .sf-field select {
+        width: 100%;
     }
 
     .sf-field span {
@@ -400,76 +403,9 @@
         font-weight: 500;
     }
 
-    .sf-genres {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-
-    .sf-genres-label {
-        color: var(--text-muted);
-        font-size: max(0.7rem, var(--fs-min, 0px));
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-    }
-
-    .sf-genre-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-
-    .sf-chip {
-        padding: 4px 10px;
-        border: 1px solid var(--border-subtle);
-        border-radius: 999px;
-        background: var(--bg-inner-glass);
-        color: var(--text-secondary);
-        font-family: var(--font-sans);
-        font-size: 0.76rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition:
-            background-color 0.15s ease,
-            border-color 0.15s ease;
-    }
-
-    .sf-chip:hover {
-        border-color: var(--border-bold);
-        background: var(--bg-hover);
-        color: var(--text-primary);
-    }
-
     #sf-more {
         align-self: flex-start;
         margin-top: 12px;
-    }
-
-    .sf-artists h3 {
-        margin: 12px 0 8px;
-        font-size: 0.85rem;
-    }
-
-    .sf-artist-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .sf-artist {
-        padding: 4px 10px;
-        border: 1px solid var(--border-subtle);
-        border-radius: 999px;
-        color: var(--text-secondary);
-        font-size: 0.78rem;
-        text-decoration: none;
-        transition: background-color 0.15s ease;
-    }
-
-    .sf-artist:hover {
-        background: var(--bg-hover);
-        color: var(--text-primary);
     }
 
     @media (max-width: 900px) {

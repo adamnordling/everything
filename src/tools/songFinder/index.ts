@@ -2,7 +2,6 @@ import { bindDropzone, copyText, downloadBlob, escapeHtml as esc, req } from '..
 import { readRecord, writeJson } from '../../core/storage';
 import {
     type Candidate,
-    type SimilarArtist,
     type Recommendation,
     type Style,
     GENRES,
@@ -16,13 +15,12 @@ import {
     normalise,
     pool,
     popularity,
-    similarArtists,
     similarSongs,
     previewUrl,
     spotifyId
 } from './api';
 import { MAX_SEEDS, type Query, fromYouTube, linkKind, parseFile, parseLine } from './parse';
-import { type Ranked, rank, rankArtists } from './rank';
+import { type Ranked, rank } from './rank';
 import './songFinder.css';
 import template from './songFinderView.html?raw';
 
@@ -96,7 +94,6 @@ export function initSongFinder(view: HTMLElement): void {
     const seedList = req('#sf-seeds', view);
     const findBtn = req<HTMLButtonElement>('#sf-find', view);
     const results = req('#sf-results', view);
-    const artistsBox = req('#sf-artists', view);
     const fileInput = req<HTMLInputElement>('#sf-file', view);
     const styleSelect = req<HTMLSelectElement>('#sf-style', view);
     const perArtist = req<HTMLSelectElement>('#sf-per-artist', view);
@@ -107,7 +104,6 @@ export function initSongFinder(view: HTMLElement): void {
 
     /** Similar songs already fetched, by style and song. */
     const cache = new Map<string, Recommendation[]>();
-    const artistCache = new Map<string, SimilarArtist[]>();
     let ranked: Ranked[] = [];
     let shown = PAGE;
     let busy = false;
@@ -123,7 +119,7 @@ export function initSongFinder(view: HTMLElement): void {
     /** Set while the results are random picks from a genre rather than matches for your songs. */
     let genre = '';
     let genreList: Recommendation[] = [];
-    const genreBox = req('#sf-genres', view);
+    const genreBox = req<HTMLSelectElement>('#sf-genres', view);
     const nicheSelect = req<HTMLSelectElement>('#sf-niche', view);
     /** Songs picked from the results; temporary on purpose. */
     let playlist: Candidate[] = [];
@@ -331,22 +327,12 @@ export function initSongFinder(view: HTMLElement): void {
         syncPlay();
     }
 
-    function renderArtists(): void {
-        const lists = prefs.seeds.map(s => artistCache.get(chosen(s).mbid)).filter((l): l is SimilarArtist[] => !!l?.length);
-        const top = rankArtists(lists, prefs.seeds.map(chosen));
-        artistsBox.hidden = top.length === 0;
-        artistsBox.innerHTML = top.length
-            ? `<h3>Artists to explore</h3><div class="sf-artist-list">${top
-                  .map(a => `<a class="sf-artist" href="https://music.youtube.com/search?q=${encodeURIComponent(a.name)}" target="_blank" rel="noopener noreferrer">${esc(a.name)}</a>`)
-                  .join('')}</div>`
-            : '';
-    }
-
     async function findAll(): Promise<void> {
         if (busy || !prefs.seeds.length) return;
         busy = true;
         searched = true;
         genre = '';
+        genreBox.value = '';
         findBtn.disabled = true;
         shown = PAGE;
         const style = prefs.style;
@@ -401,14 +387,6 @@ export function initSongFinder(view: HTMLElement): void {
         const nicheNote = nicheDown ? 'Could not check how well known the songs are: showing the normal order.' : '';
         say([note, failure, nicheNote].filter(Boolean).join('\n'), failed > 0);
         note = '';
-
-        // Related artists are a bonus: they load after the songs and can fail quietly
-        const wanted = prefs.seeds.filter(s => !artistCache.has(chosen(s).mbid));
-        await pool(wanted, 3, async seed => {
-            const song = chosen(seed);
-            artistCache.set(song.mbid, await similarArtists(song).catch(() => []));
-        });
-        renderArtists();
     }
 
     // ---- playlist and previews --------------------------------------------------------------
@@ -525,10 +503,9 @@ export function initSongFinder(view: HTMLElement): void {
         renderSeeds();
     }
 
-    genreBox.innerHTML = GENRES.map(g => `<button type="button" class="sf-chip" data-genre="${esc(g)}">${esc(g)}</button>`).join('');
-    genreBox.addEventListener('click', e => {
-        const tag = (e.target as HTMLElement).closest<HTMLElement>('[data-genre]')?.dataset['genre'];
-        if (tag) void discover(tag);
+    genreBox.innerHTML = `<option value="">Pick a genre…</option>${GENRES.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('')}`;
+    genreBox.addEventListener('change', () => {
+        if (genreBox.value) void discover(genreBox.value);
     });
     nicheSelect.innerHTML = NICHE.map((n, i) => `<option value="${String(i)}">${n.label}</option>`).join('');
     nicheSelect.value = String(prefs.niche);
@@ -727,15 +704,14 @@ export function initSongFinder(view: HTMLElement): void {
         prefs.seeds = [];
         prefs.hidden = [];
         genre = '';
+        genreBox.value = '';
         searched = false;
         save();
         say('');
         renderSeeds();
         renderResults();
-        renderArtists();
     });
 
     renderSeeds();
     renderResults();
-    renderArtists();
 }
