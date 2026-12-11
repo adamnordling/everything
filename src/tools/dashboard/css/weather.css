@@ -199,47 +199,6 @@
         overflow: hidden;
     }
 
-    @media (max-width: 768px) {
-        /* A loaded row of chips is ~84px tall; reserve it so the calendar below does not jump when the forecast arrives */
-        .weather-block:not(.wx-big) .hourly-strip {
-            min-height: 84px;
-        }
-    }
-
-    /* Narrow phones: title, city and the globe share one row */
-    @media (max-width: 399px) {
-        .weather-card-header {
-            flex-wrap: nowrap;
-        }
-
-        .weather-title-group {
-            min-width: 0;
-        }
-
-        .weather-header-label {
-            font-size: 0.86rem;
-            white-space: nowrap;
-        }
-
-        #wx-location-pill {
-            display: block;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        #wx-open-loc-btn {
-            flex-shrink: 0;
-        }
-
-        #wx-open-loc-btn span {
-            display: none;
-        }
-    }
-}
-
-/* Compact sizes restyle the rules above, so they sit in the last layer */
-@layer overrides {
     /* =============================================================================
        MOBILE COMPACT WEATHER (<= 768px)
        ============================================================================= */
@@ -339,6 +298,11 @@
             font-weight: 700;
         }
 
+        /* A loaded row of chips is ~84px tall; reserve it so the calendar below does not jump when the forecast arrives */
+        .weather-block:not(.wx-big) .hourly-strip {
+            min-height: 84px;
+        }
+
         /* Bottom: Full-width 24-Hour Trajectory */
         .weather-block:not(.wx-big) > div:last-child {
             grid-area: trajectory;
@@ -351,5 +315,36 @@
     .weather-block.wx-small :is(.metrics-quad, .five-day-strip, .sun-arc-box),
     .weather-block.wx-small > div:last-child {
         display: none;
+    }
+
+    /* Narrow phones: title, city and the globe share one row */
+    @media (max-width: 399px) {
+        .weather-card-header {
+            flex-wrap: nowrap;
+        }
+
+        .weather-title-group {
+            min-width: 0;
+        }
+
+        .weather-header-label {
+            font-size: 0.86rem;
+            white-space: nowrap;
+        }
+
+        #wx-location-pill {
+            display: block;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #wx-open-loc-btn {
+            flex-shrink: 0;
+        }
+
+        #wx-open-loc-btn span {
+            display: none;
+        }
     }
 }

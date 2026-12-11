@@ -4,9 +4,13 @@
 /* 2. Global Design System */
 @import './variables.css';
 @import './reset.css';
-@import './layout.css';
+@import './layout/shell.css';
+@import './layout/sidebar.css';
+@import './layout/modals.css';
 @import './components.css';
 @import './studio.css';
+/* After components.css, so the footer tags can override .pill-badge */
+@import './layout/footer.css';
 
 /* 3. Dashboard Tool Styles (Needed for initial view) */
 @import '../tools/dashboard/css/clock.css';
@@ -15,6 +19,10 @@
 @import '../tools/dashboard/css/calendar.css';
 @import '../tools/dashboard/css/tasks.css';
 @import '../tools/dashboard/css/news.css';
+/* After the blocks above, which grid.css arranges */
+@import '../tools/dashboard/css/grid.css';
+@import '../tools/dashboard/css/settings.css';
+@import '../tools/dashboard/css/backup.css';
 
 /* NOTE: Standalone sub-tools now import their own CSS inside their index.ts
    so their CSS is only fetched and parsed when that tool is opened! */

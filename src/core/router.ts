@@ -201,7 +201,8 @@ export async function switchView(targetView: string, restoreScroll = false, anim
             mount(panels[safeView] as HTMLElement);
         }
     } else {
-        (panels.dashboard as HTMLElement).style.display = 'block';
+        // Cleared, not set: the stylesheet decides (block, or a flex column on phones)
+        (panels.dashboard as HTMLElement).style.display = '';
     }
 
     if (targetTop > 0 || cachedScrollY > 0) {

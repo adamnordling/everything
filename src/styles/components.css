@@ -642,6 +642,11 @@
         /* eslint-disable-next-line css/no-important -- utility: must beat any display rule */
         display: none !important;
     }
+
+    .is-hidden {
+        /* eslint-disable-next-line css/no-important -- utility: must beat inline styles too */
+        display: none !important;
+    }
 }
 
 /* Must beat the tool stylesheets, which are in the later `tools` layer */
