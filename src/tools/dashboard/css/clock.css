@@ -304,4 +304,19 @@
         cursor: pointer;
         white-space: nowrap;
     }
+
+    /* One column: time, date and session centred under each other. Matches COMPACT_LAYOUT. */
+    @media (max-width: 899px) {
+        .clock-top-bar {
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            text-align: center;
+        }
+
+        .clock-primary-stack {
+            align-items: center;
+            padding-left: 0;
+        }
+    }
 }

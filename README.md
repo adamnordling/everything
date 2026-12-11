@@ -165,18 +165,19 @@ coordinates laggy, comments laggy
 
 news on mobile cant read it scroll properly
 improve developer handbook with calude code debloat full settings etc.
+
 Remove excerpt, only ai hugging face summary on news ✔️
 Dev.to news so weird? Use something else?✔️
 Fix water, över 10l bug. Ta bort x? Fixa containers idk✔️
-Hide deadlines och tasks mobile?
-Timw converter tillbaks?
-Speed benchmark fit mobile 2 row
-Ha allt normalt, på dashboard så ska hemknappen istället göra så att du visar mer eller mindre grejer. Standard start är mindre!
+Hide deadlines och tasks mobile?✔️✔️
+Timw converter tillbaks?✔️✔️✔️
+Speed benchmark fit mobile 2 row✔️✔️✔️
+Ha allt normalt, på dashboard så ska hemknappen istället göra så att du visar mer eller mindre grejer. Standard start är mindre!✔️✔️✔️
 
-Kunna välja settings vad man väljer, så man gör sin egen dashboard hur man vill.
-Tid och dag och session centered middle mobile
-Guide; want to change how dashboard exist? Add or remove things.
-Klicka knappen till höger ger dig en setting choices som liknande våran export modal
+Kunna välja settings vad man väljer, så man gör sin egen dashboard hur man vill.✔️✔️
+Tid och dag och session centered middle mobile✔️✔️
+Guide; want to change how dashboard exist? Add or remove things.✔️✔️
+Klicka knappen till höger ger dig en setting choices som liknande våran export modal✔️✔️
 Dubbelkolla så backup funkar perfekt
 Ambient bakgrund bugg när jag går ut och in från appen? Blir en svart blå bakgrund typ
 Settings choices; kunna ha en stor väder , mellan eller mindre

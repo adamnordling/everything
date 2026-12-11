@@ -102,7 +102,7 @@ export function loadBrainTrainingState(): BrainTrainingState {
         isSameDay && rec.today
             ? {
                   date: todayKey,
-                  completed: rec.today.completed,
+                  completed: { ...rec.today.completed },
                   externalDone: Array.isArray(rec.today.externalDone) ? rec.today.externalDone : [],
                   circuitElapsedMs: typeof rec.today.circuitElapsedMs === 'number' ? rec.today.circuitElapsedMs : 0,
                   circuitFinishedAt:

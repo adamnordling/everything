@@ -1,4 +1,5 @@
 import template from './brainTrainingView.html?raw';
+import { escapeHtml } from '../../core/dom';
 import { mountAimPrecision } from './modules/aimPrecision/aimPrecision';
 import { mountDualNBack } from './modules/dualNBack/dualNBack';
 import { mountFlashFocus } from './modules/flashFocus/flashFocus';
@@ -271,8 +272,8 @@ export function initBrainTraining(stage: HTMLElement): void {
             return `
                 <div class="bt-summary-card">
                     <span class="bt-summary-name font-mono">${MODULE_LABELS[id]}</span>
-                    <strong class="bt-summary-score font-mono">${comp ? comp.summary : 'Not run today'}</strong>
-                    <span class="bt-summary-pb font-mono">PB: ${getDetailedPbLabel(id)}</span>
+                    <strong class="bt-summary-score font-mono">${comp ? escapeHtml(String(comp.summary)) : 'Not run today'}</strong>
+                    <span class="bt-summary-pb font-mono">PB: ${escapeHtml(getDetailedPbLabel(id))}</span>
                 </div>
             `;
         }).join('');

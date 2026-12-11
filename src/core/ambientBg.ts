@@ -166,8 +166,8 @@ export function initAmbientBackground(): void {
     }
 
     const sessionSeed = Math.floor(Math.random() * 1_000_000) + 1;
-    const cachedPaint = buildPaintedBuffer(sessionSeed, COBALT);
-    const cachedGrain = buildCrispGrainTile();
+    let cachedPaint = buildPaintedBuffer(sessionSeed, COBALT);
+    let cachedGrain = buildCrispGrainTile();
 
     const isMobile = window.matchMedia('(max-width: 768px)').matches;
     const throttleMs = isMobile ? 150 : 80;
@@ -212,6 +212,18 @@ export function initAmbientBackground(): void {
     };
 
     draw();
+
+    // Browsers may discard canvas pixels (backgrounded app, graphics reset), leaving the plain page colour.
+    // The offscreen buffers can be lost with them, so everything is rebuilt from the same seed.
+    const repaint = (): void => {
+        cachedPaint = buildPaintedBuffer(sessionSeed, COBALT);
+        cachedGrain = buildCrispGrainTile();
+        draw();
+    };
+    bgCanvas.addEventListener('contextrestored', repaint);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') repaint();
+    });
 
     window.addEventListener(
         'resize',

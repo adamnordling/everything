@@ -255,7 +255,10 @@ export function initTasks(
     const dInsertReplaceBtn = document.getElementById('deadline-insert-replace-btn');
     const dInsertCancelBtn = document.getElementById('deadline-insert-cancel-btn');
 
-    let deadlines: Deadline[] = readList('everything:deadlines:v1') as Deadline[];
+    // Stored data can come from an imported file, so entries missing what rendering needs are dropped
+    let deadlines = (readList('everything:deadlines:v1') as Deadline[]).filter(
+        d => typeof d.title === 'string' && typeof d.dueDate === 'string'
+    );
 
     const persistDeadlines = (): void => {
         writeJson('everything:deadlines:v1', deadlines);
@@ -389,7 +392,7 @@ export function initTasks(
     const tInput = document.getElementById('daily-task-input') as HTMLInputElement | null;
     const tStream = document.getElementById('daily-task-stream');
 
-    let dailyTasks: DailyTask[] = readList('everything:tasks:v1') as DailyTask[];
+    let dailyTasks = (readList('everything:tasks:v1') as DailyTask[]).filter(t => typeof t.title === 'string');
 
     function renderTasks(): void {
         if (!tStream) return;
@@ -486,7 +489,9 @@ export function initTasks(
     const insertReplaceBtn = document.getElementById('routine-insert-replace-btn');
     const insertCancelBtn = document.getElementById('routine-insert-cancel-btn');
 
-    let habits: RoutineHabit[] = readList('everything:routines:v1') as RoutineHabit[];
+    let habits = (readList('everything:routines:v1') as RoutineHabit[])
+        .filter(h => typeof h.title === 'string')
+        .map(h => ({ ...h, history: { ...h.history } }));
 
     const persistHabits = (): void => {
         writeJson('everything:routines:v1', habits);

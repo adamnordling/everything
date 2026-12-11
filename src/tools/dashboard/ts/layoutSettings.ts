@@ -70,7 +70,7 @@ const DEFAULT_ORDER: BlockId[] = [
     'routine'
 ];
 const DEFAULT_HIDDEN: BlockId[] = ['telemetry', 'deadlines', 'tasks'];
-const DEFAULT_OFF: DetailId[] = ['dst', 'converter', 'network', 'speedtest'];
+const DEFAULT_OFF: DetailId[] = ['session', 'dst', 'converter', 'network', 'speedtest'];
 const isBlockId = (value: unknown): value is BlockId => DEFAULT_ORDER.includes(value as BlockId);
 
 function readLayout(): Layout {
