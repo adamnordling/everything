@@ -3,10 +3,14 @@ import { type DistroId, type Gpu, type Profile, EMPTY_PROFILE, isNvidia } from '
 
 /**
  * Read-only script that prints one "KEY: value | …" line and copies it.
- * No single quotes or backslashes inside, so the `bash -c` wrapper also works when pasted into fish.
+ * No single quotes inside, so the `bash -c` wrapper also works when pasted into fish.
  */
 export const SCAN_SCRIPT = `bash -c '
 d=/sys/class/dmi/id
+if [ "$(uname -s)" != Linux ] || grep -qi microsoft /proc/version; then
+  echo "This is Windows (Git Bash or WSL), so there is no Linux to scan. Choose your setup by hand."
+  exit
+fi
 . /etc/os-release 2>/dev/null
 clean() { tr "|" "/" | tr -s " "; }
 pci() { lspci 2>/dev/null | grep -Ei "$1" | cut -d: -f3- | clean | paste -sd"~" - | sed "s/~/ + /g"; }
@@ -33,10 +37,22 @@ out="$out | RAMGB: $(( (kb + 524288) / 1048576 )) | DISK: $type"
 out="$out | WIFI: $(pci "network controller") | ETHERNET: $(pci "ethernet controller")"
 echo
 echo "$out"
-if printf %s "$out" | wl-copy 2>/dev/null || printf %s "$out" | xclip -selection clipboard 2>/dev/null; then
+copied=
+for c in wl-copy "xclip -selection clipboard" "xsel -ib"; do
+  if printf %s "$out" | $c >/dev/null 2>&1; then copied=1; break; fi
+done
+# KDE has a clipboard service even without those programs
+if [ -z "$copied" ]; then
+  for q in qdbus6 qdbus; do
+    if $q org.kde.klipper /klipper setClipboardContents "$out" >/dev/null 2>&1; then copied=1; break; fi
+  done
+fi
+if [ -n "$copied" ]; then
   echo "Copied. Paste it into Linux Optimization."
 else
-  echo "Select the line above, copy it with Ctrl+Shift+C and paste it into Linux Optimization."
+  # Some terminals copy on this escape sequence; the others ignore it
+  printf "\\033]52;c;%s\\a" "$(printf %s "$out" | base64 | tr -d "\\n")"
+  echo "If pasting does not work, select the line above, copy it with Ctrl+Shift+C and paste it into Linux Optimization."
 fi
 '`;
 
