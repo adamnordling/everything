@@ -1,82 +1,41 @@
 // What the guide knows about distros and hardware. Anything not recognised stays "unknown": never guess.
 
-/** Distros that share a package manager and therefore most commands. */
-export type Family = 'apt' | 'dnf' | 'pacman' | 'zypper' | 'atomic';
+import { classifyCpu } from '../windowsOptimization/detect';
+import { type DistroId, DISTROS } from './distros';
 
-export type DistroId =
-    | 'ubuntu'
-    | 'mint'
-    | 'pop'
-    | 'debian'
-    | 'fedora'
-    | 'arch'
-    | 'cachyos'
-    | 'opensuse'
-    | 'bazzite';
+export { type DistroId, DISTROS };
 
-export interface Distro {
-    name: string;
-    family: Family;
-    url: string;
-    about: string;
-}
+/** Distros that share a package manager and therefore most commands; "other" gets pointed to its own docs. */
+export type Family = 'apt' | 'dnf' | 'pacman' | 'zypper' | 'atomic' | 'other';
 
-export const DISTROS: Record<DistroId, Distro> = {
-    ubuntu: {
-        name: 'Ubuntu',
-        family: 'apt',
-        url: 'https://ubuntu.com/download/desktop',
-        about: 'The most widely supported desktop. Take the LTS release.'
-    },
-    mint: {
-        name: 'Linux Mint',
-        family: 'apt',
-        url: 'https://linuxmint.com/download.php',
-        about: 'Familiar to Windows users and calm about updates. The Xfce edition is light enough for old PCs.'
-    },
-    pop: {
-        name: 'Pop!_OS',
-        family: 'apt',
-        url: 'https://system76.com/pop/download/',
-        about: 'Ubuntu base with an NVIDIA image and tiling windows.'
-    },
-    debian: {
-        name: 'Debian',
-        family: 'apt',
-        url: 'https://www.debian.org/distrib/',
-        about: 'Very stable, with older software. Best for machines that should just keep running.'
-    },
-    fedora: {
-        name: 'Fedora',
-        family: 'dnf',
-        url: 'https://fedoraproject.org/workstation/download',
-        about: 'Recent software on a polished base. A good developer desktop.'
-    },
-    arch: {
-        name: 'Arch / EndeavourOS / Manjaro',
-        family: 'pacman',
-        url: 'https://endeavouros.com/',
-        about: 'Rolling release that you maintain yourself. EndeavourOS is the easy way in.'
-    },
-    cachyos: {
-        name: 'CachyOS',
-        family: 'pacman',
-        url: 'https://cachyos.org/download/',
-        about: 'Arch base tuned for performance, with automatic driver setup.'
-    },
-    opensuse: {
-        name: 'openSUSE Tumbleweed',
-        family: 'zypper',
-        url: 'https://get.opensuse.org/tumbleweed/',
-        about: 'Rolling release with automatic snapshots you can roll back to.'
-    },
-    bazzite: {
-        name: 'Bazzite',
-        family: 'atomic',
-        url: 'https://bazzite.gg/',
-        about: 'A console-like gaming system. The core is read-only and updates can be rolled back.'
-    }
-};
+export const USES = {
+    everyday: 'Everyday & office',
+    gaming: 'Gaming',
+    dev: 'Programming',
+    audio: 'Music & audio',
+    creative: 'Video, photo & design',
+    server: 'Server / homelab',
+    privacy: 'Privacy',
+    security: 'Security testing',
+    learn: 'Learning how Linux works',
+    'old-pc': 'Reviving an old PC'
+} as const;
+
+export type Use = keyof typeof USES;
+
+export const EXPERIENCE = {
+    new: 'New to Linux',
+    some: 'Some experience',
+    expert: 'Comfortable in a terminal'
+} as const;
+
+export type Experience = keyof typeof EXPERIENCE;
+
+export const LOOKS = { any: 'Any look', windows: 'Like Windows', mac: 'Like macOS' } as const;
+export type Look = keyof typeof LOOKS;
+
+export const UPDATES = { any: 'No preference', newest: 'Newest software', stable: 'Rarely changes' } as const;
+export type Updates = keyof typeof UPDATES;
 
 export type Gpu = 'unknown' | 'nvidia-new' | 'nvidia-mid' | 'nvidia-old' | 'amd' | 'intel';
 
@@ -84,7 +43,10 @@ export const isNvidia = (gpu: Gpu): boolean => gpu.startsWith('nvidia');
 
 export interface Profile {
     distro: DistroId | 'unknown';
-    goal: 'everyday' | 'gaming' | 'dev' | 'old-pc';
+    uses: Use[];
+    experience: Experience;
+    look: Look;
+    updates: Updates;
     desktop: 'unknown' | 'gnome' | 'kde' | 'cinnamon' | 'xfce' | 'other';
     form: 'unknown' | 'desktop' | 'laptop';
     cpu: 'unknown' | 'intel' | 'amd';
@@ -101,7 +63,10 @@ export interface Profile {
 
 export const EMPTY_PROFILE: Profile = {
     distro: 'unknown',
-    goal: 'everyday',
+    uses: [],
+    experience: 'new',
+    look: 'any',
+    updates: 'any',
     desktop: 'unknown',
     form: 'unknown',
     cpu: 'unknown',
@@ -113,11 +78,11 @@ export const EMPTY_PROFILE: Profile = {
     scan: {}
 };
 
-export type Field = Exclude<keyof Profile, 'hybrid' | 'scan'>;
+/** The choices made with a dropdown. */
+export type Field = Exclude<keyof Profile, 'hybrid' | 'scan' | 'uses' | 'experience' | 'look' | 'updates'>;
 
 export const LABELS: Record<Field, string> = {
     distro: 'Distro',
-    goal: 'Main use',
     desktop: 'Desktop environment',
     form: 'Form factor',
     cpu: 'Processor',
@@ -129,12 +94,6 @@ export const LABELS: Record<Field, string> = {
 
 export const FIELDS: Record<Field, Array<[value: string, label: string]>> = {
     distro: [['unknown', 'Not installed yet'], ...Object.entries(DISTROS).map(([id, d]): [string, string] => [id, d.name])],
-    goal: [
-        ['everyday', 'Everyday use'],
-        ['gaming', 'Gaming'],
-        ['dev', 'Programming'],
-        ['old-pc', 'Reviving an old PC']
-    ],
     desktop: [
         ['unknown', 'Not set'],
         ['gnome', 'GNOME'],
@@ -180,22 +139,105 @@ export const FIELDS: Record<Field, Array<[value: string, label: string]>> = {
     ]
 };
 
-/** The distro to suggest when none is installed, with the reason. */
-export function recommend(p: Profile): [id: DistroId, why: string] {
-    if (p.gpu === 'nvidia-old') {
-        return ['mint', 'your graphics card no longer gets NVIDIA drivers, and Mint runs the open driver without fuss'];
-    }
-    if (p.goal === 'old-pc' || p.ram === 4) return ['mint', 'its Xfce edition stays light on old hardware'];
-    if (p.goal === 'gaming') {
-        return p.gpu === 'nvidia-mid'
-            ? ['mint', 'its Driver Manager picks the right NVIDIA branch for your older card']
-            : ['bazzite', 'it ships with Steam and the graphics drivers already set up'];
-    }
-    if (p.goal === 'dev') return ['fedora', 'you get recent tools without maintaining a rolling system'];
-    return ['mint', 'it is the easiest to learn coming from Windows'];
+export interface Match {
+    id: DistroId;
+    score: number;
+    pros: string[];
+    cons: string[];
+    /** The hardware cannot run it properly. */
+    blocker: string;
 }
 
-/** The distro the commands are written for: the installed one, otherwise the suggestion. */
-export const targetDistro = (p: Profile): DistroId => (p.distro === 'unknown' ? recommend(p)[0] : p.distro);
+/** Scores one distro against what the user does, knows and owns. */
+function match(id: DistroId, p: Profile): Match {
+    const d = DISTROS[id];
+    const uses: Use[] = p.uses.length ? p.uses : ['everyday'];
+    const pros: string[] = [];
+    const cons: string[] = [];
+    let score = 0;
+    const weigh = (points: number, reason: string): void => {
+        score += points;
+        (points > 0 ? pros : cons).push(reason);
+    };
+    const named = (list: Use[]): string => list.map(u => USES[u].toLowerCase()).join(', ');
+
+    const strong = uses.filter(u => d.fit[u] === 3);
+    const fine = uses.filter(u => d.fit[u] === 2);
+    const weak = uses.filter(u => !d.fit[u]);
+    // Averaged, so ticking many boxes does not drown out experience and hardware
+    score += (uses.reduce((sum, u) => sum + (d.fit[u] ?? 0), 0) / uses.length) * 5;
+    if (strong.length) pros.push(`Strong for ${named(strong)}`);
+    if (fine.length) pros.push(`Good for ${named(fine)}`);
+    if (weak.length) cons.push(`Not built for ${named(weak)}`);
+
+    if (p.experience === 'new') {
+        if (d.ease === 3) weigh(4, 'Easy to start with');
+        if (d.ease === 1) weigh(-9, 'Hard as a first distro');
+    } else if (p.experience === 'expert' && d.ease === 1) {
+        weigh(3, 'Gives you full control');
+    }
+    // Narrow-purpose systems only compete when that purpose was asked for
+    if (d.niche && !strong.length) weigh(-6, 'Made for a narrow purpose');
+
+    if (p.look !== 'any' && d.look === p.look) weigh(2, `Feels like ${p.look === 'mac' ? 'macOS' : 'Windows'}`);
+    if (p.updates === 'newest') {
+        if (d.updates === 'newest') weigh(3, 'Ships the newest software');
+        if (d.updates === 'stable') weigh(-3, 'Software is on the older side');
+    }
+    if (p.updates === 'stable') {
+        if (d.updates === 'stable') weigh(3, 'Changes rarely');
+        if (d.updates === 'newest') weigh(-3, 'Updates often');
+    }
+
+    const blocker = weighHardware(id, p, weigh);
+    return { id, score: blocker ? score - 100 : score, pros, cons, blocker };
+}
+
+/** Adds what the PC itself favours or rules out; returns why it cannot run the distro, if it cannot. */
+function weighHardware(id: DistroId, p: Profile, weigh: (points: number, reason: string) => void): string {
+    const d = DISTROS[id];
+    const cpu = classifyCpu(p.scan['CPU'] ?? '');
+    const oldCpu = cpu === 'intel-old' || cpu === 'amd-old';
+    const oldPc = p.ram === 4 || p.uses.includes('old-pc');
+    const strongPc = p.ram >= 16 && (p.gpu === 'nvidia-new' || p.gpu === 'amd');
+
+    if (p.gpu === 'nvidia-old') {
+        if (d.nvidia === 'mint' || d.nvidia === 'mx') weigh(3, 'Runs the open driver your old graphics card needs');
+        else if (d.updates === 'newest' || d.nvidia === 'pop') weigh(-6, 'A poor match for your old NVIDIA card');
+    }
+    if (p.gpu === 'nvidia-mid') {
+        if (d.lineage === 'ubuntu') weigh(2, 'Installs the older NVIDIA driver your card needs');
+        if (d.family === 'pacman') weigh(-3, 'Your NVIDIA card needs a driver from the AUR here');
+    }
+    if (p.gpu === 'nvidia-new') {
+        if (['pop', 'bazzite', 'nobara', 'cachyos', 'garuda'].includes(id)) weigh(2, 'Sets up your NVIDIA driver for you');
+        if (d.nvidia === 'debian') weigh(-3, 'Its NVIDIA driver is too old for the newest cards');
+    }
+
+    if (oldPc) {
+        if (d.light) weigh(5, 'Light enough for your hardware');
+        else weigh(d.heavy ? -10 : -4, 'Heavy for an old or low-memory PC');
+    } else if (strongPc) {
+        if (['cachyos', 'nobara', 'bazzite', 'garuda'].includes(id)) weigh(2, 'Makes good use of your powerful hardware');
+        if (d.fit['old-pc'] === 3 && !d.fit.server) weigh(-3, 'Built for much weaker PCs than yours');
+    }
+    if (p.ram === 8 && d.heavy) weigh(-2, 'Tight with your amount of memory');
+    if (p.disk === 'hdd' && (d.heavy || d.family === 'atomic')) weigh(-3, 'Slow on a hard drive');
+    if (oldCpu && d.heavy) weigh(-3, 'Demanding for your older processor');
+    if (p.scan['SECUREBOOT']?.includes('enabled') && d.secureBootOff) weigh(-1, 'Needs Secure Boot turned off');
+
+    if (id === 'qubes' && p.ram > 0 && p.ram < 16) return 'Qubes runs many virtual machines and needs about 16 GB of memory.';
+    if (p.ram === 4 && d.heavy) return 'This will struggle badly with 4 GB of memory or less.';
+    if (cpu === 'amd-old' && d.lineage === 'rhel') return 'Current releases may not start on a processor this old.';
+    return '';
+}
+
+/** Every distro, best match first. */
+export const rankDistros = (p: Profile): Match[] =>
+    (Object.keys(DISTROS) as DistroId[]).map(id => match(id, p)).sort((a, b) => b.score - a.score);
+
+/** The distro the commands are written for: the chosen or installed one, otherwise the best match. */
+export const targetDistro = (p: Profile): DistroId =>
+    p.distro === 'unknown' ? (rankDistros(p)[0]?.id ?? 'mint') : p.distro;
 
 export const familyOf = (p: Profile): Family => DISTROS[targetDistro(p)].family;

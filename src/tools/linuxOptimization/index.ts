@@ -2,8 +2,9 @@ import { readRecord, writeJson } from '../../core/storage';
 import { copyText, escapeHtml as esc } from '../../core/dom';
 import { mountScanBox } from '../windowsOptimization/scanBox';
 import { wireStepNav } from '../windowsOptimization/ui';
-import { type Field, type Profile, EMPTY_PROFILE, FIELDS, LABELS } from './data';
+import { type Field, type Profile, type Use, EMPTY_PROFILE, EXPERIENCE, FIELDS, LABELS, LOOKS, UPDATES, USES } from './data';
 import { parseScan } from './detect';
+import { applyFinder, renderFinder } from './finder';
 import {
     renderAdvisories,
     renderApps,
@@ -19,11 +20,13 @@ import {
 import template from './linuxOptimizationView.html?raw';
 // The layout is the same as Windows Optimization, so its stylesheet is shared
 import '../windowsOptimization/windowsOptimization.css';
+import './linuxOptimization.css';
 
 const STORAGE_KEY = 'everything:linux-optimization:v1';
 const FIELD_KEYS = Object.keys(FIELDS) as Field[];
 
 const SECTIONS: Record<string, (p: Profile) => string> = {
+    'lo-finder-mount': renderFinder,
     'lo-advisory-banner': renderAdvisories,
     'lo-prepare-mount': renderPrepare,
     'lo-firmware-mount': renderFirmware,
@@ -46,6 +49,10 @@ function loadProfile(): Profile {
         if (FIELDS[key].some(([v]) => v === String(saved[key]))) Object.assign(profile, { [key]: saved[key] });
     }
     profile.hybrid = saved.hybrid === true;
+    if (Array.isArray(saved.uses)) profile.uses = saved.uses.filter((u): u is Use => Object.hasOwn(USES, u));
+    if (saved.experience && Object.hasOwn(EXPERIENCE, saved.experience)) profile.experience = saved.experience;
+    if (saved.look && Object.hasOwn(LOOKS, saved.look)) profile.look = saved.look;
+    if (saved.updates && Object.hasOwn(UPDATES, saved.updates)) profile.updates = saved.updates;
     for (const [k, v] of Object.entries(saved.scan ?? {})) {
         if (typeof v === 'string') profile.scan[k] = v;
     }
@@ -150,6 +157,14 @@ export function initLinuxOptimization(view: HTMLElement): void {
     view.addEventListener('click', e => {
         const copy = (e.target as HTMLElement).closest<HTMLButtonElement>('.copy-btn-trigger');
         if (copy?.dataset['copy']) copyText(copy.dataset['copy'], copy);
+
+        const action = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-finder]')?.dataset['finder'];
+        if (!action) return;
+        Object.assign(profile, applyFinder(profile, action));
+        save();
+        render();
+        // Rendering replaced the button, so give keyboard users their place back
+        view.querySelector<HTMLButtonElement>(`[data-finder="${action}"]`)?.focus();
     });
 
     wireStepNav(view, 'lo');

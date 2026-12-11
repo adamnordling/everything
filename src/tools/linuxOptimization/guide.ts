@@ -1,22 +1,31 @@
 // The steps themselves: one renderer per section of the view.
 import { escapeHtml as esc } from '../../core/dom';
 import { command, link, list, note, search, step, undo, warn } from '../windowsOptimization/ui';
-import { type Family, type Profile, DISTROS, familyOf, isNvidia, recommend, targetDistro } from './data';
+import { type Family, type Profile, DISTROS, familyOf, isNvidia, targetDistro } from './data';
 
 /** One command per package family; null where that family needs nothing. */
-type PerFamily = Record<Family, string | null>;
+type PerFamily = Record<Exclude<Family, 'other'>, string | null>;
+type Packages = Record<Exclude<Family, 'atomic' | 'other'>, string>;
 
 const terminal = (p: Profile, cmd: string, title = DISTROS[targetDistro(p)].name): string =>
     command(`Terminal · ${title}`, cmd);
 
+const ownDocs = (p: Profile): string => {
+    const d = DISTROS[targetDistro(p)];
+    return note(`${d.name} does this its own way: follow ${link(`${d.name} documentation`, d.url)}`);
+};
+
 const perFamily = (p: Profile, cmds: PerFamily, otherwise = ''): string => {
-    const cmd = cmds[familyOf(p)];
+    const family = familyOf(p);
+    if (family === 'other') return ownDocs(p);
+    const cmd = cmds[family];
     return cmd ? terminal(p, cmd) : otherwise && note(otherwise);
 };
 
-const install = (p: Profile, packages: Record<Exclude<Family, 'atomic'>, string>): string => {
+const install = (p: Profile, packages: Packages): string => {
     const family = familyOf(p);
     if (family === 'atomic') return '';
+    if (family === 'other') return ownDocs(p);
     const verb = {
         apt: 'sudo apt install',
         dnf: 'sudo dnf install',
@@ -29,11 +38,17 @@ const install = (p: Profile, packages: Record<Exclude<Family, 'atomic'>, string>
 export function renderAdvisories(p: Profile): string {
     const alerts: string[] = [];
     if (p.distro === 'unknown') {
-        const [id, why] = recommend(p);
         alerts.push(
             warn(
-                `<strong>Suggested: ${DISTROS[id].name}</strong>, because ${why}. The commands below are written for it. Pick your own under <em>Your setup</em> if you prefer another.`,
+                `<strong>No distro chosen yet.</strong> The commands below are written for the best match, ${DISTROS[targetDistro(p)].name}. Choose one under <em>Find your distro</em>.`,
                 'info'
+            )
+        );
+    }
+    if (p.distro === 'tails' || p.distro === 'qubes') {
+        alerts.push(
+            warn(
+                `<strong>${DISTROS[p.distro].name} is not set up like other distros.</strong> Follow its official install guide; most steps below do not apply.`
             )
         );
     }
@@ -76,7 +91,7 @@ export function renderAdvisories(p: Profile): string {
 export function renderPrepare(p: Profile): string {
     const distro = DISTROS[targetDistro(p)];
     const image =
-        distro.family === 'atomic' || (targetDistro(p) === 'pop' && isNvidia(p.gpu))
+        (distro.nvidia === 'bazzite' || distro.nvidia === 'pop' || distro.nvidia === 'nobara') && isNvidia(p.gpu)
             ? ' Pick the image that matches your graphics card on the download page.'
             : '';
     const options = Object.values(DISTROS)
@@ -117,7 +132,7 @@ export function renderPrepare(p: Profile): string {
 
 export function renderFirmware(p: Profile): string {
     const machine = (p.form === 'laptop' ? p.scan['MODEL'] : p.scan['MOBO']) ?? p.scan['MODEL'] ?? '';
-    const secureBootOff = targetDistro(p) === 'arch' || targetDistro(p) === 'cachyos';
+    const secureBootOff = DISTROS[targetDistro(p)].secureBootOff;
     return [
         step(
             'Open the firmware (BIOS) settings',
@@ -150,10 +165,9 @@ export function renderFirmware(p: Profile): string {
 
 export function renderInstall(p: Profile): string {
     const id = targetDistro(p);
-    const filesystem =
-        id === 'fedora' || id === 'opensuse' || id === 'bazzite' || id === 'cachyos'
-            ? 'Keep the default <strong>Btrfs</strong>: it makes snapshots and compression possible.'
-            : 'Keep the default <strong>ext4</strong>: simple and dependable.';
+    const filesystem = DISTROS[id].btrfs
+        ? 'Keep the default <strong>Btrfs</strong>: it makes snapshots and compression possible.'
+        : 'Keep the installer’s default filesystem.';
 
     const dualBoot =
         p.dualboot === 'yes'
@@ -188,71 +202,69 @@ export function renderInstall(p: Profile): string {
 }
 
 function nvidiaSteps(p: Profile): string {
-    const id = targetDistro(p);
     const older = p.gpu === 'nvidia-mid';
     const title = 'NVIDIA driver';
     if (p.gpu === 'nvidia-old') {
         return step(title, note('Nothing to install: the open nouveau driver is already in use.'));
     }
+    const cmd = (text: string, after = ''): string => step(title, `${terminal(p, text)}${after && note(after)}`);
+    const say = (text: string): string => step(title, note(text));
+    const aur = `${note('Cards before the GTX 16 series use the 580 branch from the AUR:')}${terminal(p, 'yay -S nvidia-580xx-dkms nvidia-580xx-utils linux-headers')}`;
 
-    switch (id) {
+    switch (DISTROS[targetDistro(p)].nvidia) {
         case 'ubuntu':
-            return step(title, `${terminal(p, 'sudo ubuntu-drivers install')}${note('Restart afterwards.')}`);
+            return cmd('sudo ubuntu-drivers install', 'Restart afterwards.');
         case 'mint':
-            return step(
-                title,
-                note(
-                    'Open <strong>Driver Manager</strong>, choose the recommended <code>nvidia-driver</code> and restart.'
-                )
-            );
+            return say('Open <strong>Driver Manager</strong>, choose the recommended <code>nvidia-driver</code> and restart.');
         case 'pop':
-            return step(
-                title,
-                note(
-                    'The NVIDIA image already includes it. Otherwise install <code>system76-driver-nvidia</code> and restart.'
-                )
-            );
+            return say('The NVIDIA image includes it. Otherwise install <code>system76-driver-nvidia</code> and restart.');
         case 'debian':
             return step(
                 title,
-                `${note('Enable the <code>contrib</code>, <code>non-free</code> and <code>non-free-firmware</code> components in your software sources first, then:')}
+                `${note('Enable the <code>contrib</code>, <code>non-free</code> and <code>non-free-firmware</code> components first, then:')}
                 ${terminal(p, 'sudo apt update\nsudo apt install linux-headers-amd64 nvidia-driver firmware-misc-nonfree')}`
             );
+        case 'mx':
+            return say('Open <strong>MX Tools</strong> and run the NVIDIA driver installer, then restart.');
         case 'fedora':
             return step(
                 title,
-                `${note('Needs RPM Fusion (see <em>Updates and software sources</em> above).')}
+                `${note('Needs RPM Fusion (see <em>Add RPM Fusion</em> above).')}
                 ${terminal(p, older ? 'sudo dnf install akmod-nvidia-580xx' : 'sudo dnf install akmod-nvidia')}
                 ${note('Wait a few minutes before restarting: the module is still being built. With Secure Boot on, enrol a signing key first:')}
                 ${terminal(p, 'sudo dnf install kmodtool akmods mokutil openssl\nsudo kmodgenca -a\nsudo mokutil --import /etc/pki/akmods/certs/public_key.der', 'Secure Boot key')}`
             );
-        case 'arch':
-            return step(
-                title,
-                older
-                    ? `${note('Cards before the GTX 16 series use the 580 branch from the AUR:')}${terminal(p, 'yay -S nvidia-580xx-dkms nvidia-580xx-utils linux-headers')}`
-                    : `${terminal(p, 'sudo pacman -S --needed nvidia-open-dkms nvidia-utils linux-headers')}${note('Use the headers matching your kernel (such as <code>linux-lts-headers</code>). Manjaro users: use its Hardware Detection tool instead.')}`
-            );
-        case 'cachyos':
-            return step(
-                title,
-                `${note('CachyOS installs the right driver itself. To repeat the detection:')}${terminal(p, 'sudo chwd -a')}`
-            );
-        case 'opensuse':
-            return step(
-                title,
-                terminal(
-                    p,
-                    'sudo zypper install openSUSE-repos-Tumbleweed-NVIDIA\nsudo zypper refresh\nsudo zypper install-new-recommends'
-                )
-            );
+        case 'nobara':
+            return say('The NVIDIA image includes it. Otherwise use Nobara’s <strong>Driver Manager</strong> and restart.');
         case 'bazzite':
-            return step(
-                title,
-                note(
-                    'The driver is part of the NVIDIA image. With Secure Boot on, enrol the key at the blue screen on first boot; the password is <code>universalblue</code>.'
-                )
+            return say(
+                'The driver is part of the NVIDIA image. With Secure Boot on, enrol the key at the blue screen on first boot; the password is <code>universalblue</code>.'
             );
+        case 'arch':
+            return older
+                ? step(title, aur)
+                : cmd(
+                      'sudo pacman -S --needed nvidia-open-dkms nvidia-utils linux-headers',
+                      'Use the headers matching your kernel, such as <code>linux-lts-headers</code>.'
+                  );
+        case 'endeavour':
+            return older ? step(title, aur) : cmd('nvidia-inst', 'Restart afterwards.');
+        case 'manjaro':
+            return cmd('sudo mhwd -a pci nonfree 0300', 'Restart afterwards.');
+        case 'garuda':
+            return say('Open <strong>Garuda Rani</strong> or the Setup Assistant and let it install the NVIDIA driver.');
+        case 'cachyos':
+            return cmd('sudo chwd -a', 'CachyOS usually does this during installation; this repeats the detection.');
+        case 'tumbleweed':
+            return cmd(
+                'sudo zypper install openSUSE-repos-Tumbleweed-NVIDIA\nsudo zypper refresh\nsudo zypper install-new-recommends'
+            );
+        case 'leap':
+            return cmd(
+                'sudo zypper install openSUSE-repos-Leap-NVIDIA\nsudo zypper refresh\nsudo zypper install-new-recommends'
+            );
+        case 'docs':
+            return step(title, ownDocs(p));
     }
 }
 
@@ -262,7 +274,7 @@ function videoSteps(p: Profile): string {
         apt:
             targetDistro(p) === 'mint'
                 ? 'sudo apt install mint-meta-codecs'
-                : targetDistro(p) === 'debian'
+                : DISTROS[targetDistro(p)].lineage === 'debian'
                   ? `sudo apt install ${intel ? 'intel-media-va-driver-non-free' : 'mesa-va-drivers'} vainfo`
                   : 'sudo apt install ubuntu-restricted-extras vainfo',
         dnf: `sudo dnf swap ffmpeg-free ffmpeg --allowerasing\n${
@@ -272,9 +284,11 @@ function videoSteps(p: Profile): string {
         zypper: 'sudo zypper install opi\nopi codecs',
         atomic: null
     };
+    // Nobara ships these already, and swapping its packages breaks updates
+    if (targetDistro(p) === 'nobara') cmds.dnf = null;
     return step(
         'Video playback and codecs',
-        `${perFamily(p, cmds, 'Codecs and video acceleration are already included.')}
+        `${perFamily(p, cmds, 'Nothing to add: apps from Flathub bring their own codecs.')}
         ${note('Hardware decoding saves power in video. <code>vainfo</code> lists what your graphics can decode.')}`
     );
 }
@@ -294,11 +308,18 @@ export function renderDrivers(p: Profile): string {
         dnf: 'sudo dnf upgrade --refresh',
         pacman: 'sudo pacman -Syu',
         zypper: 'sudo zypper refresh && sudo zypper dup',
-        atomic: 'ujust update'
+        atomic: null
     };
+    const ownUpdate = DISTROS[id].update;
+    const updating =
+        id === 'nobara'
+            ? note('Open <strong>Update System</strong>; Nobara advises against plain <code>dnf upgrade</code>.')
+            : ownUpdate
+              ? terminal(p, ownUpdate)
+              : perFamily(p, update);
 
     const microcode =
-        p.cpu !== 'unknown' && (family === 'pacman' || id === 'debian')
+        p.cpu !== 'unknown' && (family === 'pacman' || DISTROS[id].nvidia === 'debian')
             ? step(
                   'Processor microcode',
                   `${note('Fixes processor bugs and security issues. Restart afterwards.')}
@@ -331,8 +352,11 @@ export function renderDrivers(p: Profile): string {
         : '';
 
     return [
-        step('Update everything', `${perFamily(p, update)}${note('Restart if the kernel or graphics driver changed.')}`),
-        family === 'dnf' &&
+        step(
+            'Update everything',
+            `${updating}${note('Restart if the kernel or graphics driver changed.')}`
+        ),
+        id === 'fedora' &&
             step('Add RPM Fusion', `${note('Holds the drivers and codecs Fedora cannot ship.')}${perFamily(p, sources)}`),
         microcode,
         graphics,
@@ -353,7 +377,7 @@ export function renderApps(p: Profile): string {
     const family = familyOf(p);
     const id = targetDistro(p);
     const flathub = 'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo';
-    const preinstalled = id === 'mint' || id === 'pop' || id === 'bazzite';
+    const preinstalled = DISTROS[id].flatpak;
 
     const steam: PerFamily = {
         apt: 'sudo apt install steam-installer',
@@ -370,14 +394,14 @@ export function renderApps(p: Profile): string {
                 ? note('Already set up: search for apps in the software centre.')
                 : `${note('One app store that works the same on every distro.')}
                   ${install(p, { apt: 'flatpak', dnf: 'flatpak', pacman: 'flatpak', zypper: 'flatpak' })}
-                  ${terminal(p, flathub)}`
+                  ${family === 'other' ? '' : terminal(p, flathub)}`
         ),
-        p.goal === 'gaming' &&
+        p.uses.includes('gaming') &&
             step(
                 'Gaming',
-                `${id === 'arch' || id === 'cachyos' ? note('Enable the <code>multilib</code> repository in <code>/etc/pacman.conf</code> first (CachyOS has it on).') : ''}
+                `${family === 'pacman' ? note('Enable the <code>multilib</code> repository in <code>/etc/pacman.conf</code> first (CachyOS has it on).') : ''}
                 ${family === 'dnf' ? note('Steam comes from RPM Fusion.') : ''}
-                ${perFamily(p, steam, 'Steam is already installed.')}
+                ${perFamily(p, steam, id === 'bazzite' ? 'Steam is already installed.' : 'Install Steam from Flathub in the software centre.')}
                 ${list([
                     'Steam ➔ Settings ➔ Compatibility: enable Proton for all titles.',
                     'Check ProtonDB before buying. Some anti-cheat games do not run on Linux at all.',
@@ -386,11 +410,11 @@ export function renderApps(p: Profile): string {
                 ${install(p, { apt: 'gamemode mangohud', dnf: 'gamemode mangohud', pacman: 'gamemode mangohud', zypper: 'gamemode mangohud' })}
                 <div class="links-action-bar">${link('ProtonDB', 'https://www.protondb.com/')}${link('Heroic (Epic, GOG)', 'https://heroicgameslauncher.com/')}</div>`
             ),
-        p.goal === 'dev' &&
+        p.uses.includes('dev') &&
             step(
                 'Programming basics',
                 family === 'atomic'
-                    ? note('Use a container so the system stays clean: <code>distrobox create</code>, then <code>distrobox enter</code>.')
+                    ? note('Use a container so the system stays clean: <code>toolbox create</code> or <code>distrobox create</code>.')
                     : install(p, {
                           apt: 'git curl build-essential',
                           dnf: 'git curl gcc-c++ make',
@@ -414,7 +438,7 @@ export function renderTweaks(p: Profile): string {
     const id = targetDistro(p);
     const steps: string[] = [];
 
-    if (p.disk !== 'hdd') {
+    if (p.disk !== 'hdd' && !noSystemd) {
         steps.push(
             step(
                 'Weekly SSD trim',
@@ -425,8 +449,8 @@ export function renderTweaks(p: Profile): string {
         );
     }
 
-    const hasZram = id === 'fedora' || id === 'pop' || id === 'bazzite' || id === 'cachyos';
-    if (!hasZram && p.ram > 0 && p.ram <= 16) {
+    const { zram: hasZram, noSystemd } = DISTROS[id];
+    if (!hasZram && !noSystemd && family !== 'other' && p.ram > 0 && p.ram <= 16) {
         const pkg = family === 'apt' ? 'systemd-zram-generator' : 'zram-generator';
         steps.push(
             step(
@@ -443,7 +467,9 @@ export function renderTweaks(p: Profile): string {
     steps.push(
         step(
             'Firewall',
-            ufw
+            noSystemd || family === 'other'
+                ? ownDocs(p)
+                : ufw
                 ? `${note('Blocks incoming connections. If you reach this PC over SSH, run <code>sudo ufw allow ssh</code> first.')}
                   ${install(p, { apt: 'ufw', dnf: 'ufw', pacman: 'ufw', zypper: 'ufw' })}
                   ${terminal(p, 'sudo systemctl enable --now ufw\nsudo ufw enable')}
@@ -452,7 +478,14 @@ export function renderTweaks(p: Profile): string {
         )
     );
 
-    steps.push(
+    if (noSystemd) {
+        steps.push(
+            step(
+                'Services',
+                `${note('This system does not use systemd by default, so most service commands online do not apply.')}${ownDocs(p)}`
+            )
+        );
+    } else steps.push(
         step(
             'Slow startup',
             `${note('Find what takes the time. Disable only services you recognise and do not use.')}
@@ -549,7 +582,7 @@ export function renderCleanup(p: Profile): string {
         ),
         step(
             'Unused Flatpak runtimes and old logs',
-            terminal(p, 'flatpak uninstall --unused\nsudo journalctl --vacuum-size=200M')
+            terminal(p, DISTROS[targetDistro(p)].noSystemd ? 'flatpak uninstall --unused' : 'flatpak uninstall --unused\nsudo journalctl --vacuum-size=200M')
         ),
         step(
             'See what fills the drive',
@@ -563,10 +596,14 @@ export function renderFinish(p: Profile): string {
     let snapshots: string;
     if (id === 'bazzite') {
         snapshots = `${note('The previous system is kept automatically. To go back after a bad update:')}${terminal(p, 'rpm-ostree rollback')}`;
-    } else if (id === 'opensuse') {
+    } else if (id === 'opensuse' || id === 'leap') {
         snapshots = note(
             'Snapshots are already on. Pick an older one in the boot menu, then run <code>sudo snapper rollback</code>.'
         );
+    } else if (id === 'silverblue') {
+        snapshots = `${note('The previous system is kept automatically. To go back after a bad update:')}${terminal(p, 'rpm-ostree rollback')}`;
+    } else if (DISTROS[id].family === 'other') {
+        snapshots = ownDocs(p);
     } else if (id === 'fedora') {
         snapshots = `${note('Btrfs Assistant gives you snapshots with Snapper.')}${install(p, { apt: '', dnf: 'btrfs-assistant snapper', pacman: '', zypper: '' })}`;
     } else {
@@ -584,7 +621,7 @@ export function renderFinish(p: Profile): string {
         step(
             'If something breaks',
             `${note('Read the errors from this start, then search the exact message together with your distro’s name.')}
-            ${terminal(p, 'journalctl -p err -b\nsystemctl --failed')}
+            ${DISTROS[id].noSystemd ? ownDocs(p) : terminal(p, 'journalctl -p err -b\nsystemctl --failed')}
             <div class="links-action-bar">${link('Arch Wiki (useful on every distro)', 'https://wiki.archlinux.org/')}${search(`${esc(DISTROS[id].name)} help`, DISTROS[id].name, 'forum')}</div>`
         )
     ].join('');

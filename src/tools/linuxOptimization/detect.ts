@@ -59,19 +59,37 @@ fi
 const IDS: Record<string, DistroId> = {
     ubuntu: 'ubuntu',
     linuxmint: 'mint',
+    zorin: 'zorin',
     pop: 'pop',
+    elementary: 'elementary',
+    neon: 'neon',
+    linuxlite: 'lite',
     debian: 'debian',
+    mx: 'mx',
+    kali: 'kali',
+    parrot: 'parrot',
     fedora: 'fedora',
-    arch: 'arch',
-    endeavouros: 'arch',
-    manjaro: 'arch',
-    cachyos: 'cachyos',
+    nobara: 'nobara',
+    bazzite: 'bazzite',
+    rocky: 'rocky',
+    almalinux: 'alma',
     'opensuse-tumbleweed': 'opensuse',
-    bazzite: 'bazzite'
+    'opensuse-leap': 'leap',
+    arch: 'arch',
+    endeavouros: 'endeavouros',
+    manjaro: 'manjaro',
+    cachyos: 'cachyos',
+    garuda: 'garuda',
+    void: 'void',
+    gentoo: 'gentoo',
+    nixos: 'nixos',
+    alpine: 'alpine',
+    solus: 'solus',
+    slackware: 'slackware'
 };
 
 /** Derivatives such as Zorin name their parent in ID_LIKE. */
-function classifyDistro(id: string, like: string): DistroId | 'unknown' {
+export function classifyDistro(id: string, like: string): DistroId | 'unknown' {
     for (const name of [id, ...like.split(' ')]) {
         const found = IDS[name.toLowerCase()];
         if (found) return found;
@@ -118,7 +136,10 @@ export function parseScan(raw: string, current: Profile): Profile | null {
 
     return {
         ...EMPTY_PROFILE,
-        goal: current.goal,
+        uses: current.uses,
+        experience: current.experience,
+        look: current.look,
+        updates: current.updates,
         dualboot: current.dualboot,
         // The Windows scan names no distro or desktop, so a chosen target is kept
         distro: DISTRO ? classifyDistro(DISTRO, scan['LIKE'] ?? '') : current.distro,
