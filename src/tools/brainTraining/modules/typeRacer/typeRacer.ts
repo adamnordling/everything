@@ -756,6 +756,11 @@ export function mountTypeRacer(
                     autocapitalize="none"
                     autocorrect="off"
                     spellcheck="false"
+                    data-1p-ignore
+                    data-lpignore="true"
+                    data-bwignore="true"
+                    data-protonpass-ignore="true"
+                    data-form-type="other"
                     enterkeyhint="done"
                     aria-label="TypeRacer text input"
                 />
@@ -1195,12 +1200,8 @@ export function mountTypeRacer(
     if (hiddenInput) {
         const inputEl = hiddenInput;
 
-        // Predictive keyboards rewrite earlier text and mark the whole race wrong;
-        // a password field is the one type every mobile keyboard leaves alone.
-        if (window.matchMedia('(pointer: coarse)').matches) {
-            inputEl.type = 'password';
-            inputEl.autocomplete = 'new-password';
-        }
+        // The email layout turns off autocorrect, which otherwise rewrites earlier text mid-race
+        if (window.matchMedia('(pointer: coarse)').matches) inputEl.inputMode = 'email';
 
         inputEl.addEventListener('focus', () => {
             if (run.finished || run.stageWaiting) {

@@ -1,4 +1,5 @@
-import { readJson, removeKey, writeJson } from '../../../../core/storage';
+import { escapeHtml } from '../../../../core/dom';
+import { readJson, writeJson } from '../../../../core/storage';
 import { getTodayDateKey } from '../../storage';
 import type { ModuleCallbacks, WordleDailyProgress } from '../../types';
 import { EN_ANSWERS, EN_VALID_SET, SV_ANSWERS, SV_VALID_SET, type WordleLang } from './wordleDictionary';
@@ -84,7 +85,6 @@ export function mountWordle(
 ): {
     activate: () => void;
     isActive: () => boolean;
-    resetToday: () => void;
     handleKey: (key: string) => boolean;
     stop: () => void;
 } {
@@ -172,13 +172,18 @@ export function mountWordle(
                     autocapitalize="characters"
                     autocorrect="off"
                     spellcheck="false"
+                    data-1p-ignore
+                    data-lpignore="true"
+                    data-bwignore="true"
+                    data-protonpass-ignore="true"
+                    data-form-type="other"
                     enterkeyhint="go"
                     aria-label="Wordle guess"
                 />
 
-                <div class="wd-board" id="wd-board"></div>
-
                 <div class="ff-feedback font-mono" id="wd-message"></div>
+
+                <div class="wd-board" id="wd-board"></div>
             </div>
         </div>
     `;
@@ -196,6 +201,28 @@ export function mountWordle(
     const boardEl = container.querySelector<HTMLElement>('#wd-board');
     const messageEl = container.querySelector<HTMLElement>('#wd-message');
     const inputEl = container.querySelector<HTMLInputElement>('#wd-input');
+
+    // Only touch devices focus the field; physical keyboards are read from the window
+    function focusKeyboard(): void {
+        const target = window.matchMedia('(pointer: coarse)').matches ? inputEl : arenaEl;
+        target?.focus({ preventScroll: true });
+    }
+
+    function showReveal(won: boolean): void {
+        if (!messageEl) return;
+        const label = won
+            ? lang === 'sv'
+                ? `Löst på ${guesses.length}/6`
+                : `Solved in ${guesses.length}/6`
+            : lang === 'sv'
+              ? 'Ordet var'
+              : 'The word was';
+        const letters = [...targetWord]
+            .map((ch, i) => `<span class="wd-reveal-tile" style="--i: ${i}">${escapeHtml(ch)}</span>`)
+            .join('');
+        messageEl.className = `wd-reveal font-mono ${won ? 'is-won' : 'is-lost'}`;
+        messageEl.innerHTML = `<span>${label}</span><span class="wd-reveal-word">${letters}</span>`;
+    }
 
     function showMessage(msg: string, tone: 'info' | 'mint' | 'rose' = 'info'): void {
         if (!messageEl) return;
@@ -285,14 +312,14 @@ export function mountWordle(
         currentGuess = '';
     }
 
+    const playedWords = new Set<string>();
+
     function startUnlimitedGame(): void {
         const bank = lang === 'sv' ? SV_ANSWERS : EN_ANSWERS;
-        const prev = targetWord;
-        let next = bank[Math.floor(Math.random() * bank.length)] as string;
-        if (bank.length > 1 && next === prev) {
-            next = bank[(bank.indexOf(prev) + 1) % bank.length] as string;
-        }
-        targetWord = next;
+        playedWords.add(targetWord).add(pickDailyWord(getTodayDateKey(), lang));
+        let pool = bank.filter(word => !playedWords.has(word));
+        if (pool.length === 0) pool = bank.filter(word => word !== targetWord);
+        targetWord = pool[Math.floor(Math.random() * pool.length)] as string;
         guesses = [];
         currentGuess = '';
         status = 'playing';
@@ -338,21 +365,7 @@ export function mountWordle(
         // Compared case-insensitively so a composing keyboard isn't rewritten mid-word
         if (inputEl && inputEl.value.toUpperCase() !== currentGuess) inputEl.value = currentGuess;
 
-        if (status === 'won') {
-            showMessage(
-                lang === 'sv'
-                    ? `✓ Rätt ord "${targetWord}" på ${guesses.length}/6!`
-                    : `✓ Solved "${targetWord}" in ${guesses.length}/6!`,
-                'mint'
-            );
-        } else if (status === 'lost') {
-            showMessage(
-                lang === 'sv'
-                    ? `Slut på gissningar — ordet var ${targetWord}`
-                    : `Out of guesses — word was ${targetWord}`,
-                'rose'
-            );
-        }
+        if (status !== 'playing') showReveal(status === 'won');
     }
 
     function validateHardMode(guess: string): string | null {
@@ -428,6 +441,7 @@ export function mountWordle(
         }
 
         if (won || lost) {
+            inputEl?.blur();
             if (mode === 'daily') {
                 if (won) {
                     state.pbs.wordleWins += 1;
@@ -440,6 +454,7 @@ export function mountWordle(
             refreshPb();
             renderBoard();
             syncSettingsUi();
+            messageEl?.scrollIntoView({ block: 'nearest' });
 
             const scoreVal = won ? 7 - guesses.length : 0;
             const tag = lang.toUpperCase();
@@ -555,21 +570,23 @@ export function mountWordle(
 
     activateBtn?.addEventListener('click', () => {
         activateWordle();
-        inputEl?.focus({ preventScroll: true });
+        focusKeyboard();
     });
 
     arenaEl?.addEventListener('click', e => {
         activateWordle();
-        if (!(e.target as HTMLElement).closest('button')) inputEl?.focus({ preventScroll: true });
+        if (!(e.target as HTMLElement).closest('button')) focusKeyboard();
     });
 
     inputEl?.addEventListener('input', () => {
-        if (status === 'playing') {
-            activateWordle();
-            const invalid = lang === 'sv' ? /[^A-ZÅÄÖ]/g : /[^A-Z]/g;
-            currentGuess = inputEl.value.toUpperCase().replace(invalid, '').slice(0, WORD_LEN);
-            showMessage('');
+        if (status !== 'playing') {
+            inputEl.value = '';
+            return;
         }
+        activateWordle();
+        const invalid = lang === 'sv' ? /[^A-ZÅÄÖ]/g : /[^A-Z]/g;
+        currentGuess = inputEl.value.toUpperCase().replace(invalid, '').slice(0, WORD_LEN);
+        showMessage('');
         renderBoard();
     });
 
@@ -589,25 +606,9 @@ export function mountWordle(
     return {
         activate: (): void => {
             activateWordle();
-            inputEl?.focus({ preventScroll: true });
+            focusKeyboard();
         },
         isActive: (): boolean => isKeyboardActive,
-        resetToday: (): void => {
-            delete dailyMap.en;
-            delete dailyMap.sv;
-            removeKey(DAILY_BY_LANG_KEY);
-            callbacks.getState().wordleDaily = null;
-            if (mode === 'daily') {
-                loadDailyState();
-            } else {
-                startUnlimitedGame();
-            }
-            isKeyboardActive = false;
-            showMessage('');
-            renderBoard();
-            syncKeyboardBanner();
-            refreshPb();
-        },
         handleKey: (key: string): boolean => processKey(key),
         stop: (): void => {
             inputEl?.blur();

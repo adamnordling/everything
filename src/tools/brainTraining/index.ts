@@ -100,7 +100,6 @@ export function initBrainTraining(stage: HTMLElement): void {
     let wdHandle: {
         activate: () => void;
         isActive: () => boolean;
-        resetToday: () => void;
         handleKey: (key: string) => boolean;
         stop: () => void;
     } | null = null;
@@ -521,17 +520,18 @@ export function initBrainTraining(stage: HTMLElement): void {
 
     const handleResetToday = (): void => {
         if (
-            !confirm("Reset today's 9-drill circuit progress (including Wordle)? Personal Bests and Streak stay safe.")
+            !confirm("Reset today's circuit progress? Wordle stays as played, and Personal Bests and Streak stay safe.")
         ) {
             return;
         }
         window.clearTimeout(runCtrl.advanceTimer);
         runCtrl.dailyRunActive = false;
         runCtrl.circuitAnchorMs = null;
-        state.today.completed = {};
+        // The daily word is already known once played, so its result survives a reset
+        const { wordle } = state.today.completed;
+        state.today.completed = wordle ? { wordle } : {};
         state.today.circuitElapsedMs = 0;
         state.today.circuitFinishedAt = null;
-        wdHandle?.resetToday();
         persist();
         syncHud();
     };

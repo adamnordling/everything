@@ -192,6 +192,54 @@
         color: var(--text-muted);
     }
 
+    .wd-reveal {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+    }
+
+    .wd-reveal-word {
+        display: flex;
+        gap: 4px;
+    }
+
+    .wd-reveal-tile {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 5px;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #ffffff;
+        background: #10b981;
+        animation: wdFlip 0.45s ease calc(var(--i) * 0.12s) both;
+    }
+
+    .wd-reveal.is-lost .wd-reveal-tile {
+        background: #be3a55;
+        color: #ffffff;
+    }
+
+    @keyframes wdFlip {
+        from {
+            opacity: 0;
+            transform: rotateX(90deg);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .wd-reveal-tile {
+            animation: none;
+        }
+    }
+
     /* 16px keeps iOS from zooming on focus */
     .wd-input {
         position: absolute;
