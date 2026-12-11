@@ -130,4 +130,79 @@
     .cc-fix {
         align-self: flex-start;
     }
+
+    @media (max-width: 599px) {
+        .cc-colours {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .cc-row {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr);
+        }
+
+        .cc-row input[type='color'] {
+            width: 44px;
+            height: 38px;
+        }
+
+        .cc-text {
+            width: 100%;
+            height: 38px;
+        }
+
+        .cc-eye {
+            grid-column: 2;
+            justify-self: start;
+        }
+
+        .cc-formats {
+            justify-content: space-between;
+            gap: 4px 8px;
+            font-family: var(--font-mono);
+        }
+
+        .cc-formats button {
+            min-height: 30px;
+            font-size: 0.72rem;
+        }
+
+        /* The fields are stacked, so the arrows point up and down */
+        #cc-swap {
+            align-self: center;
+            width: 40px;
+            height: 40px;
+            rotate: 90deg;
+        }
+
+        .cc-result {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .cc-ratio {
+            text-align: center;
+        }
+
+        .cc-checks {
+            flex: none;
+            max-width: none;
+        }
+
+        .cc-preview {
+            padding: 14px;
+        }
+
+        .cc-preview .cc-big {
+            font-size: 1.35rem;
+        }
+
+        .cc-fix {
+            align-self: stretch;
+            white-space: normal;
+        }
+    }
 }
