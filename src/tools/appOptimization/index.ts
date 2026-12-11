@@ -10,6 +10,7 @@ import {
     GPU_NAMES,
     OS_NAMES,
     RAM_NAMES,
+    availableOn,
     hardwareSummary,
     ranked,
     renderApp,
@@ -27,14 +28,14 @@ import './appOptimization.css';
 const STORAGE_KEY = 'everything:app-optimization:v1';
 
 /** The profile change for a clicked chip or tile; empty when the value is not a known one. */
-function pick(kind: string, value: string): Partial<Profile> {
+function pick(kind: string, value: string, os: Profile['os']): Partial<Profile> {
     if (kind === 'os' && Object.hasOwn(OS_NAMES, value)) return { os: value as Profile['os'] };
     if (kind === 'gpu' && Object.hasOwn(GPU_NAMES, value)) return { gpu: value as Profile['gpu'] };
     if (kind === 'ram' && Object.hasOwn(RAM_NAMES, value)) return { ram: Number(value) };
     if (kind === 'app' && APPS.some(a => a.id === value)) return { app: value };
     // Choosing a kind of program opens its best one
     if (kind === 'category' && Object.hasOwn(CATEGORIES, value)) {
-        const best = ranked(value as keyof typeof CATEGORIES)[0];
+        const best = ranked(value as keyof typeof CATEGORIES, os)[0];
         return best ? { app: best.id } : {};
     }
     return {};
@@ -45,7 +46,7 @@ function loadProfile(): Profile {
     const saved: Record<string, unknown> = readRecord(STORAGE_KEY);
     // Only accept known options: the value may come from an imported backup
     for (const key of ['os', 'gpu', 'ram', 'app'] as const) {
-        Object.assign(profile, pick(key, String(saved[key])));
+        Object.assign(profile, pick(key, String(saved[key]), profile.os));
     }
     return profile;
 }
@@ -82,7 +83,15 @@ export function initAppOptimization(view: HTMLElement): void {
         fill('ao-app-mount', renderApp(profile));
     }
 
+    /** Drops the chosen program when the system no longer runs it, keeping its kind if another fits. */
+    function settle(): void {
+        const chosen = APPS.find(a => a.id === profile.app);
+        if (!chosen || availableOn(chosen, profile.os)) return;
+        profile.app = ranked(chosen.category, profile.os)[0]?.id ?? '';
+    }
+
     function save(): void {
+        settle();
         writeJson(STORAGE_KEY, profile);
         render();
     }
@@ -95,7 +104,7 @@ export function initAppOptimization(view: HTMLElement): void {
         const action = target.closest<HTMLButtonElement>('[data-pick]')?.dataset['pick'];
         if (!action) return;
         const [kind = '', value = ''] = action.split(':');
-        Object.assign(profile, pick(kind, value));
+        Object.assign(profile, pick(kind, value, profile.os));
         save();
         // Rendering replaced the button, so give keyboard users their place back
         view.querySelector<HTMLButtonElement>(`[data-pick="${action}"]`)?.focus();
@@ -121,5 +130,6 @@ export function initAppOptimization(view: HTMLElement): void {
     });
     input?.addEventListener('paste', () => setTimeout(applyScan));
 
+    settle();
     render();
 }

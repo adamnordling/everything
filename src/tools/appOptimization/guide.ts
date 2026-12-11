@@ -19,9 +19,12 @@ const TIERS: Tier[] = ['S+', 'S', 'A', 'A-', 'B+', 'B', 'B-', 'C'];
 
 const appOf = (p: Profile): App | undefined => APPS.find(a => a.id === p.app);
 
-/** The programs of one category, best first. */
-export const ranked = (category: App['category']): App[] =>
-    APPS.filter(a => a.category === category).sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier));
+/** Programs with no system list run everywhere. */
+export const availableOn = (app: App, os: Os): boolean => !app.os || app.os.includes(os);
+
+/** The programs of one category that run on this system, best first. */
+export const ranked = (category: App['category'], os: Os): App[] =>
+    APPS.filter(a => a.category === category && availableOn(a, os)).sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier));
 
 const svg = (inner: string, attrs: string): string =>
     `<svg class="lo-logo" viewBox="0 0 24 24" ${attrs} aria-hidden="true">${inner}</svg>`;
@@ -60,12 +63,13 @@ export function renderHardware(p: Profile): string {
         ${chips('Memory', 'ram', RAM_NAMES, String(p.ram))}`;
 }
 
-/** Two rows of five, all visible at once. */
+/** The kinds of program that have something for this system, all visible at once. */
 export function renderCategories(p: Profile): string {
     const current = appOf(p)?.category;
     return `<div class="lo-chips" role="group" aria-label="What kind of program">
         <span class="wo-step-title">What do you want to set up?</span>
         ${Object.entries(CATEGORIES)
+            .filter(([id]) => APPS.some(a => a.category === id && availableOn(a, p.os)))
             .map(([id, c]) =>
                 chip(
                     `category:${id}`,
@@ -81,7 +85,7 @@ export function renderCategories(p: Profile): string {
 export function renderTiles(p: Profile): string {
     const current = appOf(p);
     if (!current) return '';
-    return `<div class="ao-tiles" role="group" aria-label="${esc(CATEGORIES[current.category].name)}">${ranked(current.category)
+    return `<div class="ao-tiles" role="group" aria-label="${esc(CATEGORIES[current.category].name)}">${ranked(current.category, p.os)
         .map(
             a => `<button type="button" class="ao-tile${a.id === p.app ? ' is-active' : ''}" aria-pressed="${String(a.id === p.app)}" data-pick="app:${a.id}">
                 <span class="ao-tile-head">${appIcon(a)}<span class="ao-tile-name">${esc(a.name)}</span><span class="ao-tier">${a.tier}</span></span>
@@ -93,8 +97,8 @@ export function renderTiles(p: Profile): string {
 }
 
 /** Where this program stands among the others of its kind, in words. */
-function standing(app: App): string {
-    const all = ranked(app.category);
+function standing(app: App, os: Os): string {
+    const all = ranked(app.category, os);
     const rank = TIERS.indexOf(app.tier);
     const names = (apps: App[]): string => apps.map(a => esc(a.name)).join(', ');
     const ahead = all.filter(a => a.id !== app.id && TIERS.indexOf(a.tier) > rank);
@@ -111,10 +115,9 @@ function standing(app: App): string {
         .join(' ');
 }
 
-/** What does not run, or runs badly, on the chosen system and hardware. */
+/** What runs badly on the chosen hardware. */
 function warningsFor(app: App, p: Profile): string {
     const found: Warning[] = [];
-    if (app.os && !app.os.includes(p.os)) found.push([`${app.name} doesn’t run on ${OS_NAMES[p.os]}.`, 'danger']);
     if (app.minRam && p.ram && p.ram < app.minRam)
         found.push([`Your memory (${RAM_NAMES[String(p.ram)] ?? ''}) is below the ${String(app.minRam)} GB ${app.name} is comfortable with.`, 'warn']);
     found.push(...(app.warnings?.(p) ?? []));
@@ -143,7 +146,7 @@ export function renderApp(p: Profile): string {
             <h2 class="ao-title">${appIcon(app)}${esc(app.name)} <span class="ao-tier">${app.tier}</span></h2>
             ${link('Get it', app.url)}
         </div>
-        <p class="wo-note"><strong>${esc(app.verdict)}</strong> ${standing(app)}</p>
+        <p class="wo-note"><strong>${esc(app.verdict)}</strong> ${standing(app, p.os)}</p>
         ${app.usedBy ? `<p class="wo-note"><strong>Who uses it:</strong> ${esc(app.usedBy)}</p>` : ''}
         ${warningsFor(app, p)}
         ${facts}

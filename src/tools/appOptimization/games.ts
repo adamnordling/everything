@@ -16,9 +16,6 @@ const SYSTEM_GRAPHICS: [string, string, string] = [
 
 /** Riot games share one anti-cheat, so League and TFT share these notes. */
 const riotWarnings = (hw: Hardware): Warning[] => [
-    ...(hw.os === 'linux'
-        ? [['Riot’s Vanguard anti-cheat has no Linux version, so this won’t launch on Linux or Steam Deck, even through Proton. Riot has said none is planned. Play from a Windows install, and keep Secure Boot on for it if you dual boot.', 'danger']]
-        : []),
     ...(hw.os === 'macos'
         ? [['The Vanguard notes below are for Windows. Check Riot’s support page that a Mac client is still offered before installing.', 'warn']]
         : []),
@@ -51,6 +48,7 @@ export const GAMES: App[] = [
         bad: ['Shares League’s Vanguard anti-cheat', 'The client uses more memory than the match does'],
         facts: [['Limited by', 'Almost nothing'], ['Anti-cheat', 'Riot Vanguard'], ['Linux', 'No'], ['Shares', 'The League client']],
         glance: 'Light · Linux: no',
+        os: ['windows', 'macos'],
         warnings: riotWarnings,
         settings: hw => [
             ...group('Client', [
@@ -92,6 +90,7 @@ export const GAMES: App[] = [
         bad: ['Vanguard needs Windows 11 firmware settings and blocks Linux', 'The client takes memory unless set to close'],
         facts: [['Limited by', 'CPU and network'], ['Anti-cheat', 'Riot Vanguard'], ['Linux', 'No'], ['Ranked by', 'Frame rate and ping']],
         glance: 'Light · Linux: no',
+        os: ['windows', 'macos'],
         warnings: riotWarnings,
         settings: hw => [
             ...group('Client', [
@@ -284,7 +283,7 @@ export const GAMES: App[] = [
         bad: ['Vanguard anti-cheat blocks Linux and needs TPM 2.0 and Secure Boot on Windows 11', 'Overlays and some tools get blocked'],
         facts: [['Limited by', 'CPU and network'], ['Anti-cheat', 'Riot Vanguard'], ['Linux', 'No'], ['Shares', 'Vanguard with League']],
         glance: 'Light · Linux: no',
-        os: ['windows', 'macos'],
+        os: ['windows'],
         warnings: riotWarnings,
         settings: hw => [
             ...group('Video (Settings ➔ Video)', [
