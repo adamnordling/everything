@@ -1,0 +1,121 @@
+/* Distro finder; everything else is shared with Windows Optimization */
+@layer tools {
+    .lo-chips {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .lo-chips > .wo-step-title {
+        flex-basis: 100%;
+    }
+
+    /* Ten uses: two even rows of five */
+    .lo-chips:first-child {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .lo-chips:first-child > .wo-step-title {
+        grid-column: 1 / -1;
+    }
+
+    /* Three across, so the ranking reads 1 2 3, then 4 5 6 */
+    .lo-distros {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 8px 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .lo-distro {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+    }
+
+    .lo-distro.is-chosen {
+        border-color: var(--accent-mint);
+    }
+
+    .lo-name {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .lo-rank {
+        color: var(--text-muted);
+    }
+
+    .lo-logo {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+    }
+
+    .lo-reasons {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+    }
+
+    .lo-reasons .is-pro::before {
+        content: '✓ ';
+        color: var(--accent-mint);
+    }
+
+    .lo-reasons .is-con::before {
+        content: '! ';
+        color: var(--accent-amber);
+    }
+
+    .lo-facts {
+        margin: 0;
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+    }
+
+    .lo-facts dt {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .lo-facts dd {
+        margin: 0 0 8px;
+    }
+
+    .lo-distro > .links-action-bar {
+        margin-top: auto;
+    }
+
+    .lo-more {
+        display: flex;
+        justify-content: center;
+    }
+
+    @media (max-width: 900px) {
+        .lo-distros {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .lo-chips:first-child {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .lo-distros {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}
