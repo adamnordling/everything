@@ -149,11 +149,13 @@ export function mountZetamac(
                     <label class="zm-range-row">
                         <input type="checkbox" id="zm-op-add" class="task-check-custom" checked />
                         <span>Addition (+)</span>
-                        <input type="number" id="zm-add-min-a" class="zm-mini-num" value="2" /> –
-                        <input type="number" id="zm-add-max-a" class="zm-mini-num" value="100" />
-                        <span>+</span>
-                        <input type="number" id="zm-add-min-b" class="zm-mini-num" value="2" /> –
-                        <input type="number" id="zm-add-max-b" class="zm-mini-num" value="100" />
+                        <span class="zm-range-nums">
+                            <input type="number" id="zm-add-min-a" class="zm-mini-num" value="2" /> –
+                            <input type="number" id="zm-add-max-a" class="zm-mini-num" value="100" />
+                            <span>+</span>
+                            <input type="number" id="zm-add-min-b" class="zm-mini-num" value="2" /> –
+                            <input type="number" id="zm-add-max-b" class="zm-mini-num" value="100" />
+                        </span>
                     </label>
                     <label class="zm-range-row">
                         <input type="checkbox" id="zm-op-sub" class="task-check-custom" checked />
@@ -163,11 +165,13 @@ export function mountZetamac(
                     <label class="zm-range-row">
                         <input type="checkbox" id="zm-op-mul" class="task-check-custom" checked />
                         <span>Multiplication (×)</span>
-                        <input type="number" id="zm-mul-min-a" class="zm-mini-num" value="2" /> –
-                        <input type="number" id="zm-mul-max-a" class="zm-mini-num" value="12" />
-                        <span>×</span>
-                        <input type="number" id="zm-mul-min-b" class="zm-mini-num" value="2" /> –
-                        <input type="number" id="zm-mul-max-b" class="zm-mini-num" value="100" />
+                        <span class="zm-range-nums">
+                            <input type="number" id="zm-mul-min-a" class="zm-mini-num" value="2" /> –
+                            <input type="number" id="zm-mul-max-a" class="zm-mini-num" value="12" />
+                            <span>×</span>
+                            <input type="number" id="zm-mul-min-b" class="zm-mini-num" value="2" /> –
+                            <input type="number" id="zm-mul-max-b" class="zm-mini-num" value="100" />
+                        </span>
                     </label>
                     <label class="zm-range-row">
                         <input type="checkbox" id="zm-op-div" class="task-check-custom" checked />

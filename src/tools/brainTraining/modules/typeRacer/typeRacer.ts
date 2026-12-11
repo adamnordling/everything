@@ -1195,6 +1195,13 @@ export function mountTypeRacer(
     if (hiddenInput) {
         const inputEl = hiddenInput;
 
+        // Predictive keyboards rewrite earlier text and mark the whole race wrong;
+        // a password field is the one type every mobile keyboard leaves alone.
+        if (window.matchMedia('(pointer: coarse)').matches) {
+            inputEl.type = 'password';
+            inputEl.autocomplete = 'new-password';
+        }
+
         inputEl.addEventListener('focus', () => {
             if (run.finished || run.stageWaiting) {
                 inputEl.blur();

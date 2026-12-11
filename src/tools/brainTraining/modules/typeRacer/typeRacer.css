@@ -191,4 +191,21 @@
         border-radius: 5px;
         padding: 3px 8px;
     }
+
+    @media (max-width: 599px) {
+        .tr-arena {
+            padding: 12px 10px;
+        }
+
+        .tr-text-flow {
+            font-size: 0.95rem;
+            max-height: 6.8em;
+        }
+
+        .tr-arena-footer,
+        .tr-footer-actions {
+            justify-content: center;
+            text-align: center;
+        }
+    }
 }

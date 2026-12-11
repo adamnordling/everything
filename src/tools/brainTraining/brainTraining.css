@@ -47,7 +47,6 @@
     .bt-container .zm-live-pb,
     .bt-container .tr-text-flow,
     .bt-container .wd-tile,
-    .bt-container .wd-key,
     .bt-container .sg-cell,
     .bt-container .dnb-big-letter,
     .bt-container .ff-feedback,
@@ -715,6 +714,116 @@
     .bt-container .tool-head > .bt-stats-strip,
     .bt-container .tool-head > .bt-circuit-bar {
         flex: 0 0 100%;
+    }
+
+    @media (max-width: 599px) {
+        .bt-stats-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 12px;
+            justify-items: center;
+        }
+
+        .bt-stats-strip .pill-badge::after {
+            display: none;
+        }
+
+        .bt-stats-strip .btn-action-pill {
+            grid-column: 1 / -1;
+        }
+
+        .bt-jump-pills {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            width: 100%;
+            gap: 4px;
+        }
+
+        .bt-jump-btn {
+            justify-content: center;
+            text-align: center;
+            font-size: 0.7rem;
+            line-height: 1.2;
+        }
+
+        .bt-daily-run-controls {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .bt-module-header-actions {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .bt-container .zm-toolbar,
+        .bt-container [class$='-controls-left'] {
+            flex-direction: column;
+            align-items: stretch;
+            text-align: center;
+        }
+
+        .bt-container .zm-toolbar > * {
+            justify-content: center;
+        }
+
+        .bt-container [class$='-controls-left'] > * {
+            justify-content: center;
+        }
+
+        /* Equal columns; an odd last option takes the full row */
+        .bt-container :is(.zm-presets, .tr-mode-pills, .st-mode-pills) {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .bt-container :is(.zm-presets, .tr-mode-pills, .st-mode-pills) > :last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
+
+        /* Three short choices stay on one row */
+        .bt-container :is(.sg-mode-pills, .rx-mode-pills, .ap-mode-pills, .ap-size-pills) {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .bt-container .preset-chip-btn {
+            font-size: 0.7rem;
+            padding-inline: 4px;
+        }
+
+        /* Every live readout fits on one line */
+        .bt-container .zm-hud-bar {
+            grid-template-columns: none;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(0, 1fr);
+            gap: 4px;
+        }
+
+        .bt-container .zm-hud-stat {
+            justify-content: space-between;
+            text-align: center;
+        }
+
+        .bt-container .zm-hud-k {
+            font-size: 0.58rem;
+            letter-spacing: 0;
+        }
+
+        .bt-container .zm-hud-v {
+            font-size: 0.8rem;
+        }
+
+        .bt-container .zm-range-summary {
+            text-align: center;
+        }
+    }
+
+    /* Nine drills in two rows once five columns fit */
+    @media (min-width: 400px) and (max-width: 599px) {
+        .bt-jump-pills {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
     }
 
     .bt-rail-title,

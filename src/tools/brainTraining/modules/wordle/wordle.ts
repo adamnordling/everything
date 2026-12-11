@@ -9,18 +9,6 @@ type TileState = 'empty' | 'tbd' | 'absent' | 'present' | 'correct';
 
 const DAILY_BY_LANG_KEY = 'everything:brain-training:wordle:v1';
 
-const KB_EN: string[][] = [
-    ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
-    ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-    ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACK']
-];
-
-const KB_SV: string[][] = [
-    ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Å'],
-    ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ö', 'Ä'],
-    ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', 'BACK']
-];
-
 const MAX_ROWS = 6;
 const WORD_LEN = 5;
 
@@ -60,13 +48,6 @@ function evaluateGuess(guess: string, target: string): TileState[] {
     }
 
     return result;
-}
-
-function statePriority(st: TileState | undefined): number {
-    if (st === 'correct') return 3;
-    if (st === 'present') return 2;
-    if (st === 'absent') return 1;
-    return 0;
 }
 
 function loadLangDailyMap(): Partial<Record<WordleLang, WordleDailyProgress>> {
@@ -182,11 +163,22 @@ export function mountWordle(
                     </div>
                 </div>
 
+                <!-- Off-screen field that summons the device keyboard -->
+                <input
+                    type="text"
+                    class="wd-input"
+                    id="wd-input"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    autocorrect="off"
+                    spellcheck="false"
+                    enterkeyhint="go"
+                    aria-label="Wordle guess"
+                />
+
                 <div class="wd-board" id="wd-board"></div>
 
                 <div class="ff-feedback font-mono" id="wd-message"></div>
-
-                <div class="wd-keyboard" id="wd-keyboard"></div>
             </div>
         </div>
     `;
@@ -203,7 +195,7 @@ export function mountWordle(
     const activateBtn = container.querySelector<HTMLButtonElement>('#wd-activate-btn');
     const boardEl = container.querySelector<HTMLElement>('#wd-board');
     const messageEl = container.querySelector<HTMLElement>('#wd-message');
-    const keyboardEl = container.querySelector<HTMLElement>('#wd-keyboard');
+    const inputEl = container.querySelector<HTMLInputElement>('#wd-input');
 
     function showMessage(msg: string, tone: 'info' | 'mint' | 'rose' = 'info'): void {
         if (!messageEl) return;
@@ -268,37 +260,6 @@ export function mountWordle(
         syncSettingsUi();
     }
 
-    function renderKeyboardLayout(): void {
-        if (!keyboardEl) return;
-        const rows = lang === 'sv' ? KB_SV : KB_EN;
-        keyboardEl.innerHTML = rows
-            .map(
-                row => `
-                <div class="wd-kb-row">
-                    ${row
-                        .map(k => {
-                            const wide = k === 'ENTER' || k === 'BACK' ? 'is-wide' : '';
-                            const label = k === 'BACK' ? '⌫' : k;
-                            return `<button type="button" class="wd-key ${wide}" data-wd-key="${k}">${label}</button>`;
-                        })
-                        .join('')}
-                </div>
-            `
-            )
-            .join('');
-
-        keyboardEl.querySelectorAll<HTMLButtonElement>('[data-wd-key]').forEach(btn => {
-            btn.addEventListener('pointerdown', (e: PointerEvent) => {
-                if (e.pointerType === 'mouse' && e.button !== 0) return;
-                e.preventDefault();
-                e.stopPropagation();
-                activateWordle();
-                const k = btn.getAttribute('data-wd-key') ?? '';
-                processKey(k);
-            });
-        });
-    }
-
     function loadDailyState(): void {
         const todayKey = getTodayDateKey();
         const saved = dailyMap[lang];
@@ -346,7 +307,6 @@ export function mountWordle(
     function renderBoard(): void {
         if (!boardEl) return;
 
-        const keyStates: Record<string, TileState | undefined> = {};
         const rowsHtml: string[] = [];
 
         for (let r = 0; r < MAX_ROWS; r++) {
@@ -362,10 +322,6 @@ export function mountWordle(
                 if (submittedGuess && evalStates) {
                     letter = submittedGuess[c] as string;
                     tileClass = evalStates[c] as TileState;
-                    const prevPrio = statePriority(keyStates[letter]);
-                    if (statePriority(tileClass) > prevPrio) {
-                        keyStates[letter] = tileClass;
-                    }
                 } else if (isCurrentRow && c < currentGuess.length) {
                     letter = currentGuess[c] as string;
                     tileClass = 'tbd';
@@ -379,14 +335,8 @@ export function mountWordle(
 
         boardEl.innerHTML = rowsHtml.join('');
 
-        keyboardEl?.querySelectorAll<HTMLButtonElement>('[data-wd-key]').forEach(btn => {
-            const k = btn.getAttribute('data-wd-key') ?? '';
-            btn.classList.remove('is-absent', 'is-present', 'is-correct');
-            const st = keyStates[k];
-            if (st === 'correct' || st === 'present' || st === 'absent') {
-                btn.classList.add(`is-${st}`);
-            }
-        });
+        // Compared case-insensitively so a composing keyboard isn't rewritten mid-word
+        if (inputEl && inputEl.value.toUpperCase() !== currentGuess) inputEl.value = currentGuess;
 
         if (status === 'won') {
             showMessage(
@@ -523,7 +473,7 @@ export function mountWordle(
 
         if (status !== 'playing') return false;
 
-        if (rawKey === 'Backspace' || rawKey === 'BACK') {
+        if (rawKey === 'Backspace') {
             if (currentGuess.length > 0) {
                 currentGuess = currentGuess.slice(0, -1);
                 showMessage('');
@@ -532,7 +482,7 @@ export function mountWordle(
             return true;
         }
 
-        if (rawKey === 'Enter' || rawKey === 'ENTER') {
+        if (rawKey === 'Enter') {
             submitCurrentGuess();
             return true;
         }
@@ -558,7 +508,6 @@ export function mountWordle(
             langBtns.forEach(b => {
                 b.classList.toggle('active', b === btn);
             });
-            renderKeyboardLayout();
             showMessage('');
             if (mode === 'daily') {
                 loadDailyState();
@@ -606,15 +555,33 @@ export function mountWordle(
 
     activateBtn?.addEventListener('click', () => {
         activateWordle();
-        arenaEl?.focus({ preventScroll: true });
+        inputEl?.focus({ preventScroll: true });
     });
 
-    arenaEl?.addEventListener('click', () => {
+    arenaEl?.addEventListener('click', e => {
         activateWordle();
+        if (!(e.target as HTMLElement).closest('button')) inputEl?.focus({ preventScroll: true });
+    });
+
+    inputEl?.addEventListener('input', () => {
+        if (status === 'playing') {
+            activateWordle();
+            const invalid = lang === 'sv' ? /[^A-ZÅÄÖ]/g : /[^A-Z]/g;
+            currentGuess = inputEl.value.toUpperCase().replace(invalid, '').slice(0, WORD_LEN);
+            showMessage('');
+        }
+        renderBoard();
+    });
+
+    inputEl?.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== 'Escape') return;
+        e.preventDefault();
+        if (e.repeat) return;
+        processKey(e.key);
+        if (e.key === 'Escape') inputEl.blur();
     });
 
     loadDailyState();
-    renderKeyboardLayout();
     refreshPb();
     syncKeyboardBanner();
     renderBoard();
@@ -622,7 +589,7 @@ export function mountWordle(
     return {
         activate: (): void => {
             activateWordle();
-            arenaEl?.focus({ preventScroll: true });
+            inputEl?.focus({ preventScroll: true });
         },
         isActive: (): boolean => isKeyboardActive,
         resetToday: (): void => {
@@ -643,6 +610,7 @@ export function mountWordle(
         },
         handleKey: (key: string): boolean => processKey(key),
         stop: (): void => {
+            inputEl?.blur();
             isKeyboardActive = false;
             syncKeyboardBanner();
         }

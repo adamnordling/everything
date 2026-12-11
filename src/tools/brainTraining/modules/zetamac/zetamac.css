@@ -61,6 +61,25 @@
         color: var(--text-primary);
     }
 
+    .zm-range-nums {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    @media (max-width: 599px) {
+        .zm-range-nums {
+            flex: 0 0 100%;
+            gap: 4px;
+        }
+
+        .zm-range-nums .zm-mini-num {
+            flex: 1;
+            width: 0;
+            min-width: 0;
+        }
+    }
+
     .zm-mini-num {
         width: 60px;
         padding: 4px 6px;

@@ -178,11 +178,11 @@ Kunna välja settings vad man väljer, så man gör sin egen dashboard hur man v
 Tid och dag och session centered middle mobile✔️✔️
 Guide; want to change how dashboard exist? Add or remove things.✔️✔️
 Klicka knappen till höger ger dig en setting choices som liknande våran export modal✔️✔️
-Dubbelkolla så backup funkar perfekt
+Dubbelkolla så backup funkar perfekt✔️✔️
 Ambient bakgrund bugg när jag går ut och in från appen? Blir en svart blå bakgrund typ
-Settings choices; kunna ha en stor väder , mellan eller mindre
-Samma för mkt annat eller bara gömma de överhuvudtaget
-Hover på ip is överdriven på mobile och kan hovera utanför och de funkar fortfarande
+Settings choices; kunna ha en stor väder , mellan eller mindre✔️
+Samma för mkt annat eller bara gömma de överhuvudtaget✔️
+Hover på ip is överdriven på mobile och kan hovera utanför och de funkar fortfarande✔️
 
 Varje tool mobile fixes, favicln Bästa exempel
 About mobile fix

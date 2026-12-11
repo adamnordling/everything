@@ -67,6 +67,7 @@
     }
 
     .wd-arena {
+        position: relative;
         background: var(--bg-base);
         border: 1px solid var(--border-bold);
         border-radius: 8px;
@@ -191,80 +192,16 @@
         color: var(--text-muted);
     }
 
-    .wd-keyboard {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-        width: 100%;
-        max-width: 540px;
+    /* 16px keeps iOS from zooming on focus */
+    .wd-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+        font-size: 16px;
     }
 
-    .wd-kb-row {
-        display: flex;
-        justify-content: center;
-        gap: 4px;
-        width: 100%;
-    }
-
-    .wd-key {
-        flex: 1;
-        max-width: 44px;
-        min-width: 0;
-        height: 42px;
-        padding: 0 2px;
-        border-radius: 5px;
-        border: 1px solid var(--border-bold);
-        background: var(--bg-elevated);
-        color: var(--text-primary);
-        font-family: var(--font-mono);
-        font-size: 0.78rem;
-        font-weight: 700;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        user-select: none;
-        transition: background-color 0.12s ease;
-        touch-action: manipulation;
-        transition:
-            background-color 0.08s ease,
-            transform 0.06s ease;
-    }
-
-    .wd-key:active {
-        transform: scale(0.93);
-    }
-
-    .wd-key:hover {
-        border-color: var(--accent-brand);
-    }
-
-    .wd-key.is-wide {
-        flex: 1.5;
-        max-width: 68px;
-        font-size: max(0.68rem, var(--fs-min, 0px));
-    }
-
-    .wd-key.is-correct {
-        background: #10b981;
-        border-color: #059669;
-        color: #ffffff;
-    }
-
-    .wd-key.is-present {
-        background: #eab308;
-        border-color: #ca8a04;
-        color: #ffffff;
-    }
-
-    .wd-key.is-absent {
-        background: var(--bg-surface);
-        color: var(--text-muted);
-        opacity: 0.6;
-    }
-
-    /* Replace @media (max-width: 480px) at bottom of wordle.css */
     @media (max-width: 480px) {
         .wd-arena {
             padding: 12px 8px;
@@ -277,15 +214,16 @@
             height: 42px;
             font-size: 1.15rem;
         }
-        .wd-kb-row {
-            gap: 3px;
+        .wd-top-bar {
+            flex-direction: column;
         }
-        .wd-key {
-            height: 46px;
-            font-size: max(0.72rem, var(--fs-min, 0px));
+        .wd-settings-row,
+        .wd-settings-footer {
+            justify-content: center;
+            text-align: center;
         }
-        .wd-key.is-wide {
-            font-size: max(0.64rem, var(--fs-min, 0px));
+        .wd-setting-group {
+            justify-content: center;
         }
     }
 }
