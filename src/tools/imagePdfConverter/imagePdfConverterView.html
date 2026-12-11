@@ -34,11 +34,14 @@
 
         <!-- ACTIVE SINGLE WORKBENCH -->
         <div id="ip-single-stage" class="ip-single-workbench is-hidden">
+            <div class="file-bar">
+                <strong id="ip-single-filename" class="font-mono">image.png</strong>
+                <button type="button" class="btn-action-pill" id="ip-single-change-btn">Clear</button>
+            </div>
             <!-- LEFT: SQUOOSH BEFORE / AFTER COMPARATOR -->
             <div class="card ip-preview-card">
                 <div class="ip-preview-toolbar">
                     <div class="ip-file-meta">
-                        <strong id="ip-single-filename" class="font-mono">image.png</strong>
                         <span class="pill-badge" id="ip-stat-orig">--</span>
                         <span class="ip-arrow font-mono">➔</span>
                         <span class="pill-badge" id="ip-stat-new">Encoding...</span>
@@ -53,7 +56,6 @@
                         <button type="button" class="preset-chip-btn" data-zoom="1" id="ip-zoom-100">100%</button>
                         <button type="button" class="preset-chip-btn" data-zoom="2" id="ip-zoom-200">200%</button>
                         <button type="button" class="preset-chip-btn" data-zoom="4" id="ip-zoom-400">400%</button>
-                        <button type="button" class="btn-action-pill" id="ip-single-change-btn">Clear</button>
                     </div>
                 </div>
 

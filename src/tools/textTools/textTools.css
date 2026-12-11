@@ -67,20 +67,21 @@
     }
 
     .tt-stats {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px 28px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 12px 10px;
     }
 
     .tt-stat {
         display: flex;
-        align-items: baseline;
-        gap: 6px;
+        flex-direction: column;
+        gap: 2px;
         min-width: 0;
+        padding-left: 8px;
+        border-left: 2px solid var(--line-layout);
     }
 
     .tt-stat strong {
-        max-width: 22ch;
         font-size: 1rem;
         font-weight: 700;
         color: var(--text-primary);
@@ -305,20 +306,56 @@
     }
 
     @media (max-width: 599px) {
-        .tt-lorem-opts {
+        .tt-area {
+            min-height: 140px;
+        }
+
+        .tt-stats {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        /* Lorem: the three fields stacked on the left, everything else beside them */
+        [data-pane='lorem'] > .tt-panel {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            align-items: end;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-rows: repeat(3, auto);
+            gap: 10px 14px;
+        }
+
+        .tt-lorem-opts {
+            display: contents;
+        }
+
+        .tt-lorem-opts > .tt-field {
+            grid-column: 1;
+        }
+
+        .tt-lorem-opts > .feature-toggle-label {
+            grid-column: 2;
+            grid-row: 1;
+            align-self: end;
+        }
+
+        [data-pane='lorem'] .tt-bar {
+            grid-column: 2;
+            grid-row: 2 / 4;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-end;
+        }
+
+        [data-pane='lorem'] .tt-actions {
+            flex-direction: column;
+        }
+
+        [data-pane='lorem'] .tt-area {
+            grid-column: 1 / -1;
         }
 
         .tt-field input,
         .tt-field select {
             width: 100%;
             min-width: 0;
-        }
-
-        .tt-lorem-opts > .feature-toggle-label {
-            grid-column: 1 / -1;
         }
 
         .tt-action-row > button {
