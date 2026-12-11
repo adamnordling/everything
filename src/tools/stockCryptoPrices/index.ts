@@ -5,14 +5,12 @@ import {
     POPULAR_STOCKS,
     fetchCoins,
     fetchMarketOpen,
-    fetchOverview,
     fetchRates,
     fetchStocks,
     searchStocks,
     type Asset,
     type Kind,
     type Money,
-    type Overview
 } from './data';
 import { renderHeatmap } from './heatmap';
 import './stockCryptoPrices.css';
@@ -33,7 +31,6 @@ interface Saved {
 interface Entry {
     at: number;
     assets: Asset[];
-    overview?: Overview | undefined;
     /** Whether the US stock market is trading. */
     open?: boolean | undefined;
 }
@@ -42,6 +39,9 @@ const STORAGE_KEY = 'everything:stock-crypto-prices:v1';
 /** Kept apart from the settings so that the key never ends up in a backup file. */
 const API_KEY = 'everything:stock-crypto-prices:finnhub-key:v1';
 /** How old prices may get; the free services also limit how often they can be asked. */
+/** The last heatmap prices, so a new visit has something to draw while it fetches. */
+const SNAPSHOT_KEY = 'everything:stock-crypto-prices:snapshot:v1';
+const SNAPSHOT_MS = 24 * 60 * 60_000;
 const REFRESH_MS = 5 * 60_000;
 const RATES_MS = 60 * 60_000;
 const MAX_STOCKS = 24;
@@ -50,6 +50,27 @@ const SOURCES: Record<Kind, [string, string]> = {
     crypto: ['CoinGecko', 'https://www.coingecko.com'],
     fx: ['Frankfurter (European Central Bank)', 'https://frankfurter.dev']
 };
+
+function loadSnapshot(): Array<[string, Entry]> {
+    return Object.entries(readRecord(SNAPSHOT_KEY) as Record<string, Partial<Entry> | null>).flatMap(([id, hit]) => {
+        const assets: unknown = hit?.assets;
+        const usable =
+            Date.now() - (hit?.at ?? 0) < SNAPSHOT_MS &&
+            Array.isArray(assets) &&
+            (assets as Array<Partial<Asset> | null>).every(
+                a => typeof a?.symbol === 'string' && typeof a.price === 'number' && Array.isArray(a.series)
+            );
+        return usable ? [[id, hit as Entry] as [string, Entry]] : [];
+    });
+}
+
+/** Currencies are left out, and so are the charts, which are most of the size. */
+function saveSnapshot(cache: Map<string, Entry>): void {
+    const kept = [...cache]
+        .filter(([id]) => !id.startsWith('fx:'))
+        .map(([id, hit]) => [id, { ...hit, assets: hit.assets.map(a => ({ ...a, series: [] })) }]);
+    writeJson(SNAPSHOT_KEY, Object.fromEntries(kept));
+}
 
 function loadSaved(): Saved {
     const saved: Saved = {
@@ -130,7 +151,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
 
     const saved = loadSaved();
     let apiKey = readText(API_KEY) ?? '';
-    const cache = new Map<string, Entry>();
+    const cache = new Map<string, Entry>(loadSnapshot().filter(([id]) => apiKey || !id.startsWith('stock:')));
     const pending = new Map<string, Promise<Entry>>();
     const failed = new Map<Kind, string>();
     let sort: Sort = 'rank';
@@ -166,6 +187,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
     const forgetStocks = (): void => {
         for (const id of [...cache.keys()]) if (id.startsWith('stock:')) cache.delete(id);
         failed.delete('stock');
+        saveSnapshot(cache);
     };
 
     // ---- loading ----
@@ -183,12 +205,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
             if (kind === 'fx') {
                 next = { at: Date.now(), assets: await fetchRates(wanted) };
             } else if (kind === 'crypto') {
-                // The table matters more than the totals above it
-                const [assets, overview] = await Promise.all([
-                    fetchCoins(wanted),
-                    fetchOverview(wanted).catch(() => undefined)
-                ]);
-                next = { at: Date.now(), assets, overview };
+                next = { at: Date.now(), assets: await fetchCoins(wanted) };
             } else {
                 const usd =
                     wanted === 'USD' ? 1 : (await get('fx', wanted, false)).assets.find(a => a.id === 'USD')?.price;
@@ -200,6 +217,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
                 next = { at: Date.now(), assets, open: isOpen };
             }
             cache.set(id, next);
+            saveSnapshot(cache);
             return next;
         })().finally(() => pending.delete(id));
 
@@ -237,19 +255,16 @@ export function initStockCryptoPrices(root: HTMLElement): void {
     function renderSummary(): void {
         const tab = saved.tab;
         const stocks = entry('stock');
-        const crypto = entry('crypto');
         const rates = entry('fx')?.assets ?? [];
         const boxes: HTMLElement[] = [];
         if ((tab === 'overview' || tab === 'stocks') && stocks?.open !== undefined) {
             boxes.push(stat('US stock market', stocks.open ? 'Open' : 'Closed'));
+            boxes.at(-1)?.classList.add('scp-market-stat');
         }
-        if ((tab === 'overview' || tab === 'crypto') && crypto?.overview) {
-            const { cap, capChange, btcShare } = crypto.overview;
-            boxes.push(
-                stat('Crypto market', `${money(cap, saved.money, true)} `, change(capChange)),
-                stat('Bitcoin share', `${btcShare.toFixed(1)}%`)
-            );
-        }
+        // Narrow screens show the same figure beside the currency choice instead
+        req('#scp-market', root).replaceChildren(
+            ...boxes.map(box => box.cloneNode(true) as HTMLElement)
+        );
         // The dollar and euro sit beside the currency choice, on the overview only
         const quotes = tab === 'overview' ? rates.filter(a => a.id === 'USD' || a.id === 'EUR') : [];
         req('#scp-rates', root).replaceChildren(

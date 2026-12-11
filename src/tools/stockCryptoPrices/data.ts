@@ -32,12 +32,6 @@ export interface Asset {
     previous?: number;
 }
 
-export interface Overview {
-    cap: number;
-    capChange: number;
-    btcShare: number;
-}
-
 interface CoinRow {
     id: string;
     market_cap_rank: number | null;
@@ -107,21 +101,6 @@ export async function fetchCoins(money: Money): Promise<Asset[]> {
             ath: r.ath ?? undefined
         };
     });
-}
-
-export async function fetchOverview(money: Money): Promise<Overview> {
-    const { data } = await getJson<{
-        data: {
-            total_market_cap: Record<string, number>;
-            market_cap_change_percentage_24h_usd: number;
-            market_cap_percentage: Record<string, number>;
-        };
-    }>(`${COINGECKO}/global`);
-    return {
-        cap: data.total_market_cap[money.toLowerCase()] as number,
-        capChange: data.market_cap_change_percentage_24h_usd,
-        btcShare: data.market_cap_percentage['btc'] as number
-    };
 }
 
 const percent = (from: number, to: number): number => ((to - from) / from) * 100;
@@ -196,17 +175,21 @@ const finnhub = <T>(path: string, key: string): Promise<T> =>
 async function fetchProfiles(symbols: string[], key: string): Promise<Profiles> {
     const profiles = readRecord(PROFILE_KEY) as Profiles;
     const stale = symbols.filter(symbol => !(Date.now() - (profiles[symbol]?.at ?? 0) < PROFILE_MS));
-    // One at a time: all at once would pass the free limit of calls per second
-    for (const symbol of stale) {
-        try {
-            const p = await finnhub<{ logo?: string; marketCapitalization?: number }>(
-                `stock/profile2?symbol=${encodeURIComponent(symbol)}`,
-                key
-            );
-            profiles[symbol] = { at: Date.now(), logo: p.logo, cap: p.marketCapitalization };
-        } catch {
-            // Shown without a logo or size for now, and asked for again next time
-        }
+    // In small batches: all at once would pass the free limit of calls per second
+    for (let i = 0; i < stale.length; i += 5) {
+        await Promise.all(
+            stale.slice(i, i + 5).map(async symbol => {
+                try {
+                    const p = await finnhub<{ logo?: string; marketCapitalization?: number }>(
+                        `stock/profile2?symbol=${encodeURIComponent(symbol)}`,
+                        key
+                    );
+                    profiles[symbol] = { at: Date.now(), logo: p.logo, cap: p.marketCapitalization };
+                } catch {
+                    // Shown without a logo or size for now, and asked for again next time
+                }
+            })
+        );
     }
     if (stale.length) writeJson(PROFILE_KEY, profiles);
     return profiles;
