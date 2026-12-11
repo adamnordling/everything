@@ -1,5 +1,5 @@
 // =============================================================================
-// TECH NEWS SOURCES: HACKER NEWS, HUGGING FACE PAPERS, DEV.TO (NO API KEYS)
+// TECH NEWS SOURCES: HACKER NEWS, HUGGING FACE PAPERS, LEMMY (NO API KEYS)
 // =============================================================================
 
 export interface Link {
@@ -47,7 +47,7 @@ export interface Source {
 const HN_API = 'https://hn.algolia.com/api/v1';
 const HN_OFFICIAL_API = 'https://hacker-news.firebaseio.com/v0';
 const HF_API = 'https://huggingface.co/api';
-const DEV_API = 'https://dev.to/api';
+const LEMMY_API = 'https://lemmy.world/api/v3';
 const FEED_SIZE = 20;
 
 async function getJson<T>(url: string): Promise<T> {
@@ -224,59 +224,74 @@ const huggingFace: Source = {
     }
 };
 
-// --- DEV Community -----------------------------------------------------------
+// --- Lemmy -------------------------------------------------------------------
 
-interface DevArticle {
-    id: number;
-    title: string;
-    url: string;
-    public_reactions_count: number;
-    comments_count: number;
-    reading_time_minutes: number;
-    published_timestamp: string;
-    user: { name: string };
+interface LemmyPost {
+    post: { id: number; name: string; url?: string; body?: string; published: string };
+    counts: { score: number; comments: number };
 }
 
-interface DevComment {
-    id_code: string;
-    body_html: string;
-    user: { name?: string };
-    children: DevComment[];
+interface LemmyComment {
+    comment: { id: number; content: string; path: string; deleted: boolean; removed: boolean };
+    creator: { name: string; display_name?: string; bot_account: boolean };
+    counts: { score: number };
 }
 
-/** The API has no vote counts and already returns comments in dev.to's own ranking. */
-function devComments(entries: DevComment[]): Comment[] {
-    return entries.map(entry => ({
-        id: entry.id_code,
-        author: entry.user.name || 'Anonymous',
-        text: htmlToText(entry.body_html),
-        replies: devComments(entry.children)
-    }));
+/** The API returns a flat list; each path ("0.parent.child") says where a comment belongs. */
+function lemmyComments(entries: LemmyComment[]): Comment[] {
+    const children = new Map<string, LemmyComment[]>();
+    for (const entry of entries) {
+        const parent = entry.comment.path.split('.').at(-2) ?? '0';
+        children.set(parent, [...(children.get(parent) ?? []), entry]);
+    }
+    const build = (parent: string): Comment[] =>
+        (children.get(parent) ?? [])
+            .sort((a, b) => b.counts.score - a.counts.score)
+            .flatMap(({ comment, creator, counts }) => {
+                const id = String(comment.id);
+                const replies = build(id);
+                // Bot comments are hidden like deleted ones
+                if (!comment.deleted && !comment.removed && !creator.bot_account) {
+                    const author = creator.display_name || creator.name;
+                    return [{ id, author, text: comment.content.trim(), votes: counts.score, replies }];
+                }
+                return replies.length ? [{ id, author: '[deleted]', text: '', replies }] : [];
+            });
+    return build('0');
 }
 
-const devTo: Source = {
-    id: 'dev',
-    label: 'dev.to',
-    home: 'https://dev.to/t/ai',
+const lemmy: Source = {
+    id: 'lemmy',
+    label: 'Lemmy',
+    home: 'https://lemmy.world/c/technology',
     async list(page) {
-        const query = `tag=ai&top=7&per_page=${FEED_SIZE}&page=${page + 1}`;
-        const data = await getJson<DevArticle[]>(`${DEV_API}/articles?${query}`);
-        return data.map(article => {
+        const query = `community_name=technology&sort=TopDay&limit=${FEED_SIZE}&page=${page + 1}`;
+        const { posts } = await getJson<{ posts: LemmyPost[] }>(`${LEMMY_API}/post/list?${query}`);
+        return posts.map(({ post, counts }) => {
+            const discussion = `https://lemmy.world/post/${post.id}`;
+            const url = webUrl(post.url, discussion);
+            const hasArticle = url !== discussion;
             return {
-                id: String(article.id),
-                title: article.title,
-                origin: article.user.name,
-                stats: [`${article.public_reactions_count} reactions`, `${article.reading_time_minutes} min read`],
-                publishedAt: Date.parse(article.published_timestamp),
-                commentCount: article.comments_count,
-                link: { label: 'Open ↗', href: webUrl(article.url, this.home) }
+                id: String(post.id),
+                title: post.name,
+                origin: hostOf(url),
+                stats: [`${counts.score} points`],
+                publishedAt: Date.parse(post.published),
+                commentCount: counts.comments,
+                link: hasArticle ? { label: 'Open ↗', href: url } : undefined
             };
         });
     },
     async thread(story) {
-        const data = await getJson<DevComment[]>(`${DEV_API}/comments?a_id=${encodeURIComponent(story.id)}`);
-        return { comments: devComments(data) };
+        const id = encodeURIComponent(story.id);
+        const [{ post_view }, { comments }] = await Promise.all([
+            getJson<{ post_view: LemmyPost }>(`${LEMMY_API}/post?id=${id}`),
+            getJson<{ comments: LemmyComment[] }>(`${LEMMY_API}/comment/list?post_id=${id}&sort=Top&max_depth=8`)
+        ]);
+        // A link post's body only repeats the article, so show it for text posts alone
+        const { url, body } = post_view.post;
+        return { text: url ? undefined : body, comments: lemmyComments(comments) };
     }
 };
 
-export const SOURCES: Source[] = [hackerNews, huggingFace, devTo];
+export const SOURCES: Source[] = [hackerNews, huggingFace, lemmy];
