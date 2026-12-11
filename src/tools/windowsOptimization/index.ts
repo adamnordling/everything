@@ -21,7 +21,7 @@ import {
 } from './hardwareData';
 import { renderBios, renderDownloads, renderInstall } from './setup';
 import { renderTweaks } from './tweaks';
-import { command, warn } from './ui';
+import { command, warn, wireStepNav } from './ui';
 import template from './windowsOptimizationView.html?raw';
 import './windowsOptimization.css';
 
@@ -323,31 +323,7 @@ export function initWindowsOptimization(view: HTMLElement): void {
         toggleAll.textContent = open ? 'Collapse all' : 'Expand all';
     });
 
-    const setActive = (id: string): void => {
-        view.querySelectorAll<HTMLElement>('[data-wo-jump]').forEach(btn => {
-            btn.classList.toggle('is-in-view', btn.dataset['woJump'] === id);
-        });
-    };
-    const observer = new IntersectionObserver(
-        entries => {
-            for (const entry of entries) {
-                if (entry.isIntersecting) setActive(entry.target.id.replace('wo-section-', ''));
-            }
-        },
-        { rootMargin: '-25% 0px -60% 0px', threshold: 0.01 }
-    );
-    view.querySelectorAll<HTMLButtonElement>('[data-wo-jump]').forEach(btn => {
-        const id = btn.dataset['woJump'] ?? '';
-        const section = el(`wo-section-${id}`);
-        if (section) observer.observe(section);
-        btn.addEventListener('click', () => {
-            setActive(id);
-            section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-    });
-    el('wo-rail-top-btn')?.addEventListener('click', () => {
-        view.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    wireStepNav(view, 'wo');
 
     render();
 }

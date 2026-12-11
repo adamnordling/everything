@@ -59,3 +59,33 @@ export function machineName(p: Profile): string {
 export const DDU_URL = 'https://www.wagnardsoft.com/display-driver-uninstaller-ddu-';
 
 export const windowsName = (p: Profile): string => (p.os === 'win11' ? 'Windows 11' : 'Windows 10');
+
+/** The side rail and jump pills; `prefix` keeps each guide's element ids apart. */
+export function wireStepNav(view: HTMLElement, prefix: string): void {
+    const el = (id: string): HTMLElement | null => view.querySelector<HTMLElement>(`#${prefix}-${id}`);
+    const setActive = (id: string): void => {
+        view.querySelectorAll<HTMLElement>('[data-wo-jump]').forEach(btn => {
+            btn.classList.toggle('is-in-view', btn.dataset['woJump'] === id);
+        });
+    };
+    const observer = new IntersectionObserver(
+        entries => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) setActive(entry.target.id.replace(`${prefix}-section-`, ''));
+            }
+        },
+        { rootMargin: '-25% 0px -60% 0px', threshold: 0.01 }
+    );
+    view.querySelectorAll<HTMLButtonElement>('[data-wo-jump]').forEach(btn => {
+        const id = btn.dataset['woJump'] ?? '';
+        const section = el(`section-${id}`);
+        if (section) observer.observe(section);
+        btn.addEventListener('click', () => {
+            setActive(id);
+            section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    });
+    el('rail-top-btn')?.addEventListener('click', () => {
+        view.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+}

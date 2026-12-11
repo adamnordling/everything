@@ -263,6 +263,16 @@ export const TOOLS = [
         icon: '<circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"></path>'
     },
     {
+        id: 'linux-optimization',
+        name: 'Linux Optimization',
+        group: 'System & media',
+        keywords: 'ubuntu mint fedora arch cachyos debian opensuse bazzite pop distro drivers setup guide',
+        summary:
+            'A step-by-step Linux guide: picking a distro, BIOS settings, installing, drivers, apps, tweaks and backups, with commands matched to your distro and hardware.',
+        feature: 'Linux install, driver, tweak and cleanup guide',
+        icon: '<rect x="3" y="4" width="18" height="16" rx="2"></rect><polyline points="7 9 10 12 7 15"></polyline><line x1="13" y1="15" x2="17" y2="15"></line>'
+    },
+    {
         id: 'windows-optimization',
         name: 'Windows Optimization',
         group: 'System & media',

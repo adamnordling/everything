@@ -15,6 +15,7 @@ type Mount = (panel: HTMLElement) => void;
 const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<Mount>> = {
     about: () => import('../tools/about/index').then(m => m.initAbout),
     'yt-dlp-command-builder': () => import('../tools/ytDlpCommandBuilder/index').then(m => m.initYtDlpCommandBuilder),
+    'linux-optimization': () => import('../tools/linuxOptimization/index').then(m => m.initLinuxOptimization),
     'windows-optimization': () => import('../tools/windowsOptimization/index').then(m => m.initWindowsOptimization),
     'project-scaffolder': () => import('../tools/projectScaffolder/index').then(m => m.initProjectScaffolder),
     'coding-flashcards': () => import('../tools/codingFlashcards/index').then(m => m.initCodingFlashcards),

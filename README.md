@@ -202,3 +202,6 @@ Prettier/eslint för css? 12px grejen? Beavercheck? Bättre sidor än beaverchec
 Kolla ihaveadhd claude MD, Fixa din claude md
 Ctx7 npx vs find docs?
 Import json ska funka med copy paste, dynamic ska funka för vissa bara sen inte röra andra men kan ha errors med!
+
+
+Remember your computer tool > what app u use? > settings, appdata, all that good stuff

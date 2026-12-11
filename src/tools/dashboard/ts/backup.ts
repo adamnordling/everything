@@ -44,6 +44,7 @@ const GROUPS: BackupGroup[] = [
     { label: toolName('random-picker'), desc: 'Saved choices', keys: ['everything:random-picker:v1'] },
     { label: toolName('timer-stopwatch'), desc: 'Timer preferences', keys: ['everything:timer-stopwatch:v1'] },
     { label: toolName('text-tools'), desc: 'Tool preferences', keys: ['everything:text-tools:v1'] },
+    { label: toolName('linux-optimization'), desc: 'Setup choices', keys: ['everything:linux-optimization:v1'] },
     { label: toolName('windows-optimization'), desc: 'Hardware profile', keys: ['everything:windows-optimization:v1'] },
     {
         label: toolName('project-scaffolder'),
