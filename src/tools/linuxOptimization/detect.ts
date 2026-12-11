@@ -25,7 +25,7 @@ case "$disk" in
 esac
 case "$(cat $d/chassis_type 2>/dev/null)" in 8|9|10|11|12|14|30|31|32) form=Laptop ;; *) form=Desktop ;; esac
 if [ -d /sys/firmware/efi ]; then fw=UEFI; else fw=Legacy; fi
-out="DISTRO: $ID | LIKE: $ID_LIKE | OS: $PRETTY_NAME | KERNEL: $(uname -r)"
+out="DISTRO: $ID | VARIANT: $VARIANT_ID | LIKE: $ID_LIKE | OS: $PRETTY_NAME | KERNEL: $(uname -r)"
 out="$out | DESKTOP: $XDG_CURRENT_DESKTOP | SESSION: $XDG_SESSION_TYPE | FORM: $form"
 out="$out | MODEL: $(cat $d/sys_vendor $d/product_name 2>/dev/null | paste -sd" " - | clean)"
 out="$out | MOBO: $(cat $d/board_vendor $d/board_name 2>/dev/null | paste -sd" " - | clean)"
@@ -89,7 +89,9 @@ const IDS: Record<string, DistroId> = {
 };
 
 /** Derivatives such as Zorin name their parent in ID_LIKE. */
-export function classifyDistro(id: string, like: string): DistroId | 'unknown' {
+export function classifyDistro(id: string, like: string, variant = ''): DistroId | 'unknown' {
+    // Fedora’s image-based editions share its ID but not its commands
+    if (variant === 'silverblue' || variant === 'kinoite') return 'silverblue';
     for (const name of [id, ...like.split(' ')]) {
         const found = IDS[name.toLowerCase()];
         if (found) return found;
@@ -142,7 +144,7 @@ export function parseScan(raw: string, current: Profile): Profile | null {
         updates: current.updates,
         dualboot: current.dualboot,
         // The Windows scan names no distro or desktop, so a chosen target is kept
-        distro: DISTRO ? classifyDistro(DISTRO, scan['LIKE'] ?? '') : current.distro,
+        distro: DISTRO ? classifyDistro(DISTRO, scan['LIKE'] ?? '', scan['VARIANT']) : current.distro,
         desktop: DISTRO ? classifyDesktop(scan['DESKTOP'] ?? '') : current.desktop,
         form: FORM.toLowerCase() === 'laptop' ? 'laptop' : 'desktop',
         cpu: /amd/i.test(CPU) ? 'amd' : /intel/i.test(CPU) ? 'intel' : 'unknown',

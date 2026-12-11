@@ -93,7 +93,10 @@ export const LABELS: Record<Field, string> = {
 };
 
 export const FIELDS: Record<Field, Array<[value: string, label: string]>> = {
-    distro: [['unknown', 'Not installed yet'], ...Object.entries(DISTROS).map(([id, d]): [string, string] => [id, d.name])],
+    distro: [
+        ['unknown', 'Not installed yet'],
+        ...Object.entries(DISTROS).map(([id, d]): [string, string] => [id, d.name])
+    ],
     desktop: [
         ['unknown', 'Not set'],
         ['gnome', 'GNOME'],
@@ -210,7 +213,8 @@ function weighHardware(id: DistroId, p: Profile, weigh: (points: number, reason:
         if (d.family === 'pacman') weigh(-3, 'Your NVIDIA card needs a driver from the AUR here');
     }
     if (p.gpu === 'nvidia-new') {
-        if (['pop', 'bazzite', 'nobara', 'cachyos', 'garuda'].includes(id)) weigh(2, 'Sets up your NVIDIA driver for you');
+        if (['pop', 'bazzite', 'nobara', 'cachyos', 'garuda'].includes(id))
+            weigh(2, 'Sets up your NVIDIA driver for you');
         if (d.nvidia === 'debian') weigh(-3, 'Its NVIDIA driver is too old for the newest cards');
     }
 
@@ -218,15 +222,17 @@ function weighHardware(id: DistroId, p: Profile, weigh: (points: number, reason:
         if (d.light) weigh(5, 'Light enough for your hardware');
         else weigh(d.heavy ? -10 : -4, 'Heavy for an old or low-memory PC');
     } else if (strongPc) {
-        if (['cachyos', 'nobara', 'bazzite', 'garuda'].includes(id)) weigh(2, 'Makes good use of your powerful hardware');
+        if (['cachyos', 'nobara', 'bazzite', 'garuda'].includes(id))
+            weigh(2, 'Makes good use of your powerful hardware');
         if (d.fit['old-pc'] === 3 && !d.fit.server) weigh(-3, 'Built for much weaker PCs than yours');
     }
     if (p.ram === 8 && d.heavy) weigh(-2, 'Tight with your amount of memory');
     if (p.disk === 'hdd' && (d.heavy || d.family === 'atomic')) weigh(-3, 'Slow on a hard drive');
     if (oldCpu && d.heavy) weigh(-3, 'Demanding for your older processor');
-    if (p.scan['SECUREBOOT']?.includes('enabled') && d.secureBootOff) weigh(-1, 'Needs Secure Boot turned off');
+    if (/enabled|^on$/i.test(p.scan['SECUREBOOT'] ?? '') && d.secureBootOff) weigh(-1, 'Needs Secure Boot turned off');
 
-    if (id === 'qubes' && p.ram > 0 && p.ram < 16) return 'Qubes runs many virtual machines and needs about 16 GB of memory.';
+    if (id === 'qubes' && p.ram > 0 && p.ram < 16)
+        return 'Qubes runs many virtual machines and needs about 16 GB of memory.';
     if (p.ram === 4 && d.heavy) return 'This will struggle badly with 4 GB of memory or less.';
     if (cpu === 'amd-old' && d.lineage === 'rhel') return 'Current releases may not start on a processor this old.';
     return '';

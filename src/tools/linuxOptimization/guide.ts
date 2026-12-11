@@ -2,6 +2,7 @@
 import { escapeHtml as esc } from '../../core/dom';
 import { command, link, list, note, search, step, undo, warn } from '../windowsOptimization/ui';
 import { type Family, type Profile, DISTROS, familyOf, isNvidia, targetDistro } from './data';
+import { NOTES } from './tips';
 
 /** One command per package family; null where that family needs nothing. */
 type PerFamily = Record<Exclude<Family, 'other'>, string | null>;
@@ -22,10 +23,14 @@ const perFamily = (p: Profile, cmds: PerFamily, otherwise = ''): string => {
     return cmd ? terminal(p, cmd) : otherwise && note(otherwise);
 };
 
-const install = (p: Profile, packages: Packages): string => {
+/** `other` holds the package names for distros outside the common families, where they have an install command. */
+const install = (p: Profile, packages: Packages, other = ''): string => {
     const family = familyOf(p);
     if (family === 'atomic') return '';
-    if (family === 'other') return ownDocs(p);
+    if (family === 'other') {
+        const verb = NOTES[targetDistro(p)].install;
+        return verb && other ? terminal(p, `${verb} ${other}`) : ownDocs(p);
+    }
     const verb = {
         apt: 'sudo apt install',
         dnf: 'sudo dnf install',
@@ -34,6 +39,16 @@ const install = (p: Profile, packages: Packages): string => {
     };
     return terminal(p, `${verb[family]} ${packages[family]}`);
 };
+
+/** Why the generic steps are left out, for the two systems they would harm or not fit. */
+function special(p: Profile): string {
+    const id = targetDistro(p);
+    if (id !== 'tails' && id !== 'qubes') return '';
+    return step(
+        `Follow ${DISTROS[id].name}’s own guide`,
+        `${note(id === 'tails' ? 'Tails runs from the USB stick and is not meant to be installed or customised.' : 'Qubes manages drivers, apps and updates its own way; generic commands can weaken its isolation.')}${ownDocs(p)}`
+    );
+}
 
 export function renderAdvisories(p: Profile): string {
     const alerts: string[] = [];
@@ -53,7 +68,9 @@ export function renderAdvisories(p: Profile): string {
         );
     }
     if (p.gpu === 'unknown') {
-        alerts.push(warn('<strong>Graphics not set.</strong> Run the scan or choose it to see the right driver.', 'info'));
+        alerts.push(
+            warn('<strong>Graphics not set.</strong> Run the scan or choose it to see the right driver.', 'info')
+        );
     }
     if (p.gpu === 'nvidia-old') {
         alerts.push(
@@ -133,18 +150,20 @@ export function renderPrepare(p: Profile): string {
 export function renderFirmware(p: Profile): string {
     const machine = (p.form === 'laptop' ? p.scan['MODEL'] : p.scan['MOBO']) ?? p.scan['MODEL'] ?? '';
     const secureBootOff = DISTROS[targetDistro(p)].secureBootOff;
+    const reboot = DISTROS[targetDistro(p)].noSystemd
+        ? ''
+        : `${note('Or run this from a working Linux:')}${command('Terminal · restarts the PC immediately', 'systemctl reboot --firmware-setup')}`;
     return [
         step(
             'Open the firmware (BIOS) settings',
-            `${note('Tap <kbd>Del</kbd> or <kbd>F2</kbd> while the PC starts, or run this from a working Linux:')}
-            ${command('Terminal · restarts the PC immediately', 'systemctl reboot --firmware-setup')}`
+            `${note('Tap <kbd>Del</kbd> or <kbd>F2</kbd> while the PC starts; some laptops use another key.')}${reboot}`
         ),
         step(
             'Settings to check',
             list([
                 'Boot mode <strong>UEFI</strong>, with CSM / Legacy off.',
                 secureBootOff
-                    ? 'Secure Boot <strong>off</strong>: this distro’s installer will not start with it on.'
+                    ? 'Secure Boot <strong>off</strong> to install: this distro’s installer will not start with it on. It can be set up afterwards.'
                     : 'Secure Boot can stay <strong>on</strong>. If a third-party driver fails to load afterwards, see the graphics step.',
                 'Storage mode <strong>AHCI</strong>, not RAID or Intel VMD, or the installer may not see the drive. With Windows installed, switch Windows to Safe Mode once before changing this.',
                 'Fast Boot <strong>off</strong>, so the USB stick and boot menu are reachable.',
@@ -164,6 +183,8 @@ export function renderFirmware(p: Profile): string {
 }
 
 export function renderInstall(p: Profile): string {
+    const own = special(p);
+    if (own) return own;
     const id = targetDistro(p);
     const filesystem = DISTROS[id].btrfs
         ? 'Keep the default <strong>Btrfs</strong>: it makes snapshots and compression possible.'
@@ -215,9 +236,13 @@ function nvidiaSteps(p: Profile): string {
         case 'ubuntu':
             return cmd('sudo ubuntu-drivers install', 'Restart afterwards.');
         case 'mint':
-            return say('Open <strong>Driver Manager</strong>, choose the recommended <code>nvidia-driver</code> and restart.');
+            return say(
+                'Open <strong>Driver Manager</strong>, choose the recommended <code>nvidia-driver</code> and restart.'
+            );
         case 'pop':
-            return say('The NVIDIA image includes it. Otherwise install <code>system76-driver-nvidia</code> and restart.');
+            return say(
+                'The NVIDIA image includes it. Otherwise install <code>system76-driver-nvidia</code> and restart.'
+            );
         case 'debian':
             return step(
                 title,
@@ -235,7 +260,9 @@ function nvidiaSteps(p: Profile): string {
                 ${terminal(p, 'sudo dnf install kmodtool akmods mokutil openssl\nsudo kmodgenca -a\nsudo mokutil --import /etc/pki/akmods/certs/public_key.der', 'Secure Boot key')}`
             );
         case 'nobara':
-            return say('The NVIDIA image includes it. Otherwise use Nobara’s <strong>Driver Manager</strong> and restart.');
+            return say(
+                'The NVIDIA image includes it. Otherwise use Nobara’s <strong>Driver Manager</strong> and restart.'
+            );
         case 'bazzite':
             return say(
                 'The driver is part of the NVIDIA image. With Secure Boot on, enrol the key at the blue screen on first boot; the password is <code>universalblue</code>.'
@@ -252,16 +279,22 @@ function nvidiaSteps(p: Profile): string {
         case 'manjaro':
             return cmd('sudo mhwd -a pci nonfree 0300', 'Restart afterwards.');
         case 'garuda':
-            return say('Open <strong>Garuda Rani</strong> or the Setup Assistant and let it install the NVIDIA driver.');
+            return say(
+                'Open <strong>Garuda Rani</strong> or the Setup Assistant and let it install the NVIDIA driver.'
+            );
         case 'cachyos':
             return cmd('sudo chwd -a', 'CachyOS usually does this during installation; this repeats the detection.');
         case 'tumbleweed':
-            return cmd(
-                'sudo zypper install openSUSE-repos-Tumbleweed-NVIDIA\nsudo zypper refresh\nsudo zypper install-new-recommends'
-            );
         case 'leap':
+            if (older) {
+                return step(
+                    title,
+                    `${note('The automatic choice can pick the open driver, which does not work on GTX 10 and older cards. Follow the guide and install the <strong>G06</strong> driver.')}
+                    <div class="links-action-bar">${link('openSUSE NVIDIA guide', 'https://en.opensuse.org/SDB:NVIDIA_drivers')}</div>`
+                );
+            }
             return cmd(
-                'sudo zypper install openSUSE-repos-Leap-NVIDIA\nsudo zypper refresh\nsudo zypper install-new-recommends'
+                `sudo zypper install openSUSE-repos-${DISTROS[targetDistro(p)].nvidia === 'leap' ? 'Leap' : 'Tumbleweed'}-NVIDIA\nsudo zypper refresh\nsudo zypper install-new-recommends`
             );
         case 'docs':
             return step(title, ownDocs(p));
@@ -278,9 +311,13 @@ function videoSteps(p: Profile): string {
                   ? `sudo apt install ${intel ? 'intel-media-va-driver-non-free' : 'mesa-va-drivers'} vainfo`
                   : 'sudo apt install ubuntu-restricted-extras vainfo',
         dnf: `sudo dnf swap ffmpeg-free ffmpeg --allowerasing\n${
-            intel ? 'sudo dnf install intel-media-driver' : 'sudo dnf swap mesa-va-drivers mesa-va-drivers-freeworld'
+            isNvidia(p.gpu)
+                ? 'sudo dnf install libva-nvidia-driver'
+                : intel
+                  ? 'sudo dnf install intel-media-driver'
+                  : 'sudo dnf install mesa-va-drivers-freeworld --allowerasing'
         }`,
-        pacman: `sudo pacman -S --needed ffmpeg ${intel ? 'intel-media-driver' : 'libva-utils'}`,
+        pacman: `sudo pacman -S --needed ffmpeg ${intel ? 'intel-media-driver libva-utils' : isNvidia(p.gpu) ? 'libva-nvidia-driver libva-utils' : 'libva-utils'}`,
         zypper: 'sudo zypper install opi\nopi codecs',
         atomic: null
     };
@@ -294,6 +331,8 @@ function videoSteps(p: Profile): string {
 }
 
 export function renderDrivers(p: Profile): string {
+    const own = special(p);
+    if (own) return own;
     const family = familyOf(p);
     const id = targetDistro(p);
     const sources: PerFamily = {
@@ -347,17 +386,17 @@ export function renderDrivers(p: Profile): string {
         ? step(
               'Broadcom Wi-Fi',
               `${note('This adapter often needs an extra driver. Connect by cable or phone tethering first.')}
-              ${install(p, { apt: 'bcmwl-kernel-source', dnf: 'broadcom-wl', pacman: 'broadcom-wl-dkms', zypper: 'broadcom-wl' })}`
+              ${install(p, { apt: DISTROS[id].nvidia === 'debian' ? 'broadcom-sta-dkms' : 'bcmwl-kernel-source', dnf: 'broadcom-wl', pacman: 'broadcom-wl-dkms', zypper: 'broadcom-wl' })}`
           )
         : '';
 
     return [
-        step(
-            'Update everything',
-            `${updating}${note('Restart if the kernel or graphics driver changed.')}`
-        ),
+        step('Update everything', `${updating}${note('Restart if the kernel or graphics driver changed.')}`),
         id === 'fedora' &&
-            step('Add RPM Fusion', `${note('Holds the drivers and codecs Fedora cannot ship.')}${perFamily(p, sources)}`),
+            step(
+                'Add RPM Fusion',
+                `${note('Holds the drivers and codecs Fedora cannot ship.')}${perFamily(p, sources)}`
+            ),
         microcode,
         graphics,
         videoSteps(p),
@@ -374,6 +413,8 @@ export function renderDrivers(p: Profile): string {
 }
 
 export function renderApps(p: Profile): string {
+    const own = special(p);
+    if (own) return own;
     const family = familyOf(p);
     const id = targetDistro(p);
     const flathub = 'flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo';
@@ -393,19 +434,23 @@ export function renderApps(p: Profile): string {
             preinstalled
                 ? note('Already set up: search for apps in the software centre.')
                 : `${note('One app store that works the same on every distro.')}
-                  ${install(p, { apt: 'flatpak', dnf: 'flatpak', pacman: 'flatpak', zypper: 'flatpak' })}
-                  ${family === 'other' ? '' : terminal(p, flathub)}`
+                  ${install(p, { apt: 'flatpak', dnf: 'flatpak', pacman: 'flatpak', zypper: 'flatpak' }, 'flatpak')}
+                  ${terminal(p, flathub)}`
         ),
         p.uses.includes('gaming') &&
             step(
                 'Gaming',
                 `${family === 'pacman' ? note('Enable the <code>multilib</code> repository in <code>/etc/pacman.conf</code> first (CachyOS has it on).') : ''}
                 ${family === 'dnf' ? note('Steam comes from RPM Fusion.') : ''}
+                ${DISTROS[id].nvidia === 'debian' ? `${note('Steam needs the <code>contrib</code> component and 32-bit packages enabled first:')}${terminal(p, 'sudo dpkg --add-architecture i386\nsudo apt update')}` : ''}
                 ${perFamily(p, steam, id === 'bazzite' ? 'Steam is already installed.' : 'Install Steam from Flathub in the software centre.')}
                 ${list([
                     'Steam ➔ Settings ➔ Compatibility: enable Proton for all titles.',
                     'Check ProtonDB before buying. Some anti-cheat games do not run on Linux at all.',
-                    '<strong>GameMode</strong> and <strong>MangoHud</strong>: add <code>gamemoderun mangohud %command%</code> to a game’s launch options.'
+                    '<strong>GameMode</strong> and <strong>MangoHud</strong>: add <code>gamemoderun mangohud %command%</code> to a game’s launch options.',
+                    'Keep the Steam library on a Linux drive. Games on a Windows (NTFS) partition often fail to start.',
+                    'If a game misbehaves, try Proton-GE, installed with ProtonUp-Qt from Flathub.',
+                    'Let Steam finish shader pre-caching; it prevents stutter.'
                 ])}
                 ${install(p, { apt: 'gamemode mangohud', dnf: 'gamemode mangohud', pacman: 'gamemode mangohud', zypper: 'gamemode mangohud' })}
                 <div class="links-action-bar">${link('ProtonDB', 'https://www.protondb.com/')}${link('Heroic (Epic, GOG)', 'https://heroicgameslauncher.com/')}</div>`
@@ -413,19 +458,105 @@ export function renderApps(p: Profile): string {
         p.uses.includes('dev') &&
             step(
                 'Programming basics',
-                family === 'atomic'
-                    ? note('Use a container so the system stays clean: <code>toolbox create</code> or <code>distrobox create</code>.')
-                    : install(p, {
-                          apt: 'git curl build-essential',
-                          dnf: 'git curl gcc-c++ make',
-                          pacman: 'git curl base-devel',
-                          zypper: 'git curl gcc-c++ make'
-                      })
+                `${terminal(p, 'git config --global init.defaultBranch main\nssh-keygen -t ed25519')}
+                ${note('Set your Git name and email, and manage language versions with a tool such as <code>mise</code> instead of system packages.')}
+                ${
+                    family === 'atomic'
+                        ? note(
+                              'Use a container so the system stays clean: <code>toolbox create</code> or <code>distrobox create</code>.'
+                          )
+                        : install(
+                              p,
+                              {
+                                  apt: 'git curl build-essential',
+                                  dnf: 'git curl gcc-c++ make',
+                                  pacman: 'git curl base-devel',
+                                  zypper: 'git curl gcc-c++ make'
+                              },
+                              'git curl'
+                          )
+                }`
+            ),
+        p.uses.includes('everyday') &&
+            step(
+                'Office and everyday',
+                `${list([
+                    'OnlyOffice handles Microsoft files most faithfully; LibreOffice has more features.',
+                    'Documents looking wrong? Install the fonts they use, or ask for PDF.'
+                ])}
+                ${terminal(p, 'flatpak install flathub org.onlyoffice.desktopeditors org.mozilla.Thunderbird')}`
+            ),
+        p.uses.includes('audio') &&
+            step(
+                'Music and audio',
+                `${list([
+                    'PipeWire is the modern audio system and also runs JACK apps; check you are using it.',
+                    'Set the interface to 48 kHz, and lower the buffer only until crackles start.',
+                    '<code>pw-top</code> shows the buffer size and which app causes dropouts.',
+                    'Windows VST plugins can sometimes run through <strong>yabridge</strong>.'
+                ])}
+                ${terminal(p, 'flatpak install flathub org.ardour.Ardour org.audacityteam.Audacity')}`
+            ),
+        p.uses.includes('creative') &&
+            step(
+                'Video, photo and design',
+                `${note(isNvidia(p.gpu) ? 'Install the NVIDIA driver first: editing and rendering depend on it.' : 'Hardware video support (see drivers above) makes editing much smoother.')}
+                ${terminal(p, 'flatpak install flathub org.kde.kdenlive org.gimp.GIMP org.kde.krita org.inkscape.Inkscape org.blender.Blender com.obsproject.Studio')}`
+            ),
+        p.uses.includes('server') &&
+            step(
+                'Server basics',
+                `${list([
+                    'Use SSH keys, then turn off password sign-in in <code>/etc/ssh/sshd_config</code>.',
+                    'Open only the ports you use, and do not expose admin pages to the internet; a VPN such as WireGuard is safer.',
+                    'Turn on automatic security updates.',
+                    'Run services in containers (Podman or Docker) so they are easy to move and undo.'
+                ])}
+                ${command('On the computer you connect from', 'ssh-keygen -t ed25519\nssh-copy-id user@server')}`
+            ),
+        p.uses.includes('privacy') &&
+            step(
+                'Privacy',
+                `${list([
+                    'Use Firefox with <strong>uBlock Origin</strong>.',
+                    'Use a password manager and two-factor sign-in.',
+                    'Check app permissions with Flatseal, and turn off crash and usage reporting in settings.',
+                    'Full disk encryption protects a lost or stolen computer.'
+                ])}
+                ${terminal(p, 'flatpak install flathub org.keepassxc.KeePassXC com.github.tchx84.Flatseal')}`
+            ),
+        p.uses.includes('security') &&
+            step(
+                'Security testing',
+                list([
+                    'Only test systems you own or have written permission for.',
+                    'Practise on intentionally vulnerable labs such as Hack The Box or TryHackMe.',
+                    'Keep tools in a virtual machine and your personal files out of it.'
+                ])
+            ),
+        p.uses.includes('learn') &&
+            step(
+                'Learning your way around',
+                list([
+                    '<code>man</code> followed by a command name explains it; <code>--help</code> is the short version.',
+                    '<kbd>Tab</kbd> completes names and <kbd>Ctrl</kbd>+<kbd>R</kbd> searches your command history.',
+                    'Experiment in a virtual machine, with a snapshot to return to.'
+                ])
+            ),
+        (p.uses.includes('old-pc') || p.ram === 4) &&
+            step(
+                'Getting the most from an old PC',
+                list([
+                    'Fit an SSD and more memory if you can; no setting matches them.',
+                    'Use one browser, few extensions and few tabs, with uBlock Origin to cut heavy pages.',
+                    'Switch off desktop animations and effects.',
+                    'Prefer native apps over web apps and Electron apps.'
+                ])
             ),
         step(
             'Useful apps',
             `${note('All on Flathub:')}
-            ${terminal(p, 'flatpak install flathub org.videolan.VLC org.onlyoffice.desktopeditors com.github.tchx84.Flatseal')}
+            ${terminal(p, 'flatpak install flathub org.videolan.VLC com.github.tchx84.Flatseal')}
             ${note('Flatseal controls what each Flatpak app is allowed to access.')}`
         )
     ]
@@ -433,11 +564,41 @@ export function renderApps(p: Profile): string {
         .join('');
 }
 
+function firewallSteps(p: Profile): string {
+    const id = targetDistro(p);
+    const family = familyOf(p);
+    const check = (text: string, cmd: string): string => `${note(text)}${terminal(p, cmd)}`;
+    const sshNote =
+        'Blocks incoming connections. If you reach this PC over SSH, allow it first: <code>sudo ufw allow ssh</code>.';
+
+    if (id === 'nixos')
+        return note(
+            'The firewall is on by default. Open ports with <code>networking.firewall</code> in your configuration.'
+        );
+    if (id === 'tails' || id === 'qubes') return note('A strict firewall is built in. Leave it as it is.');
+    if (id === 'cachyos') return check('ufw is already on. Check it:', 'sudo ufw status');
+    if (id === 'void') {
+        return check(sshNote, 'sudo xbps-install -S ufw\nsudo ln -s /etc/sv/ufw /var/service/\nsudo ufw enable');
+    }
+    if (id === 'alpine') return check(sshNote, 'doas apk add ufw\ndoas ufw enable\ndoas rc-update add ufw');
+    if (id === 'endeavouros' || id === 'rocky' || id === 'alma' || ['dnf', 'zypper', 'atomic'].includes(family)) {
+        return check('firewalld is on by default here. Check it:', 'sudo firewall-cmd --state');
+    }
+    if (family === 'other' || DISTROS[id].noSystemd) return ownDocs(p);
+    return `${note(sshNote)}
+        ${install(p, { apt: 'ufw', dnf: 'ufw', pacman: 'ufw', zypper: 'ufw' })}
+        ${terminal(p, 'sudo systemctl enable --now ufw\nsudo ufw enable')}
+        ${undo('Turns the firewall off.', 'sudo ufw disable')}`;
+}
+
 export function renderTweaks(p: Profile): string {
+    const own = special(p);
+    if (own) return `${step(`Tips for ${DISTROS[targetDistro(p)].name}`, list(NOTES[targetDistro(p)].tips))}${own}`;
     const family = familyOf(p);
     const id = targetDistro(p);
-    const steps: string[] = [];
+    const steps: string[] = [step(`Tips for ${DISTROS[id].name}`, list(NOTES[id].tips))];
 
+    const { zram: hasZram, noSystemd } = DISTROS[id];
     if (p.disk !== 'hdd' && !noSystemd) {
         steps.push(
             step(
@@ -449,7 +610,11 @@ export function renderTweaks(p: Profile): string {
         );
     }
 
-    const { zram: hasZram, noSystemd } = DISTROS[id];
+    if (p.disk !== 'hdd' && noSystemd) {
+        steps.push(
+            step('SSD trim', `${note('Run this about once a week, or schedule it.')}${terminal(p, 'sudo fstrim -av')}`)
+        );
+    }
     if (!hasZram && !noSystemd && family !== 'other' && p.ram > 0 && p.ram <= 16) {
         const pkg = family === 'apt' ? 'systemd-zram-generator' : 'zram-generator';
         steps.push(
@@ -463,20 +628,7 @@ export function renderTweaks(p: Profile): string {
         );
     }
 
-    const ufw = family === 'apt' || family === 'pacman';
-    steps.push(
-        step(
-            'Firewall',
-            noSystemd || family === 'other'
-                ? ownDocs(p)
-                : ufw
-                ? `${note('Blocks incoming connections. If you reach this PC over SSH, run <code>sudo ufw allow ssh</code> first.')}
-                  ${install(p, { apt: 'ufw', dnf: 'ufw', pacman: 'ufw', zypper: 'ufw' })}
-                  ${terminal(p, 'sudo systemctl enable --now ufw\nsudo ufw enable')}
-                  ${undo('Turns the firewall off.', 'sudo ufw disable')}`
-                : `${note('firewalld is on by default here. Check it:')}${terminal(p, 'sudo firewall-cmd --state')}`
-        )
-    );
+    steps.push(step('Firewall', firewallSteps(p)));
 
     if (noSystemd) {
         steps.push(
@@ -485,33 +637,33 @@ export function renderTweaks(p: Profile): string {
                 `${note('This system does not use systemd by default, so most service commands online do not apply.')}${ownDocs(p)}`
             )
         );
-    } else steps.push(
-        step(
-            'Slow startup',
-            `${note('Find what takes the time. Disable only services you recognise and do not use.')}
+    } else
+        steps.push(
+            step(
+                'Slow startup',
+                `${note('Find what takes the time. Disable only services you recognise and do not use.')}
             ${terminal(p, 'systemd-analyze\nsystemd-analyze blame | head -n 15')}
             ${note('Common candidates: <code>NetworkManager-wait-online.service</code> (not needed unless a service waits for the network) and Bluetooth on a PC without it.')}
             ${terminal(p, 'sudo systemctl disable NetworkManager-wait-online.service')}
             ${undo('Turns the service back on.', 'sudo systemctl enable NetworkManager-wait-online.service')}`
-        )
-    );
+            )
+        );
 
     if (p.form === 'laptop') {
         steps.push(
             step(
                 'Battery life',
-                `${list([
+                list([
                     'Use the power mode switch in the desktop’s quick settings: Power Saver on battery.',
                     'Lower the screen brightness and refresh rate; they matter more than any tweak.',
                     'Only one power manager at a time: do not add TLP while power-profiles-daemon is running.',
                     'Set a charge limit in the power or firmware settings if your laptop offers one.'
-                ])}
-                ${terminal(p, 'powerprofilesctl')}`
+                ])
             )
         );
     }
 
-    if (p.dualboot === 'yes') {
+    if (p.dualboot === 'yes' && !noSystemd) {
         steps.push(
             step(
                 'Clock wrong after switching to Windows',
@@ -564,10 +716,13 @@ export function renderDesktop(p: Profile): string {
         other: ['Check the startup applications list and remove what you do not use.'],
         unknown: ['Choose your desktop environment above for settings specific to it.']
     };
-    return step('Settings worth changing', list([...shared, ...specific[p.desktop]]));
+    const desktop = p.desktop === 'unknown' ? NOTES[targetDistro(p)].desktop : p.desktop;
+    return step('Settings worth changing', list([...shared, ...specific[desktop]]));
 }
 
 export function renderCleanup(p: Profile): string {
+    const own = special(p);
+    if (own) return own;
     const clean: PerFamily = {
         apt: 'sudo apt autoremove --purge\nsudo apt clean',
         dnf: 'sudo dnf autoremove\nsudo dnf clean all',
@@ -575,18 +730,26 @@ export function renderCleanup(p: Profile): string {
         zypper: 'sudo zypper clean --all',
         atomic: 'rpm-ostree cleanup -m'
     };
+    const ownClean = NOTES[targetDistro(p)].clean;
     return [
         step(
             'Package leftovers',
-            `${note('Read the list a command proposes before confirming it.')}${perFamily(p, clean)}`
+            `${note('Read the list a command proposes before confirming it.')}${ownClean ? terminal(p, ownClean) : perFamily(p, clean)}`
         ),
         step(
             'Unused Flatpak runtimes and old logs',
-            terminal(p, DISTROS[targetDistro(p)].noSystemd ? 'flatpak uninstall --unused' : 'flatpak uninstall --unused\nsudo journalctl --vacuum-size=200M')
+            terminal(
+                p,
+                DISTROS[targetDistro(p)].noSystemd
+                    ? 'flatpak uninstall --unused'
+                    : 'flatpak uninstall --unused\nsudo journalctl --vacuum-size=200M'
+            )
         ),
         step(
             'See what fills the drive',
-            note('Open <strong>Disk Usage Analyzer</strong> (GNOME) or <strong>Filelight</strong> (KDE) before deleting anything.')
+            note(
+                'Open <strong>Disk Usage Analyzer</strong> (GNOME) or <strong>Filelight</strong> (KDE) before deleting anything.'
+            )
         )
     ].join('');
 }
@@ -602,6 +765,14 @@ export function renderFinish(p: Profile): string {
         );
     } else if (id === 'silverblue') {
         snapshots = `${note('The previous system is kept automatically. To go back after a bad update:')}${terminal(p, 'rpm-ostree rollback')}`;
+    } else if (id === 'garuda') {
+        snapshots = note(
+            'Snapshots are already on. Pick one in the boot menu, then restore it with <strong>Btrfs Assistant</strong>.'
+        );
+    } else if (id === 'nixos') {
+        snapshots = `${note('Every rebuild is a generation you can boot. To go back:')}${terminal(p, 'sudo nixos-rebuild switch --rollback')}`;
+    } else if (id === 'mx') {
+        snapshots = note('Use <strong>MX Snapshot</strong> to save the whole system as a bootable ISO.');
     } else if (DISTROS[id].family === 'other') {
         snapshots = ownDocs(p);
     } else if (id === 'fedora') {

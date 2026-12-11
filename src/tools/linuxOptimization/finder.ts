@@ -1,6 +1,17 @@
 // "Find your distro": what the user does and knows, then every distro ranked for them.
 import { link, note, warn } from '../windowsOptimization/ui';
-import { type Match, type Profile, type Use, DISTROS, EXPERIENCE, LOOKS, UPDATES, USES, isNvidia, rankDistros } from './data';
+import {
+    type Match,
+    type Profile,
+    type Use,
+    DISTROS,
+    EXPERIENCE,
+    LOOKS,
+    UPDATES,
+    USES,
+    isNvidia,
+    rankDistros
+} from './data';
 import { classifyDistro } from './detect';
 import { LOGO_PATHS } from './logos';
 
@@ -10,22 +21,28 @@ let shown = STEP;
 
 /** Things worth knowing before switching, per use. */
 const CAVEATS: Partial<Record<Use, string>> = {
-    everyday: '<strong>Office:</strong> Microsoft Office does not install on Linux. Use it in the browser, or OnlyOffice or LibreOffice. Some banking or ID apps are Windows-only.',
-    gaming: '<strong>Anti-cheat:</strong> games with kernel-level anti-cheat do not run on any distro, including Valorant and League of Legends (Vanguard), Fortnite, recent Call of Duty and Battlefield, and FACEIT. Keep Windows for those. Check others on ProtonDB and areweanticheatyet.com.',
+    everyday:
+        '<strong>Office:</strong> Microsoft Office does not install on Linux. Use it in the browser, or OnlyOffice or LibreOffice. Some banking or ID apps are Windows-only.',
+    gaming: '<strong>Anti-cheat:</strong> games with kernel-level anti-cheat mostly do not run on Linux, including Valorant and League of Legends (Vanguard), recent Call of Duty and Battlefield, and FACEIT. Fortnite arrived as a beta in December 2026: it needs Secure Boot, is verified on Ubuntu, Fedora, Bazzite and CachyOS, and does not run on Steam Deck. Check areweanticheatyet.com before switching.',
     dev: '<strong>Programming:</strong> Visual Studio does not run on Linux (VS Code and Rider do), and building iOS apps still needs a Mac.',
     audio: '<strong>Audio:</strong> check that your interface, DAW and plugins support Linux. Ableton Live, FL Studio and many VST plugins have no Linux version.',
-    creative: '<strong>Creative work:</strong> Adobe and Affinity apps do not run natively. DaVinci Resolve (fussy about drivers), Kdenlive, GIMP, Krita and Inkscape do.',
+    creative:
+        '<strong>Creative work:</strong> Adobe and Affinity apps do not run natively. DaVinci Resolve (fussy about drivers), Kdenlive, GIMP, Krita and Inkscape do.',
     server: '<strong>Servers:</strong> pick a fixed release over a rolling one, and set up automatic security updates and backups.',
-    privacy: '<strong>Privacy:</strong> no distro makes you anonymous by itself. For anonymity start Tails from a USB stick.',
+    privacy:
+        '<strong>Privacy:</strong> no distro makes you anonymous by itself. For anonymity start Tails from a USB stick.',
     security: '<strong>Security testing:</strong> only test systems you own or have written permission to test.',
     learn: '<strong>Learning:</strong> try the hard ones in a virtual machine first, so a mistake costs nothing.',
-    'old-pc': '<strong>Old PCs:</strong> a light distro helps, but modern websites are still heavy. An SSD and more memory matter most.'
+    'old-pc':
+        '<strong>Old PCs:</strong> a light distro helps, but modern websites are still heavy. An SSD and more memory matter most.'
 };
 
 function warnings(p: Profile): string {
     const list = p.uses.map(u => CAVEATS[u]).filter((c): c is string => Boolean(c));
     if (isNvidia(p.gpu) && p.hybrid) {
-        list.push('<strong>Laptop graphics:</strong> switching between two graphics chips can need extra setup and costs battery life.');
+        list.push(
+            '<strong>Laptop graphics:</strong> switching between two graphics chips can need extra setup and costs battery life.'
+        );
     }
     if (p.dualboot === 'yes') {
         list.push('<strong>Dual boot:</strong> back up first, and keep your BitLocker recovery key at hand.');
@@ -36,7 +53,12 @@ function warnings(p: Profile): string {
 const chip = (key: string, label: string, active: boolean): string =>
     `<button type="button" class="preset-chip-btn${active ? ' active' : ''}" aria-pressed="${String(active)}" data-finder="${key}">${label}</button>`;
 
-const question = (title: string, prefix: string, options: Record<string, string>, active: (id: string) => boolean): string =>
+const question = (
+    title: string,
+    prefix: string,
+    options: Record<string, string>,
+    active: (id: string) => boolean
+): string =>
     `<div class="lo-chips" role="group" aria-label="${title}">
         <span class="wo-step-title">${title}</span>
         ${Object.entries(options)
@@ -51,7 +73,7 @@ function card(m: Match, rank: number, p: Profile): string {
     const d = DISTROS[m.id];
     const chosen = p.distro === m.id;
     // From the scan, not the choice: the user may be looking at moving to another one
-    const current = classifyDistro(p.scan['DISTRO'] ?? '', p.scan['LIKE'] ?? '') === m.id;
+    const current = classifyDistro(p.scan['DISTRO'] ?? '', p.scan['LIKE'] ?? '', p.scan['VARIANT']) === m.id;
     const tags = [rank === 1 ? 'Best match' : '', current ? 'Detected on this PC' : ''].filter(Boolean);
     const facts: Array<[string, string]> = [
         ['Better at', d.better],
@@ -83,7 +105,10 @@ function card(m: Match, rank: number, p: Profile): string {
 export function renderFinder(p: Profile): string {
     const ranked = rankDistros(p);
     const rank = ranked.findIndex(m => m.id === p.distro) + 1;
-    const chosen = p.distro === 'unknown' ? '' : ` You chose <strong>${DISTROS[p.distro].name}</strong>, number ${String(rank)} for you.`;
+    const chosen =
+        p.distro === 'unknown'
+            ? ''
+            : ` You chose <strong>${DISTROS[p.distro].name}</strong>, number ${String(rank)} for you.`;
     const hardware = p.gpu === 'unknown' && !p.ram ? ' Scan or set your hardware above for a sharper ranking.' : '';
     const left = ranked.length - shown;
 

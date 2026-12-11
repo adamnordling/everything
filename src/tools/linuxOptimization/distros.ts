@@ -250,7 +250,7 @@ export const DISTROS: Record<DistroId, Distro> = {
         updates: 'newest',
         about: 'Published by KDE itself: an Ubuntu LTS base where only Plasma and KDE’s apps move quickly. A way to see new KDE work as soon as it is released.',
         better: 'New Plasma features arrive here straight from KDE.',
-        worse: 'Only the desktop is new; the rest is LTS, and KDE does not pitch it as an everyday distro.',
+        worse: 'Only the desktop is new, and the project’s future looks uncertain.',
         versus: 'Over Kubuntu: newer Plasma. Over Fedora KDE: stays on a familiar apt base.',
         tech: 'Ubuntu LTS base · KDE Plasma · pkcon',
         nvidia: 'ubuntu',
@@ -323,13 +323,12 @@ export const DISTROS: Record<DistroId, Distro> = {
         updates: 'stable',
         about: 'A Debian stable system with Xfce, KDE or Fluxbox and its own set of MX Tools for drivers, codecs, boot repair and turning your installation into a bootable ISO.',
         better: 'Excellent tools to snapshot the whole system into a bootable ISO and to install drivers.',
-        worse: 'Busy, old-fashioned interface, and its init setup differs from most guides.',
+        worse: 'Busy, old-fashioned interface, and a choice of init system that can confuse.',
         versus: 'Over Debian: ready to use. Over Mint Xfce: lighter, with better live-USB tools.',
         tech: 'Debian stable base · Xfce, KDE or Fluxbox · apt',
         nvidia: 'mx',
         light: true,
-        flatpak: true,
-        noSystemd: true
+        flatpak: true
     },
     kali: {
         name: 'Kali Linux',
@@ -634,6 +633,7 @@ export const DISTROS: Record<DistroId, Distro> = {
         versus: 'Over CachyOS: more ready-made tools and a showier look.',
         tech: 'Arch base · Zen kernel · Btrfs + Snapper · pacman',
         nvidia: 'garuda',
+        update: 'garuda-update',
         heavy: true,
         zram: true,
         btrfs: true,

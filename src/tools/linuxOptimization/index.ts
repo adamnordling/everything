@@ -2,7 +2,18 @@ import { readRecord, writeJson } from '../../core/storage';
 import { copyText, escapeHtml as esc } from '../../core/dom';
 import { mountScanBox } from '../windowsOptimization/scanBox';
 import { wireStepNav } from '../windowsOptimization/ui';
-import { type Field, type Profile, type Use, EMPTY_PROFILE, EXPERIENCE, FIELDS, LABELS, LOOKS, UPDATES, USES } from './data';
+import {
+    type Field,
+    type Profile,
+    type Use,
+    EMPTY_PROFILE,
+    EXPERIENCE,
+    FIELDS,
+    LABELS,
+    LOOKS,
+    UPDATES,
+    USES
+} from './data';
 import { parseScan } from './detect';
 import { applyFinder, renderFinder } from './finder';
 import {
@@ -126,7 +137,10 @@ export function initLinuxOptimization(view: HTMLElement): void {
         profile = parsed;
         save();
         render();
-        const missing = [parsed.scan['DISTRO'] && parsed.distro === 'unknown' && 'distro', parsed.gpu === 'unknown' && 'graphics card']
+        const missing = [
+            parsed.scan['DISTRO'] && parsed.distro === 'unknown' && 'distro',
+            parsed.gpu === 'unknown' && 'graphics card'
+        ]
             .filter(Boolean)
             .join(' and ');
         status.textContent = missing
