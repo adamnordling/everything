@@ -46,7 +46,6 @@
     #deadline-input-date {
         width: 110px;
         flex-shrink: 0;
-        padding: 7px 6px;
         font-size: 0.78rem;
     }
 
@@ -268,10 +267,6 @@
         flex-direction: column;
         gap: 6px;
         margin-bottom: 10px;
-        padding: 8px;
-        background: var(--bg-inner-glass);
-        border: 1px solid var(--border-subtle);
-        border-radius: 6px;
     }
 
     .routine-insert-area {
@@ -468,5 +463,33 @@
             padding: 6px 10px;
             font-size: 0.76rem;
         }
+    }
+
+    /* Agenda controls match the time converter: underlined fields, plain text buttons */
+    :is(.deadlines-agenda-item, .tasks-agenda-item, .habits-agenda-item) .input-field {
+        padding: 4px 6px;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--border-subtle);
+        border-radius: 0;
+    }
+
+    :is(.deadlines-agenda-item, .tasks-agenda-item, .habits-agenda-item) .input-field:focus {
+        border-bottom-color: var(--text-primary);
+    }
+
+    :is(.deadlines-agenda-item, .tasks-agenda-item, .habits-agenda-item) :is(.btn-action-primary, .btn-action-pill, .btn-text-link) {
+        min-height: 28px;
+        padding: 0 4px;
+        background: transparent;
+        border: 0;
+        color: var(--text-primary);
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    :is(.deadlines-agenda-item, .tasks-agenda-item, .habits-agenda-item) :is(.btn-action-primary, .btn-action-pill, .btn-text-link):hover {
+        background: transparent;
+        text-decoration: underline;
     }
 }

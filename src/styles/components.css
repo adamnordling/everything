@@ -646,14 +646,4 @@
         margin: 0 !important;
     }
 
-    .btn-st-start {
-        background: rgba(255, 255, 255, 0.14) !important;
-        border: 1px solid var(--border-bold) !important;
-        color: var(--text-primary) !important;
-    }
-
-    .btn-st-start:hover {
-        background: rgba(255, 255, 255, 0.24) !important;
-        border-color: var(--edge-tick) !important;
-    }
 }

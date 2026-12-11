@@ -163,7 +163,7 @@ check naming for every tool adn everything - does it suit it? Will an user under
 apk calculator systembolaget lol
 
 news on mobile cant read it scroll properly
-
+improve developer handbook with calude code debloat full settings etc.
 Remove excerpt, only ai hugging face summary on news ✔️
 Dev.to news so weird? Use something else?✔️
 Fix water, över 10l bug. Ta bort x? Fixa containers idk

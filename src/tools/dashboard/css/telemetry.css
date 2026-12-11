@@ -436,25 +436,23 @@
     }
 
     .btn-st-start {
-        background: rgba(255, 255, 255, 0.14);
+        align-self: flex-start;
+        height: 28px;
+        padding: 0;
+        background: transparent;
         color: var(--text-primary);
-        border: 1px solid var(--border-bold);
-        border-radius: 6px;
+        border: 0;
         font-family: var(--font-sans);
-        font-size: 0.76rem;
-        font-weight: 600;
-        padding: 7px 12px;
+        font-size: 0.75rem;
+        font-weight: 700;
         cursor: pointer;
         display: flex;
         align-items: center;
-        justify-content: center;
         gap: 6px;
-        transition: background 0.15s ease;
-        width: 100%;
     }
 
     .btn-st-start:hover {
-        background: rgba(255, 255, 255, 0.22);
+        text-decoration: underline;
     }
 
     /* ACTIVE / RESULTS STATE */
@@ -491,8 +489,8 @@
     .btn-st-retest {
         background: transparent;
         border: none;
-        color: var(--accent-brand);
-        font-family: var(--font-mono);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
         font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 700;
         cursor: pointer;
