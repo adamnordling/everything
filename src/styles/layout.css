@@ -4,7 +4,7 @@
         min-height: auto;
         width: 100%;
         max-width: 100%;
-        overflow-x: hidden;
+        overflow-x: clip;
         position: relative;
         z-index: 1;
         background: transparent;
@@ -255,6 +255,35 @@
         flex-direction: column;
         gap: 3px;
         overscroll-behavior: contain;
+    }
+
+    /* Desktop: the sidebar stays put and only the tool list scrolls, fading out at the end */
+    @media (min-width: 1025px) {
+        .app-sidebar {
+            position: sticky;
+            top: 0;
+            height: 100dvh;
+        }
+
+        .sidebar-nav {
+            min-height: 0;
+            overflow-y: auto;
+            padding-bottom: 48px;
+            scroll-padding-bottom: 48px;
+            scrollbar-width: thin;
+            scrollbar-color: transparent transparent;
+            -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+        }
+
+        .sidebar-nav:hover {
+            scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+        }
+
+        /* The list is a flex column, which would otherwise squeeze rows instead of scrolling */
+        .sidebar-nav > * {
+            flex-shrink: 0;
+        }
     }
 
     .nav-search {

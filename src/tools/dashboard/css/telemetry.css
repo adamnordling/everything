@@ -399,6 +399,7 @@
     .st-idle-header {
         display: flex;
         align-items: center;
+        justify-content: center;
         gap: 8px;
     }
 
@@ -411,7 +412,6 @@
     .st-idle-text-stack {
         display: flex;
         flex-direction: column;
-        flex: 1;
         min-width: 0;
     }
 
