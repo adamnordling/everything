@@ -1,6 +1,5 @@
 import { readRecord, writeJson } from '../../core/storage';
 import { copyText } from '../../core/dom';
-import { initCommentStudio } from './commentStudio';
 import {
     type Archetype,
     type DatabaseChoice,
@@ -25,8 +24,8 @@ import template from './projectScaffolderView.html?raw';
 import './projectScaffolder.css';
 const STORAGE_KEY = 'everything:project-scaffolder:v1';
 
-type ScaffolderSectionId = 'scaffolder' | 'explorer' | 'comments';
-const HB_SECTION_ORDER: ScaffolderSectionId[] = ['scaffolder', 'explorer', 'comments'];
+type ScaffolderSectionId = 'scaffolder' | 'explorer';
+const HB_SECTION_ORDER: ScaffolderSectionId[] = ['scaffolder', 'explorer'];
 
 export function initProjectScaffolder(stage: HTMLElement): void {
     stage.innerHTML = template;
@@ -74,7 +73,6 @@ export function initProjectScaffolder(stage: HTMLElement): void {
     const platformTabs = document.querySelectorAll<HTMLButtonElement>(
         '#ps-bootstrapper-tabs .section-tab-btn[data-platform]'
     );
-    const commentStudioMount = document.getElementById('ps-mount-comment-studio');
 
     let currentFiles: GeneratedFile[] = [];
     let selectedFilePath = '';
@@ -448,8 +446,4 @@ export function initProjectScaffolder(stage: HTMLElement): void {
     });
 
     renderAll();
-
-    if (commentStudioMount) {
-        initCommentStudio(commentStudioMount);
-    }
 }

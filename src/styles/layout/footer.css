@@ -218,13 +218,32 @@
 
         .footer-primary-row {
             flex-direction: column;
+            align-items: stretch;
             gap: 18px;
+            text-align: center;
+        }
+
+        /* One centred column: brand, backup, links, then the legal lines */
+        .footer-brand-info,
+        .footer-data-hub,
+        .footer-links-col {
+            align-items: center;
+        }
+
+        .footer-title-line {
+            justify-content: center;
+        }
+
+        .footer-data-hub,
+        .footer-links-col {
+            padding-top: 18px;
+            border-top: 1px dashed var(--line-layout);
         }
 
         .footer-tagline {
             font-size: max(0.74rem, var(--fs-min, 0px));
-            line-height: 1.45;
-            max-width: 100%;
+            line-height: 1.5;
+            max-width: 34rem;
         }
 
         .backup-actions-bar {
@@ -248,14 +267,37 @@
         .footer-icons-list {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px 12px;
+            gap: 10px 12px;
+            width: 100%;
+        }
+
+        .footer-icon-link {
+            justify-content: center;
         }
 
         .footer-secondary-row {
             flex-direction: column;
-            align-items: flex-start;
+            align-items: center;
             gap: 6px;
+            text-align: center;
             font-size: max(0.7rem, var(--fs-min, 0px));
+        }
+
+        /* One line each, so no dot is left hanging at the start or end of a wrapped line */
+        .footer-copy-left {
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .footer-copy-left > .footer-dot {
+            display: none;
+        }
+
+        .footer-legal {
+            flex-wrap: wrap;
+            justify-content: center;
+            white-space: normal;
         }
     }
 }

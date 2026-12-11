@@ -21,6 +21,7 @@ const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<Mount>> = {
     'app-optimization': () => import('../tools/appOptimization/index').then(m => m.initAppOptimization),
     'tv-optimization': () => import('../tools/tvOptimization/index').then(m => m.initTvOptimization),
     'windows-optimization': () => import('../tools/windowsOptimization/index').then(m => m.initWindowsOptimization),
+    'comment-remover': () => import('../tools/commentRemover/index').then(m => m.initCommentRemover),
     'project-scaffolder': () => import('../tools/projectScaffolder/index').then(m => m.initProjectScaffolder),
     'coding-flashcards': () => import('../tools/codingFlashcards/index').then(m => m.initCodingFlashcards),
     'brain-training': () => import('../tools/brainTraining/index').then(m => m.initBrainTraining),

@@ -7,11 +7,12 @@
 export const GROUPS = [
     'Overview',
     'Learn & reference',
-    'Productivity & fun',
-    'Web & design',
+    'Everyday tools',
+    'Music & video',
+    'Developer & design',
     'Files & text',
     'Security & network',
-    'System & media'
+    'Setup & optimization'
 ] as const;
 
 /** Line ending of the 16 px icon's strokes; `filled` is a solid 15 px icon. */
@@ -73,17 +74,27 @@ export const TOOLS = [
     {
         id: 'project-scaffolder',
         name: 'Project Scaffolder',
-        group: 'Learn & reference',
+        group: 'Developer & design',
         keywords: 'scaffold project docker comments developer handbook scaffolder',
         summary:
-            'Scaffolds new projects for web, backend, desktop, CLI and extension work, with your choice of language, linter, tests, Docker and CI. Also cleans up or extracts code comments.',
-        feature: 'project scaffolder and code comment studio',
+            'Scaffolds new projects for web, backend, desktop, CLI and extension work, with your choice of language, linter, tests, Docker and CI.',
+        feature: 'project scaffolder for web, backend, desktop and CLI',
         icon: '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>'
+    },
+    {
+        id: 'comment-remover',
+        name: 'Code Comment Remover',
+        group: 'Developer & design',
+        keywords: 'remove strip delete comments code todo fixme extract translate diff minify clean javascript python css html',
+        summary:
+            'Removes comments from code in many languages, or pulls out the TODOs, FIXMEs and doc comments instead. Can translate comments and shows a diff of every change. Nothing is uploaded.',
+        feature: 'remove, extract and translate code comments with a diff',
+        icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line>'
     },
     {
         id: 'song-finder',
         name: 'Song Finder',
-        group: 'Productivity & fun',
+        group: 'Music & video',
         keywords: 'music songs similar recommendations playlist spotify youtube discover new artists listenbrainz',
         summary:
             'Add songs you like, by name, link or playlist export, and find similar ones from what real listeners play in the same sessions. No AI-made music and no account.',
@@ -93,7 +104,7 @@ export const TOOLS = [
     {
         id: 'random-picker',
         name: 'Dice & Random Picker',
-        group: 'Productivity & fun',
+        group: 'Everyday tools',
         keywords: 'dice wheel coin cards randomizer',
         summary:
             "Dice, a spin wheel, coin flips, numbers, list and team shuffling, playing cards and a magic 8-ball, all using your browser's secure random generator.",
@@ -105,7 +116,7 @@ export const TOOLS = [
     {
         id: 'salary-budget',
         name: 'Salary & Budget',
-        group: 'Productivity & fun',
+        group: 'Everyday tools',
         keywords: 'salary after tax sweden lön efter skatt budget calculator skatteverket',
         summary: "Swedish salary after tax from Skatteverket's tax tables, plus a simple monthly budget.",
         feature: 'Swedish salary after tax calculator and monthly budget',
@@ -115,7 +126,7 @@ export const TOOLS = [
     {
         id: 'stock-crypto-prices',
         name: 'Stock & Crypto Prices',
-        group: 'Productivity & fun',
+        group: 'Everyday tools',
         keywords: 'crypto bitcoin currency exchange rates stocks finance markets',
         summary:
             'Daily ups and downs for the 100 largest cryptocurrencies and the main currencies, a crypto heatmap, US stocks with your own Finnhub key, and your own watchlist.',
@@ -126,7 +137,7 @@ export const TOOLS = [
     {
         id: 'timer-stopwatch',
         name: 'Timer & Stopwatch',
-        group: 'Productivity & fun',
+        group: 'Everyday tools',
         keywords: 'pomodoro stopwatch countdown alarm pomodoro countdown',
         summary:
             'Countdown, Pomodoro and stopwatch with laps, alarm sounds and notifications. It keeps accurate time while you use other tools.',
@@ -137,7 +148,7 @@ export const TOOLS = [
     {
         id: 'colour-picker',
         name: 'Colour Picker',
-        group: 'Web & design',
+        group: 'Developer & design',
         keywords: 'image eyedropper palette hex rgb hsl color picker',
         summary:
             "Pick colours from an image or your screen, copy them as hex, rgb, hsl, hsv, CMYK or OKLCH, find an image's dominant colours and export palettes. The image never leaves your device.",
@@ -148,7 +159,7 @@ export const TOOLS = [
     {
         id: 'contrast-checker',
         name: 'Colour Contrast Checker',
-        group: 'Web & design',
+        group: 'Developer & design',
         keywords: 'colour color contrast wcag accessibility hex rgb hsl picker colour contrast',
         summary:
             'Check that text is readable on its background (WCAG), convert between hex, rgb and hsl, and get a colour that passes.',
@@ -158,7 +169,7 @@ export const TOOLS = [
     {
         id: 'favicon-generator',
         name: 'Favicon Generator',
-        group: 'Web & design',
+        group: 'Developer & design',
         keywords: 'favicon studio',
         summary:
             'Design an icon or upload one, then download everything a website needs in one ZIP: .ico, .svg, PNG sizes, Apple and Android icons, a web manifest and the matching head snippet.',
@@ -169,7 +180,7 @@ export const TOOLS = [
     {
         id: 'open-graph-maker',
         name: 'Open Graph Image Maker',
-        group: 'Web & design',
+        group: 'Developer & design',
         keywords: 'social preview meta og social preview',
         summary:
             'Design 1200 × 630 social preview images with crop-safe guides, see how they look on LinkedIn, X, Discord, Slack and WhatsApp, and copy the matching Open Graph tags.',
@@ -179,7 +190,7 @@ export const TOOLS = [
     {
         id: 'qr-code-generator',
         name: 'QR Code Generator',
-        group: 'Web & design',
+        group: 'Developer & design',
         summary:
             'QR codes for links, Wi-Fi, contacts, email, phone and locations. Choose colours, dot and corner shapes, add a logo and export as PNG or SVG.',
         feature: 'URL, Wi-Fi, contact, email, SMS and location codes with styling, logo, PNG and SVG export',
@@ -222,7 +233,7 @@ export const TOOLS = [
     {
         id: 'unit-converter',
         name: 'Unit Converter & Calculator',
-        group: 'Files & text',
+        group: 'Everyday tools',
         keywords: 'unit calculator percent rem px aspect ratio rule of three km miles units',
         summary:
             'Convert length, weight, temperature, volume, data and time, and work out percentages, proportions, aspect ratios and CSS sizes.',
@@ -275,7 +286,7 @@ export const TOOLS = [
     {
         id: 'linux-optimization',
         name: 'Linux Optimization',
-        group: 'System & media',
+        group: 'Setup & optimization',
         keywords: 'ubuntu mint fedora arch cachyos debian opensuse bazzite pop distro drivers setup guide',
         summary:
             'A step-by-step Linux guide: picking a distro, BIOS settings, installing, drivers, apps, tweaks and backups, with commands matched to your distro and hardware.',
@@ -285,7 +296,7 @@ export const TOOLS = [
     {
         id: 'phone-optimization',
         name: 'Phone Optimization',
-        group: 'System & media',
+        group: 'Setup & optimization',
         keywords: 'android iphone ios samsung pixel xiaomi oneplus debloat adb battery privacy developer options',
         summary:
             'A guide for Android phones and iPhone: removing bloat, battery, speed, privacy, security, developer options and apps, matched to your make and goals.',
@@ -295,7 +306,7 @@ export const TOOLS = [
     {
         id: 'app-optimization',
         name: 'App Optimization',
-        group: 'System & media',
+        group: 'Setup & optimization',
         keywords: 'program settings compare tier list ide editor vs code zed neovim browser spotify discord steam obs vlc password manager game league tft wow poe bdo fps',
         summary:
             'The settings worth changing in popular programs and games, matched to your PC, with hidden fixes, warnings for weak hardware and tier lists comparing each kind.',
@@ -305,7 +316,7 @@ export const TOOLS = [
     {
         id: 'tv-optimization',
         name: 'TV Optimization',
-        group: 'System & media',
+        group: 'Setup & optimization',
         keywords:
             'smart tv samsung tizen lg webos sony google android fire stick roku apple tv acr picture settings ads adb',
         summary: 'A checklist of the best settings for your smart TV or streaming box, plus apps to remove and add.',
@@ -315,7 +326,7 @@ export const TOOLS = [
     {
         id: 'windows-optimization',
         name: 'Windows Optimization',
-        group: 'System & media',
+        group: 'Setup & optimization',
         keywords: 'setup guide tuning playbook',
         summary:
             'A step-by-step guide from a clean Windows install through BIOS settings, graphics drivers, WinUtil and latency tweaks, adjusted to your own hardware.',
@@ -326,7 +337,7 @@ export const TOOLS = [
     {
         id: 'yt-dlp-command-builder',
         name: 'yt-dlp Command Builder',
-        group: 'System & media',
+        group: 'Music & video',
         keywords: 'yt-dlp download mp3 video youtube extractor download',
         summary:
             'Builds ready-to-run yt-dlp commands for audio, video, playlists and precise time slices, with presets and volume adjustment.',

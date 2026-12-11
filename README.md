@@ -19,7 +19,8 @@ Everything is split into high-performance, single-purpose workstation modules:
 - Frameless Dashboard: Real-time chronometry (Unix epoch, solar horizon, DST), adaptive timezone converter, hardware telemetry HUD, Swedish calendar with verified name days and red days, live Open-Meteo weather, and tech news (Hacker News, Hugging Face papers, Lemmy) with inline comments.
 - Brain Training: 9-stage daily cognitive and motor circuit training (Zetamac math, UFOV Flash Focus, Dual N-Back, Spatial Grid memory, Stroop inhibition, CNS Reaction PVT, Wordle, Aim Precision, and TypeRacer Pro).
 - Coding Flashcards: Visual flashcards for Vim/Neovim, Chromium shortcuts, Windows hotkeys, Linux terminal commands, CS fundamentals, AppSec, and AI engineering.
-- Project Scaffolder: Cross-stack project scaffolder, dual-bundle library generator, and code comment hygiene studio.
+- Project Scaffolder: Cross-stack project scaffolder and dual-bundle library generator.
+- Code Comment Remover: Strips, translates and extracts comments and TODOs from code, with a diff of the changes.
 - Image & PDF Converter: 100% local WebAssembly image converter (WebP, AVIF, MozJPEG, PNG OxiPNG, JXL, ICO, SVG trace, and multi-page PDF rendering) with zero server uploads.
 - Favicon Generator: Upload an SVG/PNG or design a favicon in-app, then export a ZIP with .ico, .svg, PNG sizes, Apple touch and Android/maskable icons, a web manifest and a ready-to-paste `<head>` snippet. Fully local.
 - Timer & Stopwatch: Countdown, Pomodoro and stopwatch with laps, alarm sounds, mute, volume, notifications and fullscreen. Keeps accurate time in the background and survives reloads.
@@ -211,12 +212,12 @@ Remember your computer tool > what app u use? > settings, appdata, all that good
 
 wokrout routine, when how what sexercises preferences
 
-stpoify youtube api songs similar???
+stpoify youtube api songs similar???✔️
 
-App/programs optimization: bästa settings för discord, bästa för detta blbalba
+App/programs optimization: bästa settings för discord, bästa för detta blbalba✔️
 tv optimization✔️✔️
 
-dart spel lol
+dart spel lol dart calc
 snake? dumm aspel?
 Gör en som kan ta jobbsökande, tar upp all information och vad man hör och vad man jobbar och vad man allting sen gör det till visande excel
 Sen skapa flashcards av det?
