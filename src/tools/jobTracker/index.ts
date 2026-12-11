@@ -22,8 +22,8 @@ const GROUP_NAMES: Array<Group | 'Other'> = [
 const blank = (): Job => ({
     id: '', source: 'pasted', added: Date.now(), status: 'saved', fit: 0, notes: '', title: '', company: '', location: '',
     workplace: '', employment: '', hours: '', deadline: '', url: '', applyUrl: '', pay: '', experience: '', education: '',
-    languages: [], licence: '', must: [], nice: [], mentioned: [], requirements: [], merits: [], duties: [], perks: [],
-    about: '', summary: '', occupation: '', orgNumber: '', companyUrl: ''
+    languages: [], licence: '', must: [], nice: [], mentioned: [], either: [], requirements: [], merits: [], duties: [], perks: [],
+    about: '', companySize: '', posted: '', interest: '', occupation: '', orgNumber: '', companyUrl: ''
 });
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -42,6 +42,7 @@ function revive(raw: unknown): Job | null {
         else if (Array.isArray(fallback)) out[key] = list(from);
     }
     const job = out as unknown as Job;
+    job.either = Array.isArray(r['either']) ? r['either'].map(list).filter(g => g.length > 1) : [];
     job.id = text(r['id']);
     job.source = r['source'] === 'platsbanken' ? 'platsbanken' : 'pasted';
     job.added = typeof r['added'] === 'number' ? r['added'] : Date.now();

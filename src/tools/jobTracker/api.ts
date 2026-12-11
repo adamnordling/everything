@@ -95,15 +95,18 @@ function fromAd(ad: Rec): Job {
         must,
         nice,
         mentioned,
+        either: read.either.filter(g => g.every(s => must.includes(s))),
         requirements: read.requirements,
         merits: read.merits,
         duties: read.duties,
         perks: read.perks,
         about: read.about || str(obj(ad['description'])['company_information']),
-        summary: read.summary,
+        companySize: read.companySize,
+        posted: str(ad['publication_date']).slice(0, 10),
+        interest: '',
         occupation: label(ad['occupation']),
         orgNumber: str(employer['organization_number']),
-        companyUrl: str(employer['url'])
+        companyUrl: str(employer['url']) || read.companyUrl
     };
 }
 

@@ -522,6 +522,76 @@
         text-underline-offset: 2px;
     }
 
+    .jt-glance {
+        padding: 12px 14px;
+        border: 1px solid var(--border-bold);
+        border-radius: 8px;
+        background: var(--bg-inner-glass);
+    }
+
+    .jt-brief {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0;
+    }
+
+    .jt-brief div {
+        display: grid;
+        grid-template-columns: 6.5rem minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .jt-brief dt {
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .jt-brief dd {
+        margin: 0;
+        color: var(--text-primary);
+        font-size: 0.84rem;
+        line-height: 1.5;
+    }
+
+    .jt-full {
+        margin-top: 4px;
+    }
+
+    .jt-full summary {
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        cursor: pointer;
+    }
+
+    .jt-full ul {
+        margin-top: 6px;
+    }
+
+    .jt-learn li.is-pick {
+        grid-template-columns: 5.5rem 5.5rem minmax(0, 1fr);
+    }
+
+    .jt-alts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+    }
+
+    .jt-alt {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+        font-size: 0.78rem;
+    }
+
+    .jt-alt a {
+        color: var(--text-muted);
+        text-underline-offset: 2px;
+    }
+
     .jt-edit {
         padding-top: 4px;
     }
@@ -575,10 +645,7 @@
     }
 
     .jt-table tbody th {
-        position: sticky;
-        left: 0;
         min-width: 8rem;
-        background: var(--bg-canvas);
         color: var(--text-muted);
         font-weight: 600;
     }
@@ -643,7 +710,9 @@
         }
 
         .jt-learn li,
-        .jt-demand {
+        .jt-learn li.is-pick,
+        .jt-demand,
+        .jt-brief div {
             grid-template-columns: 1fr;
         }
     }

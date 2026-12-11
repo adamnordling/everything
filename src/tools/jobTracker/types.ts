@@ -34,12 +34,17 @@ export interface Job {
     must: string[];
     nice: string[];
     mentioned: string[];
+    /** Groups of required skills where knowing any one is enough ("Java, C# or Python"). */
+    either: string[][];
     requirements: string[];
     merits: string[];
     duties: string[];
     perks: string[];
     about: string;
-    summary: string;
+    companySize: string;
+    /** When the ad went up, and how many people have shown interest, as the source words it. */
+    posted: string;
+    interest: string;
     occupation: string;
     orgNumber: string;
     companyUrl: string;

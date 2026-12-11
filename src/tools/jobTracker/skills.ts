@@ -106,6 +106,10 @@ const RAW: Array<[Group, Entry[]]> = [
             ['Machine learning', 'machine learning', 'maskininlärning', '=ML'],
             ['LLM', '=LLM', '=LLM:er', 'large language model', 'språkmodeller'],
             ['Data modelling', 'datamodellering', 'data modeling', 'data modelling'],
+            ['Generative AI', 'generative AI', 'GenAI', 'generativ AI', 'AI-verktyg', 'AI tools'],
+            ['Data engineering', 'data engineering', 'dataingenjör', 'data engineer'],
+            ['Data pipelines', 'data pipelines', 'datapipelines', 'data pipeline'],
+            ['Data visualisation', 'data visualization', 'data visualisation', 'datavisualisering'],
             ['ETL', '=ETL'],
             'TensorFlow',
             'PyTorch'
@@ -176,7 +180,7 @@ const RAW: Array<[Group, Entry[]]> = [
             'Kanban',
             ['Domain-driven design', 'domain-driven', '=DDD'],
             ['Clean code', 'clean code', 'ren kod'],
-            ['Code review', 'code review', 'kodgranskning', 'kodgranskningar'],
+            ['Code review', 'code review', 'code reviews', 'kodgranskning', 'kodgranskningar'],
             ['Software architecture', 'systemarkitektur', 'mjukvaruarkitektur', 'software architecture'],
             ['Security', 'IT-säkerhet', 'cybersäkerhet', 'informationssäkerhet', 'cyber security', 'cybersecurity'],
             ['GDPR', '=GDPR'],
@@ -186,12 +190,12 @@ const RAW: Array<[Group, Entry[]]> = [
     [
         'Soft skills',
         [
-            ['Teamwork', 'samarbete', 'samarbetsvillig', 'samarbetsförmåga', 'team player', 'teamwork', 'lagspelare'],
+            ['Teamwork', 'samarbete', 'samarbetsvillig', 'samarbetsförmåga', 'team player', 'teamwork', 'lagspelare', 'collaboration', 'collaborative'],
             ['Communication', 'kommunikativ', 'kommunikationsförmåga', 'communication skills', 'kommunicera'],
-            ['Problem solving', 'problemlösning', 'problemlösare', 'lösningsorienterad', 'problem solving', 'analytisk'],
+            ['Problem solving', 'problemlösning', 'problemlösare', 'lösningsorienterad', 'problem solving', 'problem-solving', 'analytisk'],
             ['Ownership', 'ansvarstagande', 'självgående', 'drivande', 'ownership', 'proaktiv', 'självständig'],
             ['Customer focus', 'kundfokus', 'kundorienterad', 'serviceinriktad', 'customer focus'],
-            ['Leadership', 'ledarskap', 'leadership', 'coachande'],
+            ['Leadership', 'ledarskap', 'leadership', 'coachande', 'mentor', 'mentoring', 'mentorskap'],
             ['Curiosity', 'nyfiken', 'nyfikenhet', 'curious', 'lärande']
         ]
     ]
@@ -226,6 +230,9 @@ export function findSkills(text: string): string[] {
 }
 
 const GROUPS = new Map(SKILLS.map(s => [s.name.toLowerCase(), s.group]));
+
+/** Traits ("collaborative") are worth knowing about but not something to look up a tutorial for. */
+export const isSoft = (name: string): boolean => GROUPS.get(name.toLowerCase()) === 'Soft skills';
 
 /** The group of a known skill; anything you typed yourself is "Other". */
 export const groupOf = (name: string): Group | 'Other' => GROUPS.get(name.toLowerCase()) ?? 'Other';
