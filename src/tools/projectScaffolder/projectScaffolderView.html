@@ -309,34 +309,6 @@
         </div>
 
         <div class="ide-cards-grid" id="ps-ide-cards-mount"></div>
-
-        <div class="step-content-box is-callout" style="margin-top: 14px">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px">
-                <strong style="color: var(--text-primary); font-size: 0.8rem">
-                    Universal 1-Click Git Configuration (Safe Rebase, Auto-Prune &amp; Clean Diffs):
-                </strong>
-                <button
-                    type="button"
-                    class="btn-action-pill copy-btn-trigger"
-                    data-copy="git config --global pull.rebase true; git config --global fetch.prune true; git config --global core.autocrlf false; git config --global init.defaultBranch main; git config --global diff.algorithm histogram"
-                >
-                    Copy Git Script
-                </button>
-            </div>
-            <p
-                style="
-                    font-size: max(0.73rem, var(--fs-min, 0px));
-                    color: var(--text-secondary);
-                    margin: 4px 0 0 0;
-                    line-height: 1.45;
-                "
-            >
-                Configures Git globally to: 1) Prevent noisy merge commit bubbles on pull (<code>pull.rebase true</code
-                >), 2) Auto-delete deleted remote branches on fetch (<code>fetch.prune true</code>), 3) Preserve strict
-                LF line endings without Windows corruption (<code>core.autocrlf false</code>), and 4) Use accurate
-                diffing (<code>histogram</code>).
-            </p>
-        </div>
     </section>
 
     <!-- 04. CODE COMMENT & HYGIENE STUDIO -->

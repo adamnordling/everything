@@ -200,6 +200,12 @@ export function initCodingFlashcards(stage: HTMLElement): void {
             btn.className = `hotkey-cat-btn ${selectedTopic === topic ? 'active' : ''}`;
             btn.textContent = topic === 'all' ? `All (${deck.cards.length})` : topic;
             btn.addEventListener('click', () => {
+                // The selected topic doubles as the toggle for the collapsed list
+                if (topic === selectedTopic) {
+                    topicStripEl.classList.toggle('is-open');
+                    return;
+                }
+                topicStripEl.classList.remove('is-open');
                 selectedTopic = topic;
                 currentCardIdx = 0;
                 isFlipped = false;

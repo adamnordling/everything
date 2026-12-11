@@ -376,12 +376,6 @@
         overflow-x: hidden;
     }
 
-    .step-content-box.is-callout {
-        border-top: 0;
-        border-left: 2px solid var(--accent-brand);
-        padding: 2px 0 2px 14px;
-    }
-
     .clean-bullet-list {
         list-style: none;
         padding: 0;

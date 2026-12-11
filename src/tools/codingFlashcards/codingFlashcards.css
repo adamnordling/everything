@@ -240,6 +240,22 @@
         font-weight: 600;
     }
 
+    /* Only the selected topic shows until hovered or tapped */
+    .cf-topic-strip:not(.is-open) .hotkey-cat-btn:not(.active) {
+        display: none;
+    }
+
+    .cf-topic-strip:not(.is-open) .hotkey-cat-btn.active::after {
+        content: ' ▾';
+    }
+
+    @media (hover: hover) {
+        .cf-topic-strip:hover .hotkey-cat-btn:not(.active),
+        .cf-topic-strip:has(:focus-visible) .hotkey-cat-btn:not(.active) {
+            display: inline-block;
+        }
+    }
+
     .cf-progress-track {
         width: 100%;
         height: 4px;
@@ -562,6 +578,50 @@
         .cf-workbench-layout > .cf-stage-card {
             padding-top: 0;
             border-top: 0;
+        }
+    }
+
+    @media (max-width: 599px) {
+        .cf-studio-container .tool-head {
+            position: relative;
+            row-gap: 6px;
+        }
+
+        /* Deck total sits on the title row so the description gets the full width */
+        #cf-global-stats {
+            position: absolute;
+            top: 2px;
+            right: 0;
+        }
+
+        .cf-workbench-layout {
+            gap: 8px;
+        }
+
+        .cf-stage-card,
+        .cf-drill-stage {
+            gap: 8px;
+        }
+
+        .cf-stage-header {
+            flex-wrap: nowrap;
+            gap: 8px;
+            padding-bottom: 6px;
+        }
+
+        .cf-deck-title-stack {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cf-stage-actions {
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .cf-hero-flashcard {
+            padding: 12px 14px;
+            gap: 10px;
         }
     }
 }

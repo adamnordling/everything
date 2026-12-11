@@ -600,15 +600,6 @@ export function initProjectScaffolder(stage: HTMLElement): void {
         copyText(bootstrapperCode.value, copyBootstrapperBtn);
     });
 
-    stage.querySelectorAll<HTMLButtonElement>('.copy-btn-trigger').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const text = btn.getAttribute('data-copy');
-            if (text) {
-                copyText(text, btn);
-            }
-        });
-    });
-
     renderAll();
 
     if (commentStudioMount) {
