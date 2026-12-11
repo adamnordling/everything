@@ -26,8 +26,8 @@ export const availableOn = (app: App, os: Os): boolean => !app.os || app.os.incl
 export const ranked = (category: App['category'], os: Os): App[] =>
     APPS.filter(a => a.category === category && availableOn(a, os)).sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier));
 
-const svg = (inner: string, attrs: string): string =>
-    `<svg class="lo-logo" viewBox="0 0 24 24" ${attrs} aria-hidden="true">${inner}</svg>`;
+const svg = (inner: string, attrs: string, viewBox = '0 0 24 24'): string =>
+    `<svg class="lo-logo" viewBox="${viewBox}" ${attrs} aria-hidden="true">${inner}</svg>`;
 
 const categoryIcon = (category: App['category']): string =>
     svg(CATEGORIES[category].icon, 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"');
@@ -35,7 +35,10 @@ const categoryIcon = (category: App['category']): string =>
 /** The program's own mark, or its category's icon when it has none. */
 const appIcon = (app: App): string => {
     const logo = LOGOS[app.id];
-    return logo ? svg(`<path d="${logo[0]}"/>`, `fill="${logo[1]}"`) : categoryIcon(app.category);
+    if (!logo) return categoryIcon(app.category);
+    const [shapes, color, viewBox] = logo;
+    // Multi-colour marks carry their own fills and a viewBox; the rest are one path in one colour
+    return viewBox ? svg(shapes, color && `fill="${color}"`, viewBox) : svg(`<path d="${shapes}"/>`, `fill="${color}"`);
 };
 
 const chip = (key: string, label: string, active: boolean): string =>
