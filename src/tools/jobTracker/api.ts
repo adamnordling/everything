@@ -1,7 +1,7 @@
 // Platsbanken's open job-ad API (JobTech): no key, and it answers browsers. Ads are removed once they close.
 import { extractAd } from './extract';
 import { findSkills } from './skills';
-import type { Job } from './types';
+import { type Job, today } from './types';
 
 const BASE = 'https://jobsearch.api.jobtechdev.se';
 
@@ -26,27 +26,12 @@ export function adId(input: string): string | null {
     return /^\d{6,10}$/.exec(text)?.[0] ?? /annonser\/(\d{6,10})/.exec(text)?.[1] ?? null;
 }
 
-export interface AdHit {
-    id: string;
-    title: string;
-    company: string;
-    city: string;
-    deadline: string;
-}
-
-export async function searchAds(query: string): Promise<{ total: number; hits: AdHit[] }> {
-    const data = obj(await getJson(`/search?limit=15&q=${encodeURIComponent(query)}`));
-    const hits = (Array.isArray(data['hits']) ? data['hits'] : []).map(h => {
-        const ad = obj(h);
-        return {
-            id: str(ad['id']),
-            title: str(ad['headline']),
-            company: str(obj(ad['employer'])['name']),
-            city: str(obj(ad['workplace_address'])['municipality']),
-            deadline: str(ad['application_deadline']).slice(0, 10)
-        };
-    });
-    return { total: Number(obj(data['total'])['value']) || hits.length, hits };
+/** Ads matching a role and a place ("software developer", "Växjö"); the search reads place names out of the text. */
+export async function browse(role: string, place: string, offset = 0): Promise<{ total: number; jobs: Job[] }> {
+    const q = [role, place].map(t => t.trim()).filter(Boolean).join(' ');
+    const data = obj(await getJson(`/search?limit=20&offset=${String(offset)}&q=${encodeURIComponent(q)}`));
+    const jobs = (Array.isArray(data['hits']) ? data['hits'] : []).map(hit => fromAd(obj(hit)));
+    return { total: Number(obj(data['total'])['value']) || jobs.length, jobs };
 }
 
 /** An ad's skill labels, written the way this tool names them. */
@@ -76,7 +61,7 @@ function fromAd(ad: Rec): Job {
         source: 'platsbanken',
         added: Date.now(),
         status: 'saved',
-        fit: 0,
+        history: [{ status: 'saved', date: today() }],
         notes: '',
         title: str(ad['headline']) || read.title,
         company: str(employer['name']),

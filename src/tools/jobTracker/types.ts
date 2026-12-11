@@ -1,20 +1,32 @@
-export type Status = 'saved' | 'applied' | 'interview' | 'offer' | 'rejected';
+export type Status = 'saved' | 'applied' | 'interview' | 'offer' | 'accepted' | 'rejected' | 'declined' | 'noanswer';
+
+/** Today as YYYY-MM-DD in the user's own time zone. */
+export const today = (): string => new Date().toLocaleDateString('sv-SE');
 
 export const STATUSES: ReadonlyArray<{ id: Status; label: string }> = [
-    { id: 'saved', label: 'Interested' },
+    { id: 'saved', label: 'Saved' },
     { id: 'applied', label: 'Applied' },
     { id: 'interview', label: 'Interview' },
     { id: 'offer', label: 'Offer' },
-    { id: 'rejected', label: 'Not for me' }
+    { id: 'accepted', label: 'Accepted' },
+    { id: 'rejected', label: 'Rejected' },
+    { id: 'declined', label: 'I declined' },
+    { id: 'noanswer', label: 'No reply' }
 ];
+
+/** One checkpoint on the way: what happened, and when (YYYY-MM-DD). */
+export interface Step {
+    status: Status;
+    date: string;
+}
 
 export interface Job {
     id: string;
     source: 'platsbanken' | 'pasted';
     added: number;
+    /** The latest step in `history`. */
     status: Status;
-    /** Your own score, 0 (unrated) to 5. */
-    fit: number;
+    history: Step[];
     notes: string;
     title: string;
     company: string;

@@ -1,33 +1,29 @@
-import { escapeHtml as esc, req } from '../../core/dom';
+import { req } from '../../core/dom';
 import { readRecord, writeJson } from '../../core/storage';
-import { type AdHit, adId, fetchAd, searchAds } from './api';
+import { adId, browse, fetchAd } from './api';
 import { extractAd } from './extract';
 import './jobTracker.css';
-import { daysLeft, matchOf, renderCompanies, renderCompare, renderDetail, renderList, renderSkills } from './render';
+import { renderCounts, renderDetail, renderFeed, renderTable } from './render';
 import { SAMPLE_AD } from './sample';
-import { type Group, findSkills } from './skills';
-import { STATUSES, type Job, type Status } from './types';
+import { findSkills } from './skills';
+import { STATUSES, type Job, type Status, type Step, today } from './types';
 import template from './jobTrackerView.html?raw';
 
 const STORAGE_KEY = 'everything:job-tracker:v1';
-const MAX_JOBS = 200;
+const MAX_JOBS = 300;
 
-type Tab = 'jobs' | 'compare' | 'skills';
-type Sort = 'added' | 'deadline' | 'match' | 'fit';
-
-const GROUP_NAMES: Array<Group | 'Other'> = [
-    'Languages', 'Frontend', 'Backend', 'Data & AI', 'Cloud & DevOps', 'Tools', 'Testing', 'Practices', 'Soft skills', 'Other'
-];
+type Tab = 'find' | 'mine';
 
 const blank = (): Job => ({
-    id: '', source: 'pasted', added: Date.now(), status: 'saved', fit: 0, notes: '', title: '', company: '', location: '',
-    workplace: '', employment: '', hours: '', deadline: '', url: '', applyUrl: '', pay: '', experience: '', education: '',
-    languages: [], licence: '', must: [], nice: [], mentioned: [], either: [], requirements: [], merits: [], duties: [], perks: [],
-    about: '', companySize: '', posted: '', interest: '', occupation: '', orgNumber: '', companyUrl: ''
+    id: '', source: 'pasted', added: Date.now(), status: 'saved', history: [{ status: 'saved', date: today() }], notes: '',
+    title: '', company: '', location: '', workplace: '', employment: '', hours: '', deadline: '', url: '', applyUrl: '', pay: '',
+    experience: '', education: '', languages: [], licence: '', must: [], nice: [], mentioned: [], either: [], requirements: [],
+    merits: [], duties: [], perks: [], about: '', companySize: '', posted: '', interest: '', occupation: '', orgNumber: '', companyUrl: ''
 });
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+const isStatus = (v: unknown): v is Status => STATUSES.some(s => s.id === v);
 
 /** A saved job read back from storage, with anything missing filled in. */
 function revive(raw: unknown): Job | null {
@@ -39,136 +35,168 @@ function revive(raw: unknown): Job | null {
     for (const [key, fallback] of Object.entries(base)) {
         const from = r[key];
         if (typeof fallback === 'string' && typeof from === 'string') out[key] = from;
-        else if (Array.isArray(fallback)) out[key] = list(from);
+        else if (Array.isArray(fallback) && key !== 'history' && key !== 'either') out[key] = list(from);
     }
     const job = out as unknown as Job;
     job.either = Array.isArray(r['either']) ? r['either'].map(list).filter(g => g.length > 1) : [];
-    job.id = text(r['id']);
     job.source = r['source'] === 'platsbanken' ? 'platsbanken' : 'pasted';
     job.added = typeof r['added'] === 'number' ? r['added'] : Date.now();
-    job.fit = typeof r['fit'] === 'number' ? Math.min(5, Math.max(0, Math.round(r['fit']))) : 0;
-    job.status = STATUSES.some(s => s.id === r['status']) ? (r['status'] as Status) : 'saved';
+    const steps: Step[] = (Array.isArray(r['history']) ? (r['history'] as unknown[]) : []).flatMap(s => {
+        const step = (typeof s === 'object' && s !== null ? s : {}) as Record<string, unknown>;
+        return isStatus(step['status']) && text(step['date']) ? [{ status: step['status'], date: text(step['date']) }] : [];
+    });
+    job.history = steps.length ? steps : [{ status: isStatus(r['status']) ? r['status'] : 'saved', date: new Date(job.added).toLocaleDateString('sv-SE') }];
+    job.status = job.history[job.history.length - 1]?.status ?? 'saved';
     return job;
 }
 
 export function initJobTracker(view: HTMLElement): void {
     view.innerHTML = template;
 
-    const saved = readRecord(STORAGE_KEY);
-    let jobs: Job[] = (Array.isArray(saved['jobs']) ? (saved['jobs'] as unknown[]) : [])
-        .map(revive)
-        .filter((j): j is Job => j !== null)
-        .slice(0, MAX_JOBS);
-    let known = list(saved['known']);
-    let selected = text(saved['selected']);
-    let tab: Tab = ['jobs', 'compare', 'skills'].includes(text(saved['tab'])) ? (text(saved['tab']) as Tab) : 'jobs';
-    let filter = text(saved['filter']) || 'all';
-    let sort: Sort = ['added', 'deadline', 'match', 'fit'].includes(text(saved['sort'])) ? (text(saved['sort']) as Sort) : 'added';
+    const stored = readRecord(STORAGE_KEY);
+    let jobs: Job[] = (Array.isArray(stored['jobs']) ? (stored['jobs'] as unknown[]) : []).map(revive).filter((j): j is Job => j !== null).slice(0, MAX_JOBS);
+    const known = list(stored['known']);
+    const profile = { role: text(stored['role']), place: text(stored['place']) };
+    let selected = text(stored['selected']);
+    let tab: Tab = stored['tab'] === 'mine' && jobs.length ? 'mine' : 'find';
+    let filter = text(stored['filter']) || 'all';
+
+    let feed: Job[] = [];
+    let feedTotal = 0;
+    let feedSelected = '';
     let busy = false;
 
-    const linkInput = req<HTMLInputElement>('#jt-link', view);
+    const roleInput = req<HTMLInputElement>('#jt-role', view);
+    const placeInput = req<HTMLInputElement>('#jt-place', view);
     const msg = req('#jt-msg', view);
-    const listEl = req('#jt-list', view);
-    const detail = req('#jt-detail', view);
-    const filterSelect = req<HTMLSelectElement>('#jt-filter', view);
-    const sortSelect = req<HTMLSelectElement>('#jt-sort', view);
-    const rejected = req<HTMLInputElement>('#jt-rejected', view);
-    const groupSelect = req<HTMLSelectElement>('#jt-group', view);
-    const onlyMissing = req<HTMLInputElement>('#jt-missing', view);
     const paste = req<HTMLTextAreaElement>('#jt-paste', view);
+    const linkInput = req<HTMLInputElement>('#jt-link', view);
+    const moreBtn = req<HTMLButtonElement>('#jt-more-feed', view);
 
     const save = (): void => {
-        writeJson(STORAGE_KEY, { jobs, known, selected, tab, filter, sort });
+        writeJson(STORAGE_KEY, { jobs, known, ...profile, selected, tab, filter });
     };
     const say = (t: string, isError = false): void => {
         msg.textContent = t;
         msg.classList.toggle('is-error', isError);
     };
     const knownSet = (): Set<string> => new Set(known.map(k => k.toLowerCase()));
-    const current = (): Job | undefined => jobs.find(j => j.id === selected);
+    const savedIds = (): Set<string> => new Set(jobs.map(j => j.id));
+    const saved = (id: string): Job | undefined => jobs.find(j => j.id === id);
+    const lastUpdate = (j: Job): string => j.history[j.history.length - 1]?.date ?? '';
 
-    function visible(): Job[] {
-        const set = knownSet();
-        const shown = jobs.filter(j => filter === 'all' || j.status === filter);
-        const closing = (j: Job): number => {
-            const left = daysLeft(j.deadline);
-            return left === null || left < 0 ? Infinity : left;
-        };
-        return shown.sort((a, b) => {
-            if (sort === 'deadline') return closing(a) - closing(b);
-            if (sort === 'match') return (matchOf(b, set).pct ?? -1) - (matchOf(a, set).pct ?? -1);
-            if (sort === 'fit') return b.fit - a.fit;
-            return b.added - a.added;
-        });
+    /** The job the open detail shows: your saved copy when there is one, so edits are not lost. */
+    const active = (): { job: Job; isSaved: boolean } | null => {
+        const id = tab === 'mine' ? selected : feedSelected;
+        const mine = saved(id);
+        if (mine) return { job: mine, isSaved: true };
+        const fromFeed = feed.find(j => j.id === id);
+        return tab === 'find' && fromFeed ? { job: fromFeed, isSaved: false } : null;
+    };
+
+    function setStatus(job: Job, status: Status): void {
+        if (job.status === status) return;
+        job.history.push({ status, date: today() });
+        job.status = status;
     }
 
-    function renderDetailPane(): void {
-        const job = current();
-        if (!job) {
-            detail.innerHTML = `<div class="jt-welcome"><h2>Find out what a job really asks for</h2>
-                <ol>
-                    <li>Paste a <strong>Platsbanken</strong> link or ad number on the left, or search Platsbanken from there.</li>
-                    <li>For LinkedIn and other sites, copy the whole ad and use <strong>Paste an ad</strong>.</li>
-                    <li>Each job shows the requirements, what you would work with, the company, and exactly which skills you still need to learn.</li>
-                </ol>
-                <button type="button" class="btn-action-primary" id="jt-try">Try it with an example ad</button></div>`;
+    // ---- drawing ------------------------------------------------------------------------------
+
+    function draw(): void {
+        for (const b of view.querySelectorAll<HTMLElement>('#jt-tabs button')) b.classList.toggle('active', b.dataset['tab'] === tab);
+        for (const p of view.querySelectorAll<HTMLElement>('.jt-pane')) p.hidden = p.dataset['pane'] !== tab;
+        req('#jt-mine-count', view).textContent = jobs.length ? String(jobs.length) : '';
+        const set = knownSet();
+
+        if (tab === 'find') {
+            const hasProfile = Boolean(profile.role || profile.place);
+            req('#jt-feed', view).innerHTML = renderFeed(feed, feedSelected, savedIds(), set);
+            req('#jt-total', view).textContent = feed.length
+                ? `${String(feedTotal)} jobs${profile.role ? ` for “${profile.role}”` : ''}${profile.place ? ` in ${profile.place}` : ''}`
+                : hasProfile
+                  ? busy
+                      ? 'Looking for jobs…'
+                      : 'No jobs found. Try a broader title, or another place.'
+                  : 'Say what you are looking for, and the jobs show up here.';
+            moreBtn.hidden = feed.length === 0 || feed.length >= feedTotal;
+            const open = active();
+            req('#jt-feed-detail', view).innerHTML = open
+                ? renderDetail(open.job, set, open.isSaved, jobs.filter(j => j.company && j.company === open.job.company).length)
+                : '<p class="jt-empty">Pick a job on the left to read it here, without opening the ad.</p>';
             return;
         }
-        detail.innerHTML = renderDetail(job, knownSet(), jobs.filter(j => j.company && j.company === job.company).length);
+
+        const shown = jobs.filter(j => filter === 'all' || j.status === filter).sort((a, b) => lastUpdate(b).localeCompare(lastUpdate(a)) || b.added - a.added);
+        req('#jt-counts', view).innerHTML = renderCounts(jobs, filter);
+        req('#jt-table', view).innerHTML = renderTable(shown, selected, set);
+        const open = active();
+        const detail = req('#jt-detail', view);
+        detail.hidden = !open;
+        detail.innerHTML = open ? renderDetail(open.job, set, true, jobs.filter(j => j.company && j.company === open.job.company).length) : '';
     }
 
-    function renderPanes(): void {
-        const set = knownSet();
-        if (tab === 'compare') {
-            const compared = jobs.filter(j => rejected.checked || j.status !== 'rejected');
-            req('#jt-compare', view).innerHTML = renderCompare(compared, set);
-            req('#jt-companies', view).innerHTML = renderCompanies(jobs);
-        }
-        if (tab === 'skills') {
-            const active = jobs.filter(j => j.status !== 'rejected');
-            req('#jt-skills', view).innerHTML = renderSkills(active, set, { group: groupSelect.value, onlyMissing: onlyMissing.checked });
-            req('#jt-known', view).innerHTML = known.length
-                ? known
-                      .map(k => `<button type="button" class="jt-skill is-have" data-skill="${esc(k)}" title="Click to remove">✓ ${esc(k)}</button>`)
-                      .join('')
-                : '<p class="jt-note">Nothing yet. Mark skills you know and each job shows how well you match.</p>';
-        }
-    }
-
-    function refresh(): void {
-        listEl.innerHTML = renderList(visible(), selected, knownSet());
-        renderDetailPane();
-        renderPanes();
+    const refresh = (): void => {
+        draw();
         save();
+    };
+
+    // ---- finding jobs -------------------------------------------------------------------------
+
+    async function loadFeed(reset: boolean): Promise<void> {
+        const role = roleInput.value.trim();
+        const where = placeInput.value.trim();
+        if (!role && !where) {
+            say('Type a job title or a place first.', true);
+            return;
+        }
+        if (busy) return;
+        busy = true;
+        profile.role = role;
+        profile.place = where;
+        say('');
+        if (reset) {
+            feed = [];
+            feedTotal = 0;
+        }
+        refresh();
+        try {
+            const found = await browse(role, where, reset ? 0 : feed.length);
+            const have = new Set(feed.map(j => j.id));
+            feed = [...feed, ...found.jobs.filter(j => !have.has(j.id))];
+            feedTotal = found.total;
+            if (reset) feedSelected = feed[0]?.id ?? '';
+        } catch (e) {
+            say(e instanceof Error ? e.message : 'Could not load jobs. Check your connection.', true);
+        }
+        busy = false;
+        refresh();
     }
 
     function setTab(next: Tab): void {
         tab = next;
-        for (const b of view.querySelectorAll<HTMLElement>('#jt-tabs button')) b.classList.toggle('active', b.dataset['tab'] === next);
-        for (const p of view.querySelectorAll<HTMLElement>('.jt-pane')) p.hidden = p.dataset['pane'] !== next;
-        renderPanes();
-        save();
+        refresh();
+        if (next === 'find' && !feed.length && (profile.role || profile.place) && !busy) void loadFeed(true);
     }
 
-    // ---- adding ---------------------------------------------------------------------------------
+    // ---- adding by link or paste --------------------------------------------------------------
 
+    /** Saves a job and shows it in My jobs. */
     function put(job: Job): void {
-        if (jobs.some(j => j.id === job.id)) {
+        if (saved(job.id)) {
             selected = job.id;
-            say('That job is already saved.');
+            say('That job is already in My jobs.');
+        } else if (jobs.length >= MAX_JOBS) {
+            say(`You can keep ${String(MAX_JOBS)} jobs: remove some first.`, true);
+            return;
         } else {
-            if (jobs.length >= MAX_JOBS) {
-                say(`You can keep ${String(MAX_JOBS)} jobs: delete some first.`, true);
-                return;
-            }
             jobs.unshift(job);
             selected = job.id;
-            say(`Saved “${job.title || 'job'}”.`);
+            say('');
         }
         filter = 'all';
-        filterSelect.value = 'all';
+        tab = 'mine';
         refresh();
-        detail.scrollIntoView({ block: 'nearest' });
+        req('#jt-detail', view).scrollIntoView({ block: 'nearest' });
     }
 
     async function addAd(id: string): Promise<void> {
@@ -207,34 +235,23 @@ export function initJobTracker(view: HTMLElement): void {
         else say('Paste a Platsbanken link (…/platsbanken/annonser/12345678) or just the ad number.', true);
     }
 
-    function showHits(hits: AdHit[], total: number): void {
-        req('#jt-hits', view).innerHTML = hits.length
-            ? `${hits
-                  .map(
-                      h => `<li><div><strong>${esc(h.title)}</strong><span>${esc([h.company, h.city, h.deadline && `until ${h.deadline}`].filter(Boolean).join(' · '))}</span></div>
-                        <button type="button" class="btn-text-link" data-add-ad="${esc(h.id)}">Add</button></li>`
-                  )
-                  .join('')}<li class="jt-none">${String(total)} ads match; showing ${String(hits.length)}.</li>`
-            : '<li class="jt-none">No ads found.</li>';
+    function remove(id: string): void {
+        const job = saved(id);
+        if (!job || !window.confirm(`Remove “${job.title || 'this job'}” from My jobs?`)) return;
+        jobs = jobs.filter(j => j.id !== id);
+        if (selected === id) selected = '';
+        refresh();
     }
 
-    async function search(): Promise<void> {
-        const q = req<HTMLInputElement>('#jt-q', view).value.trim();
-        if (!q || busy) return;
-        busy = true;
-        say('Searching Platsbanken…');
-        try {
-            const found = await searchAds(q);
-            showHits(found.hits, found.total);
-            say('');
-        } catch (e) {
-            say(e instanceof Error ? e.message : 'Search failed.', true);
-        }
-        busy = false;
+    // ---- events -------------------------------------------------------------------------------
+
+    req('#jt-go', view).addEventListener('click', () => void loadFeed(true));
+    for (const input of [roleInput, placeInput]) {
+        input.addEventListener('keydown', e => {
+            if (e.key === 'Enter') void loadFeed(true);
+        });
     }
-
-    // ---- events ---------------------------------------------------------------------------------
-
+    moreBtn.addEventListener('click', () => void loadFeed(false));
     req('#jt-add-link', view).addEventListener('click', addFromLink);
     linkInput.addEventListener('keydown', e => {
         if (e.key === 'Enter') addFromLink();
@@ -252,106 +269,96 @@ export function initJobTracker(view: HTMLElement): void {
         req<HTMLInputElement>('#jt-p-company', view).value = 'Nordlys Logistik';
         say('Example loaded: press “Add pasted ad”.');
     });
-    req('#jt-search', view).addEventListener('click', () => void search());
-    req('#jt-q', view).addEventListener('keydown', e => {
-        if (e.key === 'Enter') void search();
-    });
-
-    view.addEventListener('click', e => {
-        const t = e.target as HTMLElement;
-        const jobId = t.closest<HTMLElement>('[data-job]')?.dataset['job'];
-        if (jobId) {
-            selected = jobId;
-            if (tab !== 'jobs') setTab('jobs');
-            refresh();
-            return;
-        }
-        const adToAdd = t.closest<HTMLElement>('[data-add-ad]')?.dataset['addAd'];
-        if (adToAdd) {
-            void addAd(adToAdd);
-            return;
-        }
-        const skill = t.closest<HTMLElement>('[data-skill]')?.dataset['skill'];
-        if (skill) {
-            const at = known.findIndex(k => k.toLowerCase() === skill.toLowerCase());
-            if (at >= 0) known.splice(at, 1);
-            else known.push(skill);
-            refresh();
-            return;
-        }
-        if (t.closest('#jt-try')) {
-            addPasted(SAMPLE_AD, '', 'Nordlys Logistik', '');
-            return;
-        }
-        if (t.closest('#jt-delete')) {
-            const job = current();
-            if (job && window.confirm(`Delete “${job.title || 'this job'}”?`)) {
-                jobs = jobs.filter(j => j.id !== job.id);
-                selected = '';
-                refresh();
-            }
-        }
-    });
-
-    view.addEventListener('change', e => {
-        const t = e.target as HTMLInputElement | HTMLSelectElement;
-        const job = current();
-        if (t.id === 'jt-state' && job) job.status = t.value as Status;
-        else if (t.id === 'jt-fit' && job) job.fit = Number(t.value);
-        else if (t.dataset['field'] && job) {
-            (job as unknown as Record<string, string>)[t.dataset['field']] = t.value.trim();
-        } else return;
-        listEl.innerHTML = renderList(visible(), selected, knownSet());
-        save();
-        if (t.id !== 'jt-state' && t.id !== 'jt-fit') renderDetailPane();
-    });
-
-    view.addEventListener('input', e => {
-        const t = e.target as HTMLTextAreaElement;
-        const job = current();
-        if (t.id === 'jt-notes' && job) {
-            job.notes = t.value;
-            save();
-        }
-    });
-
-    filterSelect.innerHTML = `<option value="all">All jobs</option>${STATUSES.map(s => `<option value="${s.id}">${s.label}</option>`).join('')}`;
-    filterSelect.value = filter;
-    filterSelect.addEventListener('change', () => {
-        filter = filterSelect.value;
-        refresh();
-    });
-    sortSelect.value = sort;
-    sortSelect.addEventListener('change', () => {
-        sort = sortSelect.value as Sort;
-        refresh();
-    });
-    rejected.addEventListener('change', renderPanes);
-    groupSelect.innerHTML = `<option value="all">All skill groups</option>${GROUP_NAMES.map(g => `<option>${g}</option>`).join('')}`;
-    groupSelect.addEventListener('change', renderPanes);
-    onlyMissing.addEventListener('change', renderPanes);
-
-    const addSkill = (): void => {
-        const input = req<HTMLInputElement>('#jt-new-skill', view);
-        const name = input.value.trim().slice(0, 40);
-        if (name && !knownSet().has(name.toLowerCase())) {
-            // A recognised skill gets its proper spelling; anything else is kept as typed
-            known.push(findSkills(name)[0] ?? name);
-            refresh();
-        }
-        input.value = '';
-    };
-    req('#jt-add-skill', view).addEventListener('click', addSkill);
-    req('#jt-new-skill', view).addEventListener('keydown', e => {
-        if (e.key === 'Enter') addSkill();
-    });
     for (const b of view.querySelectorAll<HTMLElement>('#jt-tabs button')) {
         b.addEventListener('click', () => {
             setTab(b.dataset['tab'] as Tab);
         });
     }
 
-    if (!jobs.some(j => j.id === selected)) selected = visible()[0]?.id ?? '';
+    view.addEventListener('click', e => {
+        const t = e.target as HTMLElement;
+        const feedId = t.closest<HTMLElement>('[data-feed]')?.dataset['feed'];
+        if (feedId) {
+            feedSelected = feedId;
+            draw();
+            return;
+        }
+        const removeId = t.closest<HTMLElement>('[data-remove]')?.dataset['remove'];
+        if (removeId) {
+            remove(removeId);
+            return;
+        }
+        const filterId = t.closest<HTMLElement>('[data-filter]')?.dataset['filter'];
+        if (filterId) {
+            filter = filterId;
+            refresh();
+            return;
+        }
+        const skill = t.closest<HTMLElement>('[data-skill]')?.dataset['skill'];
+        if (skill) {
+            // A recognised skill keeps its proper spelling
+            const name = findSkills(skill)[0] ?? skill;
+            const at = known.findIndex(k => k.toLowerCase() === name.toLowerCase());
+            if (at >= 0) known.splice(at, 1);
+            else known.push(name);
+            refresh();
+            return;
+        }
+        const delStep = t.closest<HTMLElement>('[data-del-step]')?.dataset['delStep'];
+        const open = active();
+        if (delStep !== undefined && open?.isSaved) {
+            if (open.job.history.length > 1) open.job.history.splice(Number(delStep), 1);
+            open.job.status = open.job.history[open.job.history.length - 1]?.status ?? 'saved';
+            refresh();
+            return;
+        }
+        if (t.closest('#jt-save') && open && !open.isSaved) {
+            put(open.job);
+            return;
+        }
+        if (t.closest('#jt-delete') && open?.isSaved) {
+            remove(open.job.id);
+            return;
+        }
+        const row = t.closest<HTMLElement>('tr[data-job]')?.dataset['job'];
+        if (row && !t.closest('select')) {
+            selected = row;
+            refresh();
+            req('#jt-detail', view).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+    });
+
+    view.addEventListener('change', e => {
+        const t = e.target as HTMLInputElement | HTMLSelectElement;
+        const rowId = t.dataset['rowStatus'];
+        if (rowId) {
+            const job = saved(rowId);
+            if (job) setStatus(job, t.value as Status);
+            refresh();
+            return;
+        }
+        const open = active();
+        if (!open?.isSaved) return;
+        if (t.id === 'jt-state') setStatus(open.job, t.value as Status);
+        else if (t.dataset['step'] !== undefined) {
+            const step = open.job.history[Number(t.dataset['step'])];
+            if (step && /^\d{4}-\d{2}-\d{2}$/.test(t.value)) step.date = t.value;
+        } else if (t.dataset['field']) (open.job as unknown as Record<string, string>)[t.dataset['field']] = t.value.trim();
+        else return;
+        refresh();
+    });
+
+    view.addEventListener('input', e => {
+        const t = e.target as HTMLTextAreaElement;
+        const open = active();
+        if (t.id === 'jt-notes' && open?.isSaved) {
+            open.job.notes = t.value;
+            save();
+        }
+    });
+
+    roleInput.value = profile.role;
+    placeInput.value = profile.place;
+    if (!jobs.some(j => j.id === selected)) selected = '';
     setTab(tab);
-    refresh();
 }

@@ -3,119 +3,67 @@
         <div>
             <h1>Job Tracker</h1>
             <p class="tool-sub">
-                Save job ads from Platsbanken or paste any ad, and see what each one asks for, what you still need to
-                learn, and how they compare. Everything stays in your browser.
+                Find jobs on Platsbanken, read each one here without opening the ad, and keep track of how far every
+                application got.
             </p>
         </div>
         <div class="tool-tabs" id="jt-tabs" role="tablist">
-            <button type="button" data-tab="jobs" class="active">Jobs</button>
-            <button type="button" data-tab="compare">Compare</button>
-            <button type="button" data-tab="skills">Skills to learn</button>
+            <button type="button" data-tab="find" class="active">Find jobs</button>
+            <button type="button" data-tab="mine">My jobs <span id="jt-mine-count"></span></button>
         </div>
     </div>
 
-    <div class="jt-pane" data-pane="jobs">
-        <div class="jt-layout">
-            <section class="card jt-side" aria-labelledby="jt-h-add">
-                <h2 id="jt-h-add">Add a job</h2>
-                <div class="jt-row">
-                    <input
-                        type="text"
-                        id="jt-link"
-                        class="handbook-input"
-                        spellcheck="false"
-                        autocomplete="off"
-                        aria-label="Platsbanken link or ad number"
-                        placeholder="Platsbanken link or ad number"
-                    />
-                    <button type="button" class="btn-action-primary" id="jt-add-link">Add</button>
-                </div>
-
-                <details class="jt-more">
-                    <summary>Paste an ad (LinkedIn, a company site…)</summary>
-                    <div class="jt-more-body">
-                        <div class="jt-two">
-                            <input type="text" id="jt-p-title" class="handbook-input" aria-label="Job title" placeholder="Job title (optional)" />
-                            <input type="text" id="jt-p-company" class="handbook-input" aria-label="Company" placeholder="Company (optional)" />
-                        </div>
-                        <input type="text" id="jt-p-url" class="handbook-input" spellcheck="false" aria-label="Link to the ad" placeholder="Link to the ad (optional)" />
-                        <textarea id="jt-paste" rows="7" spellcheck="false" aria-label="The whole ad" placeholder="Copy the whole ad and paste it here"></textarea>
-                        <div class="jt-row">
-                            <button type="button" class="btn-action-primary" id="jt-add-paste">Add pasted ad</button>
-                            <button type="button" class="btn-text-link" id="jt-sample">Load an example ad</button>
-                        </div>
-                    </div>
-                </details>
-
-                <details class="jt-more">
-                    <summary>Search Platsbanken</summary>
-                    <div class="jt-more-body">
-                        <div class="jt-row">
-                            <input type="text" id="jt-q" class="handbook-input" aria-label="Search jobs" placeholder="For example: utvecklare, ekonom, sjuksköterska" />
-                            <button type="button" class="btn-action-pill" id="jt-search">Search</button>
-                        </div>
-                        <ul class="jt-hits" id="jt-hits"></ul>
-                    </div>
-                </details>
-
-                <p class="jt-msg" id="jt-msg" role="status"></p>
-
-                <h2 id="jt-h-list">Your jobs</h2>
-                <div class="jt-row jt-filters">
-                    <select id="jt-filter" class="select-studio" aria-label="Show"></select>
-                    <select id="jt-sort" class="select-studio" aria-label="Sort by">
-                        <option value="added">Newest first</option>
-                        <option value="deadline">Closing soonest</option>
-                        <option value="match">Best match</option>
-                        <option value="fit">Most wanted</option>
-                    </select>
-                </div>
-                <ul class="jt-list" id="jt-list"></ul>
-            </section>
-
-            <section class="card jt-main" id="jt-detail" aria-live="polite"></section>
-        </div>
-    </div>
-
-    <div class="jt-pane" data-pane="compare" hidden>
-        <section class="card jt-wide">
-            <div class="jt-row">
-                <h2>Compare your jobs</h2>
-                <label class="feature-toggle-label">
-                    <input type="checkbox" id="jt-rejected" class="task-check-custom" />
-                    <span>Include “Not for me”</span>
+    <div class="jt-pane" data-pane="find">
+        <section class="card jt-profile" aria-label="What you are looking for">
+            <div class="jt-looking">
+                <label class="jt-field">
+                    <span>I am looking for</span>
+                    <input type="text" id="jt-role" class="handbook-input" spellcheck="false" placeholder="e.g. software developer, nurse, electrician" />
                 </label>
+                <label class="jt-field">
+                    <span>In</span>
+                    <input type="text" id="jt-place" class="handbook-input" spellcheck="false" placeholder="e.g. Växjö (empty = all of Sweden)" />
+                </label>
+                <button type="button" class="btn-action-primary" id="jt-go">Show jobs</button>
             </div>
-            <div id="jt-compare"></div>
-            <div id="jt-companies"></div>
+
+            <details class="jt-more">
+                <summary>Add a job another way: a link, or paste an ad from LinkedIn or anywhere</summary>
+                <div class="jt-more-body">
+                    <div class="jt-row">
+                        <input type="text" id="jt-link" class="handbook-input" spellcheck="false" autocomplete="off" aria-label="Platsbanken link or ad number" placeholder="Platsbanken link or ad number" />
+                        <button type="button" class="btn-action-pill" id="jt-add-link">Add</button>
+                    </div>
+                    <div class="jt-two">
+                        <input type="text" id="jt-p-title" class="handbook-input" aria-label="Job title" placeholder="Job title (optional)" />
+                        <input type="text" id="jt-p-company" class="handbook-input" aria-label="Company" placeholder="Company (optional)" />
+                    </div>
+                    <input type="text" id="jt-p-url" class="handbook-input" spellcheck="false" aria-label="Link to the ad" placeholder="Link to the ad (optional)" />
+                    <textarea id="jt-paste" rows="6" spellcheck="false" aria-label="The whole ad" placeholder="Copy the whole ad and paste it here"></textarea>
+                    <div class="jt-row">
+                        <button type="button" class="btn-action-primary" id="jt-add-paste">Add pasted ad</button>
+                        <button type="button" class="btn-text-link" id="jt-sample">Load an example ad</button>
+                    </div>
+                </div>
+            </details>
+            <p class="jt-msg" id="jt-msg" role="status"></p>
         </section>
+
+        <div class="jt-layout">
+            <section class="card jt-side" aria-label="Jobs found">
+                <p class="jt-total" id="jt-total"></p>
+                <ul class="jt-list" id="jt-feed"></ul>
+                <button type="button" class="btn-action-pill" id="jt-more-feed" hidden>Show more jobs</button>
+            </section>
+            <section class="card jt-main" id="jt-feed-detail" aria-live="polite"></section>
+        </div>
     </div>
 
-    <div class="jt-pane" data-pane="skills" hidden>
-        <div class="jt-layout jt-skills-layout">
-            <section class="card jt-wide">
-                <h2>What your saved jobs ask for</h2>
-                <p class="jt-note">
-                    Ranked by how many jobs want each skill, with required skills counting most. Mark what you already
-                    know and the rest becomes your learning list.
-                </p>
-                <div class="jt-row jt-filters">
-                    <select id="jt-group" class="select-studio" aria-label="Skill group"></select>
-                    <label class="feature-toggle-label">
-                        <input type="checkbox" id="jt-missing" class="task-check-custom" checked />
-                        <span>Only what I don’t know yet</span>
-                    </label>
-                </div>
-                <div id="jt-skills"></div>
-            </section>
-            <section class="card jt-side">
-                <h2>Skills you know</h2>
-                <div class="jt-row">
-                    <input type="text" id="jt-new-skill" class="handbook-input" aria-label="Add a skill you know" placeholder="Add a skill, e.g. Python" />
-                    <button type="button" class="btn-action-pill" id="jt-add-skill">Add</button>
-                </div>
-                <div class="jt-chips" id="jt-known"></div>
-            </section>
-        </div>
+    <div class="jt-pane" data-pane="mine" hidden>
+        <section class="card jt-wide" aria-label="Your jobs">
+            <div class="jt-counts" id="jt-counts"></div>
+            <div id="jt-table"></div>
+        </section>
+        <section class="card jt-main" id="jt-detail" aria-live="polite" hidden></section>
     </div>
 </div>

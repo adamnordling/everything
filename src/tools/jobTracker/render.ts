@@ -1,7 +1,7 @@
 // Turns jobs into HTML. Pure: the controller in index.ts owns state and events.
 import { escapeHtml as esc } from '../../core/dom';
 import { groupOf, isSoft } from './skills';
-import { STATUSES, type Job } from './types';
+import { STATUSES, type Job, type Status } from './types';
 
 type Kind = 'must' | 'nice' | 'mentioned';
 
@@ -20,6 +20,7 @@ export interface Match {
 }
 
 const isKnown = (known: Set<string>, name: string): boolean => known.has(name.toLowerCase());
+const labelOf = (status: Status): string => STATUSES.find(s => s.id === status)?.label ?? status;
 
 /** An ad that never says what is required still lists what it mentions. */
 function unitsOf(job: Job): Unit[] {
@@ -48,6 +49,12 @@ function deadlineText(deadline: string): string {
     if (left === null) return deadline;
     if (left < 0) return `${deadline} (closed)`;
     return `${deadline} (${left === 0 ? 'today' : left === 1 ? '1 day left' : `${String(left)} days left`})`;
+}
+
+/** "3 Dec": enough to read a timeline at a glance. */
+function shortDate(iso: string): string {
+    const date = new Date(`${iso}T12:00:00`);
+    return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
 const link = (href: string, text: string): string =>
@@ -81,29 +88,70 @@ function chip(skill: string, kind: Kind, known: Set<string>): string {
     return `<button type="button" class="jt-skill is-${kind}${have ? ' is-have' : ''}" data-skill="${esc(skill)}" aria-pressed="${String(have)}" title="${have ? 'You know this: click to undo' : 'Click if you know this'}">${have ? '✓ ' : ''}${esc(skill)}</button>`;
 }
 
-export function renderList(jobs: Job[], selected: string, known: Set<string>): string {
-    if (!jobs.length) return '<li class="jt-none">No jobs here yet.</li>';
+const fact = (name: string, value: string): string =>
+    `<div><dt>${name}</dt><dd>${value ? esc(value) : '<span class="jt-unknown">Not stated</span>'}</dd></div>`;
+
+const place = (job: Job): string => [job.company, job.location].filter(Boolean).join(' · ');
+
+// ---- find jobs ----------------------------------------------------------------------------------
+
+export function renderFeed(jobs: Job[], selected: string, saved: Set<string>, known: Set<string>): string {
     return jobs
         .map(job => {
             const match = matchOf(job, known);
             const left = daysLeft(job.deadline);
-            const status = STATUSES.find(s => s.id === job.status)?.label ?? '';
-            return `<li><button type="button" class="jt-item${job.id === selected ? ' is-selected' : ''}" data-job="${esc(job.id)}">
-                <span class="jt-item-title">${esc(job.title || 'Untitled job')}</span>
-                <span class="jt-item-sub">${esc([job.company, job.location].filter(Boolean).join(' · '))}</span>
+            return `<li><button type="button" class="jt-item${job.id === selected ? ' is-selected' : ''}" data-feed="${esc(job.id)}">
+                <span class="jt-item-title">${esc(job.title || 'Untitled job')}${saved.has(job.id) ? '<span class="jt-saved">✓ Saved</span>' : ''}</span>
+                <span class="jt-item-sub">${esc(place(job))}</span>
                 <span class="jt-item-meta">
-                    <span class="jt-status is-${job.status}">${esc(status)}</span>
+                    ${job.posted ? `<span>Posted ${esc(shortDate(job.posted))}</span>` : ''}
                     ${left !== null ? `<span class="${left >= 0 && left <= 5 ? 'is-soon' : ''}">${left < 0 ? 'Closed' : `${String(left)}d left`}</span>` : ''}
-                    ${match.pct !== null ? `<span>${String(match.pct)}% match</span>` : ''}
-                    ${job.fit ? `<span>${'★'.repeat(job.fit)}</span>` : ''}
+                    ${job.workplace ? `<span>${esc(job.workplace)}</span>` : ''}
+                    ${match.pct !== null && known.size ? `<span>${String(match.pct)}% match</span>` : ''}
                 </span>
             </button></li>`;
         })
         .join('');
 }
 
-const fact = (name: string, value: string): string =>
-    `<div><dt>${name}</dt><dd>${value ? esc(value) : '<span class="jt-unknown">Not stated</span>'}</dd></div>`;
+// ---- my jobs ------------------------------------------------------------------------------------
+
+/** "Applied 3 Dec › Interview 10 Dec": how far each job got. */
+function path(job: Job): string {
+    const steps = job.history.filter(s => s.status !== 'saved');
+    return (steps.length ? steps : job.history.slice(0, 1)).map(s => `<span><b>${esc(labelOf(s.status))}</b> ${esc(shortDate(s.date))}</span>`).join('<i>›</i>');
+}
+
+export function renderCounts(jobs: Job[], filter: string): string {
+    const chips = [{ id: 'all', label: 'All', n: jobs.length }, ...STATUSES.map(s => ({ id: s.id, label: s.label, n: jobs.filter(j => j.status === s.id).length }))].filter(
+        c => c.id === 'all' || c.n > 0 || c.id === filter
+    );
+    return chips
+        .map(c => `<button type="button" class="jt-count is-${c.id}${c.id === filter ? ' is-on' : ''}" data-filter="${c.id}">${esc(c.label)} <b>${String(c.n)}</b></button>`)
+        .join('');
+}
+
+/** One job per line, coloured by how far it got: the sheet. */
+export function renderTable(jobs: Job[], selected: string, known: Set<string>): string {
+    if (!jobs.length) return '<p class="jt-empty">Nothing here yet. Save a job from Find jobs, or add one with a link or a pasted ad.</p>';
+    const rows = jobs.map(job => {
+        const match = matchOf(job, known);
+        const left = daysLeft(job.deadline);
+        return `<tr class="is-${job.status}${job.id === selected ? ' is-selected' : ''}" data-job="${esc(job.id)}">
+            <td class="jt-c-job"><strong>${esc(job.title || 'Untitled job')}</strong><small>${esc(job.company)}</small></td>
+            <td>${esc(job.location)}</td>
+            <td>${job.pay ? esc(shorten(job.pay, 40)) : '<span class="jt-unknown">–</span>'}</td>
+            <td${left !== null && left >= 0 && left <= 5 && job.status === 'saved' ? ' class="is-soon"' : ''}>${job.deadline ? esc(shortDate(job.deadline)) : '<span class="jt-unknown">–</span>'}</td>
+            <td><select class="jt-pill is-${job.status}" data-row-status="${esc(job.id)}" aria-label="Status of ${esc(job.title)}">${STATUSES.map(s => `<option value="${s.id}"${s.id === job.status ? ' selected' : ''}>${s.label}</option>`).join('')}</select></td>
+            <td class="jt-c-path">${path(job)}</td>
+            <td>${match.pct !== null && known.size ? `${String(match.pct)}%` : '<span class="jt-unknown">–</span>'}</td>
+            <td><button type="button" class="jt-x" data-remove="${esc(job.id)}" aria-label="Remove ${esc(job.title)}" title="Remove this job">&times;</button></td>
+        </tr>`;
+    });
+    return `<div class="jt-sheet-wrap"><table class="jt-sheet"><thead><tr><th>Job</th><th>Place</th><th>Pay</th><th>Apply by</th><th>Status</th><th>How far it got</th><th>Match</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+
+// ---- one job ------------------------------------------------------------------------------------
 
 function companyLinks(job: Job): string {
     const name = encodeURIComponent(job.company);
@@ -118,141 +166,91 @@ function companyLinks(job: Job): string {
         .join('');
 }
 
-/** The whole ad in five lines, so the rest of the page is only for when you want the detail. */
-function briefOf(job: Job): Array<[string, string]> {
-    const hard = (s: string): boolean => !isSoft(s);
-    const grouped = new Set(job.either.flat());
-    const where = [job.location, job.workplace, job.hours, job.employment].filter(Boolean).join(' · ');
-    const skills = [
-        ...job.either.map(g => g.filter(hard)).filter(g => g.length > 1).map(g => `one of ${g.join(' / ')}`),
-        ...job.must.filter(s => hard(s) && !grouped.has(s))
-    ];
-    const needs = [job.experience, skills.join(', '), job.languages.filter(l => !l.includes('(a plus)')).join(', '), job.education, job.licence]
-        .filter(Boolean)
-        .join(' · ');
-    const plus = [
-        ...job.nice.filter(hard),
-        ...job.languages.filter(l => l.includes('(a plus)'))
-    ].join(', ');
-    const rows: Array<[string, string]> = [
-        ['The role', `${job.title || 'Untitled job'}${job.company ? ` at ${job.company}` : ''}${where ? ` · ${where}` : ''}`],
-        ['They need', needs],
-        ['A plus', plus || (job.merits[0] ? shorten(job.merits[0], 90) : '')],
-        ['You will', job.duties.slice(0, 3).map(d => shorten(d, 70)).join('; ')],
-        ['They offer', job.perks.slice(0, 2).map(p => shorten(p, 70)).join('; ')],
-        [
-            'Practical',
-            [
-                job.pay ? `Pay: ${job.pay}` : 'Pay not stated',
-                job.deadline ? `Apply by ${deadlineText(job.deadline)}` : '',
-                job.posted ? `Posted: ${job.posted}` : '',
-                job.interest
-            ]
-                .filter(Boolean)
-                .join(' · ')
-        ]
-    ];
-    return rows.filter(([, text]) => text);
-}
-
 function learnRow(unit: Unit): string {
     const label = { must: 'Required', nice: 'A plus', mentioned: 'Mentioned' }[unit.kind];
     if (unit.names.length > 1) {
         return `<li class="is-pick"><span class="jt-learn-name">Pick one</span><span class="jt-learn-kind is-${unit.kind}">${label}</span>
-            <span class="jt-alts">${unit.names
-                .map(n => `<span class="jt-alt">${chip(n, unit.kind, new Set())}${learnLinks(n)}</span>`)
-                .join('')}</span></li>`;
+            <span class="jt-alts">${unit.names.map(n => `<span class="jt-alt">${chip(n, unit.kind, new Set())}${learnLinks(n)}</span>`).join('')}</span></li>`;
     }
     const name = unit.names[0] ?? '';
     return `<li><span class="jt-learn-name">${esc(name)}</span><span class="jt-learn-kind is-${unit.kind}">${label}</span><span class="jt-learn-group">${esc(groupOf(name))}</span><span class="jt-learn-links">${learnLinks(name)}<button type="button" class="btn-text-link" data-skill="${esc(name)}">I know this</button></span></li>`;
 }
 
-export function renderDetail(job: Job, known: Set<string>, sameCompany: number): string {
+/** Saved jobs get tracking (status, timeline, notes); ads from the feed get a Save button. */
+function tracking(job: Job): string {
+    return `<section class="jt-block jt-track"><h3>Your progress</h3>
+        <div class="jt-row">
+            <label class="jt-field"><span>Move to</span>
+                <select class="select-studio" id="jt-state">${STATUSES.map(s => `<option value="${s.id}"${s.id === job.status ? ' selected' : ''}>${s.label}</option>`).join('')}</select></label>
+            <button type="button" class="btn-text-link" id="jt-delete">Remove this job</button>
+        </div>
+        <ol class="jt-steps">${job.history
+            .map(
+                (s, i) => `<li><span class="jt-pill is-${s.status}">${esc(labelOf(s.status))}</span>
+                <input type="date" class="handbook-input" value="${esc(s.date)}" data-step="${String(i)}" aria-label="Date for ${esc(labelOf(s.status))}">
+                <button type="button" class="jt-x" data-del-step="${String(i)}" aria-label="Remove this step" title="Remove this step">&times;</button></li>`
+            )
+            .join('')}</ol>
+        <textarea id="jt-notes" rows="3" spellcheck="true" aria-label="Notes" placeholder="Notes: who you spoke to, what to ask, how it went…">${esc(job.notes)}</textarea>
+    </section>`;
+}
+
+export function renderDetail(job: Job, known: Set<string>, saved: boolean, sameCompany: number): string {
     const match = matchOf(job, known);
     const taken = new Set(match.todo.flatMap(u => u.names));
     const extra: Unit[] = [
         ...job.nice.filter(s => !isSoft(s) && !isKnown(known, s) && !taken.has(s)).map(s => ({ names: [s], kind: 'nice' as const })),
         ...(job.must.length ? job.mentioned.filter(s => !isSoft(s) && !isKnown(known, s) && !taken.has(s)).map(s => ({ names: [s], kind: 'mentioned' as const })) : [])
     ];
-    const toLearn = [...match.todo, ...extra].slice(0, 14);
-    const everything = [...job.must, ...job.nice, ...job.mentioned];
-
-    const salary = job.pay
+    const toLearn = [...match.todo, ...extra].slice(0, 12);
+    const covered = [...job.must, ...job.nice, ...job.mentioned].filter(s => !isSoft(s) && isKnown(known, s));
+    const tags = [job.workplace, job.employment, job.hours, job.deadline ? `Apply by ${deadlineText(job.deadline)}` : ''].filter(Boolean);
+    const payHint = job.pay
         ? ''
         : `<a href="https://www.google.com/search?q=${encodeURIComponent(`lön ${job.occupation || job.title} Sverige`)}" target="_blank" rel="noopener noreferrer">Look up typical pay</a>`;
-    const brief = briefOf(job);
 
     return `<article class="jt-detail">
         <header class="jt-d-head">
             <div>
                 <h2>${esc(job.title || 'Untitled job')}</h2>
-                <p class="jt-d-co">${esc([job.company, job.location].filter(Boolean).join(' · '))}</p>
+                <p class="jt-d-co">${esc(place(job))}</p>
             </div>
             <div class="jt-d-links">${link(job.url, 'Open the ad')}${link(job.applyUrl, 'Apply')}</div>
         </header>
+        ${tags.length ? `<div class="jt-tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
 
-        <section class="jt-block jt-glance"><h3>At a glance</h3>
-            <dl class="jt-brief">${brief.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-        </section>
+        ${saved ? tracking(job) : '<div class="jt-save"><button type="button" class="btn-action-primary" id="jt-save">Save to My jobs</button><span class="jt-note">Then you can track whether you applied, got an interview and so on.</span></div>'}
 
-        <div class="jt-controls">
-            <label class="jt-field"><span>Status</span>
-                <select class="select-studio" id="jt-state">${STATUSES.map(s => `<option value="${s.id}"${s.id === job.status ? ' selected' : ''}>${s.label}</option>`).join('')}</select></label>
-            <label class="jt-field"><span>How much you want it</span>
-                <select class="select-studio" id="jt-fit">${[0, 1, 2, 3, 4, 5].map(n => `<option value="${String(n)}"${n === job.fit ? ' selected' : ''}>${n ? '★'.repeat(n) : 'Not rated'}</option>`).join('')}</select></label>
-            <button type="button" class="btn-text-link" id="jt-delete">Delete</button>
-        </div>
-
-        ${
-            match.pct === null
-                ? ''
-                : `<section class="jt-block"><h3>Your match</h3>
-            <div class="jt-bar" role="img" aria-label="${String(match.pct)} percent of what the ad needs is known"><span style="width:${String(match.pct)}%"></span></div>
-            <p class="jt-note">You cover <strong>${String(match.have)} of ${String(match.total)}</strong> ${job.must.length ? 'requirements' : 'skills the ad mentions'}.${known.size === 0 ? ' Mark what you already know below, or on the Skills tab.' : ''}</p></section>`
-        }
-
-        ${
-            toLearn.length
-                ? `<section class="jt-block"><h3>What to learn for this job</h3>
-            <ul class="jt-learn">${toLearn.map(learnRow).join('')}</ul></section>`
-                : everything.some(s => !isSoft(s))
-                  ? '<section class="jt-block"><h3>What to learn for this job</h3><p class="jt-note">You know every skill this ad mentions.</p></section>'
-                  : ''
-        }
+        <dl class="jt-facts">
+            ${fact('Pay', job.pay)}${fact('Experience', job.experience)}${fact('Education', job.education)}
+            ${fact('Languages', job.languages.join(', '))}${fact('Licence', job.licence)}${fact('Posted', job.posted)}
+        </dl>
+        ${payHint ? `<p class="jt-note">${payHint}</p>` : ''}
 
         ${job.duties.length ? `<section class="jt-block"><h3>What you will do</h3>${points(job.duties)}</section>` : ''}
         ${job.requirements.length ? `<section class="jt-block"><h3>What they require</h3>${points(job.requirements)}</section>` : ''}
         ${job.merits.length ? `<section class="jt-block"><h3>A plus</h3>${points(job.merits)}</section>` : ''}
-
-        <section class="jt-block"><h3>The job</h3>
-            <dl class="jt-facts">
-                ${fact('Pay', job.pay)}${fact('Experience', job.experience)}${fact('Education', job.education)}
-                ${fact('Languages', job.languages.join(', '))}${fact('Licence', job.licence)}${fact('Field', job.occupation)}
-                ${fact('Posted', job.posted)}${job.interest ? fact('Interest', job.interest) : ''}
-            </dl>
-            ${salary ? `<p class="jt-note">${salary}</p>` : ''}
-        </section>
+        ${!job.duties.length && !job.requirements.length ? '<p class="jt-note">This ad has no clear sections, so the points above could not be sorted out. Use “Open the ad”.</p>' : ''}
 
         ${
-            everything.length
-                ? `<section class="jt-block"><h3>Skills and traits</h3><div class="jt-chips">${job.must.map(s => chip(s, 'must', known)).join('')}${job.nice.map(s => chip(s, 'nice', known)).join('')}${job.mentioned.map(s => chip(s, 'mentioned', known)).join('')}</div>
-            <p class="jt-note">Bold = required, dashed = a plus, plain = only mentioned. Click one you already know.</p></section>`
+            toLearn.length || covered.length
+                ? `<section class="jt-block"><h3>What to learn${match.total ? ` <span class="jt-count-note">you cover ${String(match.have)} of ${String(match.total)}</span>` : ''}</h3>
+            ${toLearn.length ? `<ul class="jt-learn">${toLearn.map(learnRow).join('')}</ul>` : '<p class="jt-note">You know every skill this ad mentions.</p>'}
+            ${covered.length ? `<div class="jt-chips">${covered.map(s => chip(s, 'must', known)).join('')}</div>` : ''}</section>`
                 : ''
         }
 
         <section class="jt-block"><h3>About ${esc(job.company || 'the company')}</h3>
-            ${job.about ? `<p class="jt-summary">${esc(job.about)}</p>` : '<p class="jt-note">The ad has no company section. Use the links below, and paste what you find into your notes.</p>'}
+            ${job.about ? `<p class="jt-summary">${esc(job.about)}</p>` : '<p class="jt-note">The ad has no company section. Use the links below.</p>'}
             ${job.companySize ? `<dl class="jt-facts">${fact('Size', job.companySize)}</dl>` : ''}
             ${job.perks.length ? `<h4>What they offer</h4>${points(job.perks)}` : ''}
             ${sameCompany > 1 ? `<p class="jt-note">You have saved ${String(sameCompany)} jobs at this company.</p>` : ''}
             ${job.company ? `<div class="jt-links">${companyLinks(job)}</div>` : ''}
         </section>
 
-        <section class="jt-block"><h3>Your notes</h3>
-            <textarea id="jt-notes" rows="4" spellcheck="true" aria-label="Notes" placeholder="Questions to ask, who you know there, what stood out…">${esc(job.notes)}</textarea>
-        </section>
-
-        <details class="jt-edit"><summary>Fix or add details</summary>
+        ${
+            saved
+                ? `<details class="jt-edit"><summary>Fix or add details</summary>
             <div class="jt-edit-grid">
                 ${(
                     [
@@ -271,96 +269,8 @@ export function renderDetail(job: Job, known: Set<string>, sameCompany: number):
                 )
                     .map(([key, name]) => `<label class="jt-field"><span>${name}</span><input type="text" class="handbook-input" data-field="${key}" value="${esc(job[key])}"></label>`)
                     .join('')}
-            </div>
-        </details>
+            </div></details>`
+                : ''
+        }
     </article>`;
-}
-
-export function renderCompare(jobs: Job[], known: Set<string>): string {
-    if (jobs.length < 1) return '<p class="jt-empty">Save a few jobs and they line up here, side by side.</p>';
-    const todoText = (j: Job): string =>
-        matchOf(j, known)
-            .todo.slice(0, 6)
-            .map(u => (u.names.length > 1 ? `${u.names.join(' / ')} (any)` : u.names[0]))
-            .join(', ');
-    const rows: Array<[string, (j: Job) => string]> = [
-        ['Company', j => j.company],
-        ['Location', j => j.location],
-        ['Remote / on site', j => j.workplace],
-        ['Contract', j => j.employment],
-        ['Hours', j => j.hours],
-        ['Pay', j => j.pay],
-        ['Experience', j => j.experience],
-        ['Education', j => j.education],
-        ['Languages', j => j.languages.join(', ')],
-        ['Apply by', j => (j.deadline ? deadlineText(j.deadline) : '')],
-        ['Posted', j => j.posted],
-        ['Status', j => STATUSES.find(s => s.id === j.status)?.label ?? ''],
-        ['Your match', j => (matchOf(j, known).pct === null ? '' : `${String(matchOf(j, known).pct)}%`)],
-        ['Still to learn', todoText],
-        ['Required skills', j => j.must.filter(s => !isSoft(s)).join(', ')],
-        ['A plus', j => j.nice.filter(s => !isSoft(s)).join(', ')]
-    ];
-    return `<div class="jt-table-wrap"><table class="jt-table"><thead><tr><th></th>${jobs
-        .map(j => `<th scope="col"><button type="button" class="btn-text-link" data-job="${esc(j.id)}">${esc(j.title || 'Untitled')}</button></th>`)
-        .join('')}</tr></thead><tbody>${rows
-        .map(([name, get]) => `<tr><th scope="row">${name}</th>${jobs.map(j => `<td>${get(j) ? esc(get(j)) : '<span class="jt-unknown">–</span>'}</td>`).join('')}</tr>`)
-        .join('')}</tbody></table></div>`;
-}
-
-export interface SkillOptions {
-    group: string;
-    onlyMissing: boolean;
-}
-
-/** How many saved jobs want each skill, weighted by how much: required counts most. */
-export function demand(jobs: Job[]): Array<{ name: string; jobs: number; weight: number; required: number }> {
-    const found = new Map<string, { name: string; jobs: number; weight: number; required: number }>();
-    for (const job of jobs) {
-        const add = (names: string[], weight: number, isRequired: boolean): void => {
-            for (const name of names.filter(n => !isSoft(n))) {
-                const entry = found.get(name) ?? { name, jobs: 0, weight: 0, required: 0 };
-                entry.jobs++;
-                entry.weight += weight;
-                if (isRequired) entry.required++;
-                found.set(name, entry);
-            }
-        };
-        add(job.must, 3, true);
-        add(job.mentioned, 2, false);
-        add(job.nice, 1, false);
-    }
-    return [...found.values()].sort((a, b) => b.weight - a.weight || b.jobs - a.jobs);
-}
-
-export function renderSkills(jobs: Job[], known: Set<string>, options: SkillOptions): string {
-    const all = demand(jobs);
-    if (!all.length) return '<p class="jt-empty">Save a few jobs and this ranks the skills they ask for, with what you still need to learn.</p>';
-    const top = all[0]?.weight ?? 1;
-    const rows = all.filter(s => (options.group === 'all' || groupOf(s.name) === options.group) && (!options.onlyMissing || !isKnown(known, s.name)));
-    const body = rows.length
-        ? rows
-              .slice(0, 60)
-              .map(s => {
-                  const have = isKnown(known, s.name);
-                  return `<li class="jt-demand${have ? ' is-have' : ''}">
-                    <span class="jt-demand-name">${esc(s.name)}<small>${esc(groupOf(s.name))}</small></span>
-                    <span class="jt-demand-bar" role="img" aria-label="${String(s.jobs)} of ${String(jobs.length)} jobs"><span style="width:${String(Math.max(6, Math.round((s.weight / top) * 100)))}%"></span></span>
-                    <span class="jt-demand-count">${String(s.jobs)} of ${String(jobs.length)} jobs${s.required ? ` · ${String(s.required)} required` : ''}</span>
-                    <span class="jt-demand-actions">${have ? '' : learnLinks(s.name)}<button type="button" class="btn-text-link" data-skill="${esc(s.name)}">${have ? '✓ Known' : 'I know this'}</button></span>
-                </li>`;
-              })
-              .join('')
-        : '<li class="jt-none">Nothing matches this filter.</li>';
-    return `<ul class="jt-demand-list">${body}</ul>`;
-}
-
-export function renderCompanies(jobs: Job[]): string {
-    const byName = new Map<string, number>();
-    for (const j of jobs) if (j.company) byName.set(j.company, (byName.get(j.company) ?? 0) + 1);
-    if (!byName.size) return '';
-    return `<h3>Companies</h3><div class="jt-links">${[...byName]
-        .sort((a, b) => b[1] - a[1])
-        .map(([name, n]) => `<span class="jt-company">${esc(name)}<small>${String(n)}</small></span>`)
-        .join('')}</div>`;
 }
