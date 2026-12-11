@@ -30,28 +30,57 @@
 
     <div class="uc-pane" data-pane="percent" hidden>
         <div class="uc-line" data-calc="of">
-            <span class="uc-term"><i>What is</i><input class="uc-input" inputmode="decimal" value="25" aria-label="Percent" /><i>%</i></span>
-            <span class="uc-term"><i>of</i><input class="uc-input" inputmode="decimal" value="200" aria-label="Total" /><i>?</i></span>
+            <span class="uc-term"
+                ><i>What is</i><input class="uc-input" inputmode="decimal" value="25" aria-label="Percent" /><i
+                    >%</i
+                ></span
+            >
+            <span class="uc-term"
+                ><i>of</i><input class="uc-input" inputmode="decimal" value="200" aria-label="Total" /><i>?</i></span
+            >
             <button type="button" class="uc-result" data-copy></button>
         </div>
         <div class="uc-line" data-calc="share">
-            <span class="uc-term"><i></i><input class="uc-input" inputmode="decimal" value="50" aria-label="Part" /><i></i></span>
-            <span class="uc-term"><i>is what % of</i><input class="uc-input" inputmode="decimal" value="200" aria-label="Total" /><i>?</i></span>
+            <span class="uc-term"
+                ><i></i><input class="uc-input" inputmode="decimal" value="50" aria-label="Part" /><i></i
+            ></span>
+            <span class="uc-term"
+                ><i>is what % of</i><input class="uc-input" inputmode="decimal" value="200" aria-label="Total" /><i
+                    >?</i
+                ></span
+            >
             <button type="button" class="uc-result" data-copy></button>
         </div>
         <div class="uc-line" data-calc="change">
-            <span class="uc-term"><i>Change from</i><input class="uc-input" inputmode="decimal" value="80" aria-label="Old value" /><i></i></span>
-            <span class="uc-term"><i>to</i><input class="uc-input" inputmode="decimal" value="100" aria-label="New value" /><i></i></span>
+            <span class="uc-term"
+                ><i>Change from</i
+                ><input class="uc-input" inputmode="decimal" value="80" aria-label="Old value" /><i></i
+            ></span>
+            <span class="uc-term"
+                ><i>to</i><input class="uc-input" inputmode="decimal" value="100" aria-label="New value" /><i></i
+            ></span>
             <button type="button" class="uc-result" data-copy></button>
         </div>
         <div class="uc-line" data-calc="add">
-            <span class="uc-term"><i></i><input class="uc-input" inputmode="decimal" value="200" aria-label="Value" /><i></i></span>
-            <span class="uc-term"><i>plus</i><input class="uc-input" inputmode="decimal" value="25" aria-label="Percent to add" /><i>%</i></span>
+            <span class="uc-term"
+                ><i></i><input class="uc-input" inputmode="decimal" value="200" aria-label="Value" /><i></i
+            ></span>
+            <span class="uc-term"
+                ><i>plus</i><input class="uc-input" inputmode="decimal" value="25" aria-label="Percent to add" /><i
+                    >%</i
+                ></span
+            >
             <button type="button" class="uc-result" data-copy></button>
         </div>
         <div class="uc-line" data-calc="subtract">
-            <span class="uc-term"><i></i><input class="uc-input" inputmode="decimal" value="200" aria-label="Value" /><i></i></span>
-            <span class="uc-term"><i>minus</i><input class="uc-input" inputmode="decimal" value="25" aria-label="Percent to remove" /><i>%</i></span>
+            <span class="uc-term"
+                ><i></i><input class="uc-input" inputmode="decimal" value="200" aria-label="Value" /><i></i
+            ></span>
+            <span class="uc-term"
+                ><i>minus</i><input class="uc-input" inputmode="decimal" value="25" aria-label="Percent to remove" /><i
+                    >%</i
+                ></span
+            >
             <button type="button" class="uc-result" data-copy></button>
         </div>
     </div>
@@ -59,23 +88,49 @@
     <div class="uc-pane" data-pane="three" hidden>
         <p class="uc-note">When two things grow together: if 3 kg costs 60 kr, what do 5 kg cost?</p>
         <div class="uc-line" data-calc="three">
-            <span class="uc-term"><i>If</i><input class="uc-input" inputmode="decimal" value="3" aria-label="First amount" /><i></i></span>
-            <span class="uc-term"><i>gives</i><input class="uc-input" inputmode="decimal" value="60" aria-label="First result" /><i>,</i></span>
-            <span class="uc-term"><i>then</i><input class="uc-input" inputmode="decimal" value="5" aria-label="Second amount" /><i></i></span>
-            <span class="uc-term"><i>gives</i><button type="button" class="uc-result uc-big" data-copy></button><i></i></span>
+            <span class="uc-term"
+                ><i>If</i><input class="uc-input" inputmode="decimal" value="3" aria-label="First amount" /><i></i
+            ></span>
+            <span class="uc-term"
+                ><i>gives</i><input class="uc-input" inputmode="decimal" value="60" aria-label="First result" /><i
+                    >,</i
+                ></span
+            >
+            <span class="uc-term"
+                ><i>then</i><input class="uc-input" inputmode="decimal" value="5" aria-label="Second amount" /><i></i
+            ></span>
+            <span class="uc-term"
+                ><i>gives</i><button type="button" class="uc-result uc-big" data-copy></button><i></i
+            ></span>
         </div>
     </div>
 
     <div class="uc-pane" data-pane="ratio" hidden>
         <p class="uc-note">The shape of a picture or screen. Resize it without stretching.</p>
         <div class="uc-line">
-            <span class="uc-term"><i>Size</i><input class="uc-input" inputmode="decimal" id="uc-w" value="1920" aria-label="Width" /><i>×</i></span>
-            <span class="uc-term"><i></i><input class="uc-input" inputmode="decimal" id="uc-h" value="1080" aria-label="Height" /><i></i></span>
-            <span class="uc-term"><i>is</i><button type="button" class="uc-result uc-big" id="uc-ratio" data-copy></button><i></i></span>
+            <span class="uc-term"
+                ><i>Size</i><input class="uc-input" inputmode="decimal" id="uc-w" value="1920" aria-label="Width" /><i
+                    >×</i
+                ></span
+            >
+            <span class="uc-term"
+                ><i></i><input class="uc-input" inputmode="decimal" id="uc-h" value="1080" aria-label="Height" /><i></i
+            ></span>
+            <span class="uc-term"
+                ><i>is</i><button type="button" class="uc-result uc-big" id="uc-ratio" data-copy></button><i></i
+            ></span>
         </div>
         <div class="uc-line">
-            <span class="uc-term"><i>New width</i><input class="uc-input" inputmode="decimal" id="uc-nw" value="1280" aria-label="New width" /><i>×</i></span>
-            <span class="uc-term"><i>new height</i><input class="uc-input" inputmode="decimal" id="uc-nh" aria-label="New height" /><i></i></span>
+            <span class="uc-term"
+                ><i>New width</i
+                ><input class="uc-input" inputmode="decimal" id="uc-nw" value="1280" aria-label="New width" /><i
+                    >×</i
+                ></span
+            >
+            <span class="uc-term"
+                ><i>new height</i
+                ><input class="uc-input" inputmode="decimal" id="uc-nh" aria-label="New height" /><i></i
+            ></span>
         </div>
         <div class="uc-chips" id="uc-presets"></div>
     </div>
@@ -83,11 +138,22 @@
     <div class="uc-pane" data-pane="rem" hidden>
         <p class="uc-note">CSS sizes: 1 rem is the page’s root font size, normally 16 px.</p>
         <div class="uc-line">
-            <span class="uc-term"><i>Root size</i><input class="uc-input" inputmode="decimal" id="uc-base" value="16" aria-label="Root font size" /><i>px</i></span>
+            <span class="uc-term"
+                ><i>Root size</i
+                ><input class="uc-input" inputmode="decimal" id="uc-base" value="16" aria-label="Root font size" /><i
+                    >px</i
+                ></span
+            >
         </div>
         <div class="uc-line">
-            <span class="uc-term"><i></i><input class="uc-input" inputmode="decimal" id="uc-px" value="24" aria-label="Pixels" /><i>px</i></span>
-            <span class="uc-term"><i>=</i><input class="uc-input" inputmode="decimal" id="uc-rem" aria-label="Rem" /><i>rem</i></span>
+            <span class="uc-term"
+                ><i></i><input class="uc-input" inputmode="decimal" id="uc-px" value="24" aria-label="Pixels" /><i
+                    >px</i
+                ></span
+            >
+            <span class="uc-term"
+                ><i>=</i><input class="uc-input" inputmode="decimal" id="uc-rem" aria-label="Rem" /><i>rem</i></span
+            >
         </div>
         <div class="uc-all" id="uc-rem-table"></div>
     </div>

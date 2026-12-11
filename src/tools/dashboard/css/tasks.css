@@ -486,7 +486,8 @@
         border-bottom-color: var(--text-primary);
     }
 
-    :is(.deadlines-agenda-item, .tasks-agenda-item, .habits-agenda-item) :is(.btn-action-primary, .btn-action-pill, .btn-text-link) {
+    :is(.deadlines-agenda-item, .tasks-agenda-item, .habits-agenda-item)
+        :is(.btn-action-primary, .btn-action-pill, .btn-text-link) {
         min-height: 28px;
         padding: 0 4px;
         background: transparent;
@@ -496,7 +497,8 @@
         font-weight: 700;
     }
 
-    :is(.deadlines-agenda-item, .tasks-agenda-item, .habits-agenda-item) :is(.btn-action-primary, .btn-action-pill, .btn-text-link):hover {
+    :is(.deadlines-agenda-item, .tasks-agenda-item, .habits-agenda-item)
+        :is(.btn-action-primary, .btn-action-pill, .btn-text-link):hover {
         background: transparent;
         text-decoration: underline;
     }

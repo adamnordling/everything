@@ -385,7 +385,8 @@ export function initWeather(): void {
             }
 
             const uv = data.daily.uv_index_max[0] ?? 1;
-            if (uvEl) uvEl.textContent = `${uv.toFixed(1)} (${uv < 3 ? 'Low' : uv < 6 ? 'Moderate' : uv < 8 ? 'High' : uv < 11 ? 'Very High' : 'Extreme'})`;
+            if (uvEl)
+                uvEl.textContent = `${uv.toFixed(1)} (${uv < 3 ? 'Low' : uv < 6 ? 'Moderate' : uv < 8 ? 'High' : uv < 11 ? 'Very High' : 'Extreme'})`;
 
             const isDayNow = data.current.is_day !== 0;
             const condition = getConditionInfo(data.current.weather_code, isDayNow);

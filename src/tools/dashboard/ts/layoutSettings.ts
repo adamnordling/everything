@@ -127,7 +127,8 @@ export function initDashboardLayout(loaders: Partial<Record<BlockId | DetailId, 
             for (const element of document.querySelectorAll<HTMLElement>(selector)) {
                 element.classList.toggle('is-hidden', isHidden(id));
                 // The stylesheets order these with !important, which only an inline !important beats
-                if (media.matches) element.style.setProperty('order', String(layout.order.indexOf(id) + 1), 'important');
+                if (media.matches)
+                    element.style.setProperty('order', String(layout.order.indexOf(id) + 1), 'important');
                 else element.style.removeProperty('order');
             }
             if (!isHidden(id)) start(id);

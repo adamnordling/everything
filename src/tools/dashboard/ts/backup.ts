@@ -35,7 +35,11 @@ const GROUPS: BackupGroup[] = [
         desc: 'Saved coordinates and city',
         keys: ['everything:weather:lat:v1', 'everything:weather:lon:v1', 'everything:weather:city:v1']
     },
-    { label: toolName('brain-training'), desc: 'Scores and training history', keys: ['everything:brain-training:v1', 'everything:brain-training:wordle:v1'] },
+    {
+        label: toolName('brain-training'),
+        desc: 'Scores and training history',
+        keys: ['everything:brain-training:v1', 'everything:brain-training:wordle:v1']
+    },
     { label: toolName('coding-flashcards'), desc: 'Study progress', keys: ['everything:coding-flashcards:v1'] },
     { label: toolName('random-picker'), desc: 'Saved choices', keys: ['everything:random-picker:v1'] },
     { label: toolName('timer-stopwatch'), desc: 'Timer preferences', keys: ['everything:timer-stopwatch:v1'] },
@@ -68,7 +72,7 @@ const GROUPS: BackupGroup[] = [
         desc: 'Design and export settings',
         keys: ['everything:favicon-generator:v1']
     },
-    { label: 'Dashboard layout', desc: 'Shown blocks and their order', keys: ['everything:dashboard:v1'] },
+    { label: 'Dashboard layout', desc: 'Shown blocks and their order', keys: ['everything:dashboard:v1'] }
 ];
 
 type Mode = 'export' | 'import';

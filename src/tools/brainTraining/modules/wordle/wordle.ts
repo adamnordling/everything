@@ -217,7 +217,7 @@ export function mountWordle(
             : lang === 'sv'
               ? 'Ordet var'
               : 'The word was';
-        const letters = [...targetWord]
+        const letters = Array.from(targetWord)
             .map((ch, i) => `<span class="wd-reveal-tile" style="--i: ${i}">${escapeHtml(ch)}</span>`)
             .join('');
         messageEl.className = `wd-reveal font-mono ${won ? 'is-won' : 'is-lost'}`;

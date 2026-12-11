@@ -439,7 +439,6 @@
     }
 
     @media (max-width: 599px) {
-
         .ip-preview-toolbar,
         .ip-export-footer {
             flex-direction: column;

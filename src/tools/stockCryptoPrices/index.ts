@@ -10,7 +10,7 @@ import {
     searchStocks,
     type Asset,
     type Kind,
-    type Money,
+    type Money
 } from './data';
 import { renderHeatmap } from './heatmap';
 import './stockCryptoPrices.css';
@@ -262,9 +262,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
             boxes.at(-1)?.classList.add('scp-market-stat');
         }
         // Narrow screens show the same figure beside the currency choice instead
-        req('#scp-market', root).replaceChildren(
-            ...boxes.map(box => box.cloneNode(true) as HTMLElement)
-        );
+        req('#scp-market', root).replaceChildren(...boxes.map(box => box.cloneNode(true) as HTMLElement));
         // The dollar and euro sit beside the currency choice, on the overview only
         const quotes = tab === 'overview' ? rates.filter(a => a.id === 'USD' || a.id === 'EUR') : [];
         req('#scp-rates', root).replaceChildren(

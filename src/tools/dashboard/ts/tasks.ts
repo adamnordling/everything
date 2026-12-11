@@ -219,7 +219,7 @@ export function initTasks(
     document.querySelectorAll<HTMLButtonElement>('[data-reveal]').forEach(button => {
         const target = document.getElementById(button.dataset.reveal ?? '');
         if (!target) return;
-        const closedLabel = button.textContent?.trim() ?? '';
+        const closedLabel = button.textContent.trim();
 
         const setOpen = (open: boolean): void => {
             target.classList.toggle('is-hidden', !open);

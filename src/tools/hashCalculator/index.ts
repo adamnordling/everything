@@ -369,7 +369,14 @@ export function initHashCalculator(stage: HTMLElement): void {
 
     if (fileDropzone) {
         const pane = document.getElementById('hc-pane-file') ?? fileDropzone;
-        bindDropzone(fileDropzone, files => startFileHash(files[0] as File), 'is-over', pane);
+        bindDropzone(
+            fileDropzone,
+            files => {
+                startFileHash(files[0] as File);
+            },
+            'is-over',
+            pane
+        );
         if (fileInput) bindFilePicker(fileDropzone, fileInput);
     }
 

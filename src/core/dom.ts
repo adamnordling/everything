@@ -128,4 +128,3 @@ export function downloadBlob(blob: Blob, filename: string): void {
 
 /** Phones and small tablets, where the dashboard is one column. Keep in step with the media query in layout.css. */
 export const COMPACT_LAYOUT = '(max-width: 899px)';
-

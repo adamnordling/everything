@@ -271,7 +271,7 @@ export function initBrainTraining(stage: HTMLElement): void {
             return `
                 <div class="bt-summary-card">
                     <span class="bt-summary-name font-mono">${MODULE_LABELS[id]}</span>
-                    <strong class="bt-summary-score font-mono">${comp ? escapeHtml(String(comp.summary)) : 'Not run today'}</strong>
+                    <strong class="bt-summary-score font-mono">${comp ? escapeHtml(comp.summary) : 'Not run today'}</strong>
                     <span class="bt-summary-pb font-mono">PB: ${escapeHtml(getDetailedPbLabel(id))}</span>
                 </div>
             `;
