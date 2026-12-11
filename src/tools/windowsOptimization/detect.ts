@@ -63,7 +63,7 @@ Write-Host ''
 Write-Host $out -ForegroundColor Green
 Set-Clipboard -Value $out
 Write-Host ''
-Write-Host 'Copied. Paste it into Windows Optimization.' -ForegroundColor Cyan
+Write-Host 'Copied. Paste it into either optimization guide.' -ForegroundColor Cyan
 }`;
 
 const strip = (name: string): string =>
@@ -227,20 +227,21 @@ export function parseScan(raw: string): Profile | null {
         ? 'unknown'
         : ([...adapters].sort((a, b) => rank(b) - rank(a))[0] ?? 'unknown');
     const form = FORM.toLowerCase() === 'laptop' ? 'laptop' : 'desktop';
-    const disk = (scan['DISK'] ?? '').toLowerCase();
+    // The Linux scan says SSD for a SATA drive
+    const disk = (scan['DISK'] ?? '').toLowerCase().replace(/^ssd$/, 'sata-ssd');
     const wifi = Boolean(scan['WIFI']);
     const wired = Boolean(scan['ETHERNET']);
     const cpu = classifyCpu(CPU);
     const ram = bucket(Number(scan['RAMGB'] ?? 0));
     const supported = supportsWin11(cpu);
-    const installed = /windows 11/i.test(scan['OS'] ?? '') ? 'win11' : 'win10';
+    const installed = /windows (?!11)/i.test(scan['OS'] ?? '') ? 'win10' : 'win11';
 
     return {
         ...EMPTY_PROFILE,
         // The recommended version, not the installed one: old processors and 4 GB machines are better on 10
         os: supported === null ? installed : supported && ram !== 4 ? 'win11' : 'win10',
         form,
-        maker: classifyMaker(scan['MOBO'] ?? '', scan['MAKER'] ?? ''),
+        maker: classifyMaker(scan['MOBO'] ?? '', scan['MAKER'] ?? scan['MODEL'] ?? ''),
         cpu,
         gpu,
         hybrid:

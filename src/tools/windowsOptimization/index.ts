@@ -7,7 +7,7 @@ import {
     getCttFeatureItems,
     getCttPreferenceItems
 } from './cttBlueprint';
-import { SCAN_SCRIPT, parseScan, unrecognised } from './detect';
+import { parseScan, unrecognised } from './detect';
 import { renderDns } from './dnsTest';
 import { renderDrivers } from './drivers';
 import {
@@ -21,7 +21,8 @@ import {
 } from './hardwareData';
 import { renderBios, renderDownloads, renderInstall } from './setup';
 import { renderTweaks } from './tweaks';
-import { command, warn, wireStepNav } from './ui';
+import { mountScanBox } from './scanBox';
+import { warn, wireStepNav } from './ui';
 import template from './windowsOptimizationView.html?raw';
 import './windowsOptimization.css';
 
@@ -202,10 +203,7 @@ export function initWindowsOptimization(view: HTMLElement): void {
             return `<div class="selector-field"><label for="winopt-${key}-select">${LABELS[key]}</label><select id="winopt-${key}-select" class="winopt-select" data-field="${key}">${options}</select></div>`;
         }).join('')
     );
-    fill(
-        'wo-scan-mount',
-        command('PowerShell (Administrator): reads your hardware, changes nothing', SCAN_SCRIPT, 'Copy scan')
-    );
+    mountScanBox(el('wo-scan-mount'), 'windows');
 
     function render(): void {
         view.querySelectorAll<HTMLSelectElement>('[data-field]').forEach(select => {

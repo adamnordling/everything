@@ -58,7 +58,7 @@ export function renderAdvisories(p: Profile): string {
     if (p.scan['FIRMWARE'] === 'Legacy') {
         alerts.push(
             warn(
-                '<strong>Linux was started in legacy BIOS mode.</strong> That works, but firmware updates and Secure Boot need UEFI. Change it only when you reinstall.'
+                '<strong>This PC starts in legacy BIOS mode.</strong> That works, but firmware updates and Secure Boot need UEFI. Change it only when you reinstall.'
             )
         );
     }

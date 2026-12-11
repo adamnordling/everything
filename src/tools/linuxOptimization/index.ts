@@ -1,8 +1,9 @@
 import { readRecord, writeJson } from '../../core/storage';
 import { copyText, escapeHtml as esc } from '../../core/dom';
-import { command, wireStepNav } from '../windowsOptimization/ui';
+import { mountScanBox } from '../windowsOptimization/scanBox';
+import { wireStepNav } from '../windowsOptimization/ui';
 import { type Field, type Profile, EMPTY_PROFILE, FIELDS, LABELS } from './data';
-import { SCAN_SCRIPT, parseScan } from './detect';
+import { parseScan } from './detect';
 import {
     renderAdvisories,
     renderApps,
@@ -81,7 +82,7 @@ export function initLinuxOptimization(view: HTMLElement): void {
             return `<div class="selector-field"><label for="lo-${key}-select">${LABELS[key]}</label><select id="lo-${key}-select" class="winopt-select" data-field="${key}">${options}</select></div>`;
         }).join('')
     );
-    fill('lo-scan-mount', command('Terminal · reads your hardware, changes nothing', SCAN_SCRIPT, 'Copy scan'));
+    mountScanBox(el('lo-scan-mount'), 'linux');
 
     function render(): void {
         view.querySelectorAll<HTMLSelectElement>('[data-field]').forEach(select => {
@@ -118,7 +119,7 @@ export function initLinuxOptimization(view: HTMLElement): void {
         profile = parsed;
         save();
         render();
-        const missing = [parsed.distro === 'unknown' && 'distro', parsed.gpu === 'unknown' && 'graphics card']
+        const missing = [parsed.scan['DISTRO'] && parsed.distro === 'unknown' && 'distro', parsed.gpu === 'unknown' && 'graphics card']
             .filter(Boolean)
             .join(' and ');
         status.textContent = missing

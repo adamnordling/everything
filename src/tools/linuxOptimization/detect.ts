@@ -48,11 +48,11 @@ if [ -z "$copied" ]; then
   done
 fi
 if [ -n "$copied" ]; then
-  echo "Copied. Paste it into Linux Optimization."
+  echo "Copied. Paste it into either optimization guide."
 else
   # Some terminals copy on this escape sequence; the others ignore it
   printf "\\033]52;c;%s\\a" "$(printf %s "$out" | base64 | tr -d "\\n")"
-  echo "If pasting does not work, select the line above, copy it with Ctrl+Shift+C and paste it into Linux Optimization."
+  echo "If pasting does not work, select the line above, copy it with Ctrl+Shift+C and paste it into either optimization guide."
 fi
 '`;
 
@@ -82,7 +82,7 @@ function classifyDistro(id: string, like: string): DistroId | 'unknown' {
 function classifyAdapter(name: string): Gpu {
     // lspci names AMD and Intel chips by code name, and the guide only needs their vendor
     if (!/nvidia/i.test(name)) {
-        if (/\bamd\b|\bati\b/i.test(name)) return 'amd';
+        if (/\bamd\b|\bati\b|radeon/i.test(name)) return 'amd';
         return /intel/i.test(name) ? 'intel' : 'unknown';
     }
     const family = classifyGpu(name);
@@ -99,7 +99,7 @@ function classifyDesktop(name: string): Profile['desktop'] {
     return (['gnome', 'kde', 'cinnamon', 'xfce'] as const).find(d => n.includes(d)) ?? 'other';
 }
 
-/** Reads the scan line; null when the text is not scan output. Keeps the choices the scan cannot know. */
+/** Reads either scan line; null when the text is neither. Keeps the choices the scan cannot know. */
 export function parseScan(raw: string, current: Profile): Profile | null {
     const scan: Record<string, string> = {};
     for (const part of raw.trim().split('|')) {
@@ -109,20 +109,21 @@ export function parseScan(raw: string, current: Profile): Profile | null {
         if (value) scan[part.slice(0, colon).trim().toUpperCase()] = value;
     }
     const { DISTRO, CPU, FORM } = scan;
-    if (!DISTRO || !CPU || !FORM) return null;
+    if (!CPU || !FORM || !('GPU' in scan)) return null;
 
     const adapters = (scan['GPU'] ?? '').split(' + ').filter(Boolean).map(classifyAdapter);
     const gpu =
         adapters.find(isNvidia) ?? adapters.find(g => g === 'amd') ?? adapters.find(g => g === 'intel') ?? 'unknown';
-    const disk = (scan['DISK'] ?? '').toLowerCase();
+    const disk = (scan['DISK'] ?? '').toLowerCase().replace('sata-ssd', 'ssd');
 
     return {
         ...EMPTY_PROFILE,
         goal: current.goal,
         dualboot: current.dualboot,
-        distro: classifyDistro(DISTRO, scan['LIKE'] ?? ''),
-        desktop: classifyDesktop(scan['DESKTOP'] ?? ''),
-        form: FORM === 'Laptop' ? 'laptop' : 'desktop',
+        // The Windows scan names no distro or desktop, so a chosen target is kept
+        distro: DISTRO ? classifyDistro(DISTRO, scan['LIKE'] ?? '') : current.distro,
+        desktop: DISTRO ? classifyDesktop(scan['DESKTOP'] ?? '') : current.desktop,
+        form: FORM.toLowerCase() === 'laptop' ? 'laptop' : 'desktop',
         cpu: /amd/i.test(CPU) ? 'amd' : /intel/i.test(CPU) ? 'intel' : 'unknown',
         gpu,
         hybrid: adapters.length > 1 && isNvidia(gpu),
