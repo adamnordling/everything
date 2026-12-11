@@ -19,33 +19,18 @@
          ======================================================================= -->
     <div id="ip-single-view" class="ip-view-pane">
         <!-- DROPZONE / PASTE -->
-        <div class="card ip-dropzone" id="ip-single-dropzone">
+        <div class="drop-zone" id="ip-single-dropzone" tabindex="0" role="button" aria-label="Choose a file to convert">
             <input
                 type="file"
                 id="ip-single-file-input"
                 class="visually-hidden"
                 accept="image/*,.svg,.ico,.jxl,.pdf,application/pdf"
             />
-            <div class="ip-drop-inner">
-                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="17 8 12 3 7 8"></polyline>
-                    <line x1="12" y1="3" x2="12" y2="15"></line>
-                </svg>
-                <div class="ip-drop-title"><span class="on-pointer">Drop any image, SVG, or PDF here</span><span class="on-touch">Any image, SVG or PDF</span></div>
-                <p class="ip-drop-sub font-mono">
-                    Supports PNG, JPG, WebP, AVIF, JXL, SVG, ICO, GIF, BMP &amp; PDF · Or press <kbd>Ctrl+V</kbd> to
-                    paste
-                </p>
-                <div class="ip-drop-actions">
-                    <button type="button" class="btn-action-primary" id="ip-single-browse-btn">Choose File</button>
-                    <button type="button" class="btn-action-pill" id="ip-single-paste-btn">
-                        Paste Clipboard Image
-                    </button>
-                </div>
-            </div>
-            <div class="ip-warn-note is-hidden" id="ip-single-error" style="margin-top: 10px"></div>
+            <strong><span class="on-pointer">Drop any image, SVG, or PDF here, or click to browse</span><span class="on-touch">Choose an image, SVG or PDF</span></strong>
+            <span>PNG, JPG, WebP, AVIF, JXL, SVG, ICO, GIF, BMP &amp; PDF</span>
+            <button type="button" class="btn-action-pill" id="ip-single-paste-btn">Paste Clipboard Image</button>
         </div>
+        <div class="ip-warn-note is-hidden" id="ip-single-error"></div>
 
         <!-- ACTIVE SINGLE WORKBENCH -->
         <div id="ip-single-stage" class="ip-single-workbench is-hidden">
@@ -68,7 +53,7 @@
                         <button type="button" class="preset-chip-btn" data-zoom="1" id="ip-zoom-100">100%</button>
                         <button type="button" class="preset-chip-btn" data-zoom="2" id="ip-zoom-200">200%</button>
                         <button type="button" class="preset-chip-btn" data-zoom="4" id="ip-zoom-400">400%</button>
-                        <button type="button" class="btn-action-pill" id="ip-single-change-btn">Replace File</button>
+                        <button type="button" class="btn-action-pill" id="ip-single-change-btn">Clear</button>
                     </div>
                 </div>
 
@@ -134,7 +119,7 @@
          MODE 2: MULTIPLE FILES BATCH STUDIO (GLOBAL + PER-FILE OVERRIDES)
          ======================================================================= -->
     <div id="ip-batch-view" class="ip-view-pane is-hidden">
-        <div class="card ip-dropzone ip-dropzone-compact" id="ip-batch-dropzone">
+        <div class="drop-zone" id="ip-batch-dropzone" tabindex="0" role="button" aria-label="Add files to convert">
             <input
                 type="file"
                 id="ip-batch-file-input"
@@ -142,18 +127,11 @@
                 multiple
                 accept="image/*,.svg,.ico,.jxl,.pdf,application/pdf"
             />
-            <div class="ip-drop-inner">
-                <div class="ip-drop-title"><span class="on-pointer">Drop multiple images, SVGs, or PDFs — or paste with Ctrl+V</span><span class="on-touch">Add images, SVGs or PDFs</span></div>
-                <p class="ip-drop-sub font-mono">
-                    Set Global defaults for all files, or customize individual files (e.g. set Image #5 to WebP 60%)
-                </p>
-                <div class="ip-drop-actions">
-                    <button type="button" class="btn-action-primary" id="ip-batch-browse-btn">Add Files</button>
-                    <button type="button" class="btn-action-pill" id="ip-batch-paste-btn">Paste Clipboard</button>
-                </div>
-            </div>
-            <div class="ip-warn-note is-hidden" id="ip-batch-error" style="margin-top: 10px"></div>
+            <strong><span class="on-pointer">Drop images, SVGs or PDFs here, or click to browse</span><span class="on-touch">Add images, SVGs or PDFs</span></strong>
+            <span>Set defaults for all files, then adjust any one of them</span>
+            <button type="button" class="btn-action-pill" id="ip-batch-paste-btn">Paste Clipboard</button>
         </div>
+        <div class="ip-warn-note is-hidden" id="ip-batch-error"></div>
 
         <div id="ip-batch-workspace" class="ip-batch-workbench is-hidden">
             <!-- LEFT: BATCH QUEUE & PROGRESS -->

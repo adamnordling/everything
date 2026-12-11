@@ -1,4 +1,4 @@
-import { copyText, req, el, bindDropzone } from '../../core/dom';
+import { copyText, req, el, bindDropzone, bindFilePicker } from '../../core/dom';
 import { readDimensions } from '../faviconGenerator/export';
 import { validatePixelBounds } from '../imagePdfConverter/security';
 import {
@@ -122,15 +122,7 @@ export function initColourPicker(stage: HTMLElement): void {
         }
     };
 
-    dropEl.addEventListener('click', () => {
-        fileIn.click();
-    });
-    dropEl.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            fileIn.click();
-        }
-    });
+    bindFilePicker(dropEl, fileIn);
     fileIn.addEventListener('change', () => {
         const f = fileIn.files?.[0];
         fileIn.value = '';
@@ -141,9 +133,6 @@ export function initColourPicker(stage: HTMLElement): void {
         if (stage.offsetParent === null) return;
         const f = Array.from(e.clipboardData?.files ?? []).find(x => x.type.startsWith('image/'));
         if (f) void load(f);
-    });
-    req('#cp-replace', stage).addEventListener('click', () => {
-        fileIn.click();
     });
     req('#cp-clear', stage).addEventListener('click', reset);
 

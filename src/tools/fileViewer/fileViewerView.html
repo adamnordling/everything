@@ -7,10 +7,9 @@
                 Everything is read locally; nothing is uploaded.
             </p>
         </div>
-        <button type="button" class="btn-action-pill" id="fv-clear" hidden>Clear</button>
     </div>
 
-    <div class="card fv-panel fv-drop" id="fv-drop" tabindex="0" role="button" aria-label="Choose a file to preview">
+    <div class="drop-zone fv-drop" id="fv-drop" tabindex="0" role="button" aria-label="Choose a file to preview">
         <strong><span class="on-pointer">Drop a file anywhere or click to browse</span><span class="on-touch">Choose a file</span></strong>
         <span
             >CSV · TSV · JSON · XML · Markdown · text &amp; code · PNG · JPG · WebP · GIF · SVG · and more (hex
@@ -19,8 +18,9 @@
         <input type="file" id="fv-file-input" class="visually-hidden" />
     </div>
 
-    <div class="card fv-panel fv-infobar" id="fv-infobar" hidden>
+    <div class="file-bar" id="fv-infobar" hidden>
         <div class="fv-chips" id="fv-chips"></div>
+        <button type="button" class="btn-action-pill" id="fv-clear" hidden>Clear</button>
     </div>
     <p class="fv-error" id="fv-error" role="alert"></p>
 

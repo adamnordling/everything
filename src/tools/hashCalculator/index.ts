@@ -1,4 +1,4 @@
-import { copyText, escapeHtml, bindDropzone } from '../../core/dom';
+import { copyText, escapeHtml, bindDropzone, bindFilePicker } from '../../core/dom';
 import { analyzeHtmlHeadForCsp, type CspAlgo } from './cspParser';
 import type { FileHashWorkerMessage, FileHashWorkerRequest } from './fileHashWorker';
 import {
@@ -193,7 +193,7 @@ export function initHashCalculator(stage: HTMLElement): void {
     // =========================================================================
     const fileDropzone = document.getElementById('hc-file-dropzone');
     const fileInput = document.getElementById('hc-file-input') as HTMLInputElement | null;
-    const fileBrowseBtn = document.getElementById('hc-file-browse-btn');
+    const fileClearBtn = document.getElementById('hc-file-clear-btn');
     const fileCancelBtn = document.getElementById('hc-file-cancel-btn');
     const fileStatusRow = document.getElementById('hc-file-status-row');
     const fileNameLabel = document.getElementById('hc-file-name-label');
@@ -248,6 +248,7 @@ export function initHashCalculator(stage: HTMLElement): void {
 
         currentFileDigests = null;
 
+        fileDropzone?.classList.add('is-hidden');
         fileStatusRow?.classList.remove('is-hidden');
         fileCancelBtn?.classList.remove('is-hidden');
         if (fileNameLabel) fileNameLabel.textContent = `${file.name} (${formatBytes(file.size)})`;
@@ -350,17 +351,27 @@ export function initHashCalculator(stage: HTMLElement): void {
         if (fileProgLabel) fileProgLabel.textContent = 'Cancelled';
     });
 
-    fileBrowseBtn?.addEventListener('click', () => fileInput?.click());
+    fileClearBtn?.addEventListener('click', () => {
+        hashWorker?.terminate();
+        hashWorker = null;
+        currentFileDigests = null;
+        if (fileResults) fileResults.innerHTML = '';
+        fileCliBox?.classList.add('is-hidden');
+        fileStatusRow?.classList.add('is-hidden');
+        fileDropzone?.classList.remove('is-hidden');
+        checkFileVerification();
+    });
     fileInput?.addEventListener('change', () => {
         const f = fileInput.files?.[0];
         if (f) startFileHash(f);
         fileInput.value = '';
     });
 
-    if (fileDropzone)
-        bindDropzone(fileDropzone, files => {
-            startFileHash(files[0] as File);
-        });
+    if (fileDropzone) {
+        const pane = document.getElementById('hc-pane-file') ?? fileDropzone;
+        bindDropzone(fileDropzone, files => startFileHash(files[0] as File), 'is-over', pane);
+        if (fileInput) bindFilePicker(fileDropzone, fileInput);
+    }
 
     // =========================================================================
     // MODE 3: CSP <HEAD> & SRI STUDIO

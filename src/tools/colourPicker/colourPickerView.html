@@ -8,33 +8,17 @@
         </div>
     </div>
 
-    <div class="card cp-panel cp-drop" id="cp-drop" tabindex="0" role="button" aria-label="Choose an image">
+    <div class="drop-zone" id="cp-drop" tabindex="0" role="button" aria-label="Choose an image">
         <input type="file" id="cp-file" accept="image/png,image/jpeg,image/webp" hidden />
-        <svg
-            width="30"
-            height="30"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-        >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
-        </svg>
         <strong><span class="on-pointer">Drop an image here, paste with Ctrl+V, or click to browse</span><span class="on-touch">Choose an image</span></strong>
         <span>PNG, JPG or WebP · up to 30 MB</span>
     </div>
     <p class="cp-error" id="cp-error" role="alert"></p>
 
     <div class="cp-loaded" id="cp-loaded" hidden>
-        <div class="card cp-panel cp-filebar">
+        <div class="file-bar">
             <span class="cp-file-name font-mono" id="cp-file-name"></span>
             <div class="cp-actions">
-                <button type="button" class="btn-action-pill" id="cp-replace">Replace</button>
                 <button type="button" class="btn-action-pill" id="cp-clear">Clear</button>
             </div>
         </div>

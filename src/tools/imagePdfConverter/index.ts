@@ -25,7 +25,7 @@ import {
     type SourceKind,
     createDefaultSettings
 } from './types';
-import { escapeHtml, bindDropzone, downloadBlob } from '../../core/dom';
+import { escapeHtml, bindDropzone, bindFilePicker, downloadBlob } from '../../core/dom';
 
 function formatBytes(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
@@ -108,7 +108,6 @@ export function initImagePdfConverter(stage: HTMLElement): void {
 
     const singleDropzone = document.getElementById('ip-single-dropzone');
     const singleFileInput = document.getElementById('ip-single-file-input') as HTMLInputElement | null;
-    const singleBrowseBtn = document.getElementById('ip-single-browse-btn');
     const singlePasteBtn = document.getElementById('ip-single-paste-btn');
     const singleErrorEl = document.getElementById('ip-single-error');
     const singleStage = document.getElementById('ip-single-stage');
@@ -138,7 +137,6 @@ export function initImagePdfConverter(stage: HTMLElement): void {
 
     const batchDropzone = document.getElementById('ip-batch-dropzone');
     const batchFileInput = document.getElementById('ip-batch-file-input') as HTMLInputElement | null;
-    const batchBrowseBtn = document.getElementById('ip-batch-browse-btn');
     const batchPasteBtn = document.getElementById('ip-batch-paste-btn');
     const batchErrorEl = document.getElementById('ip-batch-error');
     const batchWorkspace = document.getElementById('ip-batch-workspace');
@@ -1082,7 +1080,15 @@ export function initImagePdfConverter(stage: HTMLElement): void {
         }
     });
     singleChangeBtn?.addEventListener('click', () => {
-        singleFileInput?.click();
+        window.clearTimeout(singleDebounceTimer);
+        // Makes an encode that is still running discard its result
+        singleLatestEncodeToken++;
+        if (singleItem?.previewUrl) URL.revokeObjectURL(singleItem.previewUrl);
+        if (singleItem?.outputUrl) URL.revokeObjectURL(singleItem.outputUrl);
+        singleItem = null;
+        showErrorBanner(singleErrorEl, null);
+        singleStage?.classList.add('is-hidden');
+        singleDropzone?.classList.remove('is-hidden');
     });
 
     function renderBatchQueue(): void {
@@ -1406,21 +1412,22 @@ export function initImagePdfConverter(stage: HTMLElement): void {
         }
     });
 
-    if (singleDropzone) bindDropzone(singleDropzone, files => void loadSingleFile(files[0] as File));
-    if (batchDropzone) bindDropzone(batchDropzone, files => void addBatchFiles(files));
+    if (singleDropzone) {
+        const view = document.getElementById('ip-single-view') ?? singleDropzone;
+        bindDropzone(singleDropzone, files => void loadSingleFile(files[0] as File), 'is-over', view);
+        if (singleFileInput) bindFilePicker(singleDropzone, singleFileInput);
+    }
+    if (batchDropzone) {
+        bindDropzone(batchDropzone, files => void addBatchFiles(files));
+        if (batchFileInput) bindFilePicker(batchDropzone, batchFileInput);
+    }
 
-    singleBrowseBtn?.addEventListener('click', () => {
-        singleFileInput?.click();
-    });
     singleFileInput?.addEventListener('change', () => {
         const f = singleFileInput.files?.[0];
         if (f) void loadSingleFile(f);
         singleFileInput.value = '';
     });
 
-    batchBrowseBtn?.addEventListener('click', () => {
-        batchFileInput?.click();
-    });
     batchFileInput?.addEventListener('change', () => {
         if (batchFileInput.files && batchFileInput.files.length > 0) {
             void addBatchFiles(batchFileInput.files);

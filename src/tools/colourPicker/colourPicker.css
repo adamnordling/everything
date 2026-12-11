@@ -22,39 +22,6 @@
         min-width: 0;
     }
 
-    .cp-drop {
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        min-height: 200px;
-        text-align: center;
-        color: var(--text-secondary);
-        cursor: pointer;
-        transition:
-            border-color 0.15s ease,
-            background-color 0.15s ease;
-        padding: 32px 20px;
-        background: rgba(6, 10, 22, 0.28);
-        border: 1.5px dashed rgba(255, 255, 255, 0.24);
-        border-radius: 6px;
-    }
-
-    .cp-drop:hover,
-    .cp-drop.is-over {
-        border-color: var(--accent-brand);
-        background: rgba(129, 140, 248, 0.07);
-    }
-
-    .cp-drop strong {
-        color: var(--text-primary);
-        font-size: 0.92rem;
-    }
-
-    .cp-drop span {
-        font-size: max(0.74rem, var(--fs-min, 0px));
-        color: var(--text-muted);
-    }
-
     .cp-error {
         margin: 0;
         font-size: 0.8rem;

@@ -64,49 +64,6 @@
         color: var(--text-primary);
     }
 
-    .fg-drop {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-        padding: 28px 16px;
-        text-align: center;
-        border: 1.5px dashed var(--border-bold);
-        border-radius: 6px;
-        background: var(--bg-subtle);
-        font-size: 0.78rem;
-        color: var(--text-muted);
-        cursor: pointer;
-        transition:
-            background-color 0.15s ease,
-            border-color 0.15s ease;
-    }
-
-    .fg-drop strong {
-        color: var(--text-primary);
-        font-size: 0.86rem;
-    }
-
-    .fg-drop:hover,
-    .fg-drop.is-over,
-    .fg-drop:focus-visible {
-        background: var(--bg-hover);
-        border-color: var(--accent-brand);
-        outline: none;
-    }
-
-    @media (pointer: coarse) {
-        .fg-drop {
-            padding-block: 16px;
-            border-style: solid;
-        }
-    }
-
-    .fg-source-info {
-        color: var(--accent-brand);
-        font-size: max(0.72rem, var(--fs-min, 0px));
-    }
-
     .fg-design {
         display: flex;
         flex-direction: column;

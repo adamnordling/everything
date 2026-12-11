@@ -189,30 +189,6 @@
         line-height: 1.45;
     }
 
-    /* FILE DROPZONE */
-    .hc-dropzone {
-        border: 1.5px dashed rgba(255, 255, 255, 0.2);
-        border-radius: 6px;
-        padding: 26px 16px;
-        text-align: center;
-        background: rgba(6, 10, 22, 0.28);
-        transition:
-            border-color 0.15s ease,
-            background-color 0.15s ease;
-    }
-
-    .hc-dropzone.is-dragover {
-        border-color: var(--accent-mint);
-        background: rgba(52, 211, 153, 0.08);
-    }
-
-    .hc-drop-inner {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-    }
-
     .hc-file-status-row {
         display: flex;
         flex-direction: column;

@@ -1,4 +1,4 @@
-import { copyText, req, el, bindDropzone } from '../../core/dom';
+import { copyText, req, el, bindDropzone, bindFilePicker } from '../../core/dom';
 import { readDimensions } from '../faviconGenerator/export';
 import { validatePixelBounds } from '../imagePdfConverter/security';
 import { describeDimensions, formatBytes, readImageMeta, type ImageMeta, type MetaSection } from './imageMeta';
@@ -613,15 +613,7 @@ export function initFileViewer(stage: HTMLElement): void {
         }
     };
 
-    dropEl.addEventListener('click', () => {
-        fileInput.click();
-    });
-    dropEl.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            fileInput.click();
-        }
-    });
+    bindFilePicker(dropEl, fileInput);
     fileInput.addEventListener('change', () => {
         const f = fileInput.files?.[0];
         fileInput.value = '';

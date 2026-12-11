@@ -15,35 +15,6 @@
         min-width: 0;
     }
 
-    .fv-drop {
-        align-items: center;
-        text-align: center;
-        gap: 6px;
-        padding: 30px 16px;
-        border: 1.5px dashed var(--border-bold) !important;
-        cursor: pointer;
-        font-size: 0.78rem;
-        color: var(--text-muted);
-        transition:
-            background-color 0.15s ease,
-            border-color 0.15s ease;
-        background: rgba(6, 10, 22, 0.28);
-        border-radius: 6px;
-    }
-
-    .fv-drop strong {
-        color: var(--text-primary);
-        font-size: 0.9rem;
-    }
-
-    .fv-drop:hover,
-    .fv-drop.is-over,
-    .fv-drop:focus-visible {
-        background: var(--bg-hover) !important;
-        border-color: var(--accent-brand) !important;
-        outline: none;
-    }
-
     /* Clear brings the drop zone back; dropping onto the page still works meanwhile */
     .fv-studio.has-file .fv-drop {
         display: none;
@@ -625,18 +596,5 @@
     }
 
     @media (max-width: 599px) {
-        .fv-studio .tool-head {
-            position: relative;
-        }
-
-        #fv-clear {
-            position: absolute;
-            top: 0;
-            right: 0;
-        }
-
-        .fv-drop {
-            padding-block: 18px;
-        }
     }
 }

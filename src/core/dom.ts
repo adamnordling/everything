@@ -87,6 +87,18 @@ export function bindDropzone(
     });
 }
 
+/** Click or keyboard on a drop zone opens its file input; buttons inside keep their own action. */
+export function bindFilePicker(zone: HTMLElement, input: HTMLInputElement): void {
+    zone.addEventListener('click', e => {
+        if (!(e.target as Element).closest('button, input')) input.click();
+    });
+    zone.addEventListener('keydown', e => {
+        if (e.target !== zone || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        input.click();
+    });
+}
+
 export function loadImage(url: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
         const img = new Image();

@@ -1,5 +1,5 @@
 import { readJson, writeJson } from '../../core/storage';
-import { copyText, req, bindDropzone, downloadBlob } from '../../core/dom';
+import { copyText, req, bindDropzone, bindFilePicker, downloadBlob } from '../../core/dom';
 import { safeHex, safeNum } from '../../core/validate';
 import { DEFAULT_DESIGN, ICONS, PRESETS, buildDesignSvg, type BgType, type DesignState, type IconId } from './builder';
 import {
@@ -114,6 +114,7 @@ export function initFaviconGenerator(stage: HTMLElement): void {
     const dropEl = req('#fg-drop', stage);
     const fileInput = req<HTMLInputElement>('#fg-file-input', stage);
     const sourceInfo = req('#fg-source-info', stage);
+    const fileBar = req('#fg-file-bar', stage);
     const errorEl = req('#fg-error', stage);
     const modeBtns = stage.querySelectorAll<HTMLButtonElement>('[data-dmode]');
     const iconGrid = req('#fg-d-icons', stage);
@@ -303,6 +304,8 @@ export function initFaviconGenerator(stage: HTMLElement): void {
             const next = await loadSourceFromFile(file);
             disposeSource(uploaded);
             uploaded = next;
+            dropEl.hidden = true;
+            fileBar.hidden = false;
             const kind = next.svgText !== null ? 'SVG' : 'raster';
             sourceInfo.textContent = `${next.name} · ${kind} · ${Math.round(next.width)}×${Math.round(next.height)}`;
             if (next.svgText === null && Math.min(next.width, next.height) < 512) {
@@ -330,21 +333,21 @@ export function initFaviconGenerator(stage: HTMLElement): void {
             refreshOutput();
         });
     });
-    dropEl.addEventListener('click', () => {
-        fileInput.click();
-    });
-    dropEl.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            fileInput.click();
-        }
+    bindFilePicker(dropEl, fileInput);
+    req('#fg-clear', stage).addEventListener('click', () => {
+        disposeSource(uploaded);
+        uploaded = null;
+        dropEl.hidden = false;
+        fileBar.hidden = true;
+        errorEl.textContent = '';
+        refreshOutput();
     });
     fileInput.addEventListener('change', () => {
         const f = fileInput.files?.[0];
         if (f) void handleFile(f);
         fileInput.value = '';
     });
-    bindDropzone(dropEl, files => void handleFile(files[0] as File), 'is-over');
+    bindDropzone(dropEl, files => void handleFile(files[0] as File), 'is-over', req('#fg-pane-upload', stage));
 
     // --- Design controls ---
     modeBtns.forEach(b => {

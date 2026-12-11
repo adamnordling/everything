@@ -10,49 +10,6 @@
         gap: 24px;
     }
 
-    /* DROPZONE */
-    .ip-dropzone {
-        background: rgba(6, 10, 22, 0.28);
-        border: 1.5px dashed rgba(255, 255, 255, 0.2);
-        border-radius: 6px;
-        padding: 38px 20px;
-        text-align: center;
-        cursor: pointer;
-        transition:
-            border-color 0.15s ease,
-            background-color 0.15s ease;
-    }
-
-    .ip-dropzone.ip-dropzone-compact {
-        padding: 20px 16px;
-    }
-
-    .ip-dropzone.is-dragover {
-        border-color: var(--accent-mint);
-        background: rgba(52, 211, 153, 0.08);
-    }
-
-    .ip-drop-inner {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        color: var(--text-secondary);
-    }
-
-    .ip-drop-title {
-        font-size: 1rem;
-        font-weight: 700;
-        color: var(--text-primary);
-    }
-
-    .ip-drop-sub {
-        font-family: var(--font-sans);
-        font-size: 0.76rem;
-        color: var(--text-muted);
-        margin: 0;
-    }
-
     .ip-drop-actions {
         display: flex;
         gap: 8px;
