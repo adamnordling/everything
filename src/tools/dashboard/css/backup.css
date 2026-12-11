@@ -109,6 +109,19 @@
         display: none;
     }
 
+    .backup-paste {
+        flex: 1 1 100%;
+        min-width: 0;
+        padding: 8px 10px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: max(0.75rem, var(--fs-min, 0px));
+        resize: vertical;
+    }
+
     .backup-file-name {
         font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-muted);

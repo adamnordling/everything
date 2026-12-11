@@ -214,3 +214,6 @@ stpoify youtube api songs similar???
 
 App/programs optimization: bästa settings för discord, bästa för detta blbalba
 tv optimization✔️✔️
+
+dart spel lol
+snake? dumm aspel?

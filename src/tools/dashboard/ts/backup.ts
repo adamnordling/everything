@@ -98,6 +98,7 @@ export function initBackup(): void {
     const toggleAll = document.getElementById('btn-backup-toggle-all');
     const tabs = document.querySelectorAll<HTMLButtonElement>('.backup-tab');
     const fileInput = document.getElementById('backup-file-input') as HTMLInputElement | null;
+    const pasteBox = document.getElementById('backup-paste') as HTMLTextAreaElement | null;
     if (
         !modal ||
         !list ||
@@ -108,6 +109,7 @@ export function initBackup(): void {
         !pickBtn ||
         !confirmBtn ||
         !fileInput ||
+        !pasteBox ||
         !preview ||
         !previewMobile ||
         !previewModal
@@ -153,7 +155,7 @@ export function initBackup(): void {
         const payload = buildPayload();
         let text: string;
         if (Object.keys(payload).length === 0) {
-            text = mode === 'import' && !loaded ? 'Choose a backup file to preview it.' : 'Nothing selected.';
+            text = mode === 'import' && !loaded ? 'Choose a backup file or paste one to preview it.' : 'Nothing selected.';
         } else {
             const display: Record<string, unknown> = {};
             for (const [k, v] of Object.entries(payload)) {
@@ -175,7 +177,7 @@ export function initBackup(): void {
         tabs.forEach(t => t.classList.toggle('active', t.dataset['mode'] === mode));
         fileRow.hidden = !isImport;
         guide.textContent = isImport
-            ? 'Choose a backup file, then tick the sections to restore. Selected sections overwrite your current data; everything else stays untouched. The page reloads afterwards.'
+            ? 'Choose a backup file or paste its JSON, then tick the sections to restore. Selected sections overwrite your current data; everything else stays untouched. The page reloads afterwards.'
             : 'Tick the sections to include and download them as one JSON file. Keep it safe: it is the only copy of your data outside this browser.';
         const available = loaded;
         boxes.forEach(b => {
@@ -196,6 +198,7 @@ export function initBackup(): void {
         mode = m;
         loaded = null;
         fileInput.value = '';
+        pasteBox.value = '';
         fileName.textContent = 'No file chosen';
         setStatus('');
         boxes.forEach(b => (b.checked = true));
@@ -250,49 +253,81 @@ export function initBackup(): void {
         fileInput.click();
     });
 
+    /** Reads a backup from a file or the paste box, and says what was wrong or skipped. */
+    const loadText = (text: string, source: string): void => {
+        loaded = null;
+        const fail = (msg: string): void => {
+            setStatus(msg, true);
+            refresh();
+        };
+        if (text.length > MAX_BACKUP_BYTES) return fail('That backup is too large (max 5 MB).');
+
+        let parsed: unknown;
+        try {
+            parsed = JSON.parse(text);
+        } catch (error) {
+            return fail(`This is not valid JSON${error instanceof SyntaxError ? `: ${error.message}` : ''}.`);
+        }
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))
+            return fail('A backup is a JSON object of settings, like the file Export downloads. This is something else.');
+
+        const known = new Set(GROUPS.flatMap(g => g.keys));
+        const valid: Record<string, string> = {};
+        let skipped = 0;
+        for (const [key, val] of Object.entries(parsed)) {
+            let usable = known.has(key) && typeof val === 'string';
+            if (usable && ARRAY_KEYS.includes(key)) {
+                try {
+                    usable = Array.isArray(JSON.parse(val as string));
+                } catch {
+                    usable = false;
+                }
+            }
+            if (usable) valid[key] = val as string;
+            else skipped++;
+        }
+
+        if (Object.keys(valid).length === 0)
+            return fail(`No restorable data found${skipped ? `: all ${String(skipped)} entries are unknown or damaged` : ''}.`);
+
+        loaded = valid;
+        fileName.textContent = source;
+        boxes.forEach(b => (b.checked = true));
+        setStatus(skipped ? `Skipped ${String(skipped)} entries that this app doesn’t recognise or that are damaged.` : '');
+        refresh();
+    };
+
     fileInput.addEventListener('change', () => {
         const file = fileInput.files?.[0];
         if (!file) return;
         if (file.size > MAX_BACKUP_BYTES) {
-            setStatus('Backup file is too large (max 5 MB).', true);
+            setStatus('That backup file is too large (max 5 MB).', true);
             fileInput.value = '';
             return;
         }
 
         const reader = new FileReader();
-        reader.onload = (e: ProgressEvent<FileReader>): void => {
-            try {
-                const parsed: unknown = JSON.parse(e.target?.result as string);
-                if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new Error();
-
-                const known = new Set(GROUPS.flatMap(g => g.keys));
-                const valid: Record<string, string> = {};
-                for (const [key, val] of Object.entries(parsed)) {
-                    if (!known.has(key) || typeof val !== 'string') continue;
-                    if (ARRAY_KEYS.includes(key)) {
-                        try {
-                            if (!Array.isArray(JSON.parse(val))) continue;
-                        } catch {
-                            continue;
-                        }
-                    }
-                    valid[key] = val;
-                }
-
-                if (Object.keys(valid).length === 0) {
-                    setStatus('No restorable data found in this file.', true);
-                    return;
-                }
-                loaded = valid;
-                fileName.textContent = file.name;
-                boxes.forEach(b => (b.checked = true));
-                setStatus('');
-                refresh();
-            } catch {
-                setStatus('Failed to parse backup file. Please select a valid JSON backup.', true);
-            }
+        reader.onload = (): void => {
+            pasteBox.value = '';
+            loadText(typeof reader.result === 'string' ? reader.result : '', file.name);
+        };
+        reader.onerror = (): void => {
+            setStatus('Could not read that file.', true);
         };
         reader.readAsText(file);
+    });
+
+    pasteBox.addEventListener('input', () => {
+        fileInput.value = '';
+        const text = pasteBox.value.trim();
+        if (!text) {
+            loaded = null;
+            fileName.textContent = 'No file chosen';
+            setStatus('');
+            refresh();
+            return;
+        }
+        loadText(text, 'Pasted JSON');
     });
 
     confirmBtn.addEventListener('click', () => {
