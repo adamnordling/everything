@@ -19,7 +19,7 @@ Everything is split into high-performance, single-purpose workstation modules:
 - Frameless Dashboard: Real-time chronometry (Unix epoch, solar horizon, DST), adaptive timezone converter, hardware telemetry HUD, Swedish calendar with verified name days and red days, live Open-Meteo weather, and tech news (Hacker News, Hugging Face papers, Lemmy) with inline comments.
 - Brain Training: 9-stage daily cognitive and motor circuit training (Zetamac math, UFOV Flash Focus, Dual N-Back, Spatial Grid memory, Stroop inhibition, CNS Reaction PVT, Wordle, Aim Precision, and TypeRacer Pro).
 - Coding Flashcards: Visual flashcards for Vim/Neovim, Chromium shortcuts, Windows hotkeys, Linux terminal commands, CS fundamentals, AppSec, and AI engineering.
-- Project Scaffolder: Cross-stack project scaffolder, dual-bundle library generator, IDE benchmark/debloat hub, and code comment hygiene studio.
+- Project Scaffolder: Cross-stack project scaffolder, dual-bundle library generator, and code comment hygiene studio.
 - Image & PDF Converter: 100% local WebAssembly image converter (WebP, AVIF, MozJPEG, PNG OxiPNG, JXL, ICO, SVG trace, and multi-page PDF rendering) with zero server uploads.
 - Favicon Generator: Upload an SVG/PNG or design a favicon in-app, then export a ZIP with .ico, .svg, PNG sizes, Apple touch and Android/maskable icons, a web manifest and a ready-to-paste `<head>` snippet. Fully local.
 - Timer & Stopwatch: Countdown, Pomodoro and stopwatch with laps, alarm sounds, mute, volume, notifications and fullscreen. Keeps accurate time in the background and survives reloads.
@@ -27,6 +27,7 @@ Everything is split into high-performance, single-purpose workstation modules:
 - QR Code Generator: Generate QR codes for URLs, Wi-Fi, contacts, email, SMS/calls and locations with custom dots, eyes, colors, error correction and a center logo. Export PNG or SVG. Built-in encoder, fully local.
 - Hash & Checksum Calculator: Streaming worker supporting SHA-256/384/512/1, MD5, CRC32, ISO file checksum verification, and CSP header generator.
 - Phone Optimization: Android and iPhone guide for bloat removal, battery, speed, privacy, security, developer options and apps, per make.
+- App Optimization: Settings checklists for popular programs, matched to your PC, with tier lists per category.
 - TV Optimization: Per-model settings checklist for smart TVs and streaming boxes, plus apps to remove and add.
 - Windows Optimization: Chronological optimization guide from clean Rufus installation through BIOS tuning, DDU driver hygiene, and CTT WinUtil configuration.
 - yt-dlp Command Builder: CLI command generator for lossless stream slicing, HTTP range clipping, volume normalization, and playlist batch filtering using `yt-dlp`.
@@ -189,20 +190,20 @@ Hover på ip is överdriven på mobile och kan hovera utanför och de funkar for
 Varje tool mobile fixes, favicln Bästa exempel✔️✔️✔️✔️✔️
 About mobile fix✔️✔️✔️✔️✔️
 
-Linux optimization? Linux different tierlist?
-Mobile optimization?
+Linux optimization? Linux different tierlist?✔️✔️
+Mobile optimization?✔️✔️
 Windows fixa dns test proper. Vadå current? Man vill ju checka detta och kanske låt den gå mer än några minuter och gör den supersäker så vi verkligen vet vilken dns vi ska använda och sen kanske ett script att ändra dns på ditt nätverk
 Ge detta dna testet också som tips under real dns test och förklara varför det kan vara mer accurate än browser
 
 Och varför är mullvad ens med om det inte finns?
-Gå igenom hela windows, saknas något? Cleaning bättre Uninstaller? Något annat?
+Gå igenom hela windows, saknas något? ✔️✔️✔️✔️
 Spara collapse elr inte på windows i localstorage
 Lägg in activate mas windows när du är klar
 
 ....
-Prettier/eslint för css? 12px grejen? Beavercheck? Bättre sidor än beavercheck?
-Kolla ihaveadhd claude MD, Fixa din claude md
-Ctx7 npx vs find docs?
+Prettier/eslint för css? 12px grejen? Beavercheck? Bättre sidor än beavercheck?✔️✔️
+Kolla ihaveadhd claude MD, Fixa din claude md✔️✔️
+Ctx7 npx vs find docs?✔️✔️
 Import json ska funka med copy paste, dynamic ska funka för vissa bara sen inte röra andra men kan ha errors med!
 
 Remember your computer tool > what app u use? > settings, appdata, all that good stuff
@@ -212,4 +213,4 @@ wokrout routine, when how what sexercises preferences
 stpoify youtube api songs similar???
 
 App/programs optimization: bästa settings för discord, bästa för detta blbalba
-tv optimization
+tv optimization✔️✔️

@@ -1,0 +1,173 @@
+/* The program tiles and panel; the rest is shared with the optimization guides */
+@layer tools {
+    .ao-hardware > summary {
+        cursor: pointer;
+    }
+
+    .ao-hardware[open] > summary {
+        margin-bottom: 12px;
+    }
+
+    /* These chips are not the ten-item grid of the distro finder */
+    .lo-chips.ao-chips:first-child {
+        display: flex;
+    }
+
+    /* A logo beside each name, as on the phone guide */
+    .lo-chips .po-brand {
+        justify-content: flex-start;
+    }
+
+    .ao-tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .ao-tile {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 12px;
+        border: 1px solid var(--border-subtle);
+        border-bottom: 2px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: var(--font-sans);
+        text-align: left;
+        cursor: pointer;
+        transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease;
+    }
+
+    .ao-tile:hover {
+        background: var(--bg-hover);
+    }
+
+    /* The same line as under a chosen make on the phone guide */
+    .ao-tile.is-active {
+        border-bottom-color: var(--text-primary);
+        color: var(--text-primary);
+    }
+
+    .ao-tile-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-primary);
+    }
+
+    .ao-tile-name {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .ao-tile-line {
+        font-size: 0.76rem;
+    }
+
+    .ao-tier {
+        display: inline-block;
+        min-width: 2.4em;
+        padding: 2px 6px;
+        border: 1px solid var(--border-bold);
+        border-radius: 4px;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-align: center;
+        color: var(--accent-brand);
+    }
+
+    .ao-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .ao-facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 10px 16px;
+        margin: 0;
+    }
+
+    .ao-facts dt {
+        color: var(--text-muted);
+        font-size: 0.76rem;
+    }
+
+    .ao-facts dd {
+        margin: 0;
+        color: var(--text-primary);
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .ao-cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .ao-good,
+    .ao-bad {
+        padding-left: 12px;
+        border-left: 2px solid var(--accent-mint);
+    }
+
+    .ao-bad {
+        border-left-color: var(--accent-rose);
+    }
+
+    .ao-group {
+        margin: 14px 0 2px;
+        color: var(--text-muted);
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .ao-setting {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 4px;
+        border-bottom: 1px solid var(--border-bold);
+    }
+
+    .ao-setting:last-child {
+        border-bottom: 0;
+    }
+
+    .ao-name {
+        color: var(--text-primary);
+        font-size: 0.85rem;
+    }
+
+    .ao-name small {
+        display: block;
+        color: var(--text-muted);
+        font-size: 0.76rem;
+    }
+
+    .ao-value {
+        max-width: 16em;
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        text-align: right;
+    }
+
+    @media (max-width: 700px) {
+        .ao-cols {
+            grid-template-columns: 1fr;
+        }
+    }
+}

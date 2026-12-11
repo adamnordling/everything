@@ -74,10 +74,10 @@ export const TOOLS = [
         id: 'project-scaffolder',
         name: 'Project Scaffolder',
         group: 'Learn & reference',
-        keywords: 'scaffold project docker ide comments developer handbook scaffolder',
+        keywords: 'scaffold project docker comments developer handbook scaffolder',
         summary:
-            'Scaffolds new projects for web, backend, desktop, CLI and extension work, with your choice of language, linter, tests, Docker and CI. Also compares IDEs by memory use and startup time, and cleans up or extracts code comments.',
-        feature: 'project scaffolder, IDE guide and code comment studio',
+            'Scaffolds new projects for web, backend, desktop, CLI and extension work, with your choice of language, linter, tests, Docker and CI. Also cleans up or extracts code comments.',
+        feature: 'project scaffolder and code comment studio',
         icon: '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>'
     },
     {
@@ -281,6 +281,16 @@ export const TOOLS = [
             'A guide for Android phones and iPhone: removing bloat, battery, speed, privacy, security, developer options and apps, matched to your make and goals.',
         feature: 'Android and iPhone debloat, battery, privacy and security guide',
         icon: '<rect x="6" y="2" width="12" height="20" rx="2"></rect><line x1="11" y1="18" x2="13" y2="18"></line>'
+    },
+    {
+        id: 'app-optimization',
+        name: 'App Optimization',
+        group: 'System & media',
+        keywords: 'program settings compare tier list ide editor vs code zed neovim browser spotify discord steam obs vlc password manager game league tft wow poe bdo fps',
+        summary:
+            'The settings worth changing in popular programs and games, matched to your PC, with hidden fixes, warnings for weak hardware and tier lists comparing each kind.',
+        feature: 'Program settings checklists and app comparisons',
+        icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect>'
     },
     {
         id: 'tv-optimization',

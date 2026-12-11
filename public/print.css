@@ -191,8 +191,7 @@
     .studio-block,
     .hc-panel,
     .bt-module-card,
-    .handbook-hero,
-    .ide-guide-card {
+    .handbook-hero {
         margin-bottom: 12px;
         padding: 10px 12px;
         background: #ffffff;

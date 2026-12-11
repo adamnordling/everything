@@ -1,5 +1,5 @@
 import { readRecord, writeJson } from '../../core/storage';
-import { copyText, escapeHtml } from '../../core/dom';
+import { copyText } from '../../core/dom';
 import { initCommentStudio } from './commentStudio';
 import {
     type Archetype,
@@ -21,13 +21,12 @@ import {
     gitRemoteUrl
 } from './scaffolderData';
 import { supportsContainers } from './generators/devops';
-import { IDE_TIER_DATABASE, type IdeDetail } from './ideData';
 import template from './projectScaffolderView.html?raw';
 import './projectScaffolder.css';
 const STORAGE_KEY = 'everything:project-scaffolder:v1';
 
-type ScaffolderSectionId = 'scaffolder' | 'explorer' | 'ide' | 'comments';
-const HB_SECTION_ORDER: ScaffolderSectionId[] = ['scaffolder', 'explorer', 'ide', 'comments'];
+type ScaffolderSectionId = 'scaffolder' | 'explorer' | 'comments';
+const HB_SECTION_ORDER: ScaffolderSectionId[] = ['scaffolder', 'explorer', 'comments'];
 
 export function initProjectScaffolder(stage: HTMLElement): void {
     stage.innerHTML = template;
@@ -75,7 +74,6 @@ export function initProjectScaffolder(stage: HTMLElement): void {
     const platformTabs = document.querySelectorAll<HTMLButtonElement>(
         '#ps-bootstrapper-tabs .section-tab-btn[data-platform]'
     );
-    const ideMount = document.getElementById('ps-ide-cards-mount');
     const commentStudioMount = document.getElementById('ps-mount-comment-studio');
 
     let currentFiles: GeneratedFile[] = [];
@@ -245,161 +243,10 @@ export function initProjectScaffolder(stage: HTMLElement): void {
         bootstrapperCode.value = generateBootstrapScript(state, currentPlatform);
     }
 
-    function renderIdeCards(): void {
-        if (!ideMount) return;
-        ideMount.innerHTML = '';
-
-        IDE_TIER_DATABASE.forEach((ide: IdeDetail) => {
-            const card = document.createElement('div');
-            card.className = 'ide-accordion-card';
-
-            const tierClass =
-                ide.tier === 'S+'
-                    ? 'tier-s-plus'
-                    : ide.tier === 'S'
-                      ? 'tier-s'
-                      : ide.tier === 'A'
-                        ? 'tier-a'
-                        : ide.tier === 'A-'
-                          ? 'tier-a-minus'
-                          : 'tier-b-plus';
-
-            card.innerHTML = `
-                    <button type="button" class="ide-card-header-btn" data-target="ide-body-${ide.id}">
-                        <div class="ide-title-badge-group">
-                            <span class="tier-badge ${tierClass}">Tier ${ide.tier}</span>
-                            <span class="ide-card-name">${escapeHtml(ide.name)}</span>
-                        </div>
-                        <div class="ide-specs-strip">
-                            <span>${escapeHtml(ide.ramFootprint)}</span>
-                            <span>·</span>
-                            <span>${escapeHtml(ide.coldStartup)}</span>
-                            <span class="acc-chevron">▸</span>
-                        </div>
-                    </button>
-                    <div class="ide-card-body" id="ide-body-${ide.id}" style="display: none;">
-                        <div class="ide-meta-quad">
-                            <div class="ide-meta-item">
-                                <span class="ide-meta-label">ENGINE ARCHITECTURE</span>
-                                <span class="ide-meta-val">${escapeHtml(ide.engine)}</span>
-                            </div>
-                            <div class="ide-meta-item">
-                                <span class="ide-meta-label">COLD STARTUP</span>
-                                <span class="ide-meta-val">${escapeHtml(ide.coldStartup)}</span>
-                            </div>
-                            <div class="ide-meta-item">
-                                <span class="ide-meta-label">RAM FOOTPRINT (IDLE)</span>
-                                <span class="ide-meta-val">${escapeHtml(ide.ramFootprint)}</span>
-                            </div>
-                            <div class="ide-meta-item">
-                                <span class="ide-meta-label">LICENSE &amp; PRICING</span>
-                                <span class="ide-meta-val">${escapeHtml(ide.pricing)}</span>
-                            </div>
-                        </div>
-
-                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                            <span class="pill-badge" style="font-size: max(0.68rem, var(--fs-min, 0px));">Learning Curve: ${escapeHtml(ide.learningCurve)}</span>
-                            <a href="${ide.downloadUrl}" target="_blank" rel="noopener" class="link-chip">
-                                Official Download Portal ↗
-                            </a>
-                        </div>
-
-                        <p style="font-size: max(0.74rem, var(--fs-min, 0px)); color: var(--text-secondary); line-height: 1.45; margin: 2px 0 0 0;">
-                            <strong>Architectural Verdict:</strong> ${escapeHtml(ide.verdict)}
-                        </p>
-
-                        <div class="ide-pros-cons-grid">
-                            <div class="pros-column">
-                                <span class="column-title pros">ADVANTAGES (+)</span>
-                                <ul class="ide-point-list">
-                                    ${ide.pros.map(pro => `<li>${escapeHtml(pro)}</li>`).join('')}
-                                </ul>
-                            </div>
-                            <div class="cons-column">
-                                <span class="column-title cons">TRADE-OFFS &amp; QUIRKS (-)</span>
-                                <ul class="ide-point-list">
-                                    ${ide.cons.map(con => `<li>${escapeHtml(con)}</li>`).join('')}
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div>
-                            <span style="font-size: max(0.72rem, var(--fs-min, 0px)); font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); text-transform: uppercase;">
-                                Essential Extensions &amp; Tooling:
-                            </span>
-                            <div class="ide-addon-list" style="margin-top: 6px;">
-                                ${ide.recommendedExtensions
-                                    .map(
-                                        ext => `
-                                    <div class="ide-addon-card">
-                                        <span class="ide-addon-title">${escapeHtml(ext.name)}</span>
-                                        <span class="ide-addon-purpose">${escapeHtml(ext.purpose)}</span>
-                                    </div>
-                                `
-                                    )
-                                    .join('')}
-                            </div>
-                        </div>
-
-                        ${
-                            ide.debloatJsonSnippet
-                                ? `
-                        <div style="margin-top: 6px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
-                                <span style="font-size: max(0.72rem, var(--fs-min, 0px)); font-family: var(--font-mono); font-weight: 700; color: var(--text-primary);">
-                                    ${escapeHtml(ide.debloatSettingsTitle ?? 'Debloat Configuration')}:
-                                </span>
-                                <button type="button" class="btn-action-pill copy-btn-trigger" data-copy="${escapeHtml(ide.debloatJsonSnippet)}">Copy settings.json</button>
-                            </div>
-                            <div class="ide-config-window">
-                                <pre class="ide-config-code"><code>${escapeHtml(ide.debloatJsonSnippet)}</code></pre>
-                            </div>
-                        </div>
-                        `
-                                : ''
-                        }
-
-                        <div style="margin-top: 6px;">
-                            <span style="font-size: max(0.72rem, var(--fs-min, 0px)); font-family: var(--font-mono); font-weight: 700; color: var(--text-primary); text-transform: uppercase;">
-                                Workstation Tips &amp; Guidance:
-                            </span>
-                            <ul class="clean-bullet-list" style="margin-top: 4px;">
-                                ${ide.keyTips.map(tip => `<li>${escapeHtml(tip)}</li>`).join('')}
-                            </ul>
-                        </div>
-                    </div>
-                `;
-
-            const btn = card.querySelector<HTMLButtonElement>('.ide-card-header-btn');
-            const body = card.querySelector<HTMLElement>(`#ide-body-${ide.id}`);
-            const chevron = card.querySelector<HTMLElement>('.acc-chevron');
-
-            btn?.addEventListener('click', () => {
-                if (!body) return;
-                const isOpen = body.style.display !== 'none';
-                body.style.display = isOpen ? 'none' : 'flex';
-                btn.classList.toggle('open', !isOpen);
-                if (chevron) chevron.textContent = isOpen ? '▸' : '▾';
-            });
-
-            ideMount.appendChild(card);
-        });
-
-        ideMount.querySelectorAll<HTMLButtonElement>('.copy-btn-trigger').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const text = btn.getAttribute('data-copy');
-                if (text) {
-                    copyText(text, btn);
-                }
-            });
-        });
-    }
-
     function renderAll(): void {
         recalculateDynamicOptions();
         renderFileTree();
         renderBootstrapper();
-        renderIdeCards();
     }
 
     if (nameInput) nameInput.value = state.projectName;

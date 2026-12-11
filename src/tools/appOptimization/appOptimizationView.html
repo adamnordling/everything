@@ -1,0 +1,39 @@
+<div class="winopt-container">
+    <div class="winopt-hero tool-head">
+        <div>
+            <h1>App Optimization</h1>
+            <p class="tool-sub">Pick a program for the settings worth changing on your PC, and see how it compares.</p>
+        </div>
+    </div>
+
+    <!-- Folded away so the programs stay near the top -->
+    <details class="card spec-scanner-card ao-hardware">
+        <summary><strong>Your PC</strong> <span class="wo-note" id="ao-summary"></span></summary>
+        <div class="wo-body">
+            <div id="ao-scan-mount"></div>
+            <div class="spec-paste-bar">
+                <input
+                    type="text"
+                    id="ao-scan-input"
+                    class="spec-paste-field"
+                    aria-label="Scan result"
+                    placeholder="Paste the scan result here"
+                />
+                <button type="button" id="ao-scan-btn" class="btn-action-pill">Apply</button>
+            </div>
+            <p class="wo-note" id="ao-scan-status" role="status"></p>
+            <div class="wo-body" id="ao-hardware-mount"></div>
+        </div>
+    </details>
+
+    <div class="card spec-scanner-card">
+        <div class="wo-body">
+            <div id="ao-categories-mount"></div>
+            <div id="ao-tiles-mount"></div>
+        </div>
+    </div>
+
+    <section class="card winopt-step-card">
+        <div class="wo-body" id="ao-app-mount"></div>
+    </section>
+</div>
