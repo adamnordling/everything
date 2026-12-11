@@ -179,11 +179,11 @@
             <div class="card fg-panel">
                 <span class="fg-label fg-label-top">ZIP CONTENTS</span>
                 <ul class="fg-files" id="fg-files"></ul>
-                <div class="fg-row-between">
-                    <span class="fg-label fg-label-top">HEAD SNIPPET</span>
-                    <button type="button" class="btn-action-pill" id="fg-copy-snippet">Copy</button>
-                </div>
-                <pre class="fg-code" id="fg-snippet"></pre>
+                <details class="fg-details">
+                    <summary>Head snippet</summary>
+                    <pre class="fg-code" id="fg-snippet"></pre>
+                    <button type="button" class="btn-action-pill" id="fg-copy-snippet">Copy snippet</button>
+                </details>
                 <details class="fg-details">
                     <summary>manifest.webmanifest</summary>
                     <pre class="fg-code" id="fg-manifest"></pre>

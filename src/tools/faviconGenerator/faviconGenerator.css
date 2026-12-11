@@ -452,20 +452,24 @@
             grid-template-columns: minmax(0, 1fr);
         }
 
-        .fg-label {
+        .fg-label:not(.fg-label-top) {
             flex-basis: 70px;
         }
 
         .fg-download-bar {
             position: sticky;
             bottom: 8px;
-            justify-content: space-between;
-            padding: 10px 12px;
-            background: var(--bg-glass-strong);
-            border: 1px solid var(--border-subtle);
-            border-radius: 6px;
-            -webkit-backdrop-filter: var(--glass-blur);
-            backdrop-filter: var(--glass-blur);
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+        }
+
+        .fg-status {
+            text-align: center;
+        }
+
+        .fg-status:empty {
+            display: none;
         }
     }
 
@@ -573,9 +577,17 @@
             grid-template-columns: repeat(3, minmax(0, 1fr));
         }
 
-        .fg-download-bar button {
-            flex: 1;
-            min-height: 42px;
+        /* The same outlined accent as the main link on the About page */
+        #fg-download {
+            min-height: 44px;
+            color: var(--text-primary);
+            font-weight: 600;
+            background: linear-gradient(var(--accent-brand-subtle), var(--accent-brand-subtle)), var(--bg-glass-strong);
+            border: 1px solid var(--accent-brand);
+            border-radius: var(--card-radius);
+            box-shadow: none;
+            -webkit-backdrop-filter: var(--glass-blur);
+            backdrop-filter: var(--glass-blur);
         }
     }
 }
