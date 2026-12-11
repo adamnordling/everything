@@ -140,7 +140,26 @@ export async function similarArtists(song: Candidate): Promise<SimilarArtist[]> 
 export async function spotifyId(song: Candidate): Promise<string> {
     const params = new URLSearchParams({ artist_name: song.artist, track_name: song.title, release_name: song.release });
     const ids = rows(await getJson(`${LABS}/spotify-id-from-metadata/json?${params.toString()}`))[0]?.['spotify_track_ids'];
-    return Array.isArray(ids) ? str(ids[0]) : '';
+    // The database can hold ids Spotify has since removed, which open as "page not found"
+    for (const id of Array.isArray(ids) ? ids.slice(0, 3) : []) {
+        const live = await fetch(`https://open.spotify.com/oembed?url=https://open.spotify.com/track/${str(id)}`, {
+            signal: AbortSignal.timeout(10000)
+        }).then(res => res.ok, () => false);
+        if (live) return str(id);
+    }
+    return '';
+}
+
+/** A 30-second sample from the iTunes catalogue, only when the match is clearly the same song. */
+export async function previewUrl(song: Candidate): Promise<string> {
+    const term = encodeURIComponent(`${song.artist} ${song.title}`);
+    const found = rows(
+        ((await getJson(`https://itunes.apple.com/search?media=music&entity=song&limit=8&term=${term}`)) as Record<string, unknown>)['results']
+    );
+    const title = normalise(song.title);
+    const artist = leadArtist(song.artist);
+    const hit = found.find(r => normalise(str(r['trackName'])) === title && leadArtist(str(r['artistName'])) === artist);
+    return str(hit?.['previewUrl']);
 }
 
 /** A song's title (and channel or artist) from a Spotify or YouTube link. */

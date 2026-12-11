@@ -13,6 +13,7 @@ import {
     pool,
     similarArtists,
     similarSongs,
+    previewUrl,
     spotifyId
 } from './api';
 import { MAX_SEEDS, type Query, fromYouTube, linkKind, parseFile, parseLine } from './parse';
@@ -71,7 +72,8 @@ interface Item {
 
 const searchLinks = (c: Candidate): string => {
     const q = encodeURIComponent(`${c.artist} ${c.title}`);
-    return `<a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener noreferrer">Spotify</a>
+    // spotify: opens the desktop app when it is installed
+    return `<a href="spotify:search:${q}">Spotify app</a>
         <a href="https://music.youtube.com/search?q=${q}" target="_blank" rel="noopener noreferrer">YouTube Music</a>
         <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer">YouTube</a>`;
 };
@@ -104,6 +106,13 @@ export function initSongFinder(view: HTMLElement): void {
     /** What adding reported, kept on screen after the search that follows it. */
     let note = '';
     const spotifyIds = new Map<string, string>();
+    const previews = new Map<string, string>();
+    /** Songs picked from the results; temporary on purpose. */
+    let playlist: Candidate[] = [];
+    const playlistList = req('#sf-playlist', view);
+    const playlistBox = req('#sf-playlist-box', view);
+    const audio = new Audio();
+    let playingId = '';
 
     const save = (): void => {
         writeJson(STORAGE_KEY, prefs);
@@ -274,12 +283,15 @@ export function initSongFinder(view: HTMLElement): void {
                         <span class="sf-links">${searchLinks(r)}</span>
                     </div>
                     <div class="sf-song-actions">
+                        <button type="button" class="btn-text-link sf-play" data-play="${esc(r.mbid)}">▶ Listen</button>
+                        ${playlist.some(p => songKey(p) === songKey(r)) ? '<span class="sf-added">✓ In playlist</span>' : `<button type="button" class="btn-text-link" data-add="${esc(r.mbid)}">+ Playlist</button>`}
                         <button type="button" class="btn-text-link" data-more="${esc(r.mbid)}">More like this</button>
                         <button type="button" class="btn-text-link" data-hide="${esc(r.mbid)}">Hide</button>
                     </div>
                 </li>`
             )
             .join('')}</ol>${ranked.length > shown ? `<button type="button" class="btn-action-pill" id="sf-more">Show ${String(Math.min(PAGE, ranked.length - shown))} more</button>` : ''}`;
+        syncPlay();
     }
 
     function renderArtists(): void {
@@ -333,6 +345,95 @@ export function initSongFinder(view: HTMLElement): void {
         });
         renderArtists();
     }
+
+    // ---- playlist and previews --------------------------------------------------------------
+
+    const everySong = (): Candidate[] => [...ranked, ...playlist];
+
+    /** Shows ▶ or ❚❚ on whichever song is playing. */
+    function syncPlay(): void {
+        for (const btn of view.querySelectorAll<HTMLElement>('[data-play]')) {
+            const id = btn.dataset['play'];
+            const sample = id ? previews.get(id) : undefined;
+            btn.textContent = sample === '' ? 'No preview' : id === playingId && !audio.paused ? '❚❚ Pause' : '▶ Listen';
+        }
+    }
+    audio.addEventListener('play', syncPlay);
+    audio.addEventListener('pause', syncPlay);
+    audio.addEventListener('ended', syncPlay);
+
+    async function togglePlay(id: string): Promise<void> {
+        const song = everySong().find(s => s.mbid === id);
+        if (!song) return;
+        if (id === playingId && !audio.paused) {
+            audio.pause();
+            return;
+        }
+        if (!previews.has(id)) {
+            try {
+                previews.set(id, await previewUrl(song));
+            } catch {
+                say('Could not load a preview: check your connection.', true);
+                return;
+            }
+        }
+        const url = previews.get(id);
+        syncPlay();
+        if (!url) return;
+        playingId = id;
+        audio.src = url;
+        await audio.play().catch(() => {
+            say('The browser blocked playback.', true);
+        });
+    }
+
+    function renderPlaylist(): void {
+        playlistBox.hidden = playlist.length === 0;
+        playlistList.innerHTML = playlist
+            .map(
+                s => `<li class="sf-seed">
+                    <div class="sf-seed-main"><strong>${esc(s.title)}</strong><span>${esc(s.artist)}</span></div>
+                    <div class="sf-actions">
+                        <button type="button" class="btn-text-link sf-play" data-play="${esc(s.mbid)}">▶ Listen</button>
+                        <button type="button" class="sf-x" data-unlist="${esc(s.mbid)}" aria-label="Remove ${esc(s.title)}">&times;</button>
+                    </div>
+                </li>`
+            )
+            .join('');
+        syncPlay();
+    }
+
+    function addToPlaylist(rec: Candidate): void {
+        if (playlist.some(p => songKey(p) === songKey(rec))) return;
+        playlist.push({ mbid: rec.mbid, title: rec.title, artist: rec.artist, release: rec.release });
+        renderPlaylist();
+        // Looked up now, so copying later is instant
+        if (!spotifyIds.has(rec.mbid)) spotifyIds.set(rec.mbid, '…');
+        void spotifyId(rec)
+            .catch(() => '')
+            .then(id => {
+                spotifyIds.set(rec.mbid, id);
+            });
+    }
+
+    playlistList.addEventListener('click', e => {
+        const target = e.target as HTMLElement;
+        const play = target.closest<HTMLElement>('[data-play]')?.dataset['play'];
+        if (play) {
+            void togglePlay(play);
+            return;
+        }
+        const id = target.closest<HTMLElement>('[data-unlist]')?.dataset['unlist'];
+        if (!id) return;
+        playlist = playlist.filter(p => p.mbid !== id);
+        renderPlaylist();
+        if (searched) renderResults();
+    });
+    req('#sf-playlist-clear', view).addEventListener('click', () => {
+        playlist = [];
+        renderPlaylist();
+        if (searched) renderResults();
+    });
 
     // ---- events -----------------------------------------------------------------------------
 
@@ -395,6 +496,19 @@ export function initSongFinder(view: HTMLElement): void {
         if (target.id === 'sf-more') {
             shown += PAGE;
             renderResults();
+            return;
+        }
+        const play = target.closest<HTMLElement>('[data-play]')?.dataset['play'];
+        if (play) {
+            void togglePlay(play);
+            return;
+        }
+        const add = target.closest<HTMLElement>('[data-add]');
+        if (add) {
+            const song = ranked.find(r => r.mbid === add.dataset['add']);
+            if (song) addToPlaylist(song);
+            // In place, so the list keeps its scroll position
+            add.replaceWith(Object.assign(document.createElement('span'), { className: 'sf-added', textContent: '✓ In playlist' }));
             return;
         }
         const hide = target.closest<HTMLElement>('[data-hide]')?.dataset['hide'];
@@ -468,41 +582,32 @@ export function initSongFinder(view: HTMLElement): void {
         save();
         renderResults();
     });
-    /** Resolves Spotify track links for what is on screen; the second press copies them (a copy right after a wait can be refused). */
     const spotifyBtn = req<HTMLButtonElement>('#sf-spotify', view);
     spotifyBtn.addEventListener('click', () => {
-        const list = ranked.slice(0, shown);
-        const missing = list.filter(r => !spotifyIds.has(r.mbid));
-        if (!missing.length) {
-            const links = list.flatMap(r => {
-                const id = spotifyIds.get(r.mbid);
-                return id ? [`https://open.spotify.com/track/${id}`] : [];
-            });
-            if (!links.length) {
-                say('Spotify has none of these songs.', true);
-                return;
-            }
-            copyText(links.join('\n'), spotifyBtn);
-            say(`Copied ${String(links.length)} of ${String(list.length)} songs as Spotify links. In Spotify, open a playlist (or make a new one) and paste with Ctrl+V.`);
+        if (playlist.some(s => spotifyIds.get(s.mbid) === '…')) {
+            say('Still finding your songs on Spotify: try again in a moment.');
             return;
         }
-        spotifyBtn.disabled = true;
-        let done = 0;
-        void pool(missing, 4, async r => {
-            spotifyIds.set(r.mbid, await spotifyId(r).catch(() => ''));
-            done++;
-            say(`Finding songs on Spotify… ${String(done)} of ${String(missing.length)}`);
-        }).then(() => {
-            spotifyBtn.disabled = false;
-            say('Spotify links ready: press “Copy Spotify links” again to copy them.');
+        const links = playlist.flatMap(s => {
+            const id = spotifyIds.get(s.mbid);
+            return id ? [`https://open.spotify.com/track/${id}`] : [];
         });
+        if (!links.length) {
+            say('Spotify has none of these songs.', true);
+            return;
+        }
+        copyText(links.join('\n'), spotifyBtn);
+        const skipped = playlist.length - links.length;
+        say(
+            `Copied ${String(links.length)} Spotify links${skipped ? ` (${String(skipped)} not on Spotify)` : ''}. In the Spotify app, open a playlist and press Ctrl+V.`
+        );
     });
     req('#sf-copy', view).addEventListener('click', e => {
-        copyText(ranked.slice(0, 100).map(r => `${r.artist} - ${r.title}`).join('\n'), e.currentTarget as HTMLElement);
+        copyText(playlist.map(r => `${r.artist} - ${r.title}`).join('\n'), e.currentTarget as HTMLElement);
     });
     req('#sf-csv', view).addEventListener('click', () => {
         const cell = (v: string): string => `"${v.replace(/"/g, '""')}"`;
-        const lines = ['Artist,Title,Album', ...ranked.slice(0, 100).map(r => [r.artist, r.title, r.release].map(cell).join(','))];
+        const lines = ['Artist,Title,Album', ...playlist.map(r => [r.artist, r.title, r.release].map(cell).join(','))];
         downloadBlob(new Blob([lines.join('\n')], { type: 'text/csv' }), 'similar-songs.csv');
     });
     req('#sf-clear', view).addEventListener('click', () => {
