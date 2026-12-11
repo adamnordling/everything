@@ -968,4 +968,79 @@
             grid-template-columns: minmax(0, 1fr);
         }
     }
+
+    /* Narrower screens have no side rail: pills at the top jump down, one floating button jumps back */
+    .wo-jump-pills {
+        display: none;
+    }
+
+    @media (max-width: 1120px) {
+        .wo-jump-pills {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .wo-jump-pills > button {
+            min-height: 36px;
+            border: 1px solid var(--line-layout);
+            border-radius: var(--card-radius);
+        }
+
+        .wo-side-rail {
+            display: flex;
+            top: auto;
+            right: 10px;
+            bottom: 14px;
+            transform: none;
+        }
+
+        .wo-side-rail > :not(.wo-rail-top) {
+            display: none;
+        }
+
+        .wo-side-rail > .wo-rail-top {
+            margin: 0;
+            padding: 6px 10px;
+            border: 0;
+        }
+    }
+
+    @media (max-width: 599px) {
+        /* Nested boxes lose their side padding so text has the full width */
+        .winopt-container .step-content-box {
+            padding-inline: 0;
+        }
+
+        .wo-explain {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 2px;
+        }
+
+        .wo-explain dd {
+            margin-bottom: 8px;
+        }
+
+        .wo-download {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .wo-download > span {
+            flex: none;
+        }
+
+        .exact-spec-row {
+            grid-template-columns: 76px minmax(0, 1fr);
+        }
+
+        .winopt-container .ordered-step-list {
+            padding-left: 18px;
+        }
+
+        .winopt-container code,
+        .winopt-container kbd {
+            overflow-wrap: anywhere;
+        }
+    }
 }

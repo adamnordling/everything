@@ -484,3 +484,21 @@
         overflow-wrap: anywhere;
     }
 }
+
+@layer components {
+    /* Command boxes on phones: a long title wraps beside its copy button */
+    @media (max-width: 599px) {
+        .terminal-bar:has(> .terminal-badge) {
+            flex-wrap: nowrap;
+        }
+
+        .terminal-bar > .terminal-badge {
+            white-space: normal;
+            line-height: 1.35;
+        }
+
+        .terminal-bar:has(> .terminal-badge) > button {
+            flex-shrink: 0;
+        }
+    }
+}

@@ -466,5 +466,86 @@
         .slicer-footer-row button:not(.icon-action-btn) {
             flex: 1;
         }
+
+        .studio-config-column,
+        .studio-terminal-column {
+            gap: 18px;
+        }
+
+        .studio-preset-bar > button,
+        .volume-presets-row > button,
+        .os-tab-bar > button {
+            min-height: 36px;
+            border: 1px solid var(--line-layout);
+            border-radius: var(--card-radius);
+        }
+
+        .studio-preset-bar > button.active,
+        .volume-presets-row > button.active,
+        .os-tab-bar > button.active {
+            border-color: var(--accent-brand);
+        }
+
+        /* Paste and Fetch share a full row under the section title */
+        .youtube-studio-container .dash-block-header > div:not(.dash-header-title) {
+            width: 100%;
+        }
+
+        .youtube-studio-container .dash-block-header > div:not(.dash-header-title) > button {
+            flex: 1;
+        }
+
+        .url-input-field {
+            min-width: 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .mode-switch-card {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .volume-slider-custom {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* The two shells share one row, with Copy across the width below */
+        .studio-terminal-column .terminal-bar,
+        .studio-terminal-column .terminal-tabs-left {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .studio-terminal-column .terminal-bar > * {
+            grid-column: 1 / -1;
+        }
+
+        .command-code-area {
+            min-height: 150px;
+        }
+
+        .os-tab-bar {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .os-tab-bar > :last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
+
+        /* Install commands wrap instead of hiding off the side */
+        .setup-code-text {
+            min-width: 0;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .setup-update-footer > button {
+            width: 100%;
+        }
     }
 }

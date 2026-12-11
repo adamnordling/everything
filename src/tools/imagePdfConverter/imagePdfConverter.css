@@ -10,14 +10,6 @@
         gap: 24px;
     }
 
-    .ip-drop-actions {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        justify-content: center;
-        margin-top: 4px;
-    }
-
     /* WORKBENCHES */
     .ip-single-workbench,
     .ip-batch-workbench {
@@ -447,13 +439,6 @@
     }
 
     @media (max-width: 599px) {
-        .ip-drop-actions {
-            width: 100%;
-        }
-
-        .ip-drop-actions > button {
-            flex: 1 1 130px;
-        }
 
         .ip-preview-toolbar,
         .ip-export-footer {

@@ -32,14 +32,6 @@
         display: none;
     }
 
-    .cp-filebar {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        padding-block: 10px;
-    }
-
     .cp-file-name {
         font-size: 0.78rem;
         color: var(--text-secondary);
@@ -260,10 +252,6 @@
 
         #cp-eyedropper {
             flex-basis: 100%;
-        }
-
-        .cp-filebar {
-            flex-wrap: nowrap;
         }
 
         .cp-file-name {

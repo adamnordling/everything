@@ -184,8 +184,9 @@ Settings choices; kunna ha en stor väder , mellan eller mindre✔️
 Samma för mkt annat eller bara gömma de överhuvudtaget✔️
 Hover på ip is överdriven på mobile och kan hovera utanför och de funkar fortfarande✔️
 
-Varje tool mobile fixes, favicln Bästa exempel
-About mobile fix
+Varje tool mobile fixes, favicln Bästa exempel✔️✔️✔️✔️✔️
+About mobile fix✔️✔️✔️✔️✔️
+
 Linux optimization? Linux different tierlist?
 Mobile optimization?
 Windows fixa dns test proper. Vadå current? Man vill ju checka detta och kanske låt den gå mer än några minuter och gör den supersäker så vi verkligen vet vilken dns vi ska använda och sen kanske ett script att ändra dns på ditt nätverk
