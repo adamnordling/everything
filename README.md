@@ -167,7 +167,7 @@ news on mobile cant read it scroll properly
 improve developer handbook with calude code debloat full settings etc.
 Remove excerpt, only ai hugging face summary on news ✔️
 Dev.to news so weird? Use something else?✔️
-Fix water, över 10l bug. Ta bort x? Fixa containers idk
+Fix water, över 10l bug. Ta bort x? Fixa containers idk✔️
 Hide deadlines och tasks mobile?
 Timw converter tillbaks?
 Speed benchmark fit mobile 2 row

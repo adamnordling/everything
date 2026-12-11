@@ -28,8 +28,53 @@
         user-select: text;
     }
 
-    .mobile-tools-toggle-btn {
+    /* One button, two jobs: settings on the dashboard, home everywhere else */
+    #btn-mobile-home.is-settings .icon-home,
+    #btn-mobile-home:not(.is-settings) .icon-settings {
         display: none;
+    }
+
+    .dash-settings-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-height: 60dvh;
+        overflow-y: auto;
+    }
+
+    .dash-settings-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .dash-settings-row label {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        min-height: 40px;
+        font-size: 0.86rem;
+        cursor: pointer;
+    }
+
+    .dash-settings-move {
+        width: 40px;
+        height: 40px;
+        background: transparent;
+        border: 0;
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-size: 1rem;
+        cursor: pointer;
+    }
+
+    .dash-settings-move:hover {
+        background: var(--bg-hover);
+    }
+
+    .dash-settings-move:disabled {
+        opacity: 0.3;
+        cursor: default;
     }
 
     /* UNIFIED 2-COLUMN DASHBOARD GRID */
@@ -262,7 +307,9 @@
         .app-sidebar {
             position: sticky;
             top: 0;
-            height: 100dvh;
+            align-self: stretch;
+            max-height: 100dvh;
+            contain: size; /* the tool list must not make the page taller */
         }
 
         .sidebar-nav {
@@ -270,6 +317,9 @@
             overflow-y: auto;
             padding-bottom: 48px;
             scroll-padding-bottom: 48px;
+            /* The scrollbar takes about 10px of the right padding, so rows stay as wide as the search box */
+            padding-right: 4px;
+            scrollbar-gutter: stable;
             scrollbar-width: thin;
             scrollbar-color: transparent transparent;
             -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
@@ -288,13 +338,21 @@
 
     .nav-search {
         margin: 6px 14px 0;
-        padding: 7px 12px;
+        height: 38px; /* same box as a tool row */
+        box-sizing: border-box;
+        padding: 0 12px;
         background: var(--bg-field);
         border: 1px solid var(--line-layout);
         border-radius: 8px;
         color: var(--text-primary);
         font: inherit;
-        font-size: 0.84rem;
+        font-size: 0.86rem;
+        font-weight: 500;
+    }
+
+    /* Touch screens use 16px for typing, which made the hint look oversized */
+    .nav-search::placeholder {
+        font-size: 0.86rem;
     }
 
     .nav-search:focus {
@@ -1175,14 +1233,14 @@
 
         /* 6. TELEMETRY HUD */
         .telemetry-block {
-            order: 6 !important;
+            order: 1 !important;
             padding-bottom: 10px !important;
             border-bottom: none !important;
         }
 
         /* 7. TIME CONVERTER */
         .converter-stacked-module {
-            order: 7 !important;
+            order: 1 !important;
             display: flex !important;
             flex-direction: column !important;
             gap: 8px !important;
@@ -1214,39 +1272,6 @@
 
         .news-block.is-collapsed .news-list,
         .news-block.is-collapsed #news-refresh {
-            display: none !important;
-        }
-    }
-
-    /* Phones and tablets keep the system tools in a dropdown. Keep in step with TOOLS_FOLDED in core/dom.ts. */
-    @media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
-        .mobile-tools-toggle-btn {
-            order: 5 !important;
-            display: flex !important;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            margin-top: 10px;
-            padding: 10px 14px;
-            background: var(--bg-inner-glass);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--card-radius);
-            color: var(--text-primary);
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition:
-                background-color 0.15s ease,
-                border-color 0.15s ease;
-        }
-
-        .mobile-tools-toggle-btn:hover {
-            background: var(--bg-hover);
-            border-color: var(--border-bold);
-        }
-
-        #view-dashboard:not(.mobile-tools-open) .telemetry-block,
-        #view-dashboard:not(.mobile-tools-open) .converter-stacked-module {
             display: none !important;
         }
     }

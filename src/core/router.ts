@@ -185,6 +185,10 @@ export async function switchView(targetView: string, restoreScroll = false, anim
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
     });
 
+    const homeButton = $('#btn-mobile-home');
+    homeButton?.classList.toggle('is-settings', !mount);
+    homeButton?.setAttribute('aria-label', mount ? 'Go to dashboard' : 'Dashboard settings');
+
     const panels = getPanels();
     Object.values(panels).forEach(panel => {
         panel.style.display = 'none';
@@ -352,6 +356,8 @@ export function initRouter(): void {
     });
 
     $('#btn-mobile-home')?.addEventListener('click', () => {
+        // On the dashboard it is the settings button instead
+        if ($('#btn-mobile-home')?.classList.contains('is-settings')) return;
         void navigate('dashboard').then(() => {
             window.scrollTo({ top: 0 });
             $('#main-stage')?.scrollTo({ top: 0 });

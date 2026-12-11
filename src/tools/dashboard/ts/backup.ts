@@ -64,6 +64,7 @@ const GROUPS: BackupGroup[] = [
         desc: 'Design and export settings',
         keys: ['everything:favicon-generator:v1']
     },
+    { label: 'Dashboard layout', desc: 'Shown blocks and their order', keys: ['everything:dashboard:v1'] },
     { label: 'Theme', desc: 'Appearance preference', keys: ['app_theme'] }
 ];
 

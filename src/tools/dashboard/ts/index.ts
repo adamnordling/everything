@@ -1,5 +1,4 @@
 // src/tools/dashboard/ts/index.ts
-import { TOOLS_FOLDED } from '../../../core/dom';
 import { initClockAndConverter } from './clock';
 import { initSystemIntel } from './telemetry';
 import { initCalendar, getDayInfo } from './calendar';
@@ -10,47 +9,12 @@ import { initNews } from './news';
 import { initBackup } from './backup';
 import { initTooltips } from './tooltips';
 import { initInlineSpeedtest } from './speedtest';
+import { initDashboardLayout } from './layoutSettings';
 
 export function initDashboard(): void {
     const view = document.getElementById('view-dashboard');
     if (view) initTooltips(view);
-    const mobileToolsToggle = document.getElementById('mobile-tools-toggle');
-    const viewDashboard = document.getElementById('view-dashboard');
-
     const initUnitConverter = initClockAndConverter();
-
-    // Collapsed on mobile: telemetry, speedtest and converter init on first reveal only.
-    let collapsedToolsLoaded = false;
-    const loadCollapsedTools = (): void => {
-        if (collapsedToolsLoaded) return;
-        collapsedToolsLoaded = true;
-        initUnitConverter();
-        try {
-            initSystemIntel();
-        } catch (err) {
-            console.error('Telemetry HUD error:', err);
-        }
-        initInlineSpeedtest();
-    };
-
-    // Matches the CSS collapse breakpoint; widening to desktop un-hides the blocks, so they must be live.
-    const mobileMedia = window.matchMedia(TOOLS_FOLDED);
-    if (mobileMedia.matches) {
-        mobileMedia.addEventListener('change', () => {
-            if (!mobileMedia.matches) loadCollapsedTools();
-        });
-    } else {
-        loadCollapsedTools();
-    }
-
-    mobileToolsToggle?.addEventListener('click', (): void => {
-        if (!viewDashboard) return;
-        const isOpen = viewDashboard.classList.toggle('mobile-tools-open');
-        mobileToolsToggle.setAttribute('aria-expanded', String(isOpen));
-        const chevron = mobileToolsToggle.querySelector('.mobile-tools-chevron');
-        if (chevron) chevron.textContent = isOpen ? '▾' : '▸';
-        if (isOpen) loadCollapsedTools();
-    });
 
     let reRenderCalendar: (() => void) | null = null;
     const refreshWater = initWater();
@@ -103,14 +67,23 @@ export function initDashboard(): void {
         }
     });
 
-    // Not deferred: a restored mobile session must unfold before the router restores the scroll position
-    initNews();
-
-    // Tier 2: secondary integrations wait for an idle moment so first input is not blocked by their setup
-    const runTier2 = (): void => {
-        initWeather();
-        initBackup();
+    // Secondary integrations wait for an idle moment so first input is not blocked by their setup
+    const whenIdle = (task: () => void): void => {
+        if ('requestIdleCallback' in window) window.requestIdleCallback(task, { timeout: 1500 });
+        else setTimeout(task, 200); // Safari has no requestIdleCallback
     };
-    if ('requestIdleCallback' in window) window.requestIdleCallback(runTier2, { timeout: 1500 });
-    else setTimeout(runTier2, 200); // Safari has no requestIdleCallback
+
+    initDashboardLayout({
+        converter: initUnitConverter,
+        telemetry: () => {
+            initSystemIntel();
+            initInlineSpeedtest();
+        },
+        weather: () => {
+            whenIdle(initWeather);
+        },
+        // Not deferred: a restored mobile session must unfold before the router restores the scroll position
+        news: initNews
+    });
+    whenIdle(initBackup);
 }

@@ -212,8 +212,28 @@
                     </div>
                 </div>
                 <div class="mobile-actions">
-                    <button type="button" class="mobile-menu-btn" id="btn-mobile-home" aria-label="Go to dashboard">
+                    <button
+                    type="button"
+                    class="mobile-menu-btn is-settings"
+                    id="btn-mobile-home"
+                    aria-label="Dashboard settings"
+                    >
                         <svg
+                            class="icon-settings"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                        >
+                            <path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path>
+                            <circle cx="16" cy="7" r="3"></circle>
+                            <circle cx="8" cy="17" r="3"></circle>
+                        </svg>
+                        <svg
+                            class="icon-home"
                             width="20"
                             height="20"
                             viewBox="0 0 24 24"
@@ -454,15 +474,6 @@
                                         </div>
                                     </div>
 
-                                    <button
-                                        type="button"
-                                        class="mobile-tools-toggle-btn"
-                                        id="mobile-tools-toggle"
-                                        aria-expanded="false"
-                                    >
-                                        <span>System Telemetry, Speedtest &amp; Time Converter</span>
-                                        <span class="mobile-tools-chevron" aria-hidden="true">▸</span>
-                                    </button>
 
                                     <!-- B: WORKSTATION TELEMETRY -->
                                     <div class="dash-block telemetry-block">
@@ -1704,6 +1715,26 @@
                 </div>
             </div>
         </footer>
+        <!-- MODAL: DASHBOARD SETTINGS (phones and tablets) -->
+        <div class="modal-backdrop" id="modal-dashboard-settings">
+            <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="dashboard-settings-title">
+                <div class="modal-header">
+                    <span class="modal-title" id="dashboard-settings-title">Dashboard Settings</span>
+                    <button
+                        type="button"
+                        class="icon-action-btn"
+                        id="modal-dashboard-settings-close"
+                        aria-label="Close"
+                    >
+                        &times;
+                    </button>
+                </div>
+                <ul class="dash-settings-list" id="dashboard-settings-list"></ul>
+                <div class="modal-footer">
+                    <button type="button" class="btn-text-link" id="btn-dashboard-reset">Reset to default</button>
+                </div>
+            </div>
+        </div>
         <!-- MODAL: BACKUP EXPORT / IMPORT (body-level so no container can stack over it) -->
         <div class="modal-backdrop" id="modal-backup">
             <div class="modal-dialog backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">

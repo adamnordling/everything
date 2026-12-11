@@ -117,5 +117,3 @@ export function downloadBlob(blob: Blob, filename: string): void {
 /** Phones and small tablets, where the dashboard is one column. Keep in step with the media query in layout.css. */
 export const COMPACT_LAYOUT = '(max-width: 899px)';
 
-/** Where the system tools sit in a dropdown: phones and every tablet. Keep in step with layout.css. */
-export const TOOLS_FOLDED = '(max-width: 1024px), (max-width: 1366px) and (pointer: coarse)';
