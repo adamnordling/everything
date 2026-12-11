@@ -770,20 +770,91 @@
         }
     }
 
-    @media (max-width: 600px) {
-        .rp-tray {
-            gap: 34px 22px;
+    @media (max-width: 599px) {
+        .rp-studio #rp-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            column-gap: 4px;
         }
-    }
 
-    #rp-mute {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
+        .rp-studio #rp-tabs button {
+            flex-direction: column;
+            gap: 3px;
+            font-size: 0.7rem;
+            line-height: 1.2;
+        }
 
-    #rp-mute.is-muted {
-        color: var(--text-muted);
+        .rp-pane,
+        .rp-pane-split {
+            gap: 16px;
+        }
+
+        .rp-controls {
+            gap: 10px;
+        }
+
+        /* All seven die types on one row */
+        [data-pane='dice'] .rp-chips {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 4px;
+        }
+
+        [data-pane='dice'] .rp-chip {
+            padding: 8px 0;
+            font-size: 0.72rem;
+        }
+
+        /* Settings pair up in two columns */
+        .rp-row:has(> .rp-stepper, > .rp-field) {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .rp-row:has(> .rp-stepper) > :not(.rp-stepper),
+        .rp-stepper:only-of-type:first-child:last-child {
+            grid-column: 1 / -1;
+            justify-self: stretch;
+        }
+
+        .rp-stepper {
+            flex-wrap: wrap;
+            justify-content: center;
+            row-gap: 4px;
+        }
+
+        .rp-stepper .rp-field-label {
+            flex-basis: 100%;
+            text-align: center;
+        }
+
+        .rp-field input {
+            width: 100%;
+        }
+
+        .rp-row:not(:has(> .rp-stepper, > .rp-field)) > button {
+            flex: 1 1 90px;
+        }
+
+        .rp-big {
+            width: min(100%, 280px);
+        }
+
+        .rp-tray {
+            gap: 26px 18px;
+            min-height: 90px;
+            padding: 28px 4px 12px;
+        }
+
+        .rp-coins {
+            padding-top: 56px;
+        }
+
+        .rp-die,
+        .rp-coin {
+            zoom: 0.75;
+        }
     }
 
     @media (min-width: 901px) {

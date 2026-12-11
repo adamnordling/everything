@@ -7,7 +7,6 @@ import { mountLists } from './lists';
 import { mountNumbers } from './numbers';
 import { mountOracle } from './oracle';
 import './randomPicker.css';
-import { soundState } from './sound';
 import template from './randomPickerView.html?raw';
 import { mountWheel } from './wheel';
 
@@ -39,7 +38,6 @@ export function initRandomPicker(stage: HTMLElement): void {
     };
 
     const tabs = stage.querySelectorAll<HTMLButtonElement>('#rp-tabs button');
-    const mute = req('#rp-mute', stage);
     const mounted = new Set<Tab>();
 
     const showTab = (tab: Tab): void => {
@@ -56,24 +54,10 @@ export function initRandomPicker(stage: HTMLElement): void {
         save();
     };
 
-    const renderMute = (): void => {
-        mute.classList.toggle('is-muted', soundState.muted);
-        const wave = soundState.muted
-            ? '<line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line>'
-            : '<path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path>';
-        mute.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>${wave}</svg> ${soundState.muted ? 'Sound off' : 'Sound on'}`;
-        mute.setAttribute('aria-pressed', String(soundState.muted));
-    };
-    mute.addEventListener('click', () => {
-        soundState.muted = !soundState.muted;
-        renderMute();
-    });
-
     tabs.forEach(b => {
         b.addEventListener('click', () => {
             showTab(TABS.find(t => t === b.dataset['tab']) ?? 'dice');
         });
     });
-    renderMute();
     showTab(prefs.tab);
 }

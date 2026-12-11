@@ -1,5 +1,4 @@
 import { randInt } from './rng';
-import { sfx } from './sound';
 import { button, el, wait } from './ui';
 
 const BALL = [
@@ -35,8 +34,6 @@ export function mountOracle(host: HTMLElement): void {
     ball.appendChild(window8);
     const shake = async (): Promise<void> => {
         if (ball.classList.contains('is-shaking')) return;
-        sfx.prime();
-        sfx.rattle();
         answer.classList.remove('show');
         answer.classList.add('is-eight');
         answer.textContent = '8';
@@ -46,7 +43,6 @@ export function mountOracle(host: HTMLElement): void {
         answer.textContent = BALL[randInt(BALL.length)] as string;
         answer.classList.remove('is-eight');
         answer.classList.add('show');
-        sfx.ding();
     };
     ball.tabIndex = 0;
     ball.setAttribute('role', 'button');
@@ -71,17 +67,14 @@ export function mountOracle(host: HTMLElement): void {
     const ynBtn = button('Yes or no?', 'btn-action-primary', () => {
         void (async (): Promise<void> => {
             ynBtn.disabled = true;
-            sfx.prime();
             for (let i = 0; i < 16; i++) {
                 ynOut.textContent = i % 2 === 0 ? 'YES' : 'NO';
                 ynOut.className = `rp-yn ${i % 2 === 0 ? 'is-yes' : 'is-no'}`;
-                sfx.tick();
                 await wait(50 + i * i * 1.6);
             }
             const yes = randInt(2) === 0;
             ynOut.textContent = yes ? 'YES' : 'NO';
             ynOut.className = `rp-yn ${yes ? 'is-yes' : 'is-no'} pop`;
-            sfx.ding();
             ynBtn.disabled = false;
         })();
     });
@@ -110,7 +103,6 @@ export function mountOracle(host: HTMLElement): void {
                 else score.tie++;
                 rpsOut.textContent = `${mine} vs ${theirs} · ${res}`;
                 scoreEl.textContent = `Wins ${score.win} · Losses ${score.lose} · Ties ${score.tie}`;
-                sfx.click();
             })
         );
     }

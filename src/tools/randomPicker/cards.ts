@@ -1,5 +1,4 @@
 import { shuffle } from './rng';
-import { sfx } from './sound';
 import { button, el, stepper } from './ui';
 
 const SUITS = ['♠', '♥', '♦', '♣'] as const;
@@ -58,20 +57,17 @@ export function mountCards(host: HTMLElement): void {
 
     actions.append(
         button('Draw', 'btn-action-primary', () => {
-            sfx.prime();
             if (deck.length === 0) {
                 remaining.textContent = 'The deck is empty. Shuffle to start again.';
                 return;
             }
             faceUp.length = 0;
             faceUp.push(...deck.splice(0, draw.get()));
-            sfx.click();
             render();
         }),
         button('Shuffle new deck', 'btn-action-pill', () => {
             deck = newDeck(jokerCb.checked);
             faceUp.length = 0;
-            sfx.rattle();
             render();
         })
     );

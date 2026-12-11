@@ -1,6 +1,5 @@
 import { copyText } from '../../core/dom';
 import { randRange, sample } from './rng';
-import { sfx } from './sound';
 import { button, el } from './ui';
 
 interface Preset {
@@ -61,7 +60,6 @@ export function mountNumbers(host: HTMLElement): void {
             ...bonus.map((n, i) => ball(n, 'rp-ball is-bonus', i + main.length))
         );
         last = bonus.length ? `${main.join(', ')} + ${bonus.join(', ')}` : main.join(', ');
-        sfx.click();
     };
     const ball = (n: number, cls: string, i: number): HTMLElement => {
         const b = el('span', cls, String(n));

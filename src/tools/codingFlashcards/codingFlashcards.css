@@ -199,6 +199,7 @@
     }
 
     .cf-stage-actions {
+        order: 1;
         display: flex;
         gap: 6px;
         flex-wrap: wrap;
@@ -603,20 +604,20 @@
             gap: 8px;
         }
 
+        /* The buttons float so a long description wraps underneath them */
         .cf-stage-header {
-            flex-wrap: nowrap;
-            gap: 8px;
+            display: flow-root;
             padding-bottom: 6px;
         }
 
         .cf-deck-title-stack {
-            flex: 1;
-            min-width: 0;
+            display: block;
         }
 
         .cf-stage-actions {
+            float: right;
             flex-direction: column;
-            flex-shrink: 0;
+            margin: 0 0 4px 10px;
         }
 
         .cf-hero-flashcard {

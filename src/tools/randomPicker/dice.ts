@@ -1,6 +1,5 @@
 import { buildPoly, type Poly, type PolyKind } from './polyhedra';
 import { randInt, randRange } from './rng';
-import { sfx } from './sound';
 import { button, el, stepper, wait } from './ui';
 
 const TYPES = [4, 6, 8, 10, 12, 20, 100] as const;
@@ -177,9 +176,7 @@ export function mountDice(host: HTMLElement): void {
         if (rolling) return;
         rolling = true;
         rollBtn.disabled = true;
-        sfx.prime();
         const values = groups.map(() => randRange(1, sides));
-        sfx.rattle();
         // Restart the CSS animation so every roll replays it.
         tray.classList.remove('is-rolling');
         tray.getBoundingClientRect();
@@ -197,7 +194,6 @@ export function mountDice(host: HTMLElement): void {
         });
         await wait(1300 + groups.length * 60);
         tray.classList.remove('is-rolling');
-        sfx.thud();
         const m = mod.get();
         let base: number;
         let text: string;

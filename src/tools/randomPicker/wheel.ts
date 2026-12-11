@@ -1,5 +1,4 @@
 import { randFloat, randInt, shuffle } from './rng';
-import { sfx } from './sound';
 import { button, confetti, el, reducedMotion } from './ui';
 
 const PRESETS: [string, string[]][] = [
@@ -169,7 +168,6 @@ export function mountWheel(host: HTMLElement): void {
         spinning = true;
         spinBtn.disabled = true;
         highlight = -1;
-        sfx.prime();
         const n = items.length;
         const winner = randInt(n);
         const seg = TAU / n;
@@ -189,7 +187,6 @@ export function mountWheel(host: HTMLElement): void {
                 const idx = indexAtPointer(n);
                 if (idx !== lastIdx) {
                     lastIdx = idx;
-                    sfx.tick();
                     pointer.classList.remove('kick');
                     pointer.getBoundingClientRect();
                     pointer.classList.add('kick');
@@ -208,7 +205,6 @@ export function mountWheel(host: HTMLElement): void {
         result.classList.remove('pop');
         result.getBoundingClientRect();
         result.classList.add('pop');
-        sfx.win();
         confetti(stageCard);
         past.unshift(label);
         past.splice(10);

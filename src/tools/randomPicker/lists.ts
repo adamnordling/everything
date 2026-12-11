@@ -1,5 +1,4 @@
 import { randInt, shuffle } from './rng';
-import { sfx } from './sound';
 import { button, confetti, el, stepper, wait } from './ui';
 
 export function mountLists(host: HTMLElement): void {
@@ -45,7 +44,6 @@ export function mountLists(host: HTMLElement): void {
                 return;
             }
             busy = true;
-            sfx.prime();
             void Promise.resolve(fn(list)).finally(() => {
                 busy = false;
             });
@@ -71,19 +69,16 @@ export function mountLists(host: HTMLElement): void {
         stage.classList.add('is-cycling');
         for (let i = 0; i < seq.length; i++) {
             stage.textContent = seq[i] as string;
-            sfx.tick();
             await wait(35 + i * i * 0.9);
         }
         stage.classList.remove('is-cycling');
         if (n > 1) results.replaceChildren(...chips(chosen, true));
-        sfx.win();
         confetti(out);
     });
 
     const order = guard(2, list => {
         stage.textContent = 'Random order';
         results.replaceChildren(...chips(shuffle(list), true));
-        sfx.click();
     });
 
     const teams = guard(2, list => {
@@ -99,7 +94,6 @@ export function mountLists(host: HTMLElement): void {
                 return box;
             })
         );
-        sfx.click();
     });
 
     buttons.append(

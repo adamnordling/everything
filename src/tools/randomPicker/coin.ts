@@ -1,5 +1,4 @@
 import { randInt } from './rng';
-import { sfx } from './sound';
 import { button, el, stepper, wait } from './ui';
 
 const face = (side: 'Heads' | 'Tails', art: string): string =>
@@ -74,8 +73,6 @@ export function mountCoin(host: HTMLElement): void {
         if (flipping) return;
         flipping = true;
         flipBtn.disabled = true;
-        sfx.prime();
-        sfx.flip();
         const results = coins.map(() => (randInt(2) === 0 ? 'Heads' : 'Tails'));
         tray.classList.add('is-rolling');
         coins.forEach((c, i) => {
@@ -86,7 +83,6 @@ export function mountCoin(host: HTMLElement): void {
         });
         await wait(2000 + coins.length * 70);
         tray.classList.remove('is-rolling');
-        sfx.thud();
         for (const r of results) {
             if (r === 'Heads') heads++;
             else tails++;
