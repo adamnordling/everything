@@ -1,17 +1,30 @@
 /**
- * Reads pasted notes about courses, projects and skills that are not on the CV. Two shapes work, mixed freely:
- * "Title | tools", a year and one line per thing done; or a skill's name followed by what you did with it.
+ * Courses, projects and skills that are not on the CV, saved as separate items with a text per language. Pasted
+ * notes come in two shapes, mixed freely: "Title | tools", a year and one line per thing done; or a skill's name
+ * followed by what you did with it.
  */
 import { findSkills } from '../skills';
-import type { Entry } from './cvDocument';
+import type { CvLang, Entry } from './cvDocument';
 
+export interface BankItem {
+    /** True for a description of a skill rather than of a project. */
+    skill: boolean;
+    org: string;
+    period: string;
+    title: Record<CvLang, string>;
+    text: Record<CvLang, string>;
+}
+
+/** One item read in one language. */
 export interface Note {
     e: Entry;
-    /** True for a description of a skill rather than of a project. */
     skill: boolean;
 }
 
+const LANGS: CvLang[] = ['sv', 'en'];
 const YEARS = /^((19|20)\d{2})(\s*[–-]\s*((19|20)\d{2}|nu|now))?$/i;
+/** "Web development:" heads a block even when it is not a skill this tool knows. */
+const HEADER = /^([^:]{1,30}):$/;
 
 /** A short line that only names a skill, not something done with it ("Byggde API i Express"). */
 const isSkillName = (line: string): boolean =>
@@ -21,29 +34,28 @@ const isSkillName = (line: string): boolean =>
     !/^(built|wrote|\p{L}+(ed|de|te))\s/iu.test(line) &&
     findSkills(line).length > 0;
 
-export function parseNotes(text: string): Note[] {
+function parseNotes(pasted: string): Note[] {
     const blocks: string[][] = [[]];
-    for (const raw of text.split('\n')) {
+    for (const raw of pasted.split('\n')) {
         const line = raw.trim();
         const current = blocks[blocks.length - 1] as string[];
+        const loneHeader = current.length === 1 && (HEADER.test(current[0] ?? '') || isSkillName(current[0] ?? ''));
         // A new block starts after an empty line, at "Title | tools", at a skill's name and at "Skill: …"
         const prefixed = /^([^:]{1,30}):\s+(.+)$/.exec(line);
-        // "Web development:" heads a block even when it is not a skill this tool knows
-        const header = /^([^:]{1,30}):$/.exec(line)?.[1];
         const starts =
             line.includes(' | ') ||
-            Boolean(header) ||
+            HEADER.test(line) ||
             isSkillName(line) ||
             Boolean(prefixed && isSkillName(prefixed[1] ?? ''));
-        if (!line || (starts && current.length)) blocks.push([]);
+        if ((!line && !loneHeader) || (starts && current.length)) blocks.push([]);
         if (!line) continue;
         const target = blocks[blocks.length - 1] as string[];
         if (prefixed && isSkillName(prefixed[1] ?? '')) target.push(prefixed[1] ?? '', prefixed[2] ?? '');
-        else target.push(header ? `${header}:` : line);
+        else target.push(line);
     }
 
     return blocks
-        .filter(lines => lines.length > 1)
+        .filter(lines => lines.length > 0)
         .map(([head = '', ...rest]) => {
             const [title = '', org = ''] = head
                 .replace(/:$/, '')
@@ -56,4 +68,69 @@ export function parseNotes(text: string): Note[] {
                 e: { title, org, place: '', period, gpa: '', text: body.join('\n') }
             };
         });
+}
+
+/** Adds pasted notes; one with a name already saved fills in that item. Returns how many were read. */
+export function addNotes(bank: BankItem[], pasted: string, lang: CvLang): number {
+    const notes = parseNotes(pasted);
+    for (const { e, skill } of notes) {
+        const name = e.title.toLowerCase();
+        let item = bank.find(i => LANGS.some(l => i.title[l].toLowerCase() === name));
+        if (!item) {
+            item = { skill, org: e.org, period: e.period, title: { sv: '', en: '' }, text: { sv: '', en: '' } };
+            bank.push(item);
+        }
+        item.org ||= e.org;
+        item.period ||= e.period;
+        item.title[lang] ||= e.title;
+        item.text[lang] = [...new Set([...item.text[lang].split('\n'), ...e.text.split('\n')])]
+            .filter(Boolean)
+            .join('\n');
+    }
+    return notes.length;
+}
+
+export function notesFor(bank: BankItem[], lang: CvLang): Note[] {
+    const other = lang === 'sv' ? 'en' : 'sv';
+    return bank
+        .filter(i => i.text[lang].trim())
+        .map(i => ({
+            skill: i.skill,
+            e: {
+                title: i.title[lang] || i.title[other],
+                org: i.org,
+                place: '',
+                period: i.period,
+                gpa: '',
+                text: i.text[lang]
+            }
+        }));
+}
+
+const str = (value: unknown): string => (typeof value === 'string' ? value : '');
+const pair = (value: unknown): Record<CvLang, string> => {
+    const v = (value ?? {}) as Record<string, unknown>;
+    return { sv: str(v['sv']), en: str(v['en']) };
+};
+
+/** Reads what was saved; the earlier format was one free text per language. */
+export function readBank(raw: unknown): BankItem[] {
+    if (Array.isArray(raw)) {
+        return raw.map(value => {
+            const v = (value ?? {}) as Record<string, unknown>;
+            return {
+                skill: v['skill'] === true,
+                org: str(v['org']),
+                period: str(v['period']),
+                title: pair(v['title']),
+                text: pair(v['text'])
+            };
+        });
+    }
+    const bank: BankItem[] = [];
+    const old = pair(raw);
+    LANGS.forEach(lang => {
+        addNotes(bank, old[lang], lang);
+    });
+    return bank;
 }

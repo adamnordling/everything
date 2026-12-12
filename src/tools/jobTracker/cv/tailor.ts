@@ -4,7 +4,7 @@
  */
 import { findSkills, isSoft } from '../skills';
 import type { Job } from '../types';
-import { parseNotes, type Note } from './bank';
+import { notesFor, type Note } from './bank';
 import type { CvData, CvLang, Entry, TextField } from './cvDocument';
 
 export const LETTER_KEYS = [
@@ -41,7 +41,7 @@ export interface SkillMatch {
 }
 
 /** Every language's notes count towards what you know; only the letter's language is quoted. */
-const allNotes = (cv: CvData): Note[] => [...parseNotes(cv.bank.sv), ...parseNotes(cv.bank.en)];
+const allNotes = (cv: CvData): Note[] => [...notesFor(cv.bank, 'sv'), ...notesFor(cv.bank, 'en')];
 
 export function matchSkills(job: Job, cv: CvData): SkillMatch {
     const f = cv.fields;
@@ -112,7 +112,7 @@ function candidates(cv: CvData, lang: CvLang): { e: Entry; kind: Kind }[] {
         ...cv.experience.map(e => ({ e, kind: 'work' as const })),
         ...cv.projects.map(e => ({ e, kind: 'project' as const }))
     ];
-    for (const note of parseNotes(cv.bank[lang])) {
+    for (const note of notesFor(cv.bank, lang)) {
         const same = pool.find(x => sameTitle(x.e.title, note.e.title));
         if (same)
             same.e = {
@@ -327,7 +327,7 @@ export function tailorCv(job: Job, data: CvData): TailoredCv {
     const bullets = (e: Entry): Entry => ({ ...e, text: byScore(e.text.split('\n'), score).join('\n') });
     const experience = data.experience.map(bullets);
     const whole = (e: Entry): number => score(`${e.title} ${e.org} ${e.text}`);
-    const notes = parseNotes(data.bank[data.lang]);
+    const notes = notesFor(data.bank, data.lang);
     const onCv = [...data.experience, ...data.projects];
     // A relevant project from your notes takes the place of one the ad asks nothing of, so the CV stays as long
     const extra = byScore(

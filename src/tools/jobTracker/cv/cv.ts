@@ -25,8 +25,8 @@ import { EXAMPLES } from './cvExample';
 import { language, parseCheck, readResume, type ParsedField } from './parser';
 import { previewLines, readPdfLines } from './pdfLines';
 import { translateContent, translateLines } from './translate';
-import { parseNotes } from './bank';
-import { findSkills } from '../skills';
+import { readBank } from './bank';
+import { BANK_DIALOG, mountBank } from './bankDialog';
 import { checkSpelling } from './spelling';
 import {
     ANSWER_KEYS,
@@ -124,11 +124,9 @@ function load(): CvData {
         }
     );
 
-    const rawBank = (saved['bank'] ?? {}) as Record<string, unknown>;
-
     return {
         ...readContent(saved),
-        bank: { en: text(rawBank['en']), sv: text(rawBank['sv']) },
+        bank: readBank(saved['bank']),
         versions,
         letters,
         answers,
@@ -171,21 +169,7 @@ const TEMPLATE = `
             <button type="button" class="btn-action-primary" id="cv-print">Download PDF</button>
         </div>
     </div>
-    <dialog class="modal-dialog cv-bank" id="cv-bank" aria-labelledby="cv-bank-title">
-        <div class="modal-header">
-            <span class="modal-title" id="cv-bank-title">Courses and experience not on your CV</span>
-            <form method="dialog"><button class="btn-text-link">Done</button></form>
-        </div>
-        <p class="cv-note">
-            Paste as much as you like: courses, projects, what you did with each skill. Start a skill with its name and
-            a colon. It is saved in this browser as you type and only used when it matches a job. Write what you could
-            talk about in an interview.
-        </p>
-        <textarea class="cv-area" data-cv-bank rows="10" aria-label="Courses and experience" placeholder="Java:&#10;Built database-backed desktop systems with JavaFX and JDBC.&#10;&#10;Web applications | Node.js, Express&#10;2022&#10;Built a real-time chat with WebSockets"></textarea>
-        <p class="cv-note" id="cv-bank-found"></p>
-        <ul class="cv-note" id="cv-bank-items"></ul>
-        <button type="button" class="btn-action-pill" id="cv-bank-translate" hidden></button>
-    </dialog>
+    ${BANK_DIALOG}
     <div class="tool-tabs" id="cv-templates">
         ${TEMPLATES.map(t => `<button type="button" class="section-tab-btn" data-cv-template="${t.id}">${t.label}</button>`).join('')}
     </div>
@@ -422,7 +406,6 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         stale = undefined;
         renderOrder();
         renderMatch();
-        renderBank();
         scanned = '';
         // Old findings would point at text that has changed
         root.querySelectorAll('.cv-spell-list').forEach(list => {
@@ -508,24 +491,6 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             data.fields.body = draft.body;
         }
         fillFields();
-    }
-
-    const other = (): CvLang => (data.lang === 'sv' ? 'en' : 'sv');
-    function renderBank(): void {
-        const notes = parseNotes(data.bank[data.lang]);
-        const skills = findSkills(data.bank[data.lang]);
-        req('#cv-bank-found', root).textContent = notes.length
-            ? `Read ${notes.length} ${notes.length === 1 ? 'item' : 'items'}. Skills found: ${skills.join(', ') || 'none'}.`
-            : '';
-        req('#cv-bank-items', root).replaceChildren(
-            ...notes.map(n => {
-                const found = findSkills(`${n.e.title} ${n.e.org} ${n.e.text}`);
-                return el('li', '', found.length ? `${n.e.title}: ${found.join(', ')}` : n.e.title);
-            })
-        );
-        const button = req('#cv-bank-translate', root);
-        button.hidden = Boolean(data.bank[data.lang].trim()) || !data.bank[other()].trim();
-        button.textContent = `Translate my ${other() === 'sv' ? 'Swedish' : 'English'} notes`;
     }
 
     function renderQuestions(): void {
@@ -615,8 +580,6 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         renderOrder();
         renderJobs();
         renderQuestions();
-        renderBank();
-        req<HTMLTextAreaElement>('[data-cv-bank]', root).value = data.bank[data.lang];
         req('#cv-jobs', root).classList.toggle('is-more', jobs.length > 2);
         renderMatch();
         req('#cv-example', root).textContent = selected() ? 'Fill with an example (tailored)' : 'Fill with an example';
@@ -655,10 +618,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const key = target.dataset['cvKey'] as keyof Entry | undefined;
         const answerKey = target.dataset['cvAnswer'] as Question['key'] | undefined;
         const job = selected();
-        if (target.hasAttribute('data-cv-bank')) {
-            if (job && data.doc === 'letter' && untouched(job)) stale = job;
-            data.bank[data.lang] = target.value;
-        } else if (answerKey && job) {
+        if (answerKey && job) {
             const rebuild = untouched(job);
             answersFor(job)[answerKey] = target.value;
             if (rebuild) stale = job;
@@ -793,8 +753,6 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const from = data.lang;
         await changeLanguage(next);
         if (job && data.lang !== from && language(job.text) !== data.lang) await translateTitle(job);
-        req<HTMLTextAreaElement>('[data-cv-bank]', root).value = data.bank[data.lang];
-        renderBank();
         // A saved version may also carry the letter for another job
         if (!job || data.lang === from || (!rebuild && data.fields.company === job.company.trim())) return;
         redraft(job, true);
@@ -804,8 +762,14 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         redraw();
     }
 
-    /** Set once you have agreed to send text to MyMemory, so the job title does not ask again. */
+    /** Set once you have agreed, so one visit asks only once. */
     let cloudAllowed = false;
+    function askCloud(): boolean {
+        cloudAllowed ||= window.confirm(
+            'Your browser has no translator of its own for this (Chrome and Edge on a computer do). Send the text to MyMemory, a free online translation service? Your name and contact details are not sent.'
+        );
+        return cloudAllowed;
+    }
 
     async function translateTitle(job: Job): Promise<void> {
         const answers = answersFor(job);
@@ -860,12 +824,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         if (language(written.join(' ')) === next) return;
         lang.disabled = true;
         say('Translating…');
-        const translated = await translateContent(mine, from, next, () => {
-            cloudAllowed = window.confirm(
-                'This browser cannot translate on your device. Send your CV text (not your name or contact details) to MyMemory to translate it? Cancel changes the headings only.'
-            );
-            return cloudAllowed;
-        }).catch(() => null);
+        const translated = await translateContent(mine, from, next, askCloud).catch(() => null);
         lang.disabled = false;
 
         if (!translated || contentOf(data) !== current) {
@@ -897,25 +856,14 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         req<HTMLDialogElement>('#cv-bank', root).showModal();
     });
 
-    req('#cv-bank-translate', root).addEventListener('click', () => {
-        const to = data.lang;
-        const from = other();
-        const button = req<HTMLButtonElement>('#cv-bank-translate', root);
-        button.disabled = true;
-        button.textContent = 'Translating…';
-        void translateLines(data.bank[from].split('\n'), from, to, () =>
-            window.confirm(
-                'This browser cannot translate on your device. Send these notes to MyMemory to translate them?'
-            )
-        )
-            .catch(() => null)
-            .then(lines => {
-                button.disabled = false;
-                // Nothing typed in the meantime is overwritten
-                if (lines && !data.bank[to].trim()) data.bank[to] = lines.join('\n');
-                sync();
-                redraw();
-            });
+    mountBank(root, data.bank, {
+        lang: () => data.lang,
+        changed: () => {
+            const job = selected();
+            if (job && data.doc === 'letter' && untouched(job)) stale = job;
+            redraw();
+        },
+        translate: (lines, from, to) => translateLines(lines, from, to, askCloud)
     });
 
     const fillFields = (): void => {
