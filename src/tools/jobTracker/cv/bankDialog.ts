@@ -182,7 +182,8 @@ export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks):
     });
 
     req('#cv-bank-default', root).addEventListener('click', () => {
-        if (!window.confirm(`Replace everything saved here with your default profile? ${WARNING} ${PROFILE_WARNING}`)) return;
+        if (!window.confirm(`Replace everything saved here with your default profile? ${WARNING} ${PROFILE_WARNING}`))
+            return;
         void loadDefaultProfile()
             .then(items => {
                 // Replaced in place: the editor saves this same list

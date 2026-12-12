@@ -42,20 +42,26 @@ export const EXAMPLES: Record<CvLang, Example> = {
         experience: [],
         education: PROFILE.sv.education,
         projects: [
-            project(
-                'Examensarbete om dataaugmentering av trajektorier',
-                'Python, Optuna, UMAP, PyArrow',
-                'Byggt ett ramverk som utvärderar fem urvalsstrategier för geospatial dataaugmentering.',
-                'Använt en automatiserad Optuna HPO-loop och topologisk UMAP-analys över 200GB+ trajektoriedata.',
-                'Hanterat I/O med PyArrow Feather-format.'
-            ),
-            project(
-                'Everything',
-                'TypeScript, Vite, WebAssembly, Web APIs',
-                'Byggt och driftsatt en webbsvit med över 25 verktyg som körs helt i webbläsaren, skriven i strikt TypeScript utan ramverk.',
-                'Löst bild- och PDF-konvertering lokalt med WebAssembly, så att filerna aldrig lämnar datorn.',
-                'Delat upp koden så att varje verktyg laddas först när det används.'
-            ),
+            {
+                ...project(
+                    'Examensarbete om dataaugmentering av trajektorier',
+                    'Python, Optuna, UMAP, PyArrow',
+                    'Byggt ett ramverk som utvärderar fem urvalsstrategier för geospatial dataaugmentering.',
+                    'Använt en automatiserad Optuna HPO-loop och topologisk UMAP-analys över 200GB+ trajektoriedata.',
+                    'Hanterat I/O med PyArrow Feather-format.'
+                ),
+                period: '2026'
+            },
+            {
+                ...project(
+                    'Everything',
+                    'TypeScript, Vite, WebAssembly, Web APIs',
+                    'Byggt och driftsatt en webbsvit med över 25 verktyg som körs helt i webbläsaren, skriven i strikt TypeScript utan ramverk.',
+                    'Löst bild- och PDF-konvertering lokalt med WebAssembly, så att filerna aldrig lämnar datorn.',
+                    'Delat upp koden så att varje verktyg laddas först när det används.'
+                ),
+                period: '2026'
+            },
             project(
                 'System för rörelseanalys',
                 'Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum',
@@ -91,20 +97,26 @@ export const EXAMPLES: Record<CvLang, Example> = {
         experience: [],
         education: PROFILE.en.education,
         projects: [
-            project(
-                "Master's Thesis Trajectory Augmentation",
-                'Python, Optuna, UMAP, PyArrow',
-                'Built a framework evaluating five trajectory selection strategies for geospatial data augmentation.',
-                'Used an automated Optuna HPO loop and UMAP topological analysis across 200GB+ of trajectory data.',
-                'Handled I/O with the PyArrow Feather format.'
-            ),
-            project(
-                'Everything',
-                'TypeScript, Vite, WebAssembly, Web APIs',
-                'Built and deployed a web suite of more than 25 tools that run entirely in the browser, written in strict TypeScript without a framework.',
-                'Converted images and PDFs on the device with WebAssembly, so files never leave the computer.',
-                'Split the code so that each tool loads only when it is used.'
-            ),
+            {
+                ...project(
+                    "Master's Thesis Trajectory Augmentation",
+                    'Python, Optuna, UMAP, PyArrow',
+                    'Built a framework evaluating five trajectory selection strategies for geospatial data augmentation.',
+                    'Used an automated Optuna HPO loop and UMAP topological analysis across 200GB+ of trajectory data.',
+                    'Handled I/O with the PyArrow Feather format.'
+                ),
+                period: '2026'
+            },
+            {
+                ...project(
+                    'Everything',
+                    'TypeScript, Vite, WebAssembly, Web APIs',
+                    'Built and deployed a web suite of more than 25 tools that run entirely in the browser, written in strict TypeScript without a framework.',
+                    'Converted images and PDFs on the device with WebAssembly, so files never leave the computer.',
+                    'Split the code so that each tool loads only when it is used.'
+                ),
+                period: '2026'
+            },
             project(
                 'Movement Analysis System',
                 'Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum',

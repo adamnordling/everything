@@ -123,7 +123,12 @@ export function readBank(raw: unknown): BankItem[] {
             const v = (value ?? {}) as Record<string, unknown>;
             return {
                 // Entries saved before courses existed only said whether they were a skill
-                kind: v['kind'] === 'course' || v['kind'] === 'project' ? v['kind'] : v['kind'] === 'skill' || v['skill'] === true ? 'skill' : 'project',
+                kind:
+                    v['kind'] === 'course' || v['kind'] === 'project'
+                        ? v['kind']
+                        : v['kind'] === 'skill' || v['skill'] === true
+                          ? 'skill'
+                          : 'project',
                 org: str(v['org']),
                 period: str(v['period']),
                 title: pair(v['title']),

@@ -13,7 +13,10 @@ const school = (title: string, org: string, period: string, text: string): Entry
 /** Kept whole for every job: a tailored CV only changes the order within a line. */
 const skills = (lines: string[][]): string => lines.map(([name = '', list = '']) => `${name}: ${list}`).join('\n');
 
-export const PROFILE: Record<CvLang, { headline: string; summary: string; skills: string; languages: string; education: Entry[] }> = {
+export const PROFILE: Record<
+    CvLang,
+    { headline: string; summary: string; skills: string; languages: string; education: Entry[] }
+> = {
     sv: {
         headline: 'Mjukvaruutvecklare',
         languages: 'Svenska (modersmål), engelska (flytande)',
@@ -29,13 +32,13 @@ export const PROFILE: Record<CvLang, { headline: string; summary: string; skills
             'Utvecklare som gillar att ta något hela vägen från idé till driftsatt system. Har byggt allt från min egen portfoliowebbplats och webbverktyg i TypeScript till parallella GPU-beräkningar, med säkerhet i åtanke från start. Söker ett team där jag får ta ansvar och fortsätta lära mig.',
         education: [
             school(
-                'Masterexamen i programvaruteknik (120 hp)',
+                'Masterexamen i programvaruteknik (M.Sc., 120 hp)',
                 'Linnéuniversitetet',
                 'Aug. 2023 – Jun. 2026',
                 'Examensarbete om dataaugmentering av trajektorier. Kurser i parallellprogrammering, djup maskininlärning, modellbaserad utveckling och dataintensiva system.'
             ),
             school(
-                'Kandidatexamen i nätverkssäkerhet (180 hp)',
+                'Kandidatexamen i nätverkssäkerhet (B.Sc., 180 hp)',
                 'Linnéuniversitetet',
                 'Aug. 2020 – Jun. 2023',
                 'Examensarbete om säkerhet i edge computing för IoT. Kurser i datornätverk, kryptografi, digital forensik och systemadministration.'
@@ -76,7 +79,8 @@ export function applyProfile(data: CvData): void {
     data.fields.summary = PROFILE[data.lang].summary;
     // Replaces an empty headline or one of the defaults, never one you wrote
     const titles = [...Object.values(PROFILE).map(p => p.headline), 'Fullstackutvecklare', 'Full-stack developer'];
-    if (!data.fields.headline || titles.includes(data.fields.headline)) data.fields.headline = PROFILE[data.lang].headline;
+    if (!data.fields.headline || titles.includes(data.fields.headline))
+        data.fields.headline = PROFILE[data.lang].headline;
     data.fields.skills = PROFILE[data.lang].skills;
     // A languages line you wrote yourself is left alone
     const standard = Object.values(PROFILE).some(p => p.languages === data.fields.languages);

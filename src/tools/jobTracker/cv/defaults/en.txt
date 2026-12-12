@@ -114,33 +114,43 @@ Implemented network protocols from RFC specifications. Built multi-threaded HTTP
 === Projects, English ===
 
 Master's Thesis Trajectory Augmentation | Python, Optuna, UMAP, PyArrow
+2026
 Built a framework evaluating five trajectory selection strategies for geospatial data augmentation. Used an automated Optuna HPO loop and UMAP topological analysis across 200GB+ of trajectory data. Handled I/O with the PyArrow Feather format.
 
 Everything | TypeScript, Vite, WebAssembly, Web APIs
+2026
 Built and deployed a web suite of more than 25 tools that run entirely in the browser, written in strict TypeScript without a framework. Converted images and PDFs on the device with WebAssembly, so files never leave the computer. Split the code so that each tool loads only when it is used.
 
 Movement Analysis System | Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum
+2024
 Led the sprints as Scrum Master and co-developed a full-stack system in Angular and Flask that classifies physical exercises from Kinect and MoveNet data in real time. Set up version control and CI/CD in GitLab for the agile team.
 
 Visual Analytics System | Python, Dash, Docker, Machine Learning
+2025
 Built a visual analytics application on VAST Challenge data, connecting statistical analysis and machine learning to interactive web dashboards. Containerized it in Docker and ran a user study.
 
 Compiler Techniques with ANTLR | Java, ANTLR, ASM, Python
+2024
 Worked through the stages of a compiler in a Java course project: parsing with ANTLR, AST and type checking, and generating Python code and bytecode via ASM.
 
 Parallel Sorting and Pearson Correlation | C++, OpenMP, CUDA
+2025
 Benchmarked parallel sorting and Pearson correlation in C++ with OpenMP and C++11 concurrency. Wrote CUDA reduction kernels that accelerated the calculations.
 
 Model Transformation Pipeline | EMF, QVTo, Acceleo, Papyrus, Docker
+2024
 Built an end-to-end model transformation pipeline with EMF metamodels, QVTo transformations and Acceleo code generation. Deployed it in Docker and documented it in a technical final report.
 
 Data Mining Framework | Python
+2024
 Built an extensible Python data mining framework with my own implementations of DBSCAN, K-Means, Sammon Mapping, Fast Newman and LOF.
 
 Windows 10 Desktop Simulator | TypeScript, JavaScript, WebSockets, Canvas
+2023
 Built a window-based desktop simulator as a framework-free SPA with drag-and-drop windows and real-time WebSocket chat. Rendered graphics with HTML5 Canvas 2D and wrote custom Vite build plugins.
 
 Custom Network Servers | C, TCP, UDP, RFC
+2023
 Implemented network protocols from RFC specifications: a multi-threaded HTTP/1.1 web server over TCP and a TFTP server over UDP.
 
 === Courses, English ===

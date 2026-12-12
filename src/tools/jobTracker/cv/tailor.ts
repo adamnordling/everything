@@ -160,7 +160,7 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
                     .trim()
             )
             .filter(Boolean);
-    const all = [...cv.experience.map(e => ({ e, kind: 'work' as Kind })), ...sources(cv, lang)]
+    const all = [...cv.experience.map(e => ({ e, kind: 'work' })), ...sources(cv, lang)]
         .filter(x => x.e.text.trim() && (x.kind !== 'skill' || sentences(x.e.text).some(l => action(l, lang))))
         .sort((a, b) => score(b.e) - score(a.e) || WEIGHT[b.kind] - WEIGHT[a.kind]);
     const main = all.filter(x => x.kind === 'work' || x.kind === 'project');
@@ -171,9 +171,7 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
     for (const next of pool) {
         const relevant = matches(`${next.e.title} ${next.e.org} ${next.e.text}`) > 0;
         const repeats = chosen.some(
-            c =>
-                overlap(c.e.text, next.e.text) > 0.35 ||
-                [c, next].every(x => /examensarbete|thesis/i.test(x.e.title))
+            c => overlap(c.e.text, next.e.text) > 0.35 || [c, next].every(x => /examensarbete|thesis/i.test(x.e.title))
         );
         // Matching work gets up to four; with any skill in common there are at least three
         if (!repeats && chosen.length < (relevant ? 4 : have.length ? 3 : 2)) chosen.push(next);
@@ -192,12 +190,12 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
                   ? `i kursen ${title}`
                   : `in the course ${title}`
               : thesis
-              ? sv
-                  ? 'i mitt examensarbete'
-                  : 'in my thesis'
-              : sv
-                ? `i projektet ${title}`
-                : `in the project ${title}`;
+                ? sv
+                    ? 'i mitt examensarbete'
+                    : 'in my thesis'
+                : sv
+                  ? `i projektet ${title}`
+                  : `in the project ${title}`;
         // The first thing written is the summary of the whole project
         const lines = sentences(e.text);
         const first = lines.find(l => action(l, lang)) ?? lines[0] ?? '';

@@ -869,7 +869,9 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             if (job && data.doc === 'letter' && untouched(job)) stale = job;
             redraw();
         },
-        profile: () => applyProfile(data),
+        profile: () => {
+            applyProfile(data);
+        },
         build: () => {
             const job = selected();
             const rebuild = job ? untouched(job) : false;

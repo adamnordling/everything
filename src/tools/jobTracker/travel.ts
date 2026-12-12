@@ -58,7 +58,8 @@ export function travelOf(job: Job): Travel {
     // Phrases about this job, not a consultancy describing itself
     const hired =
         /konsultuppdrag|konsultanställ|som konsult\b|uppdrag hos (?:vår|våra|en) kund|consultant assignment|as a consultant/i;
-    if (/konsult|consultant/i.test(`${job.title}\n${job.employment}`) || hired.test(job.text)) add(2, 'Consulting role');
+    if (/konsult|consultant/i.test(`${job.title}\n${job.employment}`) || hired.test(job.text))
+        add(2, 'Consulting role');
     else if (/konsult|consultant/i.test(duties)) add(1, 'Consulting work');
     if (/körkort|driving licen[cs]e|driver'?s licen[cs]e/i.test(all) || job.licence)
         add(job.licence ? 2 : 1, 'Driving licence asked for');
