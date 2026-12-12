@@ -393,8 +393,6 @@ export function initHashCalculator(stage: HTMLElement): void {
     const cspEntriesList = document.getElementById('hc-csp-entries-list');
 
     const sriCodeInput = document.getElementById('hc-sri-code-input') as HTMLTextAreaElement | null;
-    const sriUrlInput = document.getElementById('hc-sri-url-input') as HTMLInputElement | null;
-    const sriFetchBtn = document.getElementById('hc-sri-fetch-btn');
     const sriOutputBox = document.getElementById('hc-sri-output-box');
     const sriCopyBtn = document.getElementById('hc-sri-copy-btn');
 
@@ -501,26 +499,6 @@ export function initHashCalculator(stage: HTMLElement): void {
     sriCopyBtn?.addEventListener('click', () => {
         const firstVal = sriOutputBox?.querySelector('.hc-digest-val')?.textContent ?? '';
         if (firstVal) copyText(firstVal, sriCopyBtn);
-    });
-
-    sriFetchBtn?.addEventListener('click', () => {
-        void (async (): Promise<void> => {
-            const url = sriUrlInput?.value.trim();
-            if (!url) return;
-            try {
-                sriFetchBtn.textContent = 'Fetching...';
-                const res = await fetch(url);
-                const text = await res.text();
-                if (sriCodeInput) {
-                    sriCodeInput.value = text;
-                    void computeSriSnippet();
-                }
-            } catch (err) {
-                alert(err instanceof Error ? err.message : 'Fetch blocked by CORS');
-            } finally {
-                sriFetchBtn.textContent = 'Fetch & Hash CDN';
-            }
-        })();
     });
 
     // =========================================================================

@@ -279,16 +279,6 @@
         gap: 6px;
     }
 
-    .hc-sri-grid {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-
-    .hc-sri-grid .handbook-input {
-        flex: 1 1 240px;
-    }
-
     .hc-pbkdf2-inputs {
         display: grid;
         grid-template-columns: 1.2fr 1fr 120px 150px;
@@ -366,14 +356,12 @@
             min-height: 150px;
         }
 
-        .hc-verify-bar,
-        .hc-sri-grid {
+        .hc-verify-bar {
             display: grid;
             grid-template-columns: minmax(0, 1fr);
         }
 
-        .hc-verify-bar > .handbook-input,
-        .hc-sri-grid > .handbook-input {
+        .hc-verify-bar > .handbook-input {
             width: 100%;
             min-width: 0;
         }

@@ -139,6 +139,7 @@ export function initDashboardLayout(loaders: Partial<Record<BlockId | DetailId, 
             document.querySelector(detail.selector)?.classList.toggle('is-hidden', hidden);
             if (!hidden) start(detail.id);
         }
+        document.getElementById('view-dashboard')?.setAttribute('data-layout-ready', '');
     };
 
     const save = (): void => {

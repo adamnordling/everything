@@ -164,6 +164,19 @@
 /* Adjusts the block stylesheets: same layer, and main.css loads this file after them */
 @layer tools {
     @media (max-width: 1024px) {
+        /* Off by default: hidden until layoutSettings.ts has applied the saved choices, so nothing jumps */
+        #view-dashboard:not([data-layout-ready])
+            :is(
+                .telemetry-block,
+                .deadlines-agenda-item,
+                .tasks-agenda-item,
+                #session-counter-badge,
+                #clock-dst-card,
+                .converter-stacked-module
+            ) {
+            display: none;
+        }
+
         .telemetry-vertical-hud {
             max-height: none;
             overflow-y: visible;
@@ -175,6 +188,10 @@
     }
 
     @media (max-width: 899px) {
+        #view-dashboard:not([data-layout-ready]) #clock-epoch-btn {
+            display: none;
+        }
+
         #view-dashboard .dashboard-stage-grid,
         #view-dashboard .dash-stage-left,
         #view-dashboard .dash-stage-right,
