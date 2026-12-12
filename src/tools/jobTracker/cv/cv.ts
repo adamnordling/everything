@@ -6,7 +6,7 @@ import {
     FONT_STYLESHEET,
     TEMPLATES,
     TEXT_FIELDS,
-    atsChecks,
+    cvTips,
     documentBody,
     documentTitle,
     templateStyle,
@@ -93,7 +93,6 @@ const TEMPLATE = `
                 <option value="en">English</option>
             </select>
             <button type="button" class="btn-action-pill" id="cv-copy">Copy as text</button>
-            <button type="button" class="btn-action-pill" id="cv-parse" aria-expanded="false">Check parser</button>
             <button type="button" class="btn-action-primary" id="cv-print">Download PDF</button>
         </div>
     </div>
@@ -178,8 +177,9 @@ const TEMPLATE = `
         </div>
 
         <div class="cv-side">
-            <section class="cv-parser" id="cv-parser" aria-label="Parser check" hidden>
-                <strong id="cv-parser-summary" role="status"></strong>
+            <details class="cv-parser">
+                <summary id="cv-parser-summary">Parser check</summary>
+                <p class="cv-note" role="status" id="cv-parser-source"></p>
                 <ul id="cv-parser-list"></ul>
                 <label class="cv-row cv-note">
                     Scan a PDF instead, ours or from anywhere. It is read from the file alone and stays in this browser.
@@ -189,14 +189,6 @@ const TEMPLATE = `
                     ✓ any parser should read it · ~ read with Swedish rules, missed by strict US ones · ! missing.
                     No parser speaks for every employer's system.
                 </p>
-            </section>
-            <details class="cv-ats">
-                <summary id="cv-ats-summary">ATS &amp; CV check</summary>
-                <p class="cv-note">
-                    Every style is one column of real text with standard headings and no text in images, which applicant
-                    tracking systems read well. No tool can promise that for every system.
-                </p>
-                <ul id="cv-ats-list"></ul>
             </details>
             <div class="cv-preview" id="cv-preview">
                 <iframe id="cv-frame" title="Document preview" sandbox="allow-same-origin allow-modals"></iframe>
@@ -220,48 +212,42 @@ export function mountCv(root: HTMLElement): void {
         frame.style.height = `${height}px`;
         frame.style.transform = `scale(${scale})`;
         wrap.style.height = `${height * scale}px`;
-
-        const pages = Math.max(1, Math.ceil((body.scrollHeight - PAGE_PADDING) / PAGE_CONTENT));
-        const checks = atsChecks(data, pages);
-        const passed = checks.filter(c => c.ok).length;
-        const summary = req('#cv-ats-summary', root);
-        summary.textContent = `ATS & ${data.doc === 'cv' ? 'CV' : 'letter'} check ${passed}/${checks.length}`;
-        summary.className = passed === checks.length ? 'is-ok' : 'is-missing';
-        // What needs fixing comes first
-        const group = (title: string, ats: boolean): HTMLElement[] => [
-            el('li', 'cv-ats-group', title),
-            ...checks
-                .filter(c => Boolean(c.ats) === ats)
-                .sort((a, b) => Number(a.ok) - Number(b.ok))
-                .map(c => el('li', c.ok ? 'is-ok' : 'is-missing', `${c.ok ? '✓' : '!'} ${c.label}`))
-        ];
-        req('#cv-ats-list', root).replaceChildren(
-            ...group('ATS: can a system read it', true),
-            ...group('Recruiter: does it read well', false)
-        );
     };
 
-    const parser = req('#cv-parser', root);
-    /** Set while a scanned file is shown, so typing does not replace its result. */
+    /** Set while a scanned file is shown, until the next change to the document. */
     let scanned = '';
-    const showResults = (results: ParsedField[], source: string): void => {
-        const count = (state: string): number => results.filter(r => r.state === state).length;
-        const summary = req('#cv-parser-summary', root);
-        summary.textContent = `${source}: ${count('ok')}/${results.length} read by any parser · ${count('local')} only with Swedish rules · ${count('missing')} missing`;
-        summary.className = count('ok') === results.length ? 'is-ok' : 'is-missing';
+    const row = (state: ParsedField['state'], label: string, value: string, fix?: string): HTMLElement => {
+        const item = el('li', `is-${state}`);
         const icons = { ok: '✓', local: '~', missing: '!' };
+        item.append(el('b', '', `${icons[state]} ${label}`), el('span', '', value));
+        if (fix) item.append(el('small', '', fix));
+        return item;
+    };
+    const showResults = (results: ParsedField[], tips: string[] = []): void => {
+        const count = (state: ParsedField['state']): number => results.filter(r => r.state === state).length;
+        const passed = count('ok');
+        const summary = req('#cv-parser-summary', root);
+        summary.textContent = `Parser check ${passed}/${results.length}`;
+        summary.className = passed === results.length && !tips.length ? 'is-ok' : 'is-missing';
+        req('#cv-parser-source', root).textContent =
+            `${scanned || 'This document'}: ${count('local')} only with Swedish rules, ${count('missing')} missing.`;
+        // What needs fixing comes first
+        const order = { missing: 0, local: 1, ok: 2 };
         req('#cv-parser-list', root).replaceChildren(
-            ...results.map(r => {
-                const item = el('li', `is-${r.state}`);
-                item.append(el('b', '', `${icons[r.state]} ${r.label}`), el('span', '', r.value));
-                if (r.fix) item.append(el('small', '', r.fix));
-                return item;
-            })
+            ...[...results].sort((a, b) => order[a.state] - order[b.state]).map(r => row(r.state, r.label, r.value, r.fix)),
+            ...tips.map(tip => row('missing', 'Tip', tip))
         );
+    };
+    const showError = (message: string): void => {
+        req('#cv-parser-summary', root).textContent = 'Parser check';
+        req('#cv-parser-source', root).textContent = message;
+        req('#cv-parser-list', root).replaceChildren();
     };
     const runParser = (): void => {
         const body = frame.contentDocument?.body;
-        if (!parser.hidden && !scanned && body) showResults(parseCheck(body.innerText, data), 'Preview');
+        if (scanned || !body) return;
+        const pages = Math.max(1, Math.ceil((body.scrollHeight - PAGE_PADDING) / PAGE_CONTENT));
+        showResults(parseCheck(body.innerText, data), cvTips(data, pages));
     };
 
     const scan = req<HTMLInputElement>('#cv-scan', root);
@@ -271,19 +257,14 @@ export function mountCv(root: HTMLElement): void {
         scan.value = '';
         if (!file) return;
         scanned = file.name;
-        const summary = req('#cv-parser-summary', root);
-        summary.textContent = 'Reading the PDF…';
+        req('#cv-parser-source', root).textContent = 'Reading the PDF…';
         void readPdfLines(file)
             .then(lines => {
-                if (lines.trim()) showResults(readResume(lines), file.name);
-                else {
-                    summary.textContent = 'No text found. This PDF is a picture, which systems cannot read.';
-                    req('#cv-parser-list', root).replaceChildren();
-                }
+                if (lines.trim()) showResults(readResume(lines));
+                else showError('No text found. This PDF is a picture, which systems cannot read.');
             })
             .catch(() => {
-                summary.textContent = 'That file could not be read as a PDF.';
-                req('#cv-parser-list', root).replaceChildren();
+                showError('That file could not be read as a PDF.');
             });
     });
 
@@ -308,6 +289,7 @@ export function mountCv(root: HTMLElement): void {
         }
     };
     const redraw = debounce(() => {
+        scanned = '';
         draw();
         save();
     }, 200);
@@ -462,15 +444,6 @@ export function mountCv(root: HTMLElement): void {
         frame.contentWindow?.focus();
         frame.contentWindow?.print();
         document.title = previous;
-    });
-
-    const parseButton = req('#cv-parse', root);
-    parseButton.addEventListener('click', () => {
-        parser.hidden = !parser.hidden;
-        scanned = '';
-        parseButton.setAttribute('aria-expanded', String(!parser.hidden));
-        draw();
-        if (!parser.hidden) parser.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
 
     const copy = req('#cv-copy', root);

@@ -312,65 +312,42 @@ export const documentBody = (data: CvData): string => header(data) + (data.doc =
 export const documentTitle = (data: CvData): string =>
     `${data.fields.name || 'My'} - ${data.doc === 'cv' ? 'CV' : data.lang === 'sv' ? 'Personligt brev' : 'Cover letter'}`;
 
-export interface AtsCheck {
-    ok: boolean;
-    label: string;
-    /** About whether a system can read it, rather than how a recruiter judges it. */
-    ats?: boolean;
-}
-
-/** What applicant tracking systems and recruiters commonly stumble on. A guide, not a guarantee. */
-export function atsChecks(data: CvData, pages: number): AtsCheck[] {
+/** Advice a parser cannot give: only what needs attention is returned. */
+export function cvTips(data: CvData, pages: number): string[] {
     const f = data.fields;
-    const length: AtsCheck = {
-        ok: pages <= (data.doc === 'cv' ? 2 : 1),
-        label: `${pages} ${pages === 1 ? 'page' : 'pages'} (aim for ${data.doc === 'cv' ? 'one or two' : 'one'})`
+    const tips: string[] = [];
+    const check = (ok: boolean, tip: string): void => {
+        if (!ok) tips.push(tip);
     };
+    const count = (value: string): number => value.split(/\s+/).filter(Boolean).length;
     const everything = [
         ...Object.values(f),
         ...[...data.experience, ...data.education, ...data.projects].flatMap(e => Object.values(e))
     ].join(' ');
-    const links = lines(f.links).length;
-    const basics: AtsCheck[] = [
-        { ok: !/\b(19|20)?\d{6}[-+]\d{4}\b/.test(everything), label: 'No personal identity number' },
-        // Always met: every style is built this way
-        { ats: true, ok: true, label: 'One column of selectable text with standard headings' },
-        { ats: true, ok: Boolean(f.name.trim()), label: 'Name' },
-        { ats: true, ok: /\S+@\S+\.\S+/.test(f.email), label: 'A valid email address' },
-        { ats: true, ok: Boolean(f.phone.trim()), label: 'Phone number' }
-    ];
+
+    check(!/\b(19|20)?\d{6}[-+]\d{4}\b/.test(everything), 'Remove your personal identity number.');
     if (data.doc === 'letter') {
-        const words = f.body.split(/\s+/).filter(Boolean).length;
-        return [
-            ...basics,
-            { ok: Boolean(f.company.trim() && f.role.trim()), label: 'Company and role named' },
-            { ok: words >= 150 && words <= 400, label: `${words} words (150 to 400 reads well)` },
-            length
-        ];
+        check(Boolean(f.company.trim() && f.role.trim()), 'Name the company and the role.');
+        const words = count(f.body);
+        check(words >= 150 && words <= 400, `The letter is ${words} words; 150 to 400 reads well.`);
+        check(pages <= 1, `The letter is ${pages} pages; keep it to one.`);
+        return tips;
     }
 
-    const words = f.summary.split(/\s+/).filter(Boolean).length;
+    const words = count(f.summary);
     const work = [...data.experience, ...data.projects].flatMap(e => lines(e.text));
-    return [
-        ...basics,
-        { ok: words >= 25 && words <= 90, label: `Profile of ${words} words (25 to 90)` },
-        { ats: true, ok: Boolean(f.skills.trim()), label: 'Skills written as words, not bars or icons' },
-        { ok: /linkedin\./i.test(f.links), label: 'A LinkedIn link (fill the profile in first)' },
-        { ok: links <= 3, label: 'Three links at most' },
-        {
-            ok: /\(.+\)|native|fluent|modersmål|flytande|\b[ABC][12]\b/i.test(f.languages),
-            label: 'Languages with a level'
-        },
-        { ok: !data.showPhoto, label: 'No photo (leave it out unless asked)' },
-        { ok: work.length >= 3, label: 'At least three bullets under experience or projects' },
-        { ok: work.some(l => /\d/.test(l)), label: 'A number somewhere in your results (users, %, time saved)' },
-        {
-            ats: true,
-            ok: data.education.concat(data.experience).some(e => /\d{4}/.test(e.period)),
-            label: 'Years on experience or education'
-        },
-        length
-    ];
+    check(pages <= 2, `The CV is ${pages} pages; keep it to one or two.`);
+    check(words >= 25 && words <= 90, `The profile is ${words} words; 25 to 90 reads well.`);
+    check(work.length >= 3, 'Write at least three bullets under experience or projects.');
+    check(work.some(l => /\d/.test(l)), 'Put a number on a result: users, percent, time saved.');
+    check(/linkedin\./i.test(f.links), 'Add your LinkedIn, once the profile is filled in.');
+    check(lines(f.links).length <= 3, 'Keep to three links.');
+    check(
+        !f.languages.trim() || /\(.+\)|native|fluent|modersmål|flytande|\b[ABC][12]\b/i.test(f.languages),
+        'Give each language a level.'
+    );
+    check(!data.showPhoto, 'Leave the photo out unless the employer asks for one.');
+    return tips;
 }
 
 const stack = (id: (typeof FONTS)[number]['id']): string => FONTS.find(f => f.id === id)?.family ?? 'sans-serif';
