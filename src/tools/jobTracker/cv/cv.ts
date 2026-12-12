@@ -43,6 +43,7 @@ import {
 } from './tailor';
 import type { Job } from '../types';
 import './cv.css';
+import { installTrustedTypes } from '../../../core/trustedTypes';
 
 const STORAGE_KEY = 'everything:cv:v1';
 /** A4 width at 96 dpi, the size the preview is laid out in before scaling. */
@@ -935,6 +936,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
     sync();
 
     frame.addEventListener('load', () => {
+        if (frame.contentWindow) installTrustedTypes(frame.contentWindow);
         // Web fonts change the page height when they arrive
         frame.contentDocument?.fonts.addEventListener('loadingdone', () => {
             fit();

@@ -1,4 +1,6 @@
 // src/main.ts
+// First: the policy must exist before anything writes HTML
+import './core/trustedTypes';
 import { initRouter } from './core/router';
 import { initOverlayFocus } from './core/focus';
 import { initAmbientBackground } from './core/ambientBg';
@@ -11,8 +13,9 @@ document.addEventListener('DOMContentLoaded', () => {
     initDashboard();
 
     // 2. Background canvas runs in animation frame after initial layout is clean
+    // The timeout makes the painting its own task, so startup is not one long one
     requestAnimationFrame(() => {
-        initAmbientBackground();
+        setTimeout(initAmbientBackground);
     });
 });
 
