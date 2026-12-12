@@ -253,8 +253,17 @@ const SKILLS: Skill[] = RAW.flatMap(([group, entries]) =>
 
 /** Skills named in the text, in the order of the list above. */
 export function findSkills(text: string): string[] {
-    return SKILLS.filter(s => s.ci?.test(text) || s.cs?.test(text)).map(s => s.name);
+    let found = seen.get(text);
+    if (!found) {
+        found = SKILLS.filter(s => s.ci?.test(text) || s.cs?.test(text)).map(s => s.name);
+        // Typing makes a new text each keystroke, so the cache is emptied rather than left to grow
+        if (seen.size > 500) seen.clear();
+        seen.set(text, found);
+    }
+    return [...found];
 }
+
+const seen = new Map<string, string[]>();
 
 const GROUPS = new Map(SKILLS.map(s => [s.name.toLowerCase(), s.group]));
 

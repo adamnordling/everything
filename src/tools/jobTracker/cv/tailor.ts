@@ -12,7 +12,7 @@ export const LETTER_KEYS = ['company', 'role', 'recipient', 'greeting', 'body', 
 export type Letter = Record<(typeof LETTER_KEYS)[number], string>;
 
 /** What only the writer knows. `draft` is the last letter built, to tell it apart from an edited one. */
-export const ANSWER_KEYS = ['why', 'role', 'extra', 'draft'] as const;
+export const ANSWER_KEYS = ['why', 'role', 'extra', 'draft', 'title'] as const;
 
 export type Answers = Record<(typeof ANSWER_KEYS)[number], string>;
 
@@ -187,7 +187,8 @@ export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answe
     const sv = lang === 'sv';
     const { have } = matchSkills(job, cv);
     const skills = list(have.slice(0, 4), sv ? 'och' : 'and');
-    const role = job.title.trim();
+    // The ad's title, translated when the letter is in the other language
+    const role = (answers?.title || job.title).trim();
     const company = job.company.trim() || (sv ? '[företaget]' : '[the company]');
     const shown = examples(cv, have, lang);
 

@@ -285,8 +285,8 @@ const matrix = (level: number): Item => (level >= 3 && chance(level >= 5 ? 0.8 :
 // ---- number series --------------------------------------------------------------------------------
 
 function series(level: number): Item {
-    let terms: number[] = [];
-    let why = '';
+    let terms: number[];
+    let why: string;
     const build = (length: number, next: (i: number, prev: number[]) => number): number[] => {
         const out: number[] = [];
         for (let i = 0; i < length; i++) out.push(next(i, out));

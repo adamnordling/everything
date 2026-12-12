@@ -195,6 +195,7 @@ const TEMPLATE = `
                 <span class="cv-note">Tailor to one of your saved jobs</span>
                 <div class="cv-jobs" id="cv-jobs"></div>
                 <p class="cv-note" id="cv-match"></p>
+                <p class="cv-note" role="status" id="cv-status"></p>
                 <button type="button" class="btn-action-pill" id="cv-example">Fill with an example</button>
             </fieldset>
 
@@ -406,7 +407,11 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             req('#cv-status', root).textContent = 'Browser storage is full or blocked, so your changes are not saved.';
         }
     };
+    /** A job whose letter waits to be rebuilt from what is being typed. */
+    let stale: Job | undefined;
     const redraw = debounce(() => {
+        if (stale && stale === selected()) redraft(stale);
+        stale = undefined;
         renderOrder();
         renderMatch();
         renderBank();
@@ -478,7 +483,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
 
     /** Answers are kept per language, so a Swedish sentence never lands in an English letter. */
     const answersFor = (job: Job): Answers =>
-        (data.answers[`${job.id}:${data.lang}`] ??= { why: '', role: '', extra: '', draft: '' }) as Answers;
+        (data.answers[`${job.id}:${data.lang}`] ??= { why: '', role: '', extra: '', draft: '', title: '' }) as Answers;
     const untouched = (job: Job): boolean => !data.fields.body.trim() || data.fields.body === answersFor(job).draft;
 
     /** Rebuilds the letter's text. `whole` also resets greeting, contact person and sign-off. */
@@ -642,13 +647,12 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const answerKey = target.dataset['cvAnswer'] as Question['key'] | undefined;
         const job = selected();
         if (target.hasAttribute('data-cv-bank')) {
-            const rebuild = job && data.doc === 'letter' && untouched(job);
+            if (job && data.doc === 'letter' && untouched(job)) stale = job;
             data.bank[data.lang] = target.value;
-            if (job && rebuild) redraft(job);
         } else if (answerKey && job) {
             const rebuild = untouched(job);
             answersFor(job)[answerKey] = target.value;
-            if (rebuild) redraft(job);
+            if (rebuild) stale = job;
             else {
                 req('#cv-status', root).textContent =
                     'You have edited the letter yourself. Press “Fill with an example (tailored)” to rebuild it from the boxes.';
@@ -656,7 +660,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         } else if (field) data.fields[field] = target.value;
         else if (key) {
             const row = target.closest<HTMLElement>('[data-cv-section]');
-            const entry = data[row?.dataset['cvSection'] as SectionKey]?.[Number(row?.dataset['cvIndex'])];
+            const entry = row && data[row.dataset['cvSection'] as SectionKey][Number(row.dataset['cvIndex'])];
             if (entry) entry[key] = target.value;
         } else if (target.id === 'cv-qr-url') data.qrUrl = target.value;
         else return;
@@ -775,6 +779,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const rebuild = job ? untouched(job) : false;
         const from = data.lang;
         await changeLanguage(next);
+        if (job && data.lang !== from && language(job.text) !== data.lang) await translateTitle(job);
         req<HTMLTextAreaElement>('[data-cv-bank]', root).value = data.bank[data.lang];
         renderBank();
         // A saved version may also carry the letter for another job
@@ -784,6 +789,17 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         if (paired) paired.source = contentOf(data);
         renderQuestions();
         redraw();
+    }
+
+    /** Set once you have agreed to send text to MyMemory, so the job title does not ask again. */
+    let cloudAllowed = false;
+
+    async function translateTitle(job: Job): Promise<void> {
+        const answers = answersFor(job);
+        const from = language(job.text);
+        if (answers.title || !from) return;
+        const out = await translateLines([job.title], from, data.lang, () => cloudAllowed).catch(() => null);
+        answers.title = out?.[0] ?? '';
     }
 
     async function changeLanguage(next: CvLang): Promise<void> {
@@ -827,11 +843,12 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         if (language(written.join(' ')) === next) return;
         lang.disabled = true;
         say('Translating…');
-        const translated = await translateContent(mine, from, next, () =>
-            window.confirm(
+        const translated = await translateContent(mine, from, next, () => {
+            cloudAllowed = window.confirm(
                 'This browser cannot translate on your device. Send your CV text (not your name or contact details) to MyMemory to translate it? Cancel changes the headings only.'
-            )
-        ).catch(() => null);
+            );
+            return cloudAllowed;
+        }).catch(() => null);
         lang.disabled = false;
 
         if (!translated || contentOf(data) !== current) {

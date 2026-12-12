@@ -114,6 +114,8 @@
         font: 500 0.8rem/1.5 var(--font-sans);
         resize: vertical;
         /* Grows with its text, so there is no scroll box inside the scroll box */
+        /* Older browsers keep the minimum height and the resize handle */
+        /* eslint-disable-next-line css/use-baseline */
         field-sizing: content;
         min-height: 5.5em;
     }
@@ -171,7 +173,7 @@
 
     .cv-job span {
         color: var(--text-secondary);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
     }
 
     .cv-job:hover {
@@ -201,7 +203,7 @@
     .cv-tips {
         margin: 0;
         padding-left: 16px;
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         line-height: 1.5;
         color: var(--text-secondary);
     }
