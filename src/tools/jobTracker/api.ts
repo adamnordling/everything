@@ -103,7 +103,10 @@ function fromAd(ad: Rec): Job {
         experience: read.experience || (ad['experience_required'] === true ? 'Experience required' : ''),
         education: unique([...labels(obj(ad['must_have'])['education_level']), ...labels(obj(ad['must_have'])['education'])]).join(', ') || read.education,
         languages: unique([...labels(obj(ad['must_have'])['languages']), ...read.languages]),
-        licence: licence.length ? `Driving licence ${licence.join(', ')}` : ad['driving_license_required'] === true ? 'Driving licence' : read.licence,
+        licence:
+            [licence.length ? `Driving licence ${licence.join(', ')}` : ad['driving_license_required'] === true ? 'Driving licence' : read.licence, ad['access_to_own_car'] === true ? 'Own car' : '']
+                .filter(Boolean)
+                .join(', '),
         must,
         nice,
         mentioned,

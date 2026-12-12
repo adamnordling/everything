@@ -133,8 +133,7 @@
     }
 
     .jt-note a,
-    .jt-links a,
-    .jt-d-links a {
+    .jt-links a {
         color: var(--accent-brand);
         text-underline-offset: 2px;
     }
@@ -258,9 +257,14 @@
 
     .jt-d-head {
         display: flex;
-        flex-wrap: wrap;
+        align-items: flex-start;
         justify-content: space-between;
-        gap: 8px 16px;
+        gap: 16px;
+    }
+
+    .jt-d-head > div:first-child {
+        flex: 1;
+        min-width: 0;
     }
 
     .jt-d-head h2 {
@@ -277,8 +281,29 @@
 
     .jt-d-links {
         display: flex;
-        gap: 14px;
-        font-size: 0.8rem;
+        flex: none;
+        gap: 8px;
+    }
+
+    .jt-d-links a {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .jt-tags .is-much {
+        border-color: var(--accent-rose);
+        color: var(--accent-rose);
+    }
+
+    .jt-tags .is-some {
+        border-color: rgba(251, 191, 36, 0.7);
+        color: rgb(251, 191, 36);
+    }
+
+    .jt-item-meta .is-road {
+        color: rgb(251, 191, 36);
     }
 
     .jt-tags {
@@ -1104,6 +1129,10 @@
     }
 
     @media (max-width: 560px) {
+        .jt-d-head {
+            flex-direction: column;
+        }
+
         .jt-two {
             grid-template-columns: 1fr;
         }

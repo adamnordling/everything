@@ -2,6 +2,7 @@
 import { escapeHtml as esc } from '../../core/dom';
 import { CITIES, suggest } from './roles';
 import { groupOf, isSoft } from './skills';
+import { travelOf } from './travel';
 import { STATUSES, type Job, type Status } from './types';
 
 type Kind = 'must' | 'nice' | 'mentioned';
@@ -58,6 +59,9 @@ function shortDate(iso: string): string {
     return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
+const linkBtn = (href: string, text: string, cls: string): string =>
+    /^https?:\/\//i.test(href) ? `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : '';
+
 const link = (href: string, text: string): string =>
     /^https?:\/\//i.test(href) ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : '';
 
@@ -112,6 +116,7 @@ export function renderFeed(jobs: Job[], selected: string, saved: Set<string>, kn
                     ${job.posted ? `<span>Posted ${esc(shortDate(job.posted))}</span>` : ''}
                     ${left !== null ? `<span class="${left >= 0 && left <= 5 ? 'is-soon' : ''}">${left < 0 ? 'Closed' : `${String(left)}d left`}</span>` : ''}
                     ${job.workplace ? `<span>${esc(job.workplace)}</span>` : ''}
+                    ${travelOf(job).short ? `<span class="is-road">${esc(travelOf(job).short)}</span>` : ''}
                     ${match.pct !== null && known.size ? `<span>${String(match.pct)}% match</span>` : ''}
                 </span>
             </button></li>`;
@@ -210,6 +215,7 @@ export function renderDetail(job: Job, known: Set<string>, saved: boolean, sameC
     ];
     const toLearn = [...match.todo, ...extra].slice(0, 12);
     const covered = [...job.must, ...job.nice, ...job.mentioned].filter(s => !isSoft(s) && isKnown(known, s));
+    const road = travelOf(job);
     const tags = [job.workplace, job.employment, job.hours, job.deadline ? `Apply by ${deadlineText(job.deadline)}` : ''].filter(Boolean);
     const payHint = job.pay
         ? ''
@@ -221,13 +227,14 @@ export function renderDetail(job: Job, known: Set<string>, saved: boolean, sameC
                 <h2>${esc(job.title || 'Untitled job')}</h2>
                 <p class="jt-d-co">${esc(place(job))}</p>
             </div>
-            <div class="jt-d-links">${link(job.url, 'Open the ad')}${link(job.applyUrl, 'Apply')}</div>
+            <div class="jt-d-links">${linkBtn(job.url, 'Open the ad', 'btn-action-pill')}${linkBtn(job.applyUrl, 'Apply', 'btn-action-primary')}</div>
         </header>
-        ${tags.length ? `<div class="jt-tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+        <div class="jt-tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}<span class="is-${road.level}">${esc(road.label)}</span></div>
 
         ${saved ? tracking(job) : '<div class="jt-save"><button type="button" class="btn-action-primary" id="jt-save">Save to My jobs</button><span class="jt-note">Then you can track whether you applied, got an interview and so on.</span></div>'}
 
         <dl class="jt-facts">
+            ${fact('Driving & travel', road.why.length ? `${road.label}: ${road.why.join(', ')}` : road.label)}
             ${fact('Pay', job.pay)}${fact('Experience', job.experience)}${fact('Education', job.education)}
             ${fact('Languages', job.languages.join(', '))}${fact('Licence', job.licence)}${fact('Posted', job.posted)}
         </dl>
