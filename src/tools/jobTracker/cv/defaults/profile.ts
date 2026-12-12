@@ -90,3 +90,17 @@ export const hasProfile = (data: CvData): boolean => data.fields.summary === PRO
 export const defaultSkills = (lang: CvLang): string => PROFILE[lang].skills;
 export const hasDefaultSkills = (data: CvData): boolean =>
     Object.values(PROFILE).some(p => p.skills === data.fields.skills);
+
+/** How your letters open: the reason when the ad names nothing you have, and a broad picture to go with it. */
+export const PITCH: Record<CvLang, { reason: string; overview: string }> = {
+    sv: {
+        reason: 'jag gillar att lösa tekniska problem och har en bred grund inom IT',
+        overview:
+            'Under mina studier har jag arbetat brett: programmerat i Python, Java, C++ och TypeScript, byggt webbapplikationer och databaser, satt upp och säkrat Linux-servrar och tränat maskininlärningsmodeller. Den bredden gör att jag har lätt för att sätta mig in i nya områden.'
+    },
+    en: {
+        reason: 'I enjoy solving technical problems and have a broad grounding in IT',
+        overview:
+            'My studies were broad: I have programmed in Python, Java, C++ and TypeScript, built web applications and databases, set up and secured Linux servers and trained machine learning models. That breadth makes it easy for me to get into new areas.'
+    }
+};

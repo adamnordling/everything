@@ -57,16 +57,16 @@ export const EXAMPLES: Record<CvLang, Example> = {
                 'Delat upp koden så att varje verktyg laddas först när det används.'
             ),
             project(
+                'System för rörelseanalys',
+                'Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum',
+                'Lett sprintarbetet som Scrum Master och medutvecklat ett fullstacksystem i Angular och Flask som klassificerar träningsövningar från Kinect- och MoveNet-data i realtid.',
+                'Satt upp versionshantering och CI/CD i GitLab för det agila teamet.'
+            ),
+            project(
                 'System för visuell analys',
                 'Python, Dash, Docker, Machine Learning',
                 'Byggt en visual analytics-applikation på VAST Challenge-data som kopplar statistisk analys och maskininlärning till interaktiva webbdashboards.',
                 'Dockeriserat systemet och genomfört en användarstudie.'
-            ),
-            project(
-                'Kompilator i fyra steg',
-                'Java, ANTLR, ASM, Python',
-                'Byggt en fyrstegs kompilator i Java från grunden.',
-                'Använt ANTLR för syntaxanalys och AST-konstruktion med symboltabeller och typkontroll, genererat Python-kod och skrivit bytekod via ASM.'
             )
         ]
     },
@@ -106,16 +106,16 @@ export const EXAMPLES: Record<CvLang, Example> = {
                 'Split the code so that each tool loads only when it is used.'
             ),
             project(
+                'Movement Analysis System',
+                'Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum',
+                'Led the sprints as Scrum Master and co-developed a full-stack system in Angular and Flask that classifies physical exercises from Kinect and MoveNet data in real time.',
+                'Set up version control and CI/CD in GitLab for the agile team.'
+            ),
+            project(
                 'Visual Analytics System',
                 'Python, Dash, Docker, Machine Learning',
                 'Built a visual analytics application on VAST Challenge data, connecting statistical analysis and machine learning to interactive web dashboards.',
                 'Containerized it in Docker and ran a user study.'
-            ),
-            project(
-                'Four-Stage Compiler',
-                'Java, ANTLR, ASM, Python',
-                'Built a four-stage compiler in Java from scratch.',
-                'Used ANTLR for parsing and AST construction with symbol tables and type checking, generated Python code and emitted bytecode via ASM.'
             )
         ]
     }

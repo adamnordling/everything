@@ -88,6 +88,7 @@ function fromAd(ad: Rec): Job {
     const text = str(obj(ad['description'])['text']);
     const read = extractAd(text);
     const employer = obj(ad['employer']);
+    const listed = contactsOf(ad);
     const address = obj(ad['workplace_address']);
     const id = str(ad['id']);
 
@@ -164,7 +165,8 @@ function fromAd(ad: Rec): Job {
         interest: '',
         occupation: label(ad['occupation']),
         orgNumber: str(employer['organization_number']),
-        ...contactsOf(ad),
+        contactName: listed.contactName || read.contactName,
+        contact: listed.contact || read.contact,
         text: text.slice(0, MAX_TEXT),
         companyUrl: str(employer['url']) || read.companyUrl
     };

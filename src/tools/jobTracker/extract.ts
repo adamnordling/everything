@@ -32,6 +32,8 @@ export type Extracted = Pick<
     | 'perks'
     | 'about'
     | 'orgNumber'
+    | 'contactName'
+    | 'contact'
 >;
 
 type Section = 'req' | 'nice' | 'duties' | 'about' | 'perks' | 'other';
@@ -41,12 +43,17 @@ const HEADINGS: Array<{ section: Section; pattern: RegExp; strict?: boolean }> =
     {
         section: 'nice',
         pattern:
-            /^(?:meriterande|meriter|bör-?krav|önskvärt|önskemål|bra om du|är ett plus|nice[- ]to[- ]have|preferred|bonus points|it(?:'|’)s a plus|good to have)/i
+            /^(?:a plus\b|plus$|meriterande|meriter|bör-?krav|önskvärt|önskemål|bra om du|är ett plus|nice[- ]to[- ]have|preferred|bonus points|it(?:'|’)s a plus|good to have)/i
+    },
+    {
+        section: 'nice',
+        pattern: /\b(?:meriterande|ett plus|extra plus|a plus)\b.*\b(?:om|du|if|you|har|have)\b/i,
+        strict: true
     },
     {
         section: 'req',
         pattern:
-            /^(?:skall-?krav|ska-?krav|krav|kvalifikationer|kvalifikation|vi söker|din profil|dina kvalifikationer|requirements?|qualifications?|must[- ]have|what we(?:'|’)re looking for|who you are|about you|your profile|your skills|your background|dina egenskaper|erfarenhet|the person)/i
+            /^(?:skall-?krav|ska-?krav|krav|kvalifikationer|kvalifikation|vi söker|din profil|dina kvalifikationer|requirements?|qualifications?|must[- ]have|what we(?:'|’)re looking for|who you are|about you|your profile|your skills|your background|dina egenskaper|erfarenhet|the person|om dig)/i
     },
     {
         section: 'req',
@@ -71,13 +78,19 @@ const HEADINGS: Array<{ section: Section; pattern: RegExp; strict?: boolean }> =
     {
         section: 'other',
         pattern:
-            /^(?:ansökan|så ansöker du|ansök|how to apply|urval|kontakt|övrigt|anställningsvillkor|villkor|process|rekryteringsprocess|fackliga|application|equal opportunit|mångfald|diversity)/i
+            /^(?:ansökan|så ansöker du|ansök|how to apply|urval|kontakt|övrigt|övrig info|om anställningen|om anställningsformen|praktisk information|anställningsvillkor|villkor|process|rekryteringsprocess|fackliga|application|equal opportunit|mångfald|diversity)/i
     }
 ];
 
 /** "About Capgemini" / "Om Capgemini": a company section named after the company. */
-const ABOUT_NAME =
-    /^(?:about|om)\s+(?!us\b|the\b|you\b|oss\b|rollen\b|jobbet\b|tjänsten\b|dig\b|teamet\b|your\b|this\b|det\b|den\b|vår\b|vårt\b)([A-ZÅÄÖ][\p{L}0-9&.'’-]*(?:\s[\p{L}0-9&.'’-]+){0,3})$/u;
+const ABOUT_NAME = /^(?:[Aa]bout|ABOUT|[Oo]m|OM)\s+([A-ZÅÄÖ][\p{L}0-9&.'’-]*(?:\s[\p{L}0-9&.'’-]+){0,3})$/u;
+
+/** "Om …" headings that are not followed by a company's name. */
+const NOT_A_NAME =
+    /^(?:about|om)\s+(?:us|the|you|oss|rollen|jobbet|tjänsten|uppdraget|anställningen|arbetsplatsen|dig|du|teamet|your|this|det|den|vår|vårt)(?![\p{L}])/iu;
+
+const CONTACT =
+    /(?:[Rr]ekryteringsansvarig|REKRYTERINGSANSVARIG|[Aa]nsvarig rekryterare|[Rr]ekryterare|[Kk]ontaktperson|[Cc]ontact person|[Rr]ecruiter)\s*[:–-]\s*(\p{Lu}[\p{L}-]+(?: \p{Lu}[\p{L}-]+){0,3})/u;
 
 /** Buttons and prompts the job sites put around an ad. */
 const CHROME =
@@ -93,7 +106,7 @@ function headingOf(raw: string): Section | null {
     const colon = line.endsWith(':');
     const text = line.replace(/:$/, '').trim();
     if (!text || text.length > 80 || /[.!?;]$/.test(text) || text.split(/\s+/).length > 10) return null;
-    if (ABOUT_NAME.test(text)) return 'about';
+    if (ABOUT_NAME.test(text) && !NOT_A_NAME.test(text)) return 'about';
     for (const h of HEADINGS) if (h.pattern.test(text) && (!h.strict || colon)) return h.section;
     return null;
 }
@@ -416,7 +429,7 @@ export function extractAd(input: string): Extracted {
         if (heading) {
             current = heading;
             const name = ABOUT_NAME.exec(line.replace(/^[#*_\s]+|[*_\s:]+$/g, ''))?.[1];
-            if (name) aboutName = name.trim();
+            if (name && heading === 'about') aboutName = name.trim();
         } else if (current) {
             // A long unmarked paragraph in the middle of a list is the writer talking, not a point
             const prose = (current === 'req' || current === 'nice') && !BULLET.test(line) && line.length > 160;
@@ -449,9 +462,13 @@ export function extractAd(input: string): Extracted {
         /(?:^|\n)\s*(?:företag|company|arbetsgivare|employer)\s*[:\-–]\s*(.+)/i.exec(all)?.[1]?.trim().slice(0, 80) ??
         (headCompany || aboutName);
 
+    const contact = CONTACT.exec(bodyText)?.[1]?.trim() ?? '';
+
     return {
         title,
         company,
+        contactName: contact,
+        contact,
         companyUrl: www ? `https://${www}` : '',
         companySize: companySizeOf(aboutText || bodyText),
         location: meta.location || locationOf(all),

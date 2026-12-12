@@ -50,7 +50,10 @@ export function travelOf(job: Job): Travel {
 
     for (const [pattern, weight, reason] of SIGNALS) if (pattern.test(all)) add(weight, reason);
     // A consultancy's own "about us" does not count: only a consulting job does
-    if (/konsult|consultant/i.test(`${job.title}\n${job.employment}`)) add(2, 'Consulting role');
+    // Phrases about this job, not a consultancy describing itself
+    const hired =
+        /konsultuppdrag|konsultanställ|som konsult\b|uppdrag hos (?:vår|våra|en) kund|consultant assignment|as a consultant/i;
+    if (/konsult|consultant/i.test(`${job.title}\n${job.employment}`) || hired.test(job.text)) add(2, 'Consulting role');
     else if (/konsult|consultant/i.test(duties)) add(1, 'Consulting work');
     if (/körkort|driving licen[cs]e|driver'?s licen[cs]e/i.test(all) || job.licence)
         add(job.licence ? 2 : 1, 'Driving licence asked for');

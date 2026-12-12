@@ -6,6 +6,7 @@ import { findSkills, isSoft } from '../skills';
 import type { Job } from '../types';
 import { notesFor, type BankKind, type Note } from './bank';
 import { bulleted } from './fromImports';
+import { hasProfile, PITCH } from './defaults/profile';
 import type { CvData, CvLang, Entry, TextField } from './cvDocument';
 
 export const LETTER_KEYS = [
@@ -162,28 +163,20 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
     const all = [...cv.experience.map(e => ({ e, kind: 'work' as Kind })), ...sources(cv, lang)]
         .filter(x => x.e.text.trim() && (x.kind !== 'skill' || sentences(x.e.text).some(l => action(l, lang))))
         .sort((a, b) => score(b.e) - score(a.e) || WEIGHT[b.kind] - WEIGHT[a.kind]);
-    const relevant = all.filter(x => matches(`${x.e.title} ${x.e.org} ${x.e.text}`) > 0);
+    const main = all.filter(x => x.kind === 'work' || x.kind === 'project');
+    const pool = main.length ? main : all;
 
-    const named = new Set<string>();
-    // The same work told twice is picked once
-    const chosen: typeof relevant = [];
-    for (const next of relevant) {
+    // The same work told twice is picked once; matching ones lead, and the rest fill up a thin match
+    const chosen: typeof pool = [];
+    for (const next of pool) {
+        const relevant = matches(`${next.e.title} ${next.e.org} ${next.e.text}`) > 0;
         const repeats = chosen.some(
             c =>
                 overlap(c.e.text, next.e.text) > 0.35 ||
                 [c, next].every(x => /examensarbete|thesis/i.test(x.e.title))
         );
-        const asked = (e: Entry): string[] => findSkills(`${e.title} ${e.org} ${e.text}`).filter(s => wanted.has(s));
-        const covered = new Set(chosen.flatMap(c => asked(c.e)));
-        const nothingNew =
-            (next.kind === 'skill' || next.kind === 'course') && asked(next.e).every(s => covered.has(s));
-        if (!repeats && !nothingNew && chosen.length < 4) chosen.push(next);
-    }
-    // A thin match still gets two examples: the strongest of the rest
-    for (const next of all) {
-        if (chosen.length >= 2) break;
-        const repeats = chosen.some(c => c === next || overlap(c.e.text, next.e.text) > 0.35);
-        if (!repeats) chosen.push(next);
+        // Matching work gets up to four; with any skill in common there are at least three
+        if (!repeats && chosen.length < (relevant ? 4 : have.length ? 3 : 2)) chosen.push(next);
     }
     return chosen.map(({ e, kind }, i) => {
         const work = kind === 'work';
@@ -205,44 +198,25 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
               : sv
                 ? `i projektet ${title}`
                 : `in the project ${title}`;
-        const lines = byScore(sentences(e.text), matches);
-        // Notes often open with a description; the first thing you did reads better
+        // The first thing written is the summary of the whole project
+        const lines = sentences(e.text);
         const first = lines.find(l => action(l, lang)) ?? lines[0] ?? '';
-        // Each skill is pointed out once
-        const used = findSkills(`${e.title} ${e.org} ${e.text}`)
-            .filter(skill => wanted.has(skill) && !named.has(skill))
-            .slice(0, 2);
-        used.forEach(skill => named.add(skill));
-        // Not announced first when the sentence itself names it
-        const said = new Set(findSkills(first));
-        const skills = list(
-            used.filter(skill => !said.has(skill)),
-            sv ? 'och' : 'and'
-        );
-
         const done = action(first, lang);
-        if (kind === 'skill' && done) {
-            named.add(e.title);
-            const rest = noNotes(done.rest);
-            return sv
-                ? `Inom ${e.title} ${done.har ? 'har jag' : `${done.verb} jag`} bland annat ${done.har ? `${done.verb} ` : ''}${rest}.`
-                : `With ${e.title}, I ${done.verb} ${rest}.`;
-        }
         if (!done) return `${capital(where)}: ${first}.`;
         const { verb, rest, har } = done;
+        // "I projektet Skrivbordssimulator … en skrivbordssimulator" says it twice
+        const named = (title.toLowerCase().match(/[\p{L}]{5,}/gu) ?? []).filter(w => rest.toLowerCase().includes(w));
+        const echoes = !thesis && named.length * 2 >= (title.match(/[\p{L}]{5,}/gu)?.length ?? Infinity);
+        // The second sentence of each paragraph
+        const also = i % 2 === 1;
         if (sv) {
-            const v2 = har ? `har jag ${verb}` : `${verb} jag`;
-            if (i === 2 && skills) return `${capital(where)} fick jag arbeta med ${skills} när jag ${har}${verb} ${rest}.`;
-            if (i === 3) return `Till sist ${v2} ${rest} ${where}.`;
-            return skills && i !== 1
-                ? `${skills} använde jag ${where}, där jag ${har}${verb} ${rest}.`
-                : `${capital(where)} ${v2} ${rest}.`;
+            const v2 = har ? `har ${also ? 'jag också' : 'jag'} ${verb}` : `${verb} jag${also ? ' också' : ''}`;
+            const me = har ? `Jag har ${also ? 'också ' : ''}${verb}` : `Jag ${verb}${also ? ' också' : ''}`;
+            if (echoes) return `${me} ${rest}.`;
+            return `${capital(where)} ${v2} ${rest}.`;
         }
-        if (i === 2 && skills) return `${capital(where)} I worked with ${skills} when I ${verb} ${rest}.`;
-        if (i === 3) return `I also ${verb} ${rest} ${where}.`;
-        return skills && i !== 1
-            ? `I used ${skills} ${where}, where I ${verb} ${rest}.`
-            : `${capital(where)}, I ${verb} ${rest}.`;
+        if (echoes) return `I ${also ? 'also ' : ''}${verb} ${rest}.`;
+        return `${capital(where)}, I ${also ? 'also ' : ''}${verb} ${rest}.`;
     });
 }
 
@@ -262,35 +236,27 @@ export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answe
     const { have } = matchSkills(job, cv);
     const skills = list(have.slice(0, 4), sv ? 'och' : 'and');
     // The ad's title, translated when the letter is in the other language
-    const brand = (job.company.trim().split(/\s+/)[0] ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const titled = (answers?.title || job.title).trim();
-    const role = brand
-        ? titled.replace(new RegExp(`\\s*(\\s(till|hos|åt|at|to)\\s|[-–|,@])\\s*${brand}.*$`, 'i'), '') || titled
-        : titled;
+    // "… till Dasa Control Systems": a recruiter's ad names the real employer in the title
+    const client = /\s+(?:till|hos|åt|at)\s+(\p{Lu}.*)$/u.exec(titled);
+    const role = client ? titled.slice(0, client.index) : titled;
     const company = job.company.trim() || (sv ? '[företaget]' : '[the company]');
+    const place = client?.[1] ?? company.replace(/\s+(AB|HB|AS|Inc\.?|Ltd\.?|LLC|GmbH)(\s*\(publ\))?$/i, '');
     const shown = examples(cv, have, lang);
 
-    // A short title reads well inside a sentence; a long one is quoted as it is
-    const short = role.length <= 45 && !/[,|–(/]/.test(role);
-    const wanted = short
+    // Your own opening words, while the CV carries your default profile
+    const pitch = hasProfile(cv) ? PITCH[lang] : null;
+    const reason = skills
         ? sv
-            ? `en ${lower(role)}`
-            : `${/^[aeio]/i.test(role) ? 'an' : 'a'} ${lower(role)}`
-        : `”${role}”`;
+            ? `den bygger på sådant jag har arbetat med och vill fortsätta utvecklas i: ${skills}`
+            : `it builds on things I have worked with and want to keep developing: ${skills}`
+        : (pitch?.reason ?? (sv ? 'jag tror att jag kan bidra där' : 'I believe I can contribute there'));
     const exam = degree(cv, sv);
-    const asked = sv ? `${skills}, som ni lyfter fram i annonsen` : `${skills}, which your ad highlights`;
-    let brings = '';
-    if (exam && skills) {
-        brings = sv
-            ? `Jag har ${exam} och har arbetat med ${asked}.`
-            : `My degree is ${exam}, and I have worked with ${asked}.`;
-    } else if (exam) brings = sv ? `Jag har ${exam}.` : `My degree is ${exam}.`;
-    else if (skills) brings = sv ? `Jag har arbetat med ${asked}.` : `I have worked with ${asked}.`;
     const opening = [
         sv
-            ? `Ni söker ${wanted}, och jag vill gärna ta den rollen hos ${company}.`
-            : `You are looking for ${wanted}, and I would very much like to take on that role at ${company}.`,
-        brings
+            ? `Jag är intresserad av rollen som ${lower(role)} hos ${place}, eftersom ${reason}.`
+            : `I am interested in the role of ${role} at ${place}, because ${reason}.`,
+        exam && (sv ? `Jag har ${exam}.` : `My degree is ${exam}.`)
     ]
         .filter(Boolean)
         .join(' ');
@@ -298,23 +264,22 @@ export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answe
         ? 'Jag berättar gärna mer i ett samtal om hur jag kan bidra i ert team.'
         : 'I would welcome the chance to talk about how I can contribute to your team.';
 
-    // Without a matching skill, say what carries over instead
-    const general = sv
-        ? 'Det jag framför allt tar med mig är vanan att ta något från idé till fungerande system och att sätta mig in i nya tekniker när uppgiften kräver det.'
-        : 'What I bring above all is the habit of taking something from idea to working system, and of learning new technology when the task calls for it.';
-    // Replaced by your own answers as soon as you write one
-    const aim = sv
-        ? 'Jag söker en roll där jag får bygga saker som används på riktigt, ta ansvar för dem och lära mig av erfarna kollegor.'
-        : 'I am looking for a role where I can build things that are really used, take responsibility for them and learn from experienced colleagues.';
-
-    const stem = stems(company, sv);
+    const stem = stems(place, sv);
     const own = (key: Question['key']): string => finish(answers?.[key] ?? '', stem[key], key);
     return {
         company: job.company.trim(),
         role,
         recipient: job.contactName,
         greeting: '',
-        body: [opening, have.length ? '' : general, shown.slice(0, 2).join(' '), shown.slice(2).join(' '), own('extra'), [own('why'), own('role')].filter(Boolean).join(' ') || aim, next]
+        body: [
+            opening,
+            have.length ? '' : (pitch?.overview ?? ''),
+            shown.slice(0, 2).join(' '),
+            shown.slice(2).join(' '),
+            own('extra'),
+            [own('why'), own('role')].filter(Boolean).join(' '),
+            next
+        ]
             .filter(Boolean)
             .join('\n\n'),
         closing: ''

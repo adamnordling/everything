@@ -119,6 +119,9 @@ Built a framework evaluating five trajectory selection strategies for geospatial
 Everything | TypeScript, Vite, WebAssembly, Web APIs
 Built and deployed a web suite of more than 25 tools that run entirely in the browser, written in strict TypeScript without a framework. Converted images and PDFs on the device with WebAssembly, so files never leave the computer. Split the code so that each tool loads only when it is used.
 
+Movement Analysis System | Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum
+Led the sprints as Scrum Master and co-developed a full-stack system in Angular and Flask that classifies physical exercises from Kinect and MoveNet data in real time. Set up version control and CI/CD in GitLab for the agile team.
+
 Visual Analytics System | Python, Dash, Docker, Machine Learning
 Built a visual analytics application on VAST Challenge data, connecting statistical analysis and machine learning to interactive web dashboards. Containerized it in Docker and ran a user study.
 
@@ -136,9 +139,6 @@ Built an extensible Python data mining framework with my own implementations of 
 
 Windows 10 Desktop Simulator | TypeScript, JavaScript, WebSockets, Canvas
 Built a window-based desktop simulator as a framework-free SPA with drag-and-drop windows and real-time WebSocket chat. Rendered graphics with HTML5 Canvas 2D and wrote custom Vite build plugins.
-
-Movement Analysis System | Kinect, MoveNet, TensorFlow.js, Flask, Angular
-Co-developed a movement analysis system that tracks body pose with Kinect and MoveNet to classify exercises in real time. Served predictions through a Flask API to an Angular frontend.
 
 Custom Network Servers | C, TCP, UDP, RFC
 Implemented network protocols from RFC specifications: a multi-threaded HTTP/1.1 web server over TCP and a TFTP server over UDP.
