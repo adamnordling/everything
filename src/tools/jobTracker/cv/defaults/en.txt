@@ -4,7 +4,7 @@ Python:
 Built custom data structures from scratch, including hash sets with rehashing and binary search trees. Automated high-throughput data augmentation loops with Optuna, topological UMAP analysis, and PyArrow Feather serialization. Primary language for data-intensive systems and machine learning.
 
 Java:
-Built desktop database applications with JavaFX and JDBC, plus multi-threaded CPU scheduling emulators. Created compiler frontends with AST transformations and emitted raw Java bytecode using the ASM framework. Enterprise object-oriented engineering.
+Built desktop database applications with JavaFX and JDBC, plus multi-threaded CPU scheduling emulators. Worked with AST transformations and Java bytecode through the ASM framework in course projects. Enterprise object-oriented engineering.
 
 TypeScript & JavaScript:
 Engineered framework-free web applications and SPAs. Built a window-based desktop interface with drag-and-drop, real-time WebSocket chat, and HTML5 Canvas 2D rendering. Custom Vite build plugins with strict typing.
@@ -54,8 +54,8 @@ Constructed lightweight, high-speed Python REST microservices to serve machine l
 Web Scraping:
 Built automated web crawlers and scrapers in Node.js. Handled HTTP sessions and logins, parsed HTML trees with Cheerio, and aggregated data across multiple web portals.
 
-Compiler Pipelines:
-Built a complete compiler pipeline using ANTLR. It covers lexical tokenization, syntax parsing, AST construction, symbol tables for scope resolution, static type checking, and Python code generation.
+Compiler Techniques:
+Worked with compiler techniques in course projects: parsing with ANTLR, AST construction, symbol tables, type checking and Python code generation.
 
 Bytecode & VM Runtime:
 Generated executable Java bytecode programmatically with ASM. Implemented a stack-based virtual machine interpreter for arithmetic, conditionals, and subroutines.
@@ -125,8 +125,8 @@ Led the sprints as Scrum Master and co-developed a full-stack system in Angular 
 Visual Analytics System | Python, Dash, Docker, Machine Learning
 Built a visual analytics application on VAST Challenge data, connecting statistical analysis and machine learning to interactive web dashboards. Containerized it in Docker and ran a user study.
 
-Four-Stage Compiler | Java, ANTLR, ASM, Python
-Built a four-stage compiler in Java from scratch. Used ANTLR for parsing and AST construction with symbol tables and type checking, generated Python code and emitted bytecode via ASM.
+Compiler Techniques with ANTLR | Java, ANTLR, ASM, Python
+Worked through the stages of a compiler in a Java course project: parsing with ANTLR, AST and type checking, and generating Python code and bytecode via ASM.
 
 Parallel Sorting and Pearson Correlation | C++, OpenMP, CUDA
 Benchmarked parallel sorting and Pearson correlation in C++ with OpenMP and C++11 concurrency. Wrote CUDA reduction kernels that accelerated the calculations.
@@ -149,7 +149,7 @@ Systems Modeling and Simulation:
 Built event-driven, queueing and agent-based simulations in Simulink and Modelica, using Monte Carlo methods to evaluate deterministic and stochastic models.
 
 Code Transformation and Interpretation:
-Built a four-stage compiler in Java with ANTLR, covering parsing, AST construction and Python code generation. Implemented a bytecode interpreter using ASM.
+Worked with compiler techniques in Java and ANTLR, from parsing and AST construction to Python code generation. Tried out bytecode with ASM.
 
 Project in Model-based Development:
 Built an end-to-end model transformation pipeline using EMF, QVTo, Acceleo and Papyrus UML profiles, deployed in Docker.

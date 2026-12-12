@@ -4,7 +4,7 @@ Python:
 Byggt egna datastrukturer från grunden, bland annat hash-sets med rehashing och binära sökträd. Automatiserat dataaugmenteringsloopar med Optuna, topologisk UMAP-analys och PyArrow Feather-serialisering. Mitt primära språk för dataintensiva system och maskininlärning.
 
 Java:
-Skapat databasdrivna skrivbordssystem med JavaFX och JDBC samt flertrådade CPU-schemaläggare. Skapat kompilator-frontends med AST-transformationer och genererat rå Java-bytekod via ASM-ramverket. Objektorienterad arkitektur och systembyggnad.
+Skapat databasdrivna skrivbordssystem med JavaFX och JDBC samt flertrådade CPU-schemaläggare. Arbetat med AST-transformationer och Java-bytekod via ASM-ramverket i kursprojekt. Objektorienterad arkitektur och systembyggnad.
 
 TypeScript & JavaScript:
 Utvecklat ramverksoberoende webbapplikationer och SPAs. Konstruerat ett fönsterbaserat skrivbordsgränssnitt med drag-and-drop, realtidschatt via WebSockets och HTML5 Canvas 2D-rendering. Skräddarsydda byggplugins för Vite med strikta typkontroller.
@@ -54,8 +54,8 @@ Konstruerat snabba, modulära Python-mikrotjänster i Flask för att servera mas
 Webbskrapning:
 Byggt automatiserade webbcrawlers och scrapers i Node.js. Hanterat sessioner och inloggningar, parsat HTML-träd med Cheerio och sammanställt data från flera webbportaler.
 
-Kompilatorkedjor:
-Konstruerat en komplett kompilatorkedja med ANTLR. Den omfattar lexikal analys, syntaxanalys, AST-konstruktion, symboltabeller för variabelomfång, statisk typkontroll och kodgenerering till Python.
+Kompilatorteknik:
+Arbetat med kompilatorteknik i kursprojekt: syntaxanalys med ANTLR, AST-konstruktion, symboltabeller, typkontroll och kodgenerering till Python.
 
 Bytekod och VM:
 Genererat körbar Java-bytekod programmatiskt via ASM. Implementerat en stackbaserad virtuell maskin för aritmetik, villkor och funktionsanrop.
@@ -125,8 +125,8 @@ Lett sprintarbetet som Scrum Master och medutvecklat ett fullstacksystem i Angul
 System för visuell analys | Python, Dash, Docker, Machine Learning
 Byggt en visual analytics-applikation på VAST Challenge-data som kopplar statistisk analys och maskininlärning till interaktiva webbdashboards. Dockeriserat systemet och genomfört en användarstudie.
 
-Kompilator i fyra steg | Java, ANTLR, ASM, Python
-Byggt en fyrstegs kompilator i Java från grunden. Använt ANTLR för syntaxanalys och AST-konstruktion med symboltabeller och typkontroll, genererat Python-kod och skrivit bytekod via ASM.
+Kompilatorteknik med ANTLR | Java, ANTLR, ASM, Python
+Arbetat i ett kursprojekt med de olika stegen i en kompilator i Java: syntaxanalys med ANTLR, AST och typkontroll samt generering av Python-kod och bytekod via ASM.
 
 Parallell sortering och Pearson-korrelation | C++, OpenMP, CUDA
 Optimerat parallell sortering och Pearson-korrelation i C++ med OpenMP och C++11-trådning. Skrivit CUDA-kernels för GPU-reduktioner som accelererade beräkningarna.
@@ -149,7 +149,7 @@ Systems Modeling and Simulation:
 Byggt händelsestyrda, köteoretiska och agentbaserade simuleringar i Simulink och Modelica med Monte Carlo-metoder för att utvärdera deterministiska och stokastiska modeller.
 
 Code Transformation and Interpretation:
-Byggt en fyrstegs kompilator i Java med ANTLR, från syntaxanalys och AST-konstruktion till kodgenerering i Python. Implementerat en bytekodinterpretator med ASM.
+Arbetat med kompilatorteknik i Java och ANTLR, från syntaxanalys och AST-konstruktion till kodgenerering i Python. Provat bytekod med ASM.
 
 Project in Model-based Development:
 Byggt en komplett modelltransformationskedja med EMF, QVTo, Acceleo och Papyrus UML-profiler, körd i Docker.

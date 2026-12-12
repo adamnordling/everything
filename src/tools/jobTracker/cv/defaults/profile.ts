@@ -26,7 +26,7 @@ export const PROFILE: Record<CvLang, { headline: string; summary: string; skills
             ['Arbetssätt', 'Scrum, UML, designmönster, enhetstestning (JUnit)']
         ]),
         summary:
-            'Utvecklare som gillar att ta något hela vägen från idé till driftsatt system. Har byggt allt från en kompilator och parallella GPU-beräkningar till webbverktyg i TypeScript, med säkerhet i åtanke från start. Söker ett team där jag får ta ansvar och fortsätta lära mig.',
+            'Utvecklare som gillar att ta något hela vägen från idé till driftsatt system. Har byggt allt från min egen portfoliowebbplats och webbverktyg i TypeScript till parallella GPU-beräkningar, med säkerhet i åtanke från start. Söker ett team där jag får ta ansvar och fortsätta lära mig.',
         education: [
             school(
                 'Masterexamen i programvaruteknik (120 hp)',
@@ -54,7 +54,7 @@ export const PROFILE: Record<CvLang, { headline: string; summary: string; skills
             ['Ways of working', 'Scrum, UML, design patterns, unit testing (JUnit)']
         ]),
         summary:
-            'Developer who likes taking things all the way from idea to a deployed system. I have built everything from a compiler and parallel GPU computations to web tools in TypeScript, with security in mind from the start. Looking for a team where I can take responsibility and keep learning.',
+            'Developer who likes taking things all the way from idea to a deployed system. I have built everything from my own portfolio site and web tools in TypeScript to parallel GPU computations, with security in mind from the start. Looking for a team where I can take responsibility and keep learning.',
         education: [
             school(
                 'Master of Science in Software Technology (120 credits)',
