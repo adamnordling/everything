@@ -15,6 +15,7 @@
         <h2 class="ps-title">2. CLAUDE.md</h2>
         <div class="tool-tabs" id="ccs-presets"></div>
         <p class="ps-desc" id="ccs-preset-help"></p>
+        <div class="ccs-repos" id="ccs-preset-repos"></div>
         <div data-preview="CLAUDE.md"></div>
     </section>
 
@@ -31,16 +32,15 @@
 
     <section class="card handbook-hero">
         <h2 class="ps-title">4. Add-ons</h2>
+        <div class="tool-tabs" id="ccs-addon-tabs"></div>
 
-        <article class="ccs-addon">
-            <div>
-                <h3>Context7 (ctx7)</h3>
-                <p class="ps-desc">
-                    Looks up current library documentation, so Claude does not rely on what it remembers from training.
-                    It installs a find-docs skill that Claude uses on its own.
-                    <a href="https://github.com/upstash/context7" target="_blank" rel="noopener noreferrer">GitHub</a>
-                </p>
-            </div>
+        <div class="ccs-addon-head">
+            <p class="ps-desc" id="ccs-addon-about"></p>
+            <div class="ccs-repos" id="ccs-addon-repo"></div>
+        </div>
+        <div class="ccs-commands" id="ccs-addon-commands"></div>
+
+        <div class="ccs-addon" id="ccs-ctx7-panel">
             <div class="tool-tabs" id="ccs-ctx7">
                 <button type="button" class="section-tab-btn" data-ctx7="global">Global, without npx</button>
                 <button type="button" class="section-tab-btn" data-ctx7="npx">Original (npx)</button>
@@ -56,9 +56,7 @@
                 npx mode needs npx, so the "Bash(npx *)" block is left out of your settings.
             </p>
             <div data-preview="skills/find-docs/SKILL.md"></div>
-        </article>
-
-        <div id="ccs-addons"></div>
+        </div>
     </section>
 
     <section class="card handbook-bootstrapper-card">

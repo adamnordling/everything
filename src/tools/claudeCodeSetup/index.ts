@@ -7,6 +7,8 @@ import '../projectScaffolder/projectScaffolder.css';
 import './claudeCodeSetup.css';
 
 const STORAGE_KEY = 'everything:claude-code-setup:v1';
+const GITHUB_ICON =
+    '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
 
 const INSTALL: [title: string, command: string][] = [
     ['macOS / Linux / WSL', 'curl -fsSL https://claude.ai/install.sh | bash'],
@@ -22,15 +24,22 @@ const CTX7_INSTALL: Record<Exclude<Ctx7Mode, 'none'>, [string, string][]> = {
 interface Addon {
     name: string;
     about: string;
-    url: string;
+    repo: string;
     commands: [title: string, command: string][];
 }
 
 const ADDONS: Addon[] = [
     {
+        name: 'Context7',
+        about: 'Looks up current library documentation, so Claude does not rely on what it remembers from training. It installs a find-docs skill that Claude uses on its own.',
+        repo: 'upstash/context7',
+        // Its commands depend on the version picked, so they sit in the ctx7 panel
+        commands: []
+    },
+    {
         name: 'Impeccable',
         about: 'Better interfaces. Commands such as /impeccable critique, audit and polish review and fix your UI, and a detector catches typical AI design habits. Run /impeccable init once in each project.',
-        url: 'https://github.com/pbakaus/impeccable',
+        repo: 'pbakaus/impeccable',
         commands: [
             ['In your terminal, with the design hook', 'npx impeccable install'],
             ['Or as a plugin in Claude Code, then install it from /plugin', '/plugin marketplace add pbakaus/impeccable']
@@ -39,13 +48,13 @@ const ADDONS: Addon[] = [
     {
         name: 'Frontend design',
         about: "Anthropic's own plugin. A skill that steers new UI towards a deliberate design instead of the generic AI look. Lighter than Impeccable: nothing to run, it applies when Claude builds frontend.",
-        url: 'https://github.com/anthropics/claude-plugins-official',
+        repo: 'anthropics/claude-plugins-official',
         commands: [['In Claude Code', '/plugin install frontend-design@claude-plugins-official']]
     },
     {
         name: 'Ponytail',
         about: 'Makes Claude write the least code that solves the task. The plugin adds intensity levels and commands. Skip it if your CLAUDE.md already covers this.',
-        url: 'https://github.com/DietrichGebert/ponytail',
+        repo: 'DietrichGebert/ponytail',
         commands: [
             ['In Claude Code', '/plugin marketplace add DietrichGebert/ponytail\n/plugin install ponytail@ponytail']
         ]
@@ -53,7 +62,7 @@ const ADDONS: Addon[] = [
     {
         name: 'i-have-adhd',
         about: 'Shapes replies so they are easy to act on: next action first, numbered steps, no filler. Turn it on with /i-have-adhd. Skip it if your CLAUDE.md already covers this.',
-        url: 'https://github.com/ayghri/i-have-adhd',
+        repo: 'ayghri/i-have-adhd',
         commands: [
             ['In Claude Code', '/plugin marketplace add ayghri/i-have-adhd\n/plugin install i-have-adhd@i-have-adhd']
         ]
@@ -61,7 +70,7 @@ const ADDONS: Addon[] = [
     {
         name: 'Karpathy skills',
         about: 'The Karpathy guidelines as a plugin instead of a CLAUDE.md. Skip it if you picked them above.',
-        url: 'https://github.com/multica-ai/andrej-karpathy-skills',
+        repo: 'multica-ai/andrej-karpathy-skills',
         commands: [
             [
                 'In Claude Code',
@@ -128,22 +137,15 @@ function commandBlocks(commands: [string, string][]): HTMLElement[] {
     });
 }
 
-function externalLink(text: string, url: string): HTMLAnchorElement {
-    const link = el('a', undefined, text);
-    link.href = url;
+/** A button-like link to a GitHub repository, given as `owner/name`. */
+function repoLink(repo: string): HTMLAnchorElement {
+    const link = el('a', 'btn-action-pill ccs-repo');
+    link.href = `https://github.com/${repo}`;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
+    link.innerHTML = GITHUB_ICON;
+    link.append(repo, ' ↗');
     return link;
-}
-
-function addonCard(addon: Addon): HTMLElement {
-    const card = el('article', 'ccs-addon');
-    const about = el('p', 'ps-desc', `${addon.about} `);
-    about.append(externalLink('GitHub', addon.url));
-    const commands = el('div', 'ccs-commands');
-    commands.append(...commandBlocks(addon.commands));
-    card.append(el('h3', undefined, addon.name), about, commands);
-    return card;
 }
 
 interface Preview {
@@ -181,6 +183,11 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
         path => [path, preview(stage, path, `~/.claude/${path}`)] as const
     );
     const presetHelp = req('#ccs-preset-help', stage);
+    const presetRepos = req('#ccs-preset-repos', stage);
+    const addonAbout = req('#ccs-addon-about', stage);
+    const addonRepo = req('#ccs-addon-repo', stage);
+    const addonCommands = req('#ccs-addon-commands', stage);
+    const ctx7Panel = req('#ccs-ctx7-panel', stage);
     const ctx7Install = req('#ccs-ctx7-install', stage);
     const ctx7Note = req('#ccs-ctx7-note', stage);
     const npxWarning = req('#ccs-npx-warning', stage);
@@ -214,13 +221,21 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
         ctx7Note.hidden = state.ctx7 === 'none';
         npxWarning.hidden = !npxBlocksCtx7(toggles, state.ctx7);
 
-        presetHelp.replaceChildren(
-            preset.help,
-            ...preset.sources.flatMap(([name, url]) => [' · ', externalLink(name, url)])
-        );
+        presetHelp.textContent = preset.help;
+        presetRepos.replaceChildren(...preset.repos.map(repoLink));
         markActive('#ccs-presets', 'data-preset', state.preset);
         markActive('#ccs-ctx7', 'data-ctx7', state.ctx7);
         markActive('#ccs-platforms', 'data-platform', state.platform);
+    }
+
+    function showAddon(index: number): void {
+        const addon = ADDONS[index] as Addon;
+        addonAbout.textContent = addon.about;
+        addonRepo.replaceChildren(repoLink(addon.repo));
+        addonCommands.replaceChildren(...commandBlocks(addon.commands));
+        addonCommands.hidden = addon.commands.length === 0;
+        ctx7Panel.hidden = index !== 0;
+        markActive('#ccs-addon-tabs', 'data-addon', String(index));
     }
 
     function update(): void {
@@ -277,7 +292,15 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
     }
 
     req('#ccs-install', stage).append(...commandBlocks(INSTALL));
-    req('#ccs-addons', stage).append(...ADDONS.map(addonCard));
+    req('#ccs-addon-tabs', stage).append(
+        ...ADDONS.map((addon, index) => {
+            const btn = button('section-tab-btn', addon.name, () => {
+                showAddon(index);
+            });
+            btn.dataset['addon'] = String(index);
+            return btn;
+        })
+    );
 
     req('#ccs-presets', stage).append(
         ...PRESETS.map(preset => {
@@ -316,4 +339,5 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
 
     renderSettingsControls();
     render();
+    showAddon(0);
 }

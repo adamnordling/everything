@@ -78,23 +78,27 @@
         }
     }
 
-    .ccs-addon {
+    .ccs-addon,
+    .ccs-addon-head {
         display: flex;
         flex-direction: column;
+        align-items: stretch;
         gap: 10px;
-        padding-top: 14px;
-        border-top: 1px solid var(--line-layout);
     }
 
-    #ccs-addons {
+    .ccs-addon[hidden],
+    .ccs-commands[hidden] {
+        display: none;
+    }
+
+    .ccs-repos {
         display: flex;
-        flex-direction: column;
-        gap: 16px;
+        flex-wrap: wrap;
+        gap: 8px;
     }
 
-    .ccs-addon h3 {
-        margin: 0;
-        font-size: 0.86rem;
+    .ccs-repo {
+        gap: 7px;
     }
 
     .ccs-preview {

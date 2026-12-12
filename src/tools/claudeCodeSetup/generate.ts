@@ -12,54 +12,45 @@ export interface Preset {
     id: PresetId;
     label: string;
     help: string;
-    sources: [name: string, url: string][];
+    repos: string[];
     content: string;
 }
 
-const KARPATHY: Preset['sources'][number] = [
-    'andrej-karpathy-skills',
-    'https://github.com/multica-ai/andrej-karpathy-skills/blob/main/CLAUDE.md'
-];
-const PONYTAIL: Preset['sources'][number] = [
-    'ponytail',
-    'https://github.com/DietrichGebert/ponytail/blob/main/AGENTS.md'
-];
-const ADHD: Preset['sources'][number] = [
-    'i-have-adhd',
-    'https://github.com/ayghri/i-have-adhd/blob/main/skills/i-have-adhd/SKILL.md'
-];
+const KARPATHY = 'multica-ai/andrej-karpathy-skills';
+const PONYTAIL = 'DietrichGebert/ponytail';
+const ADHD = 'ayghri/i-have-adhd';
 
 export const PRESETS: Preset[] = [
     {
         id: 'combined',
         label: 'All three combined',
         help: 'Inspired by Karpathy skills, ponytail and i-have-adhd, merged into one file.',
-        sources: [KARPATHY, PONYTAIL, ADHD],
+        repos: [KARPATHY, PONYTAIL, ADHD],
         content: combined
     },
     {
         id: 'karpathy',
         label: 'Karpathy',
         help: 'Think first, keep it simple, change only what you must, verify against a goal.',
-        sources: [KARPATHY],
+        repos: [KARPATHY],
         content: karpathy
     },
     {
         id: 'ponytail',
         label: 'Ponytail',
         help: 'The lazy senior developer: the best code is the code never written.',
-        sources: [PONYTAIL],
+        repos: [PONYTAIL],
         content: ponytail
     },
     {
         id: 'adhd',
         label: 'i-have-adhd',
         help: 'Output shaped to act on: next action first, numbered steps, no filler.',
-        sources: [ADHD],
+        repos: [ADHD],
         // The frontmatter belongs to the skill, not to a CLAUDE.md
         content: adhd.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n\s*/, '')
     },
-    { id: 'none', label: 'No CLAUDE.md', help: 'Leave your CLAUDE.md as it is.', sources: [], content: '' }
+    { id: 'none', label: 'No CLAUDE.md', help: 'Leave your CLAUDE.md as it is.', repos: [], content: '' }
 ];
 
 export interface SetupFile {
@@ -70,14 +61,7 @@ export interface SetupFile {
 
 export function buildFiles(preset: Preset, settings: string, ctx7: Ctx7Mode): SetupFile[] {
     const files: SetupFile[] = [];
-    if (preset.content) {
-        const credit =
-            preset.id === 'combined'
-                ? 'Inspired by these MIT-licensed projects'
-                : 'From this MIT-licensed project';
-        const links = preset.sources.map(([name, url]) => `${name}: ${url}`).join('\n     ');
-        files.push({ path: 'CLAUDE.md', content: `<!-- ${credit}:\n     ${links} -->\n\n${preset.content}` });
-    }
+    if (preset.content) files.push({ path: 'CLAUDE.md', content: preset.content });
     files.push({ path: 'settings.json', content: settings });
     if (ctx7 !== 'none') {
         files.push({ path: 'skills/find-docs/SKILL.md', content: ctx7 === 'global' ? findDocs : findDocsOriginal });
