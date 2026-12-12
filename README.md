@@ -234,3 +234,5 @@ imrpvoe all guides for every guide, especially zetamac and logic. we need those 
 
 logic, isnt more matricer more popular? is this number shit really done? and the other quetsions? doesnt other matricer logic test exist? mensa tests?
 does sprint never end? shouldnt it be a speedrun instead and total questions? simulation of real tests
+
+i frmatiden

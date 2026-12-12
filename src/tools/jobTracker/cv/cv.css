@@ -157,6 +157,61 @@
         min-width: 0;
     }
 
+    .cv-parser {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 0;
+        border-block: 1px solid var(--line-layout);
+        font-size: 0.8rem;
+    }
+
+    .cv-parser[hidden] {
+        display: none;
+    }
+
+    .cv-parser ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .cv-parser li {
+        display: grid;
+        grid-template-columns: 130px minmax(0, 1fr);
+        gap: 2px 10px;
+        padding: 4px 0;
+        border-bottom: 1px solid var(--border-subtle);
+        overflow-wrap: anywhere;
+    }
+
+    .cv-parser span {
+        color: var(--text-secondary);
+    }
+
+    .cv-parser small {
+        grid-column: 2;
+        color: var(--text-primary);
+    }
+
+    .cv-parser .is-ok b,
+    .cv-parser strong.is-ok {
+        color: var(--accent-mint);
+    }
+
+    .cv-parser .is-local b {
+        color: var(--accent-brand);
+    }
+
+    .cv-parser .is-missing b,
+    .cv-parser strong.is-missing {
+        color: var(--accent-amber);
+    }
+
+    .cv-parser a {
+        color: var(--accent-brand);
+    }
+
     .cv-preview {
         overflow: hidden;
         min-width: 0;
@@ -217,6 +272,14 @@
             padding: 0;
             -webkit-mask-image: none;
             mask-image: none;
+        }
+
+        .cv-parser li {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .cv-parser small {
+            grid-column: 1;
         }
 
         /* 16px keeps iOS from zooming in on focus */

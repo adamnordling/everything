@@ -16,7 +16,8 @@ import {
     type TextField
 } from './cvDocument';
 import { EXAMPLES } from './cvExample';
-import { checkPdf } from './pdfCheck';
+import { parseCheck, readResume, type ParsedField } from './parser';
+import { readPdfLines } from './pdfLines';
 import './cv.css';
 
 const STORAGE_KEY = 'everything:cv:v1';
@@ -92,6 +93,7 @@ const TEMPLATE = `
                 <option value="en">English</option>
             </select>
             <button type="button" class="btn-action-pill" id="cv-copy">Copy as text</button>
+            <button type="button" class="btn-action-pill" id="cv-parse" aria-expanded="false">Check parser</button>
             <button type="button" class="btn-action-primary" id="cv-print">Download PDF</button>
         </div>
     </div>
@@ -116,8 +118,7 @@ const TEMPLATE = `
         </ul>
     </details>
     <p class="cv-note" id="cv-status">
-        In the print window choose <strong>Save as PDF</strong> and turn off <strong>Headers and footers</strong>.
-        Everything stays in this browser.
+        In the print window choose <strong>Save as PDF</strong>. Everything stays in this browser.
     </p>
 
     <div class="cv-layout">
@@ -177,6 +178,18 @@ const TEMPLATE = `
         </div>
 
         <div class="cv-side">
+            <section class="cv-parser" id="cv-parser" aria-label="Parser check" hidden>
+                <strong id="cv-parser-summary" role="status"></strong>
+                <ul id="cv-parser-list"></ul>
+                <label class="cv-row cv-note">
+                    Scan a PDF instead, ours or from anywhere. It is read from the file alone and stays in this browser.
+                    <input type="file" id="cv-scan" accept="application/pdf" />
+                </label>
+                <p class="cv-note">
+                    ✓ any parser should read it · ~ read with Swedish rules, missed by strict US ones · ! missing.
+                    No parser speaks for every employer's system.
+                </p>
+            </section>
             <details class="cv-ats">
                 <summary id="cv-ats-summary">ATS &amp; CV check</summary>
                 <p class="cv-note">
@@ -184,11 +197,6 @@ const TEMPLATE = `
                     tracking systems read well. No tool can promise that for every system.
                 </p>
                 <ul id="cv-ats-list"></ul>
-                <label class="cv-row cv-note">
-                    Test your downloaded PDF: see what a system can read from it. The file stays in this browser.
-                    <input type="file" id="cv-pdf" accept="application/pdf" />
-                </label>
-                <p class="cv-note" id="cv-pdf-result" role="status"></p>
             </details>
             <div class="cv-preview" id="cv-preview">
                 <iframe id="cv-frame" title="Document preview" sandbox="allow-same-origin allow-modals"></iframe>
@@ -233,6 +241,52 @@ export function mountCv(root: HTMLElement): void {
         );
     };
 
+    const parser = req('#cv-parser', root);
+    /** Set while a scanned file is shown, so typing does not replace its result. */
+    let scanned = '';
+    const showResults = (results: ParsedField[], source: string): void => {
+        const count = (state: string): number => results.filter(r => r.state === state).length;
+        const summary = req('#cv-parser-summary', root);
+        summary.textContent = `${source}: ${count('ok')}/${results.length} read by any parser · ${count('local')} only with Swedish rules · ${count('missing')} missing`;
+        summary.className = count('ok') === results.length ? 'is-ok' : 'is-missing';
+        const icons = { ok: '✓', local: '~', missing: '!' };
+        req('#cv-parser-list', root).replaceChildren(
+            ...results.map(r => {
+                const item = el('li', `is-${r.state}`);
+                item.append(el('b', '', `${icons[r.state]} ${r.label}`), el('span', '', r.value));
+                if (r.fix) item.append(el('small', '', r.fix));
+                return item;
+            })
+        );
+    };
+    const runParser = (): void => {
+        const body = frame.contentDocument?.body;
+        if (!parser.hidden && !scanned && body) showResults(parseCheck(body.innerText, data), 'Preview');
+    };
+
+    const scan = req<HTMLInputElement>('#cv-scan', root);
+    scan.addEventListener('change', () => {
+        const file = scan.files?.[0];
+        // Cleared so a new download with the same name can be scanned again
+        scan.value = '';
+        if (!file) return;
+        scanned = file.name;
+        const summary = req('#cv-parser-summary', root);
+        summary.textContent = 'Reading the PDF…';
+        void readPdfLines(file)
+            .then(lines => {
+                if (lines.trim()) showResults(readResume(lines), file.name);
+                else {
+                    summary.textContent = 'No text found. This PDF is a picture, which systems cannot read.';
+                    req('#cv-parser-list', root).replaceChildren();
+                }
+            })
+            .catch(() => {
+                summary.textContent = 'That file could not be read as a PDF.';
+                req('#cv-parser-list', root).replaceChildren();
+            });
+    });
+
     const draw = (): void => {
         const body = frame.contentDocument?.body;
         if (!body) return;
@@ -243,6 +297,7 @@ export function mountCv(root: HTMLElement): void {
         else body.style.removeProperty('--font');
         body.innerHTML = documentBody(data);
         fit();
+        runParser();
         // The photo changes the height once it has decoded
         body.querySelector('img')?.addEventListener('load', fit);
     };
@@ -391,34 +446,6 @@ export function mountCv(root: HTMLElement): void {
             });
     });
 
-    const pdfInput = req<HTMLInputElement>('#cv-pdf', root);
-    pdfInput.addEventListener('change', () => {
-        const file = pdfInput.files?.[0];
-        const body = frame.contentDocument?.body;
-        // Cleared so the same file name can be tested again after a new download
-        pdfInput.value = '';
-        if (!file || !body) return;
-        const result = req('#cv-pdf-result', root);
-        result.textContent = 'Reading the PDF…';
-        void checkPdf(file, body)
-            .then(report => {
-                if (!report.hasText) {
-                    result.textContent = '✕ No text found. This PDF is a picture, which systems cannot read.';
-                    return;
-                }
-                const found = report.total - report.missing.length;
-                const order = report.headingsInOrder ? 'Headings are in order.' : 'Headings are out of order.';
-                const lost = report.missing.length
-                    ? ` Not found: ${report.missing.slice(0, 5).join(' · ')}. If you edited after downloading, download again.`
-                    : '';
-                const ok = !report.missing.length && report.headingsInOrder;
-                result.textContent = `${ok ? '✓' : '!'} Read ${found} of ${report.total} parts. ${order}${lost}`;
-            })
-            .catch(() => {
-                result.textContent = 'That file could not be read as a PDF.';
-            });
-    });
-
     const lang = req<HTMLSelectElement>('#cv-lang', root);
     lang.value = data.lang;
     lang.addEventListener('change', () => {
@@ -435,6 +462,15 @@ export function mountCv(root: HTMLElement): void {
         frame.contentWindow?.focus();
         frame.contentWindow?.print();
         document.title = previous;
+    });
+
+    const parseButton = req('#cv-parse', root);
+    parseButton.addEventListener('click', () => {
+        parser.hidden = !parser.hidden;
+        scanned = '';
+        parseButton.setAttribute('aria-expanded', String(!parser.hidden));
+        draw();
+        if (!parser.hidden) parser.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
 
     const copy = req('#cv-copy', root);

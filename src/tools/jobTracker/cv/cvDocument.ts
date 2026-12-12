@@ -138,7 +138,7 @@ export interface CvData {
 
 export const HEADINGS = {
     en: {
-        summary: 'Profile',
+        summary: 'Summary',
         experience: 'Experience',
         education: 'Education',
         projects: 'Relevant projects',
@@ -380,10 +380,11 @@ const stack = (id: (typeof FONTS)[number]['id']): string => FONTS.find(f => f.id
  * read reliably; only the styling differs. The page has its own styles, so nothing from the site leaks into the PDF.
  */
 export const DOCUMENT_CSS = `
-    @page { size: A4; margin: 16mm 18mm; }
+    /* No page margin leaves the browser no room to print its date and address into the file */
+    @page { size: A4; margin: 0; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { --accent: #000; --font: ${stack('carlito')}; font-family: var(--font); font-size: 10.5pt; line-height: 1.4; color: #1b1b1f; background: #fff; font-kerning: normal; text-wrap: pretty; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    @media screen { body { padding: 16mm 18mm; } }
+    body { padding: 16mm 18mm; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
     a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
     header { display: flex; align-items: flex-start; gap: 14px; }
     .who { flex: 1; min-width: 0; }
@@ -432,11 +433,10 @@ export const DOCUMENT_CSS = `
     .t-latex .entry { padding-left: 10px; }
     .t-latex ul { list-style-type: '– '; }
 
-    .t-modern { --accent: #1d4e89; font-size: 11pt; line-height: 1.32; }
+    .t-modern { --accent: #111; font-size: 11pt; line-height: 1.32; }
     .t-modern header { padding-bottom: 10px; border-bottom: 2.5px solid var(--accent); }
     .t-modern h1 { font-size: 25pt; letter-spacing: -0.01em; }
-    .t-modern h2 { border-bottom: 1px solid #c9d6e8; }
-    .t-modern li::marker { color: var(--accent); }
+    .t-modern h2 { border-bottom: 1px solid #ccc; }
 
     .t-minimal { --accent: #111; --font: ${stack('inter')}; font-size: 9.5pt; line-height: 1.55; }
     .t-minimal h1 { font-weight: 400; font-size: 24pt; letter-spacing: -0.02em; }

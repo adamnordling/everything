@@ -6,8 +6,8 @@ type Example = Pick<CvData, 'fields' | 'experience' | 'education' | 'projects'>;
 const contact = {
     name: 'Adam Nordling',
     email: 'adam@example.com',
-    phone: '070-000 00 00',
-    city: 'Växjö',
+    phone: '070-000 0000',
+    city: 'Växjö, SE',
     links: 'linkedin.com/in/adamnordling\ngithub.com/adamnordling\nadamnordling.se'
 };
 
