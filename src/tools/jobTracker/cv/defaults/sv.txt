@@ -227,7 +227,7 @@ Operating Systems:
 Byggt två gruppsimulatorer i Java för CPU-schemaläggning och processynkronisering.
 
 Web Technology 1:
-Byggt och publicerat en responsiv webbplats enligt W3C-standard och skrivit en användbarhetsutvärdering av en webbplats.
+Byggt och publicerat en responsiv webbplats i HTML5 och CSS enligt W3C-standard och skrivit en användbarhetsutvärdering av en webbplats.
 
 Computer Networks - An Introduction:
 Analyserat paket i Wireshark, byggt en flertrådad HTTP-webbserver i C och skrivit en RFC-kompatibel TFTP-server över UDP. Konfigurerat routing i GNS3.

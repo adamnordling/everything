@@ -487,7 +487,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         note.textContent = [
             changes.length ? `Tailored: ${changes.join(', ')}.` : '',
             have.length || off.length
-                ? 'Ticked skills are used for this job. The letter names at most four.'
+                ? 'Ticked skills are used for this job, and the letter names each of them.'
                 : 'No skills from the ad are in your CV yet.',
             unshown.length
                 ? `Only listed, no job or project shows it: ${unshown.join(', ')}. Add where you used it.`

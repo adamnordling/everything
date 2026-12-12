@@ -19,7 +19,7 @@ export const PROFILE: Record<CvLang, { headline: string; summary: string; skills
         languages: 'Svenska (modersmål), engelska (flytande)',
         skills: skills([
             ['Programmering', 'TypeScript, JavaScript, Python, Java, C++, C, SQL, Bash'],
-            ['Webb och backend', 'Node.js, Express, Angular, Flask, REST API, WebSockets, MongoDB, MySQL'],
+            ['Webb och backend', 'HTML, CSS, Node.js, Express, Angular, Flask, REST API, WebSockets, MongoDB, MySQL'],
             ['AI och data', 'TensorFlow, Keras, Scikit-Learn, Pandas, NumPy, Optuna, CUDA'],
             ['Drift och system', 'Linux, Git, Docker, GitLab CI/CD, GitHub Actions, Cloudflare'],
             ['Säkerhet', 'Nätverkssäkerhet, OWASP, kryptografi, brandväggar, Wireshark, digital forensik'],
@@ -47,7 +47,7 @@ export const PROFILE: Record<CvLang, { headline: string; summary: string; skills
         languages: 'Swedish (native), English (fluent)',
         skills: skills([
             ['Programming', 'TypeScript, JavaScript, Python, Java, C++, C, SQL, Bash'],
-            ['Web and backend', 'Node.js, Express, Angular, Flask, REST APIs, WebSockets, MongoDB, MySQL'],
+            ['Web and backend', 'HTML, CSS, Node.js, Express, Angular, Flask, REST APIs, WebSockets, MongoDB, MySQL'],
             ['AI and data', 'TensorFlow, Keras, Scikit-Learn, Pandas, NumPy, Optuna, CUDA'],
             ['Operations and systems', 'Linux, Git, Docker, GitLab CI/CD, GitHub Actions, Cloudflare'],
             ['Security', 'Network security, OWASP, cryptography, firewalls, Wireshark, digital forensics'],

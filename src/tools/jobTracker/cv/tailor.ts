@@ -234,7 +234,7 @@ function degree(cv: CvData, sv: boolean): string {
 export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answers): Letter {
     const sv = lang === 'sv';
     const { have } = matchSkills(job, cv);
-    const skills = list(have.slice(0, 4), sv ? 'och' : 'and');
+    const skills = list(have, sv ? 'och' : 'and');
     // The ad's title, translated when the letter is in the other language
     const titled = (answers?.title || job.title).trim();
     // "… till Dasa Control Systems": a recruiter's ad names the real employer in the title

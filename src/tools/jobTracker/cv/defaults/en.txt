@@ -227,7 +227,7 @@ Operating Systems:
 Built two group simulators in Java for CPU scheduling and process synchronization.
 
 Web Technology 1:
-Built and deployed a fully standards-compliant responsive website, and wrote a usability evaluation of a website.
+Built and deployed a fully standards-compliant responsive website in HTML5 and CSS, and wrote a usability evaluation of a website.
 
 Computer Networks - An Introduction:
 Analysed packets in Wireshark, built a multi-threaded HTTP web server in C and coded an RFC-compliant TFTP server over UDP. Configured routing in GNS3.
