@@ -158,6 +158,8 @@ export interface CvData extends CvContent {
     letters: Record<string, Record<string, string>>;
     /** Your own answers per job and language. */
     answers: Record<string, Record<string, string>>;
+    /** Skills you have switched off, per job. */
+    skipped: Record<string, string[]>;
     versions: Partial<Record<CvLang, CvVersion>>;
     doc: DocKind;
     lang: CvLang;

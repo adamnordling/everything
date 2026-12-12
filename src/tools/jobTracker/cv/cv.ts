@@ -124,8 +124,14 @@ function load(): CvData {
         }
     );
 
+    const skipped: CvData['skipped'] = {};
+    Object.entries((saved['skipped'] ?? {}) as Record<string, unknown>).forEach(([key, v]) => {
+        skipped[key] = Array.isArray(v) ? v.map(text).filter(Boolean) : [];
+    });
+
     return {
         ...readContent(saved),
+        skipped,
         bank: readBank(saved['bank']),
         versions,
         letters,
@@ -185,6 +191,7 @@ const TEMPLATE = `
                 <span class="cv-note">Tailor to one of your saved jobs</span>
                 <div class="cv-jobs" id="cv-jobs"></div>
                 <p class="cv-note" id="cv-match"></p>
+                <div id="cv-picks"></div>
                 <p class="cv-note" role="status" id="cv-status"></p>
                 <button type="button" class="btn-action-pill" id="cv-example">Fill with an example</button>
             </fieldset>
@@ -452,16 +459,34 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
     function renderMatch(): void {
         const job = selected();
         const note = req('#cv-match', root);
+        const picks = req('#cv-picks', root);
         if (!job) {
             note.textContent = '';
+            picks.replaceChildren();
             return;
         }
-        const { have, lack, unshown } = matchSkills(job, data);
+        const { have, off, lack, unshown } = matchSkills(job, data);
+        // The list is rebuilt after every tick, so the keyboard keeps its place
+        const focused = (document.activeElement as HTMLElement | null)?.dataset['cvSkill'];
+        picks.replaceChildren(
+            ...[...have, ...off].sort().map(skill => {
+                const label = el('label', 'cv-check');
+                const box = el('input', 'task-check-custom');
+                box.type = 'checkbox';
+                box.checked = have.includes(skill);
+                box.dataset['cvSkill'] = skill;
+                label.append(box, ` ${skill}`);
+                return label;
+            })
+        );
+        if (focused) picks.querySelector<HTMLElement>(`[data-cv-skill="${CSS.escape(focused)}"]`)?.focus();
         const changes = data.doc === 'cv' ? tailorCv(job, data).changes : [];
         const written = language(job.text);
         note.textContent = [
             changes.length ? `Tailored: ${changes.join(', ')}.` : '',
-            have.length ? `In your CV and the ad: ${have.join(', ')}.` : 'No skills from the ad are in your CV yet.',
+            have.length || off.length
+                ? 'Ticked skills are used for this job. The letter names at most four.'
+                : 'No skills from the ad are in your CV yet.',
             unshown.length
                 ? `Only listed, no job or project shows it: ${unshown.join(', ')}. Add where you used it.`
                 : '',
@@ -473,6 +498,17 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             .filter(Boolean)
             .join(' ');
     }
+
+    req('#cv-picks', root).addEventListener('change', event => {
+        const box = event.target as HTMLInputElement;
+        const skill = box.dataset['cvSkill'];
+        const job = selected();
+        if (!skill || !job) return;
+        const rest = (data.skipped[job.id] ?? []).filter(s => s !== skill);
+        data.skipped[job.id] = box.checked ? rest : [...rest, skill];
+        if (data.doc === 'letter' && untouched(job)) stale = job;
+        redraw();
+    });
 
     /** Answers are kept per language, so a Swedish sentence never lands in an English letter. */
     const answersFor = (job: Job): Answers =>

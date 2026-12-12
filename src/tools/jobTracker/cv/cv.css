@@ -279,12 +279,27 @@
         overflow-y: auto;
     }
 
+    #cv-bank-list > * {
+        flex-shrink: 0;
+    }
+
     #cv-bank-list {
         display: flex;
         flex-direction: column;
         gap: 6px;
         max-height: 60vh;
         overflow-y: auto;
+    }
+
+    .cv-bank-group > summary {
+        padding: 4px 0;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .cv-bank-group .cv-bank-item {
+        margin-top: 6px;
     }
 
     .cv-bank-item {
@@ -324,6 +339,16 @@
         margin-top: 6px;
         line-height: 1.5;
         white-space: pre-wrap;
+    }
+
+    #cv-picks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+    }
+
+    #cv-picks:empty {
+        display: none;
     }
 
     .cv-order {

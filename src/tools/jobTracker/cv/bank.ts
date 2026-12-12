@@ -6,9 +6,10 @@
 import { findSkills } from '../skills';
 import type { CvLang, Entry } from './cvDocument';
 
+export type BankKind = 'skill' | 'project' | 'course';
+
 export interface BankItem {
-    /** True for a description of a skill rather than of a project. */
-    skill: boolean;
+    kind: BankKind;
     org: string;
     period: string;
     title: Record<CvLang, string>;
@@ -18,13 +19,13 @@ export interface BankItem {
 /** One item read in one language. */
 export interface Note {
     e: Entry;
-    skill: boolean;
+    kind: BankKind;
 }
 
 const LANGS: CvLang[] = ['sv', 'en'];
 const YEARS = /^((19|20)\d{2})(\s*[–-]\s*((19|20)\d{2}|nu|now))?$/i;
 /** "Web development:" heads a block even when it is not a skill this tool knows. */
-const HEADER = /^([^:]{1,30}):$/;
+const HEADER = /^([^:]{1,80}):$/;
 
 /** A short line that only names a skill, not something done with it ("Byggde API i Express"). */
 const isSkillName = (line: string): boolean =>
@@ -34,6 +35,7 @@ const isSkillName = (line: string): boolean =>
     !/^(built|wrote|\p{L}+(ed|de|te))\s/iu.test(line) &&
     findSkills(line).length > 0;
 
+/** The kind is a guess, used only where you have not said. */
 function parseNotes(pasted: string): Note[] {
     const blocks: string[][] = [[]];
     for (const raw of pasted.split('\n')) {
@@ -64,20 +66,21 @@ function parseNotes(pasted: string): Note[] {
             const period = rest.find(l => YEARS.test(l)) ?? '';
             const body = rest.filter(l => l !== period);
             return {
-                skill: !org && (head.endsWith(':') || isSkillName(title)),
+                kind: !org && (head.endsWith(':') || isSkillName(title)) ? ('skill' as const) : ('project' as const),
                 e: { title, org, place: '', period, gpa: '', text: body.join('\n') }
             };
         });
 }
 
 /** Adds pasted notes; one with a name already saved fills in that item. Returns how many were read. */
-export function addNotes(bank: BankItem[], pasted: string, lang: CvLang): number {
+export function addNotes(bank: BankItem[], pasted: string, lang: CvLang, chosen?: BankKind): number {
     const notes = parseNotes(pasted);
-    for (const { e, skill } of notes) {
+    for (const { e, kind: guessed } of notes) {
+        const kind = chosen ?? guessed;
         const name = e.title.toLowerCase();
-        let item = bank.find(i => LANGS.some(l => i.title[l].toLowerCase() === name));
+        let item = bank.find(i => i.kind === kind && LANGS.some(l => i.title[l].toLowerCase() === name));
         if (!item) {
-            item = { skill, org: e.org, period: e.period, title: { sv: '', en: '' }, text: { sv: '', en: '' } };
+            item = { kind, org: e.org, period: e.period, title: { sv: '', en: '' }, text: { sv: '', en: '' } };
             bank.push(item);
         }
         item.org ||= e.org;
@@ -95,7 +98,7 @@ export function notesFor(bank: BankItem[], lang: CvLang): Note[] {
     return bank
         .filter(i => i.text[lang].trim())
         .map(i => ({
-            skill: i.skill,
+            kind: i.kind,
             e: {
                 title: i.title[lang] || i.title[other],
                 org: i.org,
@@ -119,7 +122,8 @@ export function readBank(raw: unknown): BankItem[] {
         return raw.map(value => {
             const v = (value ?? {}) as Record<string, unknown>;
             return {
-                skill: v['skill'] === true,
+                // Entries saved before courses existed only said whether they were a skill
+                kind: v['kind'] === 'course' || v['kind'] === 'project' ? v['kind'] : v['kind'] === 'skill' || v['skill'] === true ? 'skill' : 'project',
                 org: str(v['org']),
                 period: str(v['period']),
                 title: pair(v['title']),

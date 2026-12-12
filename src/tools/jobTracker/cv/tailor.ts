@@ -4,7 +4,7 @@
  */
 import { findSkills, isSoft } from '../skills';
 import type { Job } from '../types';
-import { notesFor, type Note } from './bank';
+import { notesFor, type BankKind, type Note } from './bank';
 import type { CvData, CvLang, Entry, TextField } from './cvDocument';
 
 export const LETTER_KEYS = [
@@ -35,6 +35,8 @@ export interface Question {
 
 export interface SkillMatch {
     have: string[];
+    /** In your CV and the ad, but switched off for this job. */
+    off: string[];
     /** In the skills list, but in no job, project or course. */
     unshown: string[];
     lack: string[];
@@ -50,12 +52,15 @@ export function matchSkills(job: Job, cv: CvData): SkillMatch {
     const own = [f.skills, ...entries.map(e => `${e.title} ${e.org} ${e.text}`)].join('\n');
     const mine = new Set(findSkills(own).map(s => s.toLowerCase()));
     const asked = [...new Set([...job.must, ...job.nice, ...job.mentioned])].filter(s => !isSoft(s));
-    const have = asked.filter(s => mine.has(s.toLowerCase()));
+    const skipped = new Set(cv.skipped[job.id]);
+    const found = asked.filter(s => mine.has(s.toLowerCase()));
+    const have = found.filter(s => !skipped.has(s));
     const shown = new Set(
         findSkills(entries.map(e => `${e.title} ${e.org} ${e.text}`).join('\n')).map(s => s.toLowerCase())
     );
     return {
         have,
+        off: found.filter(s => skipped.has(s)),
         unshown: have.filter(s => !shown.has(s.toLowerCase())),
         lack: asked.filter(s => !mine.has(s.toLowerCase()))
     };
@@ -78,7 +83,7 @@ function action(bullet: string, lang: CvLang): { verb: string; rest: string; har
     const past =
         lang === 'sv'
             ? /^(\p{L}+(de|te)|skrev|höll|tog|gav|drog|fick|drev)$/iu
-            : /^(\p{L}+ed|built|wrote|led|set|ran|made|cut|won|took|drove|grew|taught)$/iu;
+            : /^(co-)?(\p{L}+ed|built|wrote|led|set|ran|made|cut|won|took|drove|grew|taught)$/iu;
     return supine || past.test(verb) ? { verb: lower(verb), rest: rest.join(' '), har: supine ? 'har ' : '' } : null;
 }
 
@@ -102,7 +107,10 @@ function finish(answer: string, stem: string, key: Question['key']): string {
 
 const noNotes = (value: string): string => value.replace(/\s*\([^)]*\)/g, '').trim();
 
-type Kind = 'work' | 'project' | 'skill';
+type Kind = 'work' | BankKind;
+
+/** Between equally relevant examples, a job says more than a project, and a project more than a course. */
+const WEIGHT: Record<Kind, number> = { work: 3, project: 2, skill: 1, course: 0 };
 
 const sameTitle = (a: string, b: string): boolean => noNotes(a).toLowerCase() === noNotes(b).toLowerCase();
 
@@ -119,7 +127,7 @@ function candidates(cv: CvData, lang: CvLang): { e: Entry; kind: Kind }[] {
                 ...same.e,
                 text: [...new Set([...same.e.text.split('\n'), ...note.e.text.split('\n')])].join('\n')
             };
-        else pool.push({ e: note.e, kind: note.skill ? 'skill' : 'project' });
+        else pool.push({ e: note.e, kind: note.kind });
     }
     return pool;
 }
@@ -143,7 +151,7 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
             .filter(Boolean);
     const all = candidates(cv, lang)
         .filter(x => x.e.text.trim() && (x.kind !== 'skill' || sentences(x.e.text).some(l => action(l, lang))))
-        .sort((a, b) => score(b.e) - score(a.e) || Number(b.kind === 'work') - Number(a.kind === 'work'));
+        .sort((a, b) => score(b.e) - score(a.e) || WEIGHT[b.kind] - WEIGHT[a.kind]);
     const relevant = all.filter(x => matches(`${x.e.title} ${x.e.org} ${x.e.text}`) > 0);
 
     const named = new Set<string>();
@@ -156,7 +164,11 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
             ? sv
                 ? `${summer ? 'under sommarjobbet' : `som ${lower(title)}`} hos ${e.org}`
                 : `${summer ? 'in my summer job' : `as ${lower(title)}`} at ${e.org}`
-            : thesis
+            : kind === 'course'
+              ? sv
+                  ? `i kursen ${title}`
+                  : `in the course ${title}`
+              : thesis
               ? sv
                   ? 'i mitt examensarbete'
                   : 'in my thesis'
@@ -164,7 +176,8 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
                 ? `i projektet ${title}`
                 : `in the project ${title}`;
         const lines = byScore(sentences(e.text), matches);
-        const first = (kind === 'skill' ? lines.find(l => action(l, lang)) : lines[0]) ?? '';
+        // Notes often open with a description; the first thing you did reads better
+        const first = (kind === 'skill' || kind === 'course' ? lines.find(l => action(l, lang)) : undefined) ?? lines[0] ?? '';
         // Each skill is pointed out once
         const used = findSkills(`${e.title} ${e.org} ${e.text}`)
             .filter(skill => wanted.has(skill) && !named.has(skill))
@@ -258,12 +271,12 @@ const clip = (value: string): string => (value.length > 150 ? `${value.slice(0, 
 
 /** The questions for one ad, each with the lines from it worth answering. */
 export function questions(job: Job, cv: CvData, lang: CvLang): Question[] {
-    const { have, lack } = matchSkills(job, cv);
+    const { have, off, lack } = matchSkills(job, cv);
     const company = job.company.trim() || 'the company';
     const sv = lang === 'sv';
     const stem = stems(company, sv);
     const about = job.about.split(/(?<=[.!?])\s+/).filter(v => v.length > 30);
-    const covered = new Set(have);
+    const covered = new Set([...have, ...off]);
     const open = [...job.requirements, ...job.merits].filter(line => !findSkills(line).some(s => covered.has(s)));
     const tips = (lines: string[]): string[] => [...new Set(lines.filter(Boolean))].slice(0, 6).map(clip);
     const where = [job.location, job.workplace, job.employment, job.hours].filter(Boolean).join(' · ');
@@ -318,8 +331,11 @@ const byScore = <T>(items: T[], score: (item: T) => number): T[] => [...items].s
  * left alone. Work experience stays newest first, which recruiters expect.
  */
 export function tailorCv(job: Job, data: CvData): TailoredCv {
+    const skipped = new Set(data.skipped[job.id]);
     const asked = new Set(
-        [...job.must, ...job.nice, ...job.mentioned].filter(s => !isSoft(s)).map(s => s.toLowerCase())
+        [...job.must, ...job.nice, ...job.mentioned]
+            .filter(s => !isSoft(s) && !skipped.has(s))
+            .map(s => s.toLowerCase())
     );
     const score = (value: string): number => findSkills(value).filter(s => asked.has(s.toLowerCase())).length;
     const changes: string[] = [];
@@ -329,17 +345,17 @@ export function tailorCv(job: Job, data: CvData): TailoredCv {
     const whole = (e: Entry): number => score(`${e.title} ${e.org} ${e.text}`);
     const notes = notesFor(data.bank, data.lang);
     const onCv = [...data.experience, ...data.projects];
-    // A relevant project from your notes takes the place of one the ad asks nothing of, so the CV stays as long
-    const extra = byScore(
-        notes.filter(n => !n.skill && whole(n.e) > 0 && !onCv.some(e => sameTitle(e.title, n.e.title))).map(n => n.e),
-        whole
-    ).slice(0, 2);
-    const weak = data.projects.filter(e => whole(e) === 0).slice(-extra.length);
-    const dropped = data.projects.length >= 4 && extra.length ? weak : [];
-    const added = data.projects.length >= 4 ? extra.slice(0, dropped.length) : extra;
-    const projects = byScore([...data.projects.filter(e => !dropped.includes(e)), ...added].map(bullets), whole);
-    added.forEach(e => changes.push(`“${e.title}” added from your notes`));
-    dropped.forEach(e => changes.push(`“${e.title}” left out, the ad asks nothing of it`));
+    // The best of the CV's and your imported projects: at least four places, never fewer than the CV already uses.
+    // Ties keep the CV's own first.
+    const imported = notes
+        .filter(n => n.kind === 'project' && whole(n.e) > 0 && !onCv.some(e => sameTitle(e.title, n.e.title)))
+        .map(n => ({ ...n.e, text: n.e.text.split(/(?<=[.!?])\s+|\n/).join('\n') }));
+    const picked = byScore([...data.projects, ...imported], whole).slice(0, Math.max(4, data.projects.length));
+    const projects = picked.map(bullets);
+    imported.filter(e => picked.includes(e)).forEach(e => changes.push(`“${e.title}” added from your imports`));
+    data.projects
+        .filter(e => !picked.includes(e))
+        .forEach(e => changes.push(`“${e.title}” left out, others match the ad better`));
     if (projects[0] && projects[0].title !== data.projects[0]?.title)
         changes.push(`“${projects[0].title}” is first among projects`);
 
