@@ -1,6 +1,6 @@
 // Turns jobs into HTML. Pure: the controller in index.ts owns state and events.
 import { escapeHtml as esc } from '../../core/dom';
-import { CITIES, suggest } from './roles';
+import { BROAD, CITIES, suggest } from './roles';
 import { groupOf, isSoft } from './skills';
 import { travelOf } from './travel';
 import { STATUSES, type Job, type Status } from './types';
@@ -107,7 +107,7 @@ export const renderPicked = (roles: string[]): string => roles.map(r => bubble('
 
 /** Titles next to what is picked, or a way in when nothing is. */
 export const renderSuggestions = (roles: string[]): string =>
-    suggest(roles)
+    [...Object.keys(BROAD).filter(b => !roles.includes(b)), ...suggest(roles)]
         .map(r => bubble('data-role', r, r, false, '+'))
         .join('');
 

@@ -363,8 +363,20 @@ function letter(data: CvData): string {
 
 export const documentBody = (data: CvData): string => header(data) + (data.doc === 'cv' ? cv(data) : letter(data));
 
-export const documentTitle = (data: CvData): string =>
-    `${data.fields.name || 'My'} - ${data.doc === 'cv' ? 'CV' : data.lang === 'sv' ? 'Personligt brev' : 'Cover letter'}`;
+/** The word people call a company by: "Agile Resources AB" is Agile, "Växjö kommun" stays whole. */
+function shortName(company: string): string {
+    const words = company.replace(/[\\/:*?"<>|,.()]/g, ' ').split(/\s+/).filter(w => w && !/^(ab|hb|as|inc|ltd|llc|gmbh|the)$/i.test(w));
+    const [first = '', second = ''] = words;
+    const paired = /^(region|svenska|nordic|stiftelsen|länsstyrelsen|first|new)$/i.test(first) || /^(kommun|län)$/i.test(second);
+    return paired && second ? `${first}_${second}` : first;
+}
+
+/** The suggested PDF file name; underscores survive uploads where spaces turn into %20. */
+export const documentTitle = (data: CvData, company: string): string =>
+    [data.fields.name.trim() || 'My', data.doc === 'cv' ? 'CV' : data.lang === 'sv' ? 'Personligt brev' : 'Cover letter', shortName(company)]
+        .filter(Boolean)
+        .join('_')
+        .replace(/\s+/g, '_');
 
 /** Advice a parser cannot give: only what needs attention is returned. */
 export function cvTips(data: CvData, pages: number): string[] {

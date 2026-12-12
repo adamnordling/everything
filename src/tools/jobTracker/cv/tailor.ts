@@ -61,14 +61,16 @@ const lower = (value: string): string =>
 
 const capital = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1);
 
-/** Splits a CV bullet into its opening past-tense verb and the rest. Null if it does not start with one. */
-function action(bullet: string, lang: CvLang): { verb: string; rest: string } | null {
+/** Splits a CV bullet into its opening verb and the rest. Null if it does not start with one. */
+function action(bullet: string, lang: CvLang): { verb: string; rest: string; har: string } | null {
     const [verb = '', ...rest] = bullet.split(' ');
+    // "Skapat", "Byggt": Swedish notes often leave out the "har" in front
+    const supine = lang === 'sv' && /^(?!resultat$)(\p{L}+(at|it)|byggt|gjort|lagt|satt)$/iu.test(verb);
     const past =
         lang === 'sv'
             ? /^(\p{L}+(de|te)|skrev|höll|tog|gav|drog|fick|drev)$/iu
             : /^(\p{L}+ed|built|wrote|led|set|ran|made|cut|won|took|drove|grew|taught)$/iu;
-    return past.test(verb) ? { verb: lower(verb), rest: rest.join(' ') } : null;
+    return supine || past.test(verb) ? { verb: lower(verb), rest: rest.join(' '), har: supine ? 'har ' : '' } : null;
 }
 
 const stems = (company: string, sv: boolean): Record<Question['key'], string> => ({
@@ -156,13 +158,13 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
         if (kind === 'skill' && done) {
             named.add(e.title);
             const rest = noNotes(done.rest);
-            return sv ? `Med ${e.title} ${done.verb} jag bland annat ${rest}.` : `With ${e.title}, I ${done.verb} ${rest}.`;
+            return sv ? `Med ${e.title} ${done.har ? 'har jag' : `${done.verb} jag`} bland annat ${done.har ? `${done.verb} ` : ''}${rest}.` : `With ${e.title}, I ${done.verb} ${rest}.`;
         }
         if (!done) return `${capital(where)}: ${first}.`;
         if (sv) {
             return skills
                 ? `${skills} använde jag ${where}, där jag ${done.verb} ${done.rest}.`
-                : `${capital(where)} ${done.verb} jag ${done.rest}.`;
+                : `${capital(where)} ${done.har ? `har jag ${done.verb}` : `${done.verb} jag`} ${done.rest}.`;
         }
         return skills
             ? `I used ${skills} ${where}, where I ${done.verb} ${done.rest}.`

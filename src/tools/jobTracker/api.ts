@@ -40,8 +40,11 @@ export async function browse(
     queries: string[][],
     page: number
 ): Promise<{ total: number; jobs: Job[]; more: boolean }> {
-    const ask = async (q: string): Promise<Rec> =>
-        obj(await getJson(`/search?limit=${String(PAGE)}&offset=${String(page * PAGE)}&q=${encodeURIComponent(q)}`));
+    const ask = async (query: string): Promise<Rec> => {
+        const [, filter = '', q = query] = /^#(\S+)\s*(.*)$/.exec(query) ?? [];
+        const params = `limit=${String(PAGE)}&offset=${String(page * PAGE)}&q=${encodeURIComponent(q)}`;
+        return obj(await getJson(`/search?${params}${filter ? `&${filter}` : ''}`));
+    };
     // Each search lists looser wordings to fall back to, used only while the stricter one finds nothing
     const answers = await Promise.all(
         queries.map(async alternatives => {

@@ -28,22 +28,25 @@ export function parseNotes(text: string): Note[] {
         const current = blocks[blocks.length - 1] as string[];
         // A new block starts after an empty line, at "Title | tools", at a skill's name and at "Skill: …"
         const prefixed = /^([^:]{1,30}):\s+(.+)$/.exec(line);
-        const starts = line.includes(' | ') || isSkillName(line) || Boolean(prefixed && isSkillName(prefixed[1] ?? ''));
+        // "Web development:" heads a block even when it is not a skill this tool knows
+        const header = /^([^:]{1,30}):$/.exec(line)?.[1];
+        const starts =
+            line.includes(' | ') || Boolean(header) || isSkillName(line) || Boolean(prefixed && isSkillName(prefixed[1] ?? ''));
         if (!line || (starts && current.length)) blocks.push([]);
         if (!line) continue;
         const target = blocks[blocks.length - 1] as string[];
         if (prefixed && isSkillName(prefixed[1] ?? '')) target.push(prefixed[1] ?? '', prefixed[2] ?? '');
-        else target.push(line);
+        else target.push(header ? `${header}:` : line);
     }
 
     return blocks
         .filter(lines => lines.length > 1)
         .map(([head = '', ...rest]) => {
-            const [title = '', org = ''] = head.split(' | ').map(v => v.trim());
+            const [title = '', org = ''] = head.replace(/:$/, '').split(' | ').map(v => v.trim());
             const period = rest.find(l => YEARS.test(l)) ?? '';
             const body = rest.filter(l => l !== period);
             return {
-                skill: !org && isSkillName(title),
+                skill: !org && (head.endsWith(':') || isSkillName(title)),
                 e: { title, org, place: '', period, gpa: '', text: body.join('\n') }
             };
         });

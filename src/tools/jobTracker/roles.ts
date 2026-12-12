@@ -166,6 +166,12 @@ const ALSO: Record<string, string[]> = {
     'Tech lead': ['teknisk ledare']
 };
 
+/** Whole Platsbanken categories, for looking without choosing a title. '#' marks a filter rather than words. */
+export const BROAD: Record<string, string> = {
+    'All IT jobs': '#occupation-field=apaJ_2ja_LuF',
+    'All software jobs': '#occupation-group=DJh5_yyF_hEM'
+};
+
 /** Places around the default one; anything else can be typed in. */
 export const CITIES: string[] = ['Växjö', 'Ljungby', 'Alvesta', 'Älmhult', 'Kalmar', 'Jönköping', 'Malmö'];
 export const DEFAULT_CITY = 'Växjö';
@@ -194,6 +200,8 @@ const GENERIC = new Set([
  * Swedish names that are not synonyms of the title are searches of their own.
  */
 export function searchTerms(role: string): string[][] {
+    const broad = BROAD[role];
+    if (broad) return [[broad]];
     const base = SWEDISH[role] ?? role;
     const words = base.split(/\s+/).filter(w => w.length > 2 && !GENERIC.has(w.toLowerCase()));
     return [[...new Set([base, ...(base.includes(' ') ? words : [])])], ...(ALSO[role] ?? []).map(t => [t])];

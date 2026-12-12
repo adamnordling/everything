@@ -231,13 +231,36 @@
         font-style: italic;
     }
 
+    .cv-bank {
+        margin: auto;
+        max-width: 640px;
+        color: var(--text-primary);
+    }
+
+    /* The shared frame sets display, which would keep a closed dialog on screen */
+    .cv-bank:not([open]) {
+        display: none;
+    }
+
+    .cv-bank::backdrop {
+        background: rgba(10, 14, 24, 0.55);
+    }
+
+    .cv-bank > * {
+        flex-shrink: 0;
+    }
+
     .cv-bank .cv-area {
-        max-height: 240px;
+        max-height: 45vh;
         overflow-y: auto;
     }
 
-    .cv-bank > :not(summary) {
-        margin-bottom: 8px;
+    #cv-bank-items {
+        padding-left: 16px;
+    }
+
+    #cv-bank-items:empty {
+        display: none;
     }
 
     .cv-ad {
@@ -348,11 +371,11 @@
         list-style: none;
     }
 
-    #cv-spell-list li {
+    .cv-spell-list li {
         display: block;
     }
 
-    #cv-spell-list .is-missing {
+    .cv-spell-list .is-missing {
         color: var(--accent-amber);
     }
 

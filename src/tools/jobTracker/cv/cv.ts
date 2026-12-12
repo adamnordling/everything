@@ -161,9 +161,25 @@ const TEMPLATE = `
                 <option value="sv">Svenska</option>
                 <option value="en">English</option>
             </select>
+            <button type="button" class="btn-action-pill" id="cv-bank-open">Import experience</button>
             <button type="button" class="btn-action-primary" id="cv-print">Download PDF</button>
         </div>
     </div>
+    <dialog class="modal-dialog cv-bank" id="cv-bank" aria-labelledby="cv-bank-title">
+        <div class="modal-header">
+            <span class="modal-title" id="cv-bank-title">Courses and experience not on your CV</span>
+            <form method="dialog"><button class="btn-text-link">Done</button></form>
+        </div>
+        <p class="cv-note">
+            Paste as much as you like: courses, projects, what you did with each skill. Start a skill with its name and
+            a colon. It is saved in this browser as you type and only used when it matches a job. Write what you could
+            talk about in an interview.
+        </p>
+        <textarea class="cv-area" data-cv-bank rows="10" aria-label="Courses and experience" placeholder="Java:&#10;Built database-backed desktop systems with JavaFX and JDBC.&#10;&#10;Web applications | Node.js, Express&#10;2022&#10;Built a real-time chat with WebSockets"></textarea>
+        <p class="cv-note" id="cv-bank-found"></p>
+        <ul class="cv-note" id="cv-bank-items"></ul>
+        <button type="button" class="btn-action-pill" id="cv-bank-translate" hidden></button>
+    </dialog>
     <div class="tool-tabs" id="cv-templates">
         ${TEMPLATES.map(t => `<button type="button" class="section-tab-btn" data-cv-template="${t.id}">${t.label}</button>`).join('')}
     </div>
@@ -181,17 +197,6 @@ const TEMPLATE = `
                 <p class="cv-note" id="cv-match"></p>
                 <button type="button" class="btn-action-pill" id="cv-example">Fill with an example</button>
             </fieldset>
-
-            <details class="cv-setup cv-bank">
-            <summary>Courses and experience not on your CV</summary>
-            <p class="cv-note">
-                Paste as much as you like: courses, projects, what you did with each skill. It is only used when it
-                matches a job. Write what you could talk about in an interview.
-            </p>
-            <textarea class="cv-area" data-cv-bank rows="8" aria-label="Courses and experience" placeholder="Web applications | Node.js, Express&#10;2022&#10;Built a real-time chat with WebSockets&#10;&#10;Python&#10;Built data structures from scratch and automated web scrapers."></textarea>
-            <p class="cv-note" id="cv-bank-found"></p>
-            <button type="button" class="btn-action-pill" id="cv-bank-translate" hidden></button>
-            </details>
 
             <details class="cv-setup" id="cv-setup" open>
             <summary>Options and your details</summary>
@@ -252,6 +257,8 @@ const TEMPLATE = `
                     why this company, and a next step. Do not repeat the CV.
                 </p>
                 ${input('closing', 'Sign-off', 'Left empty, a standard one is used')}
+                <button type="button" class="btn-action-pill" data-cv-spell>Check spelling and grammar</button>
+                <ul class="cv-spell-list" aria-live="polite"></ul>
             </fieldset>
         </div>
         </div>
@@ -261,8 +268,8 @@ const TEMPLATE = `
                 <summary id="cv-parser-summary">Parser check</summary>
                 <p class="cv-note" role="status" id="cv-parser-source"></p>
                 <ul id="cv-parser-list"></ul>
-                <button type="button" class="btn-action-pill" id="cv-spell">Check spelling</button>
-                <ul id="cv-spell-list" aria-live="polite"></ul>
+                <button type="button" class="btn-action-pill" data-cv-spell>Check spelling and grammar</button>
+                <ul class="cv-spell-list" aria-live="polite"></ul>
                 <label class="cv-row cv-note">
                     Scan a PDF instead, ours or from anywhere. It is read from the file alone and stays in this browser.
                     <input type="file" id="cv-scan" accept="application/pdf" />
@@ -353,24 +360,27 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
     });
 
     let spellingAllowed = false;
-    const spellList = req('#cv-spell-list', root);
-    const spellLines = (lines: string[], state: 'ok' | 'missing'): void => {
-        spellList.replaceChildren(...lines.map(line => el('li', `is-${state}`, line)));
-    };
-    req('#cv-spell', root).addEventListener('click', () => {
-        spellingAllowed ||= window.confirm(
-            'Send the written text of your CV (not your name or contact details) to languagetool.org to check it?'
-        );
-        if (!spellingAllowed) return;
-        spellLines(['Checking…'], 'ok');
-        void checkSpelling(data, data.lang, data.doc)
-            .then(found => {
-                if (found.length) spellLines(found, 'missing');
-                else spellLines(['✓ No mistakes found. Still let someone else read it.'], 'ok');
-            })
-            .catch(() => {
-                spellLines(['The spelling service could not be reached. Try again in a minute.'], 'missing');
-            });
+    root.querySelectorAll<HTMLButtonElement>('[data-cv-spell]').forEach(button => {
+        // Each button reports in the list right after it
+        const list = button.nextElementSibling as HTMLElement;
+        const report = (lines: string[], state: 'ok' | 'missing'): void => {
+            list.replaceChildren(...lines.map(line => el('li', `is-${state}`, line)));
+        };
+        button.addEventListener('click', () => {
+            spellingAllowed ||= window.confirm(
+                'Send the written text of your CV or letter (not your name or contact details) to languagetool.org to check it?'
+            );
+            if (!spellingAllowed) return;
+            report(['Checking…'], 'ok');
+            void checkSpelling(data, data.lang, data.doc)
+                .then(found => {
+                    if (found.length) report(found, 'missing');
+                    else report(['✓ No mistakes found. Still let someone else read it.'], 'ok');
+                })
+                .catch(() => {
+                    report(['The spelling service could not be reached. Try again in a minute.'], 'missing');
+                });
+        });
     });
 
     const draw = (): void => {
@@ -402,7 +412,9 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         renderBank();
         scanned = '';
         // Old findings would point at text that has changed
-        spellList.replaceChildren();
+        root.querySelectorAll('.cv-spell-list').forEach(list => {
+            list.replaceChildren();
+        });
         draw();
         save();
     }, 200);
@@ -490,6 +502,12 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         req('#cv-bank-found', root).textContent = notes.length
             ? `Read ${notes.length} ${notes.length === 1 ? 'item' : 'items'}. Skills found: ${skills.join(', ') || 'none'}.`
             : '';
+        req('#cv-bank-items', root).replaceChildren(
+            ...notes.map(n => {
+                const found = findSkills(`${n.e.title} ${n.e.org} ${n.e.text}`);
+                return el('li', '', found.length ? `${n.e.title}: ${found.join(', ')}` : n.e.title);
+            })
+        );
         const button = req('#cv-bank-translate', root);
         button.hidden = Boolean(data.bank[data.lang].trim()) || !data.bank[other()].trim();
         button.textContent = `Translate my ${other() === 'sv' ? 'Swedish' : 'English'} notes`;
@@ -834,11 +852,15 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         draw();
         // Browsers suggest the page title as the PDF's file name
         const previous = document.title;
-        document.title = documentTitle(data);
+        document.title = documentTitle(data, data.doc === 'letter' ? data.fields.company : (selected()?.company ?? ''));
         if (frame.contentDocument) frame.contentDocument.title = document.title;
         frame.contentWindow?.focus();
         frame.contentWindow?.print();
         document.title = previous;
+    });
+
+    req('#cv-bank-open', root).addEventListener('click', () => {
+        req<HTMLDialogElement>('#cv-bank', root).showModal();
     });
 
     req('#cv-bank-translate', root).addEventListener('click', () => {
