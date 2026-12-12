@@ -48,6 +48,12 @@ const LOCAL = {
     title: /utvecklare|ingenjör|konsult|assistent|lärare|chef|praktikant|säljare|tekniker|ansvarig|specialist|handledare|amanuens/i
 };
 
+const segments = (lines: string[]): string[] =>
+    lines
+        .flatMap(l => l.split(/\s{2,}|\|/))
+        .map(v => v.trim())
+        .filter(Boolean);
+
 const squash = (value: string): string => value.replace(/\s+/g, '').toLowerCase();
 
 function split(text: string): Record<Section, string[]> {
@@ -74,7 +80,7 @@ function split(text: string): Record<Section, string[]> {
 }
 
 /** Guesses the language of free text from its most common words. Null when there is too little to tell. */
-function language(text: string): CvLang | null {
+export function language(text: string): CvLang | null {
     const count = (pattern: RegExp): number => text.match(pattern)?.length ?? 0;
     const sv = count(/(?<!\p{L})(och|att|jag|med|för|som|inom|av|på)(?!\p{L})/giu);
     const en = count(/\b(and|the|with|of|for|to|in my|that)\b/gi);
@@ -84,6 +90,8 @@ function language(text: string): CvLang | null {
 
 export function parseCheck(text: string, data: CvData): ParsedField[] {
     const s = split(text);
+    // Contact details that share a line are read one by one
+    s.header = segments(s.header);
     const f = data.fields;
     const out: ParsedField[] = [];
     const add = (label: string, strict: boolean, value: string, fix?: string, local = false): void => {
@@ -268,8 +276,7 @@ export function readResume(text: string): ParsedField[] {
         else out.push({ label, state: 'missing', value: 'Not found', fix });
     };
 
-    // Contact details that share a line are read one by one
-    const header = s.header.flatMap(l => l.split(/\s{2,}|\|/)).map(v => v.trim()).filter(Boolean);
+    const header = segments(s.header);
     const first = (pattern: RegExp, list = header): string[] => {
         const hit = list.map(v => pattern.exec(v)?.[0]).find(Boolean);
         return hit ? [hit] : [];

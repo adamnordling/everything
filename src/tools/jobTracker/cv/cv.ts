@@ -10,14 +10,17 @@ import {
     documentBody,
     documentTitle,
     templateStyle,
+    type CvContent,
     type CvData,
+    type CvLang,
     type Entry,
     type SectionKey,
     type TextField
 } from './cvDocument';
 import { EXAMPLES } from './cvExample';
-import { parseCheck, readResume, type ParsedField } from './parser';
-import { readPdfLines } from './pdfLines';
+import { language, parseCheck, readResume, type ParsedField } from './parser';
+import { previewLines, readPdfLines } from './pdfLines';
+import { translateContent } from './translate';
 import './cv.css';
 
 const STORAGE_KEY = 'everything:cv:v1';
@@ -33,11 +36,17 @@ const SECTIONS: { key: SectionKey; label: string; title: string; org: string }[]
     { key: 'education', label: 'Education', title: 'Degree or course', org: 'School' }
 ];
 
+/** Every word of the content, in a fixed order, so two versions can be compared. */
+const contentOf = (d: CvContent): string =>
+    JSON.stringify([
+        TEXT_FIELDS.map(k => d.fields[k]),
+        ...[d.experience, d.education, d.projects].map(list => list.map(e => [e.title, e.org, e.place, e.period, e.text]))
+    ]);
+
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
 const blankEntry = (): Entry => ({ title: '', org: '', place: '', period: '', text: '' });
 
-function load(): CvData {
-    const saved = readRecord(STORAGE_KEY);
+function readContent(saved: Record<string, unknown>): CvContent {
     const rawFields = (saved['fields'] ?? {}) as Record<string, unknown>;
     const entries = (v: unknown): Entry[] =>
         Array.isArray(v)
@@ -54,16 +63,33 @@ function load(): CvData {
             : [blankEntry()];
 
     return {
+        fields: Object.fromEntries(TEXT_FIELDS.map(k => [k, text(rawFields[k])])) as Record<TextField, string>,
+        experience: entries(saved['experience']),
+        education: entries(saved['education']),
+        projects: entries(saved['projects'])
+    };
+}
+
+function load(): CvData {
+    const saved = readRecord(STORAGE_KEY);
+    const versions: CvData['versions'] = {};
+    const rawVersions = (saved['versions'] ?? {}) as Record<string, Record<string, unknown> | undefined>;
+    (['en', 'sv'] as const).forEach(lang => {
+        const version = rawVersions[lang];
+        if (!version) return;
+        const content = readContent((version['content'] ?? {}) as Record<string, unknown>);
+        versions[lang] = { content, source: text(version['source']) };
+    });
+
+    return {
+        ...readContent(saved),
+        versions,
         doc: saved['doc'] === 'letter' ? 'letter' : 'cv',
         lang: saved['lang'] === 'en' ? 'en' : 'sv',
         template: TEMPLATES.find(t => t.id === saved['template'])?.id ?? 'modern',
         font: text(saved['font']),
         order: saved['order'] === 'experience' ? 'experience' : 'education',
         compact: saved['compact'] === true,
-        fields: Object.fromEntries(TEXT_FIELDS.map(k => [k, text(rawFields[k])])) as Record<TextField, string>,
-        experience: entries(saved['experience']),
-        education: entries(saved['education']),
-        projects: entries(saved['projects']),
         showPhoto: saved['showPhoto'] === true,
         photo: text(saved['photo']),
         showQr: saved['showQr'] === true,
@@ -247,7 +273,7 @@ export function mountCv(root: HTMLElement): void {
         const body = frame.contentDocument?.body;
         if (scanned || !body) return;
         const pages = Math.max(1, Math.ceil((body.scrollHeight - PAGE_PADDING) / PAGE_CONTENT));
-        showResults(parseCheck(body.innerText, data), cvTips(data, pages));
+        showResults(parseCheck(previewLines(body), data), cvTips(data, pages));
     };
 
     const scan = req<HTMLInputElement>('#cv-scan', root);
@@ -431,9 +457,77 @@ export function mountCv(root: HTMLElement): void {
     const lang = req<HTMLSelectElement>('#cv-lang', root);
     lang.value = data.lang;
     lang.addEventListener('change', () => {
-        data.lang = lang.value === 'en' ? 'en' : 'sv';
-        redraw();
+        void switchLanguage(lang.value === 'en' ? 'en' : 'sv');
     });
+
+    const apply = (content: CvContent): void => {
+        Object.assign(data, structuredClone(content));
+        fillFields();
+        renderSections();
+    };
+    const say = (message: string): void => {
+        req('#cv-status', root).textContent = message;
+    };
+
+    async function switchLanguage(next: CvLang): Promise<void> {
+        const from = data.lang;
+        if (next === from) return;
+        const names = { en: 'English', sv: 'Swedish' };
+        const current = contentOf(data);
+        const mine = structuredClone({
+            fields: data.fields,
+            experience: data.experience,
+            education: data.education,
+            projects: data.projects
+        });
+        data.lang = next;
+
+        if (current === contentOf(EXAMPLES[from])) {
+            apply(EXAMPLES[next]);
+            redraw();
+            return;
+        }
+
+        const saved = data.versions[next];
+        // Saved text is reused unless this side changed and you ask for a new translation
+        const again =
+            saved &&
+            saved.source !== current &&
+            window.confirm(
+                `You changed the ${names[from]} text. Translate it again? This replaces your saved ${names[next]} text. Cancel keeps it.`
+            );
+        if (saved && !again) {
+            data.versions[from] = { content: mine, source: contentOf(saved.content) };
+            apply(saved.content);
+            say(`Showing your saved ${names[next]} text.`);
+            redraw();
+            return;
+        }
+
+        redraw();
+        // Text already written in the chosen language only needs the new headings
+        const written = [data.fields.summary, data.fields.body, ...[...data.experience, ...data.projects].map(e => e.text)];
+        if (language(written.join(' ')) === next) return;
+        lang.disabled = true;
+        say('Translating…');
+        const translated = await translateContent(mine, from, next, () =>
+            window.confirm(
+                'This browser cannot translate on your device. Send your CV text (not your name or contact details) to MyMemory to translate it? Cancel changes the headings only.'
+            )
+        ).catch(() => null);
+        lang.disabled = false;
+
+        if (!translated || contentOf(data) !== current) {
+            // Switching back still returns the text as it was
+            data.versions[from] = { content: mine, source: current };
+            say('Only the headings changed; your text was not translated.');
+            return;
+        }
+        data.versions[from] = { content: mine, source: contentOf(translated) };
+        apply(translated);
+        say(`Translated by machine, so read it through. Your ${names[from]} text is saved: switch back to get it.`);
+        redraw();
+    }
 
     req('#cv-print', root).addEventListener('click', () => {
         draw();
@@ -490,7 +584,10 @@ export function mountCv(root: HTMLElement): void {
 
     frame.addEventListener('load', () => {
         // Web fonts change the page height when they arrive
-        frame.contentDocument?.fonts.addEventListener('loadingdone', fit);
+        frame.contentDocument?.fonts.addEventListener('loadingdone', () => {
+            fit();
+            runParser();
+        });
         draw();
     });
     frame.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${FONT_STYLESHEET}"><style>${DOCUMENT_CSS}</style></head><body></body></html>`;

@@ -117,7 +117,22 @@ export const TEXT_FIELDS = [
 
 export type TextField = (typeof TEXT_FIELDS)[number];
 
-export interface CvData {
+/** The part of a CV that is written in one language. */
+export interface CvContent {
+    fields: Record<TextField, string>;
+    experience: Entry[];
+    education: Entry[];
+    projects: Entry[];
+}
+
+/** `source` marks the other language's text this one was last paired with. */
+export interface CvVersion {
+    content: CvContent;
+    source: string;
+}
+
+export interface CvData extends CvContent {
+    versions: Partial<Record<CvLang, CvVersion>>;
     doc: DocKind;
     lang: CvLang;
     template: TemplateId;
@@ -125,10 +140,6 @@ export interface CvData {
     font: string;
     order: SectionOrder;
     compact: boolean;
-    fields: Record<TextField, string>;
-    experience: Entry[];
-    education: Entry[];
-    projects: Entry[];
     showPhoto: boolean;
     /** A small JPEG data URL. */
     photo: string;
