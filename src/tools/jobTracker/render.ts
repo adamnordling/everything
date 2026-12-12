@@ -459,10 +459,31 @@ function companyCard(name: string, jobs: Job[], known: Set<string>, open: boolea
     return `<details class="jt-company" data-company="${esc(name)}"${open ? ' open' : ''}>
         <summary><strong>${esc(name)}</strong><small>${esc([all(j => j.location), `${String(jobs.length)} saved ${jobs.length === 1 ? 'job' : 'jobs'}`].filter(Boolean).join(' · '))}</small></summary>
         <dl class="jt-facts">
-            ${fact('Contact', all(j => j.contact))}${fact('Where', all(j => j.location))}
-            ${fact('Workplace', all(j => j.workplace))}${fact('Office or driving', distinct(jobs.map(j => travelOf(j).label)).join(' · '))}
-            ${fact('Employment', all(j => j.employment))}${fact('Pay', all(j => j.pay))}
-            ${fact('Size', all(j => j.companySize))}${fact('Org. number', all(j => j.orgNumber))}
+            ${fact(
+                'Contact',
+                all(j => j.contact)
+            )}${fact(
+                'Where',
+                all(j => j.location)
+            )}
+            ${fact(
+                'Workplace',
+                all(j => j.workplace)
+            )}${fact('Office or driving', distinct(jobs.map(j => travelOf(j).label)).join(' · '))}
+            ${fact(
+                'Employment',
+                all(j => j.employment)
+            )}${fact(
+                'Pay',
+                all(j => j.pay)
+            )}
+            ${fact(
+                'Size',
+                all(j => j.companySize)
+            )}${fact(
+                'Org. number',
+                all(j => j.orgNumber)
+            )}
         </dl>
         <section class="jt-block"><h4>About them</h4>${about ? `<p class="jt-summary">${esc(about)}</p>` : '<p class="jt-note">No company section in the ad. Try the links.</p>'}
             ${perks.length ? `<h4>What they offer</h4>${list(perks)}` : ''}
@@ -475,7 +496,9 @@ function companyCard(name: string, jobs: Job[], known: Set<string>, open: boolea
 export function renderCompanies(jobs: Job[], known: Set<string>, q: string, open: Set<string>): string {
     const wanted = q.trim().toLowerCase();
     const shown = companiesOf(jobs).filter(
-        c => !wanted || [c.name, ...c.jobs.flatMap(j => [j.location, j.title, j.contact])].join(' ').toLowerCase().includes(wanted)
+        c =>
+            !wanted ||
+            [c.name, ...c.jobs.flatMap(j => [j.location, j.title, j.contact])].join(' ').toLowerCase().includes(wanted)
     );
     if (!shown.length) {
         return `<p class="jt-empty">${jobs.length ? 'No company matches.' : 'Save a job and its company shows up here.'}</p>`;

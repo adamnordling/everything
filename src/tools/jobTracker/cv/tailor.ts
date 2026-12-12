@@ -160,7 +160,7 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
                     .trim()
             )
             .filter(Boolean);
-    const all = [...cv.experience.map(e => ({ e, kind: 'work' })), ...sources(cv, lang)]
+    const all = [...cv.experience.map(e => ({ e, kind: 'work' as const })), ...sources(cv, lang)]
         .filter(x => x.e.text.trim() && (x.kind !== 'skill' || sentences(x.e.text).some(l => action(l, lang))))
         .sort((a, b) => score(b.e) - score(a.e) || WEIGHT[b.kind] - WEIGHT[a.kind]);
     const main = all.filter(x => x.kind === 'work' || x.kind === 'project');

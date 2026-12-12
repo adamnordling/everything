@@ -131,7 +131,9 @@ export function initJobTracker(view: HTMLElement): void {
     const open = new Set<string>();
     const savedTab = stored['tab'];
     let tab: Tab =
-        savedTab === 'cv' || ((savedTab === 'mine' || savedTab === 'skills' || savedTab === 'companies') && jobs.length) ? savedTab : 'find';
+        savedTab === 'cv' || ((savedTab === 'mine' || savedTab === 'skills' || savedTab === 'companies') && jobs.length)
+            ? savedTab
+            : 'find';
     let cvPane: ReturnType<typeof mountCv> | null = null;
     const sk: SkillView = { scope: 'active', group: 'all', q: '', missing: false };
     let filter = text(stored['filter']) || 'all';
