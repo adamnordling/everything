@@ -226,7 +226,7 @@
     .jt-saved {
         margin-left: 8px;
         color: var(--accent-mint);
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
         font-weight: 500;
     }
 

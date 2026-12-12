@@ -100,7 +100,10 @@ function headingOf(raw: string): Section | null {
 
 /** Rhetorical openers and calls to action: nothing to learn from them. */
 const isFiller = (t: string): boolean =>
-    t.length < 18 || /\?$/.test(t) || (/!$/.test(t) && t.length < 70) || /^(?:let(?:'|’)s talk|välkommen|welcome|apply now|ansök nu)/i.test(t);
+    t.length < 18 ||
+    /\?$/.test(t) ||
+    (/!$/.test(t) && t.length < 70) ||
+    /^(?:let(?:'|’)s talk|välkommen|welcome|apply now|ansök nu)/i.test(t);
 
 /** Says the point is nice to have rather than needed. */
 const PLUS = /\b(?:plus|bonus|asset|advantage)\b|meriterande|fördel|önskvärt|ett plus/i;
@@ -111,7 +114,9 @@ function toItems(lines: string[]): string[] {
         .flatMap(l => {
             const text = l.replace(BULLET, '').trim();
             // "Fluent in English; Swedish is a plus" is two points, one needed and one not
-            return (text.length > 200 ? text.split(/(?<=[.!?])\s+(?=[A-ZÅÄÖ])/) : [text]).flatMap(t => t.split(/;\s+(?=[A-ZÅÄÖ])/));
+            return (text.length > 200 ? text.split(/(?<=[.!?])\s+(?=[A-ZÅÄÖ])/) : [text]).flatMap(t =>
+                t.split(/;\s+(?=[A-ZÅÄÖ])/)
+            );
         })
         .map(t => t.trim().slice(0, 260))
         .filter(t => t.length >= 3)
@@ -141,10 +146,39 @@ function firstSentences(text: string, max: number): string {
 }
 
 const MONTHS: Record<string, number> = {
-    januari: 1, jan: 1, january: 1, februari: 2, feb: 2, february: 2, mars: 3, mar: 3, march: 3,
-    april: 4, apr: 4, maj: 5, may: 5, juni: 6, jun: 6, june: 6, juli: 7, jul: 7, july: 7,
-    augusti: 8, aug: 8, august: 8, september: 9, sep: 9, sept: 9, oktober: 10, okt: 10, october: 10, oct: 10,
-    november: 11, nov: 11, december: 12, dec: 12
+    januari: 1,
+    jan: 1,
+    january: 1,
+    februari: 2,
+    feb: 2,
+    february: 2,
+    mars: 3,
+    mar: 3,
+    march: 3,
+    april: 4,
+    apr: 4,
+    maj: 5,
+    may: 5,
+    juni: 6,
+    jun: 6,
+    june: 6,
+    juli: 7,
+    jul: 7,
+    july: 7,
+    augusti: 8,
+    aug: 8,
+    august: 8,
+    september: 9,
+    sep: 9,
+    sept: 9,
+    oktober: 10,
+    okt: 10,
+    october: 10,
+    oct: 10,
+    november: 11,
+    nov: 11,
+    december: 12,
+    dec: 12
 };
 
 const pad = (n: number): string => String(n).padStart(2, '0');
@@ -177,10 +211,14 @@ function payOf(text: string): string {
     const vague = lines.find(
         l =>
             l.length < 200 &&
-            /(fast månadslön|månadslön|rörlig lön|lön enligt|lönesättning|salary|competitive|konkurrenskraftig)/i.test(l)
+            /(fast månadslön|månadslön|rörlig lön|lön enligt|lönesättning|salary|competitive|konkurrenskraftig)/i.test(
+                l
+            )
     );
     // The sentence that talks about pay, not the whole line it sits in
-    return vague ? clip(vague.split(/(?<=[.!?])\s+/).find(s => /(lön|salary|competitive|konkurrenskraftig)/i.test(s)) ?? vague) : '';
+    return vague
+        ? clip(vague.split(/(?<=[.!?])\s+/).find(s => /(lön|salary|competitive|konkurrenskraftig)/i.test(s)) ?? vague)
+        : '';
 }
 
 function experienceOf(text: string, title: string): string {
@@ -204,7 +242,10 @@ const EDUCATION: Array<[RegExp, string]> = [
     [/masterexamen|master(?:'|’)s|\bmaster\b/i, 'Master’s'],
     [/kandidatexamen|bachelor/i, 'Bachelor’s'],
     [/yrkeshögskola|YH-?utbildning/i, 'Vocational (YH)'],
-    [/högskoleexamen|högskoleutbildning|eftergymnasial|universitetsexamen|university degree|\bdegree\b/i, 'University degree'],
+    [
+        /högskoleexamen|högskoleutbildning|eftergymnasial|universitetsexamen|university degree|\bdegree\b/i,
+        'University degree'
+    ],
     [/gymnasie/i, 'Upper secondary'],
     [/doktor|\bphd\b/i, 'PhD']
 ];
@@ -228,11 +269,19 @@ function languagesOf(text: string): string[] {
     const found: string[] = [];
     for (const [name, pattern] of SPOKEN) {
         const clauses = [...text.matchAll(pattern)].map(m => {
-            const start = Math.max(text.lastIndexOf('.', m.index), text.lastIndexOf(';', m.index), text.lastIndexOf('\n', m.index));
+            const start = Math.max(
+                text.lastIndexOf('.', m.index),
+                text.lastIndexOf(';', m.index),
+                text.lastIndexOf('\n', m.index)
+            );
             const ends = ['.', ';', '\n'].map(c => text.indexOf(c, m.index)).filter(i => i >= 0);
             return text.slice(start + 1, ends.length ? Math.min(...ends) : text.length);
         });
-        const about = clauses.filter(c => /(language|tal|skrift|flytande|språk|kunskaper|fluent|fluency|proficien|speak|written|command|kommunicera)/i.test(c));
+        const about = clauses.filter(c =>
+            /(language|tal|skrift|flytande|språk|kunskaper|fluent|fluency|proficien|speak|written|command|kommunicera)/i.test(
+                c
+            )
+        );
         if (!about.length) continue;
         found.push(about.every(c => PLUS.test(c)) ? `${name} (a plus)` : name);
     }
@@ -240,22 +289,48 @@ function languagesOf(text: string): string[] {
 }
 
 const CITIES = [
-    'Stockholm', 'Göteborg', 'Malmö', 'Uppsala', 'Linköping', 'Västerås', 'Örebro', 'Norrköping', 'Jönköping', 'Lund',
-    'Umeå', 'Helsingborg', 'Karlstad', 'Sundsvall', 'Luleå', 'Gävle', 'Borås', 'Södertälje', 'Eskilstuna', 'Halmstad',
-    'Växjö', 'Kalmar', 'Kista', 'Solna', 'Sundbyberg', 'Gothenburg', 'Remote'
+    'Stockholm',
+    'Göteborg',
+    'Malmö',
+    'Uppsala',
+    'Linköping',
+    'Västerås',
+    'Örebro',
+    'Norrköping',
+    'Jönköping',
+    'Lund',
+    'Umeå',
+    'Helsingborg',
+    'Karlstad',
+    'Sundsvall',
+    'Luleå',
+    'Gävle',
+    'Borås',
+    'Södertälje',
+    'Eskilstuna',
+    'Halmstad',
+    'Växjö',
+    'Kalmar',
+    'Kista',
+    'Solna',
+    'Sundbyberg',
+    'Gothenburg',
+    'Remote'
 ];
 
 function locationOf(text: string): string {
-    const labelled = /\b(?:ort|plats|arbetsplats|location|placering|placerad|baserad i|based in|kontor i|office in)\s*[:\-–]?\s+([A-ZÅÄÖ][\p{L}-]+(?:\s[A-ZÅÄÖ][\p{L}-]+)?)/u.exec(
-        text
-    )?.[1];
+    const labelled =
+        /\b(?:ort|plats|arbetsplats|location|placering|placerad|baserad i|based in|kontor i|office in)\s*[:\-–]?\s+([A-ZÅÄÖ][\p{L}-]+(?:\s[A-ZÅÄÖ][\p{L}-]+)?)/u.exec(
+            text
+        )?.[1];
     if (labelled) return labelled;
     return CITIES.find(c => new RegExp(`\\b${c}\\b`).test(text)) ?? '';
 }
 
 function workplaceOf(text: string): string {
     if (/hybrid/i.test(text)) return 'Hybrid';
-    if (/distansarbete|helt på distans|remote|jobba hemifrån|work from home|arbeta hemifrån/i.test(text)) return 'Remote';
+    if (/distansarbete|helt på distans|remote|jobba hemifrån|work from home|arbeta hemifrån/i.test(text))
+        return 'Remote';
     if (/på plats|on-?site|på kontoret/i.test(text)) return 'On site';
     return '';
 }
@@ -263,7 +338,11 @@ function workplaceOf(text: string): string {
 function employmentOf(text: string): string {
     if (/provanställning/i.test(text)) return 'Probationary';
     if (/praktik|internship|trainee/i.test(text)) return 'Internship / trainee';
-    if (/visstid|tidsbegränsad|vikariat|temporary|fixed[- ]term|konsultuppdrag|freelance|\bcontractor\b|contract position/i.test(text))
+    if (
+        /visstid|tidsbegränsad|vikariat|temporary|fixed[- ]term|konsultuppdrag|freelance|\bcontractor\b|contract position/i.test(
+            text
+        )
+    )
         return 'Temporary / contract';
     if (/tillsvidare|permanent|fast anställning/i.test(text)) return 'Permanent';
     return '';
@@ -274,7 +353,9 @@ const hoursOf = (text: string): string =>
 
 const companySizeOf = (text: string): string => {
     const m =
-        /(\d{1,3}(?:[ ,.]\d{3})+|\d{2,})\s*\+?\s*(?:employees|team members|medarbetare|anställda|colleagues|kollegor)/i.exec(text);
+        /(\d{1,3}(?:[ ,.]\d{3})+|\d{2,})\s*\+?\s*(?:employees|team members|medarbetare|anställda|colleagues|kollegor)/i.exec(
+            text
+        );
     return m?.[1] ? `${m[1].trim()} employees` : '';
 };
 
@@ -283,7 +364,8 @@ function eitherOf(items: string[]): string[][] {
     const groups: string[][] = [];
     for (const item of items) {
         const skills = findSkills(item);
-        if (skills.length >= 2 && /\b(?:or|eller)\b/i.test(item) && !groups.some(g => g.join('|') === skills.join('|'))) groups.push(skills);
+        if (skills.length >= 2 && /\b(?:or|eller)\b/i.test(item) && !groups.some(g => g.join('|') === skills.join('|')))
+            groups.push(skills);
     }
     return groups;
 }
@@ -302,15 +384,22 @@ function metaOf(lines: string[]): Meta {
     for (const part of line.split(' · ').map(p => p.trim())) {
         if (/(personer|people|applicants|sökande|klickat|clicked|ansökt|applied)/i.test(part)) meta.interest = part;
         else if (/(sedan|\bago\b|publicerat|posted|reposted|omdelade|delade)/i.test(part)) meta.posted = part;
-        else if (!meta.location && /^[\p{L}][\p{L}\s,.-]{2,70}$/u.test(part)) meta.location = part.replace(/,\s*(?:Sverige|Sweden)$/i, '');
+        else if (!meta.location && /^[\p{L}][\p{L}\s,.-]{2,70}$/u.test(part))
+            meta.location = part.replace(/,\s*(?:Sverige|Sweden)$/i, '');
     }
     return meta;
 }
 
 /** Everything the reader can find in a pasted ad. */
 export function extractAd(input: string): Extracted {
-    const all = input.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').trim();
-    const lines = all.split('\n').map(l => l.trim()).filter(l => l && !CHROME.test(l));
+    const all = input
+        .replace(/\r\n?/g, '\n')
+        .replace(/[ \t]+/g, ' ')
+        .trim();
+    const lines = all
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l && !CHROME.test(l));
 
     // LinkedIn puts the title, place and a few chips above "Om jobbet"; the ad itself follows
     const start = lines.findIndex(l => AD_START.test(l));
@@ -349,12 +438,16 @@ export function extractAd(input: string): Extracted {
     const metaAt = head.findIndex(l => l.includes(' · '));
     const firstLine = (metaAt > 0 ? head[metaAt - 1] : head[0]) ?? body[0] ?? '';
     const headCompany = metaAt > 1 && (head[metaAt - 2] ?? '').length <= 60 ? (head[metaAt - 2] ?? '') : '';
-    const title = firstLine.length <= 90 && !/[.!?]$/.test(firstLine) && !headingOf(firstLine) ? firstLine.replace(/^[#*\s]+/, '') : '';
+    const title =
+        firstLine.length <= 90 && !/[.!?]$/.test(firstLine) && !headingOf(firstLine)
+            ? firstLine.replace(/^[#*\s]+/, '')
+            : '';
 
     const aboutText = sections.about.filter(l => !/\|\s*(?:https?:\/\/)?www\./i.test(l)).join(' ');
     const www = [...all.matchAll(/(?:https?:\/\/)?(www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi)].pop()?.[1];
     const company =
-        /(?:^|\n)\s*(?:företag|company|arbetsgivare|employer)\s*[:\-–]\s*(.+)/i.exec(all)?.[1]?.trim().slice(0, 80) ?? (headCompany || aboutName);
+        /(?:^|\n)\s*(?:företag|company|arbetsgivare|employer)\s*[:\-–]\s*(.+)/i.exec(all)?.[1]?.trim().slice(0, 80) ??
+        (headCompany || aboutName);
 
     return {
         title,
@@ -370,7 +463,9 @@ export function extractAd(input: string): Extracted {
         interest: meta.interest,
         pay: payOf(bodyText),
         experience: experienceOf(bodyText, title),
-        education: [...new Set(EDUCATION.filter(([p]) => p.test(bodyText)).map(([, label]) => label))].slice(0, 2).join(', '),
+        education: [...new Set(EDUCATION.filter(([p]) => p.test(bodyText)).map(([, label]) => label))]
+            .slice(0, 2)
+            .join(', '),
         languages: languagesOf(bodyText),
         licence: /B-?körkort|körkort|driving licen[cs]e/i.test(bodyText) ? 'Driving licence' : '',
         must,
@@ -380,7 +475,9 @@ export function extractAd(input: string): Extracted {
         requirements,
         merits,
         duties: dutiesOf(sections.duties),
-        perks: toItems(sections.perks).filter(t => !isFiller(t) && !/^(?:anställningsform|omfattning|tillträde|lön|contract|employment type)\s*:/i.test(t)),
+        perks: toItems(sections.perks).filter(
+            t => !isFiller(t) && !/^(?:anställningsform|omfattning|tillträde|lön|contract|employment type)\s*:/i.test(t)
+        ),
         about: firstSentences(aboutText, 420),
         orgNumber: /\b\d{6}-\d{4}\b/.exec(bodyText)?.[0] ?? ''
     };

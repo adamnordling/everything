@@ -30,24 +30,24 @@
             </div>
             <details class="sf-many">
                 <summary>Add many at once</summary>
-            <div class="sf-input-wrap" id="sf-input-wrap">
-                <textarea
-                    id="sf-input"
-                    rows="5"
-                    spellcheck="false"
-                    aria-label="Songs you like"
-                    placeholder="One per line, for example:&#10;Frank Ocean - Nights&#10;Blinding Lights by The Weeknd&#10;https://www.youtube.com/watch?v=…"
-                ></textarea>
-            </div>
-            <div class="sf-actions">
-                <button type="button" class="btn-action-pill" id="sf-add">Add all</button>
-                <button type="button" class="btn-action-pill" id="sf-pick">Import file</button>
-                <input type="file" id="sf-file" accept=".csv,.json,.txt" hidden />
-            </div>
-            <p class="sf-help">
-                One per line. Names, YouTube song links and Spotify song links work. For a whole playlist, import its
-                CSV export or your Spotify streaming-history file. Ctrl+Enter adds.
-            </p>
+                <div class="sf-input-wrap" id="sf-input-wrap">
+                    <textarea
+                        id="sf-input"
+                        rows="5"
+                        spellcheck="false"
+                        aria-label="Songs you like"
+                        placeholder="One per line, for example:&#10;Frank Ocean - Nights&#10;Blinding Lights by The Weeknd&#10;https://www.youtube.com/watch?v=…"
+                    ></textarea>
+                </div>
+                <div class="sf-actions">
+                    <button type="button" class="btn-action-pill" id="sf-add">Add all</button>
+                    <button type="button" class="btn-action-pill" id="sf-pick">Import file</button>
+                    <input type="file" id="sf-file" accept=".csv,.json,.txt" hidden />
+                </div>
+                <p class="sf-help">
+                    One per line. Names, YouTube song links and Spotify song links work. For a whole playlist, import
+                    its CSV export or your Spotify streaming-history file. Ctrl+Enter adds.
+                </p>
             </details>
             <p class="sf-status" id="sf-status" role="status"></p>
             <ul class="sf-seeds" id="sf-seeds"></ul>
@@ -70,8 +70,8 @@
                 </p>
             </div>
             <p class="sf-help">
-                Song names are sent to ListenBrainz (a public music database) to find matches. Nothing else leaves
-                your browser.
+                Song names are sent to ListenBrainz (a public music database) to find matches. Nothing else leaves your
+                browser.
             </p>
         </section>
 

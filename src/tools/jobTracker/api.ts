@@ -15,7 +15,10 @@ const labels = (value: unknown): string[] => (Array.isArray(value) ? value.map(l
 const unique = (items: string[]): string[] => [...new Set(items)];
 
 async function getJson(path: string): Promise<unknown> {
-    const res = await fetch(`${BASE}${path}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+    const res = await fetch(`${BASE}${path}`, {
+        headers: { accept: 'application/json' },
+        signal: AbortSignal.timeout(15000)
+    });
     if (res.status === 404) throw new Error('That ad is no longer on Platsbanken. Ads are removed when they close.');
     if (!res.ok) throw new Error(`Platsbanken did not answer (${String(res.status)}).`);
     return res.json();
@@ -33,8 +36,12 @@ export const PAGE = 25;
  * One page of ads for several searches at once ("software developer Växjö", "cloud engineer Växjö"), newest first.
  * The search has no "or", and it reads place names out of the text, so each title and place pair is its own search.
  */
-export async function browse(queries: string[][], page: number): Promise<{ total: number; jobs: Job[]; more: boolean }> {
-    const ask = async (q: string): Promise<Rec> => obj(await getJson(`/search?limit=${String(PAGE)}&offset=${String(page * PAGE)}&q=${encodeURIComponent(q)}`));
+export async function browse(
+    queries: string[][],
+    page: number
+): Promise<{ total: number; jobs: Job[]; more: boolean }> {
+    const ask = async (q: string): Promise<Rec> =>
+        obj(await getJson(`/search?limit=${String(PAGE)}&offset=${String(page * PAGE)}&q=${encodeURIComponent(q)}`));
     // Each search lists looser wordings to fall back to, used only while the stricter one finds nothing
     const answers = await Promise.all(
         queries.map(async alternatives => {
@@ -72,15 +79,25 @@ function fromAd(ad: Rec): Job {
     const id = str(ad['id']);
 
     const must = unique([...canon(labels(obj(ad['must_have'])['skills'])), ...read.must]);
-    const nice = unique([...canon(labels(obj(ad['nice_to_have'])['skills'])), ...read.nice]).filter(s => !must.includes(s));
+    const nice = unique([...canon(labels(obj(ad['nice_to_have'])['skills'])), ...read.nice]).filter(
+        s => !must.includes(s)
+    );
     const mentioned = read.mentioned.filter(s => !must.includes(s) && !nice.includes(s));
 
     const scope = obj(ad['scope_of_work']);
-    const hours = [label(ad['working_hours_type']), scope['min'] !== undefined && scope['min'] !== 100 ? `${String(scope['min'])}–${String(scope['max'])}%` : '']
+    const hours = [
+        label(ad['working_hours_type']),
+        typeof scope['min'] === 'number' && scope['min'] !== 100
+            ? `${String(scope['min'])}–${String(scope['max'])}%`
+            : ''
+    ]
         .filter(Boolean)
         .join(' ');
     const licence = labels(ad['driving_license']);
-    const pay = str(ad['salary_description']) || read.pay || (label(ad['salary_type']) ? `${label(ad['salary_type'])} (amount not stated)` : '');
+    const pay =
+        str(ad['salary_description']) ||
+        read.pay ||
+        (label(ad['salary_type']) ? `${label(ad['salary_type'])} (amount not stated)` : '');
     const place = str(address['city']) || str(address['municipality']);
 
     return {
@@ -92,21 +109,34 @@ function fromAd(ad: Rec): Job {
         notes: '',
         title: str(ad['headline']) || read.title,
         company: str(employer['name']),
-        location: [place, str(address['region'])].filter((p, i, all) => p && all.indexOf(p) === i).join(', ') || read.location,
+        location:
+            [place, str(address['region'])].filter((p, i, all) => p && all.indexOf(p) === i).join(', ') ||
+            read.location,
         workplace: label(ad['workplace_model']) || read.workplace,
-        employment: [label(ad['employment_type']), label(ad['duration'])].filter(Boolean).join(' · ') || read.employment,
+        employment:
+            [label(ad['employment_type']), label(ad['duration'])].filter(Boolean).join(' · ') || read.employment,
         hours: hours || read.hours,
         deadline: str(ad['application_deadline']).slice(0, 10) || read.deadline,
         url: str(ad['webpage_url']) || `https://arbetsformedlingen.se/platsbanken/annonser/${id}`,
         applyUrl: str(obj(ad['application_details'])['url']),
         pay,
         experience: read.experience || (ad['experience_required'] === true ? 'Experience required' : ''),
-        education: unique([...labels(obj(ad['must_have'])['education_level']), ...labels(obj(ad['must_have'])['education'])]).join(', ') || read.education,
+        education:
+            unique([
+                ...labels(obj(ad['must_have'])['education_level']),
+                ...labels(obj(ad['must_have'])['education'])
+            ]).join(', ') || read.education,
         languages: unique([...labels(obj(ad['must_have'])['languages']), ...read.languages]),
-        licence:
-            [licence.length ? `Driving licence ${licence.join(', ')}` : ad['driving_license_required'] === true ? 'Driving licence' : read.licence, ad['access_to_own_car'] === true ? 'Own car' : '']
-                .filter(Boolean)
-                .join(', '),
+        licence: [
+            licence.length
+                ? `Driving licence ${licence.join(', ')}`
+                : ad['driving_license_required'] === true
+                  ? 'Driving licence'
+                  : read.licence,
+            ad['access_to_own_car'] === true ? 'Own car' : ''
+        ]
+            .filter(Boolean)
+            .join(', '),
         must,
         nice,
         mentioned,

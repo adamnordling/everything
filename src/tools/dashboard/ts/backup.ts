@@ -157,7 +157,8 @@ export function initBackup(): void {
         const payload = buildPayload();
         let text: string;
         if (Object.keys(payload).length === 0) {
-            text = mode === 'import' && !loaded ? 'Choose a backup file or paste one to preview it.' : 'Nothing selected.';
+            text =
+                mode === 'import' && !loaded ? 'Choose a backup file or paste one to preview it.' : 'Nothing selected.';
         } else {
             const display: Record<string, unknown> = {};
             for (const [k, v] of Object.entries(payload)) {
@@ -262,16 +263,22 @@ export function initBackup(): void {
             setStatus(msg, true);
             refresh();
         };
-        if (text.length > MAX_BACKUP_BYTES) { fail('That backup is too large (max 5 MB).'); return; }
+        if (text.length > MAX_BACKUP_BYTES) {
+            fail('That backup is too large (max 5 MB).');
+            return;
+        }
 
         let parsed: unknown;
         try {
             parsed = JSON.parse(text);
         } catch (error) {
-            fail(`This is not valid JSON${error instanceof SyntaxError ? `: ${error.message}` : ''}.`); return;
+            fail(`This is not valid JSON${error instanceof SyntaxError ? `: ${error.message}` : ''}.`);
+            return;
         }
-        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))
-            { fail('A backup is a JSON object of settings, like the file Export downloads. This is something else.'); return; }
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+            fail('A backup is a JSON object of settings, like the file Export downloads. This is something else.');
+            return;
+        }
 
         const known = new Set(GROUPS.flatMap(g => g.keys));
         const valid: Record<string, string> = {};
@@ -289,13 +296,19 @@ export function initBackup(): void {
             else skipped++;
         }
 
-        if (Object.keys(valid).length === 0)
-            { fail(`No restorable data found${skipped ? `: all ${String(skipped)} entries are unknown or damaged` : ''}.`); return; }
+        if (Object.keys(valid).length === 0) {
+            fail(
+                `No restorable data found${skipped ? `: all ${String(skipped)} entries are unknown or damaged` : ''}.`
+            );
+            return;
+        }
 
         loaded = valid;
         fileName.textContent = source;
         boxes.forEach(b => (b.checked = true));
-        setStatus(skipped ? `Skipped ${String(skipped)} entries that this app doesn’t recognise or that are damaged.` : '');
+        setStatus(
+            skipped ? `Skipped ${String(skipped)} entries that this app doesn’t recognise or that are damaged.` : ''
+        );
         refresh();
     };
 

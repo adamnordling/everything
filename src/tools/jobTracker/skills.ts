@@ -1,7 +1,16 @@
 // What the reader can recognise in an ad. A leading "=" makes an alias case-sensitive, for words that are
 // also ordinary English or Swedish ("REST", "Spring", "Rust").
 
-export type Group = 'Languages' | 'Frontend' | 'Backend' | 'Data & AI' | 'Cloud & DevOps' | 'Tools' | 'Testing' | 'Practices' | 'Soft skills';
+export type Group =
+    | 'Languages'
+    | 'Frontend'
+    | 'Backend'
+    | 'Data & AI'
+    | 'Cloud & DevOps'
+    | 'Tools'
+    | 'Testing'
+    | 'Practices'
+    | 'Soft skills';
 
 type Entry = string | [name: string, ...aliases: string[]];
 
@@ -190,9 +199,27 @@ const RAW: Array<[Group, Entry[]]> = [
     [
         'Soft skills',
         [
-            ['Teamwork', 'samarbete', 'samarbetsvillig', 'samarbetsförmåga', 'team player', 'teamwork', 'lagspelare', 'collaboration', 'collaborative'],
+            [
+                'Teamwork',
+                'samarbete',
+                'samarbetsvillig',
+                'samarbetsförmåga',
+                'team player',
+                'teamwork',
+                'lagspelare',
+                'collaboration',
+                'collaborative'
+            ],
             ['Communication', 'kommunikativ', 'kommunikationsförmåga', 'communication skills', 'kommunicera'],
-            ['Problem solving', 'problemlösning', 'problemlösare', 'lösningsorienterad', 'problem solving', 'problem-solving', 'analytisk'],
+            [
+                'Problem solving',
+                'problemlösning',
+                'problemlösare',
+                'lösningsorienterad',
+                'problem solving',
+                'problem-solving',
+                'analytisk'
+            ],
             ['Ownership', 'ansvarstagande', 'självgående', 'drivande', 'ownership', 'proaktiv', 'självständig'],
             ['Customer focus', 'kundfokus', 'kundorienterad', 'serviceinriktad', 'customer focus'],
             ['Leadership', 'ledarskap', 'leadership', 'coachande', 'mentor', 'mentoring', 'mentorskap'],
@@ -211,7 +238,7 @@ const compile = (aliases: string[]): RegExp | null =>
 
 const SKILLS: Skill[] = RAW.flatMap(([group, entries]) =>
     entries.map(entry => {
-        const [name = '', ...aliases] = typeof entry === 'string' ? [entry, entry] : entry;
+        const [name, ...aliases] = typeof entry === 'string' ? [entry, entry] : entry;
         const all = aliases.length ? aliases : [name];
         const ci = compile(all.filter(a => !a.startsWith('=')));
         const cs = compile(all.filter(a => a.startsWith('=')).map(a => a.slice(1)));

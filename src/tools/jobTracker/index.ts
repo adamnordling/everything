@@ -3,7 +3,17 @@ import { readJson, readRecord, readText, writeJson, writeText } from '../../core
 import { MAX_TEXT, adId, browse, fetchAd } from './api';
 import { extractAd } from './extract';
 import './jobTracker.css';
-import { type SkillView, renderCounts, renderDetail, renderFeed, renderPicked, renderPlaces, renderSkills, renderSuggestions, renderTable } from './render';
+import {
+    type SkillView,
+    renderCounts,
+    renderDetail,
+    renderFeed,
+    renderPicked,
+    renderPlaces,
+    renderSkills,
+    renderSuggestions,
+    renderTable
+} from './render';
 import { DEFAULT_CITY, DEFAULT_ROLES, searchTerms } from './roles';
 import { SAMPLE_AD } from './sample';
 import { findSkills } from './skills';
@@ -16,10 +26,42 @@ const MAX_JOBS = 300;
 type Tab = 'find' | 'mine' | 'skills';
 
 const blank = (): Job => ({
-    id: '', source: 'pasted', added: Date.now(), status: 'saved', history: [{ status: 'saved', date: today() }], notes: '',
-    title: '', company: '', location: '', workplace: '', employment: '', hours: '', deadline: '', url: '', applyUrl: '', pay: '',
-    experience: '', education: '', languages: [], licence: '', must: [], nice: [], mentioned: [], either: [], requirements: [],
-    merits: [], duties: [], perks: [], about: '', companySize: '', posted: '', interest: '', occupation: '', orgNumber: '', companyUrl: '', text: ''
+    id: '',
+    source: 'pasted',
+    added: Date.now(),
+    status: 'saved',
+    history: [{ status: 'saved', date: today() }],
+    notes: '',
+    title: '',
+    company: '',
+    location: '',
+    workplace: '',
+    employment: '',
+    hours: '',
+    deadline: '',
+    url: '',
+    applyUrl: '',
+    pay: '',
+    experience: '',
+    education: '',
+    languages: [],
+    licence: '',
+    must: [],
+    nice: [],
+    mentioned: [],
+    either: [],
+    requirements: [],
+    merits: [],
+    duties: [],
+    perks: [],
+    about: '',
+    companySize: '',
+    posted: '',
+    interest: '',
+    occupation: '',
+    orgNumber: '',
+    companyUrl: '',
+    text: ''
 });
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -44,9 +86,18 @@ function revive(raw: unknown): Job | null {
     job.added = typeof r['added'] === 'number' ? r['added'] : Date.now();
     const steps: Step[] = (Array.isArray(r['history']) ? (r['history'] as unknown[]) : []).flatMap(s => {
         const step = (typeof s === 'object' && s !== null ? s : {}) as Record<string, unknown>;
-        return isStatus(step['status']) && text(step['date']) ? [{ status: step['status'], date: text(step['date']) }] : [];
+        return isStatus(step['status']) && text(step['date'])
+            ? [{ status: step['status'], date: text(step['date']) }]
+            : [];
     });
-    job.history = steps.length ? steps : [{ status: isStatus(r['status']) ? r['status'] : 'saved', date: new Date(job.added).toLocaleDateString('sv-SE') }];
+    job.history = steps.length
+        ? steps
+        : [
+              {
+                  status: isStatus(r['status']) ? r['status'] : 'saved',
+                  date: new Date(job.added).toLocaleDateString('sv-SE')
+              }
+          ];
     job.status = job.history[job.history.length - 1]?.status ?? 'saved';
     return job;
 }
@@ -58,11 +109,19 @@ export function initJobTracker(view: HTMLElement): void {
     const raw = readText(STORAGE_KEY);
     if (raw && readJson(STORAGE_KEY) === null) writeText(`${STORAGE_KEY}:unreadable`, raw);
     const stored = readRecord(STORAGE_KEY);
-    let jobs: Job[] = (Array.isArray(stored['jobs']) ? (stored['jobs'] as unknown[]) : []).map(revive).filter((j): j is Job => j !== null).slice(0, MAX_JOBS);
+    let jobs: Job[] = (Array.isArray(stored['jobs']) ? (stored['jobs'] as unknown[]) : [])
+        .map(revive)
+        .filter((j): j is Job => j !== null)
+        .slice(0, MAX_JOBS);
     const known = list(stored['known']);
     // Older saves kept a single title and place as text
     const profile = {
-        roles: stored['roles'] === undefined ? (stored['role'] === undefined ? [...DEFAULT_ROLES] : [text(stored['role'])].filter(Boolean)) : list(stored['roles']),
+        roles:
+            stored['roles'] === undefined
+                ? stored['role'] === undefined
+                    ? [...DEFAULT_ROLES]
+                    : [text(stored['role'])].filter(Boolean)
+                : list(stored['roles']),
         cities: stored['cities'] === undefined ? [text(stored['place']) || DEFAULT_CITY] : list(stored['cities'])
     };
     const open = new Set<string>();
@@ -91,8 +150,15 @@ export function initJobTracker(view: HTMLElement): void {
         if (writeJson(STORAGE_KEY, state)) return;
         // Storage is full: the original ad texts are the bulky part, and the sections already hold what they said
         if (writeJson(STORAGE_KEY, { ...state, jobs: jobs.map(j => ({ ...j, text: '' })) })) {
-            say('Browser storage is nearly full, so the original ad texts were left out of the save. Download a backup from the dashboard.', true);
-        } else say('Could not save: browser storage is full or blocked. Download a backup from the dashboard before closing this page.', true);
+            say(
+                'Browser storage is nearly full, so the original ad texts were left out of the save. Download a backup from the dashboard.',
+                true
+            );
+        } else
+            say(
+                'Could not save: browser storage is full or blocked. Download a backup from the dashboard before closing this page.',
+                true
+            );
     };
     const say = (t: string, isError = false): void => {
         msg.textContent = t;
@@ -110,7 +176,8 @@ export function initJobTracker(view: HTMLElement): void {
         const fromFeed = feed.find(j => j.id === id);
         return fromFeed ? { job: fromFeed, isSaved: false } : null;
     };
-    const jobFor = (t: HTMLElement): { job: Job; isSaved: boolean } | null => jobById(t.closest<HTMLElement>('.jt-detail')?.dataset['id'] ?? '');
+    const jobFor = (t: HTMLElement): { job: Job; isSaved: boolean } | null =>
+        jobById(t.closest<HTMLElement>('.jt-detail')?.dataset['id'] ?? '');
     const sameCompany = (j: Job): number => jobs.filter(o => o.company && o.company === j.company).length;
 
     function setStatus(job: Job, status: Status): void {
@@ -122,7 +189,8 @@ export function initJobTracker(view: HTMLElement): void {
     // ---- drawing ------------------------------------------------------------------------------
 
     function draw(): void {
-        for (const b of view.querySelectorAll<HTMLElement>('#jt-tabs button')) b.classList.toggle('active', b.dataset['tab'] === tab);
+        for (const b of view.querySelectorAll<HTMLElement>('#jt-tabs button'))
+            b.classList.toggle('active', b.dataset['tab'] === tab);
         for (const p of view.querySelectorAll<HTMLElement>('.jt-pane')) p.hidden = p.dataset['pane'] !== tab;
         req('#jt-mine-count', view).textContent = jobs.length ? String(jobs.length) : '';
         const set = knownSet();
@@ -154,7 +222,9 @@ export function initJobTracker(view: HTMLElement): void {
             return;
         }
 
-        const shown = jobs.filter(j => filter === 'all' || j.status === filter).sort((a, b) => lastUpdate(b).localeCompare(lastUpdate(a)) || b.added - a.added);
+        const shown = jobs
+            .filter(j => filter === 'all' || j.status === filter)
+            .sort((a, b) => lastUpdate(b).localeCompare(lastUpdate(a)) || b.added - a.added);
         req('#jt-counts', view).innerHTML = renderCounts(jobs, filter);
         req('#jt-table', view).innerHTML = renderTable(shown, jobs, open, set);
         for (const w of view.querySelectorAll<HTMLElement>('.jt-path')) w.scrollTop = w.scrollHeight;
@@ -191,7 +261,9 @@ export function initJobTracker(view: HTMLElement): void {
             if (mine !== run) return;
             if (!reset) feedPage += 1;
             const have = new Set(feed.map(j => j.id));
-            feed = [...feed, ...found.jobs.filter(j => !have.has(j.id))].sort((a, b) => b.posted.localeCompare(a.posted));
+            feed = [...feed, ...found.jobs.filter(j => !have.has(j.id))].sort((a, b) =>
+                b.posted.localeCompare(a.posted)
+            );
             feedMore = found.more;
             if (reset) feedSelected = feed[0]?.id ?? '';
         } catch (e) {

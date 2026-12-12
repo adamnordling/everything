@@ -64,10 +64,20 @@ function loadPrefs(): Prefs {
         }
     }
     const style = Object.keys(STYLES).find(k => k === saved['style']) as Style | undefined;
-    const perArtist = typeof saved['perArtist'] === 'number' ? Math.min(5, Math.max(1, Math.round(saved['perArtist']))) : 2;
-    const hidden = Array.isArray(saved['hidden']) ? saved['hidden'].filter((h): h is string => typeof h === 'string') : [];
+    const perArtist =
+        typeof saved['perArtist'] === 'number' ? Math.min(5, Math.max(1, Math.round(saved['perArtist']))) : 2;
+    const hidden = Array.isArray(saved['hidden'])
+        ? saved['hidden'].filter((h): h is string => typeof h === 'string')
+        : [];
     const niche = typeof saved['niche'] === 'number' && NICHE[saved['niche']] ? saved['niche'] : 0;
-    return { seeds: seeds.slice(0, MAX_SEEDS), style: style ?? 'all', perArtist, discovery: saved['discovery'] !== false, niche, hidden };
+    return {
+        seeds: seeds.slice(0, MAX_SEEDS),
+        style: style ?? 'all',
+        perArtist,
+        discovery: saved['discovery'] !== false,
+        niche,
+        hidden
+    };
 }
 
 interface Item {
@@ -147,7 +157,10 @@ export function initSongFinder(view: HTMLElement): void {
                 const options =
                     s.choices.length > 1
                         ? `<select class="select-studio" data-seed="${s.id}" aria-label="Other matches for ${esc(c.title)}">${s.choices
-                              .map((o, i) => `<option value="${String(i)}"${i === s.picked ? ' selected' : ''}>${esc(o.title)} · ${esc(o.artist)}${o.release ? ` · ${esc(o.release)}` : ''}</option>`)
+                              .map(
+                                  (o, i) =>
+                                      `<option value="${String(i)}"${i === s.picked ? ' selected' : ''}>${esc(o.title)} · ${esc(o.artist)}${o.release ? ` · ${esc(o.release)}` : ''}</option>`
+                              )
                               .join('')}</select>`
                         : '';
                 return `<li class="sf-seed${s.check ? ' needs-check' : ''}">
@@ -174,7 +187,8 @@ export function initSongFinder(view: HTMLElement): void {
         let added = 0;
         let done = 0;
         const batch = items.slice(0, Math.max(0, room));
-        if (items.length > batch.length) missed.push(`Only ${String(MAX_SEEDS)} songs fit: ${String(items.length - batch.length)} left out.`);
+        if (items.length > batch.length)
+            missed.push(`Only ${String(MAX_SEEDS)} songs fit: ${String(items.length - batch.length)} left out.`);
 
         await pool(batch, 3, async item => {
             try {
@@ -199,7 +213,9 @@ export function initSongFinder(view: HTMLElement): void {
         busy = false;
         save();
         renderSeeds();
-        note = [added ? `Added ${String(added)} song${added === 1 ? '' : 's'}.` : 'Nothing was added.', ...missed].join('\n');
+        note = [added ? `Added ${String(added)} song${added === 1 ? '' : 's'}.` : 'Nothing was added.', ...missed].join(
+            '\n'
+        );
         say(note, added === 0);
         if (added) {
             input.value = '';
@@ -212,10 +228,15 @@ export function initSongFinder(view: HTMLElement): void {
     function itemsFromText(text: string): { items: Item[]; extra: string[] } {
         const items: Item[] = [];
         const extra: string[] = [];
-        for (const line of text.split(/\r?\n/).map(l => l.trim()).filter(Boolean)) {
+        for (const line of text
+            .split(/\r?\n/)
+            .map(l => l.trim())
+            .filter(Boolean)) {
             const kind = linkKind(line);
             if (kind === 'collection') {
-                extra.push('Playlist and album links can’t be read without logging in. Export it as CSV (for example with Exportify) and import the file, or paste the song names.');
+                extra.push(
+                    'Playlist and album links can’t be read without logging in. Export it as CSV (for example with Exportify) and import the file, or paste the song names.'
+                );
             } else if (kind === 'other') {
                 extra.push(`Not a Spotify or YouTube song link: ${line}`);
             } else if (kind) {
@@ -225,7 +246,9 @@ export function initSongFinder(view: HTMLElement): void {
                         const info = await fromLink(line, kind);
                         if (!info.title) return null;
                         // Spotify's link data has no artist, so only the title is known
-                        return kind === 'youtube' ? fromYouTube(info.title, info.author) : { artist: '', title: info.title };
+                        return kind === 'youtube'
+                            ? fromYouTube(info.title, info.author)
+                            : { artist: '', title: info.title };
                     }
                 });
             } else {
@@ -257,16 +280,24 @@ export function initSongFinder(view: HTMLElement): void {
         }
         const queries = parseFile(await file.text());
         if (!queries.length) {
-            say('No songs found in that file. Use a playlist CSV, a Spotify streaming-history JSON, or a text list.', true);
+            say(
+                'No songs found in that file. Use a playlist CSV, a Spotify streaming-history JSON, or a text list.',
+                true
+            );
             return;
         }
-        void addItems(queries.map(q => ({ label: `${q.artist} - ${q.title}`, resolve: () => Promise.resolve(q) })));
+        void addItems(
+            queries.map(q => ({ label: `${q.artist} - ${q.title}`, resolve: (): Promise<Query> => Promise.resolve(q) }))
+        );
     }
 
     // ---- results ----------------------------------------------------------------------------
 
     function renderResults(): void {
-        const picks = prefs.seeds.map(s => ({ seed: chosen(s), recs: cache.get(`${prefs.style}:${chosen(s).mbid}`) ?? [] }));
+        const picks = prefs.seeds.map(s => ({
+            seed: chosen(s),
+            recs: cache.get(`${prefs.style}:${chosen(s).mbid}`) ?? []
+        }));
         const hidden = new Set(prefs.hidden);
         ranked = genre
             ? genreList.filter(r => !hidden.has(r.mbid)).map(r => ({ ...r, hits: 0, because: [genre] }))
@@ -282,7 +313,8 @@ export function initSongFinder(view: HTMLElement): void {
         unhideBtn.textContent = `Show ${String(prefs.hidden.length)} hidden again`;
 
         if (!searched) {
-            results.innerHTML = '<p class="sf-empty">Add a few songs you like, then press <strong>Find similar songs</strong>. They come from what real listeners play in the same sessions.</p>';
+            results.innerHTML =
+                '<p class="sf-empty">Add a few songs you like, then press <strong>Find similar songs</strong>. They come from what real listeners play in the same sessions.</p>';
             return;
         }
         const noData = genre ? [] : picks.filter(p => p.recs.length === 0).map(p => p.seed.title);
@@ -292,8 +324,12 @@ export function initSongFinder(view: HTMLElement): void {
                 .map(p => esc(p.seed.title))
                 .join(', ');
         const warn = [
-            noData.length ? `No listening data at all for ${noData.map(esc).join(', ')}: too few listeners, and no similar artists known.` : '',
-            named('artists') ? `Too few listeners for ${named('artists')}, so those results come from similar artists instead.` : '',
+            noData.length
+                ? `No listening data at all for ${noData.map(esc).join(', ')}: too few listeners, and no similar artists known.`
+                : '',
+            named('artists')
+                ? `Too few listeners for ${named('artists')}, so those results come from similar artists instead.`
+                : '',
             named('all') ? `Nothing recent for ${named('all')}: showing all-time data.` : ''
         ]
             .filter(Boolean)
@@ -323,7 +359,9 @@ export function initSongFinder(view: HTMLElement): void {
                     </div>
                 </li>`
             )
-            .join('')}</ol>${ranked.length > shown ? `<button type="button" class="btn-action-pill" id="sf-more">Show ${String(Math.min(PAGE, ranked.length - shown))} more</button>` : ''}`;
+            .join(
+                ''
+            )}</ol>${ranked.length > shown ? `<button type="button" class="btn-action-pill" id="sf-more">Show ${String(Math.min(PAGE, ranked.length - shown))} more</button>` : ''}`;
         syncPlay();
     }
 
@@ -369,7 +407,13 @@ export function initSongFinder(view: HTMLElement): void {
         if ((NICHE[prefs.niche]?.exponent ?? 0) > 0) {
             const top = rank(
                 prefs.seeds.map(s => ({ seed: chosen(s), recs: cache.get(`${style}:${chosen(s).mbid}`) ?? [] })),
-                { discovery: prefs.discovery, perArtist: 99, hidden: new Set(prefs.hidden), popularity: plays, exponent: 0 }
+                {
+                    discovery: prefs.discovery,
+                    perArtist: 99,
+                    hidden: new Set(prefs.hidden),
+                    popularity: plays,
+                    exponent: 0
+                }
             )
                 .slice(0, 300)
                 .map(r => r.mbid)
@@ -383,7 +427,9 @@ export function initSongFinder(view: HTMLElement): void {
         busy = false;
         renderSeeds();
         renderResults();
-        const failure = failed ? `${String(failed)} song${failed === 1 ? '' : 's'} could not be loaded: check your connection and press Update songs.` : '';
+        const failure = failed
+            ? `${String(failed)} song${failed === 1 ? '' : 's'} could not be loaded: check your connection and press Update songs.`
+            : '';
         const nicheNote = nicheDown ? 'Could not check how well known the songs are: showing the normal order.' : '';
         say([note, failure, nicheNote].filter(Boolean).join('\n'), failed > 0);
         note = '';
@@ -398,7 +444,8 @@ export function initSongFinder(view: HTMLElement): void {
         for (const btn of view.querySelectorAll<HTMLElement>('[data-play]')) {
             const id = btn.dataset['play'];
             const sample = id ? previews.get(id) : undefined;
-            btn.textContent = sample === '' ? 'No preview' : id === playingId && !audio.paused ? '❚❚ Pause' : '▶ Listen';
+            btn.textContent =
+                sample === '' ? 'No preview' : id === playingId && !audio.paused ? '❚❚ Pause' : '▶ Listen';
         }
     }
     audio.addEventListener('play', syncPlay);
@@ -448,7 +495,13 @@ export function initSongFinder(view: HTMLElement): void {
 
     function addToPlaylist(rec: Candidate): void {
         if (playlist.some(p => songKey(p) === songKey(rec))) return;
-        playlist.push({ mbid: rec.mbid, title: rec.title, artist: rec.artist, release: rec.release, ...(rec.spotify ? { spotify: rec.spotify } : {}) });
+        playlist.push({
+            mbid: rec.mbid,
+            title: rec.title,
+            artist: rec.artist,
+            release: rec.release,
+            ...(rec.spotify ? { spotify: rec.spotify } : {})
+        });
         renderPlaylist();
         // Looked up now, so copying later is instant
         if (!spotifyIds.has(rec.mbid)) spotifyIds.set(rec.mbid, '…');
@@ -594,7 +647,9 @@ export function initSongFinder(view: HTMLElement): void {
             const song = ranked.find(r => r.mbid === add.dataset['add']);
             if (song) addToPlaylist(song);
             // In place, so the list keeps its scroll position
-            add.replaceWith(Object.assign(document.createElement('span'), { className: 'sf-added', textContent: '✓ Added' }));
+            add.replaceWith(
+                Object.assign(document.createElement('span'), { className: 'sf-added', textContent: '✓ Added' })
+            );
             return;
         }
         const hide = target.closest<HTMLElement>('[data-hide]')?.dataset['hide'];

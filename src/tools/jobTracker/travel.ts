@@ -13,13 +13,30 @@ export interface Travel {
 const SIGNALS: Array<[RegExp, number, string]> = [
     [/tjänstebil|company car|firmabil/i, 2, 'Company car'],
     [/egen bil|own car|tillgång till bil|access to (?:a )?car|disponera bil/i, 2, 'Own car needed'],
-    [/\b(?:truck|delivery|bus|taxi) driver\b|chaufför|lastbil|budbil|distributionsbil|hemtjänst/i, 3, 'Driving is the job'],
-    [/resor i tjänsten|tjänsteresor|resande|reser (?:mycket|ofta)|ofta på resa|(?:frequent|extensive|regular|business) travel|travel(?:ling)? (?:is )?(?:required|frequently|often)|travel up to/i, 2, 'Travel'],
-    [/kundbesök|besöka kunder|hos kund|ute hos|hembesök|visit(?:ing)? (?:our )?(?:customers|clients)|client sites?|customer sites?|on-?site at (?:the )?(?:client|customer)|fältservice|field service|installatör|montör|servicetekniker|ronderande/i, 2, 'Visits customers or sites'],
-    [/uppdrag hos|assignments? (?:at|with) (?:the )?(?:client|customer)|placed at (?:the )?(?:client|customer)/i, 1, 'Assignments at customers']
+    [
+        /\b(?:truck|delivery|bus|taxi) driver\b|chaufför|lastbil|budbil|distributionsbil|hemtjänst/i,
+        3,
+        'Driving is the job'
+    ],
+    [
+        /resor i tjänsten|tjänsteresor|resande|reser (?:mycket|ofta)|ofta på resa|(?:frequent|extensive|regular|business) travel|travel(?:ling)? (?:is )?(?:required|frequently|often)|travel up to/i,
+        2,
+        'Travel'
+    ],
+    [
+        /kundbesök|besöka kunder|hos kund|ute hos|hembesök|visit(?:ing)? (?:our )?(?:customers|clients)|client sites?|customer sites?|on-?site at (?:the )?(?:client|customer)|fältservice|field service|installatör|montör|servicetekniker|ronderande/i,
+        2,
+        'Visits customers or sites'
+    ],
+    [
+        /uppdrag hos|assignments? (?:at|with) (?:the )?(?:client|customer)|placed at (?:the )?(?:client|customer)/i,
+        1,
+        'Assignments at customers'
+    ]
 ];
 
-const DESK = /på kontoret|kontorsarbete|kontorsmiljö|office-based|at our office|distansarbete|remote|hemarbete|work from home/i;
+const DESK =
+    /på kontoret|kontorsarbete|kontorsmiljö|office-based|at our office|distansarbete|remote|hemarbete|work from home/i;
 
 export function travelOf(job: Job): Travel {
     const duties = [...job.duties, ...job.requirements].join('\n');
@@ -35,9 +52,13 @@ export function travelOf(job: Job): Travel {
     // A consultancy's own "about us" does not count: only a consulting job does
     if (/konsult|consultant/i.test(`${job.title}\n${job.employment}`)) add(2, 'Consulting role');
     else if (/konsult|consultant/i.test(duties)) add(1, 'Consulting work');
-    if (/körkort|driving licen[cs]e|driver'?s licen[cs]e/i.test(all) || job.licence) add(job.licence ? 2 : 1, 'Driving licence asked for');
+    if (/körkort|driving licen[cs]e|driver'?s licen[cs]e/i.test(all) || job.licence)
+        add(job.licence ? 2 : 1, 'Driving licence asked for');
 
-    const share = /(?:resor|resande|travel(?:ling)?)[^.\n]{0,40}?(\d{1,3})\s?%|(\d{1,3})\s?%[^.\n]{0,25}?(?:resor|resande|travel)/i.exec(all);
+    const share =
+        /(?:resor|resande|travel(?:ling)?)[^.\n]{0,40}?(\d{1,3})\s?%|(\d{1,3})\s?%[^.\n]{0,25}?(?:resor|resande|travel)/i.exec(
+            all
+        );
     const percent = Number(share?.[1] ?? share?.[2] ?? 0);
     if (percent) add(percent >= 25 ? 3 : 1, `Travel about ${String(percent)}%`);
 

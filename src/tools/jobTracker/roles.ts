@@ -2,13 +2,75 @@
 
 /** Titles that are close to each other; a title can sit in several groups. */
 const CLUSTERS: string[][] = [
-    ['IT security specialist', 'Security engineer', 'Penetration tester', 'Security analyst', 'SOC analyst', 'Application security engineer', 'Cybersecurity consultant', 'Network engineer', 'Cloud engineer'],
-    ['Security engineer', 'DevOps engineer', 'Platform engineer', 'Site reliability engineer', 'Software developer', 'Backend developer', 'Application security engineer'],
-    ['Network engineer', 'Network technician', 'Systems administrator', 'IT security specialist', 'Cloud engineer', 'Site reliability engineer'],
-    ['Software developer', 'Backend developer', 'Frontend developer', 'Full stack developer', 'Mobile developer', 'Embedded developer', 'Web developer', 'Cloud engineer', 'DevOps engineer', 'Data engineer'],
-    ['Cloud engineer', 'DevOps engineer', 'Platform engineer', 'Site reliability engineer', 'Systems administrator', 'Network engineer', 'IT security specialist', 'Software developer'],
-    ['Data engineer', 'Data analyst', 'Data scientist', 'BI developer', 'Machine learning engineer', 'Database administrator', 'Backend developer'],
-    ['Software tester', 'Test automation engineer', 'Software architect', 'Tech lead', 'Scrum master', 'Product owner', 'IT project manager', 'Software developer'],
+    [
+        'IT security specialist',
+        'Security engineer',
+        'Penetration tester',
+        'Security analyst',
+        'SOC analyst',
+        'Application security engineer',
+        'Cybersecurity consultant',
+        'Network engineer',
+        'Cloud engineer'
+    ],
+    [
+        'Security engineer',
+        'DevOps engineer',
+        'Platform engineer',
+        'Site reliability engineer',
+        'Software developer',
+        'Backend developer',
+        'Application security engineer'
+    ],
+    [
+        'Network engineer',
+        'Network technician',
+        'Systems administrator',
+        'IT security specialist',
+        'Cloud engineer',
+        'Site reliability engineer'
+    ],
+    [
+        'Software developer',
+        'Backend developer',
+        'Frontend developer',
+        'Full stack developer',
+        'Mobile developer',
+        'Embedded developer',
+        'Web developer',
+        'Cloud engineer',
+        'DevOps engineer',
+        'Data engineer'
+    ],
+    [
+        'Cloud engineer',
+        'DevOps engineer',
+        'Platform engineer',
+        'Site reliability engineer',
+        'Systems administrator',
+        'Network engineer',
+        'IT security specialist',
+        'Software developer'
+    ],
+    [
+        'Data engineer',
+        'Data analyst',
+        'Data scientist',
+        'BI developer',
+        'Machine learning engineer',
+        'Database administrator',
+        'Backend developer'
+    ],
+    [
+        'Software tester',
+        'Test automation engineer',
+        'Software architect',
+        'Tech lead',
+        'Scrum master',
+        'Product owner',
+        'IT project manager',
+        'Software developer'
+    ],
     ['IT support', 'Service desk', 'IT technician', 'Systems administrator', 'Network technician', 'IT consultant'],
     ['Project manager', 'IT project manager', 'Product owner', 'Business analyst', 'Scrum master', 'Administrator'],
     ['Nurse', 'Assistant nurse', 'Care assistant', 'Doctor', 'Physiotherapist', 'Occupational therapist'],
@@ -108,7 +170,23 @@ const ALSO: Record<string, string[]> = {
 export const CITIES: string[] = ['Växjö', 'Ljungby', 'Alvesta', 'Älmhult', 'Kalmar', 'Jönköping', 'Malmö'];
 export const DEFAULT_CITY = 'Växjö';
 
-const GENERIC = new Set(['engineer', 'developer', 'specialist', 'manager', 'technician', 'assistant', 'worker', 'driver', 'coordinator', 'administrator', 'analyst', 'consultant', 'architect', 'lead', 'owner']);
+const GENERIC = new Set([
+    'engineer',
+    'developer',
+    'specialist',
+    'manager',
+    'technician',
+    'assistant',
+    'worker',
+    'driver',
+    'coordinator',
+    'administrator',
+    'analyst',
+    'consultant',
+    'architect',
+    'lead',
+    'owner'
+]);
 
 /**
  * The searches for a title, each a list of wordings with the most exact first. The search wants every word in one ad,
@@ -130,5 +208,8 @@ export function suggest(picked: string[]): string[] {
         for (const title of group) if (!have.has(title.toLowerCase())) score.set(title, (score.get(title) ?? 0) + 1);
     }
     if (!score.size) return START.filter(t => !have.has(t.toLowerCase()));
-    return [...score.entries()].sort((a, b) => b[1] - a[1]).map(([title]) => title).slice(0, 12);
+    return [...score.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([title]) => title)
+        .slice(0, 12);
 }

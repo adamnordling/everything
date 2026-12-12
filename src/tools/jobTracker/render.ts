@@ -30,7 +30,10 @@ function unitsOf(job: Job): Unit[] {
     const base = (job.must.length ? job.must : job.mentioned).filter(s => !isSoft(s));
     const grouped = new Set(job.either.flat());
     const groups = job.must.length ? job.either.map(g => g.filter(s => !isSoft(s))).filter(g => g.length > 1) : [];
-    return [...base.filter(s => !grouped.has(s)).map(s => ({ names: [s], kind })), ...groups.map(names => ({ names, kind }))];
+    return [
+        ...base.filter(s => !grouped.has(s)).map(s => ({ names: [s], kind })),
+        ...groups.map(names => ({ names, kind }))
+    ];
 }
 
 export function matchOf(job: Job, known: Set<string>): Match {
@@ -60,10 +63,14 @@ function shortDate(iso: string): string {
 }
 
 const linkBtn = (href: string, text: string, cls: string): string =>
-    /^https?:\/\//i.test(href) ? `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : '';
+    /^https?:\/\//i.test(href)
+        ? `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`
+        : '';
 
 const link = (href: string, text: string): string =>
-    /^https?:\/\//i.test(href) ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : '';
+    /^https?:\/\//i.test(href)
+        ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`
+        : '';
 
 const learnLinks = (skill: string): string =>
     `${link(`https://www.youtube.com/results?search_query=${encodeURIComponent(`${skill} tutorial`)}`, 'Videos')}
@@ -76,7 +83,8 @@ function shorten(text: string, max: number): string {
     return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 20))}…`;
 }
 
-const list = (items: string[]): string => (items.length ? `<ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '');
+const list = (items: string[]): string =>
+    items.length ? `<ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '';
 
 function chip(skill: string, kind: Kind, known: Set<string>): string {
     const have = isKnown(known, skill);
@@ -98,11 +106,15 @@ const bubble = (attr: string, value: string, label: string, on: boolean, icon = 
 export const renderPicked = (roles: string[]): string => roles.map(r => bubble('data-role', r, r, true, '×')).join('');
 
 /** Titles next to what is picked, or a way in when nothing is. */
-export const renderSuggestions = (roles: string[]): string => suggest(roles).map(r => bubble('data-role', r, r, false, '+')).join('');
+export const renderSuggestions = (roles: string[]): string =>
+    suggest(roles)
+        .map(r => bubble('data-role', r, r, false, '+'))
+        .join('');
 
 export const renderPlaces = (cities: string[]): string =>
-    [...CITIES, ...cities.filter(c => !CITIES.includes(c))].map(c => bubble('data-city', c, c, cities.includes(c), cities.includes(c) ? '✓' : '')).join('') +
-    bubble('data-city', '', 'Anywhere in Sweden', cities.length === 0);
+    [...CITIES, ...cities.filter(c => !CITIES.includes(c))]
+        .map(c => bubble('data-city', c, c, cities.includes(c), cities.includes(c) ? '✓' : ''))
+        .join('') + bubble('data-city', '', 'Anywhere in Sweden', cities.length === 0);
 
 export function renderFeed(jobs: Job[], selected: string, saved: Set<string>, known: Set<string>): string {
     return jobs
@@ -135,18 +147,23 @@ function path(job: Job): string {
 }
 
 export function renderCounts(jobs: Job[], filter: string): string {
-    const chips = [{ id: 'all', label: 'All', n: jobs.length }, ...STATUSES.map(s => ({ id: s.id, label: s.label, n: jobs.filter(j => j.status === s.id).length }))].filter(
-        c => c.id === 'all' || c.n > 0 || c.id === filter
-    );
+    const chips = [
+        { id: 'all', label: 'All', n: jobs.length },
+        ...STATUSES.map(s => ({ id: s.id, label: s.label, n: jobs.filter(j => j.status === s.id).length }))
+    ].filter(c => c.id === 'all' || c.n > 0 || c.id === filter);
     return chips
-        .map(c => `<button type="button" class="jt-count is-${c.id}${c.id === filter ? ' is-on' : ''}" data-filter="${c.id}">${esc(c.label)} <b>${String(c.n)}</b></button>`)
+        .map(
+            c =>
+                `<button type="button" class="jt-count is-${c.id}${c.id === filter ? ' is-on' : ''}" data-filter="${c.id}">${esc(c.label)} <b>${String(c.n)}</b></button>`
+        )
         .join('');
 }
 
 /** One job per line, coloured by how far it got: the sheet. */
 export function renderTable(jobs: Job[], all: Job[], open: Set<string>, known: Set<string>): string {
     const showMatch = known.size > 0;
-    if (!jobs.length) return '<p class="jt-empty">Nothing here yet. Save a job from Find jobs, or add one with a link or a pasted ad.</p>';
+    if (!jobs.length)
+        return '<p class="jt-empty">Nothing here yet. Save a job from Find jobs, or add one with a link or a pasted ad.</p>';
     const rows = jobs.map(job => {
         const match = matchOf(job, known);
         const left = daysLeft(job.deadline);
@@ -172,7 +189,10 @@ function companyLinks(job: Job): string {
     const name = encodeURIComponent(job.company);
     return [
         link(job.companyUrl, 'Website'),
-        link(`https://www.allabolag.se/what/${job.orgNumber ? job.orgNumber.replace('-', '') : name}`, 'Allabolag (finances)'),
+        link(
+            `https://www.allabolag.se/what/${job.orgNumber ? job.orgNumber.replace('-', '') : name}`,
+            'Allabolag (finances)'
+        ),
         link(`https://www.linkedin.com/search/results/companies/?keywords=${name}`, 'LinkedIn'),
         link(`https://www.google.com/search?q=${name}+arbetsgivare+omdömen`, 'Reviews'),
         link(`https://www.google.com/search?q=${name}+nyheter`, 'News')
@@ -210,13 +230,24 @@ export function renderDetail(job: Job, known: Set<string>, saved: boolean, sameC
     const match = matchOf(job, known);
     const taken = new Set(match.todo.flatMap(u => u.names));
     const extra: Unit[] = [
-        ...job.nice.filter(s => !isSoft(s) && !isKnown(known, s) && !taken.has(s)).map(s => ({ names: [s], kind: 'nice' as const })),
-        ...(job.must.length ? job.mentioned.filter(s => !isSoft(s) && !isKnown(known, s) && !taken.has(s)).map(s => ({ names: [s], kind: 'mentioned' as const })) : [])
+        ...job.nice
+            .filter(s => !isSoft(s) && !isKnown(known, s) && !taken.has(s))
+            .map(s => ({ names: [s], kind: 'nice' as const })),
+        ...(job.must.length
+            ? job.mentioned
+                  .filter(s => !isSoft(s) && !isKnown(known, s) && !taken.has(s))
+                  .map(s => ({ names: [s], kind: 'mentioned' as const }))
+            : [])
     ];
     const toLearn = [...match.todo, ...extra].slice(0, 12);
     const covered = [...job.must, ...job.nice, ...job.mentioned].filter(s => !isSoft(s) && isKnown(known, s));
     const road = travelOf(job);
-    const tags = [job.workplace, job.employment, job.hours, job.deadline ? `Apply by ${deadlineText(job.deadline)}` : ''].filter(Boolean);
+    const tags = [
+        job.workplace,
+        job.employment,
+        job.hours,
+        job.deadline ? `Apply by ${deadlineText(job.deadline)}` : ''
+    ].filter(Boolean);
     const payHint = job.pay
         ? ''
         : `<a href="https://www.google.com/search?q=${encodeURIComponent(`lön ${job.occupation || job.title} Sverige`)}" target="_blank" rel="noopener noreferrer">Look up typical pay</a>`;
@@ -284,7 +315,10 @@ export function renderDetail(job: Job, known: Set<string>, saved: boolean, sameC
                         ['url', 'Link to the ad']
                     ] as const
                 )
-                    .map(([key, name]) => `<label class="jt-field"><span>${name}</span><input type="text" class="handbook-input" data-field="${key}" value="${esc(job[key])}"></label>`)
+                    .map(
+                        ([key, name]) =>
+                            `<label class="jt-field"><span>${name}</span><input type="text" class="handbook-input" data-field="${key}" value="${esc(job[key])}"></label>`
+                    )
                     .join('')}
             </div></details>`
                 : ''
@@ -324,7 +358,9 @@ function skillRows(pool: Job[]): SkillRow[] {
         }
     }
     const total = (r: SkillRow): number => r.need.length + r.plus.length;
-    return [...rows.values()].sort((a, b) => total(b) - total(a) || b.need.length - a.need.length || a.name.localeCompare(b.name));
+    return [...rows.values()].sort(
+        (a, b) => total(b) - total(a) || b.need.length - a.need.length || a.name.localeCompare(b.name)
+    );
 }
 
 const chipBtn = (attr: string, value: string, label: string, on: boolean, n?: number): string =>
@@ -337,7 +373,13 @@ export function renderSkills(jobs: Job[], known: string[], view: SkillView): str
     const isHave = (name: string): boolean => have.has(name.toLowerCase());
     const scope = `<div class="jt-counts">${chipBtn('data-sk-scope', 'active', 'Jobs still open', view.scope === 'active')}${chipBtn('data-sk-scope', 'all', 'All saved jobs', view.scope === 'all')}</div>`;
     const mine = known.length
-        ? `<div class="jt-chips">${[...known].sort((a, b) => a.localeCompare(b)).map(k => `<button type="button" class="jt-skill is-have" data-skill="${esc(k)}" title="Click to remove">✓ ${esc(k)}</button>`).join('')}</div>`
+        ? `<div class="jt-chips">${[...known]
+              .sort((a, b) => a.localeCompare(b))
+              .map(
+                  k =>
+                      `<button type="button" class="jt-skill is-have" data-skill="${esc(k)}" title="Click to remove">✓ ${esc(k)}</button>`
+              )
+              .join('')}</div>`
         : '<p class="jt-note">Nothing yet. Add what you already know, and every job shows how close you are.</p>';
     const knownBlock = `<section class="jt-block"><h3>Skills you know <span class="jt-count-note">${String(known.length)}</span></h3>${mine}</section>`;
 
@@ -348,7 +390,11 @@ export function renderSkills(jobs: Job[], known: string[], view: SkillView): str
 
     const missingAll = all.filter(r => !isHave(r.name));
     const coveredPct = Math.round(((all.length - missingAll.length) / all.length) * 100);
-    const next = [...missingAll].sort((a, b) => b.need.length - a.need.length || b.need.length + b.plus.length - (a.need.length + a.plus.length)).slice(0, 5);
+    const next = [...missingAll]
+        .sort(
+            (a, b) => b.need.length - a.need.length || b.need.length + b.plus.length - (a.need.length + a.plus.length)
+        )
+        .slice(0, 5);
     const closest = pool
         .map(job => ({ job, match: matchOf(job, have) }))
         .filter(x => x.match.total > 0)
@@ -357,7 +403,12 @@ export function renderSkills(jobs: Job[], known: string[], view: SkillView): str
 
     const groups = [...new Set(all.map(r => r.group))];
     const q = view.q.trim().toLowerCase();
-    const shown = all.filter(r => (view.group === 'all' || r.group === view.group) && (!view.missing || !isHave(r.name)) && (!q || r.name.toLowerCase().includes(q)));
+    const shown = all.filter(
+        r =>
+            (view.group === 'all' || r.group === view.group) &&
+            (!view.missing || !isHave(r.name)) &&
+            (!q || r.name.toLowerCase().includes(q))
+    );
     const CAP = 80;
 
     const summary = `<div class="jt-sk-stats">
@@ -371,7 +422,8 @@ export function renderSkills(jobs: Job[], known: string[], view: SkillView): str
         ? `<section class="jt-block"><h3>Learn these first</h3><p class="jt-note">The skills you are missing that most of your jobs ask for.</p>
             <ul class="jt-learn jt-sk-next">${next
                 .map(
-                    r => `<li><span class="jt-learn-name">${esc(r.name)}</span><span class="jt-learn-kind is-${r.need.length ? 'must' : 'nice'}">${esc(jobCount(r.need.length + r.plus.length))} of ${String(pool.length)}</span><span class="jt-learn-group">${esc(r.group)}</span><span class="jt-learn-links">${learnLinks(r.name)}<button type="button" class="btn-text-link" data-skill="${esc(r.name)}">I know this</button></span></li>`
+                    r =>
+                        `<li><span class="jt-learn-name">${esc(r.name)}</span><span class="jt-learn-kind is-${r.need.length ? 'must' : 'nice'}">${esc(jobCount(r.need.length + r.plus.length))} of ${String(pool.length)}</span><span class="jt-learn-group">${esc(r.group)}</span><span class="jt-learn-links">${learnLinks(r.name)}<button type="button" class="btn-text-link" data-skill="${esc(r.name)}">I know this</button></span></li>`
                 )
                 .join('')}</ul></section>`
         : '<p class="jt-note">You know every skill these jobs mention.</p>';

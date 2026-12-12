@@ -85,7 +85,8 @@ export const TOOLS = [
         id: 'comment-remover',
         name: 'Code Comment Remover',
         group: 'Developer & design',
-        keywords: 'remove strip delete comments code todo fixme extract translate diff minify clean javascript python css html',
+        keywords:
+            'remove strip delete comments code todo fixme extract translate diff minify clean javascript python css html',
         summary:
             'Removes comments from code in many languages, or pulls out the TODOs, FIXMEs and doc comments instead. Can translate comments and shows a diff of every change. Nothing is uploaded.',
         feature: 'remove, extract and translate code comments with a diff',
@@ -105,7 +106,8 @@ export const TOOLS = [
         id: 'job-tracker',
         name: 'Job Tracker',
         group: 'Everyday tools',
-        keywords: 'jobb jobs job ads annons platsbanken arbetsförmedlingen linkedin application apply career requirements skills salary compare resume cv',
+        keywords:
+            'jobb jobs job ads annons platsbanken arbetsförmedlingen linkedin application apply career requirements skills salary compare resume cv',
         summary:
             'Saves job ads from Platsbanken by link, or any ad you paste, and pulls out the requirements, work tasks, pay and company info. It shows which skills you still need to learn and lines your jobs up side by side.',
         feature: 'job ad summaries, skill gaps and job comparison',
@@ -317,7 +319,8 @@ export const TOOLS = [
         id: 'app-optimization',
         name: 'App Optimization',
         group: 'Setup & optimization',
-        keywords: 'program settings compare tier list ide editor vs code zed neovim browser spotify discord steam obs vlc password manager game league tft wow poe bdo fps',
+        keywords:
+            'program settings compare tier list ide editor vs code zed neovim browser spotify discord steam obs vlc password manager game league tft wow poe bdo fps',
         summary:
             'The settings worth changing in popular programs and games, matched to your PC, with hidden fixes, warnings for weak hardware and tier lists comparing each kind.',
         feature: 'Program settings checklists and app comparisons',

@@ -6,7 +6,12 @@ import { LOGOS } from './logos';
 
 export const OS_NAMES: Record<Os, string> = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
 export const GPU_NAMES: Record<Gpu, string> = { unknown: 'Not sure', nvidia: 'NVIDIA', amd: 'AMD', intel: 'Intel' };
-export const RAM_NAMES: Record<string, string> = { '0': 'Not sure', '8': '8 GB or less', '16': '16 GB', '32': '32 GB or more' };
+export const RAM_NAMES: Record<string, string> = {
+    '0': 'Not sure',
+    '8': '8 GB or less',
+    '16': '16 GB',
+    '32': '32 GB or more'
+};
 
 export interface Profile extends Hardware {
     /** An id from APPS; empty before one is picked. */
@@ -24,13 +29,18 @@ export const availableOn = (app: App, os: Os): boolean => !app.os || app.os.incl
 
 /** The programs of one category that run on this system, best first. */
 export const ranked = (category: App['category'], os: Os): App[] =>
-    APPS.filter(a => a.category === category && availableOn(a, os)).sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier));
+    APPS.filter(a => a.category === category && availableOn(a, os)).sort(
+        (a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier)
+    );
 
 const svg = (inner: string, attrs: string, viewBox = '0 0 24 24'): string =>
     `<svg class="lo-logo" viewBox="${viewBox}" ${attrs} aria-hidden="true">${inner}</svg>`;
 
 const categoryIcon = (category: App['category']): string =>
-    svg(CATEGORIES[category].icon, 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"');
+    svg(
+        CATEGORIES[category].icon,
+        'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+    );
 
 /** The program's own mark, or its category's icon when it has none. */
 const appIcon = (app: App): string => {
@@ -88,7 +98,10 @@ export function renderCategories(p: Profile): string {
 export function renderTiles(p: Profile): string {
     const current = appOf(p);
     if (!current) return '';
-    return `<div class="ao-tiles" role="group" aria-label="${esc(CATEGORIES[current.category].name)}">${ranked(current.category, p.os)
+    return `<div class="ao-tiles" role="group" aria-label="${esc(CATEGORIES[current.category].name)}">${ranked(
+        current.category,
+        p.os
+    )
         .map(
             a => `<button type="button" class="ao-tile${a.id === p.app ? ' is-active' : ''}" aria-pressed="${String(a.id === p.app)}" data-pick="app:${a.id}">
                 <span class="ao-tile-head">${appIcon(a)}<span class="ao-tile-name">${esc(a.name)}</span><span class="ao-tier">${a.tier}</span></span>
@@ -122,14 +135,20 @@ function standing(app: App, os: Os): string {
 function warningsFor(app: App, p: Profile): string {
     const found: Warning[] = [];
     if (app.minRam && p.ram && p.ram < app.minRam)
-        found.push([`Your memory (${RAM_NAMES[String(p.ram)] ?? ''}) is below the ${String(app.minRam)} GB ${app.name} is comfortable with.`, 'warn']);
+        found.push([
+            `Your memory (${RAM_NAMES[String(p.ram)] ?? ''}) is below the ${String(app.minRam)} GB ${app.name} is comfortable with.`,
+            'warn'
+        ]);
     found.push(...(app.warnings?.(p) ?? []));
     return found.map(([text, tone]) => warn(esc(text), tone)).join('');
 }
 
 export function renderApp(p: Profile): string {
     const app = appOf(p);
-    if (!app) return note('Choose a kind of program above. Its programs appear here, best first, and the one you pick fills this space.');
+    if (!app)
+        return note(
+            'Choose a kind of program above. Its programs appear here, best first, and the one you pick fills this space.'
+        );
 
     const facts = app.facts
         ? `<dl class="ao-facts">${app.facts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`

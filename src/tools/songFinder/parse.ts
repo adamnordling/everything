@@ -32,7 +32,9 @@ export function linkKind(line: string): LinkKind | null {
     if (!/^https?:\/\//i.test(text)) return null;
     if (/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|watch\?(?:[^#]*&)?v=))/i.test(text)) return 'youtube';
     if (/open\.spotify\.com\/(?:intl-[\w-]+\/)?track\//i.test(text)) return 'spotify';
-    if (/(?:open\.spotify\.com\/|[?&]list=|youtube\.com\/playlist|music\.youtube\.com\/(?:playlist|browse))/i.test(text))
+    if (
+        /(?:open\.spotify\.com\/|[?&]list=|youtube\.com\/playlist|music\.youtube\.com\/(?:playlist|browse))/i.test(text)
+    )
         return 'collection';
     return 'other';
 }
@@ -108,7 +110,7 @@ function fromHistory(plays: unknown[]): Query[] {
 
 /** A file's songs: a Spotify history download (JSON), a playlist export (CSV), or plain lines. */
 export function parseFile(text: string): Query[] {
-    const body = text.replace(/^﻿/, '').trim();
+    const body = text.replace(/^\uFEFF/, '').trim();
     if (body.startsWith('[') || body.startsWith('{')) {
         try {
             const data: unknown = JSON.parse(body);

@@ -6,12 +6,19 @@ const LABS = 'https://labs.api.listenbrainz.org';
 
 /** What "similar" is measured over: how many days of listening sessions the data covers. */
 export const STYLES = {
-    all: { label: 'All time', algorithm: 'session_based_days_9000_session_300_contribution_5_threshold_15_limit_50_skip_30' },
+    all: {
+        label: 'All time',
+        algorithm: 'session_based_days_9000_session_300_contribution_5_threshold_15_limit_50_skip_30'
+    },
     years: {
         label: 'Last few years',
-        algorithm: 'session_based_days_1500_session_300_contribution_5_threshold_15_limit_50_skip_30_top_n_listeners_1000'
+        algorithm:
+            'session_based_days_1500_session_300_contribution_5_threshold_15_limit_50_skip_30_top_n_listeners_1000'
     },
-    recent: { label: 'Last 6 months', algorithm: 'session_based_days_180_session_300_contribution_5_threshold_15_limit_50_skip_30' }
+    recent: {
+        label: 'Last 6 months',
+        algorithm: 'session_based_days_180_session_300_contribution_5_threshold_15_limit_50_skip_30'
+    }
 } as const;
 export type Style = keyof typeof STYLES;
 
@@ -78,7 +85,10 @@ async function itunes(term: string, country: string): Promise<Array<Record<strin
 
 /** Pins an iTunes hit to a MusicBrainz recording, which is what the listening data is keyed on. */
 async function toCandidate(hit: Record<string, unknown>): Promise<Candidate | null> {
-    const params = new URLSearchParams({ artist_credit_name: str(hit['artistName']), recording_name: str(hit['trackName']) });
+    const params = new URLSearchParams({
+        artist_credit_name: str(hit['artistName']),
+        recording_name: str(hit['trackName'])
+    });
     const match = rows(await getJson(`${LABS}/acr-lookup/json?${params.toString()}`))[0];
     const mbid = str(match?.['recording_mbid']);
     if (!mbid) return null;
@@ -100,7 +110,9 @@ export async function findSongs(query: Query): Promise<Candidate[]> {
         (normalise(c.title) === wantTitle ? 2 : 0) +
         (wantArtist ? (leadArtist(c.artist) === wantArtist ? 2 : 0) : leadArtist(c.artist) === wantTitle ? 2 : 0);
 
-    const found: Candidate[] = rows(await getJson(`${LABS}/recording-search/json?query=${encodeURIComponent(text)}`)).map(r => ({
+    const found: Candidate[] = rows(
+        await getJson(`${LABS}/recording-search/json?query=${encodeURIComponent(text)}`)
+    ).map(r => ({
         mbid: str(r['recording_mbid']),
         title: str(r['recording_name']),
         artist: str(r['artist_credit_name']),
@@ -204,7 +216,8 @@ export async function popularity(mbids: string[]): Promise<Map<string, number>> 
         });
         if (!res.ok) throw new Error(`Request failed (${String(res.status)})`);
         for (const r of rows(await res.json())) {
-            if (typeof r['total_listen_count'] === 'number') found.set(str(r['recording_mbid']), r['total_listen_count']);
+            if (typeof r['total_listen_count'] === 'number')
+                found.set(str(r['recording_mbid']), r['total_listen_count']);
         }
     });
     return found;
@@ -216,7 +229,11 @@ const record = (value: unknown): Record<string, unknown> =>
 /** Title, artist, cover and Spotify link for a list of song ids. */
 async function describe(ids: string[]): Promise<Recommendation[]> {
     if (!ids.length) return [];
-    const meta = record(await getJson(`https://api.listenbrainz.org/1/metadata/recording/?inc=artist%20release&recording_mbids=${ids.join(',')}`));
+    const meta = record(
+        await getJson(
+            `https://api.listenbrainz.org/1/metadata/recording/?inc=artist%20release&recording_mbids=${ids.join(',')}`
+        )
+    );
     return ids.flatMap(id => {
         const m = record(meta[id]);
         const recording = record(m['recording']);
@@ -233,7 +250,10 @@ async function describe(ids: string[]): Promise<Recommendation[]> {
                 artist: str(record(m['artist'])['name']),
                 release: str(release['name']),
                 score: 0,
-                art: artUrl(str(release['caa_release_mbid']), typeof release['caa_id'] === 'number' ? release['caa_id'] : 0),
+                art: artUrl(
+                    str(release['caa_release_mbid']),
+                    typeof release['caa_id'] === 'number' ? release['caa_id'] : 0
+                ),
                 ...(spotify ? { spotify } : {})
             }
         ];
@@ -262,12 +282,16 @@ export async function artistSongs(song: Candidate): Promise<Recommendation[]> {
             `https://api.listenbrainz.org/1/lb-radio/artist/${id}?mode=easy&max_similar_artists=12&max_recordings_per_artist=4&pop_begin=0&pop_end=100`
         )
     );
-    const ids = [...new Set(Object.values(radio).flatMap(list => rows(list).map(r => str(r['recording_mbid']))))].filter(Boolean);
+    const ids = [
+        ...new Set(Object.values(radio).flatMap(list => rows(list).map(r => str(r['recording_mbid']))))
+    ].filter(Boolean);
     return (await describe(ids.slice(0, 60))).map(r => ({ ...r, score: 0.5 }));
 }
 
 const spotifyLive = (id: string): Promise<boolean> =>
-    fetch(`https://open.spotify.com/oembed?url=https://open.spotify.com/track/${id}`, { signal: AbortSignal.timeout(10000) }).then(
+    fetch(`https://open.spotify.com/oembed?url=https://open.spotify.com/track/${id}`, {
+        signal: AbortSignal.timeout(10000)
+    }).then(
         res => res.ok,
         () => false
     );
@@ -275,8 +299,14 @@ const spotifyLive = (id: string): Promise<boolean> =>
 /** The Spotify track id for a song, or '' when Spotify has no match. */
 export async function spotifyId(song: Candidate): Promise<string> {
     if (song.spotify && (await spotifyLive(song.spotify))) return song.spotify;
-    const params = new URLSearchParams({ artist_name: song.artist, track_name: song.title, release_name: song.release });
-    const ids = rows(await getJson(`${LABS}/spotify-id-from-metadata/json?${params.toString()}`))[0]?.['spotify_track_ids'];
+    const params = new URLSearchParams({
+        artist_name: song.artist,
+        track_name: song.title,
+        release_name: song.release
+    });
+    const ids = rows(await getJson(`${LABS}/spotify-id-from-metadata/json?${params.toString()}`))[0]?.[
+        'spotify_track_ids'
+    ];
     // The database can hold ids Spotify has since removed, which open as "page not found"
     for (const id of Array.isArray(ids) ? ids.slice(0, 3) : []) {
         if (await spotifyLive(str(id))) return str(id);
@@ -292,11 +322,16 @@ export async function previewUrl(song: Candidate): Promise<string> {
     const artist = leadArtist(song.artist);
     const sameArtist = (name: string): boolean => {
         const other = leadArtist(name);
-        return other === artist || (Math.min(other.length, artist.length) >= 3 && (other.includes(artist) || artist.includes(other)));
+        return (
+            other === artist ||
+            (Math.min(other.length, artist.length) >= 3 && (other.includes(artist) || artist.includes(other)))
+        );
     };
     for (const country of new Set([storefront(), 'US'])) {
         const found = await itunes(`${song.artist} ${song.title}`, country).catch(() => []);
-        const hit = found.find(r => str(r['previewUrl']) && core(str(r['trackName'])) === title && sameArtist(str(r['artistName'])));
+        const hit = found.find(
+            r => str(r['previewUrl']) && core(str(r['trackName'])) === title && sameArtist(str(r['artistName']))
+        );
         if (hit) return str(hit['previewUrl']);
     }
     return '';
