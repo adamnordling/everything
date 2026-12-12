@@ -61,4 +61,44 @@
         color: var(--text-primary);
         font-weight: 600;
     }
+
+    .ccs-install {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ccs-install pre {
+        flex: 1;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 700px) {
+        .ccs-install {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .ccs-addon {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line-layout);
+    }
+
+    #ccs-addons {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .ccs-addon h3 {
+        margin: 0;
+        font-size: 0.86rem;
+    }
+
+    .ccs-preview {
+        height: 320px;
+        resize: vertical;
+    }
 }

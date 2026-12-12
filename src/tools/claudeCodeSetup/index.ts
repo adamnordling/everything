@@ -1,7 +1,7 @@
 import { readRecord, writeJson } from '../../core/storage';
 import { copyText, el, req } from '../../core/dom';
 import { CHOICES, PROFILES, TOGGLES, buildSettings, npxBlocksCtx7, type Ctx7Mode, type Profile } from './options';
-import { PRESETS, buildFiles, buildScript, type PresetId, type SetupFile } from './generate';
+import { PRESETS, buildFiles, buildScript, type PresetId } from './generate';
 import template from './claudeCodeSetupView.html?raw';
 import '../projectScaffolder/projectScaffolder.css';
 import './claudeCodeSetup.css';
@@ -14,13 +14,61 @@ const INSTALL: [title: string, command: string][] = [
     ['npm (any system)', 'npm install -g @anthropic-ai/claude-code']
 ];
 
-const ADDONS: [title: string, command: string][] = [
-    [
-        'Karpathy skills',
-        '/plugin marketplace add forrestchang/andrej-karpathy-skills\n/plugin install andrej-karpathy-skills@karpathy-skills'
-    ],
-    ['Ponytail', '/plugin marketplace add DietrichGebert/ponytail\n/plugin install ponytail@ponytail'],
-    ['i-have-adhd', '/plugin marketplace add ayghri/i-have-adhd\n/plugin install i-have-adhd@i-have-adhd']
+const CTX7_INSTALL: Record<Exclude<Ctx7Mode, 'none'>, [string, string][]> = {
+    global: [['Install once, then set up', 'npm install -g ctx7\nctx7 setup --cli --claude']],
+    npx: [['Set up (nothing installed)', 'npx ctx7@latest setup --cli --claude']]
+};
+
+interface Addon {
+    name: string;
+    about: string;
+    url: string;
+    commands: [title: string, command: string][];
+}
+
+const ADDONS: Addon[] = [
+    {
+        name: 'Impeccable',
+        about: 'Better interfaces. Commands such as /impeccable critique, audit and polish review and fix your UI, and a detector catches typical AI design habits. Run /impeccable init once in each project.',
+        url: 'https://github.com/pbakaus/impeccable',
+        commands: [
+            ['In your terminal, with the design hook', 'npx impeccable install'],
+            ['Or as a plugin in Claude Code, then install it from /plugin', '/plugin marketplace add pbakaus/impeccable']
+        ]
+    },
+    {
+        name: 'Frontend design',
+        about: "Anthropic's own plugin. A skill that steers new UI towards a deliberate design instead of the generic AI look. Lighter than Impeccable: nothing to run, it applies when Claude builds frontend.",
+        url: 'https://github.com/anthropics/claude-plugins-official',
+        commands: [['In Claude Code', '/plugin install frontend-design@claude-plugins-official']]
+    },
+    {
+        name: 'Ponytail',
+        about: 'Makes Claude write the least code that solves the task. The plugin adds intensity levels and commands. Skip it if your CLAUDE.md already covers this.',
+        url: 'https://github.com/DietrichGebert/ponytail',
+        commands: [
+            ['In Claude Code', '/plugin marketplace add DietrichGebert/ponytail\n/plugin install ponytail@ponytail']
+        ]
+    },
+    {
+        name: 'i-have-adhd',
+        about: 'Shapes replies so they are easy to act on: next action first, numbered steps, no filler. Turn it on with /i-have-adhd. Skip it if your CLAUDE.md already covers this.',
+        url: 'https://github.com/ayghri/i-have-adhd',
+        commands: [
+            ['In Claude Code', '/plugin marketplace add ayghri/i-have-adhd\n/plugin install i-have-adhd@i-have-adhd']
+        ]
+    },
+    {
+        name: 'Karpathy skills',
+        about: 'The Karpathy guidelines as a plugin instead of a CLAUDE.md. Skip it if you picked them above.',
+        url: 'https://github.com/multica-ai/andrej-karpathy-skills',
+        commands: [
+            [
+                'In Claude Code',
+                '/plugin marketplace add forrestchang/andrej-karpathy-skills\n/plugin install andrej-karpathy-skills@karpathy-skills'
+            ]
+        ]
+    }
 ];
 
 interface State {
@@ -74,24 +122,67 @@ function commandBlocks(commands: [string, string][]): HTMLElement[] {
         const copy = button('btn-action-pill', 'Copy', () => {
             copyText(command, copy);
         });
-        copy.setAttribute('aria-label', `Copy the ${title} command`);
+        copy.setAttribute('aria-label', `Copy: ${title}`);
         block.append(el('strong', undefined, title), el('pre', undefined, command), copy);
         return block;
     });
+}
+
+function externalLink(text: string, url: string): HTMLAnchorElement {
+    const link = el('a', undefined, text);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+}
+
+function addonCard(addon: Addon): HTMLElement {
+    const card = el('article', 'ccs-addon');
+    const about = el('p', 'ps-desc', `${addon.about} `);
+    about.append(externalLink('GitHub', addon.url));
+    const commands = el('div', 'ccs-commands');
+    commands.append(...commandBlocks(addon.commands));
+    card.append(el('h3', undefined, addon.name), about, commands);
+    return card;
+}
+
+interface Preview {
+    root: HTMLElement;
+    text: HTMLTextAreaElement;
+}
+
+/** A read-only code window with a copy button, placed in `[data-preview="name"]`. */
+function preview(stage: HTMLElement, name: string, title: string): Preview {
+    const root = req(`[data-preview="${name}"]`, stage);
+    root.className = 'terminal-code-window';
+    const text = el('textarea', 'terminal-code-area ccs-preview');
+    text.readOnly = true;
+    text.spellcheck = false;
+    text.setAttribute('aria-label', title);
+    const bar = el('div', 'terminal-bar');
+    const badge = el('div', 'terminal-badge');
+    badge.append(el('span', 'terminal-dot'), el('span', 'terminal-title', title));
+    const copy = button('btn-action-pill', 'Copy', () => {
+        copyText(text.value, copy);
+    });
+    copy.setAttribute('aria-label', `Copy ${title}`);
+    bar.append(badge, copy);
+    root.append(bar, text);
+    return { root, text };
 }
 
 export function initClaudeCodeSetup(stage: HTMLElement): void {
     stage.innerHTML = template;
 
     const state = loadState();
-    let files: SetupFile[] = [];
-    let selectedPath = '';
 
-    const script = req<HTMLTextAreaElement>('#ccs-script', stage);
-    const fileContent = req<HTMLTextAreaElement>('#ccs-file-content', stage);
-    const fileName = req('#ccs-file-name', stage);
-    const fileList = req('#ccs-file-list', stage);
+    const script = preview(stage, 'script', 'Install script');
+    const previews = ['CLAUDE.md', 'settings.json', 'skills/find-docs/SKILL.md'].map(
+        path => [path, preview(stage, path, `~/.claude/${path}`)] as const
+    );
     const presetHelp = req('#ccs-preset-help', stage);
+    const ctx7Install = req('#ccs-ctx7-install', stage);
+    const ctx7Note = req('#ccs-ctx7-note', stage);
     const npxWarning = req('#ccs-npx-warning', stage);
 
     function markActive(selector: string, attribute: string, value: string): void {
@@ -102,45 +193,34 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
         });
     }
 
-    function renderFiles(): void {
-        const current = files.find(f => f.path === selectedPath) ?? (files[0] as SetupFile);
-        selectedPath = current.path;
-        fileName.textContent = `~/.claude/${current.path}`;
-        fileContent.value = current.content;
-        fileList.replaceChildren(
-            ...files.map(f => {
-                const active = f.path === selectedPath;
-                const btn = button(active ? 'file-tree-btn active' : 'file-tree-btn', '', () => {
-                    selectedPath = f.path;
-                    renderFiles();
-                });
-                btn.append(el('span', 'file-name-line', f.path));
-                return btn;
-            })
-        );
+    /** Keeps the scroll position unless the text changed. */
+    function show({ root, text }: Preview, content: string | undefined): void {
+        root.hidden = content === undefined;
+        if (content !== undefined && text.value !== content) {
+            text.value = content;
+            text.scrollTop = 0;
+        }
     }
 
     function render(): void {
         const toggles = new Set(state.toggles);
         const preset = PRESETS.find(p => p.id === state.preset) as (typeof PRESETS)[number];
-        files = buildFiles(preset, buildSettings(toggles, state.choices, state.ctx7), state.ctx7);
-        script.value = buildScript(files, state.ctx7, state.platform);
+        const files = buildFiles(preset, buildSettings(toggles, state.choices, state.ctx7), state.ctx7);
+
+        for (const [path, target] of previews) show(target, files.find(f => f.path === path)?.content);
+        show(script, buildScript(files, state.ctx7, state.platform));
+
+        ctx7Install.replaceChildren(...(state.ctx7 === 'none' ? [] : commandBlocks(CTX7_INSTALL[state.ctx7])));
+        ctx7Note.hidden = state.ctx7 === 'none';
         npxWarning.hidden = !npxBlocksCtx7(toggles, state.ctx7);
 
         presetHelp.replaceChildren(
             preset.help,
-            ...preset.sources.flatMap(([name, url]) => {
-                const link = el('a', undefined, name);
-                link.href = url;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                return [' · ', link];
-            })
+            ...preset.sources.flatMap(([name, url]) => [' · ', externalLink(name, url)])
         );
         markActive('#ccs-presets', 'data-preset', state.preset);
         markActive('#ccs-ctx7', 'data-ctx7', state.ctx7);
         markActive('#ccs-platforms', 'data-platform', state.platform);
-        renderFiles();
     }
 
     function update(): void {
@@ -197,7 +277,7 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
     }
 
     req('#ccs-install', stage).append(...commandBlocks(INSTALL));
-    req('#ccs-addons', stage).append(...commandBlocks(ADDONS));
+    req('#ccs-addons', stage).append(...ADDONS.map(addonCard));
 
     req('#ccs-presets', stage).append(
         ...PRESETS.map(preset => {
@@ -232,15 +312,6 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
             state.platform = btn.dataset['platform'] as State['platform'];
             update();
         });
-    });
-
-    const copyScript = req('#ccs-copy-script', stage);
-    copyScript.addEventListener('click', () => {
-        copyText(script.value, copyScript);
-    });
-    const copyFile = req('#ccs-copy-file', stage);
-    copyFile.addEventListener('click', () => {
-        copyText(fileContent.value, copyFile);
     });
 
     renderSettingsControls();

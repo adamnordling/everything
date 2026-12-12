@@ -3,6 +3,7 @@ import karpathy from './presets/karpathy.md?raw';
 import ponytail from './presets/ponytail.md?raw';
 import adhd from './presets/adhd.md?raw';
 import findDocs from './presets/find-docs.md?raw';
+import findDocsOriginal from './presets/find-docs-original.md?raw';
 import type { Ctx7Mode } from './options';
 
 export type PresetId = 'combined' | 'karpathy' | 'ponytail' | 'adhd' | 'none';
@@ -79,13 +80,7 @@ export function buildFiles(preset: Preset, settings: string, ctx7: Ctx7Mode): Se
     }
     files.push({ path: 'settings.json', content: settings });
     if (ctx7 !== 'none') {
-        const skill =
-            ctx7 === 'global'
-                ? findDocs
-                : findDocs
-                      .replace('globally installed ctx7 CLI', 'ctx7 CLI through npx, so nothing is installed')
-                      .replace(/(^|`)ctx7 /gm, '$1npx ctx7@latest ');
-        files.push({ path: 'skills/find-docs/SKILL.md', content: skill });
+        files.push({ path: 'skills/find-docs/SKILL.md', content: ctx7 === 'global' ? findDocs : findDocsOriginal });
     }
     return files;
 }
