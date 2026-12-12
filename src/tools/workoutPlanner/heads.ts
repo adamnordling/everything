@@ -25,11 +25,7 @@ export const GROUPS: Group[] = [
     {
         name: 'Core',
         note: 'Abs curl the trunk, obliques rotate and side-bend it, and the deep core (inner abs) draws the belly in and braces.',
-        parts: [
-            ...parts('abs', 'Abs'),
-            ...parts('obliques', 'Obliques'),
-            ...parts('deepcore', 'Inner abs')
-        ],
+        parts: [...parts('abs', 'Abs'), ...parts('obliques', 'Obliques'), ...parts('deepcore', 'Inner abs')],
         ratings: {
             'Cable crunch': 'SC-',
             'Hanging leg raise': 'A-C',
@@ -234,8 +230,7 @@ function overall(letters: number[]): Tier | null {
  */
 export function rate(group: Group, wanted: Part[], equipment: Equipment[], part?: Part): Rated[] {
     const muscles = [...new Set(group.parts.map(p => p.muscle))];
-    const order = (r: Rated): number =>
-        (canDo(r.exercise, equipment) ? 0 : TIERS.length) + TIERS.indexOf(r.tier);
+    const order = (r: Rated): number => (canDo(r.exercise, equipment) ? 0 : TIERS.length) + TIERS.indexOf(r.tier);
     return muscles
         .flatMap(muscle => EXERCISES[muscle].map(exercise => ({ muscle, exercise })))
         .flatMap(({ muscle, exercise }): Rated[] => {
@@ -253,7 +248,9 @@ export function rate(group: Group, wanted: Part[], equipment: Equipment[], part?
 export function verdict(group: Group, wanted: Part[], equipment: Equipment[], part?: Part): string {
     if (part) {
         const top = rate(group, wanted, equipment, part).find(r => canDo(r.exercise, equipment));
-        return top ? `Best for ${part.name.toLowerCase()}: ${top.exercise.name}.` : 'Nothing for this with your equipment.';
+        return top
+            ? `Best for ${part.name.toLowerCase()}: ${top.exercise.name}.`
+            : 'Nothing for this with your equipment.';
     }
     const names = wanted.map(w => w.name.toLowerCase()).join(', ');
     const best = rate(group, wanted, equipment).find(r => canDo(r.exercise, equipment));

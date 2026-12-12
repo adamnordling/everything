@@ -3,7 +3,12 @@ import { EXERCISES, MUSCLES, TIERS, type Equipment, type Exercise, type Muscle }
 export const GOALS = { muscle: 'Build muscle', strength: 'Get stronger' } as const;
 export const LEVELS = { beginner: 'Under 1 year', intermediate: '1–3 years', advanced: 'Over 3 years' } as const;
 export const DAYS = [2, 3, 4, 5, 6] as const;
-export const STYLES = { auto: 'Choose for me', full: 'Full body', upperlower: 'Upper / lower', ppl: 'Push / pull / legs' } as const;
+export const STYLES = {
+    auto: 'Choose for me',
+    full: 'Full body',
+    upperlower: 'Upper / lower',
+    ppl: 'Push / pull / legs'
+} as const;
 
 export const VOLUMES = { standard: 'Standard: 2–4 sets', low: 'Time saver: 1–2 sets to failure' } as const;
 
@@ -208,7 +213,15 @@ function schedule(profile: Settled): Plan {
                 muscle,
                 exercise,
                 sets,
-                reps: HOLDS.includes(exercise.name) ? '10–30 s holds' : heavy ? '3–6' : bodyweight ? '8–30' : exercise.compound ? '6–10' : '10–15',
+                reps: HOLDS.includes(exercise.name)
+                    ? '10–30 s holds'
+                    : heavy
+                      ? '3–6'
+                      : bodyweight
+                        ? '8–30'
+                        : exercise.compound
+                          ? '6–10'
+                          : '10–15',
                 rest: heavy ? '3–5 min' : exercise.compound ? '2–3 min' : '1–2 min',
                 swap: options[pick ? 0 : 1]
             });

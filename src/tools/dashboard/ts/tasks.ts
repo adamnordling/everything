@@ -209,7 +209,9 @@ function parseInsertedRoutine(raw: string): string[] {
                 return (parsed as unknown[])
                     .map(item => {
                         const title =
-                            typeof item === 'object' && item !== null ? (item as Record<string, unknown>)['title'] : item;
+                            typeof item === 'object' && item !== null
+                                ? (item as Record<string, unknown>)['title']
+                                : item;
                         return typeof title === 'string' ? title.trim() : '';
                     })
                     .filter(Boolean);

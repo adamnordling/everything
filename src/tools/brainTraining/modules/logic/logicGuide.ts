@@ -12,7 +12,7 @@ const figure = (shape: 'circle' | 'square' | 'triangle', fill: 'none' | 'half' |
     drawFigure({ shape, fill, count, angle: 0 });
 
 /** Worked pictures, drawn by the same code as the test itself. */
-const examples = () => ({
+const examples = (): Record<'oneOfEach' | 'lines' | 'nested' | 'moving' | 'turned', string> => ({
     oneOfEach: grid([
         figure('circle', 'solid'),
         figure('square', 'solid'),

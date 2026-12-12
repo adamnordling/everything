@@ -112,8 +112,10 @@ export const videoOf = (name: string): string =>
     `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} proper form`)}`;
 
 export const TIPS: Record<string, string> = {
-    'Hack squat or pendulum squat': 'Feet low on the platform for more quad, high for more glute. Keep the whole foot down.',
-    'Back squat': 'Squat shoes or 1–2 cm plates under your heels let the knees travel forward and keep you upright. Brace as if about to be punched.',
+    'Hack squat or pendulum squat':
+        'Feet low on the platform for more quad, high for more glute. Keep the whole foot down.',
+    'Back squat':
+        'Squat shoes or 1–2 cm plates under your heels let the knees travel forward and keep you upright. Brace as if about to be punched.',
     'Bulgarian split squat': 'Do the weaker leg first. Hold one rail or wall lightly so balance is never the limit.',
     'Sissy squat': 'Think “knees to the floor, hips forward”. A heel wedge makes it far more comfortable.',
     'Leg extension, leaning back': 'Hold the handles and pull yourself into the seat so your hips cannot lift.',

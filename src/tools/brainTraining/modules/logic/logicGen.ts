@@ -372,9 +372,7 @@ function nestedMatrix(level: number): Item {
     const outer = latin(SHAPES);
     const inner = latin(SHAPES);
     const fills = level >= 5 ? latin(FILLS) : Array.from({ length: 9 }, () => 'solid' as const);
-    const cells = outer.map((shape, i) =>
-        drawNested(shape, inner[i] as Figure['shape'], fills[i] as Figure['fill'])
-    );
+    const cells = outer.map((shape, i) => drawNested(shape, inner[i] as Figure['shape'], fills[i] as Figure['fill']));
     return figureItem(
         level,
         cells,
@@ -389,10 +387,22 @@ function nestedMatrix(level: number): Item {
 }
 
 const matrix = (level: number): Item => {
-    const makers = [() => figureMatrix(Math.min(level, 4))];
-    if (level >= 2) makers.push(() => movingMatrix(level), () => countMatrix(level));
-    if (level >= 3) makers.push(() => lineMatrix(level), () => nestedMatrix(level));
-    if (level >= 5) makers.push(() => lineMatrix(level), () => lineMatrix(level));
+    const makers = [(): Item => figureMatrix(Math.min(level, 4))];
+    if (level >= 2)
+        makers.push(
+            (): Item => movingMatrix(level),
+            (): Item => countMatrix(level)
+        );
+    if (level >= 3)
+        makers.push(
+            (): Item => lineMatrix(level),
+            (): Item => nestedMatrix(level)
+        );
+    if (level >= 5)
+        makers.push(
+            (): Item => lineMatrix(level),
+            (): Item => lineMatrix(level)
+        );
     return pick(makers)();
 };
 
@@ -506,16 +516,16 @@ function sequence(level: number): Item {
         const arrow = (angle: number, f: Figure['fill']): string =>
             drawFigure({ shape: 'arrow', fill: f, count: 1, angle: ((angle % 360) + 360) % 360 });
         const fillAt = (i: number): Figure['fill'] => (level === 3 ? (fills[i % 3] as Figure['fill']) : fill);
-        frame = i => arrow(start + step * i, fillAt(i));
-        wrong = () => arrow(int(0, 7) * 45, level === 3 ? pick(FILLS) : fill);
+        frame = (i): string => arrow(start + step * i, fillAt(i));
+        wrong = (): string => arrow(int(0, 7) * 45, level === 3 ? pick(FILLS) : fill);
         why = `The arrow turns ${Math.abs(step)}° ${way(step)} each time${level === 3 ? ', and the three fills repeat in the same order' : ''}.`;
     } else if (level === 5) {
         const a = pick([1, 2, 3]);
         const b = pick([1, 2, 3]);
         const solid = int(0, 7);
         const hollow = int(0, 7);
-        frame = i => drawDots(ring(solid + a * i), ring(hollow - b * i));
-        wrong = () => drawDots(int(0, 7), int(0, 7));
+        frame = (i): string => drawDots(ring(solid + a * i), ring(hollow - b * i));
+        wrong = (): string => drawDots(int(0, 7), int(0, 7));
         why = `The solid dot moves ${a} clockwise and the hollow one ${b} anticlockwise each time.`;
     } else {
         const growing = level === 4;
@@ -523,8 +533,8 @@ function sequence(level: number): Item {
         const way4 = chance(0.5) ? 1 : -1;
         const start = int(0, 7);
         // 0, 1, 3, 6, 10: each move is one step longer than the last
-        frame = i => drawDots(ring(start + (growing ? (way4 * i * (i + 1)) / 2 : step * i)));
-        wrong = () => drawDots(int(0, 7));
+        frame = (i): string => drawDots(ring(start + (growing ? (way4 * i * (i + 1)) / 2 : step * i)));
+        wrong = (): string => drawDots(int(0, 7));
         why = growing
             ? `The dot moves ${way(way4)}, one step further every time: 1, 2, 3, 4, 5.`
             : `The dot moves ${Math.abs(step)} step${Math.abs(step) > 1 ? 's' : ''} ${way(step)} each time.`;
@@ -544,11 +554,40 @@ function sequence(level: number): Item {
 
 /** Shapes that no turning can make into their own mirror image, as cells of a small grid. */
 const BLOCKS: [number, number][][] = [
-    [[0, 0], [0, 1], [0, 2], [1, 2]],
-    [[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]],
-    [[1, 0], [1, 1], [0, 2], [1, 2], [0, 3]],
-    [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]],
-    [[0, 0], [0, 1], [1, 1], [0, 2], [0, 3]]
+    [
+        [0, 0],
+        [0, 1],
+        [0, 2],
+        [1, 2]
+    ],
+    [
+        [1, 0],
+        [2, 0],
+        [0, 1],
+        [1, 1],
+        [1, 2]
+    ],
+    [
+        [1, 0],
+        [1, 1],
+        [0, 2],
+        [1, 2],
+        [0, 3]
+    ],
+    [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+        [0, 2]
+    ],
+    [
+        [0, 0],
+        [0, 1],
+        [1, 1],
+        [0, 2],
+        [0, 3]
+    ]
 ];
 
 export function drawBlock(shape: number, angle: number, mirrored: boolean): string {

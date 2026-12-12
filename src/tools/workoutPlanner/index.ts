@@ -4,7 +4,21 @@ import { ANATOMY, EQUIPMENT, MUSCLES, PRESETS, type Equipment, type Exercise, ty
 import { GUIDE } from './guide';
 import { GROUPS, rate, verdict, type Group } from './heads';
 import { TIPS, photosOf, videoOf } from './media';
-import { DAYS, GOALS, LEVELS, ORDERS, STYLES, VOLUMES, buildPlan, canDo, ranked, type Day, type Line, type Plan, type Profile } from './plan';
+import {
+    DAYS,
+    GOALS,
+    LEVELS,
+    ORDERS,
+    STYLES,
+    VOLUMES,
+    buildPlan,
+    canDo,
+    ranked,
+    type Day,
+    type Line,
+    type Plan,
+    type Profile
+} from './plan';
 import template from './workoutPlannerView.html?raw';
 import './workoutPlanner.css';
 
@@ -58,10 +72,7 @@ function renderSetup(p: Profile): string {
         ),
         row('Split', options('style', STYLES, p.style)),
         row('Sets', options('volume', { auto: 'Choose for me', ...VOLUMES }, p.volume)),
-        row(
-            'Train directly',
-            ALL_MUSCLES.map(m => chip(`skip:${m}`, MUSCLES[m], !p.skip.includes(m))).join('')
-        )
+        row('Train directly', ALL_MUSCLES.map(m => chip(`skip:${m}`, MUSCLES[m], !p.skip.includes(m))).join(''))
     ].join('');
 }
 
@@ -105,14 +116,16 @@ function planLine(l: Line): string {
 }
 
 function planDay(d: Day, order: Profile['order']): string {
-    const blocks = blocksIn(order).map(([name, muscles]) => {
-        const lines = d.lines.filter(l => muscles.includes(l.muscle));
-        const covered = d.covered.filter(m => muscles.includes(m)).map(m => MUSCLES[m].toLowerCase());
-        if (!lines.length && !covered.length) return '';
-        return `<section><h4>${name}</h4>
+    const blocks = blocksIn(order)
+        .map(([name, muscles]) => {
+            const lines = d.lines.filter(l => muscles.includes(l.muscle));
+            const covered = d.covered.filter(m => muscles.includes(m)).map(m => MUSCLES[m].toLowerCase());
+            if (!lines.length && !covered.length) return '';
+            return `<section><h4>${name}</h4>
             ${lines.length ? `<ul>${lines.map(planLine).join('')}</ul>` : ''}
             ${covered.length ? `<p class="wp-note">Enough ${covered.join(', ')} from your other lifts.</p>` : ''}</section>`;
-    }).join('');
+        })
+        .join('');
     const times = d.times > 1 ? `do this ${String(d.times)}× a week · ` : '';
     return `<div><h3>${d.name} <small>${times}about ${String(d.minutes)} min</small></h3><div class="wp-blocks">${blocks}</div></div>`;
 }
@@ -122,11 +135,11 @@ function renderPlan(plan: Plan, p: Profile, picked: number): string {
     // One repeated session needs no weekday picker
     const single = plan.days.length === 1;
     const today = plan.week[picked] ?? plan.week[0];
-    const session = plan.days.find(d => d.name === today?.session) ?? (plan.days[0] as Day);
+    const session = plan.days.find(d => d.name === today?.session) ?? plan.days[0];
     const weekdays = single
         ? `<p class="wp-note">Same session ${plan.week.map(w => w.weekday).join(', ')}.</p>`
         : `<div class="wp-chips">${plan.week.map((w, i) => chip(`weekday:${String(i)}`, `${w.weekday} · ${w.session}`, w === today)).join('')}</div>`;
-    const days = planDay(session, p.order);
+    const days = session ? planDay(session, p.order) : '';
     const volume = plan.volume
         .filter(v => v.target)
         .map(
@@ -137,7 +150,9 @@ function renderPlan(plan: Plan, p: Profile, picked: number): string {
     return `<h2>${plan.title}</h2>
         ${plan.chosen.length ? `<p class="wp-note">Chosen for you: ${plan.chosen.join(' ')}</p>` : ''}
         <p class="wp-note">Order: put what you most want to grow first, and big lifts before small ones. Keep abs, calves and forearms last: a tired grip or midsection limits the heavy lifts.</p>
-        <div class="wp-chips">${Object.entries(ORDERS).map(([id, label]) => chip(`order:${id}`, label, p.order === id)).join('')}</div>
+        <div class="wp-chips">${Object.entries(ORDERS)
+            .map(([id, label]) => chip(`order:${id}`, label, p.order === id))
+            .join('')}</div>
         ${weekdays}
         <p class="wp-note">${plan.low ? 'Take every set to failure: the last rep you can do with good form. More sets would still build more; this trades some growth for time.' : 'Finish most sets with 1–3 good reps left.'}</p>
         ${long ? '<p class="wp-note">Sessions this long are easier with more days, fewer muscles trained directly, or supersets of different muscles.</p>' : ''}
@@ -147,8 +162,7 @@ function renderPlan(plan: Plan, p: Profile, picked: number): string {
         <ul class="wp-volume">${volume}</ul>`;
 }
 
-const attrs = (key: string, open: Set<string>): string =>
-    `data-key="${esc(key)}"${open.has(key) ? ' open' : ''}`;
+const attrs = (key: string, open: Set<string>): string => `data-key="${esc(key)}"${open.has(key) ? ' open' : ''}`;
 
 /** One exercise that opens to its photos and reasoning. */
 function entry(
@@ -186,7 +200,9 @@ function headsCard(group: Group, p: Profile, open: Set<string>, tab: number): st
             ? `<div class="wp-chips">${['All', ...wanted.map(w => w.name)].map((name, i) => chip(`tab:${group.name}/${String(i)}`, name, i === (part ? tab : 0))).join('')}</div>`
             : '';
     const items = list
-        .map(r => entry(r.muscle, r.exercise, p.equipment, `${group.name}/${String(tab)}/${r.exercise.name}`, open, r.tier))
+        .map(r =>
+            entry(r.muscle, r.exercise, p.equipment, `${group.name}/${String(tab)}/${r.exercise.name}`, open, r.tier)
+        )
         .join('');
     return `<details class="wp-muscle" ${attrs(group.name, open)}>
         <summary><strong>${group.name}</strong><span>${best ? esc(best.exercise.name) : 'See inside'}</span></summary>
@@ -228,7 +244,9 @@ const asText = (plan: Plan, order: Profile['order']): string =>
     plan.days
         .map(
             d =>
-                `${d.name}${d.times > 1 ? ` (${String(d.times)}x a week)` : ''}\n${sorted(d.lines, order).map(l => `- ${l.exercise.name}: ${String(l.sets)} x ${l.reps}, rest ${l.rest}`).join('\n')}`
+                `${d.name}${d.times > 1 ? ` (${String(d.times)}x a week)` : ''}\n${sorted(d.lines, order)
+                    .map(l => `- ${l.exercise.name}: ${String(l.sets)} x ${l.reps}, rest ${l.rest}`)
+                    .join('\n')}`
         )
         .join('\n\n');
 
@@ -298,7 +316,8 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         else if (kind === 'style') profile.style = value as Profile['style'];
         else if (kind === 'order') profile.order = value as Profile['order'];
         else if (kind === 'volume') profile.volume = value as Profile['volume'];
-        else if (kind === 'days') profile.days = value === 'auto' ? value : (DAYS.find(d => d === Number(value)) ?? profile.days);
+        else if (kind === 'days')
+            profile.days = value === 'auto' ? value : (DAYS.find(d => d === Number(value)) ?? profile.days);
         else return;
         writeJson(STORAGE_KEY, profile);
         render();
