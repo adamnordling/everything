@@ -1,7 +1,7 @@
 import { readRecord, writeJson } from '../../core/storage';
 import { copyText, el, req } from '../../core/dom';
 import { CHOICES, PROFILES, TOGGLES, buildSettings, npxBlocksCtx7, type Ctx7Mode, type Profile } from './options';
-import { PRESETS, buildFiles, buildScript, type PresetId } from './generate';
+import { PRESETS, RULES, buildFiles, buildScript, claudeMd, type PresetId } from './generate';
 import template from './claudeCodeSetupView.html?raw';
 import '../projectScaffolder/projectScaffolder.css';
 import './claudeCodeSetup.css';
@@ -86,6 +86,8 @@ interface State {
     platform: 'bash' | 'powershell';
     toggles: string[];
     choices: Record<string, string>;
+    /** Ids of the optional CLAUDE.md rules that are on. */
+    rules: string[];
 }
 
 /** Storage may hold anything, so only values the page offers are taken from it. */
@@ -94,6 +96,7 @@ function loadState(): State {
     const full = PROFILES[0] as Profile;
     const savedChoices = saved['choices'] as Record<string, unknown> | null | undefined;
     const savedToggles = saved['toggles'];
+    const savedRules = saved['rules'];
 
     return {
         preset: PRESETS.find(p => p.id === saved['preset'])?.id ?? 'combined',
@@ -114,7 +117,8 @@ function loadState(): State {
                       return value ? [[c.id, value]] : [];
                   })
               )
-            : { ...full.choices }
+            : { ...full.choices },
+        rules: RULES.map(r => r.id).filter(id => !Array.isArray(savedRules) || savedRules.includes(id))
     };
 }
 
@@ -123,6 +127,32 @@ function button(className: string, text: string, onClick: () => void): HTMLButto
     node.type = 'button';
     node.addEventListener('click', onClick);
     return node;
+}
+
+/** A checkbox with its explanation underneath. */
+function option(label: string, help: string, checked: boolean, onChange: (checked: boolean) => void): HTMLElement {
+    const row = el('label', 'ccs-option');
+    const box = el('input', 'task-check-custom');
+    box.type = 'checkbox';
+    box.checked = checked;
+    box.addEventListener('change', () => {
+        onChange(box.checked);
+    });
+    const text = el('span', undefined, label);
+    text.append(el('small', undefined, help));
+    row.append(box, text);
+    return row;
+}
+
+/** True when the clicked options are exactly the profile's. */
+function matches(state: State, profile: Profile): boolean {
+    const keys = Object.keys(profile.choices);
+    return (
+        state.toggles.length === profile.toggles.length &&
+        profile.toggles.every(id => state.toggles.includes(id)) &&
+        Object.values(state.choices).filter(Boolean).length === keys.length &&
+        keys.every(key => state.choices[key] === profile.choices[key])
+    );
 }
 
 function commandBlocks(commands: [string, string][]): HTMLElement[] {
@@ -184,6 +214,8 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
     );
     const presetHelp = req('#ccs-preset-help', stage);
     const presetRepos = req('#ccs-preset-repos', stage);
+    const rules = req('#ccs-rules', stage);
+    const profileHelp = req('#ccs-profile-help', stage);
     const addonAbout = req('#ccs-addon-about', stage);
     const addonRepo = req('#ccs-addon-repo', stage);
     const addonCommands = req('#ccs-addon-commands', stage);
@@ -212,7 +244,8 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
     function render(): void {
         const toggles = new Set(state.toggles);
         const preset = PRESETS.find(p => p.id === state.preset) as (typeof PRESETS)[number];
-        const files = buildFiles(preset, buildSettings(toggles, state.choices, state.ctx7), state.ctx7);
+        const markdown = claudeMd(preset, state.rules, state.ctx7);
+        const files = buildFiles(markdown, buildSettings(toggles, state.choices, state.ctx7), state.ctx7);
 
         for (const [path, target] of previews) show(target, files.find(f => f.path === path)?.content);
         show(script, buildScript(files, state.ctx7, state.platform));
@@ -223,6 +256,11 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
 
         presetHelp.textContent = preset.help;
         presetRepos.replaceChildren(...preset.repos.map(repoLink));
+        rules.hidden = preset.id !== 'combined';
+
+        const profile = PROFILES.findIndex(p => matches(state, p));
+        profileHelp.textContent = PROFILES[profile]?.help ?? 'Your own mix.';
+        markActive('#ccs-profiles', 'data-profile', String(profile));
         markActive('#ccs-presets', 'data-preset', state.preset);
         markActive('#ccs-ctx7', 'data-ctx7', state.ctx7);
         markActive('#ccs-platforms', 'data-platform', state.platform);
@@ -269,22 +307,14 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
             ...groups.flatMap(group => {
                 const list = el('div', 'ccs-options');
                 list.append(
-                    ...TOGGLES.filter(t => t.group === group).map(toggle => {
-                        const row = el('label', 'ccs-option');
-                        const box = el('input', 'task-check-custom');
-                        box.type = 'checkbox';
-                        box.checked = state.toggles.includes(toggle.id);
-                        box.addEventListener('change', () => {
-                            state.toggles = box.checked
+                    ...TOGGLES.filter(t => t.group === group).map(toggle =>
+                        option(toggle.label, toggle.help, state.toggles.includes(toggle.id), checked => {
+                            state.toggles = checked
                                 ? [...state.toggles, toggle.id]
                                 : state.toggles.filter(id => id !== toggle.id);
                             update();
-                        });
-                        const text = el('span', undefined, toggle.label);
-                        text.append(el('small', undefined, toggle.help));
-                        row.append(box, text);
-                        return row;
-                    })
+                        })
+                    )
                 );
                 return [el('h3', 'ccs-group', group), list];
             })
@@ -314,11 +344,22 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
     );
 
     req('#ccs-profiles', stage).append(
-        ...PROFILES.map(profile =>
-            button('btn-action-pill', profile.label, () => {
+        ...PROFILES.map((profile, index) => {
+            const btn = button('section-tab-btn', profile.label, () => {
                 state.toggles = [...profile.toggles];
                 state.choices = { ...profile.choices };
                 renderSettingsControls();
+                update();
+            });
+            btn.dataset['profile'] = String(index);
+            return btn;
+        })
+    );
+
+    rules.append(
+        ...RULES.map(rule =>
+            option(rule.label, rule.help, state.rules.includes(rule.id), checked => {
+                state.rules = checked ? [...state.rules, rule.id] : state.rules.filter(id => id !== rule.id);
                 update();
             })
         )

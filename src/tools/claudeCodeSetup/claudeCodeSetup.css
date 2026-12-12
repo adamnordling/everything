@@ -87,7 +87,8 @@
     }
 
     .ccs-addon[hidden],
-    .ccs-commands[hidden] {
+    .ccs-commands[hidden],
+    .ccs-options[hidden] {
         display: none;
     }
 

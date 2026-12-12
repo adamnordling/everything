@@ -6,7 +6,7 @@ import findDocs from './presets/find-docs.md?raw';
 import findDocsOriginal from './presets/find-docs-original.md?raw';
 import type { Ctx7Mode } from './options';
 
-export type PresetId = 'combined' | 'karpathy' | 'ponytail' | 'adhd' | 'none';
+export type PresetId = 'combined' | 'karpathy' | 'ponytail' | 'adhd';
 
 export interface Preset {
     id: PresetId;
@@ -20,11 +20,57 @@ const KARPATHY = 'multica-ai/andrej-karpathy-skills';
 const PONYTAIL = 'DietrichGebert/ponytail';
 const ADHD = 'ayghri/i-have-adhd';
 
+/** Habits in my own CLAUDE.md that others may not share. `starts` is the line each one removes. */
+export const RULES = [
+    {
+        id: 'comments',
+        label: 'Minimal comments',
+        help: 'Short JSDoc and "why" comments only, never the obvious.',
+        starts: '- Write senior-level minimalist comments'
+    },
+    {
+        id: 'no-checks',
+        label: 'No tests or builds',
+        help: 'Claude never runs tests, linters, builds or package managers. You verify yourself.',
+        starts: '- Do not run tests'
+    },
+    {
+        id: 'no-localhost',
+        label: 'Hands off localhost',
+        help: 'No curling your dev server and no browser scripts unless you ask.',
+        starts: '- I keep `npm run dev`'
+    },
+    {
+        id: 'radar',
+        label: 'Improvement radar',
+        help: 'Problems spotted in touched code are flagged in one line, not silently fixed.',
+        starts: '- **Improvement radar:**'
+    },
+    {
+        id: 'commit-message',
+        label: 'Commit message',
+        help: 'Every coding reply ends with a Conventional Commit message to copy.',
+        starts: '- **Coding closer:**'
+    }
+];
+
+export function claudeMd(preset: Preset, rules: readonly string[], ctx7: Ctx7Mode): string {
+    if (preset.id !== 'combined') return preset.content;
+    const dropped = RULES.filter(r => !rules.includes(r.id));
+    const content = preset.content
+        .split('\n')
+        .filter(line => !dropped.some(r => line.startsWith(r.starts)))
+        .join('\n')
+        // The section title must not promise what was removed
+        .replace('Comments, verification & commits:', dropped.length > 0 ? 'Standards:' : '$&');
+    return ctx7 === 'none' ? content.replace(' (verify framework patterns with `ctx7` when unsure)', '') : content;
+}
+
 export const PRESETS: Preset[] = [
     {
         id: 'combined',
-        label: 'All three combined',
-        help: 'Inspired by Karpathy skills, ponytail and i-have-adhd, merged into one file.',
+        label: 'My pick',
+        help: 'My own CLAUDE.md: Karpathy skills, ponytail and i-have-adhd merged, plus a few habits of mine you can switch off below.',
         repos: [KARPATHY, PONYTAIL, ADHD],
         content: combined
     },
@@ -50,7 +96,6 @@ export const PRESETS: Preset[] = [
         // The frontmatter belongs to the skill, not to a CLAUDE.md
         content: adhd.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n\s*/, '')
     },
-    { id: 'none', label: 'No CLAUDE.md', help: 'Leave your CLAUDE.md as it is.', repos: [], content: '' }
 ];
 
 export interface SetupFile {
@@ -59,10 +104,11 @@ export interface SetupFile {
     content: string;
 }
 
-export function buildFiles(preset: Preset, settings: string, ctx7: Ctx7Mode): SetupFile[] {
-    const files: SetupFile[] = [];
-    if (preset.content) files.push({ path: 'CLAUDE.md', content: preset.content });
-    files.push({ path: 'settings.json', content: settings });
+export function buildFiles(markdown: string, settings: string, ctx7: Ctx7Mode): SetupFile[] {
+    const files: SetupFile[] = [
+        { path: 'CLAUDE.md', content: markdown },
+        { path: 'settings.json', content: settings }
+    ];
     if (ctx7 !== 'none') {
         files.push({ path: 'skills/find-docs/SKILL.md', content: ctx7 === 'global' ? findDocs : findDocsOriginal });
     }

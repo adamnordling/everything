@@ -41,7 +41,7 @@ export const CHOICES: Choice[] = [
     {
         id: 'effortLevel',
         label: 'effortLevel',
-        help: 'How long Claude thinks before answering. Higher is slower and costs more.',
+        help: 'How hard Claude thinks. Higher is slower and costs more. A level saved per model with /effort wins over this.',
         values: [
             ['', 'Default'],
             ['low', 'Low'],
@@ -58,7 +58,8 @@ export const CHOICES: Choice[] = [
             ['', 'Default'],
             ['plan', 'Plan first'],
             ['acceptEdits', 'Accept edits'],
-            ['auto', 'Auto']
+            ['auto', 'Auto'],
+            ['dontAsk', 'Only pre-approved']
         ]
     },
     {
@@ -87,13 +88,67 @@ export const CHOICES: Choice[] = [
     {
         id: 'cleanupPeriodDays',
         label: 'cleanupPeriodDays',
-        help: 'How long session transcripts are kept on disk.',
+        help: 'Days session transcripts stay on disk before they are deleted. Claude Code keeps 30.',
         values: [
             ['', 'Default'],
             ['7', '7 days'],
             ['90', '90 days'],
             ['180', '180 days'],
             ['365', '1 year']
+        ]
+    },
+    {
+        id: 'tui',
+        label: 'tui',
+        help: 'The terminal renderer. Fullscreen does not flicker and has its own scrollback.',
+        values: [
+            ['', 'Automatic'],
+            ['fullscreen', 'Fullscreen'],
+            ['default', 'Classic']
+        ]
+    },
+    {
+        id: 'viewMode',
+        label: 'viewMode',
+        help: 'How much of each turn you see. Focus needs the fullscreen renderer.',
+        values: [
+            ['', 'Default'],
+            ['default', 'Normal'],
+            ['verbose', 'Verbose'],
+            ['focus', 'Focus']
+        ]
+    },
+    {
+        id: 'editorMode',
+        label: 'editorMode',
+        help: 'Key bindings in the prompt input.',
+        values: [
+            ['', 'Default'],
+            ['normal', 'Normal'],
+            ['vim', 'Vim']
+        ]
+    },
+    {
+        id: 'language',
+        label: 'language',
+        help: 'The language Claude replies in.',
+        values: [
+            ['', 'English'],
+            ['swedish', 'Swedish'],
+            ['german', 'German'],
+            ['french', 'French'],
+            ['spanish', 'Spanish'],
+            ['japanese', 'Japanese']
+        ]
+    },
+    {
+        id: 'timeFormat',
+        label: 'timeFormat',
+        help: 'The clock used for times shown in the terminal.',
+        values: [
+            ['', 'Default'],
+            ['24-hour', '24-hour'],
+            ['12-hour', '12-hour']
         ]
     },
     {
@@ -123,21 +178,21 @@ export const TOGGLES: Toggle[] = [
         id: 'no-git-instructions',
         group: 'Behaviour',
         label: 'No built-in git instructions',
-        help: 'Drops the built-in commit and PR guidance from the system prompt, saving context.',
+        help: 'Leaves out the built-in commit and pull request guidance and the git status snapshot.',
         set: { includeGitInstructions: false }
     },
     {
         id: 'no-bundled-skills',
         group: 'Behaviour',
         label: 'No bundled skills',
-        help: 'Removes the skills that ship with Claude Code. Your own skills still load.',
+        help: 'Removes the skills and workflows that ship with Claude Code. Commands like /init can still be typed, and your own skills still load.',
         set: { disableBundledSkills: true }
     },
     {
         id: 'no-synced-skills',
         group: 'Behaviour',
         label: 'No claude.ai skills',
-        help: 'Stops downloading the skills on your claude.ai account.',
+        help: 'Stops downloading your claude.ai skills and moves already synced ones to ~/.claude/skills/.trash.',
         set: { syncClaudeAiSkills: false }
     },
     {
@@ -151,7 +206,7 @@ export const TOGGLES: Toggle[] = [
         id: 'no-artifacts',
         group: 'Behaviour',
         label: 'No artifacts',
-        help: 'Turns off the tool that publishes artifact pages.',
+        help: 'Turns off the tool that publishes session output as a private web page on claude.ai.',
         set: { enableArtifact: false }
     },
     {
@@ -169,10 +224,59 @@ export const TOGGLES: Toggle[] = [
         set: { spinnerTipsEnabled: false }
     },
     {
+        id: 'thinking-summaries',
+        group: 'Behaviour',
+        label: 'Show thinking summaries',
+        help: 'Ctrl+O then shows a summary of the thinking instead of a collapsed stub.',
+        set: { showThinkingSummaries: true }
+    },
+    {
+        id: 'no-suggestions',
+        group: 'Behaviour',
+        label: 'No prompt suggestions',
+        help: 'Hides the greyed-out guess of your next prompt.',
+        set: { promptSuggestionEnabled: false }
+    },
+    {
+        id: 'no-recap',
+        group: 'Behaviour',
+        label: 'No session recap',
+        help: 'No one-line summary when you come back after a few minutes away.',
+        set: { awaySummaryEnabled: false }
+    },
+    {
+        id: 'no-duration',
+        group: 'Behaviour',
+        label: 'No turn duration',
+        help: 'Hides the "Cooked for 1m 6s" line after each reply.',
+        set: { showTurnDuration: false }
+    },
+    {
+        id: 'reduced-motion',
+        group: 'Behaviour',
+        label: 'Reduce motion',
+        help: 'Calms the spinner, shimmer and flash animations.',
+        set: { prefersReducedMotion: true }
+    },
+    {
+        id: 'no-auto-compact',
+        group: 'Behaviour',
+        label: 'No automatic compaction',
+        help: 'The conversation is not summarized when context fills up. You run /compact yourself.',
+        set: { autoCompactEnabled: false }
+    },
+    {
+        id: 'no-remote',
+        group: 'Behaviour',
+        label: 'No Remote Control',
+        help: 'This computer cannot be steered from claude.ai or the phone app.',
+        set: { disableRemoteControl: true }
+    },
+    {
         id: 'tool-search',
         group: 'Environment',
         label: 'Load tools on demand',
-        help: 'ENABLE_TOOL_SEARCH: tool definitions are fetched only when needed, saving context.',
+        help: 'ENABLE_TOOL_SEARCH: MCP tool definitions are fetched only when needed. Usually the default already.',
         env: { ENABLE_TOOL_SEARCH: 'true' }
     },
     {
@@ -214,7 +318,7 @@ export const TOGGLES: Toggle[] = [
         id: 'no-telemetry',
         group: 'Environment',
         label: 'No telemetry',
-        help: 'DISABLE_TELEMETRY and DISABLE_ERROR_REPORTING: no usage data or crash reports.',
+        help: 'DISABLE_TELEMETRY and DISABLE_ERROR_REPORTING: no usage data or crash reports. Also stops feature flags, so some newer features are unavailable.',
         env: { DISABLE_TELEMETRY: '1', DISABLE_ERROR_REPORTING: '1' }
     },
     {
@@ -249,7 +353,7 @@ export const TOGGLES: Toggle[] = [
         id: 'deny-git-write',
         group: 'Permissions',
         label: 'Block git changes',
-        help: 'Claude cannot add, commit, push, reset, rebase or switch branches. You do git yourself.',
+        help: 'Claude is refused git add, commit, push, reset, rebase, switch and the like. You do git yourself.',
         deny: [
             ...git([
                 'add',
@@ -311,21 +415,21 @@ export const TOGGLES: Toggle[] = [
         id: 'deny-secrets',
         group: 'Permissions',
         label: 'Block secret files',
-        help: '.env files, keys, certificates and ~/.ssh are never read.',
+        help: 'Claude cannot open .env files, .pem and .key files or anything in ~/.ssh.',
         deny: ['Read(**/.env)', 'Read(**/.env.*)', 'Read(**/*.pem)', 'Read(**/*.key)', 'Read(~/.ssh/**)']
     },
     {
         id: 'deny-noise',
         group: 'Permissions',
         label: 'Skip dependencies and build output',
-        help: 'node_modules, dist, .next and repomix dumps are never read, saving context.',
+        help: 'Claude does not open node_modules, dist, .next or repomix dumps, which saves context.',
         deny: ['Read(**/repomix-*.xml)', 'Read(**/node_modules/**/*)', 'Read(**/dist/**/*)', 'Read(**/.next/**/*)']
     },
     {
         id: 'block-outside-writes',
         group: 'Permissions',
         label: 'No writes outside the project',
-        help: 'blockWritesOutsideWorkingDirectories: edits stay inside the folders you opened.',
+        help: 'blockWritesOutsideWorkingDirectories: the edit tools refuse paths outside your project. Shell commands are not covered.',
         permissions: { blockWritesOutsideWorkingDirectories: true }
     },
     {
@@ -339,13 +443,17 @@ export const TOGGLES: Toggle[] = [
 
 export interface Profile {
     label: string;
+    help: string;
     toggles: string[];
     choices: Record<string, string>;
 }
 
+const SAFE = ['allow-git-read', 'ask-delete', 'deny-recursive-delete', 'deny-secrets', 'no-bypass'];
+
 export const PROFILES: Profile[] = [
     {
-        label: 'Full setup',
+        label: 'My pick',
+        help: 'My own setup: quiet, lean, and Claude never touches git or runs my JavaScript tools.',
         toggles: [
             'no-attribution',
             'no-git-instructions',
@@ -380,11 +488,48 @@ export const PROFILES: Profile[] = [
         }
     },
     {
-        label: 'Safety only',
-        toggles: ['allow-git-read', 'ask-delete', 'deny-recursive-delete', 'deny-secrets', 'no-bypass'],
+        label: 'Safe start',
+        help: 'For a first setup: Claude keeps its normal behaviour but asks before deleting and cannot read secrets.',
+        toggles: SAFE,
         choices: {}
     },
-    { label: 'Clear all', toggles: [], choices: {} }
+    {
+        label: 'Careful',
+        help: 'For work code: plan first, no git changes, no writes outside the project.',
+        toggles: [...SAFE, 'deny-git-write', 'deny-noise', 'block-outside-writes'],
+        choices: { 'permissions.defaultMode': 'plan', autoUpdatesChannel: 'stable' }
+    },
+    {
+        label: 'Private',
+        help: 'No telemetry, surveys, attribution, account sync or remote access.',
+        toggles: [
+            ...SAFE,
+            'no-telemetry',
+            'no-survey',
+            'no-attribution',
+            'no-synced-skills',
+            'no-connectors',
+            'no-artifacts',
+            'no-remote'
+        ],
+        choices: { cleanupPeriodDays: '7' }
+    },
+    {
+        label: 'Lean context',
+        help: 'Fewer tools, skills and files in the context, so sessions cost less and last longer.',
+        toggles: [
+            ...SAFE,
+            'no-git-instructions',
+            'no-bundled-skills',
+            'no-connectors',
+            'no-artifacts',
+            'deny-unused-tools',
+            'deny-noise',
+            'glob-gitignore'
+        ],
+        choices: { effortLevel: 'medium' }
+    },
+    { label: 'Clear all', help: 'Every option off, so Claude Code uses its defaults.', toggles: [], choices: {} }
 ];
 
 /** In npx mode the lookup itself needs npx, and a deny rule would beat the allow rule. */
