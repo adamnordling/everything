@@ -65,6 +65,18 @@ export function createDefaultState(): BrainTrainingState {
     };
 }
 
+const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+/** Saved records can come from an imported file and end up in HTML, so only numbers under plain keys are kept. */
+function keep<T>(value: unknown, valid: (v: unknown) => v is T): Record<string, T> {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+    return Object.fromEntries(
+        Object.entries(value).filter((e): e is [string, T] => /^[\w-]+$/.test(e[0]) && valid(e[1]))
+    );
+}
+
+const isTally = (v: unknown): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every(isNumber);
+
 export function loadBrainTrainingState(): BrainTrainingState {
     const todayKey = getTodayDateKey();
     const yesterdayKey = getYesterdayDateKey();
@@ -80,24 +92,14 @@ export function loadBrainTrainingState(): BrainTrainingState {
         typeof rawPbs === 'object' && rawPbs !== null && !Array.isArray(rawPbs)
             ? (rawPbs as Partial<BrainTrainingState['pbs']>)
             : {};
-    const rawZeta: unknown = pbsObj.zetamacByPreset;
-    const rawTypeModes: unknown = pbsObj.typeRacerBestByMode;
-    const record = (value: unknown): object =>
-        typeof value === 'object' && value !== null && !Array.isArray(value) ? { ...value } : {};
+    const scalars = Object.fromEntries(Object.entries(pbsObj).filter(([, v]) => v === null || isNumber(v)));
     const pbs: BrainTrainingState['pbs'] = {
         ...fallback.pbs,
-        ...pbsObj,
-        zetamacByPreset:
-            typeof rawZeta === 'object' && rawZeta !== null && !Array.isArray(rawZeta)
-                ? (rawZeta as Record<string, number>)
-                : {},
-        typeRacerBestByMode:
-            typeof rawTypeModes === 'object' && rawTypeModes !== null && !Array.isArray(rawTypeModes)
-                ? (rawTypeModes as Record<string, number>)
-                : {},
-        logicBest: record(pbsObj.logicBest) as Record<string, number>,
-        logicLevel: typeof pbsObj.logicLevel === 'number' ? pbsObj.logicLevel : fallback.pbs.logicLevel,
-        logicStats: record(pbsObj.logicStats) as Record<string, [number, number]>
+        ...(scalars as Partial<BrainTrainingState['pbs']>),
+        zetamacByPreset: keep(pbsObj.zetamacByPreset, isNumber),
+        typeRacerBestByMode: keep(pbsObj.typeRacerBestByMode, isNumber),
+        logicBest: keep(pbsObj.logicBest, isNumber),
+        logicStats: keep(pbsObj.logicStats, isTally)
     };
 
     let streakDays = typeof rec.streakDays === 'number' ? rec.streakDays : 0;

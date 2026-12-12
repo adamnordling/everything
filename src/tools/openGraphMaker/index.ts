@@ -74,6 +74,15 @@ function loadState(): OpenGraphMakerState {
     merged.accentColor = safeHex(merged.accentColor, fallback.accentColor);
     merged.cardColor = safeHex(merged.cardColor, fallback.cardColor);
     merged.borderColor = safeHex(merged.borderColor, fallback.borderColor);
+    // These are written into the preview and the meta tags as they are
+    const oneOf = <T>(value: T, allowed: readonly T[], otherwise: T): T =>
+        allowed.includes(value) ? value : otherwise;
+    merged.ogType = oneOf(merged.ogType, ['website', 'article', 'profile'], fallback.ogType);
+    merged.twitterCard = oneOf(merged.twitterCard, ['summary', 'summary_large_image'], fallback.twitterCard);
+    merged.exportFormat = oneOf(merged.exportFormat, ['image/png', 'image/jpeg', 'image/webp'], fallback.exportFormat);
+    merged.width = safeNum(merged.width, fallback.width, 200, 4096);
+    merged.height = safeNum(merged.height, fallback.height, 200, 4096);
+    merged.exportScale = oneOf(merged.exportScale, [1, 2], fallback.exportScale);
     return merged;
 }
 

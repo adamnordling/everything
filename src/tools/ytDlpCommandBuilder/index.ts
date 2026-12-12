@@ -48,13 +48,35 @@ const DEFAULT_STATE: CommandBuilderState = {
     playlistEnd: 0
 };
 
+/**
+ * The saved choices. They end up in a command you paste into a terminal and may come from an imported file,
+ * so each one must have the expected type, and the listed ones an expected value.
+ */
+function loadState(): CommandBuilderState {
+    const saved = readRecord(STORAGE_KEY);
+    const state: CommandBuilderState = { ...DEFAULT_STATE };
+    const allowed: Partial<Record<keyof CommandBuilderState, string[]>> = {
+        mediaType: ['audio', 'video'],
+        audioFormat: ['original', 'mp3', 'wav', 'flac', 'opus', 'm4a'],
+        videoFormat: ['mp4', 'mkv', 'webm'],
+        videoQuality: ['best', '2160', '1440', '1080', '720']
+    };
+    const out = state as unknown as Record<string, unknown>;
+    for (const key of Object.keys(DEFAULT_STATE) as (keyof CommandBuilderState)[]) {
+        const value = saved[key];
+        const valid =
+            key === 'playlistId'
+                ? typeof value === 'string'
+                : typeof value === typeof DEFAULT_STATE[key] && (allowed[key]?.includes(value as string) ?? true);
+        if (valid) out[key] = value;
+    }
+    return state;
+}
+
 export function initYtDlpCommandBuilder(stage: HTMLElement): void {
     stage.innerHTML = template;
 
-    const state: CommandBuilderState = {
-        ...DEFAULT_STATE,
-        ...(readRecord(STORAGE_KEY) as Partial<CommandBuilderState>)
-    };
+    const state = loadState();
     if (!state.url) {
         state.url = DEFAULT_VIDEO_URL;
         state.videoId = 'aqz-KE-bpKQ';
