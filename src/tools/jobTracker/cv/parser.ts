@@ -48,6 +48,32 @@ const LOCAL = {
     title: /utvecklare|ingenjör|konsult|assistent|lärare|chef|praktikant|säljare|tekniker|ansvarig|specialist|handledare|amanuens/i
 };
 
+/** Details that do not belong in a CV. */
+const PRIVATE: [string, RegExp, string][] = [
+    ['Personal identity number', /\b((19|20)?\d{6}[-+]\d{4}|(19|20)\d{10})\b/, 'Remove it. No employer needs it at this stage.'],
+    [
+        'Street address',
+        /[\p{L}]*(gatan|vägen|gränden?|stigen|torget|allén|backen)\s+\d+|\b\d+\s+[A-Z]\w+\s+(Street|Road|Avenue|Lane)\b|\b\d{3} \d{2}\s+\p{L}{3,}/iu,
+        'Town is enough; leave out street and postcode.'
+    ],
+    ['Salary', /salary|löneanspråk|lönekrav|önskad lön|månadslön/i, 'Talk about salary later, not in the CV.'],
+    [
+        'Marital status',
+        /marital status|\bmarried\b|\bdivorced\b|civilstånd|(?<!\p{L})(gift|ogift|sambo|frånskild)(?!\p{L})/iu,
+        'Leave it out.'
+    ],
+    ['Age or birth date', /date of birth|\bborn (in )?\d|födelsedatum|\bfödd \d|\d{2} (years old|år gammal)/i, 'Leave it out.'],
+    ['No-references remark', /no references|inga referenser|saknar referenser/i, 'Never write that you have none. Just leave references out.']
+];
+
+function privateDetails(text: string): ParsedField[] {
+    const found = PRIVATE.flatMap(([label, pattern, fix]): ParsedField[] => {
+        const hit = pattern.exec(text)?.[0];
+        return hit ? [{ label, state: 'missing', value: `In the CV: ${hit}`, fix }] : [];
+    });
+    return found.length ? found : [{ label: 'Private details', state: 'ok', value: 'None found' }];
+}
+
 const segments = (lines: string[]): string[] =>
     lines
         .flatMap(l => l.split(/\s{2,}|\|/))
@@ -203,6 +229,9 @@ export function parseCheck(text: string, data: CvData): ParsedField[] {
             'Name the degree in English too, for example Bachelor or B.Sc.'
         );
         if (education.length) dates('Education', education);
+        const gpa = s.education.map(l => /\b[0-4]\.\d{1,2}\b/.exec(l)?.[0]).find(Boolean);
+        // Swedish universities give no GPA, so it is only mentioned when there is one
+        if (gpa) add('GPA', true, gpa);
 
         const experience = filled(data.experience);
         add(
@@ -252,7 +281,7 @@ export function parseCheck(text: string, data: CvData): ParsedField[] {
         );
     }
 
-    return out;
+    return [...out, ...privateDetails(text)];
 }
 
 /** Text a browser adds when it prints its own header and footer. */
@@ -316,6 +345,8 @@ export function readResume(text: string): ParsedField[] {
         'Name the degree in English too, for example Bachelor or B.Sc.'
     );
     add('Education dates', matching(s.education, YEAR), [], 'Add years to each degree.');
+    const gpa = s.education.map(l => /\b[0-4]\.\d{1,2}\b/.exec(l)?.[0]).find(Boolean);
+    if (gpa) out.push({ label: 'GPA', state: 'ok', value: gpa });
     add('Work experience', s.experience.slice(0, 3), [], 'No section for jobs or internships was found.');
     add('Work dates', matching(s.experience, YEAR), [], 'Add years to each job.');
     add('Projects', s.projects.slice(0, 2), [], 'No projects section was found.');
@@ -330,5 +361,5 @@ export function readResume(text: string): ParsedField[] {
             fix: 'Turn off Headers and footers when you save.'
         });
     }
-    return out;
+    return [...out, ...privateDetails(clean.join('\n'))];
 }

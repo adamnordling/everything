@@ -4,7 +4,21 @@ import { encodeQr } from '../../qrCodeGenerator/qrCode';
 export type DocKind = 'cv' | 'letter';
 export type CvLang = 'en' | 'sv';
 export type SectionKey = 'experience' | 'education' | 'projects';
-export type SectionOrder = 'education' | 'experience';
+
+/** The CV sections that can be moved, with the names the editor shows. */
+export const SECTION_NAMES = {
+    summary: 'Summary',
+    experience: 'Experience',
+    education: 'Education',
+    projects: 'Projects',
+    skills: 'Skills',
+    languages: 'Languages',
+    license: 'Driving licence'
+} as const;
+
+export type SectionId = keyof typeof SECTION_NAMES;
+
+export const SECTION_IDS = Object.keys(SECTION_NAMES) as SectionId[];
 
 /**
  * `help` says who a style is for and `why` what it rests on. Choosing one applies its settings: no photo, and a QR
@@ -92,6 +106,8 @@ export interface Entry {
     org: string;
     place: string;
     period: string;
+    /** Education only, and only if you have one. */
+    gpa: string;
     /** One bullet per line. */
     text: string;
 }
@@ -138,7 +154,8 @@ export interface CvData extends CvContent {
     template: TemplateId;
     /** A FONTS id, or empty for the template's own. */
     font: string;
-    order: SectionOrder;
+    /** Null follows the recommendation. */
+    order: SectionId[] | null;
     compact: boolean;
     showPhoto: boolean;
     /** A small JPEG data URL. */
@@ -265,7 +282,16 @@ function entry(kind: SectionKey, e: Entry): string {
     } else {
         head = split(`${tag('h3', title)}${org ? ` <em class="tech">| ${org}</em>` : ''}`, period);
     }
-    return `<div class="entry">${head}${bullets(e.text)}</div>`;
+    const gpa = kind === 'education' && e.gpa.trim() ? `<p>GPA: ${escapeHtml(e.gpa.trim())}</p>` : '';
+    return `<div class="entry">${head}${gpa}${bullets(e.text)}</div>`;
+}
+
+/** Experience leads once there is some; until then education does. */
+export function sectionOrder(data: CvData): SectionId[] {
+    if (data.order) return data.order;
+    return data.experience.some(e => e.title || e.org)
+        ? ['summary', 'experience', 'projects', 'education', 'skills', 'languages', 'license']
+        : ['summary', 'education', 'skills', 'projects', 'experience', 'languages', 'license'];
 }
 
 function cv(data: CvData): string {
@@ -290,16 +316,18 @@ function cv(data: CvData): string {
 
     const line = (value: string): string => (value.trim() ? `<p>${escapeHtml(value.trim())}</p>` : '');
 
-    const body =
-        data.order === 'education'
-            ? [entries('education'), skills, entries('projects'), entries('experience')]
-            : [entries('experience'), entries('projects'), entries('education'), skills];
+    const blocks: Record<SectionId, string> = {
+        summary: section(h.summary, paragraphs(f.summary)),
+        experience: entries('experience'),
+        education: entries('education'),
+        projects: entries('projects'),
+        skills,
+        languages: section(h.languages, line(f.languages)),
+        license: section(h.license, line(f.license))
+    };
 
     return [
-        section(h.summary, paragraphs(f.summary)),
-        ...body,
-        section(h.languages, line(f.languages)),
-        section(h.license, line(f.license)),
+        ...sectionOrder(data).map(id => blocks[id]),
         line(f.references) && `<section>${line(f.references)}</section>`
     ].join('');
 }
@@ -331,12 +359,6 @@ export function cvTips(data: CvData, pages: number): string[] {
         if (!ok) tips.push(tip);
     };
     const count = (value: string): number => value.split(/\s+/).filter(Boolean).length;
-    const everything = [
-        ...Object.values(f),
-        ...[...data.experience, ...data.education, ...data.projects].flatMap(e => Object.values(e))
-    ].join(' ');
-
-    check(!/\b(19|20)?\d{6}[-+]\d{4}\b/.test(everything), 'Remove your personal identity number.');
     if (data.doc === 'letter') {
         check(Boolean(f.company.trim() && f.role.trim()), 'Name the company and the role.');
         const words = count(f.body);
@@ -389,8 +411,10 @@ export const DOCUMENT_CSS = `
     .entry { margin-bottom: 8px; break-inside: avoid; }
     .line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .right { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    ul { margin-top: 2px; padding-left: 17px; }
-    li { margin-bottom: 1px; }
+    ul { margin-top: 2px; padding-left: 17px; list-style: none; }
+    li { position: relative; margin-bottom: 1px; }
+    /* A drawn list marker is not text in a PDF; this bullet is, so parsers see where each point starts */
+    li::before { content: '•'; position: absolute; left: -12px; }
     section p + p { margin-top: 3px; }
     .letter { margin-top: 22px; max-width: 165mm; line-height: 1.5; }
     .letter p { margin-bottom: 10px; }
@@ -419,7 +443,6 @@ export const DOCUMENT_CSS = `
     .t-latex .contact { font-size: 9pt; }
     .t-latex .contact a { text-decoration: underline; }
     .t-latex .entry { padding-left: 10px; }
-    .t-latex ul { list-style-type: '– '; }
 
     .t-modern { --accent: #111; font-size: 11pt; line-height: 1.32; }
     .t-modern header { padding-bottom: 10px; border-bottom: 2.5px solid var(--accent); }

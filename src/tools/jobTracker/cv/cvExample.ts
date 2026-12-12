@@ -16,16 +16,18 @@ const project = (title: string, org: string, period: string, text: string): CvDa
     org,
     place: '',
     period,
+    gpa: '',
     text
 });
 
-const degree = (title: string, org: string, place: string, period: string): CvData['education'][number] => ({
-    title,
-    org,
-    place,
-    period,
-    text: ''
-});
+const degree = (
+    title: string,
+    org: string,
+    place: string,
+    period: string,
+    text: string,
+    gpa = ''
+): CvData['education'][number] => ({ title, org, place, period, gpa, text });
 
 export const EXAMPLES: Record<CvLang, Example> = {
     sv: {
@@ -37,7 +39,7 @@ export const EXAMPLES: Record<CvLang, Example> = {
             skills: 'Programmering: Python, JavaScript/TypeScript, Java, C++, SQL, Bash\nWebb: Node.js, Express, Angular, Flask, MongoDB, MySQL, REST API, WebSockets\nAI: TensorFlow, Keras, Scikit-Learn, Pandas, NumPy, Optuna\nDrift och säkerhet: Docker, GitLab CI/CD, Linux, Wireshark, OWASP',
             languages: 'Svenska (modersmål), engelska (flytande)',
             license: '',
-            references: 'Referenser lämnas på begäran.',
+            references: '',
             company: 'Exempelbolaget AB',
             role: 'Fullstackutvecklare',
             greeting: '',
@@ -50,12 +52,13 @@ export const EXAMPLES: Record<CvLang, Example> = {
                 org: 'Exempel IT',
                 place: 'Växjö',
                 period: 'Juni 2025 – Aug. 2025',
+                gpa: '',
                 text: 'Byggde en intern rapportvy i Angular som används av 40 kollegor\nSkrev tester som halverade antalet återkommande fel i en dataimport'
             }
         ],
         education: [
-            degree('Masterexamen i programvaruteknik (120 hp)', 'Linnéuniversitetet', 'Växjö', 'Aug. 2023 – Jun. 2026'),
-            degree('Kandidatexamen i nätverkssäkerhet (180 hp)', 'Linnéuniversitetet', 'Växjö', 'Aug. 2020 – Jun. 2023')
+            degree('Masterexamen i programvaruteknik (120 hp)', 'Linnéuniversitetet', 'Växjö', 'Aug. 2023 – Jun. 2026', 'Examensarbete om strategier för dataaugmentering vid träning av maskininlärningsmodeller'),
+            degree('Kandidatexamen i nätverkssäkerhet (180 hp)', 'Linnéuniversitetet', 'Växjö', 'Aug. 2020 – Jun. 2023', 'Kurser i nätverkssäkerhet, kryptografi och systemadministration')
         ],
         projects: [
             project(
@@ -95,7 +98,7 @@ export const EXAMPLES: Record<CvLang, Example> = {
             skills: 'Programming: Python, JavaScript/TypeScript, Java, C++, SQL, Bash\nWeb: Node.js, Express, Angular, Flask, MongoDB, MySQL, REST APIs, WebSockets\nAI: TensorFlow, Keras, Scikit-Learn, Pandas, NumPy, Optuna\nOperations and security: Docker, GitLab CI/CD, Linux, Wireshark, OWASP',
             languages: 'Swedish (native), English (fluent)',
             license: '',
-            references: 'References available on request.',
+            references: '',
             company: 'Example Ltd',
             role: 'Full-stack developer',
             greeting: '',
@@ -108,12 +111,13 @@ export const EXAMPLES: Record<CvLang, Example> = {
                 org: 'Example IT',
                 place: 'Austin, TX',
                 period: 'June 2025 – Aug. 2025',
+                gpa: '',
                 text: 'Built an internal reporting view in Angular, used by 40 colleagues\nWrote tests that halved the recurring errors in a data import'
             }
         ],
         education: [
-            degree('M.Sc. Software Technology (120 credits)', 'Linnaeus University', 'Vaxjo', 'Aug. 2023 – Jun. 2026'),
-            degree('B.Sc. Network Security (180 credits)', 'Linnaeus University', 'Vaxjo', 'Aug. 2020 – Jun. 2023')
+            degree('M.Sc. Software Technology (120 credits)', 'Linnaeus University', 'Vaxjo', 'Aug. 2023 – Jun. 2026', 'Thesis on data augmentation strategies for training machine learning models', '3.7/4.0'),
+            degree('B.Sc. Network Security (180 credits)', 'Linnaeus University', 'Vaxjo', 'Aug. 2020 – Jun. 2023', 'Coursework in network security, cryptography and system administration', '3.5/4.0')
         ],
         projects: [
             project(

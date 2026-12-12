@@ -4,6 +4,9 @@ import {
     DOCUMENT_CSS,
     FONTS,
     FONT_STYLESHEET,
+    SECTION_IDS,
+    SECTION_NAMES,
+    sectionOrder,
     TEMPLATES,
     TEXT_FIELDS,
     cvTips,
@@ -14,6 +17,7 @@ import {
     type CvData,
     type CvLang,
     type Entry,
+    type SectionId,
     type SectionKey,
     type TextField
 } from './cvDocument';
@@ -21,6 +25,7 @@ import { EXAMPLES } from './cvExample';
 import { language, parseCheck, readResume, type ParsedField } from './parser';
 import { previewLines, readPdfLines } from './pdfLines';
 import { translateContent } from './translate';
+import { checkSpelling } from './spelling';
 import './cv.css';
 
 const STORAGE_KEY = 'everything:cv:v1';
@@ -40,11 +45,11 @@ const SECTIONS: { key: SectionKey; label: string; title: string; org: string }[]
 const contentOf = (d: CvContent): string =>
     JSON.stringify([
         TEXT_FIELDS.map(k => d.fields[k]),
-        ...[d.experience, d.education, d.projects].map(list => list.map(e => [e.title, e.org, e.place, e.period, e.text]))
+        ...[d.experience, d.education, d.projects].map(list => list.map(e => [e.title, e.org, e.place, e.period, e.gpa, e.text]))
     ]);
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
-const blankEntry = (): Entry => ({ title: '', org: '', place: '', period: '', text: '' });
+const blankEntry = (): Entry => ({ title: '', org: '', place: '', period: '', gpa: '', text: '' });
 
 function readContent(saved: Record<string, unknown>): CvContent {
     const rawFields = (saved['fields'] ?? {}) as Record<string, unknown>;
@@ -57,6 +62,7 @@ function readContent(saved: Record<string, unknown>): CvContent {
                       org: text(e['org']),
                       place: text(e['place']),
                       period: text(e['period']),
+                      gpa: text(e['gpa']),
                       text: text(e['text'])
                   };
               })
@@ -68,6 +74,13 @@ function readContent(saved: Record<string, unknown>): CvContent {
         education: entries(saved['education']),
         projects: entries(saved['projects'])
     };
+}
+
+/** A saved order with unknown entries dropped and new sections added at the end. */
+function readOrder(v: unknown): SectionId[] | null {
+    if (!Array.isArray(v)) return null;
+    const known = SECTION_IDS.filter(id => v.includes(id)).sort((a, b) => v.indexOf(a) - v.indexOf(b));
+    return [...known, ...SECTION_IDS.filter(id => !v.includes(id))];
 }
 
 function load(): CvData {
@@ -88,7 +101,7 @@ function load(): CvData {
         lang: saved['lang'] === 'en' ? 'en' : 'sv',
         template: TEMPLATES.find(t => t.id === saved['template'])?.id ?? 'modern',
         font: text(saved['font']),
-        order: saved['order'] === 'experience' ? 'experience' : 'education',
+        order: readOrder(saved['order']),
         compact: saved['compact'] === true,
         showPhoto: saved['showPhoto'] === true,
         photo: text(saved['photo']),
@@ -129,23 +142,6 @@ const TEMPLATE = `
         <p id="cv-template-help"></p>
         <p id="cv-template-why"></p>
     </div>
-    <details class="cv-guide">
-        <summary>What actually gets you interviews</summary>
-        <ul>
-            <li><strong>Tailor it to the ad.</strong> Use the ad's own words for skills you really have, and write a letter for that job. A tailored letter beat a generic one in a <a href="https://noxjobs.com/blog/the-cover-letter-paradox-do-tailored-letters-get-better-results" target="_blank" rel="noopener">company-run experiment</a>.</li>
-            <li><strong>No spelling mistakes.</strong> They <a href="https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0283280&type=printable" target="_blank" rel="noopener">lower interview chances</a>, and better writing <a href="https://arxiv.org/pdf/2301.08083" target="_blank" rel="noopener">led to more hires</a>. Let someone else read it.</li>
-            <li><strong>Internships and real work count.</strong> An internship in your field gave new graduates about <a href="https://cla.auburn.edu/econwp/archives/2014/2014-03.pdf" target="_blank" rel="noopener">14% more interview requests</a>. Put it high up, even a short one.</li>
-            <li><strong>Easy to scan.</strong> The first look lasts <a href="https://www.hrdive.com/news/eye-tracking-study-shows-recruiters-look-at-resumes-for-7-seconds/541582/" target="_blank" rel="noopener">about 7 seconds</a>: name, titles, employers, dates, education. Clutter and columns did worse.</li>
-            <li><strong>A filled-in LinkedIn.</strong> It raised callbacks in a <a href="https://www.resumego.net/research/linkedin-interview-chances/" target="_blank" rel="noopener">company-run experiment</a>; a nearly empty one did not help. Add GitHub or a portfolio only if there is something to see.</li>
-            <li><strong>Length.</strong> One page as a new graduate, two when you have the experience to fill them (<a href="https://arbetsformedlingen.se/for-arbetssokande/cv-ansokan-och-intervju/skriva-cv" target="_blank" rel="noopener">Arbetsförmedlingen</a> says 1–2).</li>
-            <li><strong>Include:</strong> phone, email, city, languages with level, driving licence if you have one. <strong>Leave out:</strong> personal identity number, street address, marital status, salary.</li>
-            <li><strong>References:</strong> "available on request" is enough; give names when asked.</li>
-        </ul>
-    </details>
-    <p class="cv-note" id="cv-status">
-        In the print window choose <strong>Save as PDF</strong>. Everything stays in this browser.
-    </p>
-
     <div class="cv-layout">
         <div class="cv-column">
         <div class="cv-form">
@@ -157,10 +153,11 @@ const TEMPLATE = `
                     ${FONTS.map(f => `<option value="${f.id}">${f.label}</option>`).join('')}
                 </select>
                 <label class="cv-check"><input type="checkbox" class="task-check-custom" id="cv-compact" /> Compact spacing</label>
-                <select class="handbook-select" id="cv-order" aria-label="Section order">
-                    <option value="education">Education first (students, new graduates)</option>
-                    <option value="experience">Experience first</option>
-                </select>
+                <div class="cv-order" data-cv-only="cv">
+                    <span>Section order</span>
+                    <ol id="cv-order"></ol>
+                    <button type="button" class="btn-text-link" id="cv-order-reset">Use the recommended order</button>
+                </div>
                 <label class="cv-check"><input type="checkbox" class="task-check-custom" id="cv-show-photo" /> Photo</label>
                 <div id="cv-photo-row" class="cv-row">
                     <input type="file" id="cv-photo" accept="image/*" aria-label="Choose a photo" />
@@ -176,17 +173,19 @@ const TEMPLATE = `
                 ${input('email', 'Email')}
                 ${input('phone', 'Phone')}
                 ${input('city', 'City')}
+                <div class="cv-only" data-cv-only="cv">
+                    ${input('languages', 'Languages', 'Swedish (native), English (fluent)')}
+                    ${input('license', 'Driving licence', 'B')}
+                    ${input('references', 'References', 'Leave empty if you have none')}
+                </div>
                 ${area('links', 'Links, one per line (LinkedIn, then GitHub or portfolio)', 2, 'linkedin.com/in/you')}
             </fieldset>
 
             <div class="cv-only" data-cv-only="cv">
                 <fieldset class="cv-group">
                     <legend>Profile and skills</legend>
-                    ${area('summary', 'Short profile', 4, 'Two or three sentences on what you do and what you want next.')}
-                    ${area('skills', 'Skills, one group per line', 4, 'Programming: TypeScript, Python, SQL')}
-                    ${input('languages', 'Languages', 'Swedish (native), English (fluent)')}
-                    ${input('license', 'Driving licence', 'B')}
-                    ${input('references', 'References', 'References available on request')}
+                    ${area('summary', 'Short profile', 6, 'Two or three sentences on what you do and what you want next.')}
+                    ${area('skills', 'Skills, one group per line', 7, 'Programming: TypeScript, Python, SQL')}
                 </fieldset>
                 <div id="cv-sections"></div>
             </div>
@@ -207,6 +206,8 @@ const TEMPLATE = `
                 <summary id="cv-parser-summary">Parser check</summary>
                 <p class="cv-note" role="status" id="cv-parser-source"></p>
                 <ul id="cv-parser-list"></ul>
+                <button type="button" class="btn-action-pill" id="cv-spell">Check spelling</button>
+                <ul id="cv-spell-list" aria-live="polite"></ul>
                 <label class="cv-row cv-note">
                     Scan a PDF instead, ours or from anywhere. It is read from the file alone and stays in this browser.
                     <input type="file" id="cv-scan" accept="application/pdf" />
@@ -294,11 +295,34 @@ export function mountCv(root: HTMLElement): void {
             });
     });
 
+    let spellingAllowed = false;
+    const spellList = req('#cv-spell-list', root);
+    const spellLines = (lines: string[], state: 'ok' | 'missing'): void => {
+        spellList.replaceChildren(...lines.map(line => el('li', `is-${state}`, line)));
+    };
+    req('#cv-spell', root).addEventListener('click', () => {
+        spellingAllowed ||= window.confirm(
+            'Send the written text of your CV (not your name or contact details) to languagetool.org to check it?'
+        );
+        if (!spellingAllowed) return;
+        spellLines(['Checking…'], 'ok');
+        void checkSpelling(data, data.lang, data.doc)
+            .then(found => {
+                if (found.length) spellLines(found, 'missing');
+                else spellLines(['✓ No mistakes found. Still let someone else read it.'], 'ok');
+            })
+            .catch(() => {
+                spellLines(['The spelling service could not be reached. Try again in a minute.'], 'missing');
+            });
+    });
+
     const draw = (): void => {
         const body = frame.contentDocument?.body;
         if (!body) return;
         body.className = `t-${templateStyle(data.template)}${data.compact ? ' compact' : ''}`;
         body.lang = data.lang;
+        // Lets the browser underline mistakes in the right language while you type
+        req('.cv-form', root).lang = data.lang;
         const family = FONTS.find(f => f.id === data.font)?.family;
         if (family) body.style.setProperty('--font', family);
         else body.style.removeProperty('--font');
@@ -315,10 +339,25 @@ export function mountCv(root: HTMLElement): void {
         }
     };
     const redraw = debounce(() => {
+        renderOrder();
         scanned = '';
+        // Old findings would point at text that has changed
+        spellList.replaceChildren();
         draw();
         save();
     }, 200);
+
+    function renderOrder(): void {
+        const order = sectionOrder(data);
+        const arrow = (id: SectionId, step: number, off: boolean): string =>
+            `<button type="button" data-cv-move="${id}" data-cv-step="${step}" aria-label="Move ${SECTION_NAMES[id]} ${step < 0 ? 'up' : 'down'}"${off ? ' disabled' : ''}>${step < 0 ? '↑' : '↓'}</button>`;
+        req('#cv-order', root).innerHTML = order
+            .map(
+                (id, i) =>
+                    `<li><span>${SECTION_NAMES[id]}</span>${arrow(id, -1, i === 0)}${arrow(id, 1, i === order.length - 1)}</li>`
+            )
+            .join('');
+    }
 
     const sync = (): void => {
         root.querySelectorAll<HTMLElement>('[data-cv-doc]').forEach(b => {
@@ -339,7 +378,7 @@ export function mountCv(root: HTMLElement): void {
         req<HTMLInputElement>('#cv-show-qr', root).checked = data.showQr;
         req<HTMLInputElement>('#cv-compact', root).checked = data.compact;
         req<HTMLSelectElement>('#cv-font', root).value = data.font;
-        req<HTMLSelectElement>('#cv-order', root).value = data.order;
+        renderOrder();
         req<HTMLInputElement>('#cv-qr-url', root).value = data.qrUrl;
         req('#cv-photo-row', root).hidden = !data.showPhoto;
         req('#cv-qr-url', root).hidden = !data.showQr;
@@ -358,7 +397,8 @@ export function mountCv(root: HTMLElement): void {
                         <input class="handbook-input" data-cv-key="org" placeholder="${s.org}" aria-label="${s.org}" value="${escapeHtml(e.org)}" />
                         ${s.key === 'projects' ? '' : `<input class="handbook-input" data-cv-key="place" placeholder="City" aria-label="City" value="${escapeHtml(e.place)}" />`}
                         <input class="handbook-input" data-cv-key="period" placeholder="${s.key === 'projects' ? 'Year or course code' : '2023 – now'}" aria-label="Period" value="${escapeHtml(e.period)}" />
-                        <textarea class="cv-area" data-cv-key="text" rows="3" placeholder="One achievement per line" aria-label="Details">${escapeHtml(e.text)}</textarea>
+                        ${s.key === 'education' ? `<input class="handbook-input" data-cv-key="gpa" placeholder="GPA, only if you have one" aria-label="GPA" value="${escapeHtml(e.gpa)}" />` : ''}
+                        <textarea class="cv-area" data-cv-key="text" rows="5" placeholder="One achievement per line" aria-label="Details">${escapeHtml(e.text)}</textarea>
                         <button type="button" class="btn-text-link" data-cv-remove>Remove</button>
                     </div>`
                     )
@@ -395,12 +435,24 @@ export function mountCv(root: HTMLElement): void {
             data.showQr = 'qr' in template;
             data.font = '';
             data.compact = false;
-            data.order = data.experience.some(e => e.title || e.org) ? 'experience' : 'education';
+            // Another style keeps an order you chose yourself; the recommended one resets it
+            if (template.id === 'modern') data.order = null;
             if (data.showQr && !data.qrUrl) {
                 const linkedIn = data.fields.links.split('\n').find(l => /linkedin\./i.test(l))?.trim() ?? '';
                 data.qrUrl = linkedIn && !/^https?:/i.test(linkedIn) ? `https://${linkedIn}` : linkedIn;
             }
             sync();
+        } else if (target.dataset['cvMove']) {
+            const order = [...sectionOrder(data)];
+            const from = order.indexOf(target.dataset['cvMove'] as SectionId);
+            const to = from + Number(target.dataset['cvStep']);
+            if (from < 0 || to < 0 || to >= order.length) return;
+            [order[from], order[to]] = [order[to] as SectionId, order[from] as SectionId];
+            data.order = order;
+            renderOrder();
+        } else if (target.id === 'cv-order-reset') {
+            data.order = null;
+            renderOrder();
         } else if (doc) {
             data.doc = doc === 'letter' ? 'letter' : 'cv';
             sync();
@@ -572,11 +624,6 @@ export function mountCv(root: HTMLElement): void {
     const font = req<HTMLSelectElement>('#cv-font', root);
     font.addEventListener('change', () => {
         data.font = font.value;
-        redraw();
-    });
-    const order = req<HTMLSelectElement>('#cv-order', root);
-    order.addEventListener('change', () => {
-        data.order = order.value === 'experience' ? 'experience' : 'education';
         redraw();
     });
     renderSections();
