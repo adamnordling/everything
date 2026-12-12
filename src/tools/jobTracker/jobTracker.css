@@ -954,8 +954,51 @@
         display: none;
     }
 
+    .jt-search {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 16px;
+        align-items: start;
+    }
+
+    .jt-col {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .jt-studio .handbook-input.jt-big {
+        height: 44px;
+        padding-inline: 16px;
+        border-radius: 12px;
+        font-size: 0.92rem;
+    }
+
+    .jt-cluster {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        background: var(--bg-inner-glass);
+    }
+
+    .jt-cluster:not(:has(.jt-bub)) {
+        display: none;
+    }
+
+    #jt-picked:not(:empty) + #jt-sugg:not(:empty) {
+        padding-top: 12px;
+        border-top: 1px solid var(--border-subtle);
+    }
+
     .jt-bub {
-        padding: 4px 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
         border: 1px solid var(--border-subtle);
         border-radius: 999px;
         background: transparent;
@@ -966,23 +1009,33 @@
         cursor: pointer;
         transition:
             background-color 0.15s ease,
-            border-color 0.15s ease;
+            border-color 0.15s ease,
+            transform 0.15s ease;
+    }
+
+    .jt-bub i {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-style: normal;
+        line-height: 1;
     }
 
     .jt-bub:hover {
+        border-color: var(--border-bold);
         background: var(--bg-hover);
         color: var(--text-primary);
+        transform: translateY(-1px);
     }
 
     .jt-bub.is-on {
-        border-color: var(--accent-mint);
-        background: var(--bg-inner-glass);
+        border-color: rgba(45, 212, 191, 0.6);
+        background: rgba(45, 212, 191, 0.14);
         color: var(--text-primary);
         font-weight: 600;
     }
 
-    .jt-narrow {
-        max-width: 24rem;
+    .jt-bub.is-on i {
+        color: var(--accent-mint);
     }
 
     /* Hover card, in the style of the dashboard's */
@@ -1044,6 +1097,7 @@
     }
 
     @media (max-width: 900px) {
+        .jt-search,
         .jt-layout {
             grid-template-columns: 1fr;
         }

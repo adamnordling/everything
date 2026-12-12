@@ -33,8 +33,19 @@ export const PAGE = 25;
  * One page of ads for several searches at once ("software developer Växjö", "cloud engineer Växjö"), newest first.
  * The search has no "or", and it reads place names out of the text, so each title and place pair is its own search.
  */
-export async function browse(queries: string[], page: number): Promise<{ total: number; jobs: Job[]; more: boolean }> {
-    const answers = await Promise.all(queries.map(async q => obj(await getJson(`/search?limit=${String(PAGE)}&offset=${String(page * PAGE)}&q=${encodeURIComponent(q)}`))));
+export async function browse(queries: string[][], page: number): Promise<{ total: number; jobs: Job[]; more: boolean }> {
+    const ask = async (q: string): Promise<Rec> => obj(await getJson(`/search?limit=${String(PAGE)}&offset=${String(page * PAGE)}&q=${encodeURIComponent(q)}`));
+    // Each search lists looser wordings to fall back to, used only while the stricter one finds nothing
+    const answers = await Promise.all(
+        queries.map(async alternatives => {
+            let data: Rec = {};
+            for (const q of alternatives) {
+                data = await ask(q);
+                if (Number(obj(data['total'])['value']) > 0) break;
+            }
+            return data;
+        })
+    );
     const byId = new Map<string, Job>();
     let total = 0;
     let more = false;

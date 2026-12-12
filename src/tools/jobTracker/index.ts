@@ -4,7 +4,7 @@ import { adId, browse, fetchAd } from './api';
 import { extractAd } from './extract';
 import './jobTracker.css';
 import { type SkillView, renderCounts, renderDetail, renderFeed, renderPicked, renderPlaces, renderSkills, renderSuggestions, renderTable } from './render';
-import { DEFAULT_CITY, queryOf } from './roles';
+import { DEFAULT_CITY, searchTerms } from './roles';
 import { SAMPLE_AD } from './sample';
 import { findSkills } from './skills';
 import { STATUSES, type Job, type Status, type Step, today } from './types';
@@ -122,7 +122,6 @@ export function initJobTracker(view: HTMLElement): void {
         if (tab === 'find') {
             req('#jt-picked', view).innerHTML = renderPicked(profile.roles);
             req('#jt-sugg', view).innerHTML = renderSuggestions(profile.roles);
-            req('#jt-sugg-title', view).textContent = profile.roles.length ? 'Related, press to add' : 'Not sure? Start with one of these';
             req('#jt-cities', view).innerHTML = renderPlaces(profile.cities);
             req('#jt-feed', view).innerHTML = renderFeed(feed, feedSelected, savedIds(), set);
             const what = profile.roles.length ? profile.roles.join(', ') : 'any job';
@@ -162,10 +161,10 @@ export function initJobTracker(view: HTMLElement): void {
 
     const searchable = (): boolean => profile.roles.length > 0 || profile.cities.length > 0;
     /** One search per title and place pair: the API has no "or". */
-    const queries = (): string[] => {
+    const queries = (): string[][] => {
         const places = profile.cities.length ? profile.cities : [''];
-        const titles = profile.roles.length ? profile.roles.map(queryOf) : [''];
-        return titles.flatMap(t => places.map(p => `${t} ${p}`.trim())).slice(0, 12);
+        const titles = profile.roles.length ? profile.roles.map(searchTerms) : [['']];
+        return titles.flatMap(terms => places.map(p => terms.map(t => `${t} ${p}`.trim()))).slice(0, 12);
     };
 
     async function loadFeed(reset: boolean): Promise<void> {

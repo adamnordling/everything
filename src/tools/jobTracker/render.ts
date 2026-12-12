@@ -86,18 +86,19 @@ const place = (job: Job): string => [job.company, job.location].filter(Boolean).
 
 // ---- find jobs ----
 
-const bubble = (attr: string, value: string, label: string, on: boolean): string =>
-    `<button type="button" class="jt-bub${on ? ' is-on' : ''}" ${attr}="${esc(value)}" aria-pressed="${String(on)}">${esc(label)}</button>`;
+/** `icon` sits before the label when it is "+" and after it otherwise. */
+const bubble = (attr: string, value: string, label: string, on: boolean, icon = ''): string =>
+    `<button type="button" class="jt-bub${on ? ' is-on' : ''}" ${attr}="${esc(value)}" aria-pressed="${String(on)}">${icon === '+' ? `<i aria-hidden="true">+</i>` : ''}${esc(label)}${icon && icon !== '+' ? `<i aria-hidden="true">${icon}</i>` : ''}</button>`;
 
 /** The titles chosen so far; pressing one takes it out again. */
-export const renderPicked = (roles: string[]): string =>
-    roles.length ? roles.map(r => bubble('data-role', r, `${r}  ×`, true)).join('') : '<span class="jt-note">Nothing picked yet: every job in the place shows.</span>';
+export const renderPicked = (roles: string[]): string => roles.map(r => bubble('data-role', r, r, true, '×')).join('');
 
 /** Titles next to what is picked, or a way in when nothing is. */
-export const renderSuggestions = (roles: string[]): string => suggest(roles).map(r => bubble('data-role', r, `+ ${r}`, false)).join('');
+export const renderSuggestions = (roles: string[]): string => suggest(roles).map(r => bubble('data-role', r, r, false, '+')).join('');
 
 export const renderPlaces = (cities: string[]): string =>
-    [...CITIES, ...cities.filter(c => !CITIES.includes(c))].map(c => bubble('data-city', c, c, cities.includes(c))).join('') + bubble('data-city', '', 'Anywhere in Sweden', cities.length === 0);
+    [...CITIES, ...cities.filter(c => !CITIES.includes(c))].map(c => bubble('data-city', c, c, cities.includes(c), cities.includes(c) ? '✓' : '')).join('') +
+    bubble('data-city', '', 'Anywhere in Sweden', cities.length === 0);
 
 export function renderFeed(jobs: Job[], selected: string, saved: Set<string>, known: Set<string>): string {
     return jobs

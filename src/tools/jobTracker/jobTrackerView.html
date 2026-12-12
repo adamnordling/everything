@@ -16,19 +16,20 @@
 
     <div class="jt-pane" data-pane="find">
         <section class="card jt-profile" aria-label="What you are looking for">
-            <div class="jt-field">
-                <span>I am looking for</span>
-                <div class="jt-bubbles" id="jt-picked"></div>
-                <input type="text" id="jt-role" class="handbook-input jt-narrow" spellcheck="false" autocomplete="off" aria-label="Add a job title" placeholder="Know the title? Type it and press Enter" />
-            </div>
-            <div class="jt-field">
-                <span id="jt-sugg-title">Not sure? Start with one of these</span>
-                <div class="jt-bubbles" id="jt-sugg"></div>
-            </div>
-            <div class="jt-field">
-                <span>Where</span>
-                <div class="jt-bubbles" id="jt-cities"></div>
-                <input type="text" id="jt-place" class="handbook-input jt-narrow" spellcheck="false" autocomplete="off" aria-label="Add another place" placeholder="Another place? Type it and press Enter" />
+            <div class="jt-search">
+                <div class="jt-col">
+                    <input type="text" id="jt-role" class="handbook-input jt-big" spellcheck="false" autocomplete="off" aria-label="Job title" placeholder="Job title: type one and press Enter, or pick below" />
+                    <div class="jt-cluster">
+                        <div class="jt-bubbles" id="jt-picked"></div>
+                        <div class="jt-bubbles" id="jt-sugg"></div>
+                    </div>
+                </div>
+                <div class="jt-col">
+                    <input type="text" id="jt-place" class="handbook-input jt-big" spellcheck="false" autocomplete="off" aria-label="Place" placeholder="Place: type one and press Enter" />
+                    <div class="jt-cluster">
+                        <div class="jt-bubbles" id="jt-cities"></div>
+                    </div>
+                </div>
             </div>
 
             <details class="jt-more">
