@@ -13,7 +13,7 @@ const school = (title: string, org: string, period: string, text: string): Entry
 /** Kept whole for every job: a tailored CV only changes the order within a line. */
 const skills = (lines: string[][]): string => lines.map(([name = '', list = '']) => `${name}: ${list}`).join('\n');
 
-const PROFILE: Record<CvLang, { summary: string; skills: string; languages: string; education: Entry[] }> = {
+export const PROFILE: Record<CvLang, { summary: string; skills: string; languages: string; education: Entry[] }> = {
     sv: {
         languages: 'Svenska (modersmål), engelska (flytande)',
         skills: skills([
@@ -25,7 +25,7 @@ const PROFILE: Record<CvLang, { summary: string; skills: string; languages: stri
             ['Arbetssätt', 'Scrum, UML, designmönster, enhetstestning (JUnit)']
         ]),
         summary:
-            'Mjukvaruutvecklare med masterexamen i programvaruteknik och kandidatexamen i nätverkssäkerhet. Har byggt allt från en kompilator i Java och GPU-beräkningar i C++ och CUDA till webbapplikationer i Node.js och maskininlärning i Python. Söker en utvecklarroll där jag får bygga, testa och driftsätta system tillsammans med ett team.',
+            'Utvecklare som gillar att ta något hela vägen från idé till driftsatt system. Har byggt allt från en kompilator och parallella GPU-beräkningar till webbverktyg i TypeScript, med säkerhet i åtanke från start. Söker ett team där jag får ta ansvar och fortsätta lära mig.',
         education: [
             school(
                 'Masterexamen i programvaruteknik (120 hp)',
@@ -52,7 +52,7 @@ const PROFILE: Record<CvLang, { summary: string; skills: string; languages: stri
             ['Ways of working', 'Scrum, UML, design patterns, unit testing (JUnit)']
         ]),
         summary:
-            'Software developer with an M.Sc. in software technology and a bachelor’s degree in network security. I have built everything from a compiler in Java and GPU computations in C++ and CUDA to web applications in Node.js and machine learning in Python. Looking for a developer role where I can build, test and deploy systems as part of a team.',
+            'Developer who likes taking things all the way from idea to a deployed system. I have built everything from a compiler and parallel GPU computations to web tools in TypeScript, with security in mind from the start. Looking for a team where I can take responsibility and keep learning.',
         education: [
             school(
                 'Master of Science in Software Technology (120 credits)',

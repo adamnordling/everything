@@ -3,7 +3,6 @@ import { findSkills, groupOf, isSoft } from '../skills';
 import { notesFor, type Note } from './bank';
 import type { CvData, CvLang, Entry } from './cvDocument';
 import { defaultSkills, hasDefaultSkills } from './defaults/profile';
-import { EXAMPLES } from './cvExample';
 
 const GROUPS_SV: Record<string, string> = {
     Languages: 'Programmering',
@@ -56,9 +55,9 @@ function heading(name: string, lang: CvLang): string {
     return (lang === 'sv' && GROUPS_SV[group]) || group;
 }
 
-const examples = [EXAMPLES.sv, EXAMPLES.en];
-const exampleEmployers = new Set(examples.flatMap(e => e.experience.map(x => x.org)));
-const exampleGrades = new Set(examples.flatMap(e => e.education.map(x => x.gpa)).filter(Boolean));
+/** The made-up job and grades an earlier example filled in; they must not survive into a real application. */
+const exampleEmployers = new Set(['Exempel IT', 'Example IT']);
+const exampleGrades = new Set(['3.7/4.0', '3.5/4.0']);
 
 /** One bullet per sentence. */
 export const bulleted = (e: Entry): Entry => ({ ...e, text: e.text.split(/(?<=[.!?])\s+|\n/).join('\n') });

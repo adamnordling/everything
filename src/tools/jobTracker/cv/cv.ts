@@ -894,7 +894,10 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             Object.values(data.fields).some(Boolean) ||
             [...data.experience, ...data.education, ...data.projects].some(e => Object.values(e).some(Boolean));
         if (typed && !window.confirm('Replace what you have written with the example?')) return;
+        const { name, email, phone, city, links } = data.fields;
         Object.assign(data, structuredClone(EXAMPLES[data.lang]));
+        const typedContact = Object.entries({ name, email, phone, city, links }).filter(([, value]) => value);
+        Object.assign(data.fields, Object.fromEntries(typedContact));
         const chosen = selected();
         if (chosen) {
             data.letters[''] = letterNow();

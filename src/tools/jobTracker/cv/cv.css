@@ -130,7 +130,8 @@
         flex-direction: column;
         flex-shrink: 0;
         gap: 6px;
-        max-height: 102px;
+        /* Two jobs and the top of a third, which the fade then points at */
+        max-height: 130px;
         padding-right: 6px;
         overflow-y: auto;
         scrollbar-gutter: stable;
