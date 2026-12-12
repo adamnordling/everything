@@ -122,20 +122,37 @@
         gap: 8px;
     }
 
+    /* Room for two jobs; the rest scroll */
     .cv-jobs {
         display: flex;
         flex-direction: column;
+        flex-shrink: 0;
         gap: 6px;
-        max-height: 220px;
+        max-height: 102px;
+        padding-right: 6px;
         overflow-y: auto;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+
+    .cv-jobs:hover {
+        scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+    }
+
+    .cv-jobs.is-more {
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
     }
 
     .cv-job {
         display: flex;
         flex-direction: column;
         flex-shrink: 0;
+        justify-content: center;
         gap: 2px;
-        padding: 8px 10px;
+        height: 48px;
+        padding: 0 10px;
         border: 1px solid var(--border-subtle);
         border-radius: 8px;
         background: var(--bg-surface);
@@ -143,6 +160,13 @@
         font: 0.8rem var(--font-sans);
         text-align: left;
         cursor: pointer;
+    }
+
+    .cv-job strong,
+    .cv-job span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
     }
 
     .cv-job span {

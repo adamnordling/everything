@@ -26,7 +26,7 @@ import { language, parseCheck, readResume, type ParsedField } from './parser';
 import { previewLines, readPdfLines } from './pdfLines';
 import { translateContent } from './translate';
 import { checkSpelling } from './spelling';
-import { LETTER_KEYS, matchSkills, tailorLetter, type Letter } from './tailor';
+import { LETTER_KEYS, matchSkills, tailorCv, tailorLetter, type Letter } from './tailor';
 import type { Job } from '../types';
 import './cv.css';
 
@@ -155,6 +155,9 @@ const TEMPLATE = `
         <div class="cv-form">
             <fieldset class="cv-group">
                 <legend>Options</legend>
+                <span class="cv-note">Tailor to one of your saved jobs</span>
+                <div class="cv-jobs" id="cv-jobs"></div>
+                <p class="cv-note" id="cv-match"></p>
                 <button type="button" class="btn-action-pill" id="cv-example">Fill with an example</button>
                 <select class="handbook-select" id="cv-font" aria-label="Font">
                     <option value="">Font: the style's own</option>
@@ -200,9 +203,6 @@ const TEMPLATE = `
 
             <fieldset class="cv-group" data-cv-only="letter">
                 <legend>The letter</legend>
-                <span class="cv-note">Write it for one of your saved jobs</span>
-                <div class="cv-jobs" id="cv-jobs"></div>
-                <p class="cv-note" id="cv-match"></p>
                 ${input('company', 'Company')}
                 ${input('role', 'Role')}
                 ${input('recipient', 'Contact person', 'First name, if the ad gives one')}
@@ -242,6 +242,10 @@ const TEMPLATE = `
 export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
     root.innerHTML = TEMPLATE;
     const data = load();
+    let jobs: Job[] = [];
+    const selected = (): Job | undefined => jobs.find(j => j.id === data.jobId);
+    /** The body of the last draft written here, to tell an untouched draft from your own letter. */
+    let drafted = '';
 
     const frame = req<HTMLIFrameElement>('#cv-frame', root);
     const wrap = req('#cv-preview', root);
@@ -342,7 +346,8 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const family = FONTS.find(f => f.id === data.font)?.family;
         if (family) body.style.setProperty('--font', family);
         else body.style.removeProperty('--font');
-        body.innerHTML = documentBody(data);
+        const job = selected();
+        body.innerHTML = documentBody(job && data.doc === 'cv' ? tailorCv(job, data).data : data);
         fit();
         runParser();
         // The photo changes the height once it has decoded
@@ -376,8 +381,6 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             .join('');
     }
 
-    let jobs: Job[] = [];
-    const selected = (): Job | undefined => jobs.find(j => j.id === data.jobId);
     const letterNow = (): Letter => Object.fromEntries(LETTER_KEYS.map(k => [k, data.fields[k]])) as Letter;
     const writeLetter = (letter: Record<string, string>): void => {
         LETTER_KEYS.forEach(k => {
@@ -408,8 +411,10 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             return;
         }
         const { have, lack } = matchSkills(job, data);
+        const changes = data.doc === 'cv' ? tailorCv(job, data).changes : [];
         const written = language(job.text);
         note.textContent = [
+            changes.length ? `Tailored: ${changes.join(', ')}.` : '',
             have.length ? `In your CV and the ad: ${have.join(', ')}.` : 'No skills from the ad are in your CV yet.',
             lack.length ? `Asked for, not in your CV: ${lack.join(', ')}. Add only what you really know.` : '',
             written && written !== data.lang
@@ -422,10 +427,15 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
 
     /** Picking the chosen job again goes back to the general letter. */
     function pickJob(id: string): void {
-        data.letters[data.jobId] = letterNow();
+        // An untouched draft is not kept, so it is rebuilt from the CV as it is then
+        if (data.jobId && data.fields.body === drafted) Reflect.deleteProperty(data.letters, data.jobId);
+        else data.letters[data.jobId] = letterNow();
         data.jobId = data.jobId === id ? '' : id;
         const job = selected();
-        writeLetter(data.letters[data.jobId] ?? (job ? tailorLetter(job, data, data.lang) : {}));
+        const stored = data.letters[data.jobId];
+        const draft = !stored && job ? tailorLetter(job, data, data.lang) : null;
+        drafted = draft?.body ?? '';
+        writeLetter(stored ?? draft ?? {});
         fillFields();
         sync();
         redraw();
@@ -452,9 +462,10 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         req<HTMLSelectElement>('#cv-font', root).value = data.font;
         renderOrder();
         renderJobs();
+        req('#cv-jobs', root).classList.toggle('is-more', jobs.length > 2);
         renderMatch();
         req('#cv-example', root).textContent =
-            data.doc === 'letter' && selected() ? 'Fill with an example (tailored)' : 'Fill with an example';
+            selected() ? 'Fill with an example (tailored)' : 'Fill with an example';
         req<HTMLInputElement>('#cv-qr-url', root).value = data.qrUrl;
         req('#cv-photo-row', root).hidden = !data.showPhoto;
         req('#cv-qr-url', root).hidden = !data.showQr;
@@ -535,6 +546,14 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             renderOrder();
         } else if (doc) {
             data.doc = doc === 'letter' ? 'letter' : 'cv';
+            const job = selected();
+            // The CV may have changed since the draft was written
+            if (job && data.doc === 'letter' && data.fields.body === drafted) {
+                const draft = tailorLetter(job, data, data.lang);
+                drafted = draft.body;
+                writeLetter(draft);
+                fillFields();
+            }
             sync();
         } else if (add) {
             data[add].push(blankEntry());
@@ -704,6 +723,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             const draft = tailorLetter(job, data, data.lang);
             const own = data.fields.body.trim() && data.fields.body !== draft.body;
             if (own && !window.confirm('Replace your letter for this job with a new draft?')) return;
+            drafted = draft.body;
             writeLetter(draft);
             fillFields();
             renderSections();
@@ -715,6 +735,13 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             [...data.experience, ...data.education, ...data.projects].some(e => Object.values(e).some(Boolean));
         if (typed && !window.confirm('Replace what you have written with the example?')) return;
         Object.assign(data, structuredClone(EXAMPLES[data.lang]));
+        const chosen = selected();
+        if (chosen) {
+            data.letters[''] = letterNow();
+            const draft = tailorLetter(chosen, data, data.lang);
+            drafted = draft.body;
+            writeLetter(draft);
+        }
         fillFields();
         renderSections();
         redraw();
@@ -750,6 +777,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             // A removed job hands the page back to the general letter
             if (data.jobId && !selected()) pickJob(data.jobId);
             sync();
+            redraw();
         }
     };
 }

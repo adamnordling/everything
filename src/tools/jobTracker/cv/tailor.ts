@@ -4,7 +4,7 @@
  */
 import { findSkills, isSoft } from '../skills';
 import type { Job } from '../types';
-import type { CvContent, CvLang, Entry, TextField } from './cvDocument';
+import type { CvContent, CvData, CvLang, Entry, TextField } from './cvDocument';
 
 export const LETTER_KEYS = ['company', 'role', 'recipient', 'greeting', 'body', 'closing'] as const satisfies readonly TextField[];
 
@@ -18,7 +18,8 @@ export interface SkillMatch {
 export function matchSkills(job: Job, cv: CvContent): SkillMatch {
     const f = cv.fields;
     const entries = [...cv.experience, ...cv.education, ...cv.projects];
-    const own = [f.headline, f.summary, f.skills, ...entries.map(e => `${e.title} ${e.org} ${e.text}`)].join('\n');
+    // Headline and profile are left out: they often name what you want to learn, which the letter must not claim
+    const own = [f.skills, ...entries.map(e => `${e.title} ${e.org} ${e.text}`)].join('\n');
     const mine = new Set(findSkills(own).map(s => s.toLowerCase()));
     const asked = [...new Set([...job.must, ...job.nice, ...job.mentioned])].filter(s => !isSoft(s));
     return {
@@ -30,7 +31,9 @@ export function matchSkills(job: Job, cv: CvContent): SkillMatch {
 const list = (items: string[], and: string): string =>
     items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} ${and} ${items[items.length - 1] ?? ''}`;
 
-const lower = (value: string): string => value.charAt(0).toLowerCase() + value.slice(1);
+/** For use inside a sentence; abbreviations such as UX keep their capitals. */
+const lower = (value: string): string =>
+    /^\p{Lu}\p{Ll}/u.test(value) ? value.charAt(0).toLowerCase() + value.slice(1) : value;
 
 /** Turns a CV bullet, which starts with a past-tense verb, into a sentence about yourself. Null if it does not. */
 function sentence(bullet: string, lead: string, lang: CvLang): string | null {
@@ -102,4 +105,40 @@ export function tailorLetter(job: Job, cv: CvContent, lang: CvLang): Letter {
         body: [opening, ...examples(cv, have, lang), why, next].join('\n\n'),
         closing: ''
     };
+}
+
+export interface TailoredCv {
+    data: CvData;
+    /** What moved, in words the editor can show. */
+    changes: string[];
+}
+
+/** Stable: things that match equally keep the order you gave them. */
+const byScore = <T>(items: T[], score: (item: T) => number): T[] => [...items].sort((a, b) => score(b) - score(a));
+
+/**
+ * The CV as it is shown for one job. Nothing is added, removed or renamed, only reordered, and what you typed is
+ * left alone. Work experience stays newest first, which recruiters expect.
+ */
+export function tailorCv(job: Job, data: CvData): TailoredCv {
+    const asked = new Set([...job.must, ...job.nice, ...job.mentioned].filter(s => !isSoft(s)).map(s => s.toLowerCase()));
+    const score = (value: string): number => findSkills(value).filter(s => asked.has(s.toLowerCase())).length;
+    const changes: string[] = [];
+
+    const bullets = (e: Entry): Entry => ({ ...e, text: byScore(e.text.split('\n'), score).join('\n') });
+    const experience = data.experience.map(bullets);
+    const projects = byScore(data.projects.map(bullets), e => score(`${e.title} ${e.org} ${e.text}`));
+    if (projects[0] && projects[0].title !== data.projects[0]?.title) changes.push(`“${projects[0].title}” is first among projects`);
+
+    const lines = data.fields.skills.split('\n').map(line => {
+        const at = line.indexOf(':') + 1;
+        // Commas inside brackets belong to the skill
+        const items = line.slice(at).split(/,(?![^()]*\))/).map(v => v.trim()).filter(Boolean);
+        return `${line.slice(0, at)}${at ? ' ' : ''}${byScore(items, score).join(', ')}`;
+    });
+    const skills = byScore(lines, score).join('\n');
+    const bare = (value: string): string => value.replace(/\s+/g, '');
+    if (bare(skills) !== bare(data.fields.skills)) changes.push('skills the ad asks for come first');
+
+    return { data: { ...data, fields: { ...data.fields, skills }, experience, projects }, changes };
 }
