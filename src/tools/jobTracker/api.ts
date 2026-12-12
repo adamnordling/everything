@@ -68,6 +68,16 @@ export async function browse(
     return { total, jobs: [...byId.values()], more };
 }
 
+/** The ad's contacts, with union representatives left out of the one you would write to. */
+function contactsOf(ad: Rec): { contactName: string; contact: string } {
+    const all = (Array.isArray(ad['application_contacts']) ? ad['application_contacts'] : []).map(obj);
+    const line = (c: Rec): string =>
+        [str(c['name']), str(c['description']), str(c['email']), str(c['telephone'])].filter(Boolean).join(', ');
+    const union = /fack|union|akademikerna|unionen|saco|vision|sveriges ingenjörer|ledarna/i;
+    const person = all.find(c => str(c['name']).includes(' ') && !union.test(`${line(c)} ${str(c['contact_type'])}`));
+    return { contactName: str(person?.['name']), contact: all.map(line).filter(Boolean).join(' · ') };
+}
+
 /** An ad's skill labels, written the way this tool names them. */
 const canon = (names: string[]): string[] => names.map(n => findSkills(n)[0] ?? n);
 
@@ -151,6 +161,7 @@ function fromAd(ad: Rec): Job {
         interest: '',
         occupation: label(ad['occupation']),
         orgNumber: str(employer['organization_number']),
+        ...contactsOf(ad),
         text: text.slice(0, MAX_TEXT),
         companyUrl: str(employer['url']) || read.companyUrl
     };

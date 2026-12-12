@@ -149,6 +149,8 @@ export interface CvVersion {
 }
 
 export interface CvData extends CvContent {
+    /** Pasted courses and experience that are not on the CV, per language. */
+    bank: Record<CvLang, string>;
     /** The saved job the letter is written for, or empty. */
     jobId: string;
     /** The letter for every other job, and under '' the general one, so switching loses nothing. */

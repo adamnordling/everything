@@ -61,6 +61,8 @@ const blank = (): Job => ({
     interest: '',
     occupation: '',
     orgNumber: '',
+    contactName: '',
+    contact: '',
     companyUrl: '',
     text: ''
 });

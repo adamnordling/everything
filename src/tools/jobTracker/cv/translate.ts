@@ -4,6 +4,22 @@ import type { CvContent, CvLang, Entry, TextField } from './cvDocument';
 
 const FIELDS: TextField[] = ['headline', 'summary', 'skills', 'languages', 'license', 'references', 'role', 'greeting', 'body', 'closing'];
 
+/** On the device when it can; otherwise through MyMemory, but only if `allowCloud` says yes. */
+export async function translateLines(
+    lines: string[],
+    from: CvLang,
+    to: CvLang,
+    allowCloud: () => boolean
+): Promise<string[] | null> {
+    const run = async (engine: 'on-device' | 'cloud'): Promise<string[]> =>
+        (await translateCommentBatch(lines, from, to, engine, false)).translations;
+    try {
+        return await run('on-device');
+    } catch {
+        return allowCloud() ? run('cloud') : null;
+    }
+}
+
 /** Null when the device cannot translate and `allowCloud` says no. */
 export async function translateContent(
     content: CvContent,
@@ -34,16 +50,8 @@ export async function translateContent(
 
     // Line by line, so bullets and paragraphs survive
     const lines = slots.flatMap(slot => slot.value.split('\n'));
-    const run = async (engine: 'on-device' | 'cloud'): Promise<string[]> =>
-        (await translateCommentBatch(lines, from, to, engine, false)).translations;
-
-    let translated: string[];
-    try {
-        translated = await run('on-device');
-    } catch {
-        if (!allowCloud()) return null;
-        translated = await run('cloud');
-    }
+    const translated = await translateLines(lines, from, to, allowCloud);
+    if (!translated) return null;
 
     let at = 0;
     slots.forEach(slot => {

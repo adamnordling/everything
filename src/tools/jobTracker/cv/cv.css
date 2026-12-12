@@ -231,6 +231,33 @@
         font-style: italic;
     }
 
+    .cv-bank .cv-area {
+        max-height: 240px;
+        overflow-y: auto;
+    }
+
+    .cv-bank > :not(summary) {
+        margin-bottom: 8px;
+    }
+
+    .cv-ad {
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+    }
+
+    .cv-ad summary {
+        cursor: pointer;
+        color: var(--text-primary);
+    }
+
+    .cv-ad div {
+        max-height: 240px;
+        overflow-y: auto;
+        margin-top: 6px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+    }
+
     .cv-order {
         font-size: 0.8rem;
     }

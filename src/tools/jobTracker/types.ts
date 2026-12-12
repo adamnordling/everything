@@ -59,6 +59,9 @@ export interface Job {
     interest: string;
     occupation: string;
     orgNumber: string;
+    /** Who the ad says to ask: a first choice by name, and every listed way to reach them. */
+    contactName: string;
+    contact: string;
     /** The ad as written, so nothing is lost when the reader cannot sort it into sections. */
     text: string;
     companyUrl: string;

@@ -24,7 +24,9 @@ import {
 import { EXAMPLES } from './cvExample';
 import { language, parseCheck, readResume, type ParsedField } from './parser';
 import { previewLines, readPdfLines } from './pdfLines';
-import { translateContent } from './translate';
+import { translateContent, translateLines } from './translate';
+import { parseNotes } from './bank';
+import { findSkills } from '../skills';
 import { checkSpelling } from './spelling';
 import {
     ANSWER_KEYS,
@@ -116,8 +118,11 @@ function load(): CvData {
         answers[key] = Object.fromEntries(ANSWER_KEYS.map(k => [k, text(v?.[k])]));
     });
 
+    const rawBank = (saved['bank'] ?? {}) as Record<string, unknown>;
+
     return {
         ...readContent(saved),
+        bank: { en: text(rawBank['en']), sv: text(rawBank['sv']) },
         versions,
         letters,
         answers,
@@ -176,6 +181,17 @@ const TEMPLATE = `
                 <p class="cv-note" id="cv-match"></p>
                 <button type="button" class="btn-action-pill" id="cv-example">Fill with an example</button>
             </fieldset>
+
+            <details class="cv-setup cv-bank">
+            <summary>Courses and experience not on your CV</summary>
+            <p class="cv-note">
+                Paste as much as you like: courses, projects, what you did with each skill. It is only used when it
+                matches a job. Write what you could talk about in an interview.
+            </p>
+            <textarea class="cv-area" data-cv-bank rows="8" aria-label="Courses and experience" placeholder="Web applications | Node.js, Express&#10;2022&#10;Built a real-time chat with WebSockets&#10;&#10;Python&#10;Built data structures from scratch and automated web scrapers."></textarea>
+            <p class="cv-note" id="cv-bank-found"></p>
+            <button type="button" class="btn-action-pill" id="cv-bank-translate" hidden></button>
+            </details>
 
             <details class="cv-setup" id="cv-setup" open>
             <summary>Options and your details</summary>
@@ -383,6 +399,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
     const redraw = debounce(() => {
         renderOrder();
         renderMatch();
+        renderBank();
         scanned = '';
         // Old findings would point at text that has changed
         spellList.replaceChildren();
@@ -466,6 +483,18 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         fillFields();
     }
 
+    const other = (): CvLang => (data.lang === 'sv' ? 'en' : 'sv');
+    function renderBank(): void {
+        const notes = parseNotes(data.bank[data.lang]);
+        const skills = findSkills(data.bank[data.lang]);
+        req('#cv-bank-found', root).textContent = notes.length
+            ? `Read ${notes.length} ${notes.length === 1 ? 'item' : 'items'}. Skills found: ${skills.join(', ') || 'none'}.`
+            : '';
+        const button = req('#cv-bank-translate', root);
+        button.hidden = Boolean(data.bank[data.lang].trim()) || !data.bank[other()].trim();
+        button.textContent = `Translate my ${other() === 'sv' ? 'Swedish' : 'English'} notes`;
+    }
+
     function renderQuestions(): void {
         const job = selected();
         const holder = req('#cv-answers', root);
@@ -493,7 +522,18 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const note = have.length
             ? 'Just finish each sentence with what you feel; the letter updates as you type. All three are optional.'
             : 'Nothing the ad asks for shows in your CV. Write what comes closest in the last box, or consider whether this job is for you.';
-        holder.replaceChildren(el('p', 'cv-note', note), ...questions(job, data, data.lang).map(block));
+        const facts = [
+            job.contact ? `Contact: ${job.contact}` : 'No contact person in this ad.',
+            job.deadline ? `Apply by ${job.deadline}.` : ''
+        ];
+        const ad = el('details', 'cv-ad');
+        ad.append(el('summary', '', 'Read the whole ad'), el('div', '', job.text || 'The ad text was not saved.'));
+        holder.replaceChildren(
+            el('p', 'cv-note', facts.filter(Boolean).join(' ')),
+            ad,
+            el('p', 'cv-note', note),
+            ...questions(job, data, data.lang).map(block)
+        );
     }
 
     /** Picking the chosen job again goes back to the general letter. */
@@ -542,6 +582,8 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         renderOrder();
         renderJobs();
         renderQuestions();
+        renderBank();
+        req<HTMLTextAreaElement>('[data-cv-bank]', root).value = data.bank[data.lang];
         req('#cv-jobs', root).classList.toggle('is-more', jobs.length > 2);
         renderMatch();
         req('#cv-example', root).textContent =
@@ -581,7 +623,11 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const key = target.dataset['cvKey'] as keyof Entry | undefined;
         const answerKey = target.dataset['cvAnswer'] as Question['key'] | undefined;
         const job = selected();
-        if (answerKey && job) {
+        if (target.hasAttribute('data-cv-bank')) {
+            const rebuild = job && data.doc === 'letter' && untouched(job);
+            data.bank[data.lang] = target.value;
+            if (job && rebuild) redraft(job);
+        } else if (answerKey && job) {
             const rebuild = untouched(job);
             answersFor(job)[answerKey] = target.value;
             if (rebuild) redraft(job);
@@ -711,6 +757,8 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const rebuild = job ? untouched(job) : false;
         const from = data.lang;
         await changeLanguage(next);
+        req<HTMLTextAreaElement>('[data-cv-bank]', root).value = data.bank[data.lang];
+        renderBank();
         // A saved version may also carry the letter for another job
         if (!job || data.lang === from || (!rebuild && data.fields.company === job.company.trim())) return;
         redraft(job, true);
@@ -791,6 +839,25 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         frame.contentWindow?.focus();
         frame.contentWindow?.print();
         document.title = previous;
+    });
+
+    req('#cv-bank-translate', root).addEventListener('click', () => {
+        const to = data.lang;
+        const from = other();
+        const button = req<HTMLButtonElement>('#cv-bank-translate', root);
+        button.disabled = true;
+        button.textContent = 'Translating…';
+        void translateLines(data.bank[from].split('\n'), from, to, () =>
+            window.confirm('This browser cannot translate on your device. Send these notes to MyMemory to translate them?')
+        )
+            .catch(() => null)
+            .then(lines => {
+                button.disabled = false;
+                // Nothing typed in the meantime is overwritten
+                if (lines && !data.bank[to].trim()) data.bank[to] = lines.join('\n');
+                sync();
+                redraw();
+            });
     });
 
     const fillFields = (): void => {

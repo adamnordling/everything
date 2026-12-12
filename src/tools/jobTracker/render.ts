@@ -267,7 +267,7 @@ export function renderDetail(job: Job, known: Set<string>, saved: boolean, sameC
         <dl class="jt-facts">
             ${fact('Driving & travel', road.why.length ? `${road.label}: ${road.why.join(', ')}` : road.label)}
             ${fact('Pay', job.pay)}${fact('Experience', job.experience)}${fact('Education', job.education)}
-            ${fact('Languages', job.languages.join(', '))}${fact('Licence', job.licence)}${fact('Posted', job.posted)}
+            ${fact('Languages', job.languages.join(', '))}${fact('Licence', job.licence)}${fact('Posted', job.posted)}${fact('Contact', job.contact)}
         </dl>
         ${payHint ? `<p class="jt-note">${payHint}</p>` : ''}
 
