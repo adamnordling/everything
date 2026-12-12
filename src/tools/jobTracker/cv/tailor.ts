@@ -386,11 +386,14 @@ export function tailorCv(job: Job, data: CvData): TailoredCv {
     // The four that fit the job best; equal ones keep your order
     const pool = notes.filter(n => n.kind === 'project').map(n => bulleted(n.e));
     const own = (title: string): Entry | undefined => data.projects.find(p => sameTitle(p.title, title));
+    // A new graduate's thesis stays whatever the job asks for
+    const thesis = pool.find(e => /examensarbete|thesis/i.test(e.title));
+    const best = byScore(
+        pool.filter(e => e !== thesis),
+        whole
+    );
     const picked = pool.length
-        ? byScore(
-              pool.map(e => own(e.title) ?? e),
-              whole
-          ).slice(0, 4)
+        ? [...(thesis ? [thesis] : []), ...best].slice(0, 4).map(e => own(e.title) ?? e)
         : data.projects;
     const projects = byScore(pool.length ? picked : picked.map(bullets), whole);
     picked.filter(e => !own(e.title)).forEach(e => changes.push(`“${e.title}” added from your imports`));
@@ -410,21 +413,9 @@ export function tailorCv(job: Job, data: CvData): TailoredCv {
             .filter(Boolean);
         return `${line.slice(0, at)}${at ? ' ' : ''}${byScore(items, score).join(', ')}`;
     });
-    // Skills your notes show and the ad asks for, but the list forgot
-    const listed = new Set(findSkills(data.fields.skills));
-    const forgotten = [...new Set(notes.flatMap(n => findSkills(`${n.e.title} ${n.e.org} ${n.e.text}`)))].filter(
-        s => asked.has(s.toLowerCase()) && !listed.has(s)
-    );
-    if (forgotten.length) {
-        const label = data.lang === 'sv' ? 'Övrigt' : 'Other';
-        const other = lines.findIndex(line => line.startsWith(`${label}:`));
-        if (other < 0) lines.push(`${label}: ${forgotten.join(', ')}`);
-        else lines[other] = `${lines[other] ?? ''}, ${forgotten.join(', ')}`;
-        changes.push(`added from your notes: ${forgotten.join(', ')}`);
-    }
-    const skills = byScore(lines, score).join('\n');
+    const skills = lines.join('\n');
     const bare = (value: string): string => value.replace(/\s+/g, '');
-    if (bare(skills) !== bare(data.fields.skills)) changes.push('skills the ad asks for come first');
+    if (bare(skills) !== bare(data.fields.skills)) changes.push('skills the ad asks for come first in their group');
 
     return { data: { ...data, fields: { ...data.fields, skills }, experience, projects }, changes };
 }

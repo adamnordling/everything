@@ -116,8 +116,17 @@ Implementerat nätverksprotokoll från grunden utifrån RFC-specifikationer. Byg
 Examensarbete om dataaugmentering av trajektorier | Python, Optuna, UMAP, PyArrow
 Byggt ett ramverk som utvärderar fem urvalsstrategier för geospatial dataaugmentering. Använt en automatiserad Optuna HPO-loop och topologisk UMAP-analys över 200GB+ trajektoriedata. Hanterat I/O med PyArrow Feather-format.
 
+Everything | TypeScript, Vite, WebAssembly, Web APIs
+Byggt och driftsatt en webbsvit med över 25 verktyg som körs helt i webbläsaren, skriven i strikt TypeScript utan ramverk. Löst bild- och PDF-konvertering lokalt med WebAssembly, så att filerna aldrig lämnar datorn. Delat upp koden så att varje verktyg laddas först när det används.
+
+System för visuell analys | Python, Dash, Docker, Machine Learning
+Byggt en visual analytics-applikation på VAST Challenge-data som kopplar statistisk analys och maskininlärning till interaktiva webbdashboards. Dockeriserat systemet och genomfört en användarstudie.
+
 Kompilator i fyra steg | Java, ANTLR, ASM, Python
 Byggt en fyrstegs kompilator i Java från grunden. Använt ANTLR för syntaxanalys och AST-konstruktion med symboltabeller och typkontroll, genererat Python-kod och skrivit bytekod via ASM.
+
+Parallell sortering och Pearson-korrelation | C++, OpenMP, CUDA
+Optimerat parallell sortering och Pearson-korrelation i C++ med OpenMP och C++11-trådning. Skrivit CUDA-kernels för GPU-reduktioner som accelererade beräkningarna.
 
 Modelltransformationskedja | EMF, QVTo, Acceleo, Papyrus, Docker
 Byggt en komplett modelltransformationskedja med EMF-metamodeller, QVTo-transformationer och Acceleo-kodgenerering. Körd i Docker och dokumenterad i en teknisk slutrapport.
@@ -125,56 +134,14 @@ Byggt en komplett modelltransformationskedja med EMF-metamodeller, QVTo-transfor
 Ramverk för data mining | Python
 Byggt ett utbyggbart data mining-ramverk i Python med egna implementationer av DBSCAN, K-Means, Sammon Mapping, Fast Newman och LOF.
 
-Dashboard för trafikolyckor i Barcelona | Python, Dash, Pandas, Plotly
-Byggt en interaktiv dashboard för trafikolyckor i Barcelona 2017. Använt Pandas för datarensning och Plotly Dash med dynamisk filtrering och parallella koordinater.
-
-System för visuell analys | Python, Dash, Docker, Machine Learning
-Byggt en visual analytics-applikation på VAST Challenge-data som kopplar statistisk analys och maskininlärning till interaktiva webbdashboards. Dockeriserat systemet och genomfört en användarstudie.
-
-Parallell sortering och Pearson-korrelation | C++, OpenMP, CUDA
-Optimerat parallell sortering och Pearson-korrelation i C++ med OpenMP och C++11-trådning. Skrivit CUDA-kernels för GPU-reduktioner som accelererade beräkningarna.
-
-Hotellbokning för Team Carbon | Java, JavaFX, MySQL, Git
-Utvecklat ett hotellbokningssystem som desktop-app i ett Scrum-team med tio personer. Byggt JavaFX-gränssnittet med MySQL-integration, hanterat Git-flödet och levererat sprintdemos.
-
-Spelmotor för Monopol | Java, JUnit, Gradle
-Byggt en Monopol-spelmotor i Java enligt Googles Java-standard. Tillämpat designmönster och skrivit enhetstester i JUnit med Gradle-byggen.
-
-Receptlagerhantering | Java
-Byggt ett receptlagerhanteringssystem i Java med objektorienterad design och UML-modeller.
-
-Ordfrekvensanalys | Python
-Byggt en ordfrekvensanalysator över 100 000 meningar med egna hash-sets med rehashing och binära sökträd.
-
 Skrivbordssimulator i Windows 10-stil | TypeScript, JavaScript, WebSockets, Canvas
 Byggt en fönsterbaserad skrivbordssimulator som ramverksoberoende SPA med drag-and-drop-fönster och realtidschatt via WebSockets. Renderat grafik med HTML5 Canvas 2D och egna Vite-byggplugins.
-
-Webbskrapa | Node.js, Cheerio
-Byggt en automatiserad webbscraper i Node.js som hanterade sessioner och inloggningar, parsade HTML med Cheerio och samlade data från flera bokningsportaler.
-
-CRUD-tjänst för kodsnuttar | Node.js, Express, MongoDB
-Byggt en CRUD-tjänst med Express MVC-backend, OAuth-inloggning och MongoDB Atlas via Mongoose.
-
-Dashboard för GitLab-webhooks | Node.js, Express, GitLab CI/CD
-Byggt en produktionsdashboard som tar emot GitLab-webhooks, med en Express-backend.
 
 System för rörelseanalys | Kinect, MoveNet, TensorFlow.js, Flask, Angular
 Medutvecklat ett rörelseanalyssystem som följer kroppspositioner med Kinect och MoveNet för att klassificera övningar i realtid. Exponerat prediktioner via ett Flask-API mot ett Angular-gränssnitt.
 
-Inbyggt AVR-system | C, AVR, Atmel Studio
-Byggt inbyggda C-program för ATmega-mikrokontrollers med timers och avbrott samt en C-drivrutin för LCD-skärm.
-
 Egna nätverksservrar | C, TCP, UDP, RFC
 Implementerat nätverksprotokoll utifrån RFC-specifikationer: en flertrådad HTTP/1.1-webbserver över TCP och en TFTP-server över UDP.
-
-Chifferanalys | Wolfram Mathematica
-Implementerat och kryptoanalyserat chifferalgoritmer i Wolfram Mathematica med fokus på AES och RSA.
-
-Litteraturstudie om säkerhet i edge computing | IEEE
-Genomfört en systematisk litteraturstudie av 82 primärstudier om edge computing-säkerhet för IoT, med hot klassificerade över sensorer, gateways och edge-moln.
-
-Digitala forensiska utredningar | DeterLab, Windows Registry, Prefetch
-Genomfört tre forensiska utredningar i DeterLab med spårsäkring, tidslinjerekonstruktion och intrångsanalys. Analyserat Windows-registret, Prefetch och webbläsarartefakter.
 
 === Courses, Swedish ===
 
@@ -248,7 +215,7 @@ Discrete Mathematics:
 Skrivit en projektrapport om differensekvationer och cellulära automater, inklusive Conways Game of Life.
 
 Project Course in Computer Science:
-Utvecklat hotellbokningsapplikationen "Team Carbon" i JavaFX och MySQL i ett Scrum-team med tio personer, med sprintdemos och en videopresentation.
+Arbetat agilt i ett Scrum-team med tio personer, med sprintplanering, versionshantering i Git och sprintdemos.
 
 Computer Technology I:
 Programmerat AVR ATmega-mikrokontrollers i assembler och C, med sex hårdvarumoduler med timers, avbrott och LCD-drivrutiner.
@@ -266,7 +233,7 @@ Computer Networks - An Introduction:
 Analyserat paket i Wireshark, byggt en flertrådad HTTP-webbserver i C och skrivit en RFC-kompatibel TFTP-server över UDP. Konfigurerat routing i GNS3.
 
 Cryptography and Coding Theory:
-Implementerat och kryptoanalyserat chifferalgoritmer i Wolfram Mathematica och arbetat igenom matematiken bakom AES, RSA och Hammingkoder.
+Implementerat och kryptoanalyserat chifferalgoritmer och arbetat igenom matematiken bakom AES, RSA och Hammingkoder.
 
 Internet Security:
 Genomfört fyra labbar: TLS-konfiguration, PGP-kryptering, penetrationstestning av webbapplikation och iptables-brandvägg.

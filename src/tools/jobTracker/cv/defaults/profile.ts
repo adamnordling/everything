@@ -10,8 +10,19 @@ const school = (title: string, org: string, period: string, text: string): Entry
     text
 });
 
-const PROFILE: Record<CvLang, { summary: string; education: Entry[] }> = {
+/** Kept whole for every job: a tailored CV only changes the order within a line. */
+const skills = (lines: string[][]): string => lines.map(([name = '', list = '']) => `${name}: ${list}`).join('\n');
+
+const PROFILE: Record<CvLang, { summary: string; skills: string; education: Entry[] }> = {
     sv: {
+        skills: skills([
+            ['Programmering', 'TypeScript, JavaScript, Python, Java, C++, C, SQL, Bash'],
+            ['Webb och backend', 'Node.js, Express, Angular, Flask, REST API, WebSockets, MongoDB, MySQL'],
+            ['AI och data', 'TensorFlow, Keras, Scikit-Learn, Pandas, NumPy, Optuna, CUDA'],
+            ['Drift och system', 'Linux, Git, Docker, GitLab CI/CD, GitHub Actions, Cloudflare'],
+            ['Säkerhet', 'Nätverkssäkerhet, OWASP, kryptografi, brandväggar, Wireshark, digital forensik'],
+            ['Arbetssätt', 'Scrum, UML, designmönster, enhetstestning (JUnit)']
+        ]),
         summary:
             'Mjukvaruutvecklare med masterexamen i programvaruteknik och kandidatexamen i nätverkssäkerhet. Har byggt allt från en kompilator i Java och GPU-beräkningar i C++ och CUDA till webbapplikationer i Node.js och maskininlärning i Python. Söker en utvecklarroll där jag får bygga, testa och driftsätta system tillsammans med ett team.',
         education: [
@@ -30,6 +41,14 @@ const PROFILE: Record<CvLang, { summary: string; education: Entry[] }> = {
         ]
     },
     en: {
+        skills: skills([
+            ['Programming', 'TypeScript, JavaScript, Python, Java, C++, C, SQL, Bash'],
+            ['Web and backend', 'Node.js, Express, Angular, Flask, REST APIs, WebSockets, MongoDB, MySQL'],
+            ['AI and data', 'TensorFlow, Keras, Scikit-Learn, Pandas, NumPy, Optuna, CUDA'],
+            ['Operations and systems', 'Linux, Git, Docker, GitLab CI/CD, GitHub Actions, Cloudflare'],
+            ['Security', 'Network security, OWASP, cryptography, firewalls, Wireshark, digital forensics'],
+            ['Ways of working', 'Scrum, UML, design patterns, unit testing (JUnit)']
+        ]),
         summary:
             'Software developer with an M.Sc. in software technology and a bachelor’s degree in network security. I have built everything from a compiler in Java and GPU computations in C++ and CUDA to web applications in Node.js and machine learning in Python. Looking for a developer role where I can build, test and deploy systems as part of a team.',
         education: [
@@ -51,8 +70,13 @@ const PROFILE: Record<CvLang, { summary: string; education: Entry[] }> = {
 
 export function applyProfile(data: CvData): void {
     data.fields.summary = PROFILE[data.lang].summary;
+    data.fields.skills = PROFILE[data.lang].skills;
     data.education = structuredClone(PROFILE[data.lang].education);
 }
 
 /** True while the profile text is the default one, so a language switch can swap in the other language's. */
 export const hasProfile = (data: CvData): boolean => data.fields.summary === PROFILE[data.lang].summary;
+
+export const defaultSkills = (lang: CvLang): string => PROFILE[lang].skills;
+export const hasDefaultSkills = (data: CvData): boolean =>
+    Object.values(PROFILE).some(p => p.skills === data.fields.skills);

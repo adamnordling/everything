@@ -2,6 +2,7 @@
 import { findSkills, groupOf, isSoft } from '../skills';
 import { notesFor, type Note } from './bank';
 import type { CvData, CvLang, Entry } from './cvDocument';
+import { defaultSkills, hasDefaultSkills } from './defaults/profile';
 import { EXAMPLES } from './cvExample';
 
 const GROUPS_SV: Record<string, string> = {
@@ -96,6 +97,7 @@ export function buildFromImports(data: CvData): number | null {
     if (projects.length) data.projects = projects.map(n => bulleted(n.e));
     data.experience = data.experience.filter(e => !exampleEmployers.has(e.org));
     data.education = data.education.map(e => (exampleGrades.has(e.gpa) ? { ...e, gpa: '' } : e));
-    data.fields.skills = skillLines(notes, data.lang);
+    // The default profile's own list is kept, in the right language
+    data.fields.skills = hasDefaultSkills(data) ? defaultSkills(data.lang) : skillLines(notes, data.lang);
     return data.projects.length;
 }
