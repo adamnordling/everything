@@ -55,10 +55,10 @@ export const TOOLS = [
         id: 'brain-training',
         name: 'Brain Training',
         group: 'Learn & reference',
-        keywords: 'math wordle typing memory reaction brain gym',
+        keywords: 'math wordle typing memory reaction brain gym logic iq test matrigma alva matrices recruitment',
         summary:
-            'A daily circuit of nine cognitive and motor drills: Zetamac mental arithmetic, a useful-field-of-view flash test, Dual N-Back, spatial memory, Stroop, reaction time, Wordle, aim and typing. It keeps your streak, best times and personal records.',
-        feature: 'nine daily cognitive and motor drills',
+            'A daily circuit of ten cognitive and motor drills: Zetamac mental arithmetic, a useful-field-of-view flash test, Dual N-Back, spatial memory, Stroop, reaction time, Wordle, logic test practice (matrices, number series, deduction and data), aim and typing. It keeps your streak, best times and personal records.',
+        feature: 'ten daily cognitive and motor drills, with logic test practice',
         icon: '<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path>'
     },
     {
@@ -120,8 +120,8 @@ export const TOOLS = [
         keywords:
             'jobb jobs job ads annons platsbanken arbetsförmedlingen linkedin application apply career requirements skills salary compare resume cv',
         summary:
-            'Saves job ads from Platsbanken by link, or any ad you paste, and pulls out the requirements, work tasks, pay and company info. It shows which skills you still need to learn and lines your jobs up side by side.',
-        feature: 'job ad summaries, skill gaps and job comparison',
+            'Saves job ads from Platsbanken by link, or any ad you paste, and pulls out the requirements, work tasks, pay and company info. It shows which skills you still need to learn and lines your jobs up side by side. It also builds a CV and personal letter as a PDF.',
+        feature: 'job ad summaries, skill gaps, job comparison, CV and cover letter maker',
         icon: '<rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>'
     },
     {

@@ -11,6 +11,7 @@ export const MODULE_ORDER: ModuleId[] = [
     'stroop',
     'reaction',
     'wordle',
+    'logic',
     'aim-precision',
     'type-racer'
 ];
@@ -48,7 +49,10 @@ export function createDefaultState(): BrainTrainingState {
             aimBestScore: 0,
             aimBestAvgMs: null,
             typeRacerBestWpm: 0,
-            typeRacerBestByMode: {}
+            typeRacerBestByMode: {},
+            logicBest: {},
+            logicLevel: 2,
+            logicStats: {}
         },
         today: {
             date: today,
@@ -78,6 +82,8 @@ export function loadBrainTrainingState(): BrainTrainingState {
             : {};
     const rawZeta: unknown = pbsObj.zetamacByPreset;
     const rawTypeModes: unknown = pbsObj.typeRacerBestByMode;
+    const record = (value: unknown): object =>
+        typeof value === 'object' && value !== null && !Array.isArray(value) ? { ...value } : {};
     const pbs: BrainTrainingState['pbs'] = {
         ...fallback.pbs,
         ...pbsObj,
@@ -88,7 +94,10 @@ export function loadBrainTrainingState(): BrainTrainingState {
         typeRacerBestByMode:
             typeof rawTypeModes === 'object' && rawTypeModes !== null && !Array.isArray(rawTypeModes)
                 ? (rawTypeModes as Record<string, number>)
-                : {}
+                : {},
+        logicBest: record(pbsObj.logicBest) as Record<string, number>,
+        logicLevel: typeof pbsObj.logicLevel === 'number' ? pbsObj.logicLevel : fallback.pbs.logicLevel,
+        logicStats: record(pbsObj.logicStats) as Record<string, [number, number]>
     };
 
     let streakDays = typeof rec.streakDays === 'number' ? rec.streakDays : 0;

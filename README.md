@@ -17,7 +17,7 @@ Local-first developer & system utility suite. Built with pure TypeScript, native
 Everything is split into high-performance, single-purpose workstation modules:
 
 - Frameless Dashboard: Real-time chronometry (Unix epoch, solar horizon, DST), adaptive timezone converter, hardware telemetry HUD, Swedish calendar with verified name days and red days, live Open-Meteo weather, and tech news (Hacker News, Hugging Face papers, Lemmy) with inline comments.
-- Brain Training: 9-stage daily cognitive and motor circuit training (Zetamac math, UFOV Flash Focus, Dual N-Back, Spatial Grid memory, Stroop inhibition, CNS Reaction PVT, Wordle, Aim Precision, and TypeRacer Pro).
+- Brain Training: 10-stage daily cognitive and motor circuit training (Zetamac math, UFOV Flash Focus, Dual N-Back, Spatial Grid memory, Stroop inhibition, CNS Reaction PVT, Wordle, Logic Test Practice, Aim Precision, and TypeRacer Pro).
 - Coding Flashcards: Visual flashcards for Vim/Neovim, Chromium shortcuts, Windows hotkeys, Linux terminal commands, CS fundamentals, AppSec, and AI engineering.
 - Claude Code Setup: CLAUDE.md presets, clickable settings.json and an install script for Claude Code.
 - Project Scaffolder: Cross-stack project scaffolder and dual-bundle library generator.
@@ -29,7 +29,7 @@ Everything is split into high-performance, single-purpose workstation modules:
 - QR Code Generator: Generate QR codes for URLs, Wi-Fi, contacts, email, SMS/calls and locations with custom dots, eyes, colors, error correction and a center logo. Export PNG or SVG. Built-in encoder, fully local.
 - Hash & Checksum Calculator: Streaming worker supporting SHA-256/384/512/1, MD5, CRC32, ISO file checksum verification, and CSP header generator.
 - Phone Optimization: Android and iPhone guide for bloat removal, battery, speed, privacy, security, developer options and apps, per make.
-- Job Tracker: Saves Platsbanken ads by link or pasted ads from anywhere, summarises requirements, pay and company, shows which skills to learn, and compares jobs.
+- Job Tracker: Saves Platsbanken ads by link or pasted ads from anywhere, summarises requirements, pay and company, shows which skills to learn, compares jobs, and builds a CV and personal letter as a PDF.
 - Song Finder: Finds similar songs to ones you like, from names, YouTube or Spotify song links, or playlist exports, using ListenBrainz listening data. No AI-made music.
 - App Optimization: Settings checklists for popular programs, matched to your PC, with tier lists per category.
 - TV Optimization: Per-model settings checklist for smart TVs and streaming boxes, plus apps to remove and add.
@@ -227,3 +227,10 @@ Sen skapa flashcards av det?
 IQ test i brain exercise? vad heter det alla gör på intervju?
 i jobb > personlig brev maker?
 make scroll on phone work when scroll to top, cant scroll more up, job tracker atleast
+
+github summary? lines of code?
+
+imrpvoe all guides for every guide, especially zetamac and logic. we need those min max tips that nobody but the pros knows
+
+logic, isnt more matricer more popular? is this number shit really done? and the other quetsions? doesnt other matricer logic test exist? mensa tests?
+does sprint never end? shouldnt it be a speedrun instead and total questions? simulation of real tests

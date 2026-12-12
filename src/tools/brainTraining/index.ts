@@ -3,6 +3,7 @@ import { escapeHtml } from '../../core/dom';
 import { mountAimPrecision } from './modules/aimPrecision/aimPrecision';
 import { mountDualNBack } from './modules/dualNBack/dualNBack';
 import { mountFlashFocus } from './modules/flashFocus/flashFocus';
+import { mountLogic } from './modules/logic/logic';
 import { mountReaction } from './modules/reaction/reaction';
 import { mountSpatialGrid } from './modules/spatialGrid/spatialGrid';
 import { mountStroop } from './modules/stroop/stroop';
@@ -26,8 +27,9 @@ const MODULE_LABELS: Record<ModuleId, string> = {
     stroop: '05 · Stroop',
     reaction: '06 · Reaction',
     wordle: '07 · Wordle',
-    'aim-precision': '08 · Aim Precision',
-    'type-racer': '09 · TypeRacer'
+    logic: '08 · Logic',
+    'aim-precision': '09 · Aim Precision',
+    'type-racer': '10 · TypeRacer'
 };
 
 interface StandardDrillHandle {
@@ -74,6 +76,8 @@ export function initBrainTraining(stage: HTMLElement): void {
     const rxGuideMount = document.getElementById('bt-guide-reaction');
     const wdMount = document.getElementById('bt-mount-wordle');
     const wdGuideMount = document.getElementById('bt-guide-wordle');
+    const lgMount = document.getElementById('bt-mount-logic');
+    const lgGuideMount = document.getElementById('bt-guide-logic');
     const apMount = document.getElementById('bt-mount-aim-precision');
     const apGuideMount = document.getElementById('bt-guide-aim-precision');
     const trMount = document.getElementById('bt-mount-type-racer');
@@ -103,6 +107,7 @@ export function initBrainTraining(stage: HTMLElement): void {
         handleKey: (key: string) => boolean;
         stop: () => void;
     } | null = null;
+    let lgHandle: StandardDrillHandle | null = null;
     let apHandle: StandardDrillHandle | null = null;
     let trHandle: { focusInput: (startGauntlet?: boolean) => void; isActive: () => boolean; stop: () => void } | null =
         null;
@@ -120,6 +125,7 @@ export function initBrainTraining(stage: HTMLElement): void {
             stHandle?.isActive() ||
             rxHandle?.isActive() ||
             wdHandle?.isActive() ||
+            lgHandle?.isActive() ||
             apHandle?.isActive() ||
             trHandle?.isActive()
         );
@@ -146,6 +152,10 @@ export function initBrainTraining(stage: HTMLElement): void {
                 return pbs.reactionBestMedianMs !== null ? `${pbs.reactionBestMedianMs} ms` : '--';
             case 'wordle':
                 return `${pbs.wordleWins} wins · Streak ${pbs.wordleStreak}d`;
+            case 'logic': {
+                const best = Object.values(pbs.logicBest);
+                return best.length > 0 ? `${Math.max(...best)} pts` : '--';
+            }
             case 'aim-precision': {
                 if (pbs.aimBestScore <= 0) return '--';
                 const msPart = pbs.aimBestAvgMs !== null ? ` · ${pbs.aimBestAvgMs}ms` : '';
@@ -188,6 +198,9 @@ export function initBrainTraining(stage: HTMLElement): void {
             case 'wordle':
                 wdHandle?.activate();
                 break;
+            case 'logic':
+                lgHandle?.focusStart();
+                break;
             case 'aim-precision':
                 apHandle?.focusStart();
                 break;
@@ -220,6 +233,9 @@ export function initBrainTraining(stage: HTMLElement): void {
                 break;
             case 'wordle':
                 wdHandle?.activate();
+                break;
+            case 'logic':
+                lgHandle?.start();
                 break;
             case 'aim-precision':
                 apHandle?.start();
@@ -288,7 +304,7 @@ export function initBrainTraining(stage: HTMLElement): void {
 
         if (hsMetaEl) {
             const best = state.fastestCircuitMs !== null ? formatDurationMs(state.fastestCircuitMs) : '--';
-            hsMetaEl.textContent = `Best 9/9 Circuit: ${best} · Streak: ${state.streakDays}d`;
+            hsMetaEl.textContent = `Best ${MODULE_ORDER.length}/${MODULE_ORDER.length} Circuit: ${best} · Streak: ${state.streakDays}d`;
         }
         hsGridEl.innerHTML = buildScoreCardsHtml();
     };
@@ -316,7 +332,7 @@ export function initBrainTraining(stage: HTMLElement): void {
                 dailyRunBtn.textContent = 'Stop Daily Run';
                 dailyRunBtn.classList.add('is-active');
             } else if (allDone) {
-                dailyRunBtn.textContent = 'View 9/9 Scorecard';
+                dailyRunBtn.textContent = `View ${MODULE_ORDER.length}/${MODULE_ORDER.length} Scorecard`;
                 dailyRunBtn.classList.remove('is-active');
             } else if (doneCount > 0) {
                 dailyRunBtn.textContent = `Resume Daily Run (${doneCount}/${MODULE_ORDER.length})`;
@@ -389,6 +405,7 @@ export function initBrainTraining(stage: HTMLElement): void {
             if (id !== 'stroop') stHandle?.stop();
             if (id !== 'reaction') rxHandle?.stop();
             if (id !== 'wordle') wdHandle?.stop();
+            if (id !== 'logic') lgHandle?.stop();
             if (id !== 'aim-precision') apHandle?.stop();
             if (id !== 'type-racer') trHandle?.stop();
 
@@ -462,6 +479,7 @@ export function initBrainTraining(stage: HTMLElement): void {
         else if (id === 'reaction' && rxMount && rxGuideMount)
             rxHandle = mountReaction(rxMount, rxGuideMount, callbacks);
         else if (id === 'wordle' && wdMount && wdGuideMount) wdHandle = mountWordle(wdMount, wdGuideMount, callbacks);
+        else if (id === 'logic' && lgMount && lgGuideMount) lgHandle = mountLogic(lgMount, lgGuideMount, callbacks);
         else if (id === 'aim-precision' && apMount && apGuideMount)
             apHandle = mountAimPrecision(apMount, apGuideMount, callbacks);
         else if (id === 'type-racer' && trMount && trGuideMount)
@@ -479,6 +497,7 @@ export function initBrainTraining(stage: HTMLElement): void {
         ensureModuleMounted('reaction');
         requestAnimationFrame(() => {
             ensureModuleMounted('wordle');
+            ensureModuleMounted('logic');
             ensureModuleMounted('aim-precision');
             ensureModuleMounted('type-racer');
         });
@@ -605,6 +624,7 @@ export function initBrainTraining(stage: HTMLElement): void {
             (stHandle?.handleKey(e.key) ?? false) ||
             (rxHandle?.handleKey(e.key) ?? false) ||
             (wdHandle?.handleKey(e.key) ?? false) ||
+            (lgHandle?.handleKey(e.key) ?? false) ||
             (apHandle?.handleKey(e.key) ?? false);
 
         if (handled) {

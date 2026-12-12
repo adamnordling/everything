@@ -54,18 +54,22 @@
             <span class="bt-rail-num font-mono">07</span>
             <span class="bt-rail-label">Wordle</span>
         </button>
+        <button type="button" class="bt-rail-btn" data-jump="logic" id="bt-rail-logic" title="08 · Logic Test">
+            <span class="bt-rail-num font-mono">08</span>
+            <span class="bt-rail-label">Logic</span>
+        </button>
         <button
             type="button"
             class="bt-rail-btn"
             data-jump="aim-precision"
             id="bt-rail-aim-precision"
-            title="08 · Aim Precision"
+            title="09 · Aim Precision"
         >
-            <span class="bt-rail-num font-mono">08</span>
+            <span class="bt-rail-num font-mono">09</span>
             <span class="bt-rail-label">Aim</span>
         </button>
-        <button type="button" class="bt-rail-btn" data-jump="type-racer" id="bt-rail-type-racer" title="09 · TypeRacer">
-            <span class="bt-rail-num font-mono">09</span>
+        <button type="button" class="bt-rail-btn" data-jump="type-racer" id="bt-rail-type-racer" title="10 · TypeRacer">
+            <span class="bt-rail-num font-mono">10</span>
             <span class="bt-rail-label">Type</span>
         </button>
         <button type="button" class="bt-rail-btn bt-rail-top" id="bt-rail-top-btn" title="Back to Top">
@@ -79,13 +83,13 @@
         <div>
             <h1 class="bt-hero-heading">Brain Training</h1>
             <p class="tool-sub">
-                Daily 9-stage cognitive &amp; motor circuit · Math, UFOV, memory, inhibition, aim &amp; typing
+                Daily 10-stage cognitive &amp; motor circuit · Math, UFOV, memory, inhibition, logic, aim &amp; typing
             </p>
         </div>
 
         <div class="bt-stats-strip">
             <span class="pill-badge" id="bt-streak-badge">Streak: 0d</span>
-            <span class="pill-badge" id="bt-progress-badge">Today: 0 / 9</span>
+            <span class="pill-badge" id="bt-progress-badge">Today: 0 / 10</span>
             <span class="pill-badge font-mono" id="bt-circuit-timer">Circuit: 00:00</span>
             <span class="pill-badge font-mono" id="bt-fastest-badge">Best Circuit: --</span>
             <button type="button" class="btn-action-pill" id="bt-highscores-btn">Highscores ▾</button>
@@ -121,12 +125,16 @@
                     <span>7. Wordle</span>
                     <span class="bt-jump-status font-mono" id="bt-status-wordle">Pending</span>
                 </button>
+                <button type="button" class="bt-jump-btn" data-jump="logic" id="bt-jump-logic">
+                    <span>8. Logic</span>
+                    <span class="bt-jump-status font-mono" id="bt-status-logic">Pending</span>
+                </button>
                 <button type="button" class="bt-jump-btn" data-jump="aim-precision" id="bt-jump-aim-precision">
-                    <span>8. Aim Precision</span>
+                    <span>9. Aim Precision</span>
                     <span class="bt-jump-status font-mono" id="bt-status-aim-precision">Pending</span>
                 </button>
                 <button type="button" class="bt-jump-btn" data-jump="type-racer" id="bt-jump-type-racer">
-                    <span>9. TypeRacer</span>
+                    <span>10. TypeRacer</span>
                     <span class="bt-jump-status font-mono" id="bt-status-type-racer">Pending</span>
                 </button>
             </div>
@@ -156,11 +164,11 @@
         <div class="bt-summary-grid" id="bt-hc-grid"></div>
     </div>
 
-    <!-- CIRCUIT COMPLETE FULL 9/9 SCORECARD & PERSONAL BESTS -->
+    <!-- CIRCUIT COMPLETE FULL 10/10 SCORECARD & PERSONAL BESTS -->
     <div class="card bt-complete-banner is-hidden" id="bt-complete-banner">
         <div class="bt-complete-inner">
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
-                <span class="pill-badge is-complete">✓ FULL 9/9 CIRCUIT COMPLETE</span>
+                <span class="pill-badge is-complete">✓ FULL 10/10 CIRCUIT COMPLETE</span>
                 <span class="bt-complete-text font-mono" id="bt-complete-summary"></span>
             </div>
             <button type="button" class="btn-action-pill" id="bt-reset-today-btn">Reset Today's Run</button>
@@ -343,7 +351,7 @@
             </div>
             <div class="bt-module-header-actions">
                 <span class="pill-badge" id="bt-badge-wordle">Pending</span>
-                <button type="button" class="btn-action-pill" data-jump="aim-precision">Next: Aim Precision →</button>
+                <button type="button" class="btn-action-pill" data-jump="logic">Next: Logic Test →</button>
             </div>
         </div>
         <div id="bt-mount-wordle"></div>
@@ -356,7 +364,34 @@
         </div>
     </section>
 
-    <!-- 8. AIM & MOUSE PRECISION -->
+    <!-- 8. LOGIC TEST PRACTICE -->
+    <section class="card bt-module-card" id="bt-section-logic">
+        <div class="bt-module-header">
+            <div>
+                <div class="bt-module-title-row">
+                    <h2 class="bt-module-title">Logic Test Practice</h2>
+                </div>
+                <p class="bt-module-desc">
+                    Recruitment test formats · Matrices, number series, deduction and data questions that adapt to your
+                    level, with every answer explained
+                </p>
+            </div>
+            <div class="bt-module-header-actions">
+                <span class="pill-badge" id="bt-badge-logic">Pending</span>
+                <button type="button" class="btn-action-pill" data-jump="aim-precision">Next: Aim Precision →</button>
+            </div>
+        </div>
+        <div id="bt-mount-logic"></div>
+        <div class="bt-guide-wrapper">
+            <button type="button" class="bt-guide-toggle" data-guide-target="bt-guide-logic">
+                <span>How to Solve Each Question Type</span>
+                <span class="bt-chevron">▸</span>
+            </button>
+            <div class="bt-guide-body is-hidden" id="bt-guide-logic"></div>
+        </div>
+    </section>
+
+    <!-- 9. AIM & MOUSE PRECISION -->
     <section class="card bt-module-card" id="bt-section-aim-precision">
         <div class="bt-module-header">
             <div>
@@ -383,7 +418,7 @@
         </div>
     </section>
 
-    <!-- 9. TYPERACER PRO -->
+    <!-- 10. TYPERACER PRO -->
     <section class="card bt-module-card" id="bt-section-type-racer">
         <div class="bt-module-header">
             <div>

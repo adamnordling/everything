@@ -6,6 +6,7 @@ export type ModuleId =
     | 'stroop'
     | 'reaction'
     | 'wordle'
+    | 'logic'
     | 'aim-precision'
     | 'type-racer';
 
@@ -36,6 +37,11 @@ export interface BrainTrainingPbs {
     aimBestAvgMs: number | null;
     typeRacerBestWpm: number;
     typeRacerBestByMode: Record<string, number>;
+    logicBest: Record<string, number>;
+    /** Difficulty the next logic run starts at. */
+    logicLevel: number;
+    /** [correct, answered] per question type. */
+    logicStats: Record<string, [number, number]>;
 }
 
 export interface BrainTrainingTodayState {

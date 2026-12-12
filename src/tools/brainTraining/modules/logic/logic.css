@@ -1,0 +1,301 @@
+@layer tools {
+    .lg-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .lg-mode-pills,
+    .lg-type-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .lg-arena {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 260px;
+        padding: 20px 12px;
+        border-block: 1px solid var(--line-layout);
+    }
+
+    .lg-idle,
+    .lg-play {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .lg-weak {
+        margin: 0;
+        min-height: 1em;
+        font-size: max(0.74rem, var(--fs-min, 0px));
+        color: var(--accent-amber);
+    }
+
+    .lg-question {
+        margin: 0;
+        max-width: 560px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .lg-body {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .lg-fig {
+        width: 100%;
+        height: 100%;
+        color: var(--text-primary);
+    }
+
+    .lg-matrix {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 92px));
+        gap: 6px;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .lg-cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        aspect-ratio: 1;
+        padding: 6px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
+        background: rgba(6, 10, 22, 0.36);
+    }
+
+    .lg-missing {
+        border-style: dashed;
+        border-color: var(--accent-brand);
+        color: var(--accent-brand);
+        font-size: 1.4rem;
+        font-weight: 800;
+    }
+
+    .lg-series {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+    .lg-series span {
+        min-width: 48px;
+        padding: 8px 6px;
+        border-bottom: 2px solid var(--border-bold);
+        color: var(--text-primary);
+    }
+
+    .lg-series .lg-missing {
+        border-color: var(--accent-brand);
+        color: var(--accent-brand);
+        font-size: 1.15rem;
+    }
+
+    .lg-logic {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-width: 420px;
+        width: 100%;
+        text-align: left;
+    }
+
+    .lg-logic p {
+        margin: 0;
+        padding: 6px 10px;
+        border-left: 2px solid var(--border-bold);
+        font-size: 0.86rem;
+        color: var(--text-primary);
+    }
+
+    .lg-logic .lg-conclusion {
+        margin-top: 8px;
+        border-color: var(--accent-brand);
+        font-weight: 700;
+    }
+
+    .lg-table {
+        border-collapse: collapse;
+        font-size: 0.82rem;
+        color: var(--text-primary);
+    }
+
+    .lg-table th,
+    .lg-table td {
+        padding: 6px 14px;
+        border-bottom: 1px solid var(--border-subtle);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .lg-table tbody th {
+        text-align: left;
+    }
+
+    .lg-options {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 120px));
+        gap: 8px;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .lg-options[data-type='deduction'] {
+        grid-template-columns: repeat(3, minmax(0, 140px));
+    }
+
+    .lg-option {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        padding: 8px;
+        border: 1px solid var(--border-bold);
+        border-radius: 8px;
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .lg-options[data-type='matrix'] .lg-option {
+        aspect-ratio: 1;
+    }
+
+    .lg-option kbd {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+    }
+
+    .lg-option > span {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lg-option:hover:enabled {
+        border-color: var(--accent-brand);
+        background: var(--bg-hover);
+    }
+
+    .lg-option:disabled {
+        cursor: default;
+    }
+
+    .lg-option.is-right {
+        border-color: var(--accent-mint);
+        background: rgba(52, 211, 153, 0.14);
+    }
+
+    .lg-option.is-wrong {
+        border-color: var(--accent-rose);
+        background: rgba(244, 63, 94, 0.14);
+    }
+
+    .lg-why {
+        margin: 0;
+        max-width: 560px;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+    }
+
+    .lg-footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .lg-review {
+        border-bottom: 1px solid var(--border-subtle);
+        border-left: 2px solid var(--accent-mint);
+        padding: 6px 0 6px 10px;
+    }
+
+    .lg-review.is-wrong {
+        border-left-color: var(--accent-rose);
+    }
+
+    .lg-review summary {
+        cursor: pointer;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .lg-review[open] {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .lg-compare {
+        display: flex;
+        justify-content: center;
+        gap: 32px;
+        text-align: center;
+    }
+
+    .lg-chip {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 80px;
+        height: 80px;
+        margin-top: 4px;
+        font-weight: 700;
+    }
+
+    @media (max-width: 599px) {
+        .lg-arena {
+            padding-inline: 0;
+        }
+
+        .bt-container .lg-mode-pills,
+        .bt-container .lg-type-pills {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .bt-container .lg-type-pills.is-hidden {
+            display: none;
+        }
+
+        .lg-options,
+        .lg-options[data-type='deduction'] {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .lg-option kbd {
+            display: none;
+        }
+
+        .lg-table th,
+        .lg-table td {
+            padding: 6px 8px;
+        }
+    }
+}

@@ -2,6 +2,7 @@ import { req } from '../../core/dom';
 import { readJson, readRecord, readText, writeJson, writeText } from '../../core/storage';
 import { MAX_TEXT, adId, browse, fetchAd } from './api';
 import { extractAd } from './extract';
+import { mountCv } from './cv/cv';
 import './jobTracker.css';
 import {
     type SkillView,
@@ -23,7 +24,7 @@ import template from './jobTrackerView.html?raw';
 const STORAGE_KEY = 'everything:job-tracker:v1';
 const MAX_JOBS = 300;
 
-type Tab = 'find' | 'mine' | 'skills';
+type Tab = 'find' | 'mine' | 'skills' | 'cv';
 
 const blank = (): Job => ({
     id: '',
@@ -126,7 +127,9 @@ export function initJobTracker(view: HTMLElement): void {
     };
     const open = new Set<string>();
     const savedTab = stored['tab'];
-    let tab: Tab = (savedTab === 'mine' || savedTab === 'skills') && jobs.length ? savedTab : 'find';
+    let tab: Tab =
+        savedTab === 'cv' || ((savedTab === 'mine' || savedTab === 'skills') && jobs.length) ? savedTab : 'find';
+    let cvMounted = false;
     const sk: SkillView = { scope: 'active', group: 'all', q: '', missing: false };
     let filter = text(stored['filter']) || 'all';
 
@@ -214,6 +217,12 @@ export function initJobTracker(view: HTMLElement): void {
             req('#jt-feed-detail', view).innerHTML = current
                 ? renderDetail(current.job, set, current.isSaved, sameCompany(current.job))
                 : '<p class="jt-empty">Pick a job on the left to read it here, without opening the ad.</p>';
+            return;
+        }
+
+        if (tab === 'cv') {
+            if (!cvMounted) mountCv(req('[data-pane="cv"]', view));
+            cvMounted = true;
             return;
         }
 

@@ -5,6 +5,7 @@
 @import './modules/stroop/stroop.css';
 @import './modules/reaction/reaction.css';
 @import './modules/wordle/wordle.css';
+@import './modules/logic/logic.css';
 @import './modules/aimPrecision/aimPrecision.css';
 @import './modules/typeRacer/typeRacer.css';
 
@@ -442,6 +443,7 @@
     .bt-container .st-arena,
     .bt-container .rx-arena,
     .bt-container .wd-arena,
+    .bt-container .lg-arena,
     .bt-container .ap-arena,
     .bt-container .tr-arena {
         background: transparent;
@@ -798,7 +800,7 @@
         }
     }
 
-    /* Nine drills in two rows once five columns fit */
+    /* Ten drills in two rows once five columns fit */
     @media (min-width: 400px) and (max-width: 599px) {
         .bt-jump-pills {
             grid-template-columns: repeat(5, minmax(0, 1fr));
