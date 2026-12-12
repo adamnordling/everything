@@ -50,7 +50,11 @@ const LOCAL = {
 
 /** Details that do not belong in a CV. */
 const PRIVATE: [string, RegExp, string][] = [
-    ['Personal identity number', /\b((19|20)?\d{6}[-+]\d{4}|(19|20)\d{10})\b/, 'Remove it. No employer needs it at this stage.'],
+    [
+        'Personal identity number',
+        /\b((19|20)?\d{6}[-+]\d{4}|(19|20)\d{10})\b/,
+        'Remove it. No employer needs it at this stage.'
+    ],
     [
         'Street address',
         /[\p{L}]*(gatan|vägen|gränden?|stigen|torget|allén|backen)\s+\d+|\b\d+\s+[A-Z]\w+\s+(Street|Road|Avenue|Lane)\b|\b\d{3} \d{2}\s+\p{L}{3,}/iu,
@@ -62,8 +66,16 @@ const PRIVATE: [string, RegExp, string][] = [
         /marital status|\bmarried\b|\bdivorced\b|civilstånd|(?<!\p{L})(gift|ogift|sambo|frånskild)(?!\p{L})/iu,
         'Leave it out.'
     ],
-    ['Age or birth date', /date of birth|\bborn (in )?\d|födelsedatum|\bfödd \d|\d{2} (years old|år gammal)/i, 'Leave it out.'],
-    ['No-references remark', /no references|inga referenser|saknar referenser/i, 'Never write that you have none. Just leave references out.']
+    [
+        'Age or birth date',
+        /date of birth|\bborn (in )?\d|födelsedatum|\bfödd \d|\d{2} (years old|år gammal)/i,
+        'Leave it out.'
+    ],
+    [
+        'No-references remark',
+        /no references|inga referenser|saknar referenser/i,
+        'Never write that you have none. Just leave references out.'
+    ]
 ];
 
 function privateDetails(text: string): ParsedField[] {
@@ -199,7 +211,14 @@ export function parseCheck(text: string, data: CvData): ParsedField[] {
             );
         };
         /** One line per entry must match, strictly or with Swedish words. */
-        const words = (label: string, lines: string[], count: number, strict: RegExp, local: RegExp, fix: string): void => {
+        const words = (
+            label: string,
+            lines: string[],
+            count: number,
+            strict: RegExp,
+            local: RegExp,
+            fix: string
+        ): void => {
             const sure = lines.filter(l => strict.test(l));
             const wide = lines.filter(l => strict.test(l) || local.test(l));
             add(
@@ -266,9 +285,7 @@ export function parseCheck(text: string, data: CvData): ParsedField[] {
         add('Languages', s.languages.length > 0, found(s.languages[0]), 'Add your languages with a level for each.');
     }
 
-    const written = language(
-        [f.summary, f.body, ...[...data.experience, ...data.projects].map(e => e.text)].join(' ')
-    );
+    const written = language([f.summary, f.body, ...[...data.experience, ...data.projects].map(e => e.text)].join(' '));
     if (written) {
         const names = { en: 'English', sv: 'Swedish' };
         add(
@@ -328,7 +345,12 @@ export function readResume(text: string): ParsedField[] {
         header.filter(v => /^\p{Lu}[\p{L} -]+(, [A-Z]{2})?$/u.test(v) && v !== name).slice(-1),
         'Strict US parsers want Town, SE, and cannot read å, ä or ö.'
     );
-    add('Links', links.filter(v => STRICT.url.test(v)), links, 'Include a profile address such as linkedin.com/in/you.');
+    add(
+        'Links',
+        links.filter(v => STRICT.url.test(v)),
+        links,
+        'Include a profile address such as linkedin.com/in/you.'
+    );
     add('Summary', s.summary.length ? [s.summary.join(' ')] : [], [], 'Use a heading called Summary or Profil.');
 
     const matching = (lines: string[], pattern: RegExp): string[] => lines.filter(l => pattern.test(l));

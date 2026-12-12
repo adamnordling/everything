@@ -16,7 +16,10 @@ export async function checkSpelling(content: CvContent, lang: CvLang, doc: DocKi
             ? [f.greeting, f.body, f.closing]
             : [f.headline, f.summary, ...entries.flatMap(e => [e.title, e.text])];
     // The service accepts 20,000 characters per request
-    const text = written.filter(v => v.trim()).join('\n').slice(0, 20000);
+    const text = written
+        .filter(v => v.trim())
+        .join('\n')
+        .slice(0, 20000);
     if (!text) return [];
 
     const response = await fetch('https://api.languagetool.org/v2/check', {

@@ -31,7 +31,10 @@ export function parseNotes(text: string): Note[] {
         // "Web development:" heads a block even when it is not a skill this tool knows
         const header = /^([^:]{1,30}):$/.exec(line)?.[1];
         const starts =
-            line.includes(' | ') || Boolean(header) || isSkillName(line) || Boolean(prefixed && isSkillName(prefixed[1] ?? ''));
+            line.includes(' | ') ||
+            Boolean(header) ||
+            isSkillName(line) ||
+            Boolean(prefixed && isSkillName(prefixed[1] ?? ''));
         if (!line || (starts && current.length)) blocks.push([]);
         if (!line) continue;
         const target = blocks[blocks.length - 1] as string[];
@@ -42,7 +45,10 @@ export function parseNotes(text: string): Note[] {
     return blocks
         .filter(lines => lines.length > 1)
         .map(([head = '', ...rest]) => {
-            const [title = '', org = ''] = head.replace(/:$/, '').split(' | ').map(v => v.trim());
+            const [title = '', org = ''] = head
+                .replace(/:$/, '')
+                .split(' | ')
+                .map(v => v.trim());
             const period = rest.find(l => YEARS.test(l)) ?? '';
             const body = rest.filter(l => l !== period);
             return {

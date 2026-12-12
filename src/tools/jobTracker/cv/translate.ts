@@ -2,7 +2,18 @@
 import { translateCommentBatch } from '../../commentRemover/commentTranslator';
 import type { CvContent, CvLang, Entry, TextField } from './cvDocument';
 
-const FIELDS: TextField[] = ['headline', 'summary', 'skills', 'languages', 'license', 'references', 'role', 'greeting', 'body', 'closing'];
+const FIELDS: TextField[] = [
+    'headline',
+    'summary',
+    'skills',
+    'languages',
+    'license',
+    'references',
+    'role',
+    'greeting',
+    'body',
+    'closing'
+];
 
 /** On the device when it can; otherwise through MyMemory, but only if `allowCloud` says yes. */
 export async function translateLines(

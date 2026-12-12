@@ -7,7 +7,14 @@ import type { Job } from '../types';
 import { parseNotes, type Note } from './bank';
 import type { CvData, CvLang, Entry, TextField } from './cvDocument';
 
-export const LETTER_KEYS = ['company', 'role', 'recipient', 'greeting', 'body', 'closing'] as const satisfies readonly TextField[];
+export const LETTER_KEYS = [
+    'company',
+    'role',
+    'recipient',
+    'greeting',
+    'body',
+    'closing'
+] as const satisfies readonly TextField[];
 
 export type Letter = Record<(typeof LETTER_KEYS)[number], string>;
 
@@ -44,7 +51,9 @@ export function matchSkills(job: Job, cv: CvData): SkillMatch {
     const mine = new Set(findSkills(own).map(s => s.toLowerCase()));
     const asked = [...new Set([...job.must, ...job.nice, ...job.mentioned])].filter(s => !isSoft(s));
     const have = asked.filter(s => mine.has(s.toLowerCase()));
-    const shown = new Set(findSkills(entries.map(e => `${e.title} ${e.org} ${e.text}`).join('\n')).map(s => s.toLowerCase()));
+    const shown = new Set(
+        findSkills(entries.map(e => `${e.title} ${e.org} ${e.text}`).join('\n')).map(s => s.toLowerCase())
+    );
     return {
         have,
         unshown: have.filter(s => !shown.has(s.toLowerCase())),
@@ -105,7 +114,11 @@ function candidates(cv: CvData, lang: CvLang): { e: Entry; kind: Kind }[] {
     ];
     for (const note of parseNotes(cv.bank[lang])) {
         const same = pool.find(x => sameTitle(x.e.title, note.e.title));
-        if (same) same.e = { ...same.e, text: [...new Set([...same.e.text.split('\n'), ...note.e.text.split('\n')])].join('\n') };
+        if (same)
+            same.e = {
+                ...same.e,
+                text: [...new Set([...same.e.text.split('\n'), ...note.e.text.split('\n')])].join('\n')
+            };
         else pool.push({ e: note.e, kind: note.skill ? 'skill' : 'project' });
     }
     return pool;
@@ -121,7 +134,12 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
     const sentences = (value: string): string[] =>
         value
             .split(/\n|(?<=[.!?])\s+/)
-            .map(l => l.replace(/^\s*[-–•*]\s*/, '').replace(/\.$/, '').trim())
+            .map(l =>
+                l
+                    .replace(/^\s*[-–•*]\s*/, '')
+                    .replace(/\.$/, '')
+                    .trim()
+            )
             .filter(Boolean);
     const all = candidates(cv, lang)
         .filter(x => x.e.text.trim() && (x.kind !== 'skill' || sentences(x.e.text).some(l => action(l, lang))))
@@ -158,7 +176,9 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
         if (kind === 'skill' && done) {
             named.add(e.title);
             const rest = noNotes(done.rest);
-            return sv ? `Med ${e.title} ${done.har ? 'har jag' : `${done.verb} jag`} bland annat ${done.har ? `${done.verb} ` : ''}${rest}.` : `With ${e.title}, I ${done.verb} ${rest}.`;
+            return sv
+                ? `Med ${e.title} ${done.har ? 'har jag' : `${done.verb} jag`} bland annat ${done.har ? `${done.verb} ` : ''}${rest}.`
+                : `With ${e.title}, I ${done.verb} ${rest}.`;
         }
         if (!done) return `${capital(where)}: ${first}.`;
         if (sv) {
@@ -203,11 +223,15 @@ export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answe
     const asked = sv ? `${skills}, som ni lyfter fram i annonsen` : `${skills}, which your ad highlights`;
     let brings = '';
     if (exam && skills) {
-        brings = sv ? `Jag har ${exam} och har arbetat med ${asked}.` : `My degree is ${exam}, and I have worked with ${asked}.`;
+        brings = sv
+            ? `Jag har ${exam} och har arbetat med ${asked}.`
+            : `My degree is ${exam}, and I have worked with ${asked}.`;
     } else if (exam) brings = sv ? `Jag har ${exam}.` : `My degree is ${exam}.`;
     else if (skills) brings = sv ? `Jag har arbetat med ${asked}.` : `I have worked with ${asked}.`;
     const opening = [
-        sv ? `Ni söker ${wanted}, och det är en roll jag gärna vill ha.` : `You are looking for ${wanted}, and it is a role I would very much like.`,
+        sv
+            ? `Ni söker ${wanted}, och det är en roll jag gärna vill ha.`
+            : `You are looking for ${wanted}, and it is a role I would very much like.`,
         brings
     ]
         .filter(Boolean)
@@ -223,13 +247,7 @@ export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answe
         role,
         recipient: job.contactName,
         greeting: '',
-        body: [
-            opening,
-            shown.join(' '),
-            own('extra'),
-            [own('why'), own('role')].filter(Boolean).join(' '),
-            next
-        ]
+        body: [opening, shown.join(' '), own('extra'), [own('why'), own('role')].filter(Boolean).join(' '), next]
             .filter(Boolean)
             .join('\n\n'),
         closing: ''
@@ -255,7 +273,9 @@ export function questions(job: Job, cv: CvData, lang: CvLang): Question[] {
             key: 'extra',
             label: 'Something they ask for that your CV does not show',
             stem: stem.extra,
-            placeholder: sv ? 'läst en kurs i molntjänster och vill lära mig mer' : 'taken a cloud course and want to learn more',
+            placeholder: sv
+                ? 'läst en kurs i molntjänster och vill lära mig mer'
+                : 'taken a cloud course and want to learn more',
             tips: tips([
                 ...(/säkerhetsprövning|säkerhetsklass|medborgarskap|security clearance|citizenship/i.test(job.text)
                     ? ['The ad mentions security vetting or citizenship: say that you meet it, if you do.']
@@ -298,7 +318,9 @@ const byScore = <T>(items: T[], score: (item: T) => number): T[] => [...items].s
  * left alone. Work experience stays newest first, which recruiters expect.
  */
 export function tailorCv(job: Job, data: CvData): TailoredCv {
-    const asked = new Set([...job.must, ...job.nice, ...job.mentioned].filter(s => !isSoft(s)).map(s => s.toLowerCase()));
+    const asked = new Set(
+        [...job.must, ...job.nice, ...job.mentioned].filter(s => !isSoft(s)).map(s => s.toLowerCase())
+    );
     const score = (value: string): number => findSkills(value).filter(s => asked.has(s.toLowerCase())).length;
     const changes: string[] = [];
 
@@ -318,12 +340,17 @@ export function tailorCv(job: Job, data: CvData): TailoredCv {
     const projects = byScore([...data.projects.filter(e => !dropped.includes(e)), ...added].map(bullets), whole);
     added.forEach(e => changes.push(`“${e.title}” added from your notes`));
     dropped.forEach(e => changes.push(`“${e.title}” left out, the ad asks nothing of it`));
-    if (projects[0] && projects[0].title !== data.projects[0]?.title) changes.push(`“${projects[0].title}” is first among projects`);
+    if (projects[0] && projects[0].title !== data.projects[0]?.title)
+        changes.push(`“${projects[0].title}” is first among projects`);
 
     const lines = data.fields.skills.split('\n').map(line => {
         const at = line.indexOf(':') + 1;
         // Commas inside brackets belong to the skill
-        const items = line.slice(at).split(/,(?![^()]*\))/).map(v => v.trim()).filter(Boolean);
+        const items = line
+            .slice(at)
+            .split(/,(?![^()]*\))/)
+            .map(v => v.trim())
+            .filter(Boolean);
         return `${line.slice(0, at)}${at ? ' ' : ''}${byScore(items, score).join(', ')}`;
     });
     // Skills your notes show and the ad asks for, but the list forgot

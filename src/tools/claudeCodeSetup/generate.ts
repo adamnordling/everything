@@ -95,7 +95,7 @@ export const PRESETS: Preset[] = [
         repos: [ADHD],
         // The frontmatter belongs to the skill, not to a CLAUDE.md
         content: adhd.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n\s*/, '')
-    },
+    }
 ];
 
 export interface SetupFile {

@@ -58,8 +58,20 @@ export const EXAMPLES: Record<CvLang, Example> = {
             }
         ],
         education: [
-            degree('Masterexamen i programvaruteknik (120 hp)', 'Linnéuniversitetet', 'Växjö', 'Aug. 2023 – Jun. 2026', 'Examensarbete om strategier för dataaugmentering vid träning av maskininlärningsmodeller'),
-            degree('Kandidatexamen i nätverkssäkerhet (180 hp)', 'Linnéuniversitetet', 'Växjö', 'Aug. 2020 – Jun. 2023', 'Kurser i nätverkssäkerhet, kryptografi och systemadministration')
+            degree(
+                'Masterexamen i programvaruteknik (120 hp)',
+                'Linnéuniversitetet',
+                'Växjö',
+                'Aug. 2023 – Jun. 2026',
+                'Examensarbete om strategier för dataaugmentering vid träning av maskininlärningsmodeller'
+            ),
+            degree(
+                'Kandidatexamen i nätverkssäkerhet (180 hp)',
+                'Linnéuniversitetet',
+                'Växjö',
+                'Aug. 2020 – Jun. 2023',
+                'Kurser i nätverkssäkerhet, kryptografi och systemadministration'
+            )
         ],
         projects: [
             project(
@@ -124,8 +136,22 @@ export const EXAMPLES: Record<CvLang, Example> = {
             }
         ],
         education: [
-            degree('M.Sc. Software Technology (120 credits)', 'Linnaeus University', 'Vaxjo', 'Aug. 2023 – Jun. 2026', 'Thesis on data augmentation strategies for training machine learning models', '3.7/4.0'),
-            degree('B.Sc. Network Security (180 credits)', 'Linnaeus University', 'Vaxjo', 'Aug. 2020 – Jun. 2023', 'Coursework in network security, cryptography and system administration', '3.5/4.0')
+            degree(
+                'M.Sc. Software Technology (120 credits)',
+                'Linnaeus University',
+                'Vaxjo',
+                'Aug. 2023 – Jun. 2026',
+                'Thesis on data augmentation strategies for training machine learning models',
+                '3.7/4.0'
+            ),
+            degree(
+                'B.Sc. Network Security (180 credits)',
+                'Linnaeus University',
+                'Vaxjo',
+                'Aug. 2020 – Jun. 2023',
+                'Coursework in network security, cryptography and system administration',
+                '3.5/4.0'
+            )
         ],
         projects: [
             project(

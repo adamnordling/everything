@@ -536,11 +536,7 @@ export const PROFILES: Profile[] = [
 export const npxBlocksCtx7 = (toggles: ReadonlySet<string>, ctx7: Ctx7Mode): boolean =>
     ctx7 === 'npx' && toggles.has('deny-js');
 
-export function buildSettings(
-    toggles: ReadonlySet<string>,
-    choices: Record<string, string>,
-    ctx7: Ctx7Mode
-): string {
+export function buildSettings(toggles: ReadonlySet<string>, choices: Record<string, string>, ctx7: Ctx7Mode): string {
     const allow: string[] = [];
     const ask: string[] = [];
     let deny: string[] = [];

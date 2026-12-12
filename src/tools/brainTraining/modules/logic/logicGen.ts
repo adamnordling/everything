@@ -280,7 +280,8 @@ function lineMatrix(level: number): Item {
     };
 }
 
-const matrix = (level: number): Item => (level >= 3 && chance(level >= 5 ? 0.8 : 0.45) ? lineMatrix(level) : figureMatrix(Math.min(level, 4)));
+const matrix = (level: number): Item =>
+    level >= 3 && chance(level >= 5 ? 0.8 : 0.45) ? lineMatrix(level) : figureMatrix(Math.min(level, 4));
 
 // ---- number series --------------------------------------------------------------------------------
 
@@ -537,7 +538,8 @@ function data(level: number): Item {
     }
 
     const format = (n: number): string => `${unit ? n.toFixed(1) : Math.round(n)}${unit}`;
-    const wrong = (): string => format(chance(0.7) ? pick(traps) : result + pick([-1, 1]) * int(2, 12) * (unit ? 1 : 10));
+    const wrong = (): string =>
+        format(chance(0.7) ? pick(traps) : result + pick([-1, 1]) * int(2, 12) * (unit ? 1 : 10));
     const table = `<table class="lg-table"><thead><tr><th></th>${COLUMNS.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${names
         .map((n, r) => `<tr><th>${n}</th>${COLUMNS.map((_, c) => `<td>${at(r, c)}</td>`).join('')}</tr>`)
         .join('')}</tbody></table>`;

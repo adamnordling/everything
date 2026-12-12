@@ -169,7 +169,9 @@ export function mountLogic(
         setText('time', time);
         setText(
             'number',
-            running ? `${String(answers.length + (answered ? 0 : 1))}${mode.count ? ` / ${String(mode.count)}` : ''}` : '--'
+            running
+                ? `${String(answers.length + (answered ? 0 : 1))}${mode.count ? ` / ${String(mode.count)}` : ''}`
+                : '--'
         );
         setText('level', running ? `${String(item?.level ?? level)} / ${String(MAX_LEVEL)}` : '--');
         setText('done', String(answers.length));
@@ -237,7 +239,9 @@ export function mountLogic(
             .map((a, i) => {
                 const ok = a.picked === a.item.answer;
                 const yours =
-                    a.picked === null ? '<em>No answer</em>' : `<div class="lg-chip">${a.item.options[a.picked] ?? ''}</div>`;
+                    a.picked === null
+                        ? '<em>No answer</em>'
+                        : `<div class="lg-chip">${a.item.options[a.picked] ?? ''}</div>`;
                 const type = ITEM_TYPES.find(t => t.id === a.item.type)?.label ?? '';
                 return `
                     <details class="lg-review${ok ? ' is-right' : ' is-wrong'}">

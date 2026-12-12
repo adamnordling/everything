@@ -230,9 +230,7 @@ function link(value: string): string {
 function qrSvg(url: string): string {
     try {
         const { size, modules } = encodeQr(url, 'M');
-        const path = modules
-            .flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : '')))
-            .join('');
+        const path = modules.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ''))).join('');
         return `<svg class="qr" viewBox="-2 -2 ${size + 4} ${size + 4}" role="img" aria-label="QR code to ${escapeHtml(url)}"><rect x="-2" y="-2" width="${size + 4}" height="${size + 4}" fill="#fff"/><path d="${path}"/></svg>`;
     } catch {
         // Too long to encode: the written link still shows
@@ -365,15 +363,23 @@ export const documentBody = (data: CvData): string => header(data) + (data.doc =
 
 /** The word people call a company by: "Agile Resources AB" is Agile, "Växjö kommun" stays whole. */
 function shortName(company: string): string {
-    const words = company.replace(/[\\/:*?"<>|,.()]/g, ' ').split(/\s+/).filter(w => w && !/^(ab|hb|as|inc|ltd|llc|gmbh|the)$/i.test(w));
+    const words = company
+        .replace(/[\\/:*?"<>|,.()]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w && !/^(ab|hb|as|inc|ltd|llc|gmbh|the)$/i.test(w));
     const [first = '', second = ''] = words;
-    const paired = /^(region|svenska|nordic|stiftelsen|länsstyrelsen|first|new)$/i.test(first) || /^(kommun|län)$/i.test(second);
+    const paired =
+        /^(region|svenska|nordic|stiftelsen|länsstyrelsen|first|new)$/i.test(first) || /^(kommun|län)$/i.test(second);
     return paired && second ? `${first}_${second}` : first;
 }
 
 /** The suggested PDF file name; underscores survive uploads where spaces turn into %20. */
 export const documentTitle = (data: CvData, company: string): string =>
-    [data.fields.name.trim() || 'My', data.doc === 'cv' ? 'CV' : data.lang === 'sv' ? 'Personligt brev' : 'Cover letter', shortName(company)]
+    [
+        data.fields.name.trim() || 'My',
+        data.doc === 'cv' ? 'CV' : data.lang === 'sv' ? 'Personligt brev' : 'Cover letter',
+        shortName(company)
+    ]
         .filter(Boolean)
         .join('_')
         .replace(/\s+/g, '_');
@@ -391,15 +397,27 @@ export function cvTips(data: CvData, pages: number): string[] {
         const words = count(f.body);
         check(words >= 150 && words <= 400, `The letter is ${words} words; 150 to 400 reads well.`);
         const body = f.body.toLowerCase();
-        check(!f.company.trim() || body.includes(f.company.trim().split(' ')[0]?.toLowerCase() ?? ''), 'Say the company’s name in the text and why it interests you.');
+        check(
+            !f.company.trim() || body.includes(f.company.trim().split(' ')[0]?.toLowerCase() ?? ''),
+            'Say the company’s name in the text and why it interests you.'
+        );
         check(/\d/.test(f.body), 'Give one real example with a number in it.');
-        const cliche = /stresstålig|utåtriktad|social och|driven person|hårt arbetande|team ?player|hard.?working|self.?starter|think outside|passionate/i.exec(f.body)?.[0];
+        const cliche =
+            /stresstålig|utåtriktad|social och|driven person|hårt arbetande|team ?player|hard.?working|self.?starter|think outside|passionate/i.exec(
+                f.body
+            )?.[0];
         check(!cliche, `Replace “${cliche ?? ''}” with something you have done that shows it.`);
-        check(/intervju|samtal|träffa|höra av|interview|discuss|meet|talk|hear from|call/i.test(f.body), 'End with a next step, such as a talk or an interview.');
+        check(
+            /intervju|samtal|träffa|höra av|interview|discuss|meet|talk|hear from|call/i.test(f.body),
+            'End with a next step, such as a talk or an interview.'
+        );
         check(!/\[[^\]]+\]/.test(f.body), 'Replace the text in [brackets] with your own words.');
         const unsure = /en gång|kanske|lite grann|tror jag|maybe|kind of|a little/i.exec(f.body)?.[0];
         check(!unsure, `“${unsure ?? ''}” sounds unsure. State what you did.`);
-        check(!/to whom it may concern|till den det berör/i.test(`${f.greeting} ${f.body}`), 'Greet a person or the team, not “to whom it may concern”.');
+        check(
+            !/to whom it may concern|till den det berör/i.test(`${f.greeting} ${f.body}`),
+            'Greet a person or the team, not “to whom it may concern”.'
+        );
         check(pages <= 1, `The letter is ${pages} pages; keep it to one.`);
         return tips;
     }
@@ -409,7 +427,10 @@ export function cvTips(data: CvData, pages: number): string[] {
     check(pages <= 2, `The CV is ${pages} pages; keep it to one or two.`);
     check(words >= 25 && words <= 90, `The profile is ${words} words; 25 to 90 reads well.`);
     check(work.length >= 3, 'Write at least three bullets under experience or projects.');
-    check(work.some(l => /\d/.test(l)), 'Put a number on a result: users, percent, time saved.');
+    check(
+        work.some(l => /\d/.test(l)),
+        'Put a number on a result: users, percent, time saved.'
+    );
     check(/linkedin\./i.test(f.links), 'Add your LinkedIn, once the profile is filled in.');
     check(lines(f.links).length <= 3, 'Keep to three links.');
     check(

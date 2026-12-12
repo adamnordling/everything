@@ -59,7 +59,9 @@ const SECTIONS: { key: SectionKey; label: string; title: string; org: string }[]
 const contentOf = (d: CvContent): string =>
     JSON.stringify([
         TEXT_FIELDS.map(k => d.fields[k]),
-        ...[d.experience, d.education, d.projects].map(list => list.map(e => [e.title, e.org, e.place, e.period, e.gpa, e.text]))
+        ...[d.experience, d.education, d.projects].map(list =>
+            list.map(e => [e.title, e.org, e.place, e.period, e.gpa, e.text])
+        )
     ]);
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -109,14 +111,18 @@ function load(): CvData {
     });
 
     const letters: CvData['letters'] = {};
-    Object.entries((saved['letters'] ?? {}) as Record<string, Record<string, unknown> | undefined>).forEach(([id, v]) => {
-        letters[id] = Object.fromEntries(LETTER_KEYS.map(k => [k, text(v?.[k])]));
-    });
+    Object.entries((saved['letters'] ?? {}) as Record<string, Record<string, unknown> | undefined>).forEach(
+        ([id, v]) => {
+            letters[id] = Object.fromEntries(LETTER_KEYS.map(k => [k, text(v?.[k])]));
+        }
+    );
 
     const answers: CvData['answers'] = {};
-    Object.entries((saved['answers'] ?? {}) as Record<string, Record<string, unknown> | undefined>).forEach(([key, v]) => {
-        answers[key] = Object.fromEntries(ANSWER_KEYS.map(k => [k, text(v?.[k])]));
-    });
+    Object.entries((saved['answers'] ?? {}) as Record<string, Record<string, unknown> | undefined>).forEach(
+        ([key, v]) => {
+            answers[key] = Object.fromEntries(ANSWER_KEYS.map(k => [k, text(v?.[k])]));
+        }
+    );
 
     const rawBank = (saved['bank'] ?? {}) as Record<string, unknown>;
 
@@ -326,7 +332,9 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         // What needs fixing comes first
         const order = { missing: 0, local: 1, ok: 2 };
         req('#cv-parser-list', root).replaceChildren(
-            ...[...results].sort((a, b) => order[a.state] - order[b.state]).map(r => row(r.state, r.label, r.value, r.fix)),
+            ...[...results]
+                .sort((a, b) => order[a.state] - order[b.state])
+                .map(r => row(r.state, r.label, r.value, r.fix)),
             ...tips.map(tip => row('missing', 'Tip', tip))
         );
     };
@@ -471,7 +479,9 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         note.textContent = [
             changes.length ? `Tailored: ${changes.join(', ')}.` : '',
             have.length ? `In your CV and the ad: ${have.join(', ')}.` : 'No skills from the ad are in your CV yet.',
-            unshown.length ? `Only listed, no job or project shows it: ${unshown.join(', ')}. Add where you used it.` : '',
+            unshown.length
+                ? `Only listed, no job or project shows it: ${unshown.join(', ')}. Add where you used it.`
+                : '',
             lack.length ? `Asked for, not in your CV: ${lack.join(', ')}. Add only what you really know.` : '',
             written && written !== data.lang
                 ? `The ad is in ${written === 'sv' ? 'Swedish' : 'English'}: consider switching the language.`
@@ -609,8 +619,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         req<HTMLTextAreaElement>('[data-cv-bank]', root).value = data.bank[data.lang];
         req('#cv-jobs', root).classList.toggle('is-more', jobs.length > 2);
         renderMatch();
-        req('#cv-example', root).textContent =
-            selected() ? 'Fill with an example (tailored)' : 'Fill with an example';
+        req('#cv-example', root).textContent = selected() ? 'Fill with an example (tailored)' : 'Fill with an example';
         req<HTMLInputElement>('#cv-qr-url', root).value = data.qrUrl;
         req('#cv-photo-row', root).hidden = !data.showPhoto;
         req('#cv-qr-url', root).hidden = !data.showQr;
@@ -687,7 +696,11 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             // Another style keeps an order you chose yourself; the recommended one resets it
             if (template.id === 'modern') data.order = null;
             if (data.showQr && !data.qrUrl) {
-                const linkedIn = data.fields.links.split('\n').find(l => /linkedin\./i.test(l))?.trim() ?? '';
+                const linkedIn =
+                    data.fields.links
+                        .split('\n')
+                        .find(l => /linkedin\./i.test(l))
+                        ?.trim() ?? '';
                 data.qrUrl = linkedIn && !/^https?:/i.test(linkedIn) ? `https://${linkedIn}` : linkedIn;
             }
             sync();
@@ -839,7 +852,11 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
 
         redraw();
         // Text already written in the chosen language only needs the new headings
-        const written = [data.fields.summary, data.fields.body, ...[...data.experience, ...data.projects].map(e => e.text)];
+        const written = [
+            data.fields.summary,
+            data.fields.body,
+            ...[...data.experience, ...data.projects].map(e => e.text)
+        ];
         if (language(written.join(' ')) === next) return;
         lang.disabled = true;
         say('Translating…');
@@ -887,7 +904,9 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         button.disabled = true;
         button.textContent = 'Translating…';
         void translateLines(data.bank[from].split('\n'), from, to, () =>
-            window.confirm('This browser cannot translate on your device. Send these notes to MyMemory to translate them?')
+            window.confirm(
+                'This browser cannot translate on your device. Send these notes to MyMemory to translate them?'
+            )
         )
             .catch(() => null)
             .then(lines => {

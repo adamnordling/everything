@@ -42,7 +42,10 @@ const ADDONS: Addon[] = [
         repo: 'pbakaus/impeccable',
         commands: [
             ['In your terminal, with the design hook', 'npx impeccable install'],
-            ['Or as a plugin in Claude Code, then install it from /plugin', '/plugin marketplace add pbakaus/impeccable']
+            [
+                'Or as a plugin in Claude Code, then install it from /plugin',
+                '/plugin marketplace add pbakaus/impeccable'
+            ]
         ]
     },
     {
