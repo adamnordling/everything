@@ -3,13 +3,13 @@
  * and none is copied from a test vendor.
  */
 
-export type ItemType = 'matrix' | 'series' | 'deduction' | 'data';
+export type ItemType = 'matrix' | 'sequence' | 'rotation' | 'series';
 
 export const ITEM_TYPES: { id: ItemType; label: string }[] = [
     { id: 'matrix', label: 'Matrices' },
-    { id: 'series', label: 'Number series' },
-    { id: 'deduction', label: 'Deduction' },
-    { id: 'data', label: 'Data' }
+    { id: 'sequence', label: 'Figure series' },
+    { id: 'rotation', label: 'Rotation' },
+    { id: 'series', label: 'Number series' }
 ];
 
 export const MAX_LEVEL = 5;
@@ -18,7 +18,7 @@ export interface Item {
     type: ItemType;
     level: number;
     question: string;
-    /** HTML above the options: the grid, the premises or the table. Built only from generated values. */
+    /** HTML above the options: the grid or the series. Built only from generated values. */
     body: string;
     /** HTML of each answer option. */
     options: string[];
@@ -105,7 +105,7 @@ const SPOTS: [number, number][][] = [
 const svg = (inner: string, label: string): string =>
     `<svg class="lg-fig" viewBox="0 0 100 100" role="img" aria-label="${label}">${inner}</svg>`;
 
-function drawFigure(f: Figure): string {
+export function drawFigure(f: Figure): string {
     const r = f.count === 1 ? 26 : f.count < 4 ? 17 : 13;
     const opacity = f.fill === 'none' ? 0 : f.fill === 'half' ? 0.4 : 1;
     const inner = (SPOTS[f.count - 1] as [number, number][])
@@ -119,7 +119,7 @@ function drawFigure(f: Figure): string {
 }
 
 /** A 3×3 grid with the last cell missing. */
-const grid = (cells: string[]): string =>
+export const grid = (cells: string[]): string =>
     `<div class="lg-matrix">${cells
         .slice(0, 8)
         .map(c => `<div class="lg-cell">${c}</div>`)
@@ -220,7 +220,7 @@ const SEGMENTS = [
     'M80 20L20 80'
 ];
 
-const drawLines = (mask: number): string => {
+export const drawLines = (mask: number): string => {
     const paths = SEGMENTS.filter((_, i) => mask & (1 << i));
     return svg(
         `<path d="${paths.join('')}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`,
@@ -280,8 +280,121 @@ function lineMatrix(level: number): Item {
     };
 }
 
-const matrix = (level: number): Item =>
-    level >= 3 && chance(level >= 5 ? 0.8 : 0.45) ? lineMatrix(level) : figureMatrix(Math.min(level, 4));
+// ---- positions, counting and nesting --------------------------------------------------------------
+
+/** The eight places around the edge of a cell, clockwise from the top left. */
+const RING: [number, number][] = [
+    [22, 22],
+    [50, 22],
+    [78, 22],
+    [78, 50],
+    [78, 78],
+    [50, 78],
+    [22, 78],
+    [22, 50]
+];
+
+const ring = (n: number): number => ((n % 8) + 8) % 8;
+
+/** A solid dot, and optionally a larger hollow one, so both stay visible when they meet. */
+export function drawDots(solid: number, hollow?: number): string {
+    const at = (spot: number, r: number, filled: boolean): string => {
+        const [x, y] = RING[spot] as [number, number];
+        return `<circle cx="${x}" cy="${y}" r="${r}" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="3"/>`;
+    };
+    return svg(
+        `<rect x="6" y="6" width="88" height="88" fill="none" stroke="currentColor" stroke-opacity="0.25"/>${at(solid, 8, true)}${hollow === undefined ? '' : at(hollow, 13, false)}`,
+        hollow === undefined ? `dot at position ${solid + 1}` : `dots at positions ${solid + 1} and ${hollow + 1}`
+    );
+}
+
+const figureItem = (level: number, cells: string[], wrong: () => string, why: string): Item => ({
+    type: 'matrix',
+    level,
+    question: 'Which figure completes the grid?',
+    body: grid(cells),
+    ...choices(cells[8] as string, wrong),
+    why
+});
+
+function movingMatrix(level: number): Item {
+    const step = pick(level >= 4 ? [3, -3, 2, -2] : [1, 2, -1, -2]);
+    const starts = shuffle([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 3);
+    const cells = starts.flatMap(start => [0, 1, 2].map(col => drawDots(ring(start + step * col))));
+    const way = step > 0 ? 'clockwise' : 'anticlockwise';
+    return figureItem(
+        level,
+        cells,
+        () => drawDots(int(0, 7)),
+        `Along each row the dot moves ${Math.abs(step)} step${Math.abs(step) > 1 ? 's' : ''} ${way} around the edge.`
+    );
+}
+
+/** The third cell holds as many figures as the first two together, or what is left after taking one from the other. */
+function countMatrix(level: number): Item {
+    const minus = chance(0.5);
+    const shapes = shuffle(SHAPES).slice(0, 3);
+    let rows: [number, number, number][];
+    do {
+        rows = Array.from({ length: 3 }, () => {
+            if (minus) {
+                const a = int(2, 5);
+                const b = int(1, a - 1);
+                return [a, b, a - b];
+            }
+            const a = int(1, 4);
+            const b = int(1, 5 - a);
+            return [a, b, a + b];
+        });
+        // Without this the finished rows could also be read as counting up or down by one
+    } while (rows.slice(0, 2).every(([a, b, c]) => Math.abs(c - b) === Math.abs(b - a)));
+    const figure = (shape: Figure['shape'], count: number): string =>
+        drawFigure({ shape, fill: 'solid', count, angle: 0 });
+    const cells = rows.flatMap((row, i) => row.map(n => figure(shapes[i] as Figure['shape'], n)));
+    return figureItem(
+        level,
+        cells,
+        () => figure(pick(shapes), int(1, 5)),
+        `In each row the third cell is the first ${minus ? 'minus' : 'plus'} the second.`
+    );
+}
+
+export function drawNested(outer: Figure['shape'], inner: Figure['shape'], fill: Figure['fill']): string {
+    const opacity = fill === 'none' ? 0 : fill === 'half' ? 0.4 : 1;
+    return svg(
+        `<g transform="translate(50 52)" fill="none" stroke="currentColor" stroke-width="3">${shapePath(outer, 40)}<g fill="currentColor" fill-opacity="${opacity}">${shapePath(inner, 15)}</g></g>`,
+        `${fill === 'none' ? 'outlined' : fill} ${inner} inside a ${outer}`
+    );
+}
+
+/** Outer shape, inner shape and inner fill each follow their own "one of each" rule. */
+function nestedMatrix(level: number): Item {
+    const outer = latin(SHAPES);
+    const inner = latin(SHAPES);
+    const fills = level >= 5 ? latin(FILLS) : Array.from({ length: 9 }, () => 'solid' as const);
+    const cells = outer.map((shape, i) =>
+        drawNested(shape, inner[i] as Figure['shape'], fills[i] as Figure['fill'])
+    );
+    return figureItem(
+        level,
+        cells,
+        () =>
+            drawNested(
+                chance(0.6) ? (outer[8] as Figure['shape']) : pick(outer),
+                chance(0.6) ? (inner[8] as Figure['shape']) : pick(inner),
+                level >= 5 ? pick(FILLS) : 'solid'
+            ),
+        `The outer shape${level >= 5 ? ', the inner shape and the fill each' : ' and the inner shape each'} appear once per row and column, independently of each other.`
+    );
+}
+
+const matrix = (level: number): Item => {
+    const makers = [() => figureMatrix(Math.min(level, 4))];
+    if (level >= 2) makers.push(() => movingMatrix(level), () => countMatrix(level));
+    if (level >= 3) makers.push(() => lineMatrix(level), () => nestedMatrix(level));
+    if (level >= 5) makers.push(() => lineMatrix(level), () => lineMatrix(level));
+    return pick(makers)();
+};
 
 // ---- number series --------------------------------------------------------------------------------
 
@@ -374,180 +487,109 @@ function series(level: number): Item {
     };
 }
 
-// ---- deduction ------------------------------------------------------------------------------------
+// ---- figure series --------------------------------------------------------------------------------
 
-/** Made-up words, so real-world knowledge cannot help or mislead. */
-const WORDS = ['blorks', 'quims', 'dratos', 'fenns', 'zargs', 'mivs', 'plonts', 'snarls', 'vexels', 'crindles'];
+export const figureRow = (cells: string[]): string =>
+    `<div class="lg-row">${cells.map(c => `<div class="lg-cell">${c}</div>`).join('')}<div class="lg-cell lg-missing">?</div></div>`;
 
-type Quantifier = 'all' | 'no' | 'some' | 'not';
+function sequence(level: number): Item {
+    let frame: (i: number) => string;
+    let wrong: () => string;
+    let why: string;
+    const way = (step: number): string => (step > 0 ? 'clockwise' : 'anticlockwise');
 
-interface Statement {
-    q: Quantifier;
-    x: number;
-    y: number;
-}
-
-const say = ({ q, x, y }: Statement, words: string[]): string => {
-    const a = words[x] as string;
-    const b = words[y] as string;
-    if (q === 'all') return `All ${a} are ${b}.`;
-    if (q === 'no') return `No ${a} are ${b}.`;
-    return q === 'some' ? `Some ${a} are ${b}.` : `Some ${a} are not ${b}.`;
-};
-
-/** A world is the set of kinds of thing that exist; bit i of a kind says it belongs to term i. */
-function holds({ q, x, y }: Statement, world: number[]): boolean {
-    const is = (kind: number, term: number): boolean => Boolean(kind & (1 << term));
-    if (q === 'all') return world.every(k => !is(k, x) || is(k, y));
-    if (q === 'no') return world.every(k => !is(k, x) || !is(k, y));
-    return world.some(k => is(k, x) && is(k, y) === (q === 'some'));
-}
-
-const VERDICTS = ['True', 'False', 'Cannot say'];
-
-/** Checks the conclusion against every possible world, so the key is exact. Null when the premises contradict. */
-function verdict(premises: Statement[], conclusion: Statement, terms: number): number | null {
-    const kinds = 1 << terms;
-    let yes = false;
-    let no = false;
-    for (let mask = 1; mask < 2 ** kinds; mask++) {
-        const world: number[] = [];
-        for (let k = 0; k < kinds; k++) if (Math.floor(mask / 2 ** k) % 2) world.push(k);
-        // Every named group has at least one member, as in everyday reasoning
-        let populated = true;
-        for (let t = 0; t < terms; t++) populated &&= world.some(k => k & (1 << t));
-        if (!populated || !premises.every(p => holds(p, world))) continue;
-        if (holds(conclusion, world)) yes = true;
-        else no = true;
-        if (yes && no) return 2;
+    if (level === 2 || level === 3) {
+        const step = pick([45, 90, 135, -45, -90, -135]);
+        const start = pick([0, 45, 90, 180, 270]);
+        const fills = shuffle(FILLS);
+        const fill = pick(FILLS);
+        const arrow = (angle: number, f: Figure['fill']): string =>
+            drawFigure({ shape: 'arrow', fill: f, count: 1, angle: ((angle % 360) + 360) % 360 });
+        const fillAt = (i: number): Figure['fill'] => (level === 3 ? (fills[i % 3] as Figure['fill']) : fill);
+        frame = i => arrow(start + step * i, fillAt(i));
+        wrong = () => arrow(int(0, 7) * 45, level === 3 ? pick(FILLS) : fill);
+        why = `The arrow turns ${Math.abs(step)}° ${way(step)} each time${level === 3 ? ', and the three fills repeat in the same order' : ''}.`;
+    } else if (level === 5) {
+        const a = pick([1, 2, 3]);
+        const b = pick([1, 2, 3]);
+        const solid = int(0, 7);
+        const hollow = int(0, 7);
+        frame = i => drawDots(ring(solid + a * i), ring(hollow - b * i));
+        wrong = () => drawDots(int(0, 7), int(0, 7));
+        why = `The solid dot moves ${a} clockwise and the hollow one ${b} anticlockwise each time.`;
+    } else {
+        const growing = level === 4;
+        const step = pick([1, -1, 2, -2]);
+        const way4 = chance(0.5) ? 1 : -1;
+        const start = int(0, 7);
+        // 0, 1, 3, 6, 10: each move is one step longer than the last
+        frame = i => drawDots(ring(start + (growing ? (way4 * i * (i + 1)) / 2 : step * i)));
+        wrong = () => drawDots(int(0, 7));
+        why = growing
+            ? `The dot moves ${way(way4)}, one step further every time: 1, 2, 3, 4, 5.`
+            : `The dot moves ${Math.abs(step)} step${Math.abs(step) > 1 ? 's' : ''} ${way(step)} each time.`;
     }
-    if (!yes && !no) return null;
-    return yes ? 0 : 1;
-}
-
-function deduction(level: number): Item {
-    const terms = level >= 4 ? 4 : 3;
-    const words = shuffle(WORDS).slice(0, terms);
-    const quantifiers: Quantifier[] = level === 1 ? ['all', 'no'] : ['all', 'no', 'some', 'not'];
-    const target = int(0, 2);
-    const statement = (x: number, y: number): Statement => {
-        const q = pick(quantifiers);
-        // Higher levels also turn statements around, which is where intuition fails
-        return level >= 3 && chance(0.5) ? { q, x: y, y: x } : { q, x, y };
-    };
-
-    let premises: Statement[] = [];
-    let conclusion: Statement = { q: 'all', x: 0, y: terms - 1 };
-    let answer: number | null = null;
-    for (let attempt = 0; attempt < 120 && answer !== target; attempt++) {
-        premises = Array.from({ length: terms - 1 }, (_, i) => statement(i, i + 1));
-        const ends = level >= 3 && chance(0.5) ? [terms - 1, 0] : [0, terms - 1];
-        conclusion = { q: pick(quantifiers), x: ends[0] as number, y: ends[1] as number };
-        answer = verdict(premises, conclusion, terms);
-    }
-    // All "all" statements are always consistent, so this cannot contradict
-    if (answer === null) {
-        premises = Array.from({ length: terms - 1 }, (_, i) => ({ q: 'all', x: i, y: i + 1 }));
-        conclusion = { q: 'all', x: 0, y: terms - 1 };
-        answer = 0;
-    }
-
-    const why = [
-        'It follows in every possible case that fits the statements.',
-        'No possible case that fits the statements allows it.',
-        'Some cases that fit the statements make it true, and others make it false.'
-    ][answer] as string;
 
     return {
-        type: 'deduction',
+        type: 'sequence',
         level,
-        question: 'Take the statements as fact. Is the conclusion true?',
-        body: `<div class="lg-logic">${premises.map(p => `<p>${say(p, words)}</p>`).join('')}<p class="lg-conclusion">${say(conclusion, words)}</p></div>`,
-        options: VERDICTS,
-        answer,
+        question: 'Which figure comes next?',
+        body: figureRow([0, 1, 2, 3, 4].map(frame)),
+        ...choices(frame(5), wrong),
         why
     };
 }
 
-// ---- data -----------------------------------------------------------------------------------------
+// ---- rotation -------------------------------------------------------------------------------------
 
-const ROWS = [
-    ['Support', 'Sales', 'Development', 'Operations'],
-    ['Malmö', 'Umeå', 'Örebro', 'Lund'],
-    ['Licences', 'Hardware', 'Training', 'Hosting']
+/** Shapes that no turning can make into their own mirror image, as cells of a small grid. */
+const BLOCKS: [number, number][][] = [
+    [[0, 0], [0, 1], [0, 2], [1, 2]],
+    [[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]],
+    [[1, 0], [1, 1], [0, 2], [1, 2], [0, 3]],
+    [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]],
+    [[0, 0], [0, 1], [1, 1], [0, 2], [0, 3]]
 ];
-const COLUMNS = ['2023', '2024', '2025'];
 
-function data(level: number): Item {
-    const names = shuffle(pick(ROWS)).slice(0, 3);
-    // Multiples of 20 keep most percentages clean enough to do by hand
-    const values = names.map(() => COLUMNS.map(() => int(6, 45) * 20));
-    const row = int(0, 2);
-    const col = int(0, 1);
-    const at = (r: number, c: number): number => (values[r] as number[])[c] as number;
-    const colSum = (c: number): number => names.reduce((s, _, r) => s + at(r, c), 0);
-    const name = names[row] as string;
-    const year = COLUMNS[col] as string;
-    const later = COLUMNS[col + 1] as string;
-
-    let question: string;
-    let result: number;
-    let traps: number[];
-    let unit = '';
-    let why: string;
-
-    if (level <= 1) {
-        question = `What was the total for ${year}?`;
-        result = colSum(col);
-        traps = [colSum(col + 1), result - at(row, col), result + 100, result - 100, result + 20];
-        why = `Add the ${year} column: ${names.map((_, r) => at(r, col)).join(' + ')} = ${result}.`;
-    } else if (level === 2) {
-        const other = (row + 1) % 3;
-        question = `In ${year}, what is ${name} plus ${names[other] as string} minus ${names[(row + 2) % 3] as string}?`;
-        result = at(row, col) + at(other, col) - at((row + 2) % 3, col);
-        traps = [-result, at(row, col) + at(other, col), result + 40, result - 40, result + 100];
-        why = `${at(row, col)} + ${at(other, col)} − ${at((row + 2) % 3, col)} = ${result}.`;
-    } else if (level === 3) {
-        const from = at(row, col);
-        const to = at(row, col + 1);
-        unit = '%';
-        question = `By how many percent did ${name} change from ${year} to ${later}?`;
-        result = ((to - from) / from) * 100;
-        traps = [((to - from) / to) * 100, -result, (to / from) * 100, result + 10, result - 10];
-        why = `(${to} − ${from}) / ${from} = ${result.toFixed(1)}%. Divide by the old value, not the new one.`;
-    } else if (level === 4) {
-        unit = '%';
-        question = `What share of the ${later} total did ${name} make up?`;
-        result = (at(row, col + 1) / colSum(col + 1)) * 100;
-        traps = [
-            (at(row, col) / colSum(col)) * 100,
-            (at(row, col + 1) / (colSum(col + 1) - at(row, col + 1))) * 100,
-            result + 5,
-            result - 5,
-            result * 1.2
-        ];
-        why = `${at(row, col + 1)} / ${colSum(col + 1)} = ${result.toFixed(1)}%.`;
-    } else {
-        const from = colSum(col);
-        const to = colSum(col + 1);
-        const own = at(row, col + 1);
-        question = `The overall total keeps changing at the same percentage rate, and ${name} keeps its ${later} share. What is ${name} the year after ${later}?`;
-        result = own * (to / from);
-        traps = [own + (to - from), own * (from / to), own + (own - at(row, col)), result * 1.1, result * 0.9];
-        why = `The total changes by the factor ${to} / ${from}. A kept share changes by the same factor: ${own} × ${(to / from).toFixed(3)} = ${result.toFixed(0)}.`;
-    }
-
-    const format = (n: number): string => `${unit ? n.toFixed(1) : Math.round(n)}${unit}`;
-    const wrong = (): string =>
-        format(chance(0.7) ? pick(traps) : result + pick([-1, 1]) * int(2, 12) * (unit ? 1 : 10));
-    const table = `<table class="lg-table"><thead><tr><th></th>${COLUMNS.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${names
-        .map((n, r) => `<tr><th>${n}</th>${COLUMNS.map((_, c) => `<td>${at(r, c)}</td>`).join('')}</tr>`)
-        .join('')}</tbody></table>`;
-
-    return { type: 'data', level, question, body: table, ...choices(format(result), wrong, 5), why };
+export function drawBlock(shape: number, angle: number, mirrored: boolean): string {
+    const cells = BLOCKS[shape] as [number, number][];
+    const size = 17;
+    const width = Math.max(...cells.map(c => c[0])) + 1;
+    const height = Math.max(...cells.map(c => c[1])) + 1;
+    const rects = cells
+        .map(
+            ([x, y]) =>
+                `<rect x="${(x - width / 2) * size}" y="${(y - height / 2) * size}" width="${size}" height="${size}"/>`
+        )
+        .join('');
+    return svg(
+        `<g transform="translate(50 50) rotate(${angle}) scale(${mirrored ? -1 : 1} 1)" fill="currentColor">${rects}</g>`,
+        `block shape turned ${angle} degrees`
+    );
 }
 
-const GENERATORS: Record<ItemType, (level: number) => Item> = { matrix, series, deduction, data };
+function rotation(level: number): Item {
+    const shape = int(0, BLOCKS.length - 1);
+    // Right angles first; the in-between ones are much harder to turn in your head
+    const angles = level >= 3 ? [0, 45, 90, 135, 180, 225, 270, 315] : [0, 90, 180, 270];
+    const flipped = chance(0.5);
+    const same = shuffle(angles)
+        .slice(0, level >= 3 ? 5 : 4)
+        .map(a => drawBlock(shape, a, flipped));
+    const odd = drawBlock(shape, pick(angles), !flipped);
+    const options = shuffle([...same, odd]);
+    return {
+        type: 'rotation',
+        level,
+        question: 'One shape is mirrored, the others are only turned. Which one is mirrored?',
+        body: '',
+        options,
+        answer: options.indexOf(odd),
+        why: 'All the others are the same shape turned; no amount of turning gives the mirrored one.'
+    };
+}
+
+const GENERATORS: Record<ItemType, (level: number) => Item> = { matrix, sequence, rotation, series };
 
 export const makeItem = (type: ItemType, level: number): Item =>
     GENERATORS[type](Math.min(MAX_LEVEL, Math.max(1, level)));

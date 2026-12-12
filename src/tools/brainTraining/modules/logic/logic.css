@@ -109,45 +109,29 @@
         font-size: 1.15rem;
     }
 
-    .lg-logic {
+    .lg-row {
         display: flex;
-        flex-direction: column;
+        flex-wrap: wrap;
+        justify-content: center;
         gap: 6px;
-        max-width: 420px;
-        width: 100%;
-        text-align: left;
     }
 
-    .lg-logic p {
-        margin: 0;
-        padding: 6px 10px;
-        border-left: 2px solid var(--border-bold);
-        font-size: 0.86rem;
-        color: var(--text-primary);
+    .lg-row .lg-cell {
+        width: 72px;
     }
 
-    .lg-logic .lg-conclusion {
-        margin-top: 8px;
-        border-color: var(--accent-brand);
-        font-weight: 700;
+    .bt-guide-example .lg-matrix {
+        grid-template-columns: repeat(3, minmax(0, 56px));
+        justify-content: start;
     }
 
-    .lg-table {
-        border-collapse: collapse;
-        font-size: 0.82rem;
-        color: var(--text-primary);
+    .bt-guide-example .lg-row {
+        justify-content: start;
     }
 
-    .lg-table th,
-    .lg-table td {
-        padding: 6px 14px;
-        border-bottom: 1px solid var(--border-subtle);
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .lg-table tbody th {
-        text-align: left;
+    .bt-guide-example .lg-row .lg-cell {
+        width: 44px;
+        padding: 3px;
     }
 
     .lg-options {
@@ -156,10 +140,6 @@
         gap: 8px;
         justify-content: center;
         width: 100%;
-    }
-
-    .lg-options[data-type='deduction'] {
-        grid-template-columns: repeat(3, minmax(0, 140px));
     }
 
     .lg-option {
@@ -178,7 +158,7 @@
         cursor: pointer;
     }
 
-    .lg-options[data-type='matrix'] .lg-option {
+    .lg-options:not([data-type='series']) .lg-option {
         aspect-ratio: 1;
     }
 
@@ -284,18 +264,12 @@
             display: none;
         }
 
-        .lg-options,
-        .lg-options[data-type='deduction'] {
+        .lg-options {
             grid-template-columns: repeat(3, minmax(0, 1fr));
         }
 
         .lg-option kbd {
             display: none;
-        }
-
-        .lg-table th,
-        .lg-table td {
-            padding: 6px 8px;
         }
     }
 }
