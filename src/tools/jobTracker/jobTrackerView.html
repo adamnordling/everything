@@ -16,16 +16,19 @@
 
     <div class="jt-pane" data-pane="find">
         <section class="card jt-profile" aria-label="What you are looking for">
-            <div class="jt-looking">
-                <label class="jt-field">
-                    <span>I am looking for</span>
-                    <input type="text" id="jt-role" class="handbook-input" spellcheck="false" placeholder="e.g. software developer, nurse, electrician" />
-                </label>
-                <label class="jt-field">
-                    <span>In</span>
-                    <input type="text" id="jt-place" class="handbook-input" spellcheck="false" placeholder="e.g. Växjö (empty = all of Sweden)" />
-                </label>
-                <button type="button" class="btn-action-primary" id="jt-go">Show jobs</button>
+            <div class="jt-field">
+                <span>I am looking for</span>
+                <div class="jt-bubbles" id="jt-picked"></div>
+                <input type="text" id="jt-role" class="handbook-input jt-narrow" spellcheck="false" autocomplete="off" aria-label="Add a job title" placeholder="Know the title? Type it and press Enter" />
+            </div>
+            <div class="jt-field">
+                <span id="jt-sugg-title">Not sure? Start with one of these</span>
+                <div class="jt-bubbles" id="jt-sugg"></div>
+            </div>
+            <div class="jt-field">
+                <span>Where</span>
+                <div class="jt-bubbles" id="jt-cities"></div>
+                <input type="text" id="jt-place" class="handbook-input jt-narrow" spellcheck="false" autocomplete="off" aria-label="Add another place" placeholder="Another place? Type it and press Enter" />
             </div>
 
             <details class="jt-more">

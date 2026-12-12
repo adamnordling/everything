@@ -1,5 +1,6 @@
 // Turns jobs into HTML. Pure: the controller in index.ts owns state and events.
 import { escapeHtml as esc } from '../../core/dom';
+import { CITIES, suggest } from './roles';
 import { groupOf, isSoft } from './skills';
 import { STATUSES, type Job, type Status } from './types';
 
@@ -83,7 +84,20 @@ const fact = (name: string, value: string): string =>
 
 const place = (job: Job): string => [job.company, job.location].filter(Boolean).join(' · ');
 
-// ---- find jobs ----------------------------------------------------------------------------------
+// ---- find jobs ----
+
+const bubble = (attr: string, value: string, label: string, on: boolean): string =>
+    `<button type="button" class="jt-bub${on ? ' is-on' : ''}" ${attr}="${esc(value)}" aria-pressed="${String(on)}">${esc(label)}</button>`;
+
+/** The titles chosen so far; pressing one takes it out again. */
+export const renderPicked = (roles: string[]): string =>
+    roles.length ? roles.map(r => bubble('data-role', r, `${r}  ×`, true)).join('') : '<span class="jt-note">Nothing picked yet: every job in the place shows.</span>';
+
+/** Titles next to what is picked, or a way in when nothing is. */
+export const renderSuggestions = (roles: string[]): string => suggest(roles).map(r => bubble('data-role', r, `+ ${r}`, false)).join('');
+
+export const renderPlaces = (cities: string[]): string =>
+    [...CITIES, ...cities.filter(c => !CITIES.includes(c))].map(c => bubble('data-city', c, c, cities.includes(c))).join('') + bubble('data-city', '', 'Anywhere in Sweden', cities.length === 0);
 
 export function renderFeed(jobs: Job[], selected: string, saved: Set<string>, known: Set<string>): string {
     return jobs
@@ -108,8 +122,8 @@ export function renderFeed(jobs: Job[], selected: string, saved: Set<string>, kn
 
 /** Every step, oldest first, in a one-line window that rests on the latest; scroll up for earlier ones. */
 function path(job: Job): string {
-    const title = job.history.map(s => `${labelOf(s.status)} ${shortDate(s.date)}`).join(' › ');
-    return `<div class="jt-path${job.history.length > 1 ? ' is-multi' : ''}" title="${esc(title)}">${job.history
+    const tip = job.history.map(s => `${labelOf(s.status)}\t${shortDate(s.date)}`).join('\n');
+    return `<div class="jt-path${job.history.length > 1 ? ' is-multi' : ''}" data-tip="${esc(tip)}">${job.history
         .map(s => `<span class="jt-step"><b>${esc(labelOf(s.status))}</b> ${esc(shortDate(s.date))}</span>`)
         .join('')}</div>`;
 }

@@ -222,3 +222,6 @@ dart spel lol dart calc
 snake? dumm aspel?
 Gör en som kan ta jobbsökande, tar upp all information och vad man hör och vad man jobbar och vad man allting sen gör det till visande excel
 Sen skapa flashcards av det?
+
+IQ test i brain exercise? vad heter det alla gör på intervju?
+i jobb > personlig brev maker?

@@ -27,12 +27,27 @@ export function adId(input: string): string | null {
     return /^\d{6,10}$/.exec(text)?.[0] ?? /annonser\/(\d{6,10})/.exec(text)?.[1] ?? null;
 }
 
-/** Ads matching a role and a place ("software developer", "Växjö"); the search reads place names out of the text. */
-export async function browse(role: string, place: string, offset = 0): Promise<{ total: number; jobs: Job[] }> {
-    const q = [role, place].map(t => t.trim()).filter(Boolean).join(' ');
-    const data = obj(await getJson(`/search?limit=20&offset=${String(offset)}&q=${encodeURIComponent(q)}`));
-    const jobs = (Array.isArray(data['hits']) ? data['hits'] : []).map(hit => fromAd(obj(hit)));
-    return { total: Number(obj(data['total'])['value']) || jobs.length, jobs };
+export const PAGE = 25;
+
+/**
+ * One page of ads for several searches at once ("software developer Växjö", "cloud engineer Växjö"), newest first.
+ * The search has no "or", and it reads place names out of the text, so each title and place pair is its own search.
+ */
+export async function browse(queries: string[], page: number): Promise<{ total: number; jobs: Job[]; more: boolean }> {
+    const answers = await Promise.all(queries.map(async q => obj(await getJson(`/search?limit=${String(PAGE)}&offset=${String(page * PAGE)}&q=${encodeURIComponent(q)}`))));
+    const byId = new Map<string, Job>();
+    let total = 0;
+    let more = false;
+    for (const data of answers) {
+        const found = Number(obj(data['total'])['value']) || 0;
+        total += found;
+        more ||= found > (page + 1) * PAGE;
+        for (const hit of Array.isArray(data['hits']) ? data['hits'] : []) {
+            const job = fromAd(obj(hit));
+            byId.set(job.id, job);
+        }
+    }
+    return { total, jobs: [...byId.values()], more };
 }
 
 /** An ad's skill labels, written the way this tool names them. */

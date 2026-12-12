@@ -943,6 +943,106 @@
         text-underline-offset: 2px;
     }
 
+    /* ---- picking titles and places ---- */
+    .jt-bubbles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 8px;
+    }
+
+    .jt-bubbles:empty {
+        display: none;
+    }
+
+    .jt-bub {
+        padding: 4px 12px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 0.8rem;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease;
+    }
+
+    .jt-bub:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .jt-bub.is-on {
+        border-color: var(--accent-mint);
+        background: var(--bg-inner-glass);
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .jt-narrow {
+        max-width: 24rem;
+    }
+
+    /* Hover card, in the style of the dashboard's */
+    .jt-tip {
+        position: fixed;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: max-content;
+        max-width: min(260px, 90vw);
+        padding: 8px 12px;
+        border: 1px solid var(--border-bold);
+        border-radius: 8px;
+        background: rgba(9, 14, 28, 0.97);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: max(0.74rem, var(--fs-min, 0px));
+        line-height: 1.45;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 0.15s ease,
+            visibility 0.15s;
+    }
+
+    .jt-tip.is-shown {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .jt-tip div {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+    }
+
+    .jt-tip span {
+        color: var(--text-muted);
+    }
+
+    .jt-tip::after {
+        content: '';
+        position: absolute;
+        bottom: 100%;
+        left: var(--arrow);
+        transform: translateX(-50%);
+        border: 6px solid transparent;
+        border-bottom-color: var(--border-bold);
+    }
+
+    .jt-tip.is-above::after {
+        top: 100%;
+        bottom: auto;
+        border-bottom-color: transparent;
+        border-top-color: var(--border-bold);
+    }
+
     @media (max-width: 900px) {
         .jt-layout {
             grid-template-columns: 1fr;

@@ -3,7 +3,8 @@ import { readRecord, writeJson } from '../../core/storage';
 import { adId, browse, fetchAd } from './api';
 import { extractAd } from './extract';
 import './jobTracker.css';
-import { type SkillView, renderCounts, renderDetail, renderFeed, renderSkills, renderTable } from './render';
+import { type SkillView, renderCounts, renderDetail, renderFeed, renderPicked, renderPlaces, renderSkills, renderSuggestions, renderTable } from './render';
+import { DEFAULT_CITY, queryOf } from './roles';
 import { SAMPLE_AD } from './sample';
 import { findSkills } from './skills';
 import { STATUSES, type Job, type Status, type Step, today } from './types';
@@ -56,7 +57,11 @@ export function initJobTracker(view: HTMLElement): void {
     const stored = readRecord(STORAGE_KEY);
     let jobs: Job[] = (Array.isArray(stored['jobs']) ? (stored['jobs'] as unknown[]) : []).map(revive).filter((j): j is Job => j !== null).slice(0, MAX_JOBS);
     const known = list(stored['known']);
-    const profile = { role: text(stored['role']), place: text(stored['place']) };
+    // Older saves kept a single title and place as text
+    const profile = {
+        roles: stored['roles'] === undefined ? [text(stored['role'])].filter(Boolean) : list(stored['roles']),
+        cities: stored['cities'] === undefined ? [text(stored['place']) || DEFAULT_CITY] : list(stored['cities'])
+    };
     const open = new Set<string>();
     const savedTab = stored['tab'];
     let tab: Tab = (savedTab === 'mine' || savedTab === 'skills') && jobs.length ? savedTab : 'find';
@@ -64,9 +69,12 @@ export function initJobTracker(view: HTMLElement): void {
     let filter = text(stored['filter']) || 'all';
 
     let feed: Job[] = [];
-    let feedTotal = 0;
+    let feedMore = false;
+    let feedPage = 0;
+    let run = 0;
     let feedSelected = '';
     let busy = false;
+    let feedLoading = false;
 
     const roleInput = req<HTMLInputElement>('#jt-role', view);
     const placeInput = req<HTMLInputElement>('#jt-place', view);
@@ -112,16 +120,21 @@ export function initJobTracker(view: HTMLElement): void {
         const set = knownSet();
 
         if (tab === 'find') {
-            const hasProfile = Boolean(profile.role || profile.place);
+            req('#jt-picked', view).innerHTML = renderPicked(profile.roles);
+            req('#jt-sugg', view).innerHTML = renderSuggestions(profile.roles);
+            req('#jt-sugg-title', view).textContent = profile.roles.length ? 'Related, press to add' : 'Not sure? Start with one of these';
+            req('#jt-cities', view).innerHTML = renderPlaces(profile.cities);
             req('#jt-feed', view).innerHTML = renderFeed(feed, feedSelected, savedIds(), set);
+            const what = profile.roles.length ? profile.roles.join(', ') : 'any job';
+            const where = profile.cities.length ? ` in ${profile.cities.join(', ')}` : '';
             req('#jt-total', view).textContent = feed.length
-                ? `${String(feedTotal)} jobs${profile.role ? ` for “${profile.role}”` : ''}${profile.place ? ` in ${profile.place}` : ''}`
-                : hasProfile
-                  ? busy
-                      ? 'Looking for jobs…'
-                      : 'No jobs found. Try a broader title, or another place.'
-                  : 'Say what you are looking for, and the jobs show up here.';
-            moreBtn.hidden = feed.length === 0 || feed.length >= feedTotal;
+                ? `${String(feed.length)}${feedMore ? '+' : ''} jobs: ${what}${where}`
+                : feedLoading
+                  ? 'Looking for jobs…'
+                  : searchable()
+                    ? 'No jobs found. Try another title, or another place.'
+                    : 'Pick a job title or a place, and the jobs show up here.';
+            moreBtn.hidden = !feedMore;
             const current = jobById(feedSelected);
             req('#jt-feed-detail', view).innerHTML = current
                 ? renderDetail(current.job, set, current.isSaved, sameCompany(current.job))
@@ -147,40 +160,58 @@ export function initJobTracker(view: HTMLElement): void {
 
     // ---- finding jobs -------------------------------------------------------------------------
 
+    const searchable = (): boolean => profile.roles.length > 0 || profile.cities.length > 0;
+    /** One search per title and place pair: the API has no "or". */
+    const queries = (): string[] => {
+        const places = profile.cities.length ? profile.cities : [''];
+        const titles = profile.roles.length ? profile.roles.map(queryOf) : [''];
+        return titles.flatMap(t => places.map(p => `${t} ${p}`.trim())).slice(0, 12);
+    };
+
     async function loadFeed(reset: boolean): Promise<void> {
-        const role = roleInput.value.trim();
-        const where = placeInput.value.trim();
-        if (!role && !where) {
-            say('Type a job title or a place first.', true);
-            return;
-        }
-        if (busy) return;
-        busy = true;
-        profile.role = role;
-        profile.place = where;
-        say('');
+        const mine = ++run;
         if (reset) {
             feed = [];
-            feedTotal = 0;
+            feedPage = 0;
+            feedMore = false;
         }
+        feedLoading = searchable();
+        say('');
         refresh();
+        if (!feedLoading) return;
         try {
-            const found = await browse(role, where, reset ? 0 : feed.length);
+            const found = await browse(queries(), reset ? 0 : feedPage + 1);
+            if (mine !== run) return;
+            if (!reset) feedPage += 1;
             const have = new Set(feed.map(j => j.id));
-            feed = [...feed, ...found.jobs.filter(j => !have.has(j.id))];
-            feedTotal = found.total;
+            feed = [...feed, ...found.jobs.filter(j => !have.has(j.id))].sort((a, b) => b.posted.localeCompare(a.posted));
+            feedMore = found.more;
             if (reset) feedSelected = feed[0]?.id ?? '';
         } catch (e) {
+            if (mine !== run) return;
             say(e instanceof Error ? e.message : 'Could not load jobs. Check your connection.', true);
         }
-        busy = false;
+        feedLoading = false;
         refresh();
     }
+
+    /** Titles and places change in quick succession as bubbles are pressed, so search once they settle. */
+    let timer = 0;
+    const research = (): void => {
+        refresh();
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => void loadFeed(true), 350);
+    };
+    const toggle = (items: string[], value: string): void => {
+        const at = items.findIndex(i => i.toLowerCase() === value.toLowerCase());
+        if (at >= 0) items.splice(at, 1);
+        else items.push(value);
+    };
 
     function setTab(next: Tab): void {
         tab = next;
         refresh();
-        if (next === 'find' && !feed.length && (profile.role || profile.place) && !busy) void loadFeed(true);
+        if (next === 'find' && !feed.length && !feedLoading && searchable()) void loadFeed(true);
     }
 
     // ---- adding by link or paste --------------------------------------------------------------
@@ -250,10 +281,16 @@ export function initJobTracker(view: HTMLElement): void {
 
     // ---- events -------------------------------------------------------------------------------
 
-    req('#jt-go', view).addEventListener('click', () => void loadFeed(true));
-    for (const input of [roleInput, placeInput]) {
+    for (const [input, items] of [
+        [roleInput, profile.roles],
+        [placeInput, profile.cities]
+    ] as const) {
         input.addEventListener('keydown', e => {
-            if (e.key === 'Enter') void loadFeed(true);
+            const value = input.value.trim();
+            if (e.key !== 'Enter' || !value) return;
+            if (!items.some(i => i.toLowerCase() === value.toLowerCase())) items.push(value);
+            input.value = '';
+            research();
         });
     }
     const skAdd = req<HTMLInputElement>('#jt-sk-add', view);
@@ -300,6 +337,19 @@ export function initJobTracker(view: HTMLElement): void {
 
     view.addEventListener('click', e => {
         const t = e.target as HTMLElement;
+        const role = t.closest<HTMLElement>('[data-role]')?.dataset['role'];
+        if (role) {
+            toggle(profile.roles, role);
+            research();
+            return;
+        }
+        const city = t.closest<HTMLElement>('[data-city]')?.dataset['city'];
+        if (city !== undefined) {
+            if (city) toggle(profile.cities, city);
+            else profile.cities.length = 0;
+            research();
+            return;
+        }
         const feedId = t.closest<HTMLElement>('[data-feed]')?.dataset['feed'];
         if (feedId) {
             feedSelected = feedId;
@@ -399,7 +449,50 @@ export function initJobTracker(view: HTMLElement): void {
         }
     });
 
-    roleInput.value = profile.role;
-    placeInput.value = profile.place;
+    // Hover card for the steps of a job, in the style of the dashboard's
+    let card = document.querySelector<HTMLElement>('#jt-tip');
+    if (!card) {
+        card = document.createElement('div');
+        card.id = 'jt-tip';
+        card.className = 'jt-tip';
+        card.setAttribute('role', 'tooltip');
+        document.body.append(card);
+    }
+    const tip = card;
+    const hideTip = (): void => {
+        tip.classList.remove('is-shown');
+    };
+    view.addEventListener('pointerover', e => {
+        if (e.pointerType !== 'mouse') return;
+        const node = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-tip]') : null;
+        if (!node) {
+            hideTip();
+            return;
+        }
+        tip.replaceChildren(
+            ...(node.dataset['tip'] ?? '').split('\n').map(line => {
+                const [name = '', date = ''] = line.split('\t');
+                const row = document.createElement('div');
+                const label = document.createElement('b');
+                label.textContent = name;
+                const when = document.createElement('span');
+                when.textContent = date;
+                row.append(label, when);
+                return row;
+            })
+        );
+        const box = node.getBoundingClientRect();
+        const left = Math.max(8, Math.min(box.left, window.innerWidth - tip.offsetWidth - 8));
+        const above = box.bottom + 8 + tip.offsetHeight > window.innerHeight;
+        tip.style.left = `${String(left)}px`;
+        tip.style.top = `${String(above ? box.top - tip.offsetHeight - 8 : box.bottom + 8)}px`;
+        tip.style.setProperty('--arrow', `${String(Math.min(box.left + 24, box.right) - left)}px`);
+        tip.classList.toggle('is-above', above);
+        tip.classList.add('is-shown');
+    });
+    view.addEventListener('pointerleave', hideTip);
+    view.addEventListener('click', hideTip);
+    window.addEventListener('scroll', hideTip, { passive: true, capture: true });
+
     setTab(tab);
 }
