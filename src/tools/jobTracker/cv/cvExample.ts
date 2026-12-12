@@ -81,6 +81,12 @@ export const EXAMPLES: Record<CvLang, Example> = {
                 'Byggde ett ramverk som systematiskt jämför 5 strategier för dataaugmentering\nAnalyserade datan med UMAP och optimerade hyperparametrar med Optuna'
             ),
             project(
+                'Djupinlärning och parallellprogrammering',
+                'C++, CUDA, TensorFlow',
+                '2025',
+                'Skrev och optimerade flertrådade, GPU-accelererade algoritmer med fokus på minneshantering och synkronisering\nDesignade, tränade och utvärderade neurala nätverk (CNN, RNN, LSTM) från grunden'
+            ),
+            project(
                 'IT-säkerhet och drift',
                 'Linux, Docker, Bash',
                 '2022',
@@ -139,6 +145,12 @@ export const EXAMPLES: Record<CvLang, Example> = {
                 'Python, Scikit-Learn, Optuna',
                 '2026',
                 'Built a framework that systematically compares 5 data augmentation strategies\nAnalysed the data with UMAP and tuned hyperparameters with Optuna'
+            ),
+            project(
+                'Deep learning and parallel programming',
+                'C++, CUDA, TensorFlow',
+                '2025',
+                'Wrote and optimised multithreaded, GPU-accelerated algorithms with a focus on memory management and synchronisation\nDesigned, trained and evaluated neural networks (CNN, RNN, LSTM) from scratch'
             ),
             project(
                 'IT security and operations',

@@ -184,6 +184,53 @@
         background: var(--bg-hover);
     }
 
+    #cv-answers {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    #cv-answers:empty {
+        display: none;
+    }
+
+    #cv-answers small {
+        color: var(--text-secondary);
+    }
+
+    .cv-tips {
+        margin: 0;
+        padding-left: 16px;
+        font-size: 0.74rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+    }
+
+    .cv-setup {
+        display: block;
+    }
+
+    .cv-setup summary {
+        padding: 8px 0;
+        border-top: 1px solid var(--line-layout);
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .cv-setup.is-fixed summary {
+        display: none;
+    }
+
+    .cv-setup .cv-group + .cv-group {
+        margin-top: 18px;
+    }
+
+    #cv-answers .cv-stem {
+        color: var(--text-primary);
+        font-style: italic;
+    }
+
     .cv-order {
         font-size: 0.8rem;
     }

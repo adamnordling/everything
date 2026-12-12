@@ -153,6 +153,8 @@ export interface CvData extends CvContent {
     jobId: string;
     /** The letter for every other job, and under '' the general one, so switching loses nothing. */
     letters: Record<string, Record<string, string>>;
+    /** Your own answers per job and language. */
+    answers: Record<string, Record<string, string>>;
     versions: Partial<Record<CvLang, CvVersion>>;
     doc: DocKind;
     lang: CvLang;
@@ -180,7 +182,7 @@ export const HEADINGS = {
         license: 'Driving licence',
         greeting: 'Dear hiring manager,',
         closing: 'Kind regards,',
-        application: 'Application for',
+        application: 'Application:',
         locale: 'en-GB'
     },
     sv: {
@@ -193,7 +195,7 @@ export const HEADINGS = {
         license: 'Körkort',
         greeting: 'Hej,',
         closing: 'Med vänliga hälsningar,',
-        application: 'Ansökan till',
+        application: 'Ansökan:',
         locale: 'sv-SE'
     }
 } as const;
@@ -341,7 +343,8 @@ function letter(data: CvData): string {
     const h = HEADINGS[data.lang];
     const f = data.fields;
     const date = new Date().toLocaleDateString(h.locale, { day: 'numeric', month: 'long', year: 'numeric' });
-    const subject = [f.role, f.company].filter(Boolean).map(escapeHtml).join(', ');
+    // The company is already named above
+    const subject = escapeHtml(f.role.trim() || f.company.trim());
     const recipient = f.recipient.trim();
     const to = [recipient, f.company.trim()].filter(Boolean).map(escapeHtml).join('<br>');
     // A named person is greeted by first name
@@ -380,6 +383,8 @@ export function cvTips(data: CvData, pages: number): string[] {
         check(!cliche, `Replace “${cliche ?? ''}” with something you have done that shows it.`);
         check(/intervju|samtal|träffa|höra av|interview|discuss|meet|talk|hear from|call/i.test(f.body), 'End with a next step, such as a talk or an interview.');
         check(!/\[[^\]]+\]/.test(f.body), 'Replace the text in [brackets] with your own words.');
+        const unsure = /en gång|kanske|lite grann|tror jag|maybe|kind of|a little/i.exec(f.body)?.[0];
+        check(!unsure, `“${unsure ?? ''}” sounds unsure. State what you did.`);
         check(!/to whom it may concern|till den det berör/i.test(`${f.greeting} ${f.body}`), 'Greet a person or the team, not “to whom it may concern”.');
         check(pages <= 1, `The letter is ${pages} pages; keep it to one.`);
         return tips;
