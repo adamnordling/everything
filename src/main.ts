@@ -1,6 +1,4 @@
 // src/main.ts
-// First: the policy must exist before anything writes HTML
-import './core/trustedTypes';
 import { initRouter } from './core/router';
 import { initOverlayFocus } from './core/focus';
 import { initAmbientBackground } from './core/ambientBg';
