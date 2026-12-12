@@ -4,10 +4,93 @@ import { encodeQr } from '../../qrCodeGenerator/qrCode';
 export type DocKind = 'cv' | 'letter';
 export type CvLang = 'en' | 'sv';
 export type SectionKey = 'experience' | 'education' | 'projects';
+export type SectionOrder = 'education' | 'experience';
+
+/**
+ * `help` says who a style is for and `why` what it rests on. Choosing one applies its settings: no photo, and a QR
+ * code only where `qr` is set. No study has compared styles by interviews won, so none claims to be proven.
+ */
+export const TEMPLATES = [
+    {
+        id: 'modern',
+        label: 'Recommended',
+        help: 'For nearly every online application.',
+        why: 'Eye-tracking favours one column, clear headings, bold titles and bullets. Calibri-style 11 pt is familiar and easy to read. No photo, which can only add bias, and no QR code, since links are clickable.'
+    },
+    {
+        id: 'fair',
+        label: 'Job fair (printed)',
+        style: 'modern',
+        qr: true,
+        help: 'For paper you hand to someone.',
+        why: 'The recommended layout with a QR code, because nobody can click paper. It opens your LinkedIn unless you give another link.'
+    },
+    {
+        id: 'classic',
+        label: 'Classic',
+        help: 'For finance, law, consulting and research.',
+        why: 'The layout university career offices teach: centred name, ruled headings, a serif. Conservative fields expect it.'
+    },
+    {
+        id: 'latex',
+        label: 'Tech',
+        help: 'For developer roles when you have a lot to show.',
+        why: 'Imitates the LaTeX resumes common among developers and fits the most text on a page. A convention, not a tested advantage.'
+    },
+    {
+        id: 'minimal',
+        label: 'Minimal',
+        help: 'For a short CV.',
+        why: 'More white space, which eye-tracking favours over clutter. The light grey headings are a style choice.'
+    },
+    {
+        id: 'elegant',
+        label: 'Elegant',
+        help: 'For culture, hospitality and similar fields.',
+        why: 'A matter of taste. Nothing suggests it performs better or worse than Classic.'
+    },
+    {
+        id: 'banner',
+        label: 'Banner',
+        help: 'For creative and marketing roles.',
+        why: 'Stands out. Colour blocks can print poorly in black and white, and conservative employers may not like it.'
+    }
+] as const;
+
+export const templateStyle = (id: TemplateId): string => {
+    const template = TEMPLATES.find(t => t.id === id);
+    return template && 'style' in template ? template.style : id;
+};
+
+/** Popular CV typefaces from Google Fonts. Carlito and Arimo share Calibri's and Arial's measurements. */
+export const FONTS = [
+    { id: 'carlito', label: 'Carlito (Calibri look)', family: "'Carlito', Calibri, sans-serif" },
+    { id: 'arimo', label: 'Arimo (Arial look)', family: "'Arimo', Arial, sans-serif" },
+    { id: 'lato', label: 'Lato', family: "'Lato', Arial, sans-serif" },
+    { id: 'source-sans', label: 'Source Sans', family: "'Source Sans 3', Arial, sans-serif" },
+    { id: 'inter', label: 'Inter', family: "'Inter', Arial, sans-serif" },
+    { id: 'garamond', label: 'EB Garamond', family: "'EB Garamond', Garamond, Georgia, serif" },
+    { id: 'source-serif', label: 'Source Serif', family: "'Source Serif 4', Cambria, Georgia, serif" }
+] as const;
+
+export const FONT_STYLESHEET = `https://fonts.googleapis.com/css2?${[
+    'Carlito',
+    'Arimo',
+    'Lato',
+    'Source+Sans+3',
+    'Inter',
+    'EB+Garamond',
+    'Source+Serif+4'
+]
+    .map(name => `family=${name}:ital,wght@0,400;0,700;1,400`)
+    .join('&')}&display=swap`;
+
+export type TemplateId = (typeof TEMPLATES)[number]['id'];
 
 export interface Entry {
     title: string;
     org: string;
+    place: string;
     period: string;
     /** One bullet per line. */
     text: string;
@@ -23,6 +106,8 @@ export const TEXT_FIELDS = [
     'summary',
     'skills',
     'languages',
+    'license',
+    'references',
     'company',
     'role',
     'greeting',
@@ -35,6 +120,11 @@ export type TextField = (typeof TEXT_FIELDS)[number];
 export interface CvData {
     doc: DocKind;
     lang: CvLang;
+    template: TemplateId;
+    /** A FONTS id, or empty for the template's own. */
+    font: string;
+    order: SectionOrder;
+    compact: boolean;
     fields: Record<TextField, string>;
     experience: Entry[];
     education: Entry[];
@@ -51,9 +141,10 @@ export const HEADINGS = {
         summary: 'Profile',
         experience: 'Experience',
         education: 'Education',
-        projects: 'Projects',
-        skills: 'Skills',
+        projects: 'Relevant projects',
+        skills: 'Technical skills',
         languages: 'Languages',
+        license: 'Driving licence',
         greeting: 'Dear hiring manager,',
         closing: 'Kind regards,',
         application: 'Application for',
@@ -63,9 +154,10 @@ export const HEADINGS = {
         summary: 'Profil',
         experience: 'Arbetslivserfarenhet',
         education: 'Utbildning',
-        projects: 'Projekt',
-        skills: 'Kompetenser',
+        projects: 'Relevanta projekt',
+        skills: 'Tekniska kompetenser',
         languages: 'Språk',
+        license: 'Körkort',
         greeting: 'Hej,',
         closing: 'Med vänliga hälsningar,',
         application: 'Ansökan till',
@@ -80,13 +172,23 @@ const paragraphs = (text: string): string =>
         .map(p => `<p>${escapeHtml(p.trim()).replace(/\n/g, '<br>')}</p>`)
         .join('');
 
-const bullets = (text: string): string => {
-    const lines = text
+const lines = (text: string): string[] =>
+    text
         .split('\n')
-        .map(l => l.replace(/^\s*[-•*]\s*/, '').trim())
+        .map(l => l.trim())
         .filter(Boolean);
-    return lines.length ? `<ul>${lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>` : '';
+
+const bullets = (text: string): string => {
+    const items = lines(text).map(l => `<li>${escapeHtml(l.replace(/^[-–•*]\s*/, ''))}</li>`);
+    return items.length ? `<ul>${items.join('')}</ul>` : '';
 };
+
+/** A clickable address without the noise in front of it. */
+function link(value: string): string {
+    const href = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+    const shown = value.replace(/^https?:\/\/(www\.)?/i, '');
+    return `<a href="${escapeHtml(href)}">${escapeHtml(shown)}</a>`;
+}
 
 function qrSvg(url: string): string {
     try {
@@ -94,7 +196,7 @@ function qrSvg(url: string): string {
         const path = modules
             .flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : '')))
             .join('');
-        return `<svg class="qr" viewBox="-2 -2 ${size + 4} ${size + 4}" role="img" aria-label="QR code to ${escapeHtml(url)}"><path d="${path}"/></svg>`;
+        return `<svg class="qr" viewBox="-2 -2 ${size + 4} ${size + 4}" role="img" aria-label="QR code to ${escapeHtml(url)}"><rect x="-2" y="-2" width="${size + 4}" height="${size + 4}" fill="#fff"/><path d="${path}"/></svg>`;
     } catch {
         // Too long to encode: the written link still shows
         return '';
@@ -104,22 +206,55 @@ function qrSvg(url: string): string {
 function header(data: CvData): string {
     const f = data.fields;
     const url = data.showQr ? data.qrUrl.trim() : '';
-    const contact = [f.email, f.phone, f.city, ...f.links.split('\n'), url]
-        .map(v => v.trim())
-        .filter(Boolean);
-    const unique = [...new Set(contact)];
+    const row = (items: string[]): string =>
+        items.length ? `<p class="contact">${items.map(v => `<span>${v}</span>`).join('')}</p>` : '';
+
+    const direct = [
+        f.phone.trim() && escapeHtml(f.phone.trim()),
+        f.email.trim() && `<a href="mailto:${escapeHtml(f.email.trim())}">${escapeHtml(f.email.trim())}</a>`,
+        f.city.trim() && escapeHtml(f.city.trim())
+    ].filter(Boolean);
+    // The QR address is written out too, so it is not lost on a screen or in an applicant system
+    const links = [...new Set([...lines(f.links), ...(url ? [url] : [])])].map(link);
+
     const photo =
         data.showPhoto && data.photo.startsWith('data:image/')
             ? `<img class="photo" src="${escapeHtml(data.photo)}" alt="Photo of ${escapeHtml(f.name)}">`
             : '';
-    return `<header>
+    const media = `${url ? qrSvg(url) : ''}${photo}`;
+
+    return `<header${media ? ' class="has-media"' : ''}>
         <div class="who">
             <h1>${escapeHtml(f.name || 'Your Name')}</h1>
             ${f.headline ? `<p class="headline">${escapeHtml(f.headline)}</p>` : ''}
-            <p class="contact">${unique.map(v => `<span>${escapeHtml(v)}</span>`).join('')}</p>
+            ${row(direct)}${row(links)}
         </div>
-        ${url ? qrSvg(url) : ''}${photo}
+        ${media ? `<div class="media">${media}</div>` : ''}
     </header>`;
+}
+
+/** Two halves of a line, one left and one right. Empty when both are. */
+const split = (left: string, right: string): string =>
+    left || right ? `<div class="line"><div>${left}</div><div class="right">${right}</div></div>` : '';
+
+function entry(kind: SectionKey, e: Entry): string {
+    const [title, org, place, period] = [e.title, e.org, e.place, e.period].map(v => escapeHtml(v.trim())) as [
+        string,
+        string,
+        string,
+        string
+    ];
+    const tag = (name: string, value: string): string => (value ? `<${name}>${value}</${name}>` : '');
+
+    let head: string;
+    if (kind === 'education') {
+        head = split(tag('h3', org || title), place) + split(org ? tag('em', title) : '', tag('em', period));
+    } else if (kind === 'experience') {
+        head = split(tag('h3', title || org), period) + split(title ? tag('em', org) : '', tag('em', place));
+    } else {
+        head = split(`${tag('h3', title)}${org ? ` <em class="tech">| ${org}</em>` : ''}`, period);
+    }
+    return `<div class="entry">${head}${bullets(e.text)}</div>`;
 }
 
 function cv(data: CvData): string {
@@ -127,25 +262,34 @@ function cv(data: CvData): string {
     const f = data.fields;
     const section = (title: string, content: string): string =>
         content ? `<section><h2>${title}</h2>${content}</section>` : '';
-    const entries = (list: Entry[]): string =>
-        list
-            .filter(e => e.title || e.org || e.text)
-            .map(
-                e => `<div class="entry">
-                    <div class="line"><h3>${escapeHtml(e.title)}${e.org ? `<span>, ${escapeHtml(e.org)}</span>` : ''}</h3><time>${escapeHtml(e.period)}</time></div>
-                    ${bullets(e.text)}
-                </div>`
-            )
-            .join('');
-    const inline = (value: string): string => (value.trim() ? `<p>${escapeHtml(value.trim())}</p>` : '');
+    const entries = (kind: SectionKey): string =>
+        section(
+            h[kind],
+            data[kind]
+                .filter(e => e.title || e.org || e.text)
+                .map(e => entry(kind, e))
+                .join('')
+        );
+    const skills = section(
+        h.skills,
+        lines(f.skills)
+            .map(l => `<p>${escapeHtml(l).replace(/^([^:]{2,40}):/, '<strong>$1</strong>:')}</p>`)
+            .join('')
+    );
+
+    const line = (value: string): string => (value.trim() ? `<p>${escapeHtml(value.trim())}</p>` : '');
+
+    const body =
+        data.order === 'education'
+            ? [entries('education'), skills, entries('projects'), entries('experience')]
+            : [entries('experience'), entries('projects'), entries('education'), skills];
 
     return [
         section(h.summary, paragraphs(f.summary)),
-        section(h.experience, entries(data.experience)),
-        section(h.projects, entries(data.projects)),
-        section(h.education, entries(data.education)),
-        section(h.skills, inline(f.skills)),
-        section(h.languages, inline(f.languages))
+        ...body,
+        section(h.languages, line(f.languages)),
+        section(h.license, line(f.license)),
+        line(f.references) && `<section>${line(f.references)}</section>`
     ].join('');
 }
 
@@ -168,34 +312,152 @@ export const documentBody = (data: CvData): string => header(data) + (data.doc =
 export const documentTitle = (data: CvData): string =>
     `${data.fields.name || 'My'} - ${data.doc === 'cv' ? 'CV' : data.lang === 'sv' ? 'Personligt brev' : 'Cover letter'}`;
 
+export interface AtsCheck {
+    ok: boolean;
+    label: string;
+    /** About whether a system can read it, rather than how a recruiter judges it. */
+    ats?: boolean;
+}
+
+/** What applicant tracking systems and recruiters commonly stumble on. A guide, not a guarantee. */
+export function atsChecks(data: CvData, pages: number): AtsCheck[] {
+    const f = data.fields;
+    const length: AtsCheck = {
+        ok: pages <= (data.doc === 'cv' ? 2 : 1),
+        label: `${pages} ${pages === 1 ? 'page' : 'pages'} (aim for ${data.doc === 'cv' ? 'one or two' : 'one'})`
+    };
+    const everything = [
+        ...Object.values(f),
+        ...[...data.experience, ...data.education, ...data.projects].flatMap(e => Object.values(e))
+    ].join(' ');
+    const links = lines(f.links).length;
+    const basics: AtsCheck[] = [
+        { ok: !/\b(19|20)?\d{6}[-+]\d{4}\b/.test(everything), label: 'No personal identity number' },
+        // Always met: every style is built this way
+        { ats: true, ok: true, label: 'One column of selectable text with standard headings' },
+        { ats: true, ok: Boolean(f.name.trim()), label: 'Name' },
+        { ats: true, ok: /\S+@\S+\.\S+/.test(f.email), label: 'A valid email address' },
+        { ats: true, ok: Boolean(f.phone.trim()), label: 'Phone number' }
+    ];
+    if (data.doc === 'letter') {
+        const words = f.body.split(/\s+/).filter(Boolean).length;
+        return [
+            ...basics,
+            { ok: Boolean(f.company.trim() && f.role.trim()), label: 'Company and role named' },
+            { ok: words >= 150 && words <= 400, label: `${words} words (150 to 400 reads well)` },
+            length
+        ];
+    }
+
+    const words = f.summary.split(/\s+/).filter(Boolean).length;
+    const work = [...data.experience, ...data.projects].flatMap(e => lines(e.text));
+    return [
+        ...basics,
+        { ok: words >= 25 && words <= 90, label: `Profile of ${words} words (25 to 90)` },
+        { ats: true, ok: Boolean(f.skills.trim()), label: 'Skills written as words, not bars or icons' },
+        { ok: /linkedin\./i.test(f.links), label: 'A LinkedIn link (fill the profile in first)' },
+        { ok: links <= 3, label: 'Three links at most' },
+        {
+            ok: /\(.+\)|native|fluent|modersmål|flytande|\b[ABC][12]\b/i.test(f.languages),
+            label: 'Languages with a level'
+        },
+        { ok: !data.showPhoto, label: 'No photo (leave it out unless asked)' },
+        { ok: work.length >= 3, label: 'At least three bullets under experience or projects' },
+        { ok: work.some(l => /\d/.test(l)), label: 'A number somewhere in your results (users, %, time saved)' },
+        {
+            ats: true,
+            ok: data.education.concat(data.experience).some(e => /\d{4}/.test(e.period)),
+            label: 'Years on experience or education'
+        },
+        length
+    ];
+}
+
+const stack = (id: (typeof FONTS)[number]['id']): string => FONTS.find(f => f.id === id)?.family ?? 'sans-serif';
+
 /**
- * One column of real text with ordinary headings, which applicant tracking systems read reliably.
- * The page has its own styles, so nothing from the site leaks into the PDF.
+ * Every template is the same single column of real text with ordinary headings, which applicant tracking systems
+ * read reliably; only the styling differs. The page has its own styles, so nothing from the site leaks into the PDF.
  */
 export const DOCUMENT_CSS = `
     @page { size: A4; margin: 16mm 18mm; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font: 10.5pt/1.45 Calibri, Carlito, Arial, sans-serif; color: #1b1b1f; background: #fff; }
+    body { --accent: #000; --font: ${stack('carlito')}; font-family: var(--font); font-size: 10.5pt; line-height: 1.4; color: #1b1b1f; background: #fff; font-kerning: normal; text-wrap: pretty; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     @media screen { body { padding: 16mm 18mm; } }
-    header { display: flex; align-items: flex-start; gap: 14px; padding-bottom: 10px; border-bottom: 2px solid #1f3a68; }
+    a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+    header { display: flex; align-items: flex-start; gap: 14px; }
     .who { flex: 1; min-width: 0; }
-    h1 { font-size: 22pt; line-height: 1.15; color: #1f3a68; }
-    .headline { font-size: 12pt; }
-    .contact { display: flex; flex-wrap: wrap; column-gap: 14px; margin-top: 5px; font-size: 9.5pt; color: #444; overflow-wrap: anywhere; }
+    .media { display: flex; gap: 10px; align-items: flex-start; }
     .photo { width: 27mm; height: 36mm; object-fit: cover; border-radius: 3px; }
-    .qr { width: 22mm; height: 22mm; fill: #000; }
+    .qr { width: 21mm; height: 21mm; fill: #000; }
+    h1 { font-size: 22pt; line-height: 1.15; color: var(--accent); }
+    .headline { font-size: 12pt; margin-top: 2px; }
+    .contact { display: flex; flex-wrap: wrap; margin-top: 3px; font-size: 9.5pt; }
+    .contact span + span::before { content: '|'; margin: 0 8px; color: #999; }
     section { margin-top: 13px; }
-    h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: 0.08em; color: #1f3a68; border-bottom: 1px solid #c9d1df; margin-bottom: 6px; break-after: avoid; }
+    h2 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; padding-bottom: 1px; break-after: avoid; }
+    h3 { display: inline; font-size: inherit; }
     .entry { margin-bottom: 8px; break-inside: avoid; }
-    .line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-    h3 { font-size: 10.5pt; }
-    h3 span { font-weight: 400; }
-    time { font-size: 9.5pt; color: #555; white-space: nowrap; }
-    ul { padding-left: 16px; }
-    section p + p { margin-top: 6px; }
-    .letter { margin-top: 18px; }
+    .line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .right { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    ul { margin-top: 2px; padding-left: 17px; }
+    li { margin-bottom: 1px; }
+    section p + p { margin-top: 3px; }
+    .letter { margin-top: 22px; max-width: 165mm; line-height: 1.5; }
     .letter p { margin-bottom: 10px; }
-    .date { text-align: right; color: #555; }
+    .date { text-align: right; }
     .subject { font-weight: 700; }
-    .sign { margin-top: 18px; }
+    .sign { margin-top: 20px; }
+
+    /* Centred templates keep the name in the middle of the page when a photo or code sits beside it */
+    .t-classic header, .t-latex header, .t-elegant header { position: relative; justify-content: center; text-align: center; }
+    .t-classic .contact, .t-latex .contact, .t-elegant .contact { justify-content: center; }
+    /* Photo on the right; the QR code moves to the left when there is a photo too, which keeps the name balanced */
+    .t-classic .media, .t-latex .media, .t-elegant .media { display: contents; }
+    .t-classic :is(.photo, .qr), .t-latex :is(.photo, .qr), .t-elegant :is(.photo, .qr) { position: absolute; top: 0; right: 0; }
+    .t-classic .qr:not(:only-child), .t-latex .qr:not(:only-child), .t-elegant .qr:not(:only-child) { right: auto; left: 0; }
+    .t-classic .has-media, .t-latex .has-media, .t-elegant .has-media { min-height: 36mm; }
+    .t-classic .has-media .who, .t-latex .has-media .who, .t-elegant .has-media .who { padding: 0 34mm; }
+
+    .t-classic { --font: ${stack('garamond')}; font-size: 11pt; line-height: 1.3; color: #000; }
+    .t-classic h1 { font-size: 23pt; letter-spacing: 0.02em; }
+    .t-classic h2 { font-size: 11pt; border-bottom: 1px solid #000; }
+    .t-classic .contact { font-size: 10pt; }
+
+    .t-latex { --font: ${stack('source-serif')}; font-size: 9.5pt; line-height: 1.35; color: #000; }
+    .t-latex h1 { font-size: 23pt; margin-bottom: 3px; }
+    .t-latex h2 { font-size: 12.5pt; font-weight: 400; font-variant: small-caps; text-transform: none; letter-spacing: 0.02em; border-bottom: 0.8px solid #000; }
+    .t-latex .contact { font-size: 9pt; }
+    .t-latex .contact a { text-decoration: underline; }
+    .t-latex .entry { padding-left: 10px; }
+    .t-latex ul { list-style-type: '– '; }
+
+    .t-modern { --accent: #1d4e89; font-size: 11pt; line-height: 1.32; }
+    .t-modern header { padding-bottom: 10px; border-bottom: 2.5px solid var(--accent); }
+    .t-modern h1 { font-size: 25pt; letter-spacing: -0.01em; }
+    .t-modern h2 { border-bottom: 1px solid #c9d6e8; }
+    .t-modern li::marker { color: var(--accent); }
+
+    .t-minimal { --accent: #111; --font: ${stack('inter')}; font-size: 9.5pt; line-height: 1.55; }
+    .t-minimal h1 { font-weight: 400; font-size: 24pt; letter-spacing: -0.02em; }
+    .t-minimal h2 { color: #6b6b70; letter-spacing: 0.18em; font-size: 8.5pt; }
+    .t-minimal .contact { color: #555; font-size: 9pt; }
+    .t-minimal section { margin-top: 18px; }
+
+    .t-elegant { --accent: #6e1f2e; --font: ${stack('garamond')}; font-size: 11pt; line-height: 1.35; }
+    .t-elegant h1 { font-weight: 400; font-size: 27pt; letter-spacing: 0.05em; }
+    .t-elegant header { padding-bottom: 10px; border-bottom: 3px double var(--accent); }
+    .t-elegant h2 { text-align: center; letter-spacing: 0.2em; }
+
+    .t-banner { --accent: #17263f; --font: ${stack('source-sans')}; font-size: 10.5pt; }
+    .t-banner header { padding: 16px 18px; border-radius: 6px; background: var(--accent); color: #fff; }
+    .t-banner h1 { color: #fff; }
+    .t-banner .contact span + span::before { color: #7f93b5; }
+    .t-banner h2 { border-left: 4px solid #2f6fd0; padding-left: 8px; }
+
+    body.compact { font-size: 9.5pt; line-height: 1.22; }
+    body.compact section { margin-top: 8px; }
+    body.compact .entry { margin-bottom: 4px; }
+    body.compact h1 { font-size: 20pt; }
+    body.compact h2 { margin-bottom: 3px; }
 `;

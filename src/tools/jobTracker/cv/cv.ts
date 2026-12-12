@@ -2,20 +2,30 @@ import { copyText, debounce, el, escapeHtml, req } from '../../../core/dom';
 import { readRecord, writeJson } from '../../../core/storage';
 import {
     DOCUMENT_CSS,
+    FONTS,
+    FONT_STYLESHEET,
+    TEMPLATES,
     TEXT_FIELDS,
+    atsChecks,
     documentBody,
     documentTitle,
+    templateStyle,
     type CvData,
     type Entry,
     type SectionKey,
     type TextField
 } from './cvDocument';
+import { EXAMPLES } from './cvExample';
+import { checkPdf } from './pdfCheck';
 import './cv.css';
 
 const STORAGE_KEY = 'everything:cv:v1';
 /** A4 width at 96 dpi, the size the preview is laid out in before scaling. */
 const PAGE_WIDTH = 794;
 const PAGE_HEIGHT = 1123;
+/** Printable height of one page, and the preview's top and bottom padding, in the same pixels. */
+const PAGE_CONTENT = 1002;
+const PAGE_PADDING = 121;
 const SECTIONS: { key: SectionKey; label: string; title: string; org: string }[] = [
     { key: 'experience', label: 'Experience', title: 'Job title', org: 'Company' },
     { key: 'projects', label: 'Projects', title: 'Project', org: 'Tech or link' },
@@ -23,7 +33,7 @@ const SECTIONS: { key: SectionKey; label: string; title: string; org: string }[]
 ];
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
-const blankEntry = (): Entry => ({ title: '', org: '', period: '', text: '' });
+const blankEntry = (): Entry => ({ title: '', org: '', place: '', period: '', text: '' });
 
 function load(): CvData {
     const saved = readRecord(STORAGE_KEY);
@@ -32,13 +42,23 @@ function load(): CvData {
         Array.isArray(v)
             ? v.map(raw => {
                   const e = (raw ?? {}) as Record<string, unknown>;
-                  return { title: text(e['title']), org: text(e['org']), period: text(e['period']), text: text(e['text']) };
+                  return {
+                      title: text(e['title']),
+                      org: text(e['org']),
+                      place: text(e['place']),
+                      period: text(e['period']),
+                      text: text(e['text'])
+                  };
               })
             : [blankEntry()];
 
     return {
         doc: saved['doc'] === 'letter' ? 'letter' : 'cv',
         lang: saved['lang'] === 'en' ? 'en' : 'sv',
+        template: TEMPLATES.find(t => t.id === saved['template'])?.id ?? 'modern',
+        font: text(saved['font']),
+        order: saved['order'] === 'experience' ? 'experience' : 'education',
+        compact: saved['compact'] === true,
         fields: Object.fromEntries(TEXT_FIELDS.map(k => [k, text(rawFields[k])])) as Record<TextField, string>,
         experience: entries(saved['experience']),
         education: entries(saved['education']),
@@ -75,15 +95,46 @@ const TEMPLATE = `
             <button type="button" class="btn-action-primary" id="cv-print">Download PDF</button>
         </div>
     </div>
-    <p class="cv-note">
+    <div class="tool-tabs" id="cv-templates">
+        ${TEMPLATES.map(t => `<button type="button" class="section-tab-btn" data-cv-template="${t.id}">${t.label}</button>`).join('')}
+    </div>
+    <div class="cv-note">
+        <p id="cv-template-help"></p>
+        <p id="cv-template-why"></p>
+    </div>
+    <details class="cv-guide">
+        <summary>What actually gets you interviews</summary>
+        <ul>
+            <li><strong>Tailor it to the ad.</strong> Use the ad's own words for skills you really have, and write a letter for that job. A tailored letter beat a generic one in a <a href="https://noxjobs.com/blog/the-cover-letter-paradox-do-tailored-letters-get-better-results" target="_blank" rel="noopener">company-run experiment</a>.</li>
+            <li><strong>No spelling mistakes.</strong> They <a href="https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0283280&type=printable" target="_blank" rel="noopener">lower interview chances</a>, and better writing <a href="https://arxiv.org/pdf/2301.08083" target="_blank" rel="noopener">led to more hires</a>. Let someone else read it.</li>
+            <li><strong>Internships and real work count.</strong> An internship in your field gave new graduates about <a href="https://cla.auburn.edu/econwp/archives/2014/2014-03.pdf" target="_blank" rel="noopener">14% more interview requests</a>. Put it high up, even a short one.</li>
+            <li><strong>Easy to scan.</strong> The first look lasts <a href="https://www.hrdive.com/news/eye-tracking-study-shows-recruiters-look-at-resumes-for-7-seconds/541582/" target="_blank" rel="noopener">about 7 seconds</a>: name, titles, employers, dates, education. Clutter and columns did worse.</li>
+            <li><strong>A filled-in LinkedIn.</strong> It raised callbacks in a <a href="https://www.resumego.net/research/linkedin-interview-chances/" target="_blank" rel="noopener">company-run experiment</a>; a nearly empty one did not help. Add GitHub or a portfolio only if there is something to see.</li>
+            <li><strong>Length.</strong> One page as a new graduate, two when you have the experience to fill them (<a href="https://arbetsformedlingen.se/for-arbetssokande/cv-ansokan-och-intervju/skriva-cv" target="_blank" rel="noopener">Arbetsförmedlingen</a> says 1–2).</li>
+            <li><strong>Include:</strong> phone, email, city, languages with level, driving licence if you have one. <strong>Leave out:</strong> personal identity number, street address, marital status, salary.</li>
+            <li><strong>References:</strong> "available on request" is enough; give names when asked.</li>
+        </ul>
+    </details>
+    <p class="cv-note" id="cv-status">
         In the print window choose <strong>Save as PDF</strong> and turn off <strong>Headers and footers</strong>.
         Everything stays in this browser.
     </p>
 
     <div class="cv-layout">
+        <div class="cv-column">
         <div class="cv-form">
             <fieldset class="cv-group">
                 <legend>Options</legend>
+                <button type="button" class="btn-action-pill" id="cv-example">Fill with an example</button>
+                <select class="handbook-select" id="cv-font" aria-label="Font">
+                    <option value="">Font: the style's own</option>
+                    ${FONTS.map(f => `<option value="${f.id}">${f.label}</option>`).join('')}
+                </select>
+                <label class="cv-check"><input type="checkbox" class="task-check-custom" id="cv-compact" /> Compact spacing</label>
+                <select class="handbook-select" id="cv-order" aria-label="Section order">
+                    <option value="education">Education first (students, new graduates)</option>
+                    <option value="experience">Experience first</option>
+                </select>
                 <label class="cv-check"><input type="checkbox" class="task-check-custom" id="cv-show-photo" /> Photo</label>
                 <div id="cv-photo-row" class="cv-row">
                     <input type="file" id="cv-photo" accept="image/*" aria-label="Choose a photo" />
@@ -99,15 +150,17 @@ const TEMPLATE = `
                 ${input('email', 'Email')}
                 ${input('phone', 'Phone')}
                 ${input('city', 'City')}
-                ${area('links', 'Links, one per line', 2, 'github.com/you')}
+                ${area('links', 'Links, one per line (LinkedIn, then GitHub or portfolio)', 2, 'linkedin.com/in/you')}
             </fieldset>
 
             <div class="cv-only" data-cv-only="cv">
                 <fieldset class="cv-group">
                     <legend>Profile and skills</legend>
                     ${area('summary', 'Short profile', 4, 'Two or three sentences on what you do and what you want next.')}
-                    ${area('skills', 'Skills', 3, 'TypeScript, React, SQL, Docker')}
+                    ${area('skills', 'Skills, one group per line', 4, 'Programming: TypeScript, Python, SQL')}
                     ${input('languages', 'Languages', 'Swedish (native), English (fluent)')}
+                    ${input('license', 'Driving licence', 'B')}
+                    ${input('references', 'References', 'References available on request')}
                 </fieldset>
                 <div id="cv-sections"></div>
             </div>
@@ -121,9 +174,25 @@ const TEMPLATE = `
                 ${input('closing', 'Sign-off', 'Left empty, a standard one is used')}
             </fieldset>
         </div>
+        </div>
 
-        <div class="cv-preview" id="cv-preview">
-            <iframe id="cv-frame" title="Document preview" sandbox="allow-same-origin allow-modals"></iframe>
+        <div class="cv-side">
+            <details class="cv-ats">
+                <summary id="cv-ats-summary">ATS &amp; CV check</summary>
+                <p class="cv-note">
+                    Every style is one column of real text with standard headings and no text in images, which applicant
+                    tracking systems read well. No tool can promise that for every system.
+                </p>
+                <ul id="cv-ats-list"></ul>
+                <label class="cv-row cv-note">
+                    Test your downloaded PDF: see what a system can read from it. The file stays in this browser.
+                    <input type="file" id="cv-pdf" accept="application/pdf" />
+                </label>
+                <p class="cv-note" id="cv-pdf-result" role="status"></p>
+            </details>
+            <div class="cv-preview" id="cv-preview">
+                <iframe id="cv-frame" title="Document preview" sandbox="allow-same-origin allow-modals"></iframe>
+            </div>
         </div>
     </div>`;
 
@@ -143,11 +212,35 @@ export function mountCv(root: HTMLElement): void {
         frame.style.height = `${height}px`;
         frame.style.transform = `scale(${scale})`;
         wrap.style.height = `${height * scale}px`;
+
+        const pages = Math.max(1, Math.ceil((body.scrollHeight - PAGE_PADDING) / PAGE_CONTENT));
+        const checks = atsChecks(data, pages);
+        const passed = checks.filter(c => c.ok).length;
+        const summary = req('#cv-ats-summary', root);
+        summary.textContent = `ATS & ${data.doc === 'cv' ? 'CV' : 'letter'} check ${passed}/${checks.length}`;
+        summary.className = passed === checks.length ? 'is-ok' : 'is-missing';
+        // What needs fixing comes first
+        const group = (title: string, ats: boolean): HTMLElement[] => [
+            el('li', 'cv-ats-group', title),
+            ...checks
+                .filter(c => Boolean(c.ats) === ats)
+                .sort((a, b) => Number(a.ok) - Number(b.ok))
+                .map(c => el('li', c.ok ? 'is-ok' : 'is-missing', `${c.ok ? '✓' : '!'} ${c.label}`))
+        ];
+        req('#cv-ats-list', root).replaceChildren(
+            ...group('ATS: can a system read it', true),
+            ...group('Recruiter: does it read well', false)
+        );
     };
 
     const draw = (): void => {
         const body = frame.contentDocument?.body;
         if (!body) return;
+        body.className = `t-${templateStyle(data.template)}${data.compact ? ' compact' : ''}`;
+        body.lang = data.lang;
+        const family = FONTS.find(f => f.id === data.font)?.family;
+        if (family) body.style.setProperty('--font', family);
+        else body.style.removeProperty('--font');
         body.innerHTML = documentBody(data);
         fit();
         // The photo changes the height once it has decoded
@@ -156,7 +249,7 @@ export function mountCv(root: HTMLElement): void {
 
     const save = (): void => {
         if (!writeJson(STORAGE_KEY, data)) {
-            req('.cv-note', root).textContent = 'Browser storage is full or blocked, so your changes are not saved.';
+            req('#cv-status', root).textContent = 'Browser storage is full or blocked, so your changes are not saved.';
         }
     };
     const redraw = debounce(() => {
@@ -171,6 +264,20 @@ export function mountCv(root: HTMLElement): void {
         root.querySelectorAll<HTMLElement>('[data-cv-only]').forEach(n => {
             n.hidden = n.dataset['cvOnly'] !== data.doc;
         });
+        root.querySelectorAll<HTMLElement>('[data-cv-template]').forEach(b => {
+            b.classList.toggle('active', b.dataset['cvTemplate'] === data.template);
+        });
+        const template = TEMPLATES.find(t => t.id === data.template);
+        req('#cv-template-help', root).textContent = template
+            ? `${template.help} Sets: no photo, ${'qr' in template ? 'QR code on' : 'no QR code'}.`
+            : '';
+        req('#cv-template-why', root).textContent = template?.why ?? '';
+        req<HTMLInputElement>('#cv-show-photo', root).checked = data.showPhoto;
+        req<HTMLInputElement>('#cv-show-qr', root).checked = data.showQr;
+        req<HTMLInputElement>('#cv-compact', root).checked = data.compact;
+        req<HTMLSelectElement>('#cv-font', root).value = data.font;
+        req<HTMLSelectElement>('#cv-order', root).value = data.order;
+        req<HTMLInputElement>('#cv-qr-url', root).value = data.qrUrl;
         req('#cv-photo-row', root).hidden = !data.showPhoto;
         req('#cv-qr-url', root).hidden = !data.showQr;
     };
@@ -186,7 +293,8 @@ export function mountCv(root: HTMLElement): void {
                     <div class="cv-entry" data-cv-section="${s.key}" data-cv-index="${i}">
                         <input class="handbook-input" data-cv-key="title" placeholder="${s.title}" aria-label="${s.title}" value="${escapeHtml(e.title)}" />
                         <input class="handbook-input" data-cv-key="org" placeholder="${s.org}" aria-label="${s.org}" value="${escapeHtml(e.org)}" />
-                        <input class="handbook-input" data-cv-key="period" placeholder="2023 – now" aria-label="Period" value="${escapeHtml(e.period)}" />
+                        ${s.key === 'projects' ? '' : `<input class="handbook-input" data-cv-key="place" placeholder="City" aria-label="City" value="${escapeHtml(e.place)}" />`}
+                        <input class="handbook-input" data-cv-key="period" placeholder="${s.key === 'projects' ? 'Year or course code' : '2023 – now'}" aria-label="Period" value="${escapeHtml(e.period)}" />
                         <textarea class="cv-area" data-cv-key="text" rows="3" placeholder="One achievement per line" aria-label="Details">${escapeHtml(e.text)}</textarea>
                         <button type="button" class="btn-text-link" data-cv-remove>Remove</button>
                     </div>`
@@ -216,7 +324,21 @@ export function mountCv(root: HTMLElement): void {
         if (!target) return;
         const doc = target.dataset['cvDoc'];
         const add = target.dataset['cvAdd'] as SectionKey | undefined;
-        if (doc) {
+        const template = TEMPLATES.find(t => t.id === target.dataset['cvTemplate']);
+        if (template) {
+            data.template = template.id;
+            // Each style comes with its recommended settings; the chosen photo and link are kept for later
+            data.showPhoto = false;
+            data.showQr = 'qr' in template;
+            data.font = '';
+            data.compact = false;
+            data.order = data.experience.some(e => e.title || e.org) ? 'experience' : 'education';
+            if (data.showQr && !data.qrUrl) {
+                const linkedIn = data.fields.links.split('\n').find(l => /linkedin\./i.test(l))?.trim() ?? '';
+                data.qrUrl = linkedIn && !/^https?:/i.test(linkedIn) ? `https://${linkedIn}` : linkedIn;
+            }
+            sync();
+        } else if (doc) {
             data.doc = doc === 'letter' ? 'letter' : 'cv';
             sync();
         } else if (add) {
@@ -237,7 +359,6 @@ export function mountCv(root: HTMLElement): void {
 
     const check = (id: string, key: 'showPhoto' | 'showQr'): void => {
         const box = req<HTMLInputElement>(id, root);
-        box.checked = data[key];
         box.addEventListener('change', () => {
             data[key] = box.checked;
             sync();
@@ -266,7 +387,35 @@ export function mountCv(root: HTMLElement): void {
                 redraw();
             })
             .catch(() => {
-                req('.cv-note', root).textContent = 'This browser could not read that image.';
+                req('#cv-status', root).textContent = 'This browser could not read that image.';
+            });
+    });
+
+    const pdfInput = req<HTMLInputElement>('#cv-pdf', root);
+    pdfInput.addEventListener('change', () => {
+        const file = pdfInput.files?.[0];
+        const body = frame.contentDocument?.body;
+        // Cleared so the same file name can be tested again after a new download
+        pdfInput.value = '';
+        if (!file || !body) return;
+        const result = req('#cv-pdf-result', root);
+        result.textContent = 'Reading the PDF…';
+        void checkPdf(file, body)
+            .then(report => {
+                if (!report.hasText) {
+                    result.textContent = '✕ No text found. This PDF is a picture, which systems cannot read.';
+                    return;
+                }
+                const found = report.total - report.missing.length;
+                const order = report.headingsInOrder ? 'Headings are in order.' : 'Headings are out of order.';
+                const lost = report.missing.length
+                    ? ` Not found: ${report.missing.slice(0, 5).join(' · ')}. If you edited after downloading, download again.`
+                    : '';
+                const ok = !report.missing.length && report.headingsInOrder;
+                result.textContent = `${ok ? '✓' : '!'} Read ${found} of ${report.total} parts. ${order}${lost}`;
+            })
+            .catch(() => {
+                result.textContent = 'That file could not be read as a PDF.';
             });
     });
 
@@ -294,14 +443,47 @@ export function mountCv(root: HTMLElement): void {
         copyText(frame.contentDocument?.body.innerText ?? '', copy);
     });
 
-    root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-cv-field]').forEach(node => {
-        node.value = data.fields[node.dataset['cvField'] as TextField];
+    const fillFields = (): void => {
+        root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-cv-field]').forEach(node => {
+            node.value = data.fields[node.dataset['cvField'] as TextField];
+        });
+    };
+    fillFields();
+
+    req('#cv-example', root).addEventListener('click', () => {
+        const typed =
+            Object.values(data.fields).some(Boolean) ||
+            [...data.experience, ...data.education, ...data.projects].some(e => Object.values(e).some(Boolean));
+        if (typed && !window.confirm('Replace what you have written with the example?')) return;
+        Object.assign(data, structuredClone(EXAMPLES[data.lang]));
+        fillFields();
+        renderSections();
+        redraw();
     });
-    req<HTMLInputElement>('#cv-qr-url', root).value = data.qrUrl;
+
+    const compact = req<HTMLInputElement>('#cv-compact', root);
+    compact.addEventListener('change', () => {
+        data.compact = compact.checked;
+        redraw();
+    });
+    const font = req<HTMLSelectElement>('#cv-font', root);
+    font.addEventListener('change', () => {
+        data.font = font.value;
+        redraw();
+    });
+    const order = req<HTMLSelectElement>('#cv-order', root);
+    order.addEventListener('change', () => {
+        data.order = order.value === 'experience' ? 'experience' : 'education';
+        redraw();
+    });
     renderSections();
     sync();
 
-    frame.addEventListener('load', draw);
-    frame.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><style>${DOCUMENT_CSS}</style></head><body></body></html>`;
+    frame.addEventListener('load', () => {
+        // Web fonts change the page height when they arrive
+        frame.contentDocument?.fonts.addEventListener('loadingdone', fit);
+        draw();
+    });
+    frame.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${FONT_STYLESHEET}"><style>${DOCUMENT_CSS}</style></head><body></body></html>`;
     new ResizeObserver(fit).observe(wrap);
 }
