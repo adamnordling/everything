@@ -65,13 +65,8 @@
             padding-right: 4px;
             scrollbar-gutter: stable;
             scrollbar-width: thin;
-            scrollbar-color: transparent transparent;
             -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
             mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
-        }
-
-        .sidebar-nav:hover {
-            scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
         }
 
         /* The list is a flex column, which would otherwise squeeze rows instead of scrolling */

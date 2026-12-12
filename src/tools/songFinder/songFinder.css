@@ -289,26 +289,8 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
-        scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
         -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
         mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
-    }
-
-    #sf-results::-webkit-scrollbar {
-        width: 4px;
-    }
-
-    #sf-results::-webkit-scrollbar-track {
-        background: transparent;
-    }
-
-    #sf-results::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.22);
-        border-radius: 999px;
-    }
-
-    #sf-results::-webkit-scrollbar-thumb:hover {
-        background: rgba(255, 255, 255, 0.4);
     }
 
     .sf-songs {

@@ -164,20 +164,6 @@
         min-height: 64px;
         contain: layout;
         scrollbar-width: thin;
-        scrollbar-color: var(--border-bold) transparent;
-    }
-
-    .hourly-strip::-webkit-scrollbar {
-        height: 4px;
-    }
-
-    .hourly-strip::-webkit-scrollbar-track {
-        background: transparent;
-    }
-
-    .hourly-strip::-webkit-scrollbar-thumb {
-        background: var(--border-bold);
-        border-radius: 999px;
     }
 
     .hour-chip {

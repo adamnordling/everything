@@ -43,6 +43,11 @@ const GROUPS: BackupGroup[] = [
     { label: toolName('coding-flashcards'), desc: 'Study progress', keys: ['everything:coding-flashcards:v1'] },
     { label: toolName('random-picker'), desc: 'Saved choices', keys: ['everything:random-picker:v1'] },
     { label: toolName('timer-stopwatch'), desc: 'Timer preferences', keys: ['everything:timer-stopwatch:v1'] },
+    {
+        label: toolName('claude-code-setup'),
+        desc: 'Setup choices',
+        keys: ['everything:claude-code-setup:v1']
+    },
     { label: toolName('text-tools'), desc: 'Tool preferences', keys: ['everything:text-tools:v1'] },
     { label: toolName('linux-optimization'), desc: 'Setup choices', keys: ['everything:linux-optimization:v1'] },
     { label: toolName('phone-optimization'), desc: 'Phone choices', keys: ['everything:phone-optimization:v1'] },

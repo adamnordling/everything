@@ -50,7 +50,6 @@
         margin: 0;
         padding: 0 6px 0 0;
         scrollbar-width: thin;
-        scrollbar-color: var(--border-bold) transparent;
     }
 
     /* Same fade as the telemetry list. Off while a story is open, so its Collapse button stays clear */
@@ -158,7 +157,6 @@
         padding: 0 8px 0 10px;
         border-left: 2px solid var(--border-bold);
         scrollbar-width: thin;
-        scrollbar-color: var(--border-bold) transparent;
     }
 
     .news-summary {

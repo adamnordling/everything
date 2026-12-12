@@ -84,13 +84,22 @@
         outline-offset: 2px;
     }
 
-    /* Slim, translucent scrollbars everywhere; the thumb brightens while hovering the scroll area. */
+    /* Slim scrollbars everywhere. Scroll boxes show theirs on hover or keyboard focus; the page always does. */
     * {
         scrollbar-width: thin;
+        scrollbar-color: transparent transparent;
+    }
+
+    *:hover,
+    *:focus-visible {
+        scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+    }
+
+    :root {
         scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
     }
 
-    *:hover {
+    :root:hover {
         scrollbar-color: rgba(255, 255, 255, 0.34) transparent;
     }
 }

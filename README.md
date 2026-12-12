@@ -208,7 +208,7 @@ Lägg in activate mas windows när du är klar
 
 Remember your computer tool > what app u use? > settings, appdata, all that good stuff
 
-wokrout routine, when how what sexercises preferences
+wokrout routine, when how what sexercises preferences✔️✔️✔️
 
 stpoify youtube api songs similar???✔️
 
