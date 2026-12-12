@@ -122,27 +122,35 @@ Everything | TypeScript, Vite, WebAssembly, Web APIs
 Byggt och driftsatt en webbsvit med över 25 verktyg som körs helt i webbläsaren, skriven i strikt TypeScript utan ramverk. Löst bild- och PDF-konvertering lokalt med WebAssembly, så att filerna aldrig lämnar datorn. Delat upp koden så att varje verktyg laddas först när det används.
 
 System för rörelseanalys | Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum
+2024
 Lett sprintarbetet som Scrum Master och medutvecklat ett fullstacksystem i Angular och Flask som klassificerar träningsövningar från Kinect- och MoveNet-data i realtid. Satt upp versionshantering och CI/CD i GitLab för det agila teamet.
 
 System för visuell analys | Python, Dash, Docker, Machine Learning
+2025
 Byggt en visual analytics-applikation på VAST Challenge-data som kopplar statistisk analys och maskininlärning till interaktiva webbdashboards. Dockeriserat systemet och genomfört en användarstudie.
 
 Kompilatorteknik med ANTLR | Java, ANTLR, ASM, Python
+2024
 Arbetat i ett kursprojekt med de olika stegen i en kompilator i Java: syntaxanalys med ANTLR, AST och typkontroll samt generering av Python-kod och bytekod via ASM.
 
 Parallell sortering och Pearson-korrelation | C++, OpenMP, CUDA
+2025
 Optimerat parallell sortering och Pearson-korrelation i C++ med OpenMP och C++11-trådning. Skrivit CUDA-kernels för GPU-reduktioner som accelererade beräkningarna.
 
 Modelltransformationskedja | EMF, QVTo, Acceleo, Papyrus, Docker
+2024
 Byggt en komplett modelltransformationskedja med EMF-metamodeller, QVTo-transformationer och Acceleo-kodgenerering. Körd i Docker och dokumenterad i en teknisk slutrapport.
 
 Ramverk för data mining | Python
+2024
 Byggt ett utbyggbart data mining-ramverk i Python med egna implementationer av DBSCAN, K-Means, Sammon Mapping, Fast Newman och LOF.
 
 Skrivbordssimulator i Windows 10-stil | TypeScript, JavaScript, WebSockets, Canvas
+2023
 Byggt en fönsterbaserad skrivbordssimulator som ramverksoberoende SPA med drag-and-drop-fönster och realtidschatt via WebSockets. Renderat grafik med HTML5 Canvas 2D och egna Vite-byggplugins.
 
 Egna nätverksservrar | C, TCP, UDP, RFC
+2023
 Implementerat nätverksprotokoll utifrån RFC-specifikationer: en flertrådad HTTP/1.1-webbserver över TCP och en TFTP-server över UDP.
 
 === Courses, Swedish ===

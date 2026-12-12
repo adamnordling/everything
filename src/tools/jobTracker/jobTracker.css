@@ -829,74 +829,37 @@
         gap: 18px;
     }
 
-    .jt-sk-stats {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-        gap: 10px;
-    }
-
-    .jt-sk-stats div {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding: 10px 14px;
-        border: 1px solid var(--border-subtle);
-        border-radius: 8px;
-        background: var(--bg-inner-glass);
-    }
-
-    .jt-sk-stats b {
-        font-size: 1.3rem;
-    }
-
-    .jt-sk-stats span {
-        color: var(--text-muted);
-        font-size: 0.78rem;
-    }
-
-    .jt-close {
-        display: flex;
-        flex-direction: column;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .jt-close li {
-        display: grid;
-        grid-template-columns: minmax(10rem, 1.4fr) 3.5rem minmax(8rem, 2fr);
-        gap: 4px 12px;
-        align-items: center;
-        padding: 8px 0;
+    .jt-company {
+        padding: 10px 0;
         border-bottom: 1px solid var(--border-subtle);
-        font-size: 0.82rem;
     }
 
-    .jt-close-job {
-        display: flex;
-        flex-direction: column;
-        padding: 0;
-        border: 0;
-        background: transparent;
-        color: var(--text-primary);
-        font-family: var(--font-sans);
-        text-align: left;
+    .jt-company > summary {
         cursor: pointer;
     }
 
-    .jt-close-job:hover strong {
-        text-decoration: underline;
-    }
-
-    .jt-close-job small,
-    .jt-close-left {
+    .jt-company > summary small {
+        margin-left: 10px;
         color: var(--text-muted);
         font-size: 0.76rem;
     }
 
-    .jt-close-pct {
-        color: var(--accent-mint);
-        font-weight: 700;
+    .jt-company > :not(summary) {
+        margin-top: 12px;
+    }
+
+    .jt-company-job + .jt-company-job {
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .jt-company-ad p {
+        max-height: 320px;
+        overflow-y: auto;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        white-space: pre-wrap;
     }
 
     .jt-sk-list {
@@ -1139,7 +1102,6 @@
 
         .jt-learn li,
         .jt-learn li.is-pick,
-        .jt-close li,
         .jt-sk-list li {
             grid-template-columns: 1fr;
         }

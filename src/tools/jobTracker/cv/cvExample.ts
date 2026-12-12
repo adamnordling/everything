@@ -62,18 +62,24 @@ export const EXAMPLES: Record<CvLang, Example> = {
                 ),
                 period: '2026'
             },
-            project(
-                'System för rörelseanalys',
-                'Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum',
-                'Lett sprintarbetet som Scrum Master och medutvecklat ett fullstacksystem i Angular och Flask som klassificerar träningsövningar från Kinect- och MoveNet-data i realtid.',
-                'Satt upp versionshantering och CI/CD i GitLab för det agila teamet.'
-            ),
-            project(
-                'System för visuell analys',
-                'Python, Dash, Docker, Machine Learning',
-                'Byggt en visual analytics-applikation på VAST Challenge-data som kopplar statistisk analys och maskininlärning till interaktiva webbdashboards.',
-                'Dockeriserat systemet och genomfört en användarstudie.'
-            )
+            {
+                ...project(
+                    'System för rörelseanalys',
+                    'Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum',
+                    'Lett sprintarbetet som Scrum Master och medutvecklat ett fullstacksystem i Angular och Flask som klassificerar träningsövningar från Kinect- och MoveNet-data i realtid.',
+                    'Satt upp versionshantering och CI/CD i GitLab för det agila teamet.'
+                ),
+                period: '2024'
+            },
+            {
+                ...project(
+                    'System för visuell analys',
+                    'Python, Dash, Docker, Machine Learning',
+                    'Byggt en visual analytics-applikation på VAST Challenge-data som kopplar statistisk analys och maskininlärning till interaktiva webbdashboards.',
+                    'Dockeriserat systemet och genomfört en användarstudie.'
+                ),
+                period: '2025'
+            }
         ]
     },
     en: {
@@ -117,18 +123,24 @@ export const EXAMPLES: Record<CvLang, Example> = {
                 ),
                 period: '2026'
             },
-            project(
-                'Movement Analysis System',
-                'Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum',
-                'Led the sprints as Scrum Master and co-developed a full-stack system in Angular and Flask that classifies physical exercises from Kinect and MoveNet data in real time.',
-                'Set up version control and CI/CD in GitLab for the agile team.'
-            ),
-            project(
-                'Visual Analytics System',
-                'Python, Dash, Docker, Machine Learning',
-                'Built a visual analytics application on VAST Challenge data, connecting statistical analysis and machine learning to interactive web dashboards.',
-                'Containerized it in Docker and ran a user study.'
-            )
+            {
+                ...project(
+                    'Movement Analysis System',
+                    'Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum',
+                    'Led the sprints as Scrum Master and co-developed a full-stack system in Angular and Flask that classifies physical exercises from Kinect and MoveNet data in real time.',
+                    'Set up version control and CI/CD in GitLab for the agile team.'
+                ),
+                period: '2024'
+            },
+            {
+                ...project(
+                    'Visual Analytics System',
+                    'Python, Dash, Docker, Machine Learning',
+                    'Built a visual analytics application on VAST Challenge data, connecting statistical analysis and machine learning to interactive web dashboards.',
+                    'Containerized it in Docker and ran a user study.'
+                ),
+                period: '2025'
+            }
         ]
     }
 };

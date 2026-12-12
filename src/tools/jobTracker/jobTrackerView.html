@@ -11,6 +11,7 @@
             <button type="button" data-tab="find" class="active">Find jobs</button>
             <button type="button" data-tab="mine">My jobs <span id="jt-mine-count"></span></button>
             <button type="button" data-tab="skills">Skills</button>
+            <button type="button" data-tab="companies">Companies</button>
             <button type="button" data-tab="cv">CV &amp; Personal letter</button>
         </div>
     </div>
@@ -122,6 +123,21 @@
     </div>
 
     <div class="jt-pane" data-pane="cv" hidden></div>
+
+    <div class="jt-pane" data-pane="companies" hidden>
+        <section class="card jt-wide" aria-label="The companies behind your jobs">
+            <input
+                type="search"
+                id="jt-co-q"
+                class="handbook-input"
+                spellcheck="false"
+                autocomplete="off"
+                aria-label="Search companies"
+                placeholder="Search by company, place, role or contact person"
+            />
+            <div id="jt-co-out"></div>
+        </section>
+    </div>
 
     <div class="jt-pane" data-pane="skills" hidden>
         <section class="card jt-wide" aria-label="Skills across your jobs">

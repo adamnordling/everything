@@ -13,7 +13,8 @@ import {
     renderPlaces,
     renderSkills,
     renderSuggestions,
-    renderTable
+    renderTable,
+    renderCompanies
 } from './render';
 import { DEFAULT_CITY, DEFAULT_ROLES, searchTerms } from './roles';
 import { SAMPLE_AD } from './sample';
@@ -24,7 +25,7 @@ import template from './jobTrackerView.html?raw';
 const STORAGE_KEY = 'everything:job-tracker:v1';
 const MAX_JOBS = 300;
 
-type Tab = 'find' | 'mine' | 'skills' | 'cv';
+type Tab = 'find' | 'mine' | 'skills' | 'companies' | 'cv';
 
 const blank = (): Job => ({
     id: '',
@@ -130,10 +131,13 @@ export function initJobTracker(view: HTMLElement): void {
     const open = new Set<string>();
     const savedTab = stored['tab'];
     let tab: Tab =
-        savedTab === 'cv' || ((savedTab === 'mine' || savedTab === 'skills') && jobs.length) ? savedTab : 'find';
+        savedTab === 'cv' || ((savedTab === 'mine' || savedTab === 'skills' || savedTab === 'companies') && jobs.length) ? savedTab : 'find';
     let cvPane: ReturnType<typeof mountCv> | null = null;
     const sk: SkillView = { scope: 'active', group: 'all', q: '', missing: false };
     let filter = text(stored['filter']) || 'all';
+    let companyQuery = '';
+    /** Cards you have open, so a redraw leaves them as they were. */
+    const openCompanies = new Set<string>();
 
     let feed: Job[] = [];
     let feedMore = false;
@@ -225,6 +229,11 @@ export function initJobTracker(view: HTMLElement): void {
         if (tab === 'cv') {
             cvPane ??= mountCv(req('[data-pane="cv"]', view));
             cvPane.setJobs(jobs);
+            return;
+        }
+
+        if (tab === 'companies') {
+            req('#jt-co-out', view).innerHTML = renderCompanies(jobs, set, companyQuery, openCompanies);
             return;
         }
 
@@ -401,6 +410,22 @@ export function initJobTracker(view: HTMLElement): void {
         sk.q = (e.target as HTMLInputElement).value;
         draw();
     });
+    req<HTMLInputElement>('#jt-co-q', view).addEventListener('input', e => {
+        companyQuery = (e.target as HTMLInputElement).value;
+        draw();
+    });
+    // "toggle" does not bubble, so it is caught on the way down
+    req('#jt-co-out', view).addEventListener(
+        'toggle',
+        e => {
+            const card = e.target as HTMLDetailsElement;
+            const name = card.dataset['company'];
+            if (!name) return;
+            if (card.open) openCompanies.add(name);
+            else openCompanies.delete(name);
+        },
+        true
+    );
     moreBtn.addEventListener('click', () => void loadFeed(false));
     req('#jt-add-link', view).addEventListener('click', addFromLink);
     linkInput.addEventListener('keydown', e => {
