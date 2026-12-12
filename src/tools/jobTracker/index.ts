@@ -1,10 +1,10 @@
 import { req } from '../../core/dom';
-import { readRecord, writeJson } from '../../core/storage';
-import { adId, browse, fetchAd } from './api';
+import { readJson, readRecord, readText, writeJson, writeText } from '../../core/storage';
+import { MAX_TEXT, adId, browse, fetchAd } from './api';
 import { extractAd } from './extract';
 import './jobTracker.css';
 import { type SkillView, renderCounts, renderDetail, renderFeed, renderPicked, renderPlaces, renderSkills, renderSuggestions, renderTable } from './render';
-import { DEFAULT_CITY, searchTerms } from './roles';
+import { DEFAULT_CITY, DEFAULT_ROLES, searchTerms } from './roles';
 import { SAMPLE_AD } from './sample';
 import { findSkills } from './skills';
 import { STATUSES, type Job, type Status, type Step, today } from './types';
@@ -54,12 +54,15 @@ function revive(raw: unknown): Job | null {
 export function initJobTracker(view: HTMLElement): void {
     view.innerHTML = template;
 
+    // An unreadable save would be overwritten by the next one, so keep a copy of it first
+    const raw = readText(STORAGE_KEY);
+    if (raw && readJson(STORAGE_KEY) === null) writeText(`${STORAGE_KEY}:unreadable`, raw);
     const stored = readRecord(STORAGE_KEY);
     let jobs: Job[] = (Array.isArray(stored['jobs']) ? (stored['jobs'] as unknown[]) : []).map(revive).filter((j): j is Job => j !== null).slice(0, MAX_JOBS);
     const known = list(stored['known']);
     // Older saves kept a single title and place as text
     const profile = {
-        roles: stored['roles'] === undefined ? [text(stored['role'])].filter(Boolean) : list(stored['roles']),
+        roles: stored['roles'] === undefined ? (stored['role'] === undefined ? [...DEFAULT_ROLES] : [text(stored['role'])].filter(Boolean)) : list(stored['roles']),
         cities: stored['cities'] === undefined ? [text(stored['place']) || DEFAULT_CITY] : list(stored['cities'])
     };
     const open = new Set<string>();
@@ -84,7 +87,12 @@ export function initJobTracker(view: HTMLElement): void {
     const moreBtn = req<HTMLButtonElement>('#jt-more-feed', view);
 
     const save = (): void => {
-        writeJson(STORAGE_KEY, { jobs, known, ...profile, tab, filter });
+        const state = { jobs, known, ...profile, tab, filter };
+        if (writeJson(STORAGE_KEY, state)) return;
+        // Storage is full: the original ad texts are the bulky part, and the sections already hold what they said
+        if (writeJson(STORAGE_KEY, { ...state, jobs: jobs.map(j => ({ ...j, text: '' })) })) {
+            say('Browser storage is nearly full, so the original ad texts were left out of the save. Download a backup from the dashboard.', true);
+        } else say('Could not save: browser storage is full or blocked. Download a backup from the dashboard before closing this page.', true);
     };
     const say = (t: string, isError = false): void => {
         msg.textContent = t;
@@ -163,8 +171,8 @@ export function initJobTracker(view: HTMLElement): void {
     /** One search per title and place pair: the API has no "or". */
     const queries = (): string[][] => {
         const places = profile.cities.length ? profile.cities : [''];
-        const titles = profile.roles.length ? profile.roles.map(searchTerms) : [['']];
-        return titles.flatMap(terms => places.map(p => terms.map(t => `${t} ${p}`.trim()))).slice(0, 12);
+        const titles = profile.roles.length ? profile.roles.flatMap(searchTerms) : [['']];
+        return titles.flatMap(terms => places.map(p => terms.map(t => `${t} ${p}`.trim()))).slice(0, 18);
     };
 
     async function loadFeed(reset: boolean): Promise<void> {
@@ -258,7 +266,7 @@ export function initJobTracker(view: HTMLElement): void {
             id: crypto.randomUUID(),
             title: title.trim() || read.title,
             company: company.trim() || read.company,
-            text: body.trim().slice(0, 12000),
+            text: body.trim().slice(0, MAX_TEXT),
             url: /^https?:\/\//i.test(url.trim()) ? url.trim() : ''
         });
         paste.value = '';

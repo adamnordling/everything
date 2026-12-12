@@ -262,16 +262,16 @@ export function initBackup(): void {
             setStatus(msg, true);
             refresh();
         };
-        if (text.length > MAX_BACKUP_BYTES) return fail('That backup is too large (max 5 MB).');
+        if (text.length > MAX_BACKUP_BYTES) { fail('That backup is too large (max 5 MB).'); return; }
 
         let parsed: unknown;
         try {
             parsed = JSON.parse(text);
         } catch (error) {
-            return fail(`This is not valid JSON${error instanceof SyntaxError ? `: ${error.message}` : ''}.`);
+            fail(`This is not valid JSON${error instanceof SyntaxError ? `: ${error.message}` : ''}.`); return;
         }
         if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))
-            return fail('A backup is a JSON object of settings, like the file Export downloads. This is something else.');
+            { fail('A backup is a JSON object of settings, like the file Export downloads. This is something else.'); return; }
 
         const known = new Set(GROUPS.flatMap(g => g.keys));
         const valid: Record<string, string> = {};
@@ -290,7 +290,7 @@ export function initBackup(): void {
         }
 
         if (Object.keys(valid).length === 0)
-            return fail(`No restorable data found${skipped ? `: all ${String(skipped)} entries are unknown or damaged` : ''}.`);
+            { fail(`No restorable data found${skipped ? `: all ${String(skipped)} entries are unknown or damaged` : ''}.`); return; }
 
         loaded = valid;
         fileName.textContent = source;

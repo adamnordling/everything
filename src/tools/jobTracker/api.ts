@@ -4,7 +4,7 @@ import { findSkills } from './skills';
 import { type Job, today } from './types';
 
 const BASE = 'https://jobsearch.api.jobtechdev.se';
-const MAX_TEXT = 12000;
+export const MAX_TEXT = 8000;
 
 type Rec = Record<string, unknown>;
 
