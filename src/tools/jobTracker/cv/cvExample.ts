@@ -42,8 +42,9 @@ export const EXAMPLES: Record<CvLang, Example> = {
             references: '',
             company: 'Exempelbolaget AB',
             role: 'Fullstackutvecklare',
+            recipient: 'Anna Berg',
             greeting: '',
-            body: 'Jag söker tjänsten som fullstackutvecklare eftersom jag vill bygga system som människor använder varje dag, och ta ansvar för dem hela vägen till drift.\n\nUnder utbildningen har jag utvecklat webbapplikationer med Node.js, Express och Angular, med databas, inloggning och realtidschatt. Som Scrum Master planerade jag sprintar och satte upp CI/CD i GitLab för teamet.\n\nI mitt examensarbete byggde jag ett ramverk i Python för att jämföra 5 strategier för dataaugmentering. Det lärde mig att arbeta systematiskt och mäta innan jag drar slutsatser.\n\nJag berättar gärna mer vid ett samtal.',
+            body: 'Ni söker en fullstackutvecklare som vill ta ansvar hela vägen till drift. Det är precis det arbete jag vill göra, och därför söker jag tjänsten hos Exempelbolaget.\n\nFörra sommaren byggde jag en intern rapportvy i Angular som 40 kollegor använder. Jag märkte att samma importfel kom tillbaka vecka efter vecka, skrev tester för de värsta fallen och halverade antalet återkommande fel. Under utbildningen har jag dessutom byggt webbapplikationer med Node.js och MongoDB, och som Scrum Master satte jag upp CI/CD i GitLab så att hela teamet kunde leverera oftare.\n\nExempelbolaget lockar mig eftersom ni bygger verktyg som människor använder i sitt dagliga arbete, och för att ni i annonsen beskriver små team som äger sina tjänster. Där tror jag att min bredd gör nytta: jag kan röra mig mellan gränssnitt, databas och driftsättning, och min bakgrund inom nätverkssäkerhet gör att jag tänker på säkerheten från början.\n\nJag berättar gärna mer i ett samtal om hur jag kan bidra i ert team.',
             closing: ''
         },
         experience: [
@@ -99,10 +100,11 @@ export const EXAMPLES: Record<CvLang, Example> = {
             languages: 'Swedish (native), English (fluent)',
             license: '',
             references: '',
-            company: 'Example Ltd',
+            company: 'Example Inc.',
             role: 'Full-stack developer',
+            recipient: 'Sarah Miller',
             greeting: '',
-            body: 'I am applying for the full-stack developer role because I want to build systems people use every day, and to own them all the way into production.\n\nAt university I built web applications with Node.js, Express and Angular, with a database, sign-in and real-time chat. As Scrum Master I planned the sprints and set up CI/CD in GitLab for the team.\n\nFor my thesis I built a Python framework comparing 5 data augmentation strategies. It taught me to work systematically and to measure before drawing conclusions.\n\nI would be glad to tell you more.',
+            body: 'You are looking for a full-stack developer who wants to own their work all the way into production. That is the work I want to do, and why I am applying to Example Inc.\n\nLast summer I built an internal reporting view in Angular that 40 colleagues now use. I noticed the same import errors coming back week after week, wrote tests for the worst cases and halved the recurring failures. At university I also built web applications with Node.js and MongoDB, and as Scrum Master I set up CI/CD in GitLab so the whole team could ship more often.\n\nExample Inc. appeals to me because you build tools that people rely on in their daily work, and because your ad describes small teams that own their services. I believe my range is useful there: I can move between the interface, the database and deployment, and my background in network security means I think about safety from the start.\n\nI would welcome the chance to talk about how I can contribute to your team.',
             closing: ''
         },
         experience: [

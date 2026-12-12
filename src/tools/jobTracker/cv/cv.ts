@@ -1,4 +1,4 @@
-import { copyText, debounce, el, escapeHtml, req } from '../../../core/dom';
+import { debounce, el, escapeHtml, req } from '../../../core/dom';
 import { readRecord, writeJson } from '../../../core/storage';
 import {
     DOCUMENT_CSS,
@@ -131,7 +131,6 @@ const TEMPLATE = `
                 <option value="sv">Svenska</option>
                 <option value="en">English</option>
             </select>
-            <button type="button" class="btn-action-pill" id="cv-copy">Copy as text</button>
             <button type="button" class="btn-action-primary" id="cv-print">Download PDF</button>
         </div>
     </div>
@@ -194,8 +193,13 @@ const TEMPLATE = `
                 <legend>The letter</legend>
                 ${input('company', 'Company')}
                 ${input('role', 'Role')}
+                ${input('recipient', 'Contact person', 'First name, if the ad gives one')}
                 ${input('greeting', 'Greeting', 'Left empty, a standard one is used')}
                 ${area('body', 'Text, with an empty line between paragraphs', 12, 'Why this company, what you bring, one concrete example, and what you hope happens next.')}
+                <p class="cv-note">
+                    Four short paragraphs, 150 to 400 words: why this job, what you bring with one real example,
+                    why this company, and a next step. Do not repeat the CV.
+                </p>
                 ${input('closing', 'Sign-off', 'Left empty, a standard one is used')}
             </fieldset>
         </div>
@@ -590,12 +594,6 @@ export function mountCv(root: HTMLElement): void {
         frame.contentWindow?.focus();
         frame.contentWindow?.print();
         document.title = previous;
-    });
-
-    const copy = req('#cv-copy', root);
-    copy.addEventListener('click', () => {
-        draw();
-        copyText(frame.contentDocument?.body.innerText ?? '', copy);
     });
 
     const fillFields = (): void => {

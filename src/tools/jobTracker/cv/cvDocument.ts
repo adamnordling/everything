@@ -126,6 +126,7 @@ export const TEXT_FIELDS = [
     'references',
     'company',
     'role',
+    'recipient',
     'greeting',
     'body',
     'closing'
@@ -337,10 +338,15 @@ function letter(data: CvData): string {
     const f = data.fields;
     const date = new Date().toLocaleDateString(h.locale, { day: 'numeric', month: 'long', year: 'numeric' });
     const subject = [f.role, f.company].filter(Boolean).map(escapeHtml).join(', ');
+    const recipient = f.recipient.trim();
+    const to = [recipient, f.company.trim()].filter(Boolean).map(escapeHtml).join('<br>');
+    // A named person is greeted by first name
+    const greeting = recipient ? `${data.lang === 'sv' ? 'Hej' : 'Dear'} ${recipient.split(' ')[0]},` : h.greeting;
     return `<div class="letter">
         <p class="date">${date}</p>
+        ${to ? `<p class="to">${to}</p>` : ''}
         ${subject ? `<p class="subject">${h.application} ${subject}</p>` : ''}
-        <p>${escapeHtml(f.greeting || h.greeting)}</p>
+        <p>${escapeHtml(f.greeting || greeting)}</p>
         ${paragraphs(f.body)}
         <p class="sign">${escapeHtml(f.closing || h.closing)}<br>${escapeHtml(f.name)}</p>
     </div>`;
@@ -363,6 +369,13 @@ export function cvTips(data: CvData, pages: number): string[] {
         check(Boolean(f.company.trim() && f.role.trim()), 'Name the company and the role.');
         const words = count(f.body);
         check(words >= 150 && words <= 400, `The letter is ${words} words; 150 to 400 reads well.`);
+        const body = f.body.toLowerCase();
+        check(!f.company.trim() || body.includes(f.company.trim().split(' ')[0]?.toLowerCase() ?? ''), 'Say the company’s name in the text and why it interests you.');
+        check(/\d/.test(f.body), 'Give one real example with a number in it.');
+        const cliche = /stresstålig|utåtriktad|social och|driven person|hårt arbetande|team ?player|hard.?working|self.?starter|think outside|passionate/i.exec(f.body)?.[0];
+        check(!cliche, `Replace “${cliche ?? ''}” with something you have done that shows it.`);
+        check(/intervju|samtal|träffa|höra av|interview|discuss|meet|talk|hear from|call/i.test(f.body), 'End with a next step, such as a talk or an interview.');
+        check(!/to whom it may concern|till den det berör/i.test(`${f.greeting} ${f.body}`), 'Greet a person or the team, not “to whom it may concern”.');
         check(pages <= 1, `The letter is ${pages} pages; keep it to one.`);
         return tips;
     }
@@ -421,6 +434,7 @@ export const DOCUMENT_CSS = `
     .date { text-align: right; }
     .subject { font-weight: 700; }
     .sign { margin-top: 20px; }
+    .letter .to { margin-bottom: 14px; }
 
     /* Centred templates keep the name in the middle of the page when a photo or code sits beside it */
     .t-classic header, .t-latex header, .t-elegant header { position: relative; justify-content: center; text-align: center; }
