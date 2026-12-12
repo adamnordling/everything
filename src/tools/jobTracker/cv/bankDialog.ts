@@ -36,7 +36,6 @@ export const BANK_DIALOG = `<dialog class="modal-dialog cv-bank" id="cv-bank" ar
         </div>
         <div class="cv-bank-col">
             <p class="cv-note" id="cv-bank-count"></p>
-            <button type="button" class="btn-action-pill" id="cv-bank-translate" hidden>Translate what is missing</button>
             <div id="cv-bank-list"></div>
             <div class="cv-bank-actions">
                 <button type="button" class="btn-action-pill" id="cv-bank-build">Use these on my CV</button>
@@ -51,8 +50,6 @@ export interface BankHooks {
     /** The document's language, preselected for the next paste. */
     lang: () => CvLang;
     changed: () => void;
-    /** Null when you decline to send the text away. */
-    translate: (lines: string[], from: CvLang, to: CvLang) => Promise<string[] | null>;
     /** Puts the imports on the CV and reports what happened. */
     build: () => string;
     /** Sets the profile and education that belong to the default lists. */
@@ -80,7 +77,6 @@ function asText(bank: BankItem[]): string {
 export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks): void {
     const paste = req<HTMLTextAreaElement>('#cv-bank-paste', root);
     const status = req('#cv-bank-status', root);
-    const translate = req<HTMLButtonElement>('#cv-bank-translate', root);
     const opened = new WeakSet<BankItem>();
     const openGroups = new Set<BankKind>();
 
@@ -152,10 +148,6 @@ export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks):
         return box;
     }
 
-    /** Items written in one language only. */
-    const missing = (from: CvLang, to: CvLang): BankItem[] =>
-        bank.filter(i => i.text[from].trim() && !i.text[to].trim());
-
     function group(kind: BankKind): HTMLElement {
         const items = bank.filter(i => i.kind === kind);
         const box = el('details', 'cv-bank-group');
@@ -173,7 +165,6 @@ export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks):
             ? `${bank.length} saved. Press one to change or delete it.`
             : 'Nothing saved yet.';
         for (const id of ['#cv-bank-clear', '#cv-bank-copy', '#cv-bank-build']) req(id, root).hidden = !bank.length;
-        translate.hidden = !missing('sv', 'en').length && !missing('en', 'sv').length;
         req('#cv-bank-list', root).replaceChildren(...KIND_IDS.map(group));
     }
 
@@ -228,42 +219,6 @@ export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks):
         paste.value = '';
         render();
         hooks.changed();
-    });
-
-    translate.addEventListener('click', () => {
-        const run = async (from: CvLang, to: CvLang): Promise<void> => {
-            const items = missing(from, to);
-            if (!items.length) return;
-            const lines = items.flatMap(i => [i.title[from], ...i.text[from].split('\n')]);
-            const out = await hooks.translate(lines, from, to);
-            if (!out) return;
-            let at = 0;
-            for (const item of items) {
-                const count = item.text[from].split('\n').length;
-                // A skill's name is the same in both languages
-                const title = item.kind === 'skill' ? item.title[from] : (out[at] ?? '');
-                const text = out.slice(at + 1, at + 1 + count).join('\n');
-                at += count + 1;
-                // Nothing typed in the meantime is overwritten
-                item.title[to] ||= title;
-                item.text[to] ||= text;
-            }
-        };
-        translate.disabled = true;
-        status.textContent = 'Translating…';
-        void run('sv', 'en')
-            .then(() => run('en', 'sv'))
-            .then(() => {
-                status.textContent = 'Translated by machine, so read it through.';
-            })
-            .catch(() => {
-                status.textContent = 'The translation failed. Try again in a minute.';
-            })
-            .finally(() => {
-                translate.disabled = false;
-                render();
-                hooks.changed();
-            });
     });
 
     render();

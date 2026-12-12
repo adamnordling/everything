@@ -13,8 +13,9 @@ const school = (title: string, org: string, period: string, text: string): Entry
 /** Kept whole for every job: a tailored CV only changes the order within a line. */
 const skills = (lines: string[][]): string => lines.map(([name = '', list = '']) => `${name}: ${list}`).join('\n');
 
-const PROFILE: Record<CvLang, { summary: string; skills: string; education: Entry[] }> = {
+const PROFILE: Record<CvLang, { summary: string; skills: string; languages: string; education: Entry[] }> = {
     sv: {
+        languages: 'Svenska (modersmål), engelska (flytande)',
         skills: skills([
             ['Programmering', 'TypeScript, JavaScript, Python, Java, C++, C, SQL, Bash'],
             ['Webb och backend', 'Node.js, Express, Angular, Flask, REST API, WebSockets, MongoDB, MySQL'],
@@ -41,6 +42,7 @@ const PROFILE: Record<CvLang, { summary: string; skills: string; education: Entr
         ]
     },
     en: {
+        languages: 'Swedish (native), English (fluent)',
         skills: skills([
             ['Programming', 'TypeScript, JavaScript, Python, Java, C++, C, SQL, Bash'],
             ['Web and backend', 'Node.js, Express, Angular, Flask, REST APIs, WebSockets, MongoDB, MySQL'],
@@ -71,6 +73,9 @@ const PROFILE: Record<CvLang, { summary: string; skills: string; education: Entr
 export function applyProfile(data: CvData): void {
     data.fields.summary = PROFILE[data.lang].summary;
     data.fields.skills = PROFILE[data.lang].skills;
+    // A languages line you wrote yourself is left alone
+    const standard = Object.values(PROFILE).some(p => p.languages === data.fields.languages);
+    if (standard || !data.fields.languages) data.fields.languages = PROFILE[data.lang].languages;
     data.education = structuredClone(PROFILE[data.lang].education);
 }
 

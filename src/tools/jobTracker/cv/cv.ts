@@ -24,7 +24,7 @@ import {
 import { EXAMPLES } from './cvExample';
 import { language, parseCheck, readResume, type ParsedField } from './parser';
 import { previewLines, readPdfLines } from './pdfLines';
-import { translateContent, translateLines } from './translate';
+import { translateLines } from './translate';
 import { readBank } from './bank';
 import { BANK_DIALOG, mountBank } from './bankDialog';
 import { buildFromImports, builtFromImports } from './fromImports';
@@ -109,7 +109,7 @@ function load(): CvData {
         const version = rawVersions[lang];
         if (!version) return;
         const content = readContent((version['content'] ?? {}) as Record<string, unknown>);
-        versions[lang] = { content, source: text(version['source']) };
+        versions[lang] = { content };
     });
 
     const letters: CvData['letters'] = {};
@@ -784,107 +784,54 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         req('#cv-status', root).textContent = message;
     };
 
-    /** A draft that was never edited is rebuilt in the new language instead of machine translated. */
+    /**
+     * Nothing is machine translated: each language has its own saved text, and the profile, skills, education and
+     * projects come from your defaults and imports in that language.
+     */
     async function switchLanguage(next: CvLang): Promise<void> {
+        const from = data.lang;
+        if (next === from) return;
         const job = selected();
         const rebuild = job ? untouched(job) : false;
-        const from = data.lang;
         const managed = builtFromImports(data);
         const standard = hasProfile(data);
-        await changeLanguage(next);
-        if (standard && data.lang !== from) applyProfile(data);
-        if (managed && data.lang !== from && buildFromImports(data) !== null) {
-            const other = data.versions[from];
-            if (other) other.source = contentOf(data);
-            fillFields();
-            renderSections();
-            redraw();
+        const example = contentOf(data) === contentOf(EXAMPLES[from]);
+        const { name, email, phone, city, links } = data.fields;
+        data.versions[from] = {
+            content: structuredClone({
+                fields: data.fields,
+                experience: data.experience,
+                education: data.education,
+                projects: data.projects
+            })
+        };
+        data.lang = next;
+
+        const saved = example ? EXAMPLES[next] : data.versions[next]?.content;
+        // Contact details are the same in every language, so the latest ones follow along
+        if (saved) apply(example ? saved : { ...saved, fields: { ...saved.fields, name, email, phone, city, links } });
+        if (standard) applyProfile(data);
+        if (managed) buildFromImports(data);
+        fillFields();
+        renderSections();
+        say(standard && managed ? '' : 'Text you wrote yourself has its own version per language: check it.');
+
+        if (job) {
+            await translateTitle(job);
+            // A saved version may carry the letter for another job
+            if (rebuild || data.fields.company !== job.company.trim()) redraft(job, true);
         }
-        if (job && data.lang !== from && language(job.text) !== data.lang) await translateTitle(job);
-        // A saved version may also carry the letter for another job
-        if (!job || data.lang === from || (!rebuild && data.fields.company === job.company.trim())) return;
-        redraft(job, true);
-        const paired = data.versions[from];
-        if (paired) paired.source = contentOf(data);
-        renderQuestions();
+        sync();
         redraw();
     }
 
-    /** Set once you have agreed, so one visit asks only once. */
-    let cloudAllowed = false;
-    function askCloud(): boolean {
-        cloudAllowed ||= window.confirm(
-            'Your browser has no translator of its own for this (Chrome and Edge on a computer do). Send the text to MyMemory, a free online translation service? Your name and contact details are not sent.'
-        );
-        return cloudAllowed;
-    }
-
+    /** Only the browser's own translator is used; without it the ad's title is quoted as it is. */
     async function translateTitle(job: Job): Promise<void> {
         const answers = answersFor(job);
         const from = language(job.text);
-        if (answers.title || !from) return;
-        const out = await translateLines([job.title], from, data.lang, () => cloudAllowed).catch(() => null);
+        if (answers.title || !from || from === data.lang) return;
+        const out = await translateLines([job.title], from, data.lang);
         answers.title = out?.[0] ?? '';
-    }
-
-    async function changeLanguage(next: CvLang): Promise<void> {
-        const from = data.lang;
-        if (next === from) return;
-        const names = { en: 'English', sv: 'Swedish' };
-        const current = contentOf(data);
-        const mine = structuredClone({
-            fields: data.fields,
-            experience: data.experience,
-            education: data.education,
-            projects: data.projects
-        });
-        data.lang = next;
-
-        if (current === contentOf(EXAMPLES[from])) {
-            apply(EXAMPLES[next]);
-            redraw();
-            return;
-        }
-
-        const saved = data.versions[next];
-        // Saved text is reused unless this side changed and you ask for a new translation
-        const again =
-            saved &&
-            saved.source !== current &&
-            window.confirm(
-                `You changed the ${names[from]} text. Translate it again? This replaces your saved ${names[next]} text. Cancel keeps it.`
-            );
-        if (saved && !again) {
-            data.versions[from] = { content: mine, source: contentOf(saved.content) };
-            apply(saved.content);
-            say(`Showing your saved ${names[next]} text.`);
-            redraw();
-            return;
-        }
-
-        redraw();
-        // Text already written in the chosen language only needs the new headings
-        const written = [
-            data.fields.summary,
-            data.fields.body,
-            ...[...data.experience, ...data.projects].map(e => e.text)
-        ];
-        if (language(written.join(' ')) === next) return;
-        lang.disabled = true;
-        say('Translating…');
-        const translated = await translateContent(mine, from, next, askCloud).catch(() => null);
-        lang.disabled = false;
-
-        if (!translated || contentOf(data) !== current) {
-            // Switching back still returns the text as it was
-            data.versions[from] = { content: mine, source: current };
-            say('Only the headings changed; your text was not translated.');
-            return;
-        }
-        data.versions[from] = { content: mine, source: contentOf(translated) };
-        apply(translated);
-        say(`Translated by machine, so read it through. Your ${names[from]} text is saved: switch back to get it.`);
-        redraw();
     }
 
     req('#cv-print', root).addEventListener('click', () => {
@@ -911,7 +858,6 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             if (job && data.doc === 'letter' && untouched(job)) stale = job;
             redraw();
         },
-        translate: (lines, from, to) => translateLines(lines, from, to, askCloud),
         profile: () => applyProfile(data),
         build: () => {
             const job = selected();

@@ -146,7 +146,6 @@ export interface CvContent {
 /** `source` marks the other language's text this one was last paired with. */
 export interface CvVersion {
     content: CvContent;
-    source: string;
 }
 
 export interface CvData extends CvContent {
