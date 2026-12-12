@@ -179,7 +179,13 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
             (next.kind === 'skill' || next.kind === 'course') && asked(next.e).every(s => covered.has(s));
         if (!repeats && !nothingNew && chosen.length < 4) chosen.push(next);
     }
-    return (chosen.length ? chosen : all.slice(0, 1)).map(({ e, kind }, i) => {
+    // A thin match still gets two examples: the strongest of the rest
+    for (const next of all) {
+        if (chosen.length >= 2) break;
+        const repeats = chosen.some(c => c === next || overlap(c.e.text, next.e.text) > 0.35);
+        if (!repeats) chosen.push(next);
+    }
+    return chosen.map(({ e, kind }, i) => {
         const work = kind === 'work';
         const title = noNotes(e.title);
         const summer = /sommar|summer/i.test(e.title);
@@ -292,6 +298,15 @@ export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answe
         ? 'Jag berättar gärna mer i ett samtal om hur jag kan bidra i ert team.'
         : 'I would welcome the chance to talk about how I can contribute to your team.';
 
+    // Without a matching skill, say what carries over instead
+    const general = sv
+        ? 'Det jag framför allt tar med mig är vanan att ta något från idé till fungerande system och att sätta mig in i nya tekniker när uppgiften kräver det.'
+        : 'What I bring above all is the habit of taking something from idea to working system, and of learning new technology when the task calls for it.';
+    // Replaced by your own answers as soon as you write one
+    const aim = sv
+        ? 'Jag söker en roll där jag får bygga saker som används på riktigt, ta ansvar för dem och lära mig av erfarna kollegor.'
+        : 'I am looking for a role where I can build things that are really used, take responsibility for them and learn from experienced colleagues.';
+
     const stem = stems(company, sv);
     const own = (key: Question['key']): string => finish(answers?.[key] ?? '', stem[key], key);
     return {
@@ -299,7 +314,7 @@ export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answe
         role,
         recipient: job.contactName,
         greeting: '',
-        body: [opening, shown.slice(0, 2).join(' '), shown.slice(2).join(' '), own('extra'), [own('why'), own('role')].filter(Boolean).join(' '), next]
+        body: [opening, have.length ? '' : general, shown.slice(0, 2).join(' '), shown.slice(2).join(' '), own('extra'), [own('why'), own('role')].filter(Boolean).join(' ') || aim, next]
             .filter(Boolean)
             .join('\n\n'),
         closing: ''

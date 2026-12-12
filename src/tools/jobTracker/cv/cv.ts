@@ -515,7 +515,9 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
     /** Answers are kept per language, so a Swedish sentence never lands in an English letter. */
     const answersFor = (job: Job): Answers =>
         (data.answers[`${job.id}:${data.lang}`] ??= { why: '', role: '', extra: '', draft: '', title: '' }) as Answers;
-    const untouched = (job: Job): boolean => !data.fields.body.trim() || data.fields.body === answersFor(job).draft;
+    const untouched = (job: Job): boolean =>
+        !data.fields.body.trim() ||
+        (['sv', 'en'] as const).some(l => data.fields.body === data.answers[`${job.id}:${l}`]?.['draft']);
 
     /** Rebuilds the letter's text. `whole` also resets greeting, contact person and sign-off. */
     function redraft(job: Job, whole = false): void {
@@ -584,6 +586,15 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         else if (!job && !stored) writeLetter({});
         fillFields();
         sync();
+        redraw();
+        if (job) void retitle(job);
+    }
+
+    /** The ad's title may need translating, which is only known a moment later. */
+    async function retitle(job: Job): Promise<void> {
+        await translateTitle(job);
+        if (job !== selected() || !answersFor(job).title || !untouched(job)) return;
+        redraft(job);
         redraw();
     }
 

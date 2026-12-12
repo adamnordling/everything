@@ -13,8 +13,9 @@ const school = (title: string, org: string, period: string, text: string): Entry
 /** Kept whole for every job: a tailored CV only changes the order within a line. */
 const skills = (lines: string[][]): string => lines.map(([name = '', list = '']) => `${name}: ${list}`).join('\n');
 
-export const PROFILE: Record<CvLang, { summary: string; skills: string; languages: string; education: Entry[] }> = {
+export const PROFILE: Record<CvLang, { headline: string; summary: string; skills: string; languages: string; education: Entry[] }> = {
     sv: {
+        headline: 'Mjukvaruutvecklare',
         languages: 'Svenska (modersmål), engelska (flytande)',
         skills: skills([
             ['Programmering', 'TypeScript, JavaScript, Python, Java, C++, C, SQL, Bash'],
@@ -42,6 +43,7 @@ export const PROFILE: Record<CvLang, { summary: string; skills: string; language
         ]
     },
     en: {
+        headline: 'Software developer',
         languages: 'Swedish (native), English (fluent)',
         skills: skills([
             ['Programming', 'TypeScript, JavaScript, Python, Java, C++, C, SQL, Bash'],
@@ -72,6 +74,9 @@ export const PROFILE: Record<CvLang, { summary: string; skills: string; language
 
 export function applyProfile(data: CvData): void {
     data.fields.summary = PROFILE[data.lang].summary;
+    // Replaces an empty headline or one of the defaults, never one you wrote
+    const titles = [...Object.values(PROFILE).map(p => p.headline), 'Fullstackutvecklare', 'Full-stack developer'];
+    if (!data.fields.headline || titles.includes(data.fields.headline)) data.fields.headline = PROFILE[data.lang].headline;
     data.fields.skills = PROFILE[data.lang].skills;
     // A languages line you wrote yourself is left alone
     const standard = Object.values(PROFILE).some(p => p.languages === data.fields.languages);
