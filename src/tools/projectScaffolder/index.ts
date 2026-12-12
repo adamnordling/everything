@@ -56,7 +56,6 @@ export function initProjectScaffolder(stage: HTMLElement): void {
     const optEditorConfig = document.getElementById('ps-opt-editorconfig') as HTMLInputElement | null;
     const optGitAttributes = document.getElementById('ps-opt-gitattributes') as HTMLInputElement | null;
     const optDependabot = document.getElementById('ps-opt-dependabot') as HTMLInputElement | null;
-    const optClaude = document.getElementById('ps-opt-claude') as HTMLInputElement | null;
     const headersToggleWrap = document.getElementById('ps-headers-toggle-wrap');
 
     const fileListStream = document.getElementById('ps-file-list-stream');
@@ -260,7 +259,6 @@ export function initProjectScaffolder(stage: HTMLElement): void {
     if (optEditorConfig) optEditorConfig.checked = state.includeEditorConfig;
     if (optGitAttributes) optGitAttributes.checked = state.includeGitAttributes;
     if (optDependabot) optDependabot.checked = state.includeDependabot;
-    if (optClaude) optClaude.checked = state.includeClaude;
 
     document.querySelectorAll<HTMLInputElement>('#ps-lang-checkboxes input').forEach(cb => {
         cb.checked = state.languages.includes(cb.value as LanguageId);
@@ -407,12 +405,6 @@ export function initProjectScaffolder(stage: HTMLElement): void {
 
     optGitAttributes?.addEventListener('change', () => {
         state.includeGitAttributes = optGitAttributes.checked;
-        persist();
-        renderAll();
-    });
-
-    optClaude?.addEventListener('change', () => {
-        state.includeClaude = optClaude.checked;
         persist();
         renderAll();
     });

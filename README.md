@@ -19,6 +19,7 @@ Everything is split into high-performance, single-purpose workstation modules:
 - Frameless Dashboard: Real-time chronometry (Unix epoch, solar horizon, DST), adaptive timezone converter, hardware telemetry HUD, Swedish calendar with verified name days and red days, live Open-Meteo weather, and tech news (Hacker News, Hugging Face papers, Lemmy) with inline comments.
 - Brain Training: 9-stage daily cognitive and motor circuit training (Zetamac math, UFOV Flash Focus, Dual N-Back, Spatial Grid memory, Stroop inhibition, CNS Reaction PVT, Wordle, Aim Precision, and TypeRacer Pro).
 - Coding Flashcards: Visual flashcards for Vim/Neovim, Chromium shortcuts, Windows hotkeys, Linux terminal commands, CS fundamentals, AppSec, and AI engineering.
+- Claude Code Setup: CLAUDE.md presets, clickable settings.json and an install script for Claude Code.
 - Project Scaffolder: Cross-stack project scaffolder and dual-bundle library generator.
 - Code Comment Remover: Strips, translates and extracts comments and TODOs from code, with a diff of the changes.
 - Image & PDF Converter: 100% local WebAssembly image converter (WebP, AVIF, MozJPEG, PNG OxiPNG, JXL, ICO, SVG trace, and multi-page PDF rendering) with zero server uploads.
@@ -225,3 +226,4 @@ Sen skapa flashcards av det?
 
 IQ test i brain exercise? vad heter det alla gör på intervju?
 i jobb > personlig brev maker?
+make scroll on phone work when scroll to top, cant scroll more up, job tracker atleast

@@ -33,7 +33,6 @@ export interface ScaffolderState {
     includeEditorConfig: boolean;
     includeGitAttributes: boolean;
     includeDependabot: boolean;
-    includeClaude: boolean;
     gitRemote: string;
 }
 

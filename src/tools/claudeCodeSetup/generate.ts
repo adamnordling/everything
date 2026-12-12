@@ -1,0 +1,143 @@
+import combined from './presets/combined.md?raw';
+import karpathy from './presets/karpathy.md?raw';
+import ponytail from './presets/ponytail.md?raw';
+import adhd from './presets/adhd.md?raw';
+import findDocs from './presets/find-docs.md?raw';
+import type { Ctx7Mode } from './options';
+
+export type PresetId = 'combined' | 'karpathy' | 'ponytail' | 'adhd' | 'none';
+
+export interface Preset {
+    id: PresetId;
+    label: string;
+    help: string;
+    sources: [name: string, url: string][];
+    content: string;
+}
+
+const KARPATHY: Preset['sources'][number] = [
+    'andrej-karpathy-skills',
+    'https://github.com/multica-ai/andrej-karpathy-skills/blob/main/CLAUDE.md'
+];
+const PONYTAIL: Preset['sources'][number] = [
+    'ponytail',
+    'https://github.com/DietrichGebert/ponytail/blob/main/AGENTS.md'
+];
+const ADHD: Preset['sources'][number] = [
+    'i-have-adhd',
+    'https://github.com/ayghri/i-have-adhd/blob/main/skills/i-have-adhd/SKILL.md'
+];
+
+export const PRESETS: Preset[] = [
+    {
+        id: 'combined',
+        label: 'All three combined',
+        help: 'Inspired by Karpathy skills, ponytail and i-have-adhd, merged into one file.',
+        sources: [KARPATHY, PONYTAIL, ADHD],
+        content: combined
+    },
+    {
+        id: 'karpathy',
+        label: 'Karpathy',
+        help: 'Think first, keep it simple, change only what you must, verify against a goal.',
+        sources: [KARPATHY],
+        content: karpathy
+    },
+    {
+        id: 'ponytail',
+        label: 'Ponytail',
+        help: 'The lazy senior developer: the best code is the code never written.',
+        sources: [PONYTAIL],
+        content: ponytail
+    },
+    {
+        id: 'adhd',
+        label: 'i-have-adhd',
+        help: 'Output shaped to act on: next action first, numbered steps, no filler.',
+        sources: [ADHD],
+        // The frontmatter belongs to the skill, not to a CLAUDE.md
+        content: adhd.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n\s*/, '')
+    },
+    { id: 'none', label: 'No CLAUDE.md', help: 'Leave your CLAUDE.md as it is.', sources: [], content: '' }
+];
+
+export interface SetupFile {
+    /** Relative to the Claude config folder, `~/.claude`. */
+    path: string;
+    content: string;
+}
+
+export function buildFiles(preset: Preset, settings: string, ctx7: Ctx7Mode): SetupFile[] {
+    const files: SetupFile[] = [];
+    if (preset.content) {
+        const credit =
+            preset.id === 'combined'
+                ? 'Inspired by these MIT-licensed projects'
+                : 'From this MIT-licensed project';
+        const links = preset.sources.map(([name, url]) => `${name}: ${url}`).join('\n     ');
+        files.push({ path: 'CLAUDE.md', content: `<!-- ${credit}:\n     ${links} -->\n\n${preset.content}` });
+    }
+    files.push({ path: 'settings.json', content: settings });
+    if (ctx7 !== 'none') {
+        const skill =
+            ctx7 === 'global'
+                ? findDocs
+                : findDocs
+                      .replace('globally installed ctx7 CLI', 'ctx7 CLI through npx, so nothing is installed')
+                      .replace(/(^|`)ctx7 /gm, '$1npx ctx7@latest ');
+        files.push({ path: 'skills/find-docs/SKILL.md', content: skill });
+    }
+    return files;
+}
+
+const END = 'CLAUDE_SETUP_EOF';
+
+/** A script that writes the files into `~/.claude`, keeping a timestamped copy of anything it replaces. */
+export function buildScript(files: SetupFile[], ctx7: Ctx7Mode, platform: 'bash' | 'powershell'): string {
+    const body = (content: string): string => content.replace(/\r\n/g, '\n').replace(/\n$/, '');
+
+    if (platform === 'powershell') {
+        const lines = [
+            `$ErrorActionPreference = "Stop"`,
+            `$dir = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $HOME ".claude" }`,
+            `$stamp = Get-Date -Format "yyyyMMdd-HHmmss"`,
+            `function Save-File($name, $content) {`,
+            `    $path = Join-Path $dir $name`,
+            `    New-Item -ItemType Directory -Force -Path (Split-Path $path) | Out-Null`,
+            `    if (Test-Path $path) { Copy-Item $path "$path.bak-$stamp" }`,
+            `    [IO.File]::WriteAllText($path, $content + "\`n")`,
+            `    Write-Host "Wrote $path"`,
+            `}`
+        ];
+        if (ctx7 === 'global') lines.push('npm install -g ctx7');
+        // WriteAllText, because Windows PowerShell's Out-File adds a byte order mark
+        for (const f of files) lines.push(`Save-File "${f.path}" @'\n${body(f.content)}\n'@`);
+        if (ctx7 !== 'none') {
+            lines.push(
+                `if (Test-Path (Join-Path $dir "rules/context7.md")) { Write-Warning "Delete $dir/rules/context7.md: the find-docs skill replaces it." }`
+            );
+        }
+        return lines.join('\n');
+    }
+
+    const lines = [
+        `#!/usr/bin/env bash`,
+        `set -euo pipefail`,
+        `dir="\${CLAUDE_CONFIG_DIR:-$HOME/.claude}"`,
+        `stamp="$(date +%Y%m%d-%H%M%S)"`,
+        `save() {`,
+        `    mkdir -p "$(dirname "$dir/$1")"`,
+        `    if [ -f "$dir/$1" ]; then cp "$dir/$1" "$dir/$1.bak-$stamp"; fi`,
+        `    cat > "$dir/$1"`,
+        `    echo "Wrote $dir/$1"`,
+        `}`
+    ];
+    if (ctx7 === 'global') lines.push('npm install -g ctx7');
+    for (const f of files) lines.push(`save "${f.path}" << '${END}'\n${body(f.content)}\n${END}`);
+    if (ctx7 !== 'none') {
+        lines.push(
+            `if [ -f "$dir/rules/context7.md" ]; then echo "Delete $dir/rules/context7.md: the find-docs skill replaces it."; fi`
+        );
+    }
+    return lines.join('\n');
+}

@@ -25,6 +25,7 @@ const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<Mount>> = {
     'comment-remover': () => import('../tools/commentRemover/index').then(m => m.initCommentRemover),
     'project-scaffolder': () => import('../tools/projectScaffolder/index').then(m => m.initProjectScaffolder),
     'coding-flashcards': () => import('../tools/codingFlashcards/index').then(m => m.initCodingFlashcards),
+    'claude-code-setup': () => import('../tools/claudeCodeSetup/index').then(m => m.initClaudeCodeSetup),
     'brain-training': () => import('../tools/brainTraining/index').then(m => m.initBrainTraining),
     'image-pdf-converter': () => import('../tools/imagePdfConverter/index').then(m => m.initImagePdfConverter),
     'hash-calculator': () => import('../tools/hashCalculator/index').then(m => m.initHashCalculator),

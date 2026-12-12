@@ -4,7 +4,6 @@ import { generateBackendFiles } from './generators/backend';
 import { generatePythonFiles } from './generators/python';
 import { generateSystemsFiles } from './generators/systems';
 import { generateDevOpsFiles } from './generators/devops';
-import { generateClaudeFiles } from './generators/claude';
 import { generateJsFiles, jsPm } from './generators/js';
 
 export * from './types';
@@ -28,10 +27,7 @@ export function generateProjectFiles(state: ScaffolderState): GeneratedFile[] {
     // 5. JavaScript / TypeScript (package.json, tsconfig, linter, bundler, tests)
     files.push(...generateJsFiles(state));
 
-    // 6. Claude Code (.claude/CLAUDE.md + settings.json)
-    if (state.includeClaude) files.push(...generateClaudeFiles(state));
-
-    // 7. DevOps, Docker, Git, CI and README (last: the README describes every file above)
+    // 6. DevOps, Docker, Git, CI and README (last: the README describes every file above)
     files.push(...generateDevOpsFiles(state, files));
 
     return files;

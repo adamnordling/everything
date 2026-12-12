@@ -1,0 +1,64 @@
+@layer tools {
+    .ccs-commands,
+    .ccs-options {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 24px;
+    }
+
+    @media (max-width: 700px) {
+        .ccs-commands,
+        .ccs-options {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .ccs-group {
+        margin: 16px 0 8px;
+        padding-top: 10px;
+        border-top: 1px solid var(--line-layout);
+        font-size: 0.82rem;
+    }
+
+    .ccs-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+
+    .ccs-option small,
+    .ccs-help {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 400;
+        color: var(--text-secondary);
+    }
+
+    .ccs-command {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        align-items: flex-start;
+        min-width: 0;
+        font-size: 0.78rem;
+    }
+
+    .ccs-command pre {
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--text-secondary);
+    }
+
+    .ccs-warning {
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+}

@@ -1,0 +1,108 @@
+<div class="handbook-container ps-section-stack">
+    <div class="card ps-nav-card tool-head">
+        <div>
+            <h1>Claude Code Setup</h1>
+            <p class="tool-sub">Pick a CLAUDE.md and your settings, then install them for every project</p>
+        </div>
+    </div>
+
+    <section class="card handbook-hero">
+        <h2 class="ps-title">1. Install Claude Code</h2>
+        <div class="ccs-commands" id="ccs-install"></div>
+    </section>
+
+    <section class="card handbook-hero">
+        <h2 class="ps-title">2. CLAUDE.md</h2>
+        <div class="tool-tabs" id="ccs-presets"></div>
+        <p class="ps-desc" id="ccs-preset-help"></p>
+    </section>
+
+    <section class="card handbook-hero">
+        <div>
+            <h2 class="ps-title">3. Context7 docs lookup</h2>
+            <p class="ps-desc">Current library docs for Claude, through the find-docs skill</p>
+        </div>
+        <div class="tool-tabs" id="ccs-ctx7">
+            <button type="button" class="section-tab-btn" data-ctx7="global">Global install</button>
+            <button type="button" class="section-tab-btn" data-ctx7="npx">npx (no install)</button>
+            <button type="button" class="section-tab-btn" data-ctx7="none">Skip</button>
+        </div>
+        <p class="ps-desc">
+            No need to run <code>ctx7 setup</code>. If you already have, delete
+            <code>~/.claude/rules/context7.md</code>: the skill replaces that rule.
+        </p>
+        <p class="ps-desc ccs-warning" id="ccs-npx-warning" role="status" hidden>
+            npx mode needs npx, so the "Bash(npx *)" block is left out of your settings. Use a global install to keep it.
+        </p>
+    </section>
+
+    <section class="card handbook-hero">
+        <div>
+            <h2 class="ps-title">4. settings.json</h2>
+            <p class="ps-desc">The file cannot hold comments, so each setting is explained here</p>
+        </div>
+        <div class="tool-tabs" id="ccs-profiles"></div>
+        <div class="handbook-profile-selectors" id="ccs-choices"></div>
+        <div id="ccs-toggles"></div>
+    </section>
+
+    <section class="card handbook-bootstrapper-card">
+        <div class="bootstrapper-header">
+            <div>
+                <h2 class="ps-title">5. Install script</h2>
+                <p class="ps-desc">Writes to ~/.claude and keeps a .bak copy of every file it replaces</p>
+            </div>
+            <div class="tool-tabs" id="ccs-platforms">
+                <button type="button" class="section-tab-btn" data-platform="bash">Bash / macOS / Linux</button>
+                <button type="button" class="section-tab-btn" data-platform="powershell">Windows PowerShell</button>
+            </div>
+        </div>
+        <div class="terminal-code-window" style="margin-top: 8px">
+            <div class="terminal-bar">
+                <div class="terminal-badge">
+                    <span class="terminal-dot"></span>
+                    <span class="terminal-title">Install script</span>
+                </div>
+                <button type="button" class="btn-action-pill" id="ccs-copy-script">Copy Script</button>
+            </div>
+            <textarea
+                id="ccs-script"
+                class="terminal-code-area"
+                aria-label="Install script"
+                readonly
+                spellcheck="false"
+            ></textarea>
+        </div>
+    </section>
+
+    <div class="handbook-workbench-layout">
+        <div class="card tree-card">
+            <div class="tree-header"><span class="ps-title">Files</span></div>
+            <div class="file-list-stream" id="ccs-file-list"></div>
+        </div>
+        <div class="card inspector-card">
+            <div class="inspector-header">
+                <span class="active-file-path" id="ccs-file-name"></span>
+                <button type="button" class="btn-action-pill highlight" id="ccs-copy-file">Copy File</button>
+            </div>
+            <textarea
+                id="ccs-file-content"
+                class="file-code-area"
+                aria-label="File preview"
+                readonly
+                spellcheck="false"
+            ></textarea>
+        </div>
+    </div>
+
+    <section class="card handbook-hero">
+        <div>
+            <h2 class="ps-title">Optional add-ons</h2>
+            <p class="ps-desc">
+                Run these inside Claude Code. Each adds the original plugin, so skip the ones your CLAUDE.md already
+                covers.
+            </p>
+        </div>
+        <div class="ccs-commands" id="ccs-addons"></div>
+    </section>
+</div>

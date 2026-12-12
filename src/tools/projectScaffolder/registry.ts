@@ -25,7 +25,6 @@ export function getDefaultState(): ScaffolderState {
         includeEditorConfig: false,
         includeGitAttributes: false,
         includeDependabot: false,
-        includeClaude: false,
         gitRemote: ''
     };
 }

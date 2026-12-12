@@ -429,7 +429,6 @@ function gitignore(state: ScaffolderState, st: Stack): string {
     blocks.push('# Build output\ndist/\nbuild/\nout/');
     if (state.database !== 'none') blocks.push('# Local databases\n*.db\n*.db-journal\n*.sqlite\n*.sqlite3');
     if (state.archetype === 'browser-extension') blocks.push('# Extension packages\n*.crx\n*.xpi\n*.zip');
-    if (state.includeClaude) blocks.push('# Claude Code (personal)\n.claude/settings.local.json\nCLAUDE.local.md');
     blocks.push('# OS & editors\n.DS_Store\nThumbs.db\n.idea/\n*.swp');
     return blocks.join('\n\n');
 }
@@ -647,10 +646,6 @@ ${ciSteps(state, st)}`
     if (state.includeCi)
         sections.push(
             '## Continuous integration\n\n`.github/workflows/ci.yml` installs dependencies and runs the project checks on every push and pull request.'
-        );
-    if (state.includeClaude)
-        sections.push(
-            '## Claude Code\n\nProject guidance lives in `.claude/CLAUDE.md`; permissions in `.claude/settings.json`.'
         );
     if (state.license !== 'none') sections.push(`## License\n\n${state.license}. See \`LICENSE\`.`);
 

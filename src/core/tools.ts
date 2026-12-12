@@ -62,6 +62,17 @@ export const TOOLS = [
         icon: '<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path>'
     },
     {
+        id: 'claude-code-setup',
+        name: 'Claude Code Setup',
+        group: 'Developer & design',
+        keywords: 'claude.md settings.json permissions context7 ctx7 karpathy ponytail adhd skills ai agent',
+        summary:
+            'Sets up Claude Code for all your projects: pick a CLAUDE.md, click together settings.json with every option explained, add the Context7 docs skill and copy one install script.',
+        feature: 'Claude Code CLAUDE.md, settings.json and skill installer',
+        style: 'round',
+        icon: '<polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line>'
+    },
+    {
         id: 'coding-flashcards',
         name: 'Coding Flashcards',
         group: 'Learn & reference',
