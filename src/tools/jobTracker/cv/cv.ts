@@ -27,6 +27,8 @@ import { previewLines, readPdfLines } from './pdfLines';
 import { translateContent, translateLines } from './translate';
 import { readBank } from './bank';
 import { BANK_DIALOG, mountBank } from './bankDialog';
+import { buildFromImports, builtFromImports } from './fromImports';
+import { applyProfile, hasProfile } from './defaults/profile';
 import { checkSpelling } from './spelling';
 import {
     ANSWER_KEYS,
@@ -787,7 +789,17 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const job = selected();
         const rebuild = job ? untouched(job) : false;
         const from = data.lang;
+        const managed = builtFromImports(data);
+        const standard = hasProfile(data);
         await changeLanguage(next);
+        if (standard && data.lang !== from) applyProfile(data);
+        if (managed && data.lang !== from && buildFromImports(data) !== null) {
+            const other = data.versions[from];
+            if (other) other.source = contentOf(data);
+            fillFields();
+            renderSections();
+            redraw();
+        }
         if (job && data.lang !== from && language(job.text) !== data.lang) await translateTitle(job);
         // A saved version may also carry the letter for another job
         if (!job || data.lang === from || (!rebuild && data.fields.company === job.company.trim())) return;
@@ -899,7 +911,19 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             if (job && data.doc === 'letter' && untouched(job)) stale = job;
             redraw();
         },
-        translate: (lines, from, to) => translateLines(lines, from, to, askCloud)
+        translate: (lines, from, to) => translateLines(lines, from, to, askCloud),
+        profile: () => applyProfile(data),
+        build: () => {
+            const job = selected();
+            const rebuild = job ? untouched(job) : false;
+            const projects = buildFromImports(data);
+            if (projects === null) return `Nothing is imported in ${data.lang === 'sv' ? 'Swedish' : 'English'} yet.`;
+            if (job && rebuild) stale = job;
+            fillFields();
+            renderSections();
+            redraw();
+            return `Done: the CV has your skills and ${projects} projects. A selected job picks the best ones.`;
+        }
     });
 
     const fillFields = (): void => {

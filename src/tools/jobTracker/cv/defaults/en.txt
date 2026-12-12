@@ -1,0 +1,293 @@
+=== Skills, English ===
+
+Python:
+Built custom data structures from scratch, including hash sets with rehashing and binary search trees. Automated high-throughput data augmentation loops with Optuna, topological UMAP analysis, and PyArrow Feather serialization. Primary language for data-intensive systems and machine learning.
+
+Java:
+Built desktop database applications with JavaFX and JDBC, plus multi-threaded CPU scheduling emulators. Created compiler frontends with AST transformations and emitted raw Java bytecode using the ASM framework. Enterprise object-oriented engineering.
+
+TypeScript & JavaScript:
+Engineered framework-free web applications and SPAs. Built a window-based desktop interface with drag-and-drop, real-time WebSocket chat, and HTML5 Canvas 2D rendering. Custom Vite build plugins with strict typing.
+
+C++:
+Implemented multi-threaded algorithms using C++11 concurrency and OpenMP directives. Focused on manual memory management, pointer arithmetic, thread synchronization, and neural networks written from scratch. High-performance and concurrent computing.
+
+C:
+Configured hardware registers, timers, and interrupt service routines directly on AVR (ATmega) microcontrollers. Drove LCD displays and programmed a custom TFTP server over UDP using raw C sockets. Embedded systems programming.
+
+CUDA:
+Developed SIMT kernel functions for NVIDIA GPUs. Managed global and shared memory hierarchies, optimized grid and block dimensions, and accelerated parallel reductions and Pearson correlation calculations. Massively parallel GPU computing.
+
+SQL:
+Designed relational schemas, normalization, and complex queries across MySQL, MariaDB, and SQLite. Worked with transaction isolation (ACID), indexing strategies, and database-driven application integration. Relational schema design and relational algebra.
+
+Bash:
+Scripted administrative maintenance, Dockerized service deployment, and system monitoring. Automated project packaging pipelines. Linux server administration and process automation.
+
+Deep Learning:
+Designed, trained, and evaluated neural networks from scratch using TensorFlow and Keras. Built CNNs for image classification and LSTMs and RNNs for time-series data, applying dropout and batch normalization.
+
+Hyperparameter Optimization:
+Engineered Bayesian hyperparameter optimization loops with Optuna. Searched multi-dimensional parameter spaces across 200GB+ trajectory archives.
+
+Computer Vision:
+Co-developed a movement analysis system using Kinect and MoveNet (TensorFlow.js) pose tracking. Classified physical exercises in real time, backed by a Flask API and Angular frontend.
+
+Data Mining:
+Implemented data mining algorithms from scratch in Python: DBSCAN, K-Means, Sammon Mapping, Fast Newman community detection, and Local Outlier Factor anomaly detection.
+
+Manifold Analysis:
+Used UMAP manifold projections to visualize and mathematically prove how data augmentation repairs topological fragmentation in high-dimensional feature spaces, rather than introducing noise.
+
+Backend Architecture:
+Built server-side MVC backends with OAuth authentication, cookie-based session management, input validation, and REST APIs connected to MongoDB Atlas.
+
+Angular:
+Built responsive, component-driven client applications. Managed component lifecycles, dependency injection, client-side routing, and real-time visualization of machine learning data streams.
+
+WebSockets:
+Engineered full-duplex bi-directional communication with the ws protocol. Built real-time multi-user chat with custom JSON payloads, connection recovery, and message broadcasting.
+
+Flask:
+Constructed lightweight, high-speed Python REST microservices to serve machine learning models. Handled payload serialization and exposed predictions to frontend clients.
+
+Web Scraping:
+Built automated web crawlers and scrapers in Node.js. Handled HTTP sessions and logins, parsed HTML trees with Cheerio, and aggregated data across multiple web portals.
+
+Compiler Pipelines:
+Built a complete compiler pipeline using ANTLR. It covers lexical tokenization, syntax parsing, AST construction, symbol tables for scope resolution, static type checking, and Python code generation.
+
+Bytecode & VM Runtime:
+Generated executable Java bytecode programmatically with ASM. Implemented a stack-based virtual machine interpreter for arithmetic, conditionals, and subroutines.
+
+Design Patterns & UML:
+Applied GoF structural and behavioral design patterns and responsibility-driven design (MVC). Reverse-engineered complex Java codebases into formal UML diagrams.
+
+Formal Verification:
+Proved program correctness with Hoare logic and the Dafny verifier. Modeled concurrent timed automata and verified safety and liveness properties with LTL/CTL in UPPAAL.
+
+Wireshark:
+Performed deep packet inspection and traffic flow analysis in Wireshark. Dissected TCP handshakes, TLS, DNS, DHCP, and OSPF/RIP routing, and detected anomalous traffic patterns.
+
+Web Security:
+Conducted hands-on penetration testing in isolated sandboxes. Identified and mitigated OWASP Top 10 flaws, including SQL injection, XSS, CSRF, broken access control, and insecure deserialization.
+
+Cryptography:
+Worked with symmetric block ciphers (AES with Galois Field arithmetic, DES), public-key systems (RSA, ElGamal, Diffie-Hellman), digital signatures, PKI certificate generation, and PGP/GPG encryption. Mathematical and practical cryptography.
+
+Firewalls:
+Configured stateful packet filtering and network defense policies with iptables and nftables. Implemented port forwarding, NAT, network segmentation, and hardening of web infrastructure.
+
+Wireless Security:
+Audited Wi-Fi standards (WEP, WPA2, WPA3) and configured enterprise 802.1X/RADIUS authentication. Set up encrypted VPN tunnels, multi-factor authentication, and mobile hardware encryption.
+
+Docker:
+Containerized fullstack applications, MariaDB/MySQL databases, and Apache2 servers. Composed multi-service environments with Docker Compose, volume mounts, and isolated bridge networks.
+
+CI/CD:
+Constructed CI/CD pipelines in GitLab and GitHub Actions with automated linting, unit tests, Lighthouse CI checks, and production deployment.
+
+Cloudflare:
+Deployed static and serverless architectures on Cloudflare Pages with global edge distribution. Configured CDN caching, HTTP/3, Brotli compression, and Level 2 Content-Security-Policy headers.
+
+Scrum:
+Served as Scrum Master on large team projects. Led sprint planning, daily stand-ups, backlog refinement, velocity tracking, and milestone deliveries using Git and GitLab issue boards.
+
+MongoDB:
+Modeled document-oriented databases with flexible schemas and CRUD operations. Integrated MongoDB Atlas with Node.js and Express using the Mongoose ODM.
+
+PyArrow:
+Eliminated disk I/O bottlenecks in machine learning pipelines by serializing over 200GB of spatial trajectory data in zero-copy Apache Arrow Feather format.
+
+Pandas & NumPy:
+Built high-performance vectorized array operations and matrix math. Cleaned spatial coordinates, aligned time-series, and built robust feature engineering pipelines.
+
+Digital Forensics:
+Extracted forensic evidence in virtual environments (DeterLab), including Windows registry, Prefetch artifacts, browser history, and timeline reconstruction. Documented chain of custody.
+
+Linux:
+Administered daily Unix environments (Ubuntu, Arch/CachyOS, FreeBSD). Configured Apache2 and MariaDB servers, user privileges, systemd services, and storage virtualization.
+
+Sockets:
+Implemented network protocols from RFC specifications. Built multi-threaded HTTP/1.1 web servers over TCP sockets and TFTP file transfer servers over UDP sockets.
+
+=== Projects, English ===
+
+Master's Thesis Trajectory Augmentation | Python, Optuna, UMAP, PyArrow
+Built a framework evaluating five trajectory selection strategies for geospatial data augmentation. Used an automated Optuna HPO loop and UMAP topological analysis across 200GB+ of trajectory data. Handled I/O with the PyArrow Feather format.
+
+Four-Stage Compiler | Java, ANTLR, ASM, Python
+Built a four-stage compiler in Java from scratch. Used ANTLR for parsing and AST construction with symbol tables and type checking, generated Python code and emitted bytecode via ASM.
+
+Model Transformation Pipeline | EMF, QVTo, Acceleo, Papyrus, Docker
+Built an end-to-end model transformation pipeline with EMF metamodels, QVTo transformations and Acceleo code generation. Deployed it in Docker and documented it in a technical final report.
+
+Data Mining Framework | Python
+Built an extensible Python data mining framework with my own implementations of DBSCAN, K-Means, Sammon Mapping, Fast Newman and LOF.
+
+Barcelona Traffic Accident Dashboard | Python, Dash, Pandas, Plotly
+Built an interactive dashboard of Barcelona's 2017 traffic accidents. Used Pandas for data cleaning and Plotly Dash with dynamic filters and parallel coordinates.
+
+Visual Analytics System | Python, Dash, Docker, Machine Learning
+Built a visual analytics application on VAST Challenge data, connecting statistical analysis and machine learning to interactive web dashboards. Containerized it in Docker and ran a user study.
+
+Parallel Sorting and Pearson Correlation | C++, OpenMP, CUDA
+Benchmarked parallel sorting and Pearson correlation in C++ with OpenMP and C++11 concurrency. Wrote CUDA reduction kernels that accelerated the calculations.
+
+Team Carbon Hotel Booking | Java, JavaFX, MySQL, Git
+Developed a hotel booking desktop application as part of a 10-person Scrum team. Built the JavaFX interface with MySQL integration, managed the Git workflow and delivered sprint demos.
+
+Monopoly Game Engine | Java, JUnit, Gradle
+Built a full Monopoly game engine in Java following Google's Java style guide. Applied design patterns and wrote unit tests in JUnit with Gradle builds.
+
+Recipe Inventory Manager | Java
+Built a recipe inventory manager in Java using object-oriented design and UML models.
+
+Word Frequency Analyzer | Python
+Built a word frequency analyzer over 100K sentences, implementing custom HashSets with rehashing and Binary Search Trees.
+
+Windows 10 Desktop Simulator | TypeScript, JavaScript, WebSockets, Canvas
+Built a window-based desktop simulator as a framework-free SPA with drag-and-drop windows and real-time WebSocket chat. Rendered graphics with HTML5 Canvas 2D and wrote custom Vite build plugins.
+
+Web Scraper | Node.js, Cheerio
+Built an automated web scraper in Node.js that handled sessions and logins, parsed HTML with Cheerio and aggregated data from several booking portals.
+
+Snippet CRUD Service | Node.js, Express, MongoDB
+Built a CRUD service with an Express MVC backend, OAuth login and MongoDB Atlas persistence via Mongoose.
+
+GitLab Webhook Dashboard | Node.js, Express, GitLab CI/CD
+Built a production dashboard that receives GitLab webhooks, on an Express backend.
+
+Movement Analysis System | Kinect, MoveNet, TensorFlow.js, Flask, Angular
+Co-developed a movement analysis system that tracks body pose with Kinect and MoveNet to classify exercises in real time. Served predictions through a Flask API to an Angular frontend.
+
+AVR Embedded System | C, AVR, Atmel Studio
+Built embedded C programs for ATmega microcontrollers, configuring timers and interrupts, and wrote a C driver for an LCD display.
+
+Custom Network Servers | C, TCP, UDP, RFC
+Implemented network protocols from RFC specifications: a multi-threaded HTTP/1.1 web server over TCP and a TFTP server over UDP.
+
+Cipher Analysis Project | Wolfram Mathematica
+Implemented and cryptanalyzed cipher algorithms in Wolfram Mathematica, focusing on AES and RSA.
+
+Edge Computing Security Review | IEEE
+Conducted a systematic literature review of 82 primary studies on edge computing security for IoT, classifying threats across sensors, gateways and edge cloud.
+
+Digital Forensics Investigations | DeterLab, Windows Registry, Prefetch
+Completed three forensic investigations in DeterLab, covering evidence triage, timeline reconstruction and intrusion footprint analysis. Analysed Windows registry, Prefetch and browser artifacts.
+
+=== Courses, English ===
+
+Systems Modeling and Simulation:
+Built event-driven, queueing and agent-based simulations in Simulink and Modelica, using Monte Carlo methods to evaluate deterministic and stochastic models.
+
+Code Transformation and Interpretation:
+Built a four-stage compiler in Java with ANTLR, covering parsing, AST construction and Python code generation. Implemented a bytecode interpreter using ASM.
+
+Project in Model-based Development:
+Built an end-to-end model transformation pipeline using EMF, QVTo, Acceleo and Papyrus UML profiles, deployed in Docker.
+
+Formal Methods:
+Proved correctness of recursive algorithms with Hoare logic in Dafny. Modeled timed automata and verified temporal properties with LTL/CTL in UPPAAL.
+
+Selected Topics in Computer Science:
+Wrote a popular-science research blog post and completed peer reviews. Presented state-of-the-art research on self-adaptive systems and HCI in a video defense.
+
+Machine Learning:
+Implemented seven machine learning pipelines in Python with NumPy, Pandas and Scikit-Learn, covering regression, classification, trees, SVMs, clustering and PCA. Evaluated bias-variance tradeoffs in Jupyter notebooks.
+
+Parallel Computing:
+Benchmarked parallel sorting and Pearson correlation in C++ with OpenMP. Wrote CUDA reduction kernels for GPU clusters and defended the code orally.
+
+Project in Data Intensive Systems:
+Built a large-scale data pipeline covering data cleansing, feature engineering, ML model training and scaling, and distributed data services. Delivered 18 agile milestones from ingestion to deployment.
+
+Deep Machine Learning:
+Built CNN classifiers for computer vision and LSTMs for time-series in TensorFlow and Keras. Tuned hyperparameters, evaluated convergence and studied reinforcement learning.
+
+Lean Startup:
+Built and validated an MVP with real users using Lean Canvas and Build-Measure-Learn loops. Ran customer interviews and pitched the business model in seminars.
+
+Information Visualization:
+Built an interactive Plotly Dash dashboard analysing Barcelona's 2017 traffic accidents, using parallel coordinates and dynamic filters.
+
+Data Mining Course:
+Built a modular Python data mining framework with my own implementations of clustering, dimensionality reduction and network algorithms.
+
+Project in Visualization and Data Analysis:
+Built and containerized in Docker a visual analytics application combining statistical analysis and machine learning with interactive dashboards on VAST Challenge data. Ran a formal user study to evaluate it.
+
+Advanced Information Visualization and Applications:
+Built three interactive visual applications combining tree layouts, t-SNE and UMAP projections, and temporal visualizations.
+
+Scientific Methods in Computer Science:
+Wrote and defended a research proposal for my Master's thesis and served as official opponent on a peer's thesis plan.
+
+Master's Thesis in Computer Science:
+Built a framework evaluating five trajectory selection strategies for geospatial data augmentation, using an automated Optuna loop and UMAP analysis across 200GB+ of trajectory data. Wrote a 39-page research manuscript and defended it.
+
+Basic Mathematics for Computer Scientists:
+Studied the mathematical foundations of computing, including logic, functions, complex numbers, number theory, combinatorics and matrices.
+
+Introduction to Programming:
+Built a word frequency analyzer over 100K sentences in Python, implementing my own HashSets with rehashing and Binary Search Trees.
+
+Computer Security:
+Wrote Python encryption scripts and designed a corporate security policy based on ISO/IEC 27002, including risk calculations.
+
+Technical Information and Communication:
+Wrote a full technical research report in LaTeX using IEEE referencing, opposed a peer's report and defended my own in a seminar.
+
+Database Technology:
+Implemented a relational database in MySQL and built a Python application connected to it with mysql-connector-python.
+
+Object-Oriented Programming:
+Built a full Monopoly game engine in Java following Google's Java style guide, and a recipe inventory manager.
+
+Discrete Mathematics:
+Wrote a project report on recurrence relations and cellular automata, including Conway's Game of Life.
+
+Project Course in Computer Science:
+Built the "Team Carbon" hotel booking desktop application in JavaFX and MySQL as part of a 10-person Scrum team, delivering sprint reviews and a video demo.
+
+Computer Technology I:
+Programmed AVR ATmega microcontrollers in assembly and C, building six hardware modules with timers, interrupts and LCD drivers.
+
+Object Oriented Analysis and Design using UML:
+Designed and implemented three Java applications from UML class and sequence models, with GitLab CI/CD pipelines, and defended the architecture orally.
+
+Operating Systems:
+Built two group simulators in Java for CPU scheduling and process synchronization.
+
+Web Technology 1:
+Built and deployed a fully standards-compliant responsive website, and wrote a usability evaluation of a website.
+
+Computer Networks - An Introduction:
+Analysed packets in Wireshark, built a multi-threaded HTTP web server in C and coded an RFC-compliant TFTP server over UDP. Configured routing in GNS3.
+
+Cryptography and Coding Theory:
+Implemented and cryptanalyzed cipher algorithms in Wolfram Mathematica, and worked through the mathematics behind AES, RSA and Hamming codes.
+
+Internet Security:
+Completed four lab reports: TLS configuration, PGP encryption, web penetration testing and iptables firewall filtering.
+
+Systems Administration:
+Installed and hardened a live Linux server, wrote Bash automation scripts and analysed network flows in Wireshark.
+
+Current Topics within Computer Science:
+Wrote a popular science blog post analysing an academic HCI paper, and recorded a video presentation on emerging interactive technologies.
+
+Mobile and Wireless Data Security:
+Completed six lab modules auditing WEP, WPA2 and WPA3, setting up 802.1X/RADIUS authentication and encrypted VPN tunnels, and testing hardware-encrypted USB devices.
+
+Digital Forensics Course:
+Completed three forensic cases in DeterLab, covering target triage, timeline reconstruction and intrusion footprint analysis of Windows registry, Prefetch and browser artifacts.
+
+Web Programming:
+Built six web applications, including a Windows 10 desktop simulator SPA with real-time chat, a web scraper, a CRUD service and a production dashboard for GitLab webhooks.
+
+Web Technology 2:
+Built and deployed interactive client-side applications with DOM manipulation, custom events and asynchronous browser handling.
+
+Degree Project at Bachelor Level:
+Wrote a systematic literature review of 82 primary studies on edge computing security for IoT, classifying threats and defenses, and defended it.

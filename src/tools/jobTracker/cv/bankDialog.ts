@@ -1,6 +1,7 @@
 /** The dialog for experience outside the CV: paste on the left, edit and delete what is saved on the right. */
-import { el, req } from '../../../core/dom';
+import { copyText, el, req } from '../../../core/dom';
 import { addNotes, type BankItem, type BankKind } from './bank';
+import { loadDefaultProfile } from './defaults';
 import type { CvLang } from './cvDocument';
 
 const NAMES: Record<CvLang, string> = { sv: 'Swedish', en: 'English' };
@@ -30,13 +31,18 @@ export const BANK_DIALOG = `<dialog class="modal-dialog cv-bank" id="cv-bank" ar
             </select>
             <textarea class="cv-area" id="cv-bank-paste" rows="12" aria-label="Text to import" placeholder="Java:&#10;Built database-backed desktop systems with JavaFX and JDBC.&#10;&#10;Web applications | Node.js, Express&#10;2022&#10;Built a real-time chat with WebSockets"></textarea>
             <button type="button" class="btn-action-primary" id="cv-bank-import">Import</button>
+            <button type="button" class="btn-action-pill" id="cv-bank-default">Load my default profile</button>
             <p class="cv-note" role="status" id="cv-bank-status"></p>
         </div>
         <div class="cv-bank-col">
             <p class="cv-note" id="cv-bank-count"></p>
             <button type="button" class="btn-action-pill" id="cv-bank-translate" hidden>Translate what is missing</button>
             <div id="cv-bank-list"></div>
-            <button type="button" class="btn-text-link" id="cv-bank-clear">Delete all</button>
+            <div class="cv-bank-actions">
+                <button type="button" class="btn-action-pill" id="cv-bank-build">Use these on my CV</button>
+                <button type="button" class="btn-action-pill" id="cv-bank-copy">Copy all</button>
+                <button type="button" class="btn-text-link" id="cv-bank-clear">Delete all</button>
+            </div>
         </div>
     </div>
 </dialog>`;
@@ -47,6 +53,28 @@ export interface BankHooks {
     changed: () => void;
     /** Null when you decline to send the text away. */
     translate: (lines: string[], from: CvLang, to: CvLang) => Promise<string[] | null>;
+    /** Puts the imports on the CV and reports what happened. */
+    build: () => string;
+    /** Sets the profile and education that belong to the default lists. */
+    profile: () => void;
+}
+
+/** Everything as text in the import format, one language and kind at a time. */
+function asText(bank: BankItem[]): string {
+    return (['sv', 'en'] as const)
+        .flatMap(lang =>
+            KIND_IDS.map(kind => {
+                const entries = bank
+                    .filter(i => i.kind === kind && i.text[lang].trim())
+                    .map(i => {
+                        const head = i.org ? `${i.title[lang]} | ${i.org}` : `${i.title[lang]}:`;
+                        return [head, i.period, i.text[lang]].filter(Boolean).join('\n');
+                    });
+                return entries.length ? `=== ${KINDS[kind]}, ${NAMES[lang]} ===\n\n${entries.join('\n\n')}` : '';
+            })
+        )
+        .filter(Boolean)
+        .join('\n\n');
 }
 
 export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks): void {
@@ -144,13 +172,39 @@ export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks):
         req('#cv-bank-count', root).textContent = bank.length
             ? `${bank.length} saved. Press one to change or delete it.`
             : 'Nothing saved yet.';
-        req('#cv-bank-clear', root).hidden = !bank.length;
+        for (const id of ['#cv-bank-clear', '#cv-bank-copy', '#cv-bank-build']) req(id, root).hidden = !bank.length;
         translate.hidden = !missing('sv', 'en').length && !missing('en', 'sv').length;
         req('#cv-bank-list', root).replaceChildren(...KIND_IDS.map(group));
     }
 
     const language = req<HTMLSelectElement>('#cv-bank-lang', root);
     language.value = hooks.lang();
+
+    const copy = req<HTMLButtonElement>('#cv-bank-copy', root);
+    copy.addEventListener('click', () => {
+        copyText(asText(bank), copy);
+    });
+    const WARNING = 'The CV’s skills and projects are rewritten, and the example’s job and grades are removed.';
+    const PROFILE_WARNING = 'The profile and education texts are replaced too.';
+    req('#cv-bank-build', root).addEventListener('click', () => {
+        if (window.confirm(`Put your imports on the CV? ${WARNING}`)) status.textContent = hooks.build();
+    });
+
+    req('#cv-bank-default', root).addEventListener('click', () => {
+        if (!window.confirm(`Replace everything saved here with your default profile? ${WARNING} ${PROFILE_WARNING}`)) return;
+        void loadDefaultProfile()
+            .then(items => {
+                // Replaced in place: the editor saves this same list
+                bank.splice(0, bank.length, ...items);
+                render();
+                hooks.profile();
+                status.textContent = hooks.build();
+                hooks.changed();
+            })
+            .catch(() => {
+                status.textContent = 'The default profile could not be read.';
+            });
+    });
 
     req('#cv-bank-clear', root).addEventListener('click', () => {
         if (!window.confirm(`Delete all ${bank.length} saved entries? This cannot be undone.`)) return;

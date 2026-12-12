@@ -5,6 +5,7 @@
 import { findSkills, isSoft } from '../skills';
 import type { Job } from '../types';
 import { notesFor, type BankKind, type Note } from './bank';
+import { bulleted } from './fromImports';
 import type { CvData, CvLang, Entry, TextField } from './cvDocument';
 
 export const LETTER_KEYS = [
@@ -47,7 +48,9 @@ const allNotes = (cv: CvData): Note[] => [...notesFor(cv.bank, 'sv'), ...notesFo
 
 export function matchSkills(job: Job, cv: CvData): SkillMatch {
     const f = cv.fields;
-    const entries = [...cv.experience, ...cv.education, ...cv.projects, ...allNotes(cv).map(n => n.e)];
+    const notes = allNotes(cv);
+    // Imports replace the CV's project list
+    const entries = [...cv.experience, ...cv.education, ...(notes.length ? [] : cv.projects), ...notes.map(n => n.e)];
     // Headline and profile are left out: they often name what you want to learn, which the letter must not claim
     const own = [f.skills, ...entries.map(e => `${e.title} ${e.org} ${e.text}`)].join('\n');
     const mine = new Set(findSkills(own).map(s => s.toLowerCase()));
@@ -79,7 +82,11 @@ const capital = (value: string): string => value.charAt(0).toUpperCase() + value
 function action(bullet: string, lang: CvLang): { verb: string; rest: string; har: string } | null {
     const [verb = '', ...rest] = bullet.split(' ');
     // "Skapat", "Byggt": Swedish notes often leave out the "har" in front
-    const supine = lang === 'sv' && /^(?!resultat$)(\p{L}+(at|it)|byggt|gjort|lagt|satt)$/iu.test(verb);
+    const supine =
+        lang === 'sv' &&
+        /^(?!resultat$)((med)?\p{L}+(at|it)|byggt|gjort|lagt|satt|lett|styrt|kört|driftsatt|använt|utfört|genomfört)$/iu.test(
+            verb
+        );
     const past =
         lang === 'sv'
             ? /^(\p{L}+(de|te)|skrev|höll|tog|gav|drog|fick|drev)$/iu
@@ -114,25 +121,28 @@ const WEIGHT: Record<Kind, number> = { work: 3, project: 2, skill: 1, course: 0 
 
 const sameTitle = (a: string, b: string): boolean => noNotes(a).toLowerCase() === noNotes(b).toLowerCase();
 
-/** CV entries and your notes as one pool; a note about something already on the CV adds its lines to it. */
-function candidates(cv: CvData, lang: CvLang): { e: Entry; kind: Kind }[] {
-    const pool: { e: Entry; kind: Kind }[] = [
-        ...cv.experience.map(e => ({ e, kind: 'work' as const })),
-        ...cv.projects.map(e => ({ e, kind: 'project' as const }))
-    ];
-    for (const note of notesFor(cv.bank, lang)) {
-        const same = pool.find(x => sameTitle(x.e.title, note.e.title));
-        if (same)
-            same.e = {
-                ...same.e,
-                text: [...new Set([...same.e.text.split('\n'), ...note.e.text.split('\n')])].join('\n')
-            };
-        else pool.push({ e: note.e, kind: note.kind });
-    }
-    return pool;
+/**
+ * The projects, skills and courses to choose from. Once you have imported any, they replace the CV's own project
+ * list; a project on both keeps the CV's wording, since that is the one you edit.
+ */
+function sources(cv: CvData, lang: CvLang): { e: Entry; kind: Kind }[] {
+    const notes = notesFor(cv.bank, lang);
+    if (!notes.length) return cv.projects.map(e => ({ e, kind: 'project' as const }));
+    return notes.map(({ e, kind }) => ({
+        e: (kind === 'project' && cv.projects.find(p => sameTitle(p.title, e.title))) || e,
+        kind
+    }));
 }
 
-/** Up to two things that show what the ad asks for; without a match, only the strongest one. */
+/** Words shared by two texts, as a share of the shorter one: a course often retells a project. */
+function overlap(a: string, b: string): number {
+    const words = (value: string): Set<string> => new Set(value.toLowerCase().match(/[\p{L}\d+#-]{5,}/gu));
+    const [one, two] = [words(a), words(b)];
+    const shared = [...one].filter(w => two.has(w)).length;
+    return shared / (Math.min(one.size, two.size) || 1);
+}
+
+/** Up to four things that show what the ad asks for; without a match, only the strongest one. */
 function examples(cv: CvData, have: string[], lang: CvLang): string[] {
     const sv = lang === 'sv';
     const wanted = new Set(have);
@@ -149,13 +159,27 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
                     .trim()
             )
             .filter(Boolean);
-    const all = candidates(cv, lang)
+    const all = [...cv.experience.map(e => ({ e, kind: 'work' as Kind })), ...sources(cv, lang)]
         .filter(x => x.e.text.trim() && (x.kind !== 'skill' || sentences(x.e.text).some(l => action(l, lang))))
         .sort((a, b) => score(b.e) - score(a.e) || WEIGHT[b.kind] - WEIGHT[a.kind]);
     const relevant = all.filter(x => matches(`${x.e.title} ${x.e.org} ${x.e.text}`) > 0);
 
     const named = new Set<string>();
-    return (relevant.length ? relevant.slice(0, 2) : all.slice(0, 1)).map(({ e, kind }) => {
+    // The same work told twice is picked once
+    const chosen: typeof relevant = [];
+    for (const next of relevant) {
+        const repeats = chosen.some(
+            c =>
+                overlap(c.e.text, next.e.text) > 0.35 ||
+                [c, next].every(x => /examensarbete|thesis/i.test(x.e.title))
+        );
+        const asked = (e: Entry): string[] => findSkills(`${e.title} ${e.org} ${e.text}`).filter(s => wanted.has(s));
+        const covered = new Set(chosen.flatMap(c => asked(c.e)));
+        const nothingNew =
+            (next.kind === 'skill' || next.kind === 'course') && asked(next.e).every(s => covered.has(s));
+        if (!repeats && !nothingNew && chosen.length < 4) chosen.push(next);
+    }
+    return (chosen.length ? chosen : all.slice(0, 1)).map(({ e, kind }, i) => {
         const work = kind === 'work';
         const title = noNotes(e.title);
         const summer = /sommar|summer/i.test(e.title);
@@ -177,31 +201,42 @@ function examples(cv: CvData, have: string[], lang: CvLang): string[] {
                 : `in the project ${title}`;
         const lines = byScore(sentences(e.text), matches);
         // Notes often open with a description; the first thing you did reads better
-        const first = (kind === 'skill' || kind === 'course' ? lines.find(l => action(l, lang)) : undefined) ?? lines[0] ?? '';
+        const first = lines.find(l => action(l, lang)) ?? lines[0] ?? '';
         // Each skill is pointed out once
         const used = findSkills(`${e.title} ${e.org} ${e.text}`)
             .filter(skill => wanted.has(skill) && !named.has(skill))
             .slice(0, 2);
         used.forEach(skill => named.add(skill));
-        const skills = list(used, sv ? 'och' : 'and');
+        // Not announced first when the sentence itself names it
+        const said = new Set(findSkills(first));
+        const skills = list(
+            used.filter(skill => !said.has(skill)),
+            sv ? 'och' : 'and'
+        );
 
         const done = action(first, lang);
         if (kind === 'skill' && done) {
             named.add(e.title);
             const rest = noNotes(done.rest);
             return sv
-                ? `Med ${e.title} ${done.har ? 'har jag' : `${done.verb} jag`} bland annat ${done.har ? `${done.verb} ` : ''}${rest}.`
+                ? `Inom ${e.title} ${done.har ? 'har jag' : `${done.verb} jag`} bland annat ${done.har ? `${done.verb} ` : ''}${rest}.`
                 : `With ${e.title}, I ${done.verb} ${rest}.`;
         }
         if (!done) return `${capital(where)}: ${first}.`;
+        const { verb, rest, har } = done;
         if (sv) {
-            return skills
-                ? `${skills} använde jag ${where}, där jag ${done.verb} ${done.rest}.`
-                : `${capital(where)} ${done.har ? `har jag ${done.verb}` : `${done.verb} jag`} ${done.rest}.`;
+            const v2 = har ? `har jag ${verb}` : `${verb} jag`;
+            if (i === 2 && skills) return `${capital(where)} fick jag arbeta med ${skills} när jag ${har}${verb} ${rest}.`;
+            if (i === 3) return `Till sist ${v2} ${rest} ${where}.`;
+            return skills && i !== 1
+                ? `${skills} använde jag ${where}, där jag ${har}${verb} ${rest}.`
+                : `${capital(where)} ${v2} ${rest}.`;
         }
-        return skills
-            ? `I used ${skills} ${where}, where I ${done.verb} ${done.rest}.`
-            : `${capital(where)}, I ${done.verb} ${done.rest}.`;
+        if (i === 2 && skills) return `${capital(where)} I worked with ${skills} when I ${verb} ${rest}.`;
+        if (i === 3) return `I also ${verb} ${rest} ${where}.`;
+        return skills && i !== 1
+            ? `I used ${skills} ${where}, where I ${verb} ${rest}.`
+            : `${capital(where)}, I ${verb} ${rest}.`;
     });
 }
 
@@ -221,12 +256,16 @@ export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answe
     const { have } = matchSkills(job, cv);
     const skills = list(have.slice(0, 4), sv ? 'och' : 'and');
     // The ad's title, translated when the letter is in the other language
-    const role = (answers?.title || job.title).trim();
+    const brand = (job.company.trim().split(/\s+/)[0] ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const titled = (answers?.title || job.title).trim();
+    const role = brand
+        ? titled.replace(new RegExp(`\\s*(\\s(till|hos|åt|at|to)\\s|[-–|,@])\\s*${brand}.*$`, 'i'), '') || titled
+        : titled;
     const company = job.company.trim() || (sv ? '[företaget]' : '[the company]');
     const shown = examples(cv, have, lang);
 
     // A short title reads well inside a sentence; a long one is quoted as it is
-    const short = role.length <= 45 && !/[,|–(]/.test(role);
+    const short = role.length <= 45 && !/[,|–(/]/.test(role);
     const wanted = short
         ? sv
             ? `en ${lower(role)}`
@@ -243,8 +282,8 @@ export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answe
     else if (skills) brings = sv ? `Jag har arbetat med ${asked}.` : `I have worked with ${asked}.`;
     const opening = [
         sv
-            ? `Ni söker ${wanted}, och det är en roll jag gärna vill ha.`
-            : `You are looking for ${wanted}, and it is a role I would very much like.`,
+            ? `Ni söker ${wanted}, och jag vill gärna ta den rollen hos ${company}.`
+            : `You are looking for ${wanted}, and I would very much like to take on that role at ${company}.`,
         brings
     ]
         .filter(Boolean)
@@ -260,7 +299,7 @@ export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answe
         role,
         recipient: job.contactName,
         greeting: '',
-        body: [opening, shown.join(' '), own('extra'), [own('why'), own('role')].filter(Boolean).join(' '), next]
+        body: [opening, shown.slice(0, 2).join(' '), shown.slice(2).join(' '), own('extra'), [own('why'), own('role')].filter(Boolean).join(' '), next]
             .filter(Boolean)
             .join('\n\n'),
         closing: ''
@@ -344,18 +383,20 @@ export function tailorCv(job: Job, data: CvData): TailoredCv {
     const experience = data.experience.map(bullets);
     const whole = (e: Entry): number => score(`${e.title} ${e.org} ${e.text}`);
     const notes = notesFor(data.bank, data.lang);
-    const onCv = [...data.experience, ...data.projects];
-    // The best of the CV's and your imported projects: at least four places, never fewer than the CV already uses.
-    // Ties keep the CV's own first.
-    const imported = notes
-        .filter(n => n.kind === 'project' && whole(n.e) > 0 && !onCv.some(e => sameTitle(e.title, n.e.title)))
-        .map(n => ({ ...n.e, text: n.e.text.split(/(?<=[.!?])\s+|\n/).join('\n') }));
-    const picked = byScore([...data.projects, ...imported], whole).slice(0, Math.max(4, data.projects.length));
-    const projects = picked.map(bullets);
-    imported.filter(e => picked.includes(e)).forEach(e => changes.push(`“${e.title}” added from your imports`));
+    // The four that fit the job best; equal ones keep your order
+    const pool = notes.filter(n => n.kind === 'project').map(n => bulleted(n.e));
+    const own = (title: string): Entry | undefined => data.projects.find(p => sameTitle(p.title, title));
+    const picked = pool.length
+        ? byScore(
+              pool.map(e => own(e.title) ?? e),
+              whole
+          ).slice(0, 4)
+        : data.projects;
+    const projects = byScore(pool.length ? picked : picked.map(bullets), whole);
+    picked.filter(e => !own(e.title)).forEach(e => changes.push(`“${e.title}” added from your imports`));
     data.projects
-        .filter(e => !picked.includes(e))
-        .forEach(e => changes.push(`“${e.title}” left out, others match the ad better`));
+        .filter(p => !picked.some(e => sameTitle(e.title, p.title)))
+        .forEach(e => changes.push(`“${e.title}” left out`));
     if (projects[0] && projects[0].title !== data.projects[0]?.title)
         changes.push(`“${projects[0].title}” is first among projects`);
 
@@ -375,7 +416,10 @@ export function tailorCv(job: Job, data: CvData): TailoredCv {
         s => asked.has(s.toLowerCase()) && !listed.has(s)
     );
     if (forgotten.length) {
-        lines.push(`${data.lang === 'sv' ? 'Övrigt' : 'Also'}: ${forgotten.join(', ')}`);
+        const label = data.lang === 'sv' ? 'Övrigt' : 'Other';
+        const other = lines.findIndex(line => line.startsWith(`${label}:`));
+        if (other < 0) lines.push(`${label}: ${forgotten.join(', ')}`);
+        else lines[other] = `${lines[other] ?? ''}, ${forgotten.join(', ')}`;
         changes.push(`added from your notes: ${forgotten.join(', ')}`);
     }
     const skills = byScore(lines, score).join('\n');

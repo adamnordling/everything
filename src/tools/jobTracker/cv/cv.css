@@ -351,6 +351,13 @@
         display: none;
     }
 
+    .cv-bank-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
     .cv-order {
         font-size: 0.8rem;
     }
