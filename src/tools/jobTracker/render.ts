@@ -128,7 +128,7 @@ export function renderFeed(jobs: Job[], selected: string, saved: Set<string>, kn
                     ${job.posted ? `<span>Posted ${esc(shortDate(job.posted))}</span>` : ''}
                     ${left !== null ? `<span class="${left >= 0 && left <= 5 ? 'is-soon' : ''}">${left < 0 ? 'Closed' : `${String(left)}d left`}</span>` : ''}
                     ${job.workplace ? `<span>${esc(job.workplace)}</span>` : ''}
-                    ${travelOf(job).short ? `<span class="is-road">${esc(travelOf(job).short)}</span>` : ''}
+                    ${travelOf(job).short ? `<span class="${travelOf(job).level === 'none' ? 'is-desk' : 'is-road'}">${esc(travelOf(job).short)}</span>` : ''}
                     ${match.pct !== null && known.size ? `<span>${String(match.pct)}% match</span>` : ''}
                 </span>
             </button></li>`;
@@ -265,7 +265,7 @@ export function renderDetail(job: Job, known: Set<string>, saved: boolean, sameC
         ${saved ? tracking(job) : '<div class="jt-save"><button type="button" class="btn-action-primary" id="jt-save">Save to My jobs</button><span class="jt-note">Then you can track whether you applied, got an interview and so on.</span></div>'}
 
         <dl class="jt-facts">
-            ${fact('Driving & travel', road.why.length ? `${road.label}: ${road.why.join(', ')}` : road.label)}
+            ${fact('Office or driving', road.why.length ? `${road.label}: ${road.why.join(', ')}` : road.label)}
             ${fact('Pay', job.pay)}${fact('Experience', job.experience)}${fact('Education', job.education)}
             ${fact('Languages', job.languages.join(', '))}${fact('Licence', job.licence)}${fact('Posted', job.posted)}${fact('Contact', job.contact)}
         </dl>

@@ -1,4 +1,4 @@
-// How much of a job is spent driving or away from the office, read from the ad's own words.
+// Whether a job keeps you in one office or has you driving and travelling, read from the ad's own words.
 import type { Job } from './types';
 
 export interface Travel {
@@ -35,8 +35,13 @@ const SIGNALS: Array<[RegExp, number, string]> = [
     ]
 ];
 
+/** The ad's words for working in one place, or from home. */
 const DESK =
-    /på kontoret|kontorsarbete|kontorsmiljö|office-based|at our office|distansarbete|remote|hemarbete|work from home/i;
+    /på kontoret|vårt kontor|våra kontor|kontorsarbete|kontorsmiljö|kontorstjänst|office-based|(?:at|in) (?:our|the) office|distansarbete|hybrid|remote|hemarbete|work from home/i;
+
+/** Titles that are desk work unless the ad says otherwise. */
+const DESK_TITLE =
+    /utvecklare|programmerare|systemingenjör|mjukvaru|developer|software|data (?:engineer|scientist|analyst)|analytiker|administratör|ekonom|designer/i;
 
 export function travelOf(job: Job): Travel {
     const duties = [...job.duties, ...job.requirements].join('\n');
@@ -67,6 +72,11 @@ export function travelOf(job: Job): Travel {
 
     if (score >= 4) return { level: 'much', label: 'Lots of driving or travel', short: 'Lots of driving', why };
     if (score >= 2) return { level: 'some', label: 'Some driving or travel', short: 'Some driving', why };
-    if (DESK.test(all)) why.push('Office or remote work');
+    const said = DESK.test(all) || Boolean(job.workplace);
+    if (said || (!why.length && DESK_TITLE.test(job.title))) {
+        why.push(said ? 'The ad describes office, hybrid or remote work' : 'Going by the title; the ad does not say');
+        const label = said ? 'Office job' : 'Likely an office job';
+        return { level: 'none', label, short: said ? 'Office' : 'Likely office', why };
+    }
     return { level: 'none', label: 'No driving or travel mentioned', short: '', why };
 }
