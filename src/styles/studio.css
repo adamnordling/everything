@@ -525,3 +525,12 @@
         backdrop-filter: none;
     }
 }
+
+@layer overrides {
+    /* A finger that reaches the end of one of these boxes keeps scrolling the page, or a tall box traps it */
+    @media (pointer: coarse) {
+        :is(.jt-list, .sf-seeds, #sf-results, .fv-pane-body, .fg-files, .sc-table-wrap, .tt-diff, .ts-laps) {
+            overscroll-behavior: auto;
+        }
+    }
+}
