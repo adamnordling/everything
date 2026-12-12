@@ -192,14 +192,27 @@ function parseInsertedDeadlines(raw: string): Deadline[] {
     return out;
 }
 
+const ROUTINE_KEY = 'everything:routines:v1';
+
+/** Titles from a plain list, or from the backup-shaped JSON that Copy makes. */
 function parseInsertedRoutine(raw: string): string[] {
     const trimmed = raw.trim();
     if (!trimmed) return [];
-    if (trimmed.startsWith('[')) {
+    if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
         try {
-            const parsed: unknown = JSON.parse(trimmed);
+            let parsed: unknown = JSON.parse(trimmed);
+            if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+                const stored = (parsed as Record<string, unknown>)[ROUTINE_KEY];
+                parsed = typeof stored === 'string' ? (JSON.parse(stored) as unknown) : null;
+            }
             if (Array.isArray(parsed)) {
-                return parsed.map(item => (typeof item === 'string' ? item.trim() : '')).filter(Boolean);
+                return (parsed as unknown[])
+                    .map(item => {
+                        const title =
+                            typeof item === 'object' && item !== null ? (item as Record<string, unknown>)['title'] : item;
+                        return typeof title === 'string' ? title.trim() : '';
+                    })
+                    .filter(Boolean);
             }
         } catch {
             // Fallback to line splitting below
@@ -489,12 +502,12 @@ export function initTasks(
     const insertReplaceBtn = document.getElementById('routine-insert-replace-btn');
     const insertCancelBtn = document.getElementById('routine-insert-cancel-btn');
 
-    let habits = (readList('everything:routines:v1') as RoutineHabit[])
+    let habits = (readList(ROUTINE_KEY) as RoutineHabit[])
         .filter(h => typeof h.title === 'string')
         .map(h => ({ ...h, history: { ...h.history } }));
 
     const persistHabits = (): void => {
-        writeJson('everything:routines:v1', habits);
+        writeJson(ROUTINE_KEY, habits);
         if (onDataChanged) onDataChanged();
     };
 
@@ -754,8 +767,8 @@ export function initTasks(
 
     copyRoutineBtn?.addEventListener('click', (): void => {
         if (habits.length === 0) return;
-        const arrText = JSON.stringify(habits.map(h => h.title));
-        copyText(arrText, copyRoutineBtn);
+        // The shape of a backup file, so it restores through Import data with its history
+        copyText(JSON.stringify({ [ROUTINE_KEY]: JSON.stringify(habits) }), copyRoutineBtn);
     });
 
     insertToggleBtn?.addEventListener('click', (): void => {

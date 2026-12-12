@@ -205,10 +205,6 @@ Spara collapse elr inte på windows i localstorage
 Lägg in activate mas windows när du är klar
 
 ....
-Prettier/eslint för css? 12px grejen? Beavercheck? Bättre sidor än beavercheck?✔️✔️
-Kolla ihaveadhd claude MD, Fixa din claude md✔️✔️
-Ctx7 npx vs find docs?✔️✔️
-Import json ska funka med copy paste, dynamic ska funka för vissa bara sen inte röra andra men kan ha errors med!
 
 Remember your computer tool > what app u use? > settings, appdata, all that good stuff
 
@@ -221,12 +217,12 @@ tv optimization✔️✔️
 
 dart spel lol dart calc
 snake? dumm aspel?
-Gör en som kan ta jobbsökande, tar upp all information och vad man hör och vad man jobbar och vad man allting sen gör det till visande excel
-Sen skapa flashcards av det?
+
+Sen skapa flashcards av det jobbsökande skills?
 
 IQ test i brain exercise? vad heter det alla gör på intervju?
-i jobb > personlig brev maker?
-make scroll on phone work when scroll to top, cant scroll more up, job tracker atleast
+i jobb > personlig brev maker?✔️✔️✔️✔️
+make scroll on phone work when scroll to top, cant scroll more up, job tracker atleast✔️✔️
 
 github summary? lines of code?
 
@@ -235,7 +231,6 @@ imrpvoe all guides for every guide, especially zetamac and logic. we need those 
 logic, isnt more matricer more popular? is this number shit really done? and the other quetsions? doesnt other matricer logic test exist? mensa tests?
 does sprint never end? shouldnt it be a speedrun instead and total questions? simulation of real tests
 
-i frmatiden
-'
+hitta korrekta testen som körs i intervjuer o sånt.
 
 ta alla dina experinces från portfolio till import på personlig brev? testa✔️✔️✔️

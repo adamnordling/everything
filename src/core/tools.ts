@@ -57,7 +57,7 @@ export const TOOLS = [
         group: 'Learn & reference',
         keywords: 'math wordle typing memory reaction brain gym logic iq test matrigma alva matrices recruitment',
         summary:
-            'A daily circuit of ten cognitive and motor drills: Zetamac mental arithmetic, a useful-field-of-view flash test, Dual N-Back, spatial memory, Stroop, reaction time, Wordle, logic test practice (matrices, number series, deduction and data), aim and typing. It keeps your streak, best times and personal records.',
+            'A daily circuit of ten cognitive and motor drills: Zetamac mental arithmetic, a useful-field-of-view flash test, Dual N-Back, spatial memory, Stroop, reaction time, Wordle, logic test practice (matrices, figure series, rotation and number series), aim and typing. It keeps your streak, best times and personal records.',
         feature: 'ten daily cognitive and motor drills, with logic test practice',
         icon: '<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"></path><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"></path><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"></path><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"></path><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"></path><path d="M3.477 10.896a4 4 0 0 1 .585-.396"></path><path d="M19.938 10.5a4 4 0 0 1 .585.396"></path><path d="M6 18a4 4 0 0 1-1.967-.516"></path><path d="M19.967 17.484A4 4 0 0 1 18 18"></path>'
     },
@@ -305,6 +305,17 @@ export const TOOLS = [
             'IPv4 and IPv6 subnet calculations, network splitting, VLSM planning and CIDR aggregation, with a binary view and a prefix cheat sheet.',
         feature: 'IPv4 and IPv6 calculator, subnet splitter, VLSM planner and CIDR aggregation',
         icon: '<circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"></path>'
+    },
+    {
+        id: 'workout-planner',
+        name: 'Workout Planner',
+        group: 'Everyday tools',
+        keywords: 'gym training exercise muscle strength hypertrophy dumbbell barbell bodyweight split tier list',
+        summary:
+            'A weekly training plan built from the equipment you have, your goal and your days, with a tier list of exercises for every muscle and why each ranks where it does.',
+        feature: 'workout plan generator with exercise tier lists',
+        style: 'round',
+        icon: '<line x1="6" y1="12" x2="18" y2="12"></line><rect x="3" y="7" width="3" height="10" rx="1"></rect><rect x="18" y="7" width="3" height="10" rx="1"></rect>'
     },
     {
         id: 'linux-optimization',

@@ -51,6 +51,11 @@ const GROUPS: BackupGroup[] = [
         desc: 'Saved jobs, skills and CV',
         keys: ['everything:job-tracker:v1', 'everything:cv:v1']
     },
+    {
+        label: toolName('workout-planner'),
+        desc: 'Equipment and goals',
+        keys: ['everything:workout-planner:v1']
+    },
     { label: toolName('song-finder'), desc: 'Liked songs and filters', keys: ['everything:song-finder:v1'] },
     { label: toolName('app-optimization'), desc: 'PC and program choices', keys: ['everything:app-optimization:v1'] },
     { label: toolName('tv-optimization'), desc: 'TV choices', keys: ['everything:tv-optimization:v1'] },
