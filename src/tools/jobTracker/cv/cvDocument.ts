@@ -149,6 +149,10 @@ export interface CvVersion {
 }
 
 export interface CvData extends CvContent {
+    /** The saved job the letter is written for, or empty. */
+    jobId: string;
+    /** The letter for every other job, and under '' the general one, so switching loses nothing. */
+    letters: Record<string, Record<string, string>>;
     versions: Partial<Record<CvLang, CvVersion>>;
     doc: DocKind;
     lang: CvLang;
@@ -375,6 +379,7 @@ export function cvTips(data: CvData, pages: number): string[] {
         const cliche = /stresstålig|utåtriktad|social och|driven person|hårt arbetande|team ?player|hard.?working|self.?starter|think outside|passionate/i.exec(f.body)?.[0];
         check(!cliche, `Replace “${cliche ?? ''}” with something you have done that shows it.`);
         check(/intervju|samtal|träffa|höra av|interview|discuss|meet|talk|hear from|call/i.test(f.body), 'End with a next step, such as a talk or an interview.');
+        check(!/\[[^\]]+\]/.test(f.body), 'Replace the text in [brackets] with your own words.');
         check(!/to whom it may concern|till den det berör/i.test(`${f.greeting} ${f.body}`), 'Greet a person or the team, not “to whom it may concern”.');
         check(pages <= 1, `The letter is ${pages} pages; keep it to one.`);
         return tips;

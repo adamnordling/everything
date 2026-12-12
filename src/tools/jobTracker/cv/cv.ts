@@ -26,6 +26,8 @@ import { language, parseCheck, readResume, type ParsedField } from './parser';
 import { previewLines, readPdfLines } from './pdfLines';
 import { translateContent } from './translate';
 import { checkSpelling } from './spelling';
+import { LETTER_KEYS, matchSkills, tailorLetter, type Letter } from './tailor';
+import type { Job } from '../types';
 import './cv.css';
 
 const STORAGE_KEY = 'everything:cv:v1';
@@ -94,9 +96,16 @@ function load(): CvData {
         versions[lang] = { content, source: text(version['source']) };
     });
 
+    const letters: CvData['letters'] = {};
+    Object.entries((saved['letters'] ?? {}) as Record<string, Record<string, unknown> | undefined>).forEach(([id, v]) => {
+        letters[id] = Object.fromEntries(LETTER_KEYS.map(k => [k, text(v?.[k])]));
+    });
+
     return {
         ...readContent(saved),
         versions,
+        letters,
+        jobId: text(saved['jobId']),
         doc: saved['doc'] === 'letter' ? 'letter' : 'cv',
         lang: saved['lang'] === 'en' ? 'en' : 'sv',
         template: TEMPLATES.find(t => t.id === saved['template'])?.id ?? 'modern',
@@ -191,6 +200,9 @@ const TEMPLATE = `
 
             <fieldset class="cv-group" data-cv-only="letter">
                 <legend>The letter</legend>
+                <span class="cv-note">Write it for one of your saved jobs</span>
+                <div class="cv-jobs" id="cv-jobs"></div>
+                <p class="cv-note" id="cv-match"></p>
                 ${input('company', 'Company')}
                 ${input('role', 'Role')}
                 ${input('recipient', 'Contact person', 'First name, if the ad gives one')}
@@ -227,7 +239,7 @@ const TEMPLATE = `
         </div>
     </div>`;
 
-export function mountCv(root: HTMLElement): void {
+export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
     root.innerHTML = TEMPLATE;
     const data = load();
 
@@ -344,6 +356,7 @@ export function mountCv(root: HTMLElement): void {
     };
     const redraw = debounce(() => {
         renderOrder();
+        renderMatch();
         scanned = '';
         // Old findings would point at text that has changed
         spellList.replaceChildren();
@@ -361,6 +374,61 @@ export function mountCv(root: HTMLElement): void {
                     `<li><span>${SECTION_NAMES[id]}</span>${arrow(id, -1, i === 0)}${arrow(id, 1, i === order.length - 1)}</li>`
             )
             .join('');
+    }
+
+    let jobs: Job[] = [];
+    const selected = (): Job | undefined => jobs.find(j => j.id === data.jobId);
+    const letterNow = (): Letter => Object.fromEntries(LETTER_KEYS.map(k => [k, data.fields[k]])) as Letter;
+    const writeLetter = (letter: Record<string, string>): void => {
+        LETTER_KEYS.forEach(k => {
+            data.fields[k] = letter[k] ?? '';
+        });
+    };
+
+    function renderJobs(): void {
+        const holder = req('#cv-jobs', root);
+        holder.replaceChildren(
+            ...jobs.map(job => {
+                const button = el('button', `cv-job${job.id === data.jobId ? ' active' : ''}`);
+                button.type = 'button';
+                button.dataset['cvJob'] = job.id;
+                button.setAttribute('aria-pressed', String(job.id === data.jobId));
+                button.append(el('strong', '', job.title), el('span', '', job.company));
+                return button;
+            })
+        );
+        if (!jobs.length) holder.append(el('p', 'cv-note', 'No saved jobs yet. Save one under Find jobs or My jobs.'));
+    }
+
+    function renderMatch(): void {
+        const job = selected();
+        const note = req('#cv-match', root);
+        if (!job) {
+            note.textContent = '';
+            return;
+        }
+        const { have, lack } = matchSkills(job, data);
+        const written = language(job.text);
+        note.textContent = [
+            have.length ? `In your CV and the ad: ${have.join(', ')}.` : 'No skills from the ad are in your CV yet.',
+            lack.length ? `Asked for, not in your CV: ${lack.join(', ')}. Add only what you really know.` : '',
+            written && written !== data.lang
+                ? `The ad is in ${written === 'sv' ? 'Swedish' : 'English'}: consider switching the language.`
+                : ''
+        ]
+            .filter(Boolean)
+            .join(' ');
+    }
+
+    /** Picking the chosen job again goes back to the general letter. */
+    function pickJob(id: string): void {
+        data.letters[data.jobId] = letterNow();
+        data.jobId = data.jobId === id ? '' : id;
+        const job = selected();
+        writeLetter(data.letters[data.jobId] ?? (job ? tailorLetter(job, data, data.lang) : {}));
+        fillFields();
+        sync();
+        redraw();
     }
 
     const sync = (): void => {
@@ -383,6 +451,10 @@ export function mountCv(root: HTMLElement): void {
         req<HTMLInputElement>('#cv-compact', root).checked = data.compact;
         req<HTMLSelectElement>('#cv-font', root).value = data.font;
         renderOrder();
+        renderJobs();
+        renderMatch();
+        req('#cv-example', root).textContent =
+            data.doc === 'letter' && selected() ? 'Fill with an example (tailored)' : 'Fill with an example';
         req<HTMLInputElement>('#cv-qr-url', root).value = data.qrUrl;
         req('#cv-photo-row', root).hidden = !data.showPhoto;
         req('#cv-qr-url', root).hidden = !data.showQr;
@@ -432,6 +504,10 @@ export function mountCv(root: HTMLElement): void {
         const doc = target.dataset['cvDoc'];
         const add = target.dataset['cvAdd'] as SectionKey | undefined;
         const template = TEMPLATES.find(t => t.id === target.dataset['cvTemplate']);
+        if (target.dataset['cvJob']) {
+            pickJob(target.dataset['cvJob']);
+            return;
+        }
         if (template) {
             data.template = template.id;
             // Each style comes with its recommended settings; the chosen photo and link are kept for later
@@ -525,7 +601,22 @@ export function mountCv(root: HTMLElement): void {
         req('#cv-status', root).textContent = message;
     };
 
+    /** A draft that was never edited is rebuilt in the new language instead of machine translated. */
     async function switchLanguage(next: CvLang): Promise<void> {
+        const job = selected();
+        const untouched = Boolean(job) && data.fields.body === (job ? tailorLetter(job, data, data.lang).body : '');
+        const from = data.lang;
+        await changeLanguage(next);
+        // A saved version may also carry the letter for another job
+        if (!job || data.lang === from || (!untouched && data.fields.company === job.company.trim())) return;
+        writeLetter(tailorLetter(job, data, data.lang));
+        const paired = data.versions[from];
+        if (paired) paired.source = contentOf(data);
+        fillFields();
+        redraw();
+    }
+
+    async function changeLanguage(next: CvLang): Promise<void> {
         const from = data.lang;
         if (next === from) return;
         const names = { en: 'English', sv: 'Swedish' };
@@ -586,6 +677,8 @@ export function mountCv(root: HTMLElement): void {
     }
 
     req('#cv-print', root).addEventListener('click', () => {
+        const unfinished = data.doc === 'letter' && /\[[^\]]+\]/.test(data.fields.body);
+        if (unfinished && !window.confirm('The letter still has text in [brackets]. Download anyway?')) return;
         draw();
         // Browsers suggest the page title as the PDF's file name
         const previous = document.title;
@@ -604,6 +697,19 @@ export function mountCv(root: HTMLElement): void {
     fillFields();
 
     req('#cv-example', root).addEventListener('click', () => {
+        const job = data.doc === 'letter' ? selected() : undefined;
+        if (job) {
+            // The draft is built from the CV, so an empty one gets the example first
+            if (!data.fields.name.trim()) Object.assign(data, structuredClone(EXAMPLES[data.lang]));
+            const draft = tailorLetter(job, data, data.lang);
+            const own = data.fields.body.trim() && data.fields.body !== draft.body;
+            if (own && !window.confirm('Replace your letter for this job with a new draft?')) return;
+            writeLetter(draft);
+            fillFields();
+            renderSections();
+            redraw();
+            return;
+        }
         const typed =
             Object.values(data.fields).some(Boolean) ||
             [...data.experience, ...data.education, ...data.projects].some(e => Object.values(e).some(Boolean));
@@ -637,4 +743,13 @@ export function mountCv(root: HTMLElement): void {
     });
     frame.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${FONT_STYLESHEET}"><style>${DOCUMENT_CSS}</style></head><body></body></html>`;
     new ResizeObserver(fit).observe(wrap);
+
+    return {
+        setJobs: (next: Job[]): void => {
+            jobs = next;
+            // A removed job hands the page back to the general letter
+            if (data.jobId && !selected()) pickJob(data.jobId);
+            sync();
+        }
+    };
 }

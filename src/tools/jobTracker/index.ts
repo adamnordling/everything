@@ -129,7 +129,7 @@ export function initJobTracker(view: HTMLElement): void {
     const savedTab = stored['tab'];
     let tab: Tab =
         savedTab === 'cv' || ((savedTab === 'mine' || savedTab === 'skills') && jobs.length) ? savedTab : 'find';
-    let cvMounted = false;
+    let cvPane: ReturnType<typeof mountCv> | null = null;
     const sk: SkillView = { scope: 'active', group: 'all', q: '', missing: false };
     let filter = text(stored['filter']) || 'all';
 
@@ -221,8 +221,8 @@ export function initJobTracker(view: HTMLElement): void {
         }
 
         if (tab === 'cv') {
-            if (!cvMounted) mountCv(req('[data-pane="cv"]', view));
-            cvMounted = true;
+            cvPane ??= mountCv(req('[data-pane="cv"]', view));
+            cvPane.setJobs(jobs);
             return;
         }
 

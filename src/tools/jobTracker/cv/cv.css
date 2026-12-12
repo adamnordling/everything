@@ -122,6 +122,44 @@
         gap: 8px;
     }
 
+    .cv-jobs {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 220px;
+        overflow-y: auto;
+    }
+
+    .cv-job {
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        gap: 2px;
+        padding: 8px 10px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font: 0.8rem var(--font-sans);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .cv-job span {
+        color: var(--text-secondary);
+        font-size: 0.74rem;
+    }
+
+    .cv-job:hover {
+        background: var(--bg-hover);
+    }
+
+    .cv-job.active {
+        border-color: var(--accent-brand);
+        box-shadow: inset 3px 0 0 var(--accent-brand);
+        background: var(--bg-hover);
+    }
+
     .cv-order {
         font-size: 0.8rem;
     }
