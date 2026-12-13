@@ -1,17 +1,21 @@
-import { readText, writeText } from '../../../core/storage';
+import { readJson, readRecord, readText, writeText } from '../../../core/storage';
 import { downloadBlob } from '../../../core/dom';
 import { toolName } from '../../../core/tools';
+import type { RoutineHabit } from './tasks';
 // =============================================================================
 // BACKUP & RESTORE ENGINE (LOCALSTORAGE EXPORT & IMPORT, PER-SECTION)
 // =============================================================================
 
-const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+// Well above what browser storage holds, so that every file Export writes can be read back
+const MAX_BACKUP_BYTES = 25 * 1024 * 1024;
 const ARRAY_KEYS = ['everything:deadlines:v1', 'everything:tasks:v1', 'everything:routines:v1'];
 
 interface BackupGroup {
     label: string;
     desc: string;
     keys: string[];
+    /** Restored from a file that has them, but never exported. */
+    importOnly?: string[];
 }
 
 const GROUPS: BackupGroup[] = [
@@ -53,7 +57,7 @@ const GROUPS: BackupGroup[] = [
     { label: toolName('phone-optimization'), desc: 'Phone choices', keys: ['everything:phone-optimization:v1'] },
     {
         label: toolName('job-tracker'),
-        desc: 'Saved jobs, skills and CV',
+        desc: 'Saved jobs, CV and imported experience',
         keys: ['everything:job-tracker:v1', 'everything:cv:v1']
     },
     {
@@ -83,7 +87,8 @@ const GROUPS: BackupGroup[] = [
     {
         label: toolName('stock-crypto-prices'),
         desc: 'Watchlist and currency',
-        keys: ['everything:stock-crypto-prices:v1']
+        keys: ['everything:stock-crypto-prices:v1'],
+        importOnly: ['everything:stock-crypto-prices:finnhub-key:v1']
     },
     { label: toolName('money-check'), desc: 'Salary, municipality and costs', keys: ['everything:salary-budget:v1'] },
     { label: toolName('open-graph-maker'), desc: 'Saved design settings', keys: ['everything:open-graph-maker:v1'] },
@@ -101,6 +106,33 @@ const GROUPS: BackupGroup[] = [
 ];
 
 type Mode = 'export' | 'import';
+
+/** Fills in what a hand-written file leaves out: the rest of the CV, and the history of its routines. */
+function keepExisting(key: string, incoming: string): string {
+    if (key !== 'everything:cv:v1' && key !== 'everything:routines:v1') return incoming;
+    let parsed: unknown;
+    try {
+        parsed = JSON.parse(incoming);
+    } catch {
+        return incoming;
+    }
+    if (key === 'everything:cv:v1') {
+        const cv = readRecord(key);
+        const next = parsed as Record<string, unknown>;
+        // Field by field, so a file that leaves out the phone number does not clear it
+        const fields = { ...(cv['fields'] as object | undefined), ...(next['fields'] as object | undefined) };
+        return JSON.stringify({ ...cv, ...next, fields });
+    }
+    const current = readJson(key);
+    const saved = (Array.isArray(current) ? current : []) as Partial<RoutineHabit>[];
+    return JSON.stringify(
+        (parsed as Partial<RoutineHabit>[]).map(habit => {
+            if (habit.history) return habit;
+            const before = saved.find(h => h.title === habit.title);
+            return { ...habit, history: before?.history ?? {}, completedAt: before?.completedAt ?? {} };
+        })
+    );
+}
 
 export function initBackup(): void {
     const modal = document.getElementById('modal-backup');
@@ -157,8 +189,12 @@ export function initBackup(): void {
         status.classList.toggle('is-error', isError);
     };
 
+    const groupKeys = (g: BackupGroup): string[] => (mode === 'import' ? [...g.keys, ...(g.importOnly ?? [])] : g.keys);
+
     const selectedKeys = (): string[] =>
-        boxes.flatMap(b => (b.checked && !b.disabled ? (GROUPS[Number(b.dataset['group'])] as BackupGroup).keys : []));
+        boxes.flatMap(b =>
+            b.checked && !b.disabled ? groupKeys(GROUPS[Number(b.dataset['group'])] as BackupGroup) : []
+        );
 
     /** Key/value pairs the confirm button would export or write; values are shown parsed for readability. */
     const buildPayload = (): Record<string, string> => {
@@ -206,7 +242,7 @@ export function initBackup(): void {
             const present =
                 !isImport ||
                 (available !== null &&
-                    (GROUPS[Number(b.dataset['group'])] as BackupGroup).keys.some(k => k in available));
+                    groupKeys(GROUPS[Number(b.dataset['group'])] as BackupGroup).some(k => k in available));
             b.disabled = !present;
             if (!present) b.checked = false;
         });
@@ -241,9 +277,6 @@ export function initBackup(): void {
         open('import');
     });
     closeBtn?.addEventListener('click', close);
-    modal.addEventListener('click', e => {
-        if (e.target === modal) close();
-    });
     previewBtn?.addEventListener('click', () => {
         previewModal.style.display = 'flex';
     });
@@ -283,7 +316,7 @@ export function initBackup(): void {
             refresh();
         };
         if (text.length > MAX_BACKUP_BYTES) {
-            fail('That backup is too large (max 5 MB).');
+            fail('That backup is too large (max 25 MB).');
             return;
         }
 
@@ -299,10 +332,15 @@ export function initBackup(): void {
             return;
         }
 
-        const known = new Set(GROUPS.flatMap(g => g.keys));
+        const importOnly = new Set(GROUPS.flatMap(g => g.importOnly ?? []));
+        const known = new Set([...GROUPS.flatMap(g => g.keys), ...importOnly]);
         const valid: Record<string, string> = {};
         let skipped = 0;
-        for (const [key, val] of Object.entries(parsed)) {
+        for (const [key, raw] of Object.entries(parsed)) {
+            // A key left blank in a hand-written file must not wipe the saved one
+            if (raw === '' && importOnly.has(key)) continue;
+            // Hand-written files may hold real JSON where an export holds it as a string
+            const val: unknown = typeof raw === 'object' && raw !== null ? JSON.stringify(raw) : raw;
             let usable = known.has(key) && typeof val === 'string';
             if (usable && ARRAY_KEYS.includes(key)) {
                 try {
@@ -335,7 +373,7 @@ export function initBackup(): void {
         const file = fileInput.files?.[0];
         if (!file) return;
         if (file.size > MAX_BACKUP_BYTES) {
-            setStatus('That backup file is too large (max 5 MB).', true);
+            setStatus('That backup file is too large (max 25 MB).', true);
             fileInput.value = '';
             return;
         }
@@ -371,7 +409,7 @@ export function initBackup(): void {
         if (mode === 'import') {
             const data = loaded;
             if (!data) return;
-            const saved = keys.map(k => !(k in data) || writeText(k, data[k] as string));
+            const saved = keys.map(k => !(k in data) || writeText(k, keepExisting(k, data[k] as string)));
             if (saved.includes(false)) {
                 setStatus('This browser could not store all of it: storage is full or blocked.', true);
                 return;

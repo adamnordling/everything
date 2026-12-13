@@ -1,7 +1,7 @@
 /** The dialog for experience outside the CV: paste on the left, edit and delete what is saved on the right. */
 import { copyText, el, req } from '../../../core/dom';
 import { addNotes, type BankItem, type BankKind } from './bank';
-import { loadDefaultProfile } from './defaults';
+import { EXAMPLE_BANK } from './cvExample';
 import type { CvLang } from './cvDocument';
 
 const NAMES: Record<CvLang, string> = { sv: 'Swedish', en: 'English' };
@@ -31,7 +31,7 @@ export const BANK_DIALOG = `<dialog class="modal-dialog cv-bank" id="cv-bank" ar
             </select>
             <textarea class="cv-area" id="cv-bank-paste" rows="12" aria-label="Text to import" placeholder="Java:&#10;Built database-backed desktop systems with JavaFX and JDBC.&#10;&#10;Web applications | Node.js, Express&#10;2022&#10;Built a real-time chat with WebSockets"></textarea>
             <button type="button" class="btn-action-primary" id="cv-bank-import">Import</button>
-            <button type="button" class="btn-action-pill" id="cv-bank-default">Load my default profile</button>
+            <button type="button" class="btn-action-pill" id="cv-bank-default">Load example profile</button>
             <p class="cv-note" role="status" id="cv-bank-status"></p>
         </div>
         <div class="cv-bank-col">
@@ -52,8 +52,6 @@ export interface BankHooks {
     changed: () => void;
     /** Puts the imports on the CV and reports what happened. */
     build: () => string;
-    /** Sets the profile and education that belong to the default lists. */
-    profile: () => void;
 }
 
 /** Everything as text in the import format, one language and kind at a time. */
@@ -175,27 +173,18 @@ export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks):
     copy.addEventListener('click', () => {
         copyText(asText(bank), copy);
     });
-    const WARNING = 'The CV’s skills and projects are rewritten, and the example’s job and grades are removed.';
-    const PROFILE_WARNING = 'The profile and education texts are replaced too.';
     req('#cv-bank-build', root).addEventListener('click', () => {
-        if (window.confirm(`Put your imports on the CV? ${WARNING}`)) status.textContent = hooks.build();
+        const question = 'Put your imports on the CV? Its skills and projects are rewritten, and the example’s job is removed.';
+        if (window.confirm(question)) status.textContent = hooks.build();
     });
 
     req('#cv-bank-default', root).addEventListener('click', () => {
-        if (!window.confirm(`Replace everything saved here with your default profile? ${WARNING} ${PROFILE_WARNING}`))
-            return;
-        void loadDefaultProfile()
-            .then(items => {
-                // Replaced in place: the editor saves this same list
-                bank.splice(0, bank.length, ...items);
-                render();
-                hooks.profile();
-                status.textContent = hooks.build();
-                hooks.changed();
-            })
-            .catch(() => {
-                status.textContent = 'The default profile could not be read.';
-            });
+        if (bank.length && !window.confirm(`Replace the ${bank.length} saved entries with the example profile?`)) return;
+        // Replaced in place: the editor saves this same list
+        bank.splice(0, bank.length, ...structuredClone(EXAMPLE_BANK));
+        status.textContent = 'The example profile is loaded.';
+        render();
+        hooks.changed();
     });
 
     req('#cv-bank-clear', root).addEventListener('click', () => {

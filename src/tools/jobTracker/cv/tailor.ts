@@ -6,7 +6,6 @@ import { findSkills, isSoft } from '../skills';
 import type { Job } from '../types';
 import { notesFor, type BankKind, type Note } from './bank';
 import { bulleted } from './fromImports';
-import { hasProfile, PITCH } from './defaults/profile';
 import type { CvData, CvLang, Entry, TextField } from './cvDocument';
 
 export const LETTER_KEYS = [
@@ -242,13 +241,13 @@ export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answe
     const place = client?.[1] ?? company.replace(/\s+(AB|HB|AS|Inc\.?|Ltd\.?|LLC|GmbH)(\s*\(publ\))?$/i, '');
     const shown = examples(cv, have, lang);
 
-    // Your own opening words, while the CV carries your default profile
-    const pitch = hasProfile(cv) ? PITCH[lang] : null;
     const reason = skills
         ? sv
             ? `den bygger på sådant jag har arbetat med och vill fortsätta utvecklas i: ${skills}`
             : `it builds on things I have worked with and want to keep developing: ${skills}`
-        : (pitch?.reason ?? (sv ? 'jag tror att jag kan bidra där' : 'I believe I can contribute there'));
+        : sv
+          ? 'jag tror att jag kan bidra där'
+          : 'I believe I can contribute there';
     const exam = degree(cv, sv);
     const opening = [
         sv
@@ -271,7 +270,6 @@ export function tailorLetter(job: Job, cv: CvData, lang: CvLang, answers?: Answe
         greeting: '',
         body: [
             opening,
-            have.length ? '' : (pitch?.overview ?? ''),
             shown.slice(0, 2).join(' '),
             shown.slice(2).join(' '),
             own('extra'),

@@ -28,7 +28,6 @@ import { translateLines } from './translate';
 import { readBank } from './bank';
 import { BANK_DIALOG, mountBank } from './bankDialog';
 import { buildFromImports, builtFromImports } from './fromImports';
-import { applyProfile, hasProfile } from './defaults/profile';
 import { checkSpelling } from './spelling';
 import {
     ANSWER_KEYS,
@@ -797,7 +796,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
 
     /**
      * Nothing is machine translated: each language has its own saved text, and the profile, skills, education and
-     * projects come from your defaults and imports in that language.
+     * projects come from what you wrote and imported in that language.
      */
     async function switchLanguage(next: CvLang): Promise<void> {
         const from = data.lang;
@@ -805,7 +804,6 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const job = selected();
         const rebuild = job ? untouched(job) : false;
         const managed = builtFromImports(data);
-        const standard = hasProfile(data);
         const example = contentOf(data) === contentOf(EXAMPLES[from]);
         const { name, email, phone, city, links } = data.fields;
         data.versions[from] = {
@@ -821,11 +819,14 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const saved = example ? EXAMPLES[next] : data.versions[next]?.content;
         // Contact details are the same in every language, so the latest ones follow along
         if (saved) apply(example ? saved : { ...saved, fields: { ...saved.fields, name, email, phone, city, links } });
-        if (standard) applyProfile(data);
-        if (managed) buildFromImports(data);
+        if (managed) {
+            buildFromImports(data);
+            // A skill list already written in this language wins over the generated one
+            if (saved?.fields.skills) data.fields.skills = saved.fields.skills;
+        }
         fillFields();
         renderSections();
-        say(standard && managed ? '' : 'Text you wrote yourself has its own version per language: check it.');
+        say(example ? '' : 'Text you wrote yourself has its own version per language: check it.');
 
         if (job) {
             await translateTitle(job);
@@ -869,9 +870,6 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             if (job && data.doc === 'letter' && untouched(job)) stale = job;
             redraw();
         },
-        profile: () => {
-            applyProfile(data);
-        },
         build: () => {
             const job = selected();
             const rebuild = job ? untouched(job) : false;
@@ -906,11 +904,8 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const typed =
             Object.values(data.fields).some(Boolean) ||
             [...data.experience, ...data.education, ...data.projects].some(e => Object.values(e).some(Boolean));
-        if (typed && !window.confirm('Replace what you have written with the example?')) return;
-        const { name, email, phone, city, links } = data.fields;
+        if (typed && !window.confirm('Replace what you have written, contact details included, with the example?')) return;
         Object.assign(data, structuredClone(EXAMPLES[data.lang]));
-        const typedContact = Object.entries({ name, email, phone, city, links }).filter(([, value]) => value);
-        Object.assign(data.fields, Object.fromEntries(typedContact));
         const chosen = selected();
         if (chosen) {
             data.letters[''] = letterNow();

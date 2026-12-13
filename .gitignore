@@ -551,3 +551,6 @@ site/
 ###############################################################################
 
 !.gitkeep
+
+# Personal import file; may hold an API key
+my-defaults.json
