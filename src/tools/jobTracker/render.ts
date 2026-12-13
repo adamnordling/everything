@@ -1,6 +1,5 @@
 // Turns jobs into HTML. Pure: the controller in index.ts owns state and events.
 import { escapeHtml as esc } from '../../core/dom';
-import { BROAD, CITIES, suggest } from './roles';
 import { groupOf, isSoft } from './skills';
 import { travelOf } from './travel';
 import { STATUSES, type Job, type Status } from './types';
@@ -102,19 +101,15 @@ const place = (job: Job): string => [job.company, job.location].filter(Boolean).
 const bubble = (attr: string, value: string, label: string, on: boolean, icon = ''): string =>
     `<button type="button" class="jt-bub${on ? ' is-on' : ''}" ${attr}="${esc(value)}" aria-pressed="${String(on)}">${icon === '+' ? `<i aria-hidden="true">+</i>` : ''}${esc(label)}${icon && icon !== '+' ? `<i aria-hidden="true">${icon}</i>` : ''}</button>`;
 
-/** The titles chosen so far; pressing one takes it out again. */
-export const renderPicked = (roles: string[]): string => roles.map(r => bubble('data-role', r, r, true, '×')).join('');
+/** What is chosen so far; pressing one takes it out again. */
+export const renderPicked = (attr: string, values: string[]): string =>
+    values.map(v => bubble(attr, v, v, true, '×')).join('');
 
-/** Titles next to what is picked, or a way in when nothing is. */
-export const renderSuggestions = (roles: string[]): string =>
-    [...Object.keys(BROAD).filter(b => !roles.includes(b)), ...suggest(roles)]
-        .map(r => bubble('data-role', r, r, false, '+'))
-        .join('');
+export const renderSuggestions = (attr: string, values: string[]): string =>
+    values.map(v => bubble(attr, v, v, false, '+')).join('');
 
-export const renderPlaces = (cities: string[]): string =>
-    [...CITIES, ...cities.filter(c => !CITIES.includes(c))]
-        .map(c => bubble('data-city', c, c, cities.includes(c), cities.includes(c) ? '✓' : ''))
-        .join('') + bubble('data-city', '', 'Anywhere in Sweden', cities.length === 0);
+/** The one choice offered before any place is picked. */
+export const ANYWHERE = bubble('data-city', '', 'Anywhere in Sweden', true, '✓');
 
 export function renderFeed(jobs: Job[], selected: string, saved: Set<string>, known: Set<string>): string {
     return jobs

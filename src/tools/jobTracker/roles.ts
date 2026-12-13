@@ -79,7 +79,24 @@ const CLUSTERS: string[][] = [
     ['Warehouse worker', 'Forklift driver', 'Truck driver', 'Delivery driver', 'Logistics coordinator'],
     ['Accountant', 'Economist', 'Payroll specialist', 'Administrator', 'HR specialist', 'Receptionist'],
     ['Sales', 'Account manager', 'Customer service', 'Receptionist', 'Marketing specialist'],
-    ['Cook', 'Chef', 'Waiter', 'Barista', 'Kitchen assistant']
+    ['Cook', 'Chef', 'Waiter', 'Barista', 'Kitchen assistant', 'Bartender', 'Baker', 'Butcher'],
+    ['Java developer', 'Python developer', '.NET developer', 'C# developer', 'C++ developer', 'Backend developer', 'System developer', 'Integration developer', 'Software engineer'],
+    ['JavaScript developer', 'TypeScript developer', 'React developer', 'Frontend developer', 'Web developer', 'Full stack developer', 'UX designer', 'UI designer'],
+    ['iOS developer', 'Android developer', 'Mobile developer', 'Game developer', 'Software developer', 'Software engineer'],
+    ['Cloud developer', 'Cloud architect', 'Cloud engineer', 'Solution architect', 'Enterprise architect', 'Software architect', 'DevOps engineer'],
+    ['AI engineer', 'Machine learning engineer', 'Data scientist', 'Data analyst', 'Data engineer', 'Python developer'],
+    ['UX designer', 'UI designer', 'Product designer', 'Graphic designer', 'Art director', 'Photographer', 'Product manager'],
+    ['Product manager', 'Product owner', 'Project manager', 'Agile coach', 'Scrum master', 'Business analyst', 'Management consultant'],
+    ['Nurse', 'Midwife', 'Paramedic', 'Dentist', 'Dental nurse', 'Dental hygienist', 'Pharmacist', 'Veterinarian'],
+    ['Psychologist', 'Social worker', 'Personal assistant', 'Care assistant', 'School counsellor', 'Youth leader'],
+    ['Lecturer', 'Researcher', 'PhD student', 'Librarian', 'Teacher', 'Translator'],
+    ['Carpenter', 'Bricklayer', 'Roofer', 'Construction worker', 'Site manager', 'Painter', 'Civil engineer', 'Architect'],
+    ['Machine operator', 'CNC operator', 'Industrial worker', 'Assembler', 'Welder', 'Car mechanic', 'Mechanic'],
+    ['Mechanical engineer', 'Electrical engineer', 'Civil engineer', 'Chemical engineer', 'Production engineer', 'Automation engineer', 'Quality engineer', 'Process engineer'],
+    ['Truck driver', 'Bus driver', 'Taxi driver', 'Train driver', 'Pilot', 'Delivery driver', 'Purchaser'],
+    ['Accountant', 'Accounting assistant', 'Auditor', 'Financial controller', 'Financial analyst', 'Bank advisor', 'Economist', 'Lawyer', 'Recruiter'],
+    ['Sales', 'Sales assistant', 'Store manager', 'Telemarketer', 'Key account manager', 'Real estate agent', 'Marketing coordinator', 'Communications officer', 'Journalist'],
+    ['Cleaner', 'Janitor', 'Security guard', 'Police officer', 'Firefighter', 'Hairdresser', 'Gardener', 'Farm worker']
 ];
 
 /** Platsbanken is mostly Swedish, so titles without an English use get their Swedish word searched. */
@@ -232,20 +249,6 @@ const SWEDISH: Record<string, string> = {
     Gardener: 'trädgårdsarbetare',
     'Farm worker': 'lantarbetare'
 };
-
-/** A way in across fields when nothing is picked. */
-const START: string[] = [
-    'Software developer',
-    'Nurse',
-    'Teacher',
-    'Project manager',
-    'Accountant',
-    'Sales',
-    'Electrician',
-    'Warehouse worker',
-    'Customer service',
-    'Cook'
-];
 
 /** English titles offered while typing, the most sought first within each field. */
 export const TITLES: string[] = [
@@ -449,11 +452,25 @@ const ALSO: Record<string, string[]> = {
 /** Whole Platsbanken categories, for looking without choosing a title. '#' marks a filter rather than words. */
 export const BROAD: Record<string, string> = {
     'All IT jobs': '#occupation-field=apaJ_2ja_LuF',
+    'All healthcare jobs': '#occupation-field=NYW6_mP6_vwf',
+    'All education jobs': '#occupation-field=MVqp_eS8_kDZ',
+    'All construction jobs': '#occupation-field=j7Cq_ZJe_GkT',
+    'All sales jobs': '#occupation-field=RPTn_bxG_ExZ',
     'All software jobs': '#occupation-group=DJh5_yyF_hEM'
 };
 
-/** The largest cities, offered as bubbles; every other place is found by typing. */
-export const CITIES: string[] = ['Stockholm', 'Göteborg', 'Malmö', 'Uppsala', 'Linköping', 'Västerås', 'Örebro'];
+/** The whole fields offered before anything is picked. */
+const FIELDS = ['All IT jobs', 'All healthcare jobs', 'All education jobs', 'All construction jobs', 'All sales jobs'];
+
+/** A title to find neighbours for when a whole field is what is picked. */
+const FIELD_TITLE: Record<string, string> = {
+    'All IT jobs': 'Software developer',
+    'All healthcare jobs': 'Nurse',
+    'All education jobs': 'Teacher',
+    'All construction jobs': 'Carpenter',
+    'All sales jobs': 'Sales',
+    'All software jobs': 'Software developer'
+};
 
 const ENGLISH_ADS = /developer|engineer|architect|designer/i;
 
@@ -493,17 +510,37 @@ export function searchTerms(role: string): string[][] {
     ];
 }
 
-/** Titles worth trying next: those that share a group with what is picked, the most shared first. */
-export function suggest(picked: string[]): string[] {
-    const have = new Set(picked.map(p => p.toLowerCase()));
+/**
+ * Up to eight titles like the picked ones, or whole fields when nothing is picked. `groups` are the taxonomy's
+ * occupation groups, which cover the Swedish titles.
+ */
+export function suggest(picked: string[], groups: string[][]): string[] {
+    if (!picked.length) return FIELDS;
+    const roles = picked.map(p => FIELD_TITLE[p] ?? p);
+    const have = new Set([...picked, ...roles].map(p => p.toLowerCase()));
+    const wanted = new Set(roles.flatMap(r => [r, SWEDISH[r] ?? r]).map(r => r.toLowerCase()));
     const score = new Map<string, number>();
-    for (const group of CLUSTERS) {
-        if (!group.some(t => have.has(t.toLowerCase()))) continue;
-        for (const title of group) if (!have.has(title.toLowerCase())) score.set(title, (score.get(title) ?? 0) + 1);
+    const add = (title: string, points: number): void => {
+        if (!have.has(title.toLowerCase())) score.set(title, (score.get(title) ?? 0) + points);
+    };
+    // The hand-picked groups weigh more than the taxonomy's, which list their titles in no useful order
+    for (const [list, points] of [
+        [CLUSTERS, 2],
+        [groups, 1]
+    ] as const) {
+        for (const group of list) {
+            if (group.some(t => wanted.has(t.toLowerCase()))) group.forEach(t => add(t, points));
+        }
     }
-    if (!score.size) return START.filter(t => !have.has(t.toLowerCase()));
+    // Words of your own are in no group, so titles that share one stand in
+    if (score.size < 5) {
+        const words = [...wanted].flatMap(r => r.split(/\s+/)).filter(w => w.length > 2);
+        for (const title of [...TITLES, ...groups.flat()]) {
+            if (words.some(w => title.toLowerCase().includes(w))) add(title, 0);
+        }
+    }
     return [...score.entries()]
         .sort((a, b) => b[1] - a[1])
         .map(([title]) => title)
-        .slice(0, 12);
+        .slice(0, 8);
 }

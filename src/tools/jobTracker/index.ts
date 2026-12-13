@@ -10,14 +10,14 @@ import {
     renderDetail,
     renderFeed,
     renderPicked,
-    renderPlaces,
+    ANYWHERE,
     renderSkills,
     renderSuggestions,
     renderTable,
     renderCompanies
 } from './render';
-import { PLACES } from './places';
-import { searchTerms, TITLES } from './roles';
+import { nearby, PLACES } from './places';
+import { searchTerms, suggest, TITLES } from './roles';
 import { attachSuggest } from './suggest';
 import { SAMPLE_AD } from './sample';
 import { findSkills } from './skills';
@@ -126,6 +126,7 @@ export function initJobTracker(view: HTMLElement): void {
         cities: stored['cities'] === undefined ? [text(stored['place'])].filter(Boolean) : list(stored['cities'])
     };
     const open = new Set<string>();
+    let groups: string[][] = [];
     const savedTab = stored['tab'];
     let tab: Tab =
         savedTab === 'cv' || ((savedTab === 'mine' || savedTab === 'skills' || savedTab === 'companies') && jobs.length)
@@ -196,6 +197,16 @@ export function initJobTracker(view: HTMLElement): void {
 
     // ---- drawing ------------------------------------------------------------------------------
 
+    const painted = new Map<string, string>();
+    /** Rewritten only on change, so bubbles do not animate again every time the page is drawn. */
+    function paint(selector: string, html: string, label = ''): void {
+        const box = req(selector, view);
+        box.dataset['label'] = html ? label : '';
+        if (painted.get(selector) === html) return;
+        painted.set(selector, html);
+        box.innerHTML = html;
+    }
+
     function draw(): void {
         for (const b of view.querySelectorAll<HTMLElement>('#jt-tabs button'))
             b.classList.toggle('active', b.dataset['tab'] === tab);
@@ -204,9 +215,18 @@ export function initJobTracker(view: HTMLElement): void {
         const set = knownSet();
 
         if (tab === 'find') {
-            req('#jt-picked', view).innerHTML = renderPicked(profile.roles);
-            req('#jt-sugg', view).innerHTML = renderSuggestions(profile.roles);
-            req('#jt-cities', view).innerHTML = renderPlaces(profile.cities);
+            paint('#jt-picked', renderPicked('data-role', profile.roles));
+            paint(
+                '#jt-sugg',
+                renderSuggestions('data-role', suggest(profile.roles, groups)),
+                profile.roles.length ? 'Similar jobs' : 'Browse a whole field'
+            );
+            paint('#jt-cities-picked', renderPicked('data-city', profile.cities));
+            paint(
+                '#jt-cities',
+                profile.cities.length ? renderSuggestions('data-city', nearby(profile.cities)) : ANYWHERE,
+                profile.cities.length ? 'Nearby' : ''
+            );
             req('#jt-feed', view).innerHTML = renderFeed(feed, feedSelected, savedIds(), set);
             const what = profile.roles.length ? profile.roles.join(', ') : 'any job';
             const where = profile.cities.length ? ` in ${profile.cities.join(', ')}` : '';
@@ -379,12 +399,20 @@ export function initJobTracker(view: HTMLElement): void {
 
     // ---- events -------------------------------------------------------------------------------
 
-    // Loaded on first use: two thousand Swedish job titles
+    // Two thousand Swedish job titles, one related group per line, loaded when first needed
     let titles: Promise<string[]> | undefined;
     const allTitles = (): Promise<string[]> =>
         (titles ??= import('./occupations.txt?raw')
-            .then(file => [...new Set([...TITLES, ...file.default.split(/\r?\n/).filter(Boolean)])])
+            .then(file => {
+                groups = file.default
+                    .split(/\r?\n/)
+                    .filter(Boolean)
+                    .map(line => line.split('|'));
+                return [...new Set([...TITLES, ...groups.flat()])];
+            })
             .catch(() => TITLES));
+    // Saved picks need the groups for their neighbours
+    if (profile.roles.length) void allTitles().then(draw);
     for (const [input, items, source] of [
         [roleInput, profile.roles, allTitles],
         [placeInput, profile.cities, () => Promise.resolve(PLACES)]

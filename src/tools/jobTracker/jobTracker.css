@@ -1014,39 +1014,56 @@
     .jt-cluster {
         display: flex;
         flex-direction: column;
-        gap: 12px;
-        padding: 12px;
-        border: 1px solid var(--border-subtle);
-        border-radius: 12px;
-        background: var(--bg-inner-glass);
+        gap: 14px;
+        padding: 2px 2px 0;
     }
 
     .jt-cluster:not(:has(.jt-bub)) {
         display: none;
     }
 
-    #jt-picked:not(:empty) + #jt-sugg:not(:empty) {
-        padding-top: 12px;
-        border-top: 1px solid var(--border-subtle);
+    /* A small heading that takes its own row above the bubbles */
+    .jt-bubbles[data-label]:not([data-label=''])::before {
+        content: attr(data-label);
+        flex-basis: 100%;
+        color: var(--text-muted);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
     }
 
     .jt-bub {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 5px 12px;
-        border: 1px solid var(--border-subtle);
+        gap: 7px;
+        padding: 7px 14px;
+        border: 1px solid transparent;
         border-radius: 999px;
-        background: transparent;
+        background: var(--bg-elevated);
         color: var(--text-secondary);
         font-family: var(--font-sans);
         font-size: 0.8rem;
         white-space: nowrap;
         cursor: pointer;
+        animation: jt-bub-in 0.22s ease both;
         transition:
-            background-color 0.15s ease,
-            border-color 0.15s ease,
-            transform 0.15s ease;
+            background-color 0.18s ease,
+            border-color 0.18s ease,
+            transform 0.18s ease;
+    }
+
+    @keyframes jt-bub-in {
+        from {
+            opacity: 0;
+            translate: 0 4px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .jt-bub {
+            animation: none;
+        }
     }
 
     .jt-bub i {
@@ -1061,6 +1078,11 @@
         background: var(--bg-hover);
         color: var(--text-primary);
         transform: translateY(-1px);
+    }
+
+    .jt-bub:focus-visible {
+        outline: 2px solid var(--accent-brand);
+        outline-offset: 2px;
     }
 
     .jt-bub.is-on {

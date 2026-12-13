@@ -1,2027 +1,400 @@
-1:e Fartygsingenjör
-2:e Fartygsingenjör
-2:e Styrman
-2D artist/2D-grafiker
-3D artist
-3D-printingspecialist
-Account manager/AM
-AD-assistent
-Administrativ chef
-Administratör
+1:e Fartygsingenjör|2:e Fartygsingenjör|Elingenjör, fartyg/Fartygseltekniker|Maskinbefäl, fartyg|Teknisk chef, fartyg
+2:e Styrman|Befälhavare, fartyg|Båtman, Sjöfartsverket|Fartygsbefäl|Fartygsbefäl, utan behörighetsbevis|Lots, fartyg|Lotsoperatör|VTS-operatör|Överstyrman
+2D artist/2D-grafiker|3D artist|Animatör|Character artist|Concept artist|Environment artist|Game designer/Speldesigner|Level designer/Leveldesigner|Speltestare/QA|Technical artist|UI-designer|Webbdesigner
+3D-printingspecialist|Fältgeotekniker|Förpackningstekniker|Konstruktör, textil, trä, glas, förpackningar|Kontrolloperatör, metallprodukter|Kontrolltekniker, textil, trä, glas, förpackningar|Kvalitetsingenjör, textil, trä, glas, förpackningar|Kvalitetsmätare, metallprodukter|Planeringsingenjör, textil, trä, glas, förpackningar|Produktionsingenjör, textil, trä, glas, förpackningar|Teknisk dokumentatör|Textilingenjör
+Account manager/AM|Customer success manager/CSM|Företagssäljare|Innesäljare|Internationell säljare/Exportsäljare|Key account manager/KAM|Läkemedelskonsulent|Säljledare|Teknisk säljare|Utesäljare
+AD-assistent|Fastighetsmäklarassistent|Försäkringsförmedlarassistent|Försäljningsassistent|Marknadsassistent
+Administrativ chef|Kundtjänstchef|Kvalitetschef|Miljöchef|Städchef|Säkerhetschef|Tvättchef
+Administratör|Bostadsförmedlare|Operatör, Polisens kontaktcenter|Operatör, Polisens regionledningscentral|Registrator|Socialadministratör|Transportadministratör
 Advokat
-Affischuppsättare
-Affärsanalytiker/Business analyst
-Affärsarkitekt
-Affärsjurist
-Affärsområdeschef
-Affärsutvecklare
-Agil coach/Agile coach
-Agronom
-Akademisekreterare
-Aktiechef
-Aktivitetsledare
-Aktuarie
-Akupunktör
-Akustikingenjör
-Akutsjuksköterska
-Ambassadråd
-Ambassadsekreterare
-Ambassadör
-Ambulanssjuksköterska
-Ambulanssjukvårdare
-AML-Specialist
-Analytisk kemist
-Anaplastolog
-Anbudsansvarig/Bid Manager
+Affischuppsättare|Aktivitetsledare|Auktionsbiträde|Diversearbetare|Entrévärd|Hamnvärd|Lastpallssnickare|Publikvärd|Skidliftvärd|Snöläggare|Tivoliarbetare/Nöjesparksarbetare|Väderobservatör
+Affärsanalytiker/Business analyst|Affärsarkitekt|Affärsutvecklare|Civilingenjör, organisationsutveckling|Ekonomikonsult|Företagskonsult|Kvalitetsrevisor|Kvalitetssamordnare/Kvalitetskoordinator|Organisationskonsult|Organisationsutvecklare|Verksamhetsanalytiker|Verksamhetsarkitekt|Verksamhetskonsult|Verksamhetsutvecklare
+Affärsjurist|Arbetsrättsjurist|Bankjurist|Familjerättsjurist|Fastighetsjurist|Företagsjurist/Bolagsjurist|Försäkringsjurist|Immaterialrättsjurist|Skattejurist
+Affärsområdeschef|Ambassadråd|Avdelningschef, offentlig förvaltning|Chef inom kyrkogårdsförvaltningen|Dekan/Dekanus|Enhetschef, offentlig förvaltning|Expeditionschef, departement|Kanslichef|Kostchef inom offentlig förvaltning|Kyrkokamrer|Länsjägmästare|Miljövårdsdirektör|Näringslivschef|Omsorgschef|Organisationschef, kommun|Planeringschef|Prefekt|Publikchef|Regionskattechef|Sektionschef, offentlig förvaltning|Socialchef/Socialdirektör|Utredningschef|VA-chef
+Agil coach/Agile coach|Forskare datavetenskap|Forskningsassistent datateknik|IT-strateg|Processansvarig, ITIL|Produktägare, IT|Scrum master|UX-designer
+Agronom|Fiskerikonsulent|Forskare, agronomi|Forskningsassistent, agronomi|Hortonom|Husdjursrådgivare|Landsbygdsutvecklare|Landskapsingenjör|Lantbruksekonom|Lantbruksrådgivare|Lantmästare|Naturförvaltare|Parkförvaltare|Trädgårdsingenjör/Trädgårdstekniker|Växtodlingsrådgivare
+Akademisekreterare|Ambassadsekreterare|Antagningssekreterare, utbildning|Arkivutredare|Attaché|Beredskapssamordnare/Krisberedskapssamordnare|Civil utredare|Dataskyddsombud|Departementssekreterare|Destinationsutvecklare|Dövblindkonsulent|Dövkonsulent|EU-handläggare|Folkhälsoplanerare|Folkhälsostrateg|Folkhälsoutvecklare|Forensiker|Friluftssamordnare|Fritidssamordnare|Förbundssekreterare|Föreningskonsulent|Förhandlingssekreterare|GIS-samordnare|Handläggare, intresseorganisation|Handläggare, offentlig förvaltning/Utredare, offentlig förvaltning|Hälsoplanerare|Hållbarhetsutvecklare|Informationssäkerhetssamordnare|Inspektör, IVO (Inspektionen för vård och omsorg)|Klimatanpassningssamordnare|Kommunhandläggare|Kommunsekreterare|Konsumentvägledare|Kultursekreterare|Miljö- och klimatstrateg|Naturvårdshandläggare|Näringslivssekreterare/Näringslivsutvecklare|Ombudsman|Organisationssekreterare, intresseorganisation|Regionsekreterare|Samhällsplanerare|Samhällsvägledare|Skolsekreterare|Stadssekreterare|Synkonsulent|Trafikplanerare, offentlig förvaltning|Turistintendent|Turistsekreterare|Undervisningsråd|Utredningssekreterare|Vårdutvecklare
+Aktiechef|Chef för valuta och fixed income|Chef inom bank|Chef, Corporate Finance|Fondchef, statlig|Regionchef, försäkring
+Aktuarie|Matematiker
+Akupunktör|Terapeut inom alternativmedicin
+Akustikingenjör|Civilingenjör, teknisk fysik|Patentingenjör/Patentkonsult
+Akutsjuksköterska|Ambulanssjuksköterska
+Ambassadör|Beredskapsdirektör|Departementsråd|Förvaltningsdirektör, statlig|Generaldirektör|Generalkonsul|Kabinettsekreterare|Kommunchef/Kommundirektör/Stadsdirektör|Landshövding|Länsråd|Regiondirektör|Riksantikvarie|Riksarkivarie|Riksbibliotekarie|Riksgäldsdirektör|Rikspolischef|Överdirektör
+Ambulanssjukvårdare|Sjuktransportör
+AML-Specialist|Business controller|Compliance officer|Controller|Finansiell controller|HR-controller
+Analytisk kemist|Biokemist|Forskare materialvetenskap|Forskningsassistent materialteknik|Kemist|Sjukhuskemist
+Anaplastolog|Hörselvårdstekniker|Ortopedingenjör|Ortopedtekniker|Tandtekniker
+Anbudsansvarig/Bid Manager|Dataanalytiker|Marknadsanalytiker|Marknadsförare|Marknadskommunikatör|Marknadskoordinator|Projektledare, reklam
 Anestesisjuksköterska
-Anhörigkonsulent
-Animationsoperatör
-Animatör
-Anläggningsdykare
-Antagningschef, utbildning
-Antagningssekreterare, utbildning
-Antikvarie
+Anhörigkonsulent|Behandlingsassistent/Socialpedagog|Beroendeterapeut|Hantverkspedagog|Kvinnojoursarbetare|Projektledare, social inriktning|Stödpedagog
+Animationsoperatör|Bildingenjör/BING, film/BING, TV|Bildmixer|Bildproducent|Biografmaskinist|Colorist|Digital Imaging Technician/DIT/Loggare|Filmklippare|Filmtekniker|Kameraassistent|Klippassistent|Redigerare, rörlig bild|Studiotekniker|Sändningstekniker|Technical Operation Manager/TOM|Videotekniker/VB-tekniker|Visual Effects Artist/VFX Artist
+Anläggningsdykare|Lärling, anläggningsdykare|Yrkesdykare
+Antagningschef, utbildning|Biträdande rektor|Rektor|Skolchef/Skoldirektör/Skolledare|Studierektor|Utbildningschef
+Antikvarie|Bebyggelseantikvarie|Curator|Konstintendent|Konstkonsult|Museiintendent
 Apotekare
-Apoteksassistent
-Apotekschef
-Apotekstekniker
-Applikationsingenjör
-Arbetsförmedlare
-Arbetsförmedlingschef
-Arbetskonsulent
-Arbetsledare elkraft
-Arbetsledare inom grönyteskötsel och trädgårdsanläggning
-Arbetsledare lager och terminal
-Arbetsledare skogsvård
+Apoteksassistent|Apotekstekniker
+Apotekschef|Butikschef|Centrumledare|E-commerce manager|Regionchef, butik|Uthyrningschef
+Applikationsingenjör|Civilingenjör inom elektroteknik|Civilingenjör, elkraft|Civilingenjör, medicinsk teknik|Forskare, mikroelektronik|Hårdvarukonstruktör|Kontrollanläggningsingenjör, elkraft|Kraftsystemanalytiker|Projekteringsingenjör elektronik|Rymdingenjör|Utvecklingsingenjör elektronik
+Arbetsförmedlare|Arbetskonsulent|Jobbcoach/Utbildningscoach|SIUS-konsulent
+Arbetsförmedlingschef|Arkivchef|Bibliotekschef|Brandchef|Featurechef|Frivårdschef|Funktionschef, offentlig förvaltning|Förlagschef, bokförlag|Förlagschef, tidning|Kontorschef, offentlig förvaltning|Kriminalvårdsdirektör|Kriminalvårdsinspektör|Kulturchef|Landsantikvarie|Landsarkivarie|Länsbibliotekarie|Platschef, försäkringskassa/Områdeschef, försäkringskassa|Polisintendent|Polismästare|Polissekreterare|Redaktionschef|Räddningschef|Stadsarkivarie|Överbibliotekarie
+Arbetsledare elkraft|Arbetsledare, anläggning|Arbetsledare, golv|Arbetsledare, gruvbrytning och metallproduktion|Arbetsledare, husbyggnad|Arbetsledare, murning|Arbetsledare, måleri|Arbetsledare, rivning|Arbetsledare, ventilation|Arbetsledare, VVS|Borrförman, berg
+Arbetsledare inom grönyteskötsel och trädgårdsanläggning|Arborist|Golfbanearbetare|Kyrkogårdsarbetare|Park- och trädgårdsarbetare|Trädgårdsanläggare|Trädgårdsmästare anläggning
+Arbetsledare lager och terminal|Förrådsansvarig|Reservdelsansvarig
+Arbetsledare skogsvård|Kontrollmätare virke|Naturvårdare|Skogsvårdare|Virkesmätare
 Arbetsledare städ
-Arbetsledare trädgårdsodling
-Arbetsledare, anläggning
-Arbetsledare, golv
-Arbetsledare, gruvbrytning och metallproduktion
-Arbetsledare, husbyggnad
-Arbetsledare, kontorspersonal/Gruppledare, kontorspersonal
-Arbetsledare, kundtjänst/Gruppledare, kundtjänst
-Arbetsledare, murning
-Arbetsledare, måleri
-Arbetsledare, rivning
-Arbetsledare, säkerhetsarbete/Gruppledare, säkerhetsarbete
-Arbetsledare, ventilation
-Arbetsledare, VVS
-Arbetsmiljöingenjör
-Arbetsmiljöinspektör
-Arbetsrättsjurist
-Arbetsterapeut
-Arbetsterapeutstuderande
-Arbetsterapibiträde
-Arborist
-Arkeolog
-Arkitekt
-Arkivarie
-Arkivassistent
-Arkivchef
-Arkivutredare
-Arrangör, musik
-Arrestantvakt
-Art Director/AD
-Asbestsanerare
-Asfaltverksmaskinist
-Assessor
-Assistent i församlingsarbete
-Astronom
+Arbetsledare trädgårdsodling|Odlingsarbetare trädgård|Trädgårdsmästare odling
+Arbetsledare, kontorspersonal/Gruppledare, kontorspersonal|Arbetsledare, kundtjänst/Gruppledare, kundtjänst|Arbetsledare, säkerhetsarbete/Gruppledare, säkerhetsarbete|Floormanager
+Arbetsmiljöingenjör|Arbetsmiljöinspektör|Ergonom|Yrkeshygieniker
+Arbetsterapeut|Arbetsterapeutstuderande|Hjälpmedelskonsulent|Specialistarbetsterapeut
+Arbetsterapibiträde|Fysioterapibiträde|Gipstekniker|Laboratoriebiträde|Obduktionstekniker|Tandvårdsbiträde
+Arkeolog|Forskare statsvetenskap|Forskare, filmvetenskap|Forskare, filosofi|Forskare, historia|Forskare, humaniora|Forskare, samhällsvetenskap|Forskare, sociologi|Forskningsassistent, humaniora|Forskningsassistent, samhällsvetenskap
+Arkitekt|Inredningsarkitekt
+Arkivarie|Bibliotekarie|Bibliotekskonsulent|Informationsspecialist
+Arkivassistent|Biblioteksassistent|Museiassistent
+Arrangör, musik|Dirigent|Kantor/Kyrkomusiker|Kapellmästare|Kompositör|Konsertmästare|Kördirigent|Körledare|Musiker|Notskrivare|Orkesterledare|Repetitör, musik|Sångare|Tonsättare
+Arrestantvakt|Kriminalvårdare
+Art Director/AD|Grafisk formgivare|Layoutare|Reklamdesigner
+Asbestsanerare|Saneringsarbetare|Skadedjurstekniker|Spol- och avloppstekniker|Takrengörare|Ventilationsrengörare
+Asfaltverksmaskinist|Betongvaruarbetare|Maskinoperatör stenvaror|Processoperatör betong|Processoperatör cementtillverkning
+Assessor|Chefsrådman|Domare|Fiskal|Hovrättslagman|Hovrättspresident|Hovrättsråd|Kammarrättslagman|Kammarrättspresident|Kammarrättsråd|Lagman|Notarie|Rådman
+Assistent i församlingsarbete|Fritidskonsulent|Fritidsledare|Fritidsledare i församling|Församlingspedagog
+Astronom|Forskare rymdvetenskap|Fysiker|Materialfysiker|Sjukhusfysiker
 AT-läkare
-Ateljéchef
-Attaché
-Attributmakare
-Attributör
-Audionom
-Audionomstuderande
-Auktionist
-Auktionsbiträde
-Automationselektriker
-Automationsingenjör, maskin
-Automationstekniker, el
-Automationstekniker, industri
-AV-tekniker
-Avdelningschef butik
-Avdelningschef tillverkning
-Avdelningschef, gruva
-Avdelningschef, offentlig förvaltning
-Avfallsspecialist
-Avverkningsledare, skogsbruk
-B-fotograf
+Ateljéchef|Informationschef/Kommunikationschef|Mediachef|PR-chef|Presschef|Reklamchef
+Attributmakare|Båtbyggare|Dekorsnickare/Teatersnickare|Inredningssnickare/Specialsnickare|Modellbyggare|Möbelsnickare
+Attributör|First assistant director|Inspelningsassistent|Inspelningsledare|Inspicient|Intimitetskoordinator|Location scout/Platsletare, film|Platschef, film/Platschef, TV|Produktionsassistent: kultur, media, film, dataspel|Produktionsteknisk samordnare/PTS|Regiassistent|Rekvisitör|Rekvisitörsassistent|Scripta|Second assistant director/SAD|Stuntkoordinator|Sufflör|Teknisk produktionsledare/TPL|Third assistant director/TAD
+Audionom|Audionomstuderande|Logoped|Logopedstuderande
+Auktionist|Butikskonsulent|Kundmottagare/Arbetsledare bilverkstad|Manager/Agent inom idrott|Manager/Agent inom kultur och underhållning|Mediasäljare|Prissättare fordon|Teateragent|Turnéledare|Turnéläggare
+Automationselektriker|Fartygselektriker|Fartygselektrikerelev|Flygplanselektriker|Hiss- och rulltrappstekniker|Industrielektriker|Lärling, hissmontör|Lärling, industrielektriker
+Automationsingenjör, maskin|Automationstekniker, industri|Driftingenjör industri|Driftingenjör, VA|Driftingenjör, värmeverk|Energiingenjör|Fordonsingenjör|Formbestämmare/Surface designer|Kalibreringsingenjör, tillverkningsindustri|Konstruktör, tillverkningsindustri|Kvalitetsingenjör, maskin/Kvalitetstekniker, maskin|Maskinkonstruktör|Mekatronikingenjör|Processtekniker, tillverkningsindustri|Produktionsingenjör, maskin|Produktionsplanerare, tillverkningsindustri|Produktionstekniker, maskin/Produktionstekniker, verkstad|Projektledare, maskin|Projektledare, ventilation|Projektledare, VS|Serviceingenjör, maskin|Underhållsingenjör tillverkningsindustri|Ventilationsingenjör|Verktygskonstruktör|VVS-ingenjör
+Automationstekniker, el|Batteritekniker|Beredare, elkraft|Dataingenjör|Driftingenjör elkraft|Elektronikkonstruktör|Elingenjör|Elkonstruktör|Elkraftingenjör|Infrastrukturspecialist, It|Kvalitetsingenjör elektronik|Planeringsingenjör, elektronik|Produktionsingenjör, elektronik|Projektledare, el|Projektledare, telekom|Serviceingenjör, elektronik|Signalingenjör|Teleingenjör|Underhållsingenjör elkraft|Vattenkrafttekniker
+AV-tekniker|Belysningsmästare|Belysningstekniker: scen, film, TV|Filmelektriker/TV-elektriker|Filmelektrikerassistent/TV-Elektrikerassistent|Ljudassistent|Ljuddesigner|Ljudmixare|Ljudtekniker|Ljusdesigner|Ljussättare|Ljustekniker|Museitekniker|Passare|Scenförman|Scenmästare|Special Effects Artist/SFX Artist|Teatertekniker/Scentekniker|Turnétekniker
+Avdelningschef butik|Biträdande butikschef|Kaféföreståndare|Kassaledare butik|Köttmästare livsmedelsbutik|Stationschef på drivmedelsstation
+Avdelningschef tillverkning|Driftchef, energi|Driftchef, VA|Driftchef, vattenverk|Elverkschef|Gruppchef, teknik|Produktionschef, tillverkning|Värmeverkschef
+Avdelningschef, gruva|Platschef, anläggning|Platschef, bygg|Produktionschef, anläggning|Produktionschef, bygg|Sektionschef, gruva
+Avfallsspecialist|Ekolog|Forskare miljövetenskap|Miljöcontroller|Miljöhandläggare|Miljöingenjör|Miljöinspektör|Miljörevisor|Miljösamordnare|Naturvårdsingenjör|Vindkraftsprojektör
+Avverkningsledare, skogsbruk|Forskare, skogsbruk|Jaktvårdskonsulent|Skogsbruksrådgivare|Skogsekonom|Skogsinspektor|Skogskonsulent|Skogsplanläggare|Skogsvärderare|Viltmästare|Viltvårdare|Virkesköpare
+B-fotograf|Director of photography/DoP/Filmfotograf|Fotograf|Fotografassistent|Retuschör/Bildbehandlare|TV-fotograf
 Backofficepersonal
-Badföreståndare/Simhallsföreståndare
-Badvakt
+Badföreståndare/Simhallsföreståndare|Fritidschef|Hallföreståndare|Idrottsplatschef|Klubbledare, golf|Nationalparkschef|Parkchef|Sportchef|Turistchef
+Badvakt|Brand- och säkerhetsvakt|Parkeringsvakt|Sjöfarts- och hamnskyddskontrollant|Skidpatrullör|Trafikvakt
 Bagare/Konditor
-Balettmästare
-Ballongpilot
-Banarbetare, utan behörighetsbevis
-Bandschaktarförare
-Bankdirektör
-Bankjurist
-Banområdeschef
-Bantekniker
-Barberare
-Barchef
-Barista
-Barmästare
-Barnmorska
-Barnmorskestuderande
+Balettmästare|Dansare|Koreograf|Koreolog|Repetitör, dans|Repetitör, opera
+Ballongpilot|Chefspilot|Fjärrpilot|Flyginstruktör/Flyglärare|Pilot helikopter|Pilot trafikflyg
+Banarbetare, utan behörighetsbevis|Bantekniker|Beläggningsarbetare|Beläggningsarbetare, utan yrkesbevis|Drift- och vägunderhållsarbetare|Drifttekniker ledningsnät VA|Lärling, beläggningsarbete|Lärling, väg- och anläggningsarbetare|Stensättare|Väg- och anläggningsarbetare|Väg- och anläggningsarbetare, utan yrkesbevis
+Bandschaktarförare|Beläggningsmaskinförare|Grundläggningsmaskinförare|Grävlastarförare, anläggning|Grävmaskinförare|Hjullastarförare, anläggning|Hjullastarförare, godshantering|Lärling grundläggningsmaskinförare|Lärling, bandschaktarförare|Lärling, beläggningsmaskinförare|Lärling, grävlastare|Lärling, grävmaskinförare|Lärling, lastmaskinförare|Lärling, motorschaktvagnförare|Lärling, teleskoptruckförare|Lärling, väghyvelförare|Motorschaktvagnförare|Mudderverkskötare|Pistmaskinförare|Renhållningsmaskinförare|Teleskoptruckförare, anläggning|Väghyvelförare|Vältförare
+Bankdirektör|Bokförläggare|Chefredaktör|Flygplatschef|Hamnchef|Museichef/Museidirektör|Musikförläggare|Operachef|Operativ chef|Orkesterchef|Prorektor|Sjukhusdirektör|Teaterchef|Universitetsrektor|Verkställande direktör/VD|Vicerektor
+Banområdeschef|Chief Operations/CO, flygledning|Distributionschef, logistik och transporter|Fraktchef|Hamnkapten|Importchef|Inköpschef|Lagerchef|Leveranschef|Logistikchef|Produktionschef, logistik/Produktionschef, transporter|Produktområdeschef, järnväg|Speditionschef|Stationschef, flyg|Trafikchef|Transportchef
+Barberare|Frisör|Frisöraspirant|Perukmakare
+Barchef|Barista|Barmästare|Bartender
+Barnmorska|Barnmorskestuderande
 Barnsjuksköterska
-Barnskötare
+Barnskötare|Dagbarnvårdare|Förskoleassistent
 Barnsköterska
-Barnvakt
-Bartender
-Batteritekniker
-Bebyggelseantikvarie
-Befraktningsmäklare
-Befälhavare, fartyg
-Begravningsrepresentant
-Begravningsrådgivare
-Behandlingsassistent/Socialpedagog
-Belysningsmästare
-Belysningstekniker: scen, film, TV
-Beläggningsarbetare
-Beläggningsarbetare, utan yrkesbevis
-Beläggningsmaskinförare
+Barnvakt|Hemhjälp
+Befraktningsmäklare|Fartygsagent|Flygmäklare|Köp- och försäljningsmäklare av fartyg|Linjeagent|Projektledare logistik|Speditör|Tullhandläggare
+Begravningsrepresentant|Begravningsrådgivare|Borgerlig officiant|Ceremonivärd|Krematorieföreståndare|Krematorievaktmästare
 Bensinstationsbiträde
-Beredare underhåll inom industriell tillverkning
-Beredare, elkraft
-Beredskapsdirektör
-Beredskapssamordnare/Krisberedskapssamordnare
-Bergarbetare, bygg och anläggning
-Bergarbetare, bygg och anläggning, utan yrkesbevis
-Bergarbetare, gruva
-Bergsingenjör
+Beredare underhåll inom industriell tillverkning|Inköpsplanerare|Produktionsberedare inom industriell tillverkning|Projektledare, industri|SQE Supplier Quality Engineer
+Bergarbetare, bygg och anläggning|Bergarbetare, bygg och anläggning, utan yrkesbevis|Bergarbetare, gruva|Lärling, bergarbetare, bygg och anläggning|Stenbrottsarbetare
+Bergsingenjör|Civilingenjör, kvalitet, metallurgi|Civilingenjör, produktion, gruv, metallurgi|Forskningsingenjör, metallurgi|Geotekniker|Ingenjörsgeolog|Processingenjör, gruv|Processingenjör, metallurgi|Projekteringsingenjör, gruv och metallurgi|Utvecklingsingenjör, metallurgi
 Bergsprängare
-Beroendeterapeut
-Besiktningsingenjör
-Besiktningsingenjör, bilprovning
-Besiktningsman, försäkring/Skadeinspektör, försäkring
-Besiktningstekniker, fordon
-Besöksbokare/Kundbokare
-Betongarbetare
-Betongarbetare, utan yrkesbevis
-Betongelementmontör
-Betonghåltagare
-Betonghåltagare, utan yrkesbevis
-Betongvaruarbetare
-Bibliotekarie
-Biblioteksassistent
-Bibliotekschef
-Bibliotekskonsulent
-Bildemontör
-Bildingenjör/BING, film/BING, TV
-Bildmixer
-Bildpedagog
-Bildproducent
-Bildredaktör
-Bildterapeut
-Bilförsäljare
-Bilglasmontör
-Bilinspektör
-Bilrekonditionerare
-Bilsadelmakare
-Bilskadereparatör
-Biluthyrare
-Bilvårdare
-Bingovärd
-Biobränsleansvarig
-Biobränslechef
-Biodlare
-Biografmaskinist
-Biografmedarbetare
-Bioinformatiker
-Biokemist
-Biolog
-Biomedicinare
+Besiktningsingenjör|Besiktningsingenjör, bilprovning|Besiktningstekniker, fordon|Bilinspektör|Brandskyddskoordinator|Fartygsinspektör|Flyginspektör|Förarprövare|Riskingenjör, risk management|Strålskyddstekniker|Säkerhetshandläggare|Säkerhetsingenjör industri|Säkerhetssamordnare|Trafiksäkerhetsledare
+Besiktningsman, försäkring/Skadeinspektör, försäkring|Cargo surveyor|Skadereglerare|Värderingsman
+Besöksbokare/Kundbokare|Garantihandläggare|Kundtjänstmedarbetare|Reklamationshandläggare
+Betongarbetare|Betongarbetare, utan yrkesbevis|Betonghåltagare|Betonghåltagare, utan yrkesbevis|Lärling betongarbetare|Lärling betonghåltagare
+Betongelementmontör|Brandskyddsmontör|Demonteringsarbetare/Rivningsarbetare|Fasadmontör|Fasadputsare|Fogarbetare, hus och anläggning|Golvbeläggningsarbetare, industrigolv|Husmontör
+Bildemontör|Demontör återvinning|Medåkare renhållningsbil|Miljöarbetare anläggning|Återvinningsarbetare på ÅVC
+Bildpedagog|Danspedagog|Dramapedagog|Eurytmist|Forskare, pedagogik|Konstpedagog|Logonom|Lärare i kulturskolan|Museipedagog|Musikpedagog|SFI-lärare|Sångpedagog|Teaterpedagog|Teckenspråkslärare|Teknikpedagog
+Bildredaktör|Efterbearbetningsredaktör|Journalist|Medicinsk skribent|Nattchef, redaktion|Redaktionssekreterare|Redaktör|Teknisk skribent/Teknikinformatör|Videojournalist/Videoreporter|Webbredaktör
+Bildterapeut|Dans- och rörelseterapeut|Musikterapeut|Podiatriker
+Bilförsäljare|Butikssäljare, fackhandel|Båtförsäljare|Florist|Husvagnsförsäljare|Lastbilssäljare|Maskinsäljare inom entreprenad
+Bilglasmontör|Glas- och metallmontör|Glastekniker/Glasmästare|Konstinramare/Rammakare|Lärling glastekniker
+Bilrekonditionerare|Bilvårdare|Fönsterputsare
+Bilsadelmakare|Möbeltapetserare
+Bilskadereparatör|Cisterntekniker|Flygplåtslagare|Tunnplåtslagare
+Biluthyrare|Maskinuthyrare|Stuguthyrare|Uthyrare sport- och fritidsutrustning
+Bingovärd|Croupier|Inspector dealer|Kasinopersonal|Oddssättare
+Biobränsleansvarig|Biobränslechef|Distriktschef, skogsbruk|Driftchef lantbruk|Driftchef, skogsbruk|Driftledare, skogsbruk|Områdeschef, skogsbruk|Regionchef, skogsbruk|Skogsförvaltare|Skogsvårdschef|Stadsträdgårdsmästare|Virkeschef|Virkesområdeschef
+Biodlare|Djurvårdare|Försöksdjurstekniker
+Biografmedarbetare|Garderobiär|Kontorsvaktmästare|Sjukhusvaktmästare
+Bioinformatiker|Biolog|Civilingenjör, bioteknik|Forskare, bioteknik|Forskare, cell- och molekylärbiologi|Forskare, immunologi|Forskare, mikrobiologi|Forskningsassistent, biologi|Immunolog|Mikrobiolog|Molekylärbiolog|Nutritionist/Näringsfysiolog|Toxikolog
+Biomedicinare|Ekotoxikolog|Forskare epidemiologi|Forskare, farmakologi|Forskare, medicin|Forskningsassistent, medicin|Läkemedelsinspektör|Projektledare, medicinteknik|Regulatorisk handläggare/Regulatory affairs specialist
 Biomedicinsk analytiker/BMA
-Biostatistiker
-Biståndsbedömare/Biståndshandläggare
-Biträdande butikschef
-Biträdande förskolerektor
-Biträdande jurist
-Biträdande rektor
-Biträdande universitetslektor
-Blåsinstrumentmakare
-Boendechef, kommun
-Boendeföreståndare
-Boendestödjare
-Bohags- och flyttbilsförare
-Bokbindare
-Bokbinderiarbetare
-Bokbussförare
-Bokförläggare
-Borgerlig officiant
-Borrförman, berg
-Borrtekniker/Brunnsborrare
-Bostadsförmedlare
-Botaniker
-Brand- och säkerhetsvakt
-Brandchef
-Brandingenjör
-Brandinspektör
+Biostatistiker|Demograf|Matematisk statistiker|Statistiker
+Biståndsbedömare/Biståndshandläggare|LSS-handläggare
+Biträdande förskolerektor|Förskolerektor|Områdeschef, barnomsorg
+Biträdande jurist|Föredragande/Beredningsjurist|IT-jurist|Kronofogde|Miljöjurist
+Biträdande universitetslektor|Universitetslektor
+Blåsinstrumentmakare|Dockmakare|Fiolbyggare|Förgyllare|Gitarrbyggare|Gitarrtekniker|Glasblåsare|Glasbruksarbetare|Glashantverkare|Glasmålare|Gravör|Intonatör|Keramiker|Konsthantverkare|Korgmakare|Krukmakare|Musikinstrumentmakare|Orgelbyggare|Patinör|Pianostämmare|Porslinsmålare|Produktionsledare glasbruk|Skyltmakare|Stickare|Trumtekniker|Trumtillverkare|Vävare
+Boendechef, kommun|Boendeföreståndare|Enhetschef inom social omsorg/Föreståndare inom social omsorg|Enhetschef inom socialtjänst
+Boendestödjare|Stödassistent
+Bohags- och flyttbilsförare|Bokbussförare|Bygg- och anläggningsförare|Bärgarförare|Distributionsförare|Djurtransportförare|Fjärrbilsförare|Kranbilsförare|Liftdumper- och lastväxlarförare|Renhållningsförare|Skogstransportförare|Specialtransportförare|Sug- och spolbilsförare|Tank- och bulkbilsförare
+Bokbindare|Bokbinderiarbetare
+Borrtekniker/Brunnsborrare|Kärnborrare|Pumpman, oljeborrning
+Botaniker|Etolog|Forskare, växt- och djurbiologi|Marinbiolog|Mykolog|Zoolog
+Brandingenjör|Brandinspektör|Brandtekniker|Byggnadsinspektör/Bygglovshandläggare|Energi- och klimatrådgivare|Energiexpert|Fukttekniker
 Brandman
-Brandskyddskoordinator
-Brandskyddsmontör
-Brandtekniker
-Braskaminmontör
-Brevbärare
-Briefing Officer, luftfart
-Bro- och slussvakt
-Brukarspecialist
-Bryggeritekniker
-BT-läkare
-Budbilsförare
-Budget- och skuldrådgivare
-Budgetchef
-Business controller
-Bussförare
-Bussmekaniker
-Bussvärd
-Butikschef
-Butikskommunikatör/Visual merchandiser
-Butikskonsulent
-Butikskontrollant
-Butikssäljare, dagligvaror/Medarbetare, dagligvaror
-Butikssäljare, fackhandel
-Bygg- och anläggningsförare
-Byggledare
-Byggnadsingenjör
-Byggnadsinspektör/Bygglovshandläggare
-Byggnadskalkylator/Anbudsingenjör
-Byggnadskonstruktör
-Byggnadskonsult
-Byggnadsplåtslagare
-Byggnadssmed
-Byggstädare
-Byråchef
-Bärgarförare
-Bärodlare/Fruktodlare
-Bärplockare
-Båtbyggare
-Båtförsäljare
-Båtman, Sjöfartsverket
-Båtsman/Bås
-Campingvärd/Stugvärd
-Cargo surveyor
-Cateringarbetare
-Centrumledare
-Centrumutvecklare/Handelsutvecklare
-Ceremonivärd
-Character artist
-Charkuteriarbetare, butik
-Charkuterist
-Chef för valuta och fixed income
-Chef inom bank
-Chef inom kyrkogårdsförvaltningen
-Chef, Corporate Finance
-Chefredaktör
-Chefsbarnmorska
-Chefspilot
-Chefsrådman
-Chefssekreterare
-Chefssjuksköterska
-Chief Data Officer/CDO
-Chief Digital Officer/CDO
-Chief Information Officer/CIO/IT-chef
-Chief Information Security Officer
-Chief Operations/CO, flygledning
-Chief Technology Officer/CTO/Teknologichef
-Cirkusartist
-Cisterntekniker
-Cityledare
-Civil utredare
-Civilingenjör inom elektroteknik
-Civilingenjör, anläggning
-Civilingenjör, bioteknik
-Civilingenjör, bygg
-Civilingenjör, byggnadskonstruktion
-Civilingenjör, elkraft
-Civilingenjör, energi
-Civilingenjör, farkostteknik
-Civilingenjör, järnväg
-Civilingenjör, kemi
-Civilingenjör, kvalitet, metallurgi
-Civilingenjör, lantmäteri
-Civilingenjör, maskin
-Civilingenjör, medicinsk teknik
-Civilingenjör, organisationsutveckling
-Civilingenjör, produktion, gruv, metallurgi
-Civilingenjör, teknisk fysik
-Civilingenjör, väg
-Civilingenjör, väg- och vattenbyggnad
-Clown
-CNC-operatör
-CNC-operatör trä
-Colorist
-Compliance officer
-Concept artist
-Configuration Manager/CM
-Containerkranförare
-Controller
-Copywriter
-Creative director/CD
-Croupier
-Curator
-Customer success manager/CSM
-Cykelbud
-Cykelmekaniker
-Dagbarnvårdare
-Dans- och rörelseterapeut
-Dansare
-Danspedagog
-Data scientist
-Data Warehouse specialist
-Dataanalytiker
-Databasadministratör
-Databasutvecklare
-Dataingenjör
-Dataskyddsombud
-Dekan/Dekanus
-Dekorationsmålare
-Dekormålare
-Dekorsnickare/Teatersnickare
-Delgivare
-Demenssjuksköterska
-Demograf
-Demonteringsarbetare/Rivningsarbetare
-Demontör återvinning
-Dentaltekniker/Dentalutrustningstekniker
-Departementschef
-Departementsråd
-Departementssekreterare
-Depåtekniker
-Designassistent
-Destilleriarbetare
-Destinationsutvecklare
-Devops utvecklare
-Diabetessjuksköterska
+Braskaminmontör|Montör papp- och textilprodukter|Mätartekniker VA|Skyltmontör
+Brevbärare|Postterminalarbetare
+Briefing Officer, luftfart|Flight Data Operator|Flight Information Officer|Flygledare|Watch Supervisor, flygledning
+Bro- och slussvakt|Fartygsoperatör|Flight Operating Officer|Load master|Rampagent|Trafikledare|Transportledare|Tågledare|Tågtrafikledare
+Brukarspecialist|Skötare (inom psykiatrisk vård)|Skötarstuderande
+Bryggeritekniker|Destilleriarbetare|Maskinoperatör livsmedelsindustri
+BT-läkare|ST-läkare, akutsjukvård|ST-läkare, allmänmedicin|ST-läkare, arbets- och miljömedicin|ST-läkare, barn- och ungdomsmedicin|ST-läkare, bild- och funktionsmedicin|ST-läkare, hud- och könssjukdomar|ST-läkare, infektionssjukdomar|ST-läkare, invärtesmedicin|ST-läkare, kirurgi|ST-läkare, klinisk farmakologi|ST-läkare, klinisk genetik|ST-läkare, laboratoriemedicin|ST-läkare, neurologi|ST-läkare, onkologi|ST-läkare, psykiatri|ST-läkare, reumatologi|ST-läkare, rättsmedicin|ST-läkare, socialmedicin
+Budbilsförare|Cykelbud|Personbilsförare|Testförare
+Budget- och skuldrådgivare|Fastighetsekonom|Förvaltningsekonom|Hälsoekonom|Skatterådgivare
+Budgetchef|Ekonomichef|Ekonomidirektör/Finanschef|Internrevisionschef|Kreditchef|Redovisningschef|Revisionschef
+Bussförare|Spårvagnsförare
+Bussmekaniker|Cykelmekaniker|Lastbilsmekaniker|Marintekniker|Maskinmekaniker|Mopedmekaniker|Motorcykelmekaniker|Personbilsmekaniker|Reservdelsspecialist|Servicetekniker hyrmaskiner|Småmaskinmekaniker
+Bussvärd|Tågvärd
+Butikskommunikatör/Visual merchandiser|Dekorationsmålare|Dekormålare|Inredningsdesigner|Köksdesigner|Produktionsdesigner: kultur, media, film, dataspel|Scenograf|Scenografiassistent
+Butikskontrollant|Flygplatskontrollant|Gränskontrollant|Hundförare|Ordningsvakt|Personskyddsväktare|Skyddsvakt|Väktare|Värdetransportör
+Butikssäljare, dagligvaror/Medarbetare, dagligvaror|Charkuteriarbetare, butik
+Byggledare|Byggnadsingenjör|Byggnadskalkylator/Anbudsingenjör|Byggnadskonstruktör|Byggnadskonsult|Drift- och underhållsingenjör, anläggning|Entreprenadingenjör|Fastighetsingenjör|Installationsingenjör, bygg och anläggning|Järnvägsingenjör|Markingenjör|Projektledare, bygg och anläggning|Trafikingenjör|VA-ingenjör|Väg- och vattenbyggnadsingenjör
+Byggnadsplåtslagare|Lärling byggnadsplåtslagare|Lärling, ventilationsplåtslagare|Ventilationsplåtslagare
+Byggnadssmed|Smed
+Byggstädare|Fartygsstädare|Industristädare|Sjukhusstädare|Städare
+Byråchef|Gatuchef|Lantmäterichef|Länsarkitekt|Stadsbyggnadschef/Stadsbyggnadsdirektör|Teknisk chef, kommun
+Bärodlare/Fruktodlare|Driftledare växtodling|Förman växt- och grönsaksodling|Grönsaksodlare|Gårdsmästare växtodling|Lantbrukare växtodling
+Bärplockare|Plantskolearbetare|Plantör|Skördearbetare|Växtskötare
+Båtsman/Bås|Jungman|Lättmatros|Matros|Matros, inre fart
+Campingvärd/Stugvärd|Eventpersonal|Föreståndare camping/stugby/vandrarhem|Hotellreceptionist|Hotellvärd|Konferensvärd|Receptionschef hotell
+Cateringarbetare|Diskare|Köksbiträde|Måltidsbiträde|Restaurangbiträde
+Centrumutvecklare/Handelsutvecklare|Cityledare|Försäljningschef|Marknadschef|Teamledare
+Charkuterist|Slaktare|Styckare
+Chefsbarnmorska|Chefssjuksköterska|Enhetschef, hälso- och sjukvård|Klinikchef, tandvård/Verksamhetschef, tandvård|Sektionschef, sjukhus|Verksamhetschef, hälso- och sjukvård
+Chefssekreterare|Direktionssekreterare|VD-assistent
+Chief Data Officer/CDO|Chief Digital Officer/CDO|Chief Information Officer/CIO/IT-chef|Chief Information Security Officer|Chief Technology Officer/CTO/Teknologichef|Driftchef, data
+Cirkusartist|Diskjockey|Inläsare|Konferencier|Programledare|Programvärd/Programvärdinna|Showartist|Stand-up-komiker|Stuntman|Trollkonstnär|Varietéartist
+Civilingenjör, anläggning|Civilingenjör, bygg|Civilingenjör, byggnadskonstruktion|Civilingenjör, järnväg|Civilingenjör, väg|Civilingenjör, väg- och vattenbyggnad|Forskningsingenjör inom samhällsbyggnad|Projekteringsingenjör, bygg och anläggning|VA-strateg
+Civilingenjör, energi|Civilingenjör, farkostteknik|Civilingenjör, maskin|Fartygskonstruktör|Flygingenjör|Forskningsingenjör tillverkningsindustri|Processingenjör, maskin|Projekteringsingenjör, maskin|Provningsingenjör, maskin|Solenergiprojektör/Solcellsprojektör|Svetsingenjör|Utvecklingsingenjör, tillverkningsindustri
+Civilingenjör, kemi|Forskningsingenjör, kemi|Utvecklingsingenjör, kemi
+Civilingenjör, lantmäteri|Exploateringsingenjör|Lantmätare|Markförhandlare
+Clown|Dockspelare|Mimare|Musikalartist|Skådespelare
+CNC-operatör|Laseroperatör|Maskinoperatör mekanisk verkstad|Pressoperatör metallbearbetning|Robottekniker|Smidesoperatör|Svarvare|Svetsoperatör|Verkstadstekniker
+CNC-operatör trä|Hyveloperatör inom trä- och möbelindustri|Maskinsnickare|Trähusindustriarbetare
+Configuration Manager/CM|Data scientist|Informatiker|Informationsarkitekt|Infrastrukturarkitekt|Kravanalytiker|Lösningsarkitekt|Nätverksarkitekt|Systemanalytiker|Systemarkitekt|Verksamhetsutvecklare IT
+Containerkranförare|Lifttekniker|Lärling, mobilkranförare|Lärling, tornkranförare|Mobilkranförare|Tornkranförare
+Copywriter|Informatör/Kommunikatör|Kommunikationsstrateg|Social media manager/Social media specialist
+Creative director/CD|Designassistent|Kostymdesigner|Textildesigner
+Data Warehouse specialist|Databasutvecklare|GIS-utvecklare|Projektledare, IT|Systemutvecklare
+Databasadministratör|Systemadministratör
+Delgivare|Handläggare Kronofogden|Inkassohandläggare|Kronoinspektör|Pantlånare
+Demenssjuksköterska|Geriatriksjuksköterska
+Dentaltekniker/Dentalutrustningstekniker|Medicinteknisk ingenjör|Perfusionist|Projektledare, bioteknik
+Departementschef|Minister|Riksdagsledamot|Statssekreterare
+Depåtekniker|Godsmottagare|Lageradministratör|Lagerarbetare/Terminalarbetare|Lagerplanerare|Leveransbevakare
+Devops utvecklare|Systemförvaltare
+Diabetessjuksköterska|Forskningssjuksköterska|Hjärtsjuksköterska|Infektionssjuksköterska|Kontaktsjuksköterska|Medicinsjuksköterska|Medicinskt ansvarig sjuksköterska|Neurosjuksköterska|Onkologisjuksköterska|Operationskoordinator|Ortoptist|Rehabkoordinator|Specialistsjuksköterska inom palliativ vård|Vårdledare|Ögonsjuksköterska
 Diakon
-Dietist
-Dietiststuderande
-Digital Imaging Technician/DIT/Loggare
-Digitaltryckare
-Director of photography/DoP/Filmfotograf
-Direktionssekreterare
-Dirigent
-Diskare
-Diskjockey
-Distributionschef, logistik och transporter
-Distributionselektriker
-Distributionsförare
-Distributionstekniker fjärrvärmenät och fjärrkylenät
-Distriktschef, skogsbruk
+Dietist|Dietiststuderande
+Digitaltryckare|Maskinoperatör tryckeri
+Distributionselektriker|Kontaktledningstekniker|Servicetekniker, elkraft|Stationstekniker, elkraft
+Distributionstekniker fjärrvärmenät och fjärrkylenät|Kyl- och värmepumpstekniker|Kyltekniker
 Distriktssköterska
-Diversearbetare
-Djurfysioterapeut
+Djurfysioterapeut|Fysioterapeut|Fysioterapeutstuderande
 Djursjukskötare
-Djurskyddsinspektör
-Djurskötare lantbruk
-Djurtransportförare
-Djurvårdare
-Dockmakare
-Dockspelare
+Djurskyddsinspektör|HSEQ Manager/KMA-samordnare|Kemikalieinspektör|Livsmedelsinspektör|Miljö- och hälsoskyddsinspektör
+Djurskötare lantbruk|Förman djuruppfödning|Hovslagare|Husdjurstekniker|Hästskötare|Klövvårdare|Lantbrukare djuruppfödning|Stallchef
 Doktorand
-Domare
-Domstolshandläggare
-Dramapedagog
-Dramatiker
-Dramaturg
-Drift- och underhållsingenjör, anläggning
-Drift- och vägunderhållsarbetare
-Driftchef fastighet
-Driftchef lantbruk
-Driftchef, data
-Driftchef, energi
-Driftchef, skogsbruk
-Driftchef, VA
-Driftchef, vattenverk
-Driftingenjör elkraft
-Driftingenjör industri
-Driftingenjör, VA
-Driftingenjör, värmeverk
-Driftledare lantbruk med blandad drift
-Driftledare växtodling
-Driftledare, skogsbruk
-Drifttekniker elkraft
-Drifttekniker IT
-Drifttekniker ledningsnät VA
-Drifttekniker reningsverk VA
-Drifttekniker vattenverk VA
-Drifttekniker värmeverk
-Dykinstruktör
-Däckmontör
-Dövblindkonsulent
-Dövkonsulent
-E-commerce manager
-Efterbearbetningsredaktör
-Ekolog
-Ekologisk hudvårdsterapeut
-Ekonomiassistent
-Ekonomichef
-Ekonomidirektör/Finanschef
-Ekonomikonsult
-Ekotoxikolog
-El- och avioniktekniker
-Elektronikkonstruktör
-Elektronikmontör
-Elektronikreparatör
-Elevassistent
-Elingenjör
-Elingenjör, fartyg/Fartygseltekniker
-Elkonstruktör
-Elkraftingenjör
-Elmontör
-Elverkschef
-Emballerare
-Energi- och klimatrådgivare
-Energiexpert
-Energiingenjör
-Engine programmer, games
-Enhetschef inom social omsorg/Föreståndare inom social omsorg
-Enhetschef inom socialtjänst
-Enhetschef, hemtjänst
-Enhetschef, hälso- och sjukvård
-Enhetschef, offentlig förvaltning
-Entreprenadingenjör
-Entrévärd
-Environment artist
-Ergonom
-Etolog
-EU-handläggare
-Eurytmist
-Eventansvarig/Eventkoordinator
-Eventförsäljare
-Eventpersonal
-Expeditionschef, departement
-Exploateringsingenjör
-Expressarbetare/Flyttkarl/Stadsbud
-F&B Manager/Food and beverage manager
-Familjebehandlare/Familjepedagog
-Familjehemssekreterare/Familjehemskonsulent
-Familjerättsjurist
-Familjerättssekreterare
-Familjerådgivare/Familjeterapeut
-Fartygsagent
-Fartygsbefäl
-Fartygsbefäl, utan behörighetsbevis
-Fartygselektriker
-Fartygselektrikerelev
-Fartygsinspektör
-Fartygsintendent
-Fartygskonstruktör
-Fartygsoperatör
-Fartygsplåtslagare
-Fartygsreparatör
-Fartygsstädare
-Fasadmontör
-Fasadputsare
-Fastighetschef/Fastighetsdirektör
-Fastighetsekonom
-Fastighetsförvaltare
-Fastighetsingenjör
-Fastighetsjurist
-Fastighetsmäklarassistent
+Domstolshandläggare|Förrättningsassistent fastighetsbildning|Juristassistent/Advokatsekreterare|Paralegal
+Dramatiker|Dramaturg|Författare|Förlagsredaktör|Manusförfattare|Redigerare|Teknisk redaktör
+Driftchef fastighet|Fastighetschef/Fastighetsdirektör|Förhandlingschef|Förvaltningschef, kommun|Förvaltningschef, region
+Driftledare lantbruk med blandad drift|Gårdsmästare blandad drift|Lantbrukare blandad drift|Lantbruksförman blandad drift
+Drifttekniker elkraft|Drifttekniker reningsverk VA|Drifttekniker vattenverk VA|Drifttekniker värmeverk
+Drifttekniker IT|IT-tekniker
+Dykinstruktör|Golfinstruktör|Idrottsdomare|Idrottskonsulent|Idrottstränare|Personlig tränare|Ridlärare|Skidlärare|Tränare inom specialidrott|Träningsinstruktör|Yogainstruktör
+Däckmontör|Montör metallprodukter|Montör, gummi- och plastprodukter|Robotmontör|Solskyddsmontör
+Ekologisk hudvårdsterapeut|Hudterapeut
+Ekonomiassistent|Redovisningsassistent
+El- och avioniktekniker|Flygtekniker
+Elektronikmontör|Elmontör|Solcellsinstallatör|Solcellsmontör
+Elektronikreparatör|Fibertekniker|Instrumenttekniker|Larmtekniker|Projektör telekom|Signaltekniker|Teletekniker
+Elevassistent|Lärarassistent|Modersmålspedagog|Skolvärd
+Emballerare|Maskinoperatör förpackning och påfyllning
+Engine programmer, games|Game programmer|Gameplay programmer|Tech and Tools programmer, games
+Enhetschef, hemtjänst|Föreståndare, äldreboende|Områdeschef, omsorg|Servicehusföreståndare|Äldreomsorgschef
+Eventansvarig/Eventkoordinator|Konferensansvarig|Reseproducent
+Eventförsäljare|Hemförsäljare|Modell|Produktdemonstratör
+Expressarbetare/Flyttkarl/Stadsbud|Flygplanslastare|Flygplatstekniker|Packmästare flytt|Roddare/Roadie|Stagehand|Vitvarumontör/Hemelektronikinstallatör
+F&B Manager/Food and beverage manager|Kökschef|Restaurangchef
+Familjebehandlare/Familjepedagog|Familjehemssekreterare/Familjehemskonsulent|Familjerättssekreterare|Familjerådgivare/Familjeterapeut|Fältassistent|Gruppledare inom socialtjänst|Placeringssamordnare|Rehabhandläggare|Socialsekreterare|Socionom
+Fartygsintendent|Hotellchef|Konferenschef
+Fartygsplåtslagare|Grovplåtslagare|Stålbyggnadsmontör
+Fartygsreparatör|Installationstekniker industrimaskiner|Kranmontör|Maskinmontör industrimaskiner|Materialprovare|Motorelev, fartyg|Motorman fartyg|Tågtekniker|Underhållsmekaniker|Vindkrafttekniker
+Fastighetsförvaltare|Markförvaltare
 Fastighetsmäklare
-Fastighetsskötare
-Fastighetstekniker
-Fastighetsvärd
-Featurechef
-Fibertekniker
-Filmelektriker/TV-elektriker
-Filmelektrikerassistent/TV-Elektrikerassistent
-Filmklippare
-Filmtekniker
-Finansanalytiker
-Finansekonom
-Finansiell controller
+Fastighetsskötare|Fastighetstekniker|Fastighetsvärd|Idrottsplatsvaktmästare|Kapellvaktmästare|Kyrkvaktmästare|Skolvaktmästare
+Finansanalytiker|Finansekonom|Placeringsrådgivare
 Finansmäklare
-Finmekaniker
-Fiolbyggare
-First assistant director
-Fiskal
-Fiskerikonsulent
-Fiskerikontrollant
-Fiskeskeppare
-Fiskodlare
-Fjärrbilsförare
-Fjärrpilot
-Flight Data Operator
-Flight Information Officer
-Flight Operating Officer
-Floormanager
-Florist
-Flygingenjör
-Flyginspektör
-Flyginstruktör/Flyglärare
-Flygledare
+Finmekaniker|Hjälpmedelstekniker|Låssmed|Tandteknikerbiträde|Urmakare|Vapentekniker
+Fiskerikontrollant|Forskningsadministratör|Forskningshandläggare|Nämndsekreterare|Projektledare, offentlig verksamhet|Servicehandläggare|Utbildningsadministratör|Utbildningshandläggare|Utbildningskoordinator
+Fiskeskeppare|Yrkesfiskare
+Fiskodlare|Vattenbruksarbetare|Vattenbrukstekniker
 Flygmekaniker
-Flygmäklare
-Flygplanselektriker
-Flygplanslastare
-Flygplansmontör
-Flygplatschef
-Flygplatskontrollant
-Flygplatstekniker
-Flygplåtslagare
-Flygtekniker
-Fogarbetare, hus och anläggning
-Folierare
-Folkbokföringshandläggare
-Folkhälsoplanerare
-Folkhälsostrateg
-Folkhälsoutvecklare
-Folkhögskolelärare
-Fondchef, statlig
-Fondförvaltare
-Fordonsingenjör
-Fordonslackerare
-Fordonsmontör
-Forensiker
-Forensisk laborant
-Formbestämmare/Surface designer
-Formgivare
-Formsprutningsprocesstekniker
-Forskare datavetenskap
-Forskare epidemiologi
-Forskare husdjursvetenskap
-Forskare industriell teknik
-Forskare klimatologi
-Forskare materialvetenskap
-Forskare miljövetenskap
-Forskare nationalekonomi
-Forskare rymdvetenskap
-Forskare statsvetenskap
-Forskare, agronomi
-Forskare, bioteknik
-Forskare, cell- och molekylärbiologi
-Forskare, farmakologi
-Forskare, filmvetenskap
-Forskare, filosofi
-Forskare, historia
-Forskare, humaniora
-Forskare, immunologi
-Forskare, medicin
-Forskare, mikrobiologi
-Forskare, mikroelektronik
-Forskare, odontologi
-Forskare, pedagogik
-Forskare, samhällsvetenskap
-Forskare, skogsbruk
-Forskare, sociologi
-Forskare, växt- och djurbiologi
-Forskningsadministratör
-Forskningsassistent datateknik
-Forskningsassistent industriteknik
-Forskningsassistent materialteknik
-Forskningsassistent, agronomi
-Forskningsassistent, biologi
-Forskningsassistent, ekonomi
-Forskningsassistent, humaniora
-Forskningsassistent, medicin
-Forskningsassistent, samhällsvetenskap
-Forskningschef
-Forskningschef, museum
-Forskningshandläggare
-Forskningsingenjör inom samhällsbyggnad
-Forskningsingenjör tillverkningsindustri
-Forskningsingenjör, kemi
-Forskningsingenjör, metallurgi
-Forskningsrådgivare
-Forskningssjuksköterska
-Fotograf
-Fotografassistent
-Fraktchef
-Fransstylist
-Friluftssamordnare
-Friskvårdsledare
-Frisör
-Frisöraspirant
-Fritidschef
-Fritidskonsulent
-Fritidsledare
-Fritidsledare i församling
-Fritidspedagog
-Fritidssamordnare
-Frivårdschef
-Frivårdsinspektör
-Fukttekniker
-Funktionschef, offentlig förvaltning
-Fysiker
-Fysioterapeut
-Fysioterapeutstuderande
-Fysioterapibiträde
-Fältassistent
-Fältgeotekniker
-Fönsterputsare
-Förarprövare
-Förbundschef
-Förbundsdirektör
-Förbundsjurist
-Förbundsordförande
-Förbundssekreterare
-Föredragande/Beredningsjurist
-Föreningskonsulent
-Föreståndare camping/stugby/vandrarhem
-Föreståndare, äldreboende
-Företagsjurist/Bolagsjurist
-Företagskonsult
-Företagsrådgivare bank
+Flygplansmontör|Fordonsmontör|Motormontör
+Folierare|Fordonslackerare|Industrilackerare|Lackerare|Möbellackerare|Rostskyddsbehandlare|Rostskyddsmålare|Takmålare plåttak
+Folkbokföringshandläggare|Skattehandläggare
+Folkhögskolelärare|Modersmålslärare i gymnasieskolan|Ämneslärare, gymnasieskolan
+Fondförvaltare|Trader
+Forensisk laborant|Laborant inom kemi och biologi|Laborant inom materialteknik|Laboratorieingenjör inom kemi och biologi|Laboratorieingenjör inom materialteknik
+Formgivare|Industridesigner
+Formsprutningsprocesstekniker|Plastbåtbyggare|Plastmaskinoperatör|Plastmaskinställare|Plastsvetsare
+Forskare husdjursvetenskap|Specialistveterinär|Veterinär|Veterinärstudent
+Forskare industriell teknik|Forskningsassistent industriteknik|Logistiker|Logistikingenjör|Materialplanerare|Supply chain manager/SCM manager
+Forskare klimatologi|Meteorolog
+Forskare nationalekonomi|Forskningsassistent, ekonomi|Miljöekonom|Nationalekonom
+Forskare, odontologi|Specialisttandläkare inom bettfysiologi|Specialisttandläkare inom endodonti|Specialisttandläkare inom käkkirurgi|Specialisttandläkare inom odontologisk radiologi|Specialisttandläkare inom oral protetik|Specialisttandläkare inom orofacial medicin|Specialisttandläkare inom ortodonti|Specialisttandläkare inom parodontologi|Specialisttandläkare inom pedodonti|ST-tandläkare|Tandläkare
+Forskningschef|Forskningschef, museum|Hållbarhetschef|Laboratoriechef|Produktutvecklingschef|Utvecklingschef
+Forskningsrådgivare|Postdoktor
+Fransstylist|Make-up artist|Manikyrist|Maskör|Nagelterapeut|Pedikyrist|Piercare|Sminkör|Spaterapeut|Stylist|Tatuerare
+Friskvårdsledare|Hälsopedagog|Kostrådgivare
+Fritidspedagog|Grundlärare, fritidshem
+Frivårdsinspektör|Integrationshandläggare
+Förbundschef|Förbundsdirektör|Förbundsordförande|Generalsekreterare|Kassaföreståndare, arbetslöshetskassa|Organisationschef
+Förbundsjurist|Förvaltningsjurist
+Företagsrådgivare bank|Gruppledare bank|Kredithandläggare|Privatekonomisk rådgivare
 Företagssjuksköterska
-Företagssäljare
-Författare
-Förgyllare
-Förhandlingschef
-Förhandlingssekreterare
-Förlagschef, bokförlag
-Förlagschef, tidning
-Förlagsredaktör
-Förman djuruppfödning
-Förman växt- och grönsaksodling
-Förpackningstekniker
-Förrättningsassistent fastighetsbildning
-Förrådsansvarig
-Församlingsföreståndare, frikyrka
-Församlingspedagog
-Förskoleassistent
-Förskolerektor
-Förskollärare
-Försäkringsförmedlarassistent
-Försäkringsförmedlare
-Försäkringshandläggare
-Försäkringshandläggare, försäkringskassa
-Försäkringsjurist
-Försäkringsrådgivare
-Försäkringsutredare, försäkringskassa
-Försäljningsassistent
-Försäljningschef
-Försöksdjurstekniker
-Förvaltningschef, kommun
-Förvaltningschef, region
-Förvaltningsdirektör, statlig
-Förvaltningsekonom
-Förvaltningsjurist
-Game designer/Speldesigner
-Game programmer
-Gameplay programmer
-Garantihandläggare
-Garderobiär
-Garvare
-Gatuchef
-Gatuförsäljare
-Gatuköksbiträde
-Gemmolog
-Generaldirektör
-Generalkonsul
-Generalsekreterare
-Geodatasamordnare
-Geofysiker
-Geokemist
-Geolog
-Geotekniker
-Geriatriksjuksköterska
-Gipstekniker
-GIS-ingenjör
-GIS-samordnare
-GIS-utvecklare
-Gitarrbyggare
-Gitarrtekniker
-Gjutare metallhantverk
-Gjuterioperatör
-Glas- och metallmontör
-Glasblåsare
-Glasbruksarbetare
-Glashantverkare
-Glasmålare
-Glastekniker/Glasmästare
-Godsmottagare
-Golfbanearbetare
-Golfinstruktör
-Golvbeläggningsarbetare, industrigolv
-Golvläggare
-Golvläggare, utan yrkesbevis
-Golvslipare, trä
-Gradare
-Grafisk formgivare
-Gravör
-Gravör, ädelmetall
-Grillkock snabbmat
-Grovarbetare, bygg och anläggning
-Grovplåtslagare
-Grundläggningsmaskinförare
-Grundlärare, 4–6
-Grundlärare, fritidshem
-Grundlärare, förskoleklass och 1–3
-Gruppchef, teknik
-Gruppledare bank
-Gruppledare inom socialtjänst
-Gruvbyggare
-Gruvgeolog
-Gränskontrollant
-Grävlastarförare, anläggning
-Grävmaskinförare
-Grönsaksodlare
-Guide
-Guldsmed
-Gårdsmästare blandad drift
-Gårdsmästare växtodling
-Hallföreståndare
+Församlingsföreståndare, frikyrka|Pastor, frikyrkoförsamling
+Förskollärare|Lekterapeut|Lärare i förskoleklass|Modersmålslärare, förskola
+Försäkringsförmedlare|Försäkringshandläggare|Försäkringsrådgivare|Underwriter
+Försäkringshandläggare, försäkringskassa|Försäkringsutredare, försäkringskassa|Handläggare, arbetslöshetskassa/Utredare, arbetslöshetskassa
+Garvare|Ortopedskomakare/Ortopedskotekniker|Sadelmakare|Skomakare|Väskmakare
+Gatuförsäljare|Marknadsförsäljare
+Gatuköksbiträde|Grillkock snabbmat|Pizzabagare
+Gemmolog|Gravör, ädelmetall|Guldsmed|Juvelfattare|Silversmed|Ädelstensslipare
+Geodatasamordnare|GIS-ingenjör|Kartingenjör|Lantmäteriingenjör|Mätningsingenjör|Sjömätare
+Geofysiker|Geokemist|Geolog|Gruvgeolog|Hydrogeolog|Hydrolog|Oceanograf|Paleontolog|Seismolog
+Gjutare metallhantverk|Konstgjutare
+Gjuterioperatör|Maskinoperatör kabeltillverkning|Maskinoperatör metallformning
+Golvläggare|Golvläggare, utan yrkesbevis|Golvslipare, trä|Lärling, golvläggare
+Gradare|Slipare metall
+Grovarbetare, bygg och anläggning|Måleri, servicearbetare
+Grundlärare, 4–6|Grundlärare, förskoleklass och 1–3|Lärare i grundskolan, årskurs 1–6|Modersmålslärare i grundskolan|Ämneslärare, 7–9
+Gruvbyggare|Lärling, träarbetare|Träarbetare, utan yrkesbevis/Snickare, utan yrkesbevis|Träarbetare/Snickare
+Guide|Naturguide|Platschef reseföretag|Reseledare|Turistvärd
 Hamnarbetare
-Hamnchef
-Hamnkapten
-Hamnvärd
-Handläggare Kronofogden
-Handläggare, arbetslöshetskassa/Utredare, arbetslöshetskassa
-Handläggare, intresseorganisation
-Handläggare, offentlig förvaltning/Utredare, offentlig förvaltning
-Hantverkspedagog
-Hattmakare
-Hemförsäljare
-Hemhjälp
-Hemsjukvårdare
-Hemslöjdskonsulent
-Hemvårdare
-Hiss- och rulltrappstekniker
-Hjullastarförare, anläggning
-Hjullastarförare, godshantering
-Hjälpmedelskonsulent
-Hjälpmedelstekniker
-Hjärtsjuksköterska
-Hortonom
-Hotellchef
-Hotellreceptionist
-Hotellvärd
-Hovmästare
-Hovrättslagman
-Hovrättspresident
-Hovrättsråd
-Hovslagare
-HR business partner/HR BP
-HR-assistent
+Hattmakare|Kostymassistent|Kostymmästare|Kostymtekniker/Påklädare|Körsnär|Modist|Mönsterkonstruktör|Produkttekniker konfektion|Produktutvecklare konfektion|Skräddare|Sömmerska konfektion|Tillskärare
+Hemsjukvårdare|Undersköterska, hemtjänst, äldreboende och habilitering
+Hemslöjdskonsulent|IT-pedagog|Kursutvecklare|Mediepedagog|Musikhandledare|Personalutbildare|Språkutbildare|Studiecirkelledare|Utbildningsledare
+Hemvårdare|Sjukvårdsbiträde|Vårdbiträde
+Hovmästare|Mässman, fartyg|Servitör, fartyg/Servitris, fartyg|Servitör/Servitris|Sommelier
+HR business partner/HR BP|HR-generalist/HR-partner|HR-konsult/PA-konsult|HR-specialist|HR-strateg|Rekryterare|Researcher, rekrytering
+HR-assistent|Löneadministratör/Lönekonsult
 HR-chef
-HR-controller
-HR-generalist/HR-partner
-HR-konsult/PA-konsult
-HR-specialist
-HR-strateg
-HSEQ Manager/KMA-samordnare
-Hudterapeut
-Hundförare
-Hundskötare
-Hundtrimmare
-Hundtränare
-Husdjursrådgivare
-Husdjurstekniker
-Husmontör
-Husvagnsförsäljare
-Hydrogeolog
-Hydrolog
-Hyveloperatör inom trä- och möbelindustri
-Hyveloperatör sågverk
-Hälso- och sjukvårdskurator
-Hälsoekonom
-Hälsopedagog
-Hälsoplanerare
-Hästskötare
-Hållbarhetschef
-Hållbarhetsutvecklare
-Hårdlödare
-Hårdvarukonstruktör
-Hörselpedagog
-Hörselvårdstekniker
-Idrottsdomare
-Idrottskonsulent
-Idrottsplatschef
-Idrottsplatsvaktmästare
-Idrottstränare
-Illustratör
-Imam
-Immaterialrättsjurist
-Immunolog
-Importchef
-Incheckningsmedarbetare
-Industridesigner
-Industrielektriker
-Industrilackerare
+Hundskötare|Hundtrimmare|Hundtränare|Smådjursuppfödare
+Hyveloperatör sågverk|Maskinoperatör träindustri|Sågverksoperatör
+Hälso- och sjukvårdskurator|Kurator
+Hårdlödare|Mjuklödare|Spårsvetsare|Svetsare
+Hörselpedagog|Skolutvecklare|Speciallärare|Specialpedagog|Synpedagog|Talpedagog
+Illustratör|Konservator|Konstnär|Konstsmed|Möbelrenoverare/Möbelrestauratör|Preparator/Taxidermist|Serietecknare|Skulptör|Textilkonstnär
+Imam|Präst, grekisk-ortodox kyrka|Präst, romersk-katolsk kyrka|Präst, Svenska kyrkan|Präst/Religiös ledare inom annat trossamfund|Rabbin
+Incheckningsmedarbetare|Resebyråassistent|Resehandläggare|Resesäljare|Trafikassistent flygplats|Trafikinformatör|Trafikvärd|Turistinformatör
 Industrirobotoperatör
-Industrirörmontör
-Industristädare
-Industrisömmerska
-Infektionssjuksköterska
-Informatiker
-Informationsarkitekt
-Informationschef/Kommunikationschef
-Informationsspecialist
-Informationssäkerhetssamordnare
-Informatör/Kommunikatör
-Infrastrukturarkitekt
-Infrastrukturspecialist, It
-Ingenjörsgeolog
-Inkassohandläggare
-Inköpare
-Inköpsassistent
-Inköpschef
-Inköpsplanerare
-Inläsare
-Innesäljare
-Inredningsarkitekt
-Inredningsdesigner
-Inredningssnickare/Specialsnickare
-Inspector dealer
-Inspektör, IVO (Inspektionen för vård och omsorg)
-Inspelningsassistent
-Inspelningsledare
-Inspicient
-Installationselektriker
-Installationsingenjör, bygg och anläggning
-Installationstekniker industrimaskiner
-Instrumenttekniker
-Integrationshandläggare
+Industrirörmontör|Lärling, industrirörmontör|Lärling, sprinklermontör|Lärling, VVS-montör|Rörinfodrare|Sprinklermontör|Ventilationsmontör|Ventilationstekniker|VVS-montör
+Industrisömmerska|Konfektionssömmerska|Maskinoperatör skotillverkning|Processoperatör textilindustri
+Inköpare|Kategorichef/Kategoriansvarig|Kontraktsansvarig|Upphandlare
+Inköpsassistent|Orderassistent|Ordermottagare
+Installationselektriker|Ledande montör, el|Lärling, installationselektriker|Serviceelektriker, installation
 Intensivvårdssjuksköterska
-Internationell säljare/Exportsäljare
-Internrevisionschef
-Intimitetskoordinator
-Intonatör
-Isoleringsplåtslagare
-IT-forensiker
-IT-jurist
-IT-pedagog
-IT-strateg
-IT-säkerhetsanalytiker
-IT-säkerhetsarkitekt
-IT-säkerhetstekniker
-IT-tekniker
-Jaktvårdskonsulent
-Jobbcoach/Utbildningscoach
-Journalist
-Jungman
-Juristassistent/Advokatsekreterare
-Juvelfattare
-Järnvägsingenjör
-Kabinettsekreterare
-Kabinpersonal
+Isoleringsplåtslagare|Lärling, isoleringsplåtslagare|Lärling, VVS-isolerare|Lösullsinstallatör|VVS-isolerare
+IT-forensiker|IT-säkerhetsanalytiker|IT-säkerhetsarkitekt|IT-säkerhetstekniker
+Kabinpersonal|Ombordservicepersonal fartyg|Purser
 Kafébiträde/Konditoribiträde
-Kaféföreståndare
-Kakelugnsmakare
-Kalibreringsingenjör, tillverkningsindustri
-Kallskänka
-Kallskänka, fartyg
-Kameraassistent
-Kammarrättslagman
-Kammarrättspresident
-Kammarrättsråd
-Kanslichef
-Kantor/Kyrkomusiker
-Kapellmästare
-Kapellvaktmästare
-Kartingenjör
-Kasinopersonal
-Kassaföreståndare, arbetslöshetskassa
-Kassaledare butik
-Kassapersonal
-Kategorichef/Kategoriansvarig
-Kemiingenjör
-Kemikalieinspektör
-Kemist
-Kemitekniker
-Kemtvättare
-Keramiker
-Key account manager/KAM
-Kiropraktor
-Klimatanpassningssamordnare
-Klinikchef, tandvård/Verksamhetschef, tandvård
-Klippassistent
-Klubbledare, golf
-Klövvårdare
-Kock storhushåll
-Kock à la carte
-Kock, fartyg
-Kocksteward, fartyg
-Kommunchef/Kommundirektör/Stadsdirektör
-Kommunhandläggare
-Kommunikationsstrateg
-Kommunsekreterare
-Kompositör
-Konfektionssömmerska
-Konferencier
-Konferensansvarig
-Konferenschef
-Konferensvärd
-Konsertmästare
-Konservator
-Konstgjutare
-Konsthantverkare
-Konstinramare/Rammakare
-Konstintendent
-Konstkonsult
-Konstnär
-Konstpedagog
-Konstruktör, textil, trä, glas, förpackningar
-Konstruktör, tillverkningsindustri
-Konstsmed
-Konsumentvägledare
-Kontaktledningstekniker
-Kontaktsjuksköterska
-Kontorschef, offentlig förvaltning
-Kontorschef, utbildningsföretag
-Kontorsvaktmästare
-Kontraktsansvarig
-Kontrollanläggningsingenjör, elkraft
-Kontrollmätare virke
-Kontrolloperatör, metallprodukter
-Kontrolltekniker, textil, trä, glas, förpackningar
-Koordinator: kultur, media, film, dataspel
-Koreograf
-Koreolog
-Korgmakare
-Kostchef inom offentlig förvaltning
-Kostekonom
-Kostrådgivare
-Kostymassistent
-Kostymdesigner
-Kostymmästare
-Kostymtekniker/Påklädare
-Kraftsystemanalytiker
-Kranbilsförare
-Kranmontör
-Kravanalytiker
-Kreditchef
-Kredithandläggare
-Krematorieföreståndare
-Krematorievaktmästare
-Kriminalvårdare
-Kriminalvårdsdirektör
-Kriminalvårdsinspektör
-Kronofogde
-Kronoinspektör
-Krossoperatör
-Krukmakare
-Kulturchef
-Kultursekreterare
-Kundmottagare/Arbetsledare bilverkstad
-Kundtjänstchef
-Kundtjänstmedarbetare
-Kurator
-Kursutvecklare
-Kustbevakningstjänsteman
-Kvalitetsbedömare livsmedel
-Kvalitetschef
-Kvalitetsingenjör elektronik
-Kvalitetsingenjör, kemiteknik/Kvalitetstekniker, kemiteknik
-Kvalitetsingenjör, maskin/Kvalitetstekniker, maskin
-Kvalitetsingenjör, metallurgi/Kvalitetstekniker, metallurgi
-Kvalitetsingenjör, textil, trä, glas, förpackningar
-Kvalitetsmätare, metallprodukter
-Kvalitetsrevisor
-Kvalitetssamordnare/Kvalitetskoordinator
-Kvinnojoursarbetare
-Kyl- och värmepumpstekniker
-Kyltekniker
-Kyrkogårdsarbetare
-Kyrkoherde
-Kyrkokamrer
-Kyrkvaktmästare
-Kärnborrare
-Köksbiträde
-Kökschef
-Köksdesigner
-Köksmontör
-Köksmästare
-Köksmästare fartyg
-Köp- och försäljningsmäklare av fartyg
-Kördirigent
-Körledare
-Körsnär
-Köttmästare livsmedelsbutik
-Laborant inom kemi och biologi
-Laborant inom materialteknik
-Laboratoriebiträde
-Laboratoriechef
-Laboratorieingenjör inom kemi och biologi
-Laboratorieingenjör inom materialteknik
-Laboratorieingenjör, metallurgi
-Lackerare
-Lageradministratör
-Lagerarbetare/Terminalarbetare
-Lagerchef
-Lagerplanerare
-Lagman
-Landsantikvarie
-Landsarkivarie
-Landsbygdsutvecklare
-Landshövding
+Kakelugnsmakare|Lärling, murare|Lärling, plattsättare|Lärling, stenmontör|Murare|Murare, utan yrkesbevis|Plattsättare|Plattsättare, utan yrkesbevis|Stenmontör|Stenmontör, utan yrkesbevis|Stuckatör|Ugnsmurare
+Kallskänka|Kallskänka, fartyg|Kock storhushåll|Kock à la carte|Kock, fartyg|Kocksteward, fartyg
+Kassapersonal|Uppräkningspersonal|Valutaförsäljare
+Kemiingenjör|Kemitekniker|Kvalitetsingenjör, kemiteknik/Kvalitetstekniker, kemiteknik|Livsmedelsingenjör|Livsmedelstekniker|Ostmästare|Processingenjör, kemiteknik|Produktionsingenjör raffinaderi|Produktionsingenjör, kemi|Projektledare, kemiteknik|Serviceingenjör, kemiteknik|Valideringsingenjör
+Kemtvättare|Maskinoperatör tvätt och textilbehandling
+Kiropraktor|Naprapat|Osteopat
+Kontorschef, utbildningsföretag|Trafikskolechef
+Koordinator: kultur, media, film, dataspel|Linjeproducent|Producent: kultur, media, film, dataspel|Produktionsledare: kultur, media, film, dataspel|Produktionsplanerare: kultur, media, film, dataspel|Projektledare: kultur, media, film, dataspel|Regissör|Rollsättare
+Kostekonom|Måltidsutvecklare|Storhushållsföreståndare
+Krossoperatör|Processoperatör malmanrikning
+Kustbevakningstjänsteman|Tulltjänsteman
+Kvalitetsbedömare livsmedel|Livsmedelskontrollant
+Kvalitetsingenjör, metallurgi/Kvalitetstekniker, metallurgi|Laboratorieingenjör, metallurgi|Processtekniker, gjuteri|Produktionsingenjör, gruv, metallurgi|Projektledare, gruva|Sprängingenjör|Underhållsingenjör metallurgi
+Kyrkoherde|Verksamhetschef inom trossamfund
+Köksmontör|Montör träprodukter|Möbel- och inredningsmontör
+Köksmästare|Köksmästare fartyg|Souschef
 Landskapsarkitekt
-Landskapsingenjör
-Lantbrukare blandad drift
-Lantbrukare djuruppfödning
-Lantbrukare växtodling
-Lantbruksekonom
-Lantbruksförman blandad drift
-Lantbruksrådgivare
-Lantmästare
-Lantmätare
-Lantmäterichef
-Lantmäteriingenjör
-Larmoperatör
-Larmtekniker
-Laseroperatör
-Lastbilsmekaniker
-Lastbilssäljare
-Lastpallssnickare
-Layoutare
-Ledande montör, el
-Ledsagare
-Lekterapeut
-Level designer/Leveldesigner
-Leveransbevakare
-Leveranschef
-Liftdumper- och lastväxlarförare
-Lifttekniker
-Linjeagent
-Linjeproducent
-Livsmedelsingenjör
-Livsmedelsinspektör
-Livsmedelskontrollant
-Livsmedelstekniker
-Ljudassistent
-Ljuddesigner
-Ljudmixare
-Ljudtekniker
-Ljusdesigner
-Ljussättare
-Ljustekniker
-Load master
-Location scout/Platsletare, film
-Logistikchef
-Logistiker
-Logistikingenjör
-Logonom
-Logoped
-Logopedstuderande
-Lokförare
-Lots, fartyg
-Lotsoperatör
-LSS-handläggare
-Läkare
-Läkarstuderande
-Läkemedelsinspektör
-Läkemedelskonsulent
-Länsarkitekt
-Länsbibliotekarie
-Länsjägmästare
-Länsråd
-Lärarassistent
-Lärare i förskoleklass
-Lärare i grundskolan, årskurs 1–6
-Lärare i kulturskolan
-Lärling betongarbetare
-Lärling betonghåltagare
-Lärling byggnadsplåtslagare
-Lärling glastekniker
-Lärling grundläggningsmaskinförare
-Lärling, anläggningsdykare
-Lärling, bandschaktarförare
-Lärling, beläggningsarbete
-Lärling, beläggningsmaskinförare
-Lärling, bergarbetare, bygg och anläggning
-Lärling, golvläggare
-Lärling, grävlastare
-Lärling, grävmaskinförare
-Lärling, hissmontör
-Lärling, industrielektriker
-Lärling, industrirörmontör
-Lärling, installationselektriker
-Lärling, isoleringsplåtslagare
-Lärling, lastmaskinförare
-Lärling, mobilkranförare
-Lärling, motorschaktvagnförare
-Lärling, murare
-Lärling, målare
-Lärling, plattsättare
-Lärling, sprinklermontör
-Lärling, stenmontör
-Lärling, ställningsbyggare
-Lärling, tak- och tätskiktsmontör
-Lärling, teleskoptruckförare
-Lärling, tornkranförare
-Lärling, träarbetare
-Lärling, undertaksmontör
-Lärling, ventilationsplåtslagare
-Lärling, VVS-isolerare
-Lärling, VVS-montör
-Lärling, väg- och anläggningsarbetare
-Lärling, väghyvelförare
-Lättmatros
-Låssmed
-Löneadministratör/Lönekonsult
-Lösningsarkitekt
-Lösullsinstallatör
-Make-up artist
-Manager/Agent inom idrott
-Manager/Agent inom kultur och underhållning
-Manikyrist
+Larmoperatör|SOS-operatör
+Ledsagare|Personlig assistent|Personligt ombud
+Lokförare|Tunnelbaneförare
+Läkare|Läkarstuderande
+Lärling, målare|Målare
+Lärling, ställningsbyggare|Ställningsbyggare|Ställningsbyggare, utan yrkesbevis
+Lärling, tak- och tätskiktsmontör|Lärling, undertaksmontör|Tak- och tätskiktsmontör|Tak- och tätskiktsmontör, utan yrkesbevis|Undertaksmontör|Undertaksmontör, utan yrkesbevis
 Manuell ytbehandlare inom trä
-Manusförfattare
-Marinbiolog
-Marintekniker
-Markförhandlare
-Markförvaltare
-Markingenjör
-Marknadsanalytiker
-Marknadsassistent
-Marknadschef
-Marknadsförare
-Marknadsförsäljare
-Marknadskommunikatör
-Marknadskoordinator
 Marknadsundersökare/Intervjuare
-Maskinbefäl, fartyg
-Maskinförare lantbruk
-Maskinkonstruktör
-Maskinmekaniker
-Maskinmontör industrimaskiner
-Maskinoperatör bageri- och konfektyrindustri
-Maskinoperatör foderberedning
-Maskinoperatör fotografiska produkter
-Maskinoperatör förpackning och påfyllning
+Maskinförare lantbruk|Skogsmaskinförare
+Maskinoperatör bageri- och konfektyrindustri|Maskinoperatör spannmål
+Maskinoperatör foderberedning|Maskinoperatör kött- och fiskberedning
+Maskinoperatör fotografiska produkter|Maskinoperatör kemitekniska produkter|Maskinoperatör sprängämnen och pyroteknik|Operatör batteritillverkning
 Maskinoperatör gummiindustri
-Maskinoperatör hygienteknik
-Maskinoperatör kabeltillverkning
-Maskinoperatör kemitekniska produkter
-Maskinoperatör kött- och fiskberedning
-Maskinoperatör livsmedelsindustri
-Maskinoperatör mekanisk verkstad
-Maskinoperatör metallformning
+Maskinoperatör hygienteknik|Operatör läkemedelstillverkning
 Maskinoperatör pappersvaruindustri
-Maskinoperatör skotillverkning
-Maskinoperatör spannmål
-Maskinoperatör sprängämnen och pyroteknik
-Maskinoperatör stenvaror
-Maskinoperatör tryckeri
-Maskinoperatör träindustri
-Maskinoperatör tvätt och textilbehandling
 Maskinoperatör ytbehandling av metall
 Maskinoperatör ytbehandling av trä
-Maskinsnickare
-Maskinsäljare inom entreprenad
-Maskinuthyrare
-Maskör
-Massageterapeut
-Massör
-Matematiker
-Matematisk statistiker
-Materialfysiker
-Materialplanerare
-Materialprovare
-Matros
-Matros, inre fart
-Mediachef
-Mediasäljare
-Medicinsjuksköterska
+Massageterapeut|Massör|Medicinsk massageterapeut
 Medicinsk fotterapeut
-Medicinsk massageterapeut
-Medicinsk sekreterare
-Medicinsk skribent
-Medicinskt ansvarig sjuksköterska
-Medicinteknisk ingenjör
-Mediepedagog
-Medietextare
-Medåkare renhållningsbil
-Mekatronikingenjör
-Meteorolog
-Mikrobiolog
-Miljö- och hälsoskyddsinspektör
-Miljö- och klimatstrateg
-Miljöarbetare anläggning
-Miljöchef
-Miljöcontroller
-Miljöekonom
-Miljöhandläggare
-Miljöingenjör
-Miljöinspektör
-Miljöjurist
-Miljörevisor
-Miljösamordnare
-Miljövårdsdirektör
-Mimare
-Minister
-Mjuklödare
-Mobilkranförare
-Modell
-Modellbyggare
-Modersmålslärare i grundskolan
-Modersmålslärare i gymnasieskolan
-Modersmålslärare, förskola
-Modersmålspedagog
-Modist
-Molekylärbiolog
-Molntekniker/Cloudutvecklare
-Montör metallprodukter
-Montör papp- och textilprodukter
-Montör träprodukter
-Montör, gummi- och plastprodukter
-Mopedmekaniker
-Motorcykelmekaniker
-Motorelev, fartyg
-Motorman fartyg
-Motormontör
-Motorschaktvagnförare
-Mudderverkskötare
-Murare
-Murare, utan yrkesbevis
-Museiassistent
-Museichef/Museidirektör
-Museiintendent
-Museipedagog
-Museitekniker
-Musikalartist
-Musiker
-Musikförläggare
-Musikhandledare
-Musikinstrumentmakare
-Musikpedagog
-Musikterapeut
-Mykolog
+Medicinsk sekreterare|Vårdkoordinator
+Medietextare|Skrivtolk/Vuxendövtolk|Språkkonsult|Språkteknolog|Språkvetare|Syntolk|Taltjänsttolk|Teckenspråkstolk/Dövblindtolk|Tolk|Översättare, facktexter|Översättare, skönlitteratur
+Molntekniker/Cloudutvecklare|Nätverkstekniker
 Mystery shopper
-Mässman, fartyg
-Mätartekniker VA
-Mätningsingenjör
-Målare
-Måleri, servicearbetare
-Måltidsbiträde
-Måltidsutvecklare
-Möbel- och inredningsmontör
-Möbellackerare
-Möbelrenoverare/Möbelrestauratör
-Möbelsnickare
-Möbeltapetserare
-Mönsterkonstruktör
-Nagelterapeut
-Naprapat
-Nationalekonom
-Nationalparkschef
-Nattchef, redaktion
-Naturförvaltare
-Naturguide
-Naturvårdare
-Naturvårdshandläggare
-Naturvårdsingenjör
-Neurosjuksköterska
-Notarie
-Notskrivare
-Nutritionist/Näringsfysiolog
-Nämndsekreterare
-Näringslivschef
-Näringslivssekreterare/Näringslivsutvecklare
-Nätverksarkitekt
-Nätverkstekniker
-Obduktionstekniker
-Oceanograf
-Oddssättare
-Odlingsarbetare trädgård
-Offertingenjör
+Offertingenjör|Orderadministratör|Orderplanerare
 Officer
-Ombordservicepersonal fartyg
-Ombudsman
-Områdeschef, barnomsorg
-Områdeschef, omsorg
-Områdeschef, skogsbruk
-Omsorgschef
-Omvårdnadsassistent
-Onkologisjuksköterska
-Operachef
-Operationskoordinator
+Omvårdnadsassistent|Specialistundersköterska|Steriltekniker|Undersköterska, vård- och specialavdelning och mottagning
 Operationssjuksköterska
-Operativ chef
-Operatör batteritillverkning
-Operatör läkemedelstillverkning
-Operatör, Polisens kontaktcenter
-Operatör, Polisens regionledningscentral
 Optiker
 Optikerassistent
-Orderadministratör
-Orderassistent
-Ordermottagare
-Orderplanerare
-Ordningsvakt
-Organisationschef
-Organisationschef, kommun
-Organisationskonsult
-Organisationssekreterare, intresseorganisation
-Organisationsutvecklare
-Orgelbyggare
-Orkesterchef
-Orkesterledare
-Ortodontiassistent
-Ortopedingenjör
-Ortopedskomakare/Ortopedskotekniker
-Ortopedtekniker
-Ortoptist
-Osteopat
-Ostmästare
+Ortodontiassistent|Tandsköterska
 Packare
-Packmästare flytt
-Paleontolog
-Pantlånare
-Paralegal
-Park- och trädgårdsarbetare
-Parkchef
-Parkeringsvakt
-Parkförvaltare
-Passare
-Pastor, frikyrkoförsamling
-Patentingenjör/Patentkonsult
-Patinör
-Pedikyrist
-Perfusionist
-Personalutbildare
-Personbilsförare
-Personbilsmekaniker
-Personlig assistent
-Personlig tränare
-Personligt ombud
-Personskyddsväktare
-Perukmakare
-Pianostämmare
-Piercare
-Pilot helikopter
-Pilot trafikflyg
-Pistmaskinförare
-Pizzabagare
-Placeringsrådgivare
-Placeringssamordnare
-Planarkitekt
-Planeringsarkitekt
-Planeringschef
-Planeringsingenjör, elektronik
-Planeringsingenjör, textil, trä, glas, förpackningar
-Plantskolearbetare
-Plantör
-Plastbåtbyggare
-Plastmaskinoperatör
-Plastmaskinställare
-Plastsvetsare
-Platschef reseföretag
-Platschef, anläggning
-Platschef, bygg
-Platschef, film/Platschef, TV
-Platschef, försäkringskassa/Områdeschef, försäkringskassa
-Plattsättare
-Plattsättare, utan yrkesbevis
-Podiatriker
+Planarkitekt|Planeringsarkitekt|Stadsutvecklare/Samhällsstrateg
 Polis
-Polisintendent
-Polismästare
-Polissekreterare
-Porslinsmålare
-Postdoktor
-Postterminalarbetare
-PR-chef
-Prefekt
-Preparator/Taxidermist
 Prepressoperatör
-Presschef
-Pressoperatör metallbearbetning
-Prissättare fordon
-Privatekonomisk rådgivare
-Processansvarig, ITIL
-Processingenjör, gruv
-Processingenjör, kemiteknik
-Processingenjör, maskin
-Processingenjör, metallurgi
-Processoperatör betong
-Processoperatör bioraffinaderi
-Processoperatör cementtillverkning
-Processoperatör glas
-Processoperatör kemisk industri
-Processoperatör keramisk industri
-Processoperatör malmanrikning
+Processoperatör bioraffinaderi|Processoperatör kemisk industri
+Processoperatör glas|Processoperatör keramisk industri|Tegelbruksarbetare
 Processoperatör mejeri
 Processoperatör papper
 Processoperatör pappersmassa
-Processoperatör smältverk
-Processoperatör textilindustri
-Processtekniker, gjuteri
-Processtekniker, tillverkningsindustri
-Processövervakare metallproduktion
-Producent: kultur, media, film, dataspel
-Produktdemonstratör
-Produktionsassistent: kultur, media, film, dataspel
-Produktionsberedare inom industriell tillverkning
-Produktionschef, anläggning
-Produktionschef, bygg
-Produktionschef, logistik/Produktionschef, transporter
-Produktionschef, tillverkning
-Produktionsdesigner: kultur, media, film, dataspel
-Produktionsingenjör raffinaderi
-Produktionsingenjör, elektronik
-Produktionsingenjör, gruv, metallurgi
-Produktionsingenjör, kemi
-Produktionsingenjör, maskin
-Produktionsingenjör, textil, trä, glas, förpackningar
-Produktionsledare glasbruk
+Processoperatör smältverk|Processövervakare metallproduktion|Ugnsoperatör
 Produktionsledare tillverkningsindustri
-Produktionsledare: kultur, media, film, dataspel
-Produktionsplanerare, tillverkningsindustri
-Produktionsplanerare: kultur, media, film, dataspel
-Produktionstekniker, maskin/Produktionstekniker, verkstad
-Produktionsteknisk samordnare/PTS
-Produktområdeschef, järnväg
-Produkttekniker konfektion
-Produktutvecklare konfektion
-Produktutvecklingschef
-Produktägare, IT
 Professionell idrottsutövare
 Professor
-Programledare
-Programvärd/Programvärdinna
-Projekteringsingenjör elektronik
-Projekteringsingenjör, bygg och anläggning
-Projekteringsingenjör, gruv och metallurgi
-Projekteringsingenjör, maskin
-Projektledare logistik
-Projektledare, bioteknik
-Projektledare, bygg och anläggning
-Projektledare, el
-Projektledare, gruva
-Projektledare, industri
-Projektledare, IT
-Projektledare, kemiteknik
-Projektledare, maskin
-Projektledare, medicinteknik
-Projektledare, offentlig verksamhet
-Projektledare, reklam
-Projektledare, social inriktning
-Projektledare, telekom
-Projektledare, ventilation
-Projektledare, VS
-Projektledare: kultur, media, film, dataspel
-Projektör telekom
-Prorektor
-Provningsingenjör, maskin
-Präst, grekisk-ortodox kyrka
-Präst, romersk-katolsk kyrka
-Präst, Svenska kyrkan
-Präst/Religiös ledare inom annat trossamfund
 Psykiatrisjuksköterska
-Psykolog
-Psykologiskt ledningsansvarig psykolog/PLA
-Psykologstuderande
+Psykolog|Psykologiskt ledningsansvarig psykolog/PLA|Psykologstuderande|PTP-psykolog|Specialistpsykolog
 Psykoterapeut
-PTP-psykolog
-Publikchef
-Publikvärd
-Pumpman, oljeborrning
-Purser
-Rabbin
-Rampagent
 Receptarie
-Receptionist
-Receptionschef hotell
-Redaktionschef
-Redaktionssekreterare
-Redaktör
-Redigerare
-Redigerare, rörlig bild
-Redovisningsassistent
-Redovisningschef
-Redovisningsekonom
-Regiassistent
-Regionchef, butik
-Regionchef, försäkring
-Regionchef, skogsbruk
-Regiondirektör
-Regionsekreterare
-Regionskattechef
-Regissör
-Registrator
-Regulatorisk handläggare/Regulatory affairs specialist
-Rehabhandläggare
-Rehabkoordinator
-Reklamationshandläggare
-Reklamchef
-Reklamdesigner
-Reklamutdelare
-Rekryterare
-Rektor
-Rekvisitör
-Rekvisitörsassistent
-Renhållningsförare
-Renhållningsmaskinförare
-Repetitör, dans
-Repetitör, musik
-Repetitör, opera
-Researcher, rekrytering
-Resebyråassistent
-Resebyråchef
-Resehandläggare
-Reseledare
-Reseproducent
-Reservdelsansvarig
-Reservdelsspecialist
-Resesäljare
-Restaurangbiträde
-Restaurangchef
-Retuschör/Bildbehandlare
-Revisionschef
+Receptionist|Studiovärdinna
+Redovisningsekonom|Revisorsassistent
+Reklamutdelare|Tidningsdistributör
+Resebyråchef|Stationschef, bilprovning|Turistbyråchef|Verkstadschef/Servicechef fordon
 Revisor
-Revisorsassistent
-Ridlärare
-Riksantikvarie
-Riksarkivarie
-Riksbibliotekarie
-Riksdagsledamot
-Riksgäldsdirektör
-Rikspolischef
-Riskingenjör, risk management
-Robotmontör
-Robottekniker
-Roddare/Roadie
-Rollsättare
-Rostskyddsbehandlare
-Rostskyddsmålare
-Rymdingenjör
-Räddningschef
-Rådman
 Röntgensjuksköterska
-Rörinfodrare
-Sadelmakare
-Samhällsplanerare
-Samhällsvägledare
-Saneringsarbetare
-Scenförman
-Scenmästare
-Scenograf
-Scenografiassistent
-Scripta
-Scrum master
-Second assistant director/SAD
-Segelmakare
-Seismolog
-Sektionschef, gruva
-Sektionschef, offentlig förvaltning
-Sektionschef, sjukhus
-Serietecknare
-Serviceelektriker, installation
-Servicehandläggare
-Servicehusföreståndare
-Serviceingenjör, elektronik
-Serviceingenjör, kemiteknik
-Serviceingenjör, maskin
-Servicetekniker hyrmaskiner
-Servicetekniker, elkraft
-Servitör, fartyg/Servitris, fartyg
-Servitör/Servitris
-SFI-lärare
-Showartist
-Signalingenjör
-Signaltekniker
-Silversmed
-SIUS-konsulent
-Sjukhusdirektör
-Sjukhusfysiker
-Sjukhuskemist
-Sjukhusstädare
-Sjukhusvaktmästare
-Sjuksköterska, grundutbildad
-Sjuksköterskestuderande
-Sjuktransportör
-Sjukvårdsbiträde
-Sjöfarts- och hamnskyddskontrollant
-Sjömätare
-Skadedjurstekniker
-Skadereglerare
-Skattehandläggare
-Skattejurist
-Skatterådgivare
-Skidliftvärd
-Skidlärare
-Skidpatrullör
-Skogsbruksrådgivare
-Skogsekonom
-Skogsförvaltare
-Skogsinspektor
-Skogskonsulent
-Skogsmaskinförare
-Skogsplanläggare
-Skogstransportförare
-Skogsvärderare
-Skogsvårdare
-Skogsvårdschef
+Segelmakare|Sömmerska hemtextilier och andra textilprodukter
+Sjuksköterska, grundutbildad|Sjuksköterskestuderande|Stomiterapeut|Uroterapeut
 Skolassistent
-Skolchef/Skoldirektör/Skolledare
-Skolsekreterare
 Skolsköterska
-Skolutvecklare
-Skolvaktmästare
-Skolvärd
-Skomakare
-Skorstensfejare
-Skorstensfejartekniker
-Skrivtolk/Vuxendövtolk
-Skräddare
-Skulptör
-Skyddsvakt
-Skyltmakare
-Skyltmontör
-Skådespelare
-Skördearbetare
-Skötare (inom psykiatrisk vård)
-Skötarstuderande
-Slaktare
-Slipare metall
-Smed
-Smidesoperatör
-Sminkör
-Smådjursuppfödare
-Småmaskinmekaniker
-Snöläggare
-Social media manager/Social media specialist
-Socialadministratör
-Socialchef/Socialdirektör
-Socialsekreterare
-Socionom
-Solcellsinstallatör
-Solcellsmontör
+Skorstensfejare|Skorstensfejartekniker
 Soldat/Sjöman
-Solenergiprojektör/Solcellsprojektör
-Solskyddsmontör
-Sommelier
-SOS-operatör
-Souschef
-Spaterapeut
-Special Effects Artist/SFX Artist
-Specialistarbetsterapeut
-Specialistläkare, akutsjukvård
-Specialistläkare, allmänmedicin
-Specialistläkare, arbets- och miljömedicin
-Specialistläkare, barn- och ungdomsmedicin
-Specialistläkare, bild- och funktionsmedicin
-Specialistläkare, hud- och könssjukdomar
-Specialistläkare, infektionssjukdomar
-Specialistläkare, invärtesmedicin
-Specialistläkare, kirurgi
-Specialistläkare, klinisk farmakologi
-Specialistläkare, klinisk genetik
-Specialistläkare, laboratoriemedicin
-Specialistläkare, neurologi
-Specialistläkare, onkologi
-Specialistläkare, psykiatri
-Specialistläkare, reumatologi
-Specialistläkare, rättsmedicin
-Specialistläkare, socialmedicin
+Specialistläkare, akutsjukvård|Specialistläkare, allmänmedicin|Specialistläkare, arbets- och miljömedicin|Specialistläkare, barn- och ungdomsmedicin|Specialistläkare, bild- och funktionsmedicin|Specialistläkare, hud- och könssjukdomar|Specialistläkare, infektionssjukdomar|Specialistläkare, invärtesmedicin|Specialistläkare, kirurgi|Specialistläkare, klinisk farmakologi|Specialistläkare, klinisk genetik|Specialistläkare, laboratoriemedicin|Specialistläkare, neurologi|Specialistläkare, onkologi|Specialistläkare, psykiatri|Specialistläkare, reumatologi|Specialistläkare, rättsmedicin|Specialistläkare, socialmedicin
 Specialistofficer
-Specialistpsykolog
-Specialistsjuksköterska inom palliativ vård
-Specialisttandläkare inom bettfysiologi
-Specialisttandläkare inom endodonti
-Specialisttandläkare inom käkkirurgi
-Specialisttandläkare inom odontologisk radiologi
-Specialisttandläkare inom oral protetik
-Specialisttandläkare inom orofacial medicin
-Specialisttandläkare inom ortodonti
-Specialisttandläkare inom parodontologi
-Specialisttandläkare inom pedodonti
-Specialistundersköterska
-Specialistveterinär
-Speciallärare
-Specialpedagog
-Specialtransportförare
-Speditionschef
-Speditör
-Speltestare/QA
-Spol- och avloppstekniker
-Sportchef
-Sprinklermontör
-Sprängingenjör
-Språkkonsult
-Språkteknolog
-Språkutbildare
-Språkvetare
-Spårsvetsare
-Spårvagnsförare
-SQE Supplier Quality Engineer
-ST-läkare, akutsjukvård
-ST-läkare, allmänmedicin
-ST-läkare, arbets- och miljömedicin
-ST-läkare, barn- och ungdomsmedicin
-ST-läkare, bild- och funktionsmedicin
-ST-läkare, hud- och könssjukdomar
-ST-läkare, infektionssjukdomar
-ST-läkare, invärtesmedicin
-ST-läkare, kirurgi
-ST-läkare, klinisk farmakologi
-ST-läkare, klinisk genetik
-ST-läkare, laboratoriemedicin
-ST-läkare, neurologi
-ST-läkare, onkologi
-ST-läkare, psykiatri
-ST-läkare, reumatologi
-ST-läkare, rättsmedicin
-ST-läkare, socialmedicin
-ST-tandläkare
-Stadsarkivarie
-Stadsbyggnadschef/Stadsbyggnadsdirektör
-Stadssekreterare
-Stadsträdgårdsmästare
-Stadsutvecklare/Samhällsstrateg
-Stagehand
-Stallchef
-Stand-up-komiker
-Stationschef på drivmedelsstation
-Stationschef, bilprovning
-Stationschef, flyg
-Stationstekniker, elkraft
-Statistiker
-Statssekreterare
-Stenbrottsarbetare
-Stengravör
-Stenhuggare
-Stenmontör
-Stenmontör, utan yrkesbevis
-Stensättare
-Steriltekniker
-Stickare
-Stomiterapeut
-Storhushållsföreståndare
-Strålskyddstekniker
-Stuckatör
+Stengravör|Stenhuggare
 Studie- och yrkesvägledare/SYV
-Studiecirkelledare
-Studierektor
-Studiotekniker
-Studiovärdinna
-Stuguthyrare
-Stuntkoordinator
-Stuntman
-Styckare
-Stylist
-Städare
-Städchef
-Ställningsbyggare
-Ställningsbyggare, utan yrkesbevis
-Stålbyggnadsmontör
-Stödassistent
-Stödpedagog
-Sufflör
-Sug- och spolbilsförare
-Supply chain manager/SCM manager
 Supporttekniker IT
-Svarvare
-Svetsare
-Svetsingenjör
-Svetsoperatör
-Synkonsulent
-Synpedagog
-Syntolk
-Systemadministratör
-Systemanalytiker
-Systemarkitekt
-Systemförvaltare
-Systemtestare
-Systemutvecklare
-Säkerhetschef
-Säkerhetshandläggare
-Säkerhetsingenjör industri
-Säkerhetssamordnare
-Säljledare
-Sändningstekniker
-Sågverksoperatör
-Sångare
-Sångpedagog
-Sömmerska hemtextilier och andra textilprodukter
-Sömmerska konfektion
-Tak- och tätskiktsmontör
-Tak- och tätskiktsmontör, utan yrkesbevis
-Takmålare plåttak
-Takrengörare
-Talpedagog
-Taltjänsttolk
+Systemtestare|Testledare|Testutvecklare
 Tandhygienist
-Tandläkare
-Tandsköterska
-Tandtekniker
-Tandteknikerbiträde
-Tandvårdsbiträde
-Tank- och bulkbilsförare
-Tatuerare
 Taxiförare
-Taxitelefonist
-Teamledare
-Teateragent
-Teaterchef
-Teaterpedagog
-Teatertekniker/Scentekniker
-Tech and Tools programmer, games
-Technical artist
-Technical Operation Manager/TOM
-Teckenspråkslärare
-Teckenspråkstolk/Dövblindtolk
-Tegelbruksarbetare
-Teknikpedagog
-Teknisk chef, fartyg
-Teknisk chef, kommun
-Teknisk dokumentatör
-Teknisk produktionsledare/TPL
-Teknisk redaktör
-Teknisk skribent/Teknikinformatör
-Teknisk säljare
-Telefonförsäljare
-Telefonkommunikatör på intresseorganisation
-Teleingenjör
-Teleskoptruckförare
-Teleskoptruckförare, anläggning
-Teletekniker
-Terapeut inom alternativmedicin
-Testförare
-Testledare
-Testutvecklare
-Textildesigner
-Textilingenjör
-Textilkonstnär
-Third assistant director/TAD
-Tidningsdistributör
-Tillskärare
-Tivoliarbetare/Nöjesparksarbetare
-Tolk
-Tonsättare
-Tornkranförare
-Toxikolog
-Trader
-Trafikassistent flygplats
-Trafikchef
-Trafikinformatör
-Trafikingenjör
-Trafikledare
-Trafiklärare
-Trafikplanerare, offentlig förvaltning
-Trafikskolechef
-Trafiksäkerhetsledare
-Trafikvakt
-Trafikvärd
-Traktorförare, industri
-Transportadministratör
-Transportchef
-Transportledare
-Trollkonstnär
-Truckförare
-Trumtekniker
-Trumtillverkare
-Träarbetare, utan yrkesbevis/Snickare, utan yrkesbevis
-Träarbetare/Snickare
-Trädgårdsanläggare
-Trädgårdsingenjör/Trädgårdstekniker
-Trädgårdsmästare anläggning
-Trädgårdsmästare odling
-Trähusindustriarbetare
-Tränare inom specialidrott
-Träningsinstruktör
-Tullhandläggare
-Tulltjänsteman
-Tunnelbaneförare
-Tunnplåtslagare
-Turistbyråchef
-Turistchef
-Turistinformatör
-Turistintendent
-Turistsekreterare
-Turistvärd
-Turnéledare
-Turnéläggare
-Turnétekniker
-TV-fotograf
-Tvättchef
-Tågledare
-Tågtekniker
-Tågtrafikledare
-Tågvärd
-Ugnsmurare
-Ugnsoperatör
-UI-designer
-Underhållsingenjör elkraft
-Underhållsingenjör metallurgi
-Underhållsingenjör tillverkningsindustri
-Underhållsmekaniker
-Undersköterska, hemtjänst, äldreboende och habilitering
-Undersköterska, vård- och specialavdelning och mottagning
-Undertaksmontör
-Undertaksmontör, utan yrkesbevis
-Undervisningsråd
-Underwriter
+Taxitelefonist|Växeltelefonist
+Telefonförsäljare|Telefonkommunikatör på intresseorganisation
+Teleskoptruckförare|Traktorförare, industri|Truckförare
+Trafiklärare|Utbildningsledare på trafikskola
 Universitetsadjunkt
-Universitetslektor
-Universitetsrektor
-Upphandlare
-Uppräkningspersonal
-Urmakare
-Uroterapeut
-Utbildningsadministratör
-Utbildningschef
-Utbildningshandläggare
-Utbildningskoordinator
-Utbildningsledare
-Utbildningsledare på trafikskola
-Utesäljare
-Uthyrare sport- och fritidsutrustning
-Uthyrningschef
-Utredningschef
-Utredningssekreterare
-Utvecklingschef
-Utvecklingsingenjör elektronik
-Utvecklingsingenjör, kemi
-Utvecklingsingenjör, metallurgi
-Utvecklingsingenjör, tillverkningsindustri
-UX-designer
-VA-chef
-VA-ingenjör
-VA-strateg
-Valideringsingenjör
-Valsare
-Valsverksoperatör
-Valutaförsäljare
-Vapentekniker
-Varietéartist
-Vattenbruksarbetare
-Vattenbrukstekniker
-Vattenkrafttekniker
-VD-assistent
-Ventilationsingenjör
-Ventilationsmontör
-Ventilationsplåtslagare
-Ventilationsrengörare
-Ventilationstekniker
-Verksamhetsanalytiker
-Verksamhetsarkitekt
-Verksamhetschef inom trossamfund
-Verksamhetschef, hälso- och sjukvård
-Verksamhetskonsult
-Verksamhetsutvecklare
-Verksamhetsutvecklare IT
-Verkstadschef/Servicechef fordon
-Verkstadstekniker
-Verkställande direktör/VD
-Verktygskonstruktör
+Valsare|Valsverksoperatör
 Verktygsmakare
-Veterinär
-Veterinärstudent
-Vicerektor
-Videojournalist/Videoreporter
-Videotekniker/VB-tekniker
-Viltmästare
-Viltvårdare
-Vindkraftsprojektör
-Vindkrafttekniker
-Virkeschef
-Virkesköpare
-Virkesmätare
-Virkesområdeschef
-Visual Effects Artist/VFX Artist
-Vitvarumontör/Hemelektronikinstallatör
-VTS-operatör
-VVS-ingenjör
-VVS-isolerare
-VVS-montör
-Väderobservatör
-Väg- och anläggningsarbetare
-Väg- och anläggningsarbetare, utan yrkesbevis
-Väg- och vattenbyggnadsingenjör
-Väghyvelförare
-Väktare
-Vältförare
-Värderingsman
-Värdetransportör
-Värmeverkschef
-Väskmakare
-Vävare
-Växeltelefonist
 Växlare
-Växtodlingsrådgivare
-Växtskötare
-Vårdbiträde
-Vårdkoordinator
-Vårdledare
-Vårdutvecklare
-Watch Supervisor, flygledning
 Webbansvarig
-Webbdesigner
-Webbredaktör
-Yogainstruktör
-Yrkesdykare
-Yrkesfiskare
-Yrkeshygieniker
 Yrkeslärare
-Zoolog
-Ädelstensslipare
-Äldreomsorgschef
-Ämneslärare, 7–9
-Ämneslärare, gymnasieskolan
-Åklagaraspirant
-Åklagare
-Återvinningsarbetare på ÅVC
-Ögonsjuksköterska
-Överbibliotekarie
-Överdirektör
-Överstyrman
-Översättare, facktexter
-Översättare, skönlitteratur
+Åklagaraspirant|Åklagare
