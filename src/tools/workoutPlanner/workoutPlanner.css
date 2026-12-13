@@ -64,21 +64,26 @@
     .wp-pair {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 28px;
+        gap: 12px;
+        margin-top: 6px;
     }
 
+    /* The text drops under the photo when the card is too narrow for both */
     .wp-pick {
         display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
         align-items: flex-start;
-        gap: 10px;
-        border-bottom: 1px solid var(--border-subtle);
-        padding: 8px 0;
+        gap: 12px;
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        background: var(--bg-subtle);
         font-size: 0.82rem;
     }
 
     button.wp-pick {
-        border-width: 0 0 1px;
-        background: none;
         font-family: inherit;
         color: inherit;
         text-align: left;
@@ -92,10 +97,51 @@
         opacity: 0.8;
     }
 
-    .wp-pick .wp-photos {
-        flex: none;
-        width: 110px;
+    .wp-pick .wp-photos,
+    .wp-media {
+        flex: 0 0 170px;
+        max-width: 100%;
         margin: 0;
+    }
+
+    .wp-media {
+        position: relative;
+        text-decoration: none;
+    }
+
+    .wp-media .wp-photos {
+        width: 100%;
+    }
+
+    .wp-pick .wp-play {
+        position: absolute;
+        left: 8px;
+        bottom: 8px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(6, 11, 24, 0.78);
+        color: #fff;
+        font-weight: 600;
+        transition: transform 0.15s ease;
+    }
+
+    .wp-media:hover .wp-play {
+        transform: scale(1.08);
+    }
+
+    .wp-pick .wp-media.is-plain .wp-play {
+        position: static;
+        display: inline-block;
+    }
+
+    .wp-media.is-plain {
+        flex-basis: auto;
+    }
+
+    .wp-info {
+        flex: 1 1 210px;
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 
     .wp-pick span {
@@ -107,9 +153,19 @@
         color: var(--text-primary);
     }
 
-    .wp-hint {
-        font-size: inherit;
+    .wp-pick .wp-hint {
+        display: block;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--text-muted);
+        font: inherit;
         font-style: italic;
+        text-align: left;
+    }
+
+    .wp-pick button.wp-hint {
+        cursor: pointer;
     }
 
     .wp-pick.is-added {

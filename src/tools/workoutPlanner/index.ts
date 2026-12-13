@@ -2,7 +2,7 @@ import { copyText, escapeHtml as esc, req } from '../../core/dom';
 import { readList, readRecord, writeJson } from '../../core/storage';
 import { ANATOMY, EQUIPMENT, MUSCLES, PRESETS, type Equipment, type Exercise, type Muscle } from './data';
 import { GUIDE } from './guide';
-import { GROUPS, headRatings, rate, verdict, type Group } from './heads';
+import { GROUPS, HINGE_BACK, LOWER_BACK, headRatings, rate, verdict, type Group } from './heads';
 import { TIPS, photosOf, videoOf } from './media';
 import {
     DAYS,
@@ -138,21 +138,43 @@ function chosen(day: Day, l: Line, goal: Profile['goal'], swapped: Set<string>):
 /** Head ratings as dots out of five. */
 const DOTS: Record<string, number> = { 'S+': 5, S: 5, A: 4, B: 3, C: 2 };
 
-/** How hard each part is worked: the heads or neighbours that share a group, else the muscle itself. */
-function meters(muscle: Muscle, e: Exercise): string {
+const BACK: Muscle[] = ['lats', 'upperback', 'lowerback'];
+
+/** "Lats (back width)" is too long beside its dots. */
+const shortName = (muscle: Muscle): string => MUSCLES[muscle].replace(/ \(.*\)$/, '');
+
+interface Meter {
+    name: string;
+    muscle: Muscle;
+    letter: string;
+}
+
+/** The rows that always belong to an exercise: its heads or neighbours, else the muscle itself. */
+function ownMeters(muscle: Muscle, e: Exercise): Meter[] {
+    if (BACK.includes(muscle)) {
+        const rating = GROUPS.find(g => g.name === 'Back')?.ratings[e.name] ?? HINGE_BACK[e.name] ?? '--';
+        const letters = [rating[0] ?? '-', rating[1] ?? '-', LOWER_BACK[e.name] ?? '-'];
+        return BACK.map((part, i) => ({ name: shortName(part), muscle: part, letter: letters[i] ?? '-' }));
+    }
     const group = GROUPS.find(g => g.parts.some(p => p.muscle === muscle));
     const rating = group?.ratings[e.name];
-    const rows =
-        group && rating
-            ? group.parts.map((part, i) => ({ name: part.name, muscle: part.muscle, letter: rating[i] ?? '-' }))
-            : [{ name: MUSCLES[muscle], muscle, letter: e.tier as string }];
-    const shown = rows.map(row => row.muscle);
-    const also = e.also.filter(m => !shown.includes(m)).map(m => MUSCLES[m].toLowerCase());
-    const bars = rows.map(({ name, letter }) => {
+    return group && rating
+        ? group.parts.map((part, i) => ({ name: part.name, muscle: part.muscle, letter: rating[i] ?? '-' }))
+        : [{ name: shortName(muscle), muscle, letter: e.tier }];
+}
+
+/** How hard each part is worked, and what else gets some of it. */
+function meters(muscle: Muscle, e: Exercise): string {
+    const own = ownMeters(muscle, e);
+    const shown = own.map(row => row.muscle);
+    const helped = e.also
+        .filter(m => !shown.includes(m))
+        .map(m => ({ name: shortName(m), muscle: m, letter: (m === 'lowerback' && LOWER_BACK[e.name]) || 'C' }));
+    const bars = [...own, ...helped].map(({ name, letter }) => {
         const dots = DOTS[letter] ?? 0;
         return `<span class="wp-meter is-${letter.replace('+', 'plus').toLowerCase()}" role="img" aria-label="${name}: ${String(dots)} of 5"><span>${name}</span><b>${'●'.repeat(dots)}</b><i>${'●'.repeat(5 - dots)}</i></span>`;
     });
-    return `<span class="wp-meters">${bars.join('')}${also.length ? `<span>Also helps: ${also.join(', ')}</span>` : ''}</span>`;
+    return `<span class="wp-meters">${bars.join('')}</span>`;
 }
 
 /** What every exercise shows, whether it is in the routine or only offered. */
@@ -165,14 +187,16 @@ const facts = (l: Pick<Line, 'muscle' | 'exercise' | 'sets' | 'reps' | 'rest'>):
 const picked = (l: Line, removeKey: string | undefined): string => {
     const remove = removeKey ? ` data-wp="extra:${esc(removeKey)}"` : '';
     // The hint is the button, so that keyboards reach what a press on the card does
-    const hint = removeKey ? `<button type="button" class="wp-swap wp-hint"${remove}>Press to remove</button>` : '';
-    return `<div class="wp-pick${removeKey ? ' is-added' : ''}"${remove}>${photos(l.exercise.name)}<div>${facts(l)}
-        <span>${video(l.exercise.name, 'Video')}</span>${hint}</div></div>`;
+    const hint = removeKey ? `<button type="button" class="wp-hint"${remove}>Press to hide again</button>` : '';
+    const shots = photos(l.exercise.name);
+    return `<div class="wp-pick${removeKey ? ' is-added' : ''}"${remove}>
+        <a class="wp-media${shots ? '' : ' is-plain'}" href="${videoOf(l.exercise.name)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${esc(l.exercise.name)}">${shots}<span class="wp-play">▶ Watch</span></a>
+        <div class="wp-info">${facts(l)}${hint}</div></div>`;
 };
 
 /** An exercise on offer: faded, and the whole of it takes it into the routine. */
 const offered = (l: Parameters<typeof facts>[0], action: string, hint: string): string =>
-    `<button type="button" class="wp-pick is-off" data-wp="${esc(action)}">${photos(l.exercise.name)}<span>${facts(l)}
+    `<button type="button" class="wp-pick is-off" data-wp="${esc(action)}">${photos(l.exercise.name)}<span class="wp-info">${facts(l)}
         <span class="wp-hint">${hint}</span></span></button>`;
 
 /** A muscle's exercise beside its alternative, and under them what would add to it. */

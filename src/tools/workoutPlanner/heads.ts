@@ -213,6 +213,28 @@ export interface Rated {
 const POINTS: Record<string, number> = { S: 4, A: 3, B: 2, C: 1 };
 const points = (letter: string): number => POINTS[letter] ?? 0;
 
+/** What each lift asks of the lower back, which no tier list group holds. */
+export const LOWER_BACK: Record<string, string> = {
+    'Back extension, 45°': 'S',
+    'Barbell deadlift': 'S',
+    'Good morning': 'A',
+    'Barbell Romanian deadlift': 'A',
+    Superman: 'B',
+    'Dumbbell Romanian deadlift, B-stance': 'B',
+    'Barbell row, close underhand grip': 'B',
+    'Barbell row, wide grip': 'B',
+    'Bird dog': 'C',
+    'Meadows row': 'C',
+    'One-arm dumbbell row to the hip': 'C',
+    'Bent-over two-dumbbell row, elbows out': 'C',
+    'Inverted row': 'C',
+    'Inverted row under a sturdy table': 'C',
+    'Prone Y and T raise': 'C'
+};
+
+/** Lats and upper back for the lifts listed under the lower back, which the back group leaves out. */
+export const HINGE_BACK: Record<string, string> = { 'Barbell deadlift': 'CB', Superman: '-C' };
+
 /** How an exercise rates on each head of one muscle; nothing for a muscle with a single part. */
 export function headRatings(muscle: Muscle, exercise: Exercise): { name: string; letter: string; score: number }[] {
     const group = GROUPS.find(g => g.parts.some(p => p.muscle === muscle));
