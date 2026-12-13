@@ -1,0 +1,113 @@
+@layer tools {
+    .sb,
+    .sb-body,
+    .sb-out {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .sb [hidden] {
+        display: none;
+    }
+
+    .sb-out {
+        gap: 26px;
+    }
+
+    .sb-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .sb-note {
+        margin: 0;
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    .sb-note a {
+        color: var(--text-primary);
+    }
+
+    .sb-heading {
+        margin: 0 0 6px;
+        border-bottom: 1px solid var(--border-bold);
+        padding-bottom: 4px;
+        font-size: 0.86rem;
+        color: var(--text-primary);
+    }
+
+    .sb-games {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+        gap: 0 28px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .sb-game {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 10px 0;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+    }
+
+    .sb-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: max(0.72rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    .sb-game.is-live .sb-meta {
+        color: var(--accent-mint);
+    }
+
+    .sb-side {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sb-side strong {
+        margin-left: auto;
+        font-family: var(--font-mono);
+    }
+
+    .sb-side.is-winner {
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .sb-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+    }
+
+    .sb-table th,
+    .sb-table td {
+        border-bottom: 1px solid var(--line-layout);
+        padding: 7px 4px;
+        text-align: right;
+    }
+
+    .sb-table th {
+        font-size: max(0.68rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    .sb-table .sb-team {
+        width: 100%;
+        text-align: left;
+    }
+}

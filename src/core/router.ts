@@ -18,6 +18,7 @@ const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<Mount>> = {
     'linux-optimization': () => import('../tools/linuxOptimization/index').then(m => m.initLinuxOptimization),
     'phone-optimization': () => import('../tools/phoneOptimization/index').then(m => m.initPhoneOptimization),
     'workout-planner': () => import('../tools/workoutPlanner/index').then(m => m.initWorkoutPlanner),
+    scoreboard: () => import('../tools/scoreboard/index').then(m => m.initScoreboard),
     'song-finder': () => import('../tools/songFinder/index').then(m => m.initSongFinder),
     'app-optimization': () => import('../tools/appOptimization/index').then(m => m.initAppOptimization),
     'tv-optimization': () => import('../tools/tvOptimization/index').then(m => m.initTvOptimization),
