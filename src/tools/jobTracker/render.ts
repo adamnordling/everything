@@ -97,16 +97,16 @@ const place = (job: Job): string => [job.company, job.location].filter(Boolean).
 
 // ---- find jobs ----
 
-/** `icon` sits before the label when it is "+" and after it otherwise. */
+/** `icon` sits after the label. */
 const bubble = (attr: string, value: string, label: string, on: boolean, icon = ''): string =>
-    `<button type="button" class="jt-bub${on ? ' is-on' : ''}" ${attr}="${esc(value)}" aria-pressed="${String(on)}">${icon === '+' ? `<i aria-hidden="true">+</i>` : ''}${esc(label)}${icon && icon !== '+' ? `<i aria-hidden="true">${icon}</i>` : ''}</button>`;
+    `<button type="button" class="jt-bub${on ? ' is-on' : ''}" ${attr}="${esc(value)}" aria-pressed="${String(on)}">${esc(label)}${icon ? `<i aria-hidden="true">${icon}</i>` : ''}</button>`;
 
 /** What is chosen so far; pressing one takes it out again. */
 export const renderPicked = (attr: string, values: string[]): string =>
     values.map(v => bubble(attr, v, v, true, '×')).join('');
 
 export const renderSuggestions = (attr: string, values: string[]): string =>
-    values.map(v => bubble(attr, v, v, false, '+')).join('');
+    values.map(v => bubble(attr, v, v, false)).join('');
 
 /** The one choice offered before any place is picked. */
 export const ANYWHERE = bubble('data-city', '', 'Anywhere in Sweden', true, '✓');

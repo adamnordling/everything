@@ -930,10 +930,12 @@
     }
 
     /* ---- picking titles and places ---- */
+    /* Centred, so rows of uneven length still look deliberate */
     .jt-bubbles {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px 8px;
+        justify-content: center;
+        gap: 8px;
     }
 
     .jt-bubbles:empty {
@@ -1026,6 +1028,7 @@
     .jt-bubbles[data-label]:not([data-label=''])::before {
         content: attr(data-label);
         flex-basis: 100%;
+        text-align: center;
         color: var(--text-muted);
         font-size: 0.72rem;
         font-weight: 600;
@@ -1036,15 +1039,19 @@
     .jt-bub {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 7px;
+        max-width: 100%;
         padding: 7px 14px;
+        line-height: 1.3;
+        text-align: center;
         border: 1px solid transparent;
         border-radius: 999px;
         background: var(--bg-elevated);
         color: var(--text-secondary);
         font-family: var(--font-sans);
         font-size: 0.8rem;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
         cursor: pointer;
         animation: jt-bub-in 0.22s ease both;
         transition:
