@@ -45,13 +45,11 @@
         gap: 3px;
     }
 
-    /* Desktop: the sidebar stays put and only the tool list scrolls, fading out at the end */
+    /* Desktop: the sidebar runs from the top down to the footer, so a long page shows the whole list.
+       Only a page too short to hold it gives the list its own scroll, fading out at the end */
     @media (min-width: 1025px) {
         .app-sidebar {
-            position: sticky;
-            top: 0;
             align-self: stretch;
-            max-height: 100dvh;
             contain: size; /* the tool list must not make the page taller */
         }
 
