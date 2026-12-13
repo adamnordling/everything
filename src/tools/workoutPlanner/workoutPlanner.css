@@ -86,8 +86,11 @@
         display: block;
     }
 
-    .wp-blocks li strong {
-        margin-left: 2px;
+    /* No fixed width here, so the letter starts where the lines below it do */
+    .wp-blocks li .wp-tier {
+        width: auto;
+        margin-right: 6px;
+        text-align: left;
     }
 
     .wp-swap {

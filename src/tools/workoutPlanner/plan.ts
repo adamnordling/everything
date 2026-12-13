@@ -45,6 +45,8 @@ export interface Line {
     rest: string;
     /** The next best choice, for variety or a busy station. */
     swap: Exercise | undefined;
+    /** Added on request, for a muscle the other lifts already train enough. */
+    extra: boolean;
 }
 
 export interface Day {
@@ -153,16 +155,17 @@ export function prescription(exercise: Exercise, goal: Profile['goal']): Pick<Li
     return { reps, rest: heavy ? '3–5 min' : exercise.compound ? '2–3 min' : '1–2 min' };
 }
 
-export function buildPlan(profile: Profile): Plan {
+/** `extras` names the "session/muscle" pairs that get an exercise although other lifts cover them. */
+export function buildPlan(profile: Profile, extras: ReadonlySet<string> = new Set()): Plan {
     const days = profile.days === 'auto' ? RECOMMENDED_DAYS[profile.level] : profile.days;
     const chosen: string[] = [];
     if (profile.days === 'auto') {
         chosen.push(`${String(days)} days, a good fit with ${LEVELS[profile.level].toLowerCase()} of training.`);
     }
-    let plan = schedule({ ...profile, days, volume: profile.volume === 'auto' ? 'standard' : profile.volume });
+    let plan = schedule({ ...profile, days, volume: profile.volume === 'auto' ? 'standard' : profile.volume }, extras);
     if (profile.volume === 'auto') {
         const long = plan.days.some(d => d.minutes > LONG_MINUTES);
-        if (long) plan = schedule({ ...profile, days, volume: 'low' });
+        if (long) plan = schedule({ ...profile, days, volume: 'low' }, extras);
         chosen.push(
             long
                 ? `1–2 sets to failure, because full sets would run past ${String(LONG_MINUTES)} minutes.`
@@ -172,7 +175,7 @@ export function buildPlan(profile: Profile): Plan {
     return { ...plan, chosen };
 }
 
-function schedule(profile: Settled): Plan {
+function schedule(profile: Settled, extras: ReadonlySet<string>): Plan {
     const split = week(profile);
     // A session that repeats is planned once, so identical days are not listed twice
     const sessions = [...new Map(split).entries()].map(([name, muscles]) => ({
@@ -199,7 +202,8 @@ function schedule(profile: Settled): Plan {
                 .reduce((sum, s) => sum + s.times, 0);
             const need = (targetOf(muscle) - (credit.get(muscle) ?? 0)) / left;
             // Compound lifts already chosen have covered it
-            if (need < 0.75 && FILLABLE.includes(muscle)) {
+            const spare = need < 0.75 && FILLABLE.includes(muscle);
+            if (spare && !extras.has(`${name}/${muscle}`)) {
                 covered.push(muscle);
                 continue;
             }
@@ -223,7 +227,8 @@ function schedule(profile: Settled): Plan {
                 exercise,
                 sets,
                 ...prescription(exercise, profile.goal),
-                swap: options[pick ? 0 : 1]
+                swap: options[pick ? 0 : 1],
+                extra: spare
             });
         }
         // About 2.5 minutes per set with its rest, plus warm-up

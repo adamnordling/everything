@@ -26,7 +26,19 @@ import './workoutPlanner.css';
 const STORAGE_KEY = 'everything:workout-planner:v1';
 /** Exercises traded for their "Or instead", kept apart from the profile as they change no plan. */
 const SWAPS_KEY = 'everything:workout-planner:swaps:v1';
+/** Muscles given an exercise on request. */
+const EXTRAS_KEY = 'everything:workout-planner:extras:v1';
 const ALL_MUSCLES = Object.keys(MUSCLES) as Muscle[];
+
+const loadKeys = (key: string): Set<string> =>
+    new Set(readList(key).flatMap(item => ('key' in item && typeof item.key === 'string' ? [item.key] : [])));
+
+const saveKeys = (key: string, keys: Set<string>): void => {
+    writeJson(
+        key,
+        [...keys].map(value => ({ key: value }))
+    );
+};
 
 function loadProfile(): Profile {
     const saved = readRecord(STORAGE_KEY) as Partial<Profile>;
@@ -130,18 +142,34 @@ function planLine(day: Day, line: Line, goal: Profile['goal'], swapped: Set<stri
     return `<li>${photos(l.exercise.name)}<div>${tierMark(l.exercise.tier)}<strong>${esc(l.exercise.name)}</strong>
         <span>${String(l.sets)} × ${l.reps} · rest ${l.rest}</span>
         <span>${video(l.exercise.name, 'Video')}</span>
-        ${other}</div></li>`;
+        ${other}
+        ${line.extra ? `<span><button type="button" class="wp-swap" data-wp="extra:${esc(`${day.name}/${line.muscle}`)}">Remove this extra</button></span>` : ''}</div></li>`;
 }
 
-function planDay(d: Day, p: Profile, swapped: Set<string>): string {
+/** Why a muscle got no exercise: the lifts that train it anyway, and a way to get one regardless. */
+function coveredNote(plan: Plan, day: Day, muscle: Muscle, p: Profile, swapped: Set<string>): string {
+    const lifts = plan.days.flatMap(d =>
+        d.lines
+            .map(line => chosen(d, line, p.goal, swapped))
+            .filter(l => l.exercise.also.includes(muscle))
+            .map(l => `${l.exercise.name}${d === day ? '' : ` (${d.name})`}`)
+    );
+    const from = lifts.length ? [...new Set(lifts)].join(', ') : 'your other lifts';
+    const add = ranked(muscle, p.equipment).some(e => canDo(e, p.equipment))
+        ? ` <button type="button" class="wp-swap" data-wp="extra:${esc(`${day.name}/${muscle}`)}">Give me an exercise anyway</button>`
+        : '';
+    return `<p class="wp-note">Enough ${MUSCLES[muscle].toLowerCase()} from ${esc(from)}.${add}</p>`;
+}
+
+function planDay(plan: Plan, d: Day, p: Profile, swapped: Set<string>): string {
     const blocks = blocksIn(p.order)
         .map(([name, muscles]) => {
             const lines = d.lines.filter(l => muscles.includes(l.muscle));
-            const covered = d.covered.filter(m => muscles.includes(m)).map(m => MUSCLES[m].toLowerCase());
+            const covered = d.covered.filter(m => muscles.includes(m));
             if (!lines.length && !covered.length) return '';
             return `<section><h4>${name}</h4>
             ${lines.length ? `<ul>${lines.map(l => planLine(d, l, p.goal, swapped)).join('')}</ul>` : ''}
-            ${covered.length ? `<p class="wp-note">Enough ${covered.join(', ')} from your other lifts.</p>` : ''}</section>`;
+            ${covered.map(m => coveredNote(plan, d, m, p, swapped)).join('')}</section>`;
         })
         .join('');
     const times = d.times > 1 ? `do this ${String(d.times)}× a week · ` : '';
@@ -157,7 +185,7 @@ function renderPlan(plan: Plan, p: Profile, picked: number, swapped: Set<string>
     const weekdays = single
         ? `<p class="wp-note">Same session ${plan.week.map(w => w.weekday).join(', ')}.</p>`
         : `<div class="wp-chips">${plan.week.map((w, i) => chip(`weekday:${String(i)}`, `${w.weekday} · ${w.session}`, w === today)).join('')}</div>`;
-    const days = session ? planDay(session, p, swapped) : '';
+    const days = session ? planDay(plan, session, p, swapped) : '';
     const volume = plan.volume
         .filter(v => v.target)
         .map(
@@ -272,9 +300,8 @@ const asText = (plan: Plan, p: Profile, swapped: Set<string>): string =>
 export function initWorkoutPlanner(view: HTMLElement): void {
     view.innerHTML = template;
     const profile = loadProfile();
-    const swapped = new Set(
-        readList(SWAPS_KEY).flatMap(item => ('key' in item && typeof item.key === 'string' ? [item.key] : []))
-    );
+    const swapped = loadKeys(SWAPS_KEY);
+    const extras = loadKeys(EXTRAS_KEY);
     /** Open tier-list entries, so a redraw leaves them as they were. */
     const open = new Set<string>();
     /** The head shown in each muscle group; 0 is all of them. */
@@ -285,10 +312,10 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     const planOut = req('#wp-plan', view);
     const tiers = req('#wp-tiers', view);
     req('#wp-guide', view).innerHTML = GUIDE;
-    let plan = buildPlan(profile);
+    let plan = buildPlan(profile, extras);
 
     function render(): void {
-        plan = buildPlan(profile);
+        plan = buildPlan(profile, extras);
         setup.innerHTML = renderSetup(profile);
         planOut.innerHTML = renderPlan(plan, profile, weekday, swapped);
         tiers.innerHTML = renderTiers(profile, open, tabs);
@@ -326,11 +353,15 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         }
         if (kind === 'swap') {
             if (!swapped.delete(value)) swapped.add(value);
-            writeJson(
-                SWAPS_KEY,
-                [...swapped].map(key => ({ key }))
-            );
+            saveKeys(SWAPS_KEY, swapped);
             planOut.innerHTML = renderPlan(plan, profile, weekday, swapped);
+            view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
+            return;
+        }
+        if (kind === 'extra') {
+            if (!extras.delete(value)) extras.add(value);
+            saveKeys(EXTRAS_KEY, extras);
+            render();
             view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;
         }

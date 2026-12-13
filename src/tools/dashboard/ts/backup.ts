@@ -59,7 +59,7 @@ const GROUPS: BackupGroup[] = [
     {
         label: toolName('workout-planner'),
         desc: 'Equipment and goals',
-        keys: ['everything:workout-planner:v1', 'everything:workout-planner:swaps:v1']
+        keys: ['everything:workout-planner:v1', 'everything:workout-planner:swaps:v1', 'everything:workout-planner:extras:v1']
     },
     { label: toolName('song-finder'), desc: 'Liked songs and filters', keys: ['everything:song-finder:v1'] },
     { label: toolName('app-optimization'), desc: 'PC and program choices', keys: ['everything:app-optimization:v1'] },
