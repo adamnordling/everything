@@ -13,8 +13,8 @@ import {
     type Table
 } from './data';
 import { fillLogos } from './more';
-import './scoreboard.css';
-import template from './scoreboardView.html?raw';
+import './sportsEsports.css';
+import template from './sportsEsportsView.html?raw';
 import { WATCH } from './watch';
 
 const SECTIONS = ['esports', 'sports'] as const;
@@ -25,7 +25,7 @@ interface Saved {
     league: string;
 }
 
-const STORAGE_KEY = 'everything:scoreboard:v1';
+const STORAGE_KEY = 'everything:sports-esports:v1';
 /** A list longer than this is cut; it scrolls long before. */
 const MOST = 80;
 
@@ -61,7 +61,7 @@ const hue = (name: string): number => [...name].reduce((sum, c) => (sum * 31 + c
 
 /** The team's logo on its colour, or its initials when there is no logo. */
 function badge(name: string, logo: string | undefined): HTMLElement {
-    const box = el('span', 'sbd-logo');
+    const box = el('span', 'spe-logo');
     box.style.setProperty('--team', String(hue(name)));
     box.setAttribute('aria-hidden', 'true');
     box.textContent = name
@@ -98,36 +98,36 @@ function external({ label, url }: Link, className: string): HTMLAnchorElement {
 function sideLine(game: Game, side: Side): HTMLElement {
     const other = side === game.home ? game.away : game.home;
     const outcome = game.state !== 'post' || !game.played ? '' : side.winner ? 'W' : other.winner ? 'L' : 'D';
-    const line = el('div', `sbd-side${outcome ? ` is-${outcome}` : ''}`);
-    line.append(badge(side.name, side.logo), el('span', 'sbd-name', side.name));
-    if (game.played) line.append(el('strong', 'sbd-score', side.score));
-    if (outcome) line.append(el('span', `sbd-mark is-${outcome}`, outcome));
+    const line = el('div', `spe-side${outcome ? ` is-${outcome}` : ''}`);
+    line.append(badge(side.name, side.logo), el('span', 'spe-name', side.name));
+    if (game.played) line.append(el('strong', 'spe-score', side.score));
+    if (outcome) line.append(el('span', `spe-mark is-${outcome}`, outcome));
     return line;
 }
 
 function gameCard(game: Game): HTMLElement {
-    const card = el('li', `sbd-game${game.state === 'in' ? ' is-live' : ''}`);
-    const top = el('div', 'sbd-meta');
+    const card = el('li', `spe-game${game.state === 'in' ? ' is-live' : ''}`);
+    const top = el('div', 'spe-meta');
     if (!game.undated) top.append(el('span', undefined, (game.dayOnly ? day : when).format(game.at)));
-    if (game.state === 'in') top.append(el('span', 'sbd-live', '● Live'));
+    if (game.state === 'in') top.append(el('span', 'spe-live', '● Live'));
     if (game.state === 'pre' && !game.undated) {
         // A time that has passed must not count down
         const passed = game.at.getTime() <= Date.now();
         const soon = !passed ? until(game.at) : game.at.toDateString() === new Date().toDateString() ? 'Today' : 'Awaiting result';
-        top.append(el('span', 'sbd-soon', soon));
+        top.append(el('span', 'spe-soon', soon));
     }
-    if (game.state === 'post') top.append(el('span', 'sbd-over', '✓ Finished'));
+    if (game.state === 'post') top.append(el('span', 'spe-over', '✓ Finished'));
     card.append(top);
-    if (game.title) card.append(el('strong', 'sbd-name', game.title));
+    if (game.title) card.append(el('strong', 'spe-name', game.title));
     else card.append(sideLine(game, game.home), sideLine(game, game.away));
-    card.append(...(game.lines ?? []).map(line => el('div', 'sbd-line', line)));
-    const foot = el('div', 'sbd-foot');
-    const info = el('span', 'sbd-info', game.info.join(' · '));
+    card.append(...(game.lines ?? []).map(line => el('div', 'spe-line', line)));
+    const foot = el('div', 'spe-foot');
+    const info = el('span', 'spe-info', game.info.join(' · '));
     info.title = info.textContent;
     foot.append(info);
     // Folded details share the last line, so that every card is the same height until they are opened
     if (game.details) {
-        const details = el('details', 'sbd-info');
+        const details = el('details', 'spe-info');
         details.append(
             el('summary', undefined, game.details.label),
             ...game.details.lines.map(line => el('div', undefined, line))
@@ -136,7 +136,7 @@ function gameCard(game: Game): HTMLElement {
     }
     if (game.link) {
         const label = game.state === 'in' ? '▶ Watch live' : game.link.label;
-        foot.append(external({ ...game.link, label }, 'sbd-link'));
+        foot.append(external({ ...game.link, label }, 'spe-link'));
     }
     card.append(foot);
     return card;
@@ -149,7 +149,7 @@ function fade(box: HTMLElement): void {
 
 /** A box that scrolls on its own, reachable by keyboard. */
 function scroller<T extends HTMLElement>(box: T, label: string): T {
-    box.classList.add('sbd-scroll');
+    box.classList.add('spe-scroll');
     box.tabIndex = 0;
     box.setAttribute('aria-label', label);
     box.addEventListener('scroll', () => {
@@ -160,67 +160,67 @@ function scroller<T extends HTMLElement>(box: T, label: string): T {
 
 /** A list of matches that scrolls inside its own box. */
 function gameWindow(heading: string, games: Game[], empty: string): HTMLElement {
-    const box = el('section', 'sbd-window');
-    const list = scroller(el('ul', 'sbd-games'), heading);
-    list.append(...(games.length ? games.slice(0, MOST).map(gameCard) : [el('li', 'sbd-note', empty)]));
-    box.append(el('h2', 'sbd-heading', heading), list);
+    const box = el('section', 'spe-window');
+    const list = scroller(el('ul', 'spe-games'), heading);
+    list.append(...(games.length ? games.slice(0, MOST).map(gameCard) : [el('li', 'spe-note', empty)]));
+    box.append(el('h2', 'spe-heading', heading), list);
     return box;
 }
 
 function standings(league: League, table: Table, picked: string, pick: (name: string) => void): HTMLElement {
-    const column = (label: string | undefined): string => `sbd-col-${label?.split(' ')[0] ?? ''}`;
-    const box = el('section', `sbd-standings${table.minor ? ' is-minor' : ''}`);
-    const grid = el('table', 'sbd-table');
+    const column = (label: string | undefined): string => `spe-col-${label?.split(' ')[0] ?? ''}`;
+    const box = el('section', `spe-standings${table.minor ? ' is-minor' : ''}`);
+    const grid = el('table', 'spe-table');
     const head = el('tr');
-    head.append(el('th', undefined, '#'), el('th', 'sbd-team', 'Team'));
+    head.append(el('th', undefined, '#'), el('th', 'spe-team', 'Team'));
     // The money column only where the source knows any of it
     const paid = table.rows.some(entry => entry.prize);
     if (paid) head.append(el('th', undefined, 'Prize'));
     head.append(...league.columns.map(label => el('th', column(label), label)));
     const formed = table.rows.some(entry => entry.form.length);
-    if (formed) head.append(el('th', 'sbd-form', 'Form'));
+    if (formed) head.append(el('th', 'spe-form', 'Form'));
     grid.append(head);
     table.rows.forEach((entry, i) => {
         const row = el('tr', entry.name === picked ? 'is-picked' : undefined);
         const button = el('button');
         button.type = 'button';
         button.setAttribute('aria-pressed', String(entry.name === picked));
-        button.append(badge(entry.name, entry.logo), el('span', 'sbd-name', entry.name));
+        button.append(badge(entry.name, entry.logo), el('span', 'spe-name', entry.name));
         // The button's clicks arrive here too, so the whole row works and the keyboard still does
         row.addEventListener('click', () => {
             pick(entry.name);
         });
-        const name = el('td', 'sbd-team');
+        const name = el('td', 'spe-team');
         name.append(button);
-        const form = el('td', 'sbd-form');
-        form.append(...entry.form.map(result => el('span', `sbd-mark is-${result}`, result)));
+        const form = el('td', 'spe-form');
+        form.append(...entry.form.map(result => el('span', `spe-mark is-${result}`, result)));
         row.append(
             el('td', undefined, entry.place || String(i + 1)),
             name,
-            ...(paid ? [el('td', 'sbd-prize', entry.prize)] : []),
+            ...(paid ? [el('td', 'spe-prize', entry.prize)] : []),
             ...entry.values.map((value, n) => el('td', column(league.columns[n]), value)),
             ...(formed ? [form] : [])
         );
         grid.append(row);
     });
-    const rows = scroller(el('div', 'sbd-rows'), table.name);
+    const rows = scroller(el('div', 'spe-rows'), table.name);
     rows.append(grid);
     const [state, ...money] = table.facts ?? [];
-    const heading = el('h2', 'sbd-heading', table.name);
-    if (state) heading.append(el('span', 'sbd-state', state));
+    const heading = el('h2', 'spe-heading', table.name);
+    if (state) heading.append(el('span', 'spe-state', state));
     box.append(heading);
-    if (money.length) box.append(el('p', 'sbd-facts', money.join(' · ')));
+    if (money.length) box.append(el('p', 'spe-facts', money.join(' · ')));
     if (table.podium) {
-        const medallists = el('ol', 'sbd-podium');
+        const medallists = el('ol', 'spe-podium');
         medallists.append(
             ...table.rows.slice(0, 3).map((entry, i) => {
                 const place = el('li');
                 const counts = entry.values.map((value, n) => `${league.columns[n] ?? ''} ${value}`);
                 place.append(
-                    el('span', 'sbd-medal', ['🥇', '🥈', '🥉'][i]),
+                    el('span', 'spe-medal', ['🥇', '🥈', '🥉'][i]),
                     badge(entry.name, entry.logo),
-                    el('strong', 'sbd-name', entry.name),
-                    el('span', 'sbd-info', league.columns[0] === 'Gold' ? counts.join(' · ') : '')
+                    el('strong', 'spe-name', entry.name),
+                    el('span', 'spe-info', league.columns[0] === 'Gold' ? counts.join(' · ') : '')
                 );
                 return place;
             })
@@ -231,11 +231,11 @@ function standings(league: League, table: Table, picked: string, pick: (name: st
     return box;
 }
 
-export function initScoreboard(view: HTMLElement): void {
+export function initSportsEsports(view: HTMLElement): void {
     view.innerHTML = template;
     const saved = loadSaved();
-    const out = req('#sbd-out', view);
-    const status = req('#sbd-status', view);
+    const out = req('#spe-out', view);
+    const status = req('#spe-status', view);
     /** Counts loads, so a slow answer for an earlier choice is dropped. */
     let turn = 0;
     /** The team whose matches alone are shown; empty for everyone. */
@@ -266,13 +266,13 @@ export function initScoreboard(view: HTMLElement): void {
         const inSport = LEAGUES.filter(l => l.sport === sport?.id);
         const league = inSport.find(l => l.id === saved.league) ?? (inSport[0] as League);
 
-        view.querySelectorAll<HTMLButtonElement>('#sbd-section button').forEach(b => {
+        view.querySelectorAll<HTMLButtonElement>('#spe-section button').forEach(b => {
             b.classList.toggle('active', b.dataset['section'] === saved.section);
         });
-        req('#sbd-sports', view).replaceChildren(
+        req('#spe-sports', view).replaceChildren(
             ...sports.map(s => option(s.name, s === sport, { sport: s.id, league: '' }))
         );
-        const leagues = req('#sbd-leagues', view);
+        const leagues = req('#spe-leagues', view);
         leagues.hidden = inSport.length < 2;
         leagues.replaceChildren(...inSport.map(l => option(l.name, l === league, { league: l.id })));
         return league;
@@ -294,10 +294,10 @@ export function initScoreboard(view: HTMLElement): void {
             ? [ongoing ? `● Ongoing, last result ${day.format(last.at)}` : `✓ Finished ${day.format(last.at)}`]
             : [];
 
-        const about = el('p', 'sbd-about', league.about);
-        const bar = el('div', 'sbd-bar');
+        const about = el('p', 'spe-about', league.about);
+        const bar = el('div', 'spe-bar');
         const places = WATCH[league.id] ?? [league.watch];
-        bar.append(el('span', 'sbd-note', '▶ Watch:'), ...places.map(place => external(place, 'sbd-link')));
+        bar.append(el('span', 'spe-note', '▶ Watch:'), ...places.map(place => external(place, 'spe-link')));
         if (team) {
             const clear = el('button', 'preset-chip-btn active', `${team} ✕`);
             clear.type = 'button';
@@ -306,15 +306,15 @@ export function initScoreboard(view: HTMLElement): void {
             });
             bar.append(clear);
         } else if (tables.length && games.some(g => !g.title)) {
-            bar.append(el('span', 'sbd-note', 'Click a team to see only its matches.'));
+            bar.append(el('span', 'spe-note', 'Click a team to see only its matches.'));
         }
 
         const [boards, stages] = [false, true].map(minor => {
-            const box = el('div', 'sbd-boards');
+            const box = el('div', 'spe-boards');
             box.append(...tables.filter(t => !!t.minor === minor).map(t => standings(league, { facts: fallback, ...t }, team, pick)));
             return box;
         }) as [HTMLElement, HTMLElement];
-        const windows = el('div', 'sbd-windows');
+        const windows = el('div', 'spe-windows');
         // Some sources only know what has been played, and some only have a table
         const historic = league.sport === 'dota' || league.sport === 'cs';
         if (games.length && (!historic || coming.length)) {
@@ -323,12 +323,12 @@ export function initScoreboard(view: HTMLElement): void {
         if (games.length) windows.append(gameWindow(league.id === 'athletics' ? 'Event winners' : league.sport === 'cs' ? 'Finals' : 'Latest results', done, 'No results for this period.'));
         // Picking a team redraws, which must not throw the tables back to their top
         const scrolled = new Map(
-            [...out.querySelectorAll('.sbd-rows')].map(box => [box.getAttribute('aria-label'), box.scrollTop])
+            [...out.querySelectorAll('.spe-rows')].map(box => [box.getAttribute('aria-label'), box.scrollTop])
         );
         out.replaceChildren(about, bar, boards, stages, windows);
         // Only a box that is on the page knows its height and whether it overflows
-        out.querySelectorAll<HTMLElement>('.sbd-scroll').forEach(box => {
-            if (box.matches('.sbd-rows')) box.scrollTop = scrolled.get(box.getAttribute('aria-label')) ?? 0;
+        out.querySelectorAll<HTMLElement>('.spe-scroll').forEach(box => {
+            if (box.matches('.spe-rows')) box.scrollTop = scrolled.get(box.getAttribute('aria-label')) ?? 0;
             fade(box);
         });
     }
@@ -357,12 +357,12 @@ export function initScoreboard(view: HTMLElement): void {
         if (found && mine === turn) draw(league);
     }
 
-    view.querySelectorAll<HTMLButtonElement>('#sbd-section button').forEach(b => {
+    view.querySelectorAll<HTMLButtonElement>('#spe-section button').forEach(b => {
         b.addEventListener('click', () => {
             choose({ section: SECTIONS.find(s => s === b.dataset['section']) ?? 'esports', sport: '', league: '' });
         });
     });
-    req('#sbd-refresh', view).addEventListener('click', () => {
+    req('#spe-refresh', view).addEventListener('click', () => {
         forget();
         void load();
     });

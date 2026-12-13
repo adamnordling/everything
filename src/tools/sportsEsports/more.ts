@@ -459,7 +459,7 @@ export const MORE_LEAGUES: readonly League[] = [
 
 // ---- logos for whatever came without one ----
 
-const IMAGES_KEY = 'everything:scoreboard:images:v1';
+const IMAGES_KEY = 'everything:sports-esports:images:v1';
 
 interface ImageAnswer {
     query?: {

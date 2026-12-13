@@ -24,7 +24,7 @@ No account, no ads, no tracking.
 | Category | Tools |
 |---|---|
 | **Overview** | Dashboard with clock, weather, calendar, tasks, routines and tech news |
-| **Everyday** | Workout Planner · Job Tracker · Salary & Budget · Stock & Crypto Prices · Scoreboard · Timer & Stopwatch · Unit Converter · Dice & Random Picker |
+| **Everyday** | Workout Planner · Job Tracker · Salary & Budget · Stock & Crypto Prices · Sports & Esports · Timer & Stopwatch · Unit Converter · Dice & Random Picker |
 | **Learn** | Brain Training · Coding Flashcards |
 | **Music & video** | Song Finder · yt-dlp Command Builder |
 | **Developer & design** | Project Scaffolder · Claude Code Setup · Comment Remover · Favicon Generator · Open Graph Image Maker · QR Code Generator · Colour Picker · Contrast Checker |

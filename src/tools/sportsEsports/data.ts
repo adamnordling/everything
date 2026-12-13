@@ -257,7 +257,7 @@ interface LolMatch {
     tab?: string;
 }
 
-const LOL_KEY = 'everything:scoreboard:lol:v2';
+const LOL_KEY = 'everything:sports-esports:lol:v2';
 /** Leaguepedia allows very few requests, so answers are kept across visits. */
 const LOL_MS = 10 * 60_000;
 
@@ -295,7 +295,7 @@ async function lolMatches(league: League): Promise<LolMatch[]> {
     }
 }
 
-const LOGO_KEY = 'everything:scoreboard:logos:v1';
+const LOGO_KEY = 'everything:sports-esports:logos:v1';
 
 interface LogoAnswer {
     query?: {
@@ -397,7 +397,7 @@ interface LolFact {
     unit?: string;
 }
 
-const FACTS_KEY = 'everything:scoreboard:facts:v3';
+const FACTS_KEY = 'everything:sports-esports:facts:v3';
 /** End dates and prize money hardly move, and every question counts against the wiki's limit. */
 const FACTS_MS = 86_400_000;
 

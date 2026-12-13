@@ -1,4 +1,4 @@
-/** Fetching shared by the scoreboard's sources. */
+/** Fetching shared by the Sports & Esports sources. */
 import { readRecord, writeJson } from '../../core/storage';
 
 /** Long enough that clicking between leagues asks only once. */
@@ -25,7 +25,7 @@ export const forget = (): void => {
     cache.clear();
 };
 
-const KEPT_KEY = 'everything:scoreboard:answers:v1';
+const KEPT_KEY = 'everything:sports-esports:answers:v1';
 const KEPT_MS = 10 * 60_000;
 
 /** For a service that counts requests: its answers are also kept across visits. */

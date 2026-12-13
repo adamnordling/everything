@@ -33,7 +33,7 @@
         .cr-studio,
         .uc-studio,
         .wp,
-        .sbd,
+        .spe,
         .winopt-container,
         .youtube-studio-container
     ) {
@@ -75,7 +75,7 @@
         .cr-studio,
         .uc-studio,
         .wp,
-        .sbd,
+        .spe,
         .winopt-container,
         .youtube-studio-container
     )::before {
@@ -121,7 +121,7 @@
             .cr-studio,
             .uc-studio,
             .wp,
-            .sbd,
+            .spe,
             .winopt-container,
             .youtube-studio-container
         ) {

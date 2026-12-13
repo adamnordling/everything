@@ -307,8 +307,8 @@ export const TOOLS = [
         icon: '<circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"></path>'
     },
     {
-        id: 'scoreboard',
-        name: 'Scoreboard',
+        id: 'sports-esports',
+        name: 'Sports & Esports',
         group: 'Everyday tools',
         keywords: 'sports esports scores matches standings results league of legends lec lck lpl lcs dota football bundesliga baseball mlb',
         summary:
