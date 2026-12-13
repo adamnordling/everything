@@ -536,12 +536,88 @@
         gap: 12px 20px;
     }
 
+    .bt-pro {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .bt-pro-road {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 12px;
+    }
+
+    .bt-pro-stage {
+        border: 1px solid var(--border-subtle);
+        border-top: 3px solid var(--accent-sky);
+        border-radius: 10px;
+        background: var(--bg-subtle);
+        padding: 10px 14px;
+    }
+
+    .bt-pro-stage.is-intermediate {
+        border-top-color: var(--accent-amber);
+    }
+
+    .bt-pro-stage.is-pro {
+        border-top-color: var(--accent-mint);
+    }
+
+    .bt-pro h4,
+    .bt-pro-heading {
+        margin: 0;
+        font-size: 0.86rem;
+        color: var(--text-primary);
+    }
+
+    .bt-pro ol {
+        margin: 8px 0 0;
+        padding-left: 18px;
+    }
+
+    .bt-pro li,
+    .bt-pro p,
+    .bt-pro-links {
+        font-size: 0.78rem;
+        line-height: 1.55;
+        color: var(--text-secondary);
+    }
+
+    .bt-pro li + li {
+        margin-top: 4px;
+    }
+
+    .bt-pro-notes {
+        border-left: 3px solid var(--accent-violet);
+        padding-left: 12px;
+    }
+
+    .bt-pro p {
+        margin: 0 0 4px;
+    }
+
+    .bt-pro p strong {
+        margin-right: 8px;
+        color: var(--text-primary);
+    }
+
+    .bt-pro-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+    }
+
+    .bt-pro-links a {
+        color: var(--accent-sky);
+    }
+
     .bt-guide-card {
-        background: transparent;
-        border: none;
-        border-left: 1.5px solid var(--border-subtle);
-        border-radius: 0;
-        padding: 4px 0 4px 12px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 10px 14px;
         display: flex;
         flex-direction: column;
         gap: 5px;

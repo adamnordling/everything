@@ -87,9 +87,9 @@ does sprint never end? shouldnt it be a speedrun instead and total questions? si
 hitta korrekta testen som körs i intervjuer o sånt.
 Brain training speech? Tongue twisters?
 
-Stretching i workoutplanner
+Stretching i workoutplanner xxxx
 
-Salary budget byt namn och adda bidragstagning sverige?
+Salary budget byt namn och adda bidragstagning sverige? xxxxx
 
 Machine learning models stuff? Idk inspiration
 Youtube summary

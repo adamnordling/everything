@@ -2,7 +2,7 @@ import type { ModuleCallbacks } from '../../types';
 import { ITEM_TYPES, MAX_LEVEL, makeItem, type Item, type ItemType } from './logicGen';
 import { getLogicGuideHtml } from './logicGuide';
 
-type ModeId = 'daily' | 'matrices' | 'sprint' | 'practice';
+type ModeId = 'daily' | 'practice';
 
 interface Mode {
     label: string;
@@ -18,28 +18,12 @@ const ALL_TYPES = ITEM_TYPES.map(t => t.id);
 
 const MODES: Record<ModeId, Mode> = {
     daily: {
-        label: 'Daily mix (10)',
-        desc: 'Ten mixed questions, 60 seconds each. The level follows your answers.',
+        label: 'Daily test (30)',
+        desc: 'Thirty questions of every type in 25 minutes. The level follows your answers.',
         types: ALL_TYPES,
-        count: 10,
-        perItemSec: 60,
-        totalSec: null
-    },
-    matrices: {
-        label: 'Adaptive matrices (20)',
-        desc: 'Twenty matrices with up to 2 minutes each, the format of adaptive logic tests such as Alva Labs.',
-        types: ['matrix'],
-        count: 20,
-        perItemSec: 120,
-        totalSec: null
-    },
-    sprint: {
-        label: 'Sprint (12 min)',
-        desc: 'As many mixed questions as you can in 12 minutes, the pace of short tests such as Matrigma.',
-        types: ALL_TYPES,
-        count: null,
+        count: 30,
         perItemSec: null,
-        totalSec: 12 * 60
+        totalSec: 25 * 60
     },
     practice: {
         label: 'Practice',
@@ -283,7 +267,7 @@ export function mountLogic(
         const results = part('results');
         results.innerHTML = `
             <div class="zm-results-header">
-                <strong>${right.length} of ${answers.length} correct</strong>
+                <strong>${right.length} of ${String(mode.count ?? answers.length)} correct</strong>
                 ${isNewPb ? '<span class="pill-badge is-complete">★ NEW PERSONAL BEST</span>' : ''}
             </div>
             <div class="zm-stats-quad">
@@ -297,8 +281,8 @@ export function mountLogic(
         syncIdle();
         syncHud();
 
-        // Practice is for learning, so it does not tick off the daily circuit
-        if (finishedMode !== 'practice' && (mode.count === null || answers.length >= mode.count)) {
+        // Practice is for learning, so it does not tick off the daily circuit; running out of time still does
+        if (finishedMode !== 'practice') {
             callbacks.onModuleComplete('logic', score, `${String(score)} pts (${String(accuracy)}%)`, isNewPb);
         }
     }

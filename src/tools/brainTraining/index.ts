@@ -10,6 +10,7 @@ import { mountStroop } from './modules/stroop/stroop';
 import { mountTypeRacer } from './modules/typeRacer/typeRacer';
 import { mountWordle } from './modules/wordle/wordle';
 import { mountZetamac } from './modules/zetamac/zetamac';
+import { proGuideHtml } from './proGuides';
 import {
     MODULE_ORDER,
     formatDurationMs,
@@ -153,8 +154,8 @@ export function initBrainTraining(stage: HTMLElement): void {
             case 'wordle':
                 return `${pbs.wordleWins} wins · Streak ${pbs.wordleStreak}d`;
             case 'logic': {
-                const best = Object.values(pbs.logicBest);
-                return best.length > 0 ? `${Math.max(...best)} pts` : '--';
+                const best = pbs.logicBest['daily'];
+                return best ? `${best} pts` : '--';
             }
             case 'aim-precision': {
                 if (pbs.aimBestScore <= 0) return '--';
@@ -484,6 +485,7 @@ export function initBrainTraining(stage: HTMLElement): void {
             apHandle = mountAimPrecision(apMount, apGuideMount, callbacks);
         else if (id === 'type-racer' && trMount && trGuideMount)
             trHandle = mountTypeRacer(trMount, trGuideMount, callbacks);
+        document.getElementById(`bt-guide-${id}`)?.insertAdjacentHTML('afterbegin', proGuideHtml(id));
     };
 
     // Mount top visible drills immediately; stage below-the-fold drills across 2 frames
