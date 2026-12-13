@@ -3,7 +3,7 @@ import { readList, readRecord, writeJson } from '../../core/storage';
 import { ANATOMY, EQUIPMENT, MUSCLES, PRESETS, type Equipment, type Exercise, type Muscle } from './data';
 import { GUIDE } from './guide';
 import { GROUPS, HINGE_BACK, LOWER_BACK, headRatings, rate, verdict, type Group } from './heads';
-import { TIPS, photos, preloadPhotos, videoOf } from './media';
+import { TIPS, meter, photos, preloadPhotos, tierMark, videoOf } from './media';
 import {
     DAYS,
     GOALS,
@@ -21,7 +21,7 @@ import {
     type Plan,
     type Profile
 } from './plan';
-import { STRETCH_GOALS, afterSession, renderStretching, type StretchGoal } from './stretch';
+import { STRETCH_TABS, renderStretching, type StretchTab } from './stretch';
 import template from './workoutPlannerView.html?raw';
 import './workoutPlanner.css';
 
@@ -120,11 +120,6 @@ const BLOCKS: [string, Muscle[]][] = [
 const blocksIn = (order: Profile['order']): typeof BLOCKS =>
     order === 'az' ? [...BLOCKS].sort(([a], [b]) => a.localeCompare(b)) : BLOCKS;
 
-const tierMark = (tier: string): string => `<b class="wp-tier is-${tier.replace('+', 'plus').toLowerCase()}">${tier}</b>`;
-
-/** Head ratings as dots out of five. */
-const DOTS: Record<string, number> = { 'S+': 5, S: 5, A: 4, B: 3, C: 2 };
-
 const BACK: Muscle[] = ['lats', 'upperback', 'lowerback'];
 
 /** "Lats (back width)" is too long beside its dots. */
@@ -157,10 +152,7 @@ function meters(muscle: Muscle, e: Exercise): string {
     const helped = e.also
         .filter(m => !shown.includes(m))
         .map(m => ({ name: shortName(m), muscle: m, letter: (m === 'lowerback' && LOWER_BACK[e.name]) || 'C' }));
-    const bars = [...own, ...helped].map(({ name, letter }) => {
-        const dots = DOTS[letter] ?? 0;
-        return `<span class="wp-meter is-${letter.replace('+', 'plus').toLowerCase()}" role="img" aria-label="${name}: ${String(dots)} of 5"><span>${name}</span><b>${'●'.repeat(dots)}</b><i>${'●'.repeat(5 - dots)}</i></span>`;
-    });
+    const bars = [...own, ...helped].map(({ name, letter }) => meter(name, letter));
     return `<span class="wp-meters">${bars.join('')}</span>`;
 }
 
@@ -285,9 +277,8 @@ function planDay(plan: Plan, d: Day, p: Profile): string {
             ${covered.map(m => coveredNote(plan, d, m, p)).join('')}</section>`;
         })
         .join('');
-    const stretches = afterSession(sorted(d.lines, p.order).map(l => l.muscle));
     const times = d.times > 1 ? `do this ${String(d.times)}× a week · ` : '';
-    return `<div><h3>${d.name} <small>${times}about ${String(d.minutes)} min</small></h3><div class="wp-blocks">${blocks}</div>${stretches}</div>`;
+    return `<div><h3>${d.name} <small>${times}about ${String(d.minutes)} min</small></h3><div class="wp-blocks">${blocks}</div></div>`;
 }
 
 function renderPlan(plan: Plan, p: Profile, picked: number): string {
@@ -427,8 +418,8 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     const tabs = new Map<string, number>();
     const saved = readRecord(VIEW_KEY);
     let mode: keyof typeof MODES = saved['mode'] === 'stretching' ? 'stretching' : 'strength';
-    let stretchGoal: StretchGoal =
-        typeof saved['goal'] === 'string' && saved['goal'] in STRETCH_GOALS ? (saved['goal'] as StretchGoal) : 'general';
+    let stretchTab: StretchTab =
+        typeof saved['tab'] === 'string' && saved['tab'] in STRETCH_TABS ? (saved['tab'] as StretchTab) : 'routine';
     /** The training day on screen. */
     let weekday = 0;
     const setup = req('#wp-setup', view);
@@ -447,7 +438,14 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         req('#wp-strength', view).hidden = mode !== 'strength';
         const stretching = req('#wp-stretch', view);
         stretching.hidden = mode !== 'stretching';
-        stretching.innerHTML = mode === 'stretching' ? renderStretching(stretchGoal) : '';
+        stretching.innerHTML =
+            mode === 'stretching'
+                ? renderStretching(
+                      stretchTab,
+                      plan.days.map(d => ({ name: d.name, muscles: sorted(d.lines, profile.order).map(l => l.muscle) })),
+                      open
+                  )
+                : '';
     }
 
     function render(): void {
@@ -458,7 +456,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     }
 
     // "toggle" does not bubble, so it is caught on the way down
-    tiers.addEventListener(
+    view.addEventListener(
         'toggle',
         e => {
             const card = e.target as HTMLDetailsElement;
@@ -482,10 +480,10 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         const [kind, value = ''] = (target.dataset['wp'] ?? '').split(':');
         const flip = <T>(list: T[], item: T): T[] =>
             list.includes(item) ? list.filter(x => x !== item) : [...list, item];
-        if (kind === 'mode' || kind === 'stretchgoal') {
+        if (kind === 'mode' || kind === 'stretchtab') {
             if (kind === 'mode') mode = value === 'stretching' ? 'stretching' : 'strength';
-            else stretchGoal = value as StretchGoal;
-            writeJson(VIEW_KEY, { mode, goal: stretchGoal });
+            else stretchTab = value as StretchTab;
+            writeJson(VIEW_KEY, { mode, tab: stretchTab });
             showMode();
             view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;

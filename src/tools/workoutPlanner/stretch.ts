@@ -1,88 +1,131 @@
 /**
- * The stretching side of the planner: what the research supports for each goal, the stretches, and which of them
- * fit after a training session. Doses follow the 2025 Delphi consensus and Ingram's 2025 dose meta-analysis.
+ * The stretching side of the planner: what the research supports for each goal, the stretches ranked per muscle, and
+ * the ones that go with the routine. The ranking is judged from anatomy, not measured. Doses follow the 2025 Delphi consensus and Ingram's 2025 dose meta-analysis.
  */
 
 import { escapeHtml as esc } from '../../core/dom';
-import type { Muscle } from './data';
-import { photos, videoOf } from './media';
+import { MUSCLES, type Muscle } from './data';
+import { overall, points } from './heads';
+import { meter, photos, tierMark, videoOf } from './media';
 
 interface Stretch {
     name: string;
-    /** What it stretches, in plain words. */
-    where: string;
     how: string;
-    /** Trained muscles it goes with after a session. */
-    after: Muscle[];
-    /** Moving, for a warm-up, instead of held. */
-    moving?: boolean;
 }
 
-const st = (name: string, where: string, how: string, after: Muscle[] = [], moving = false): Stretch => ({
-    name,
-    where,
-    how,
-    after,
-    moving
-});
+const st = (name: string, how: string): Stretch => ({ name, how });
 
 const STRETCHES: Stretch[] = [
-    st(
-        'Kneeling hip flexor stretch',
-        'Front of the hip',
-        'One knee down, tuck your pelvis under, then shift forward without arching your back.',
-        ['glutes', 'quads']
-    ),
-    st(
-        'Quad stretch on all fours',
-        'Front thigh',
-        'From a half kneel, pull the back heel towards your seat.',
-        ['quads']
-    ),
-    st('Side-lying quad stretch', 'Front thigh', 'Lie on your side and pull the top heel back, knees together.'),
-    st(
-        'Standing hamstring and calf stretch',
-        'Back of thigh and calf',
-        'Heel forward, toes up, hinge at the hips with a flat back.',
-        ['hamstrings']
-    ),
-    st('Lying hamstring stretch', 'Back of thigh', 'On your back, raise one straight leg and hold it with hands or a strap.'),
-    st('Seated hamstring stretch', 'Back of thigh', 'Legs out, reach forward from the hips, not by rounding the back.'),
-    st('Straddle stretch', 'Inner thigh and hamstrings', 'Legs wide, knees up to the ceiling, walk your hands forward.'),
-    st('Butterfly stretch', 'Inner thigh', 'Soles together, sit tall, let the knees sink. Do not bounce.'),
-    st('Wall calf stretch', 'Calf', 'Hands on the wall, back leg straight, heel down.', ['calves']),
-    st('Soleus stretch', 'Lower calf', 'As the calf stretch, but bend the back knee and keep the heel down.'),
-    st('Ankle-on-knee glute stretch', 'Glutes', 'On your back, ankle over the other knee, pull that leg in.', ['glutes']),
-    st('Knee across the body', 'Glutes and lower back', 'On your back, draw one knee over to the other side.'),
-    st('Child’s pose', 'Back and lats', 'Sit back on your heels and reach your arms far forward.', ['lowerback']),
-    st('Cat stretch', 'Spine', 'On all fours, slowly round your back, then let it sink.', ['abs']),
-    st('Overhead lat stretch', 'Lats', 'Hold something fixed, drop your hips back and reach long.', ['lats']),
-    st(
-        'Chest and shoulder stretch',
-        'Chest, front delts and biceps',
-        'Arm behind you on a wall or frame, turn your body away until you feel it.',
-        ['chest', 'frontdelts', 'biceps']
-    ),
-    st('Cross-body shoulder stretch', 'Side and rear delts', 'Pull a straight arm across your chest.', [
-        'sidedelts',
-        'reardelts'
-    ]),
-    st('Overhead triceps stretch', 'Triceps and lats', 'Elbow up, hand down your back, help gently with the other.', [
-        'triceps'
-    ]),
-    st('Upper back stretch', 'Upper back', 'Clasp your hands in front and push them away, chin down.', ['upperback']),
-    st('Side neck stretch', 'Neck and upper traps', 'Ear towards shoulder, very gently.', ['traps']),
-    st('Forearm stretch', 'Forearms', 'Kneel with palms down, fingers towards you, and lean back a little.', [
-        'forearms'
-    ]),
-    st('World’s greatest stretch', 'Hips and upper back', 'Long lunge, elbow to the floor, then rotate open.', [], true),
-    st('Inchworm', 'Hamstrings and shoulders', 'Walk your hands out to a plank and your feet back up to them.', [], true),
-    st('Arm circles', 'Shoulders', 'Small to large, both directions.', [], true),
-    st('Front leg swings', 'Hips and hamstrings', 'Hold a support and swing loosely, a little higher each time.', [], true),
-    st('Side leg swings', 'Hips and inner thighs', 'Swing across your body and out again.', [], true)
+    st('Kneeling hip flexor stretch', 'One knee down, tuck your pelvis under, then shift forward without arching your back.'),
+    st('Quad stretch on all fours', 'From a half kneel, pull the back heel towards your seat.'),
+    st('Side-lying quad stretch', 'Lie on your side and pull the top heel back, knees together.'),
+    st('Standing hamstring and calf stretch', 'Heel forward, toes up, hinge at the hips with a flat back.'),
+    st('Lying hamstring stretch', 'On your back, raise one straight leg and hold it with hands or a strap.'),
+    st('Seated hamstring stretch', 'Legs out, reach forward from the hips, not by rounding the back.'),
+    st('Straddle stretch', 'Legs wide, knees up to the ceiling, walk your hands forward.'),
+    st('Butterfly stretch', 'Soles together, sit tall, let the knees sink. Do not bounce.'),
+    st('Wall calf stretch', 'Hands on the wall, back leg straight, heel down.'),
+    st('Soleus stretch', 'As the calf stretch, but bend the back knee and keep the heel down.'),
+    st('Ankle-on-knee glute stretch', 'On your back, ankle over the other knee, pull that leg in.'),
+    st('Knee across the body', 'On your back, draw one knee over to the other side.'),
+    st('Child’s pose', 'Sit back on your heels and reach your arms far forward.'),
+    st('Cat stretch', 'On all fours, slowly round your back, then let it sink.'),
+    st('Overhead lat stretch', 'Hold something fixed, drop your hips back and reach long.'),
+    st('Chest and shoulder stretch', 'Arm behind you on a wall or frame, turn your body away until you feel it.'),
+    st('Hands-behind-head chest stretch', 'Hands behind your head, draw the elbows back and lift the chest.'),
+    st('Standing biceps stretch', 'Arms straight behind you, palms down, raise them until you feel it.'),
+    st('Cross-body shoulder stretch', 'Pull a straight arm across your chest.'),
+    st('Overhead triceps stretch', 'Elbow up, hand down your back, help gently with the other.'),
+    st('Upper back stretch', 'Clasp your hands in front and push them away, chin down.'),
+    st('Side neck stretch', 'Ear towards shoulder, very gently.'),
+    st('Forearm stretch', 'Kneel with palms down, fingers towards you, and lean back a little.'),
+    st('Standing side bend stretch', 'Reach one arm up and over, hips still.'),
+    st('World’s greatest stretch', 'Long lunge, elbow to the floor, then rotate open.'),
+    st('Inchworm', 'Walk your hands out to a plank and your feet back up to them.'),
+    st('Arm circles', 'Small to large, both directions.'),
+    st('Front leg swings', 'Hold a support and swing loosely, a little higher each time.'),
+    st('Side leg swings', 'Swing across your body and out again.')
 ];
 
-export const STRETCH_GOALS = {
+interface Area {
+    name: string;
+    /** The routine muscle it goes with. */
+    muscle?: Muscle;
+    parts: string[];
+    /** One letter per part, as for the exercises; "-" means it does not reach that part. */
+    ratings: Record<string, string>;
+}
+
+const area = (muscle: Muscle, ratings: Record<string, string>, ...parts: string[]): Area => {
+    const name = MUSCLES[muscle].replace(/ \(.*\)$/, '');
+    return { name, muscle, parts: parts.length ? parts : [name], ratings };
+};
+
+const AREAS: Area[] = [
+    area(
+        'quads',
+        { 'Quad stretch on all fours': 'SA', 'Side-lying quad stretch': 'AA', 'Kneeling hip flexor stretch': 'B-' },
+        'Rectus femoris',
+        'Three vasti'
+    ),
+    area(
+        'hamstrings',
+        {
+            'Lying hamstring stretch': 'SB',
+            'Standing hamstring and calf stretch': 'AB',
+            'Seated hamstring stretch': 'AB',
+            'Straddle stretch': 'BB'
+        },
+        'Long heads',
+        'Short head'
+    ),
+    area('glutes', { 'Ankle-on-knee glute stretch': 'S', 'Knee across the body': 'A' }),
+    area(
+        'calves',
+        { 'Wall calf stretch': 'SB', 'Soleus stretch': 'BS', 'Standing hamstring and calf stretch': 'B-' },
+        'Gastrocnemius',
+        'Soleus'
+    ),
+    area(
+        'chest',
+        { 'Chest and shoulder stretch': 'AS', 'Hands-behind-head chest stretch': 'BA' },
+        'Upper chest',
+        'Middle and lower'
+    ),
+    area('lats', { 'Overhead lat stretch': 'S', 'Child’s pose': 'B', 'Overhead triceps stretch': 'C' }),
+    area('upperback', { 'Upper back stretch': 'A', 'Child’s pose': 'C' }),
+    area('lowerback', { 'Child’s pose': 'A', 'Knee across the body': 'A', 'Cat stretch': 'B' }),
+    area('frontdelts', { 'Chest and shoulder stretch': 'A', 'Standing biceps stretch': 'A' }),
+    area('sidedelts', { 'Cross-body shoulder stretch': 'B' }),
+    area('reardelts', { 'Cross-body shoulder stretch': 'A' }),
+    area(
+        'biceps',
+        { 'Standing biceps stretch': 'SAB', 'Chest and shoulder stretch': 'AAB' },
+        'Long head',
+        'Short head',
+        'Brachialis'
+    ),
+    area('triceps', { 'Overhead triceps stretch': 'SBB' }, 'Long head', 'Lateral head', 'Medial head'),
+    area('traps', { 'Side neck stretch': 'S' }),
+    area('forearms', { 'Forearm stretch': 'S--' }, 'Flexors', 'Extensors', 'Brachioradialis'),
+    area('obliques', { 'Standing side bend stretch': 'A' }),
+    { name: 'Hip flexors', parts: ['Hip flexors'], ratings: { 'Kneeling hip flexor stretch': 'S' } },
+    { name: 'Inner thigh', parts: ['Inner thigh'], ratings: { 'Straddle stretch': 'S', 'Butterfly stretch': 'A' } },
+    {
+        name: 'Warm-up (moving)',
+        parts: ['Warm-up'],
+        ratings: {
+            'World’s greatest stretch': 'S',
+            Inchworm: 'A',
+            'Front leg swings': 'A',
+            'Side leg swings': 'A',
+            'Arm circles': 'B'
+        }
+    }
+];
+
+export const STRETCH_TABS = {
+    routine: 'For your routine',
     general: 'General flexibility',
     front: 'Front split',
     middle: 'Middle split',
@@ -91,7 +134,7 @@ export const STRETCH_GOALS = {
     warmup: 'Warm-up'
 } as const;
 
-export type StretchGoal = keyof typeof STRETCH_GOALS;
+export type StretchTab = keyof typeof STRETCH_TABS;
 
 interface Goal {
     /** Whether stretching gets you there. */
@@ -103,7 +146,7 @@ interface Goal {
     also?: string;
 }
 
-const PLANS: Record<StretchGoal, Goal> = {
+const PLANS: Record<Exclude<StretchTab, 'routine'>, Goal> = {
     general: {
         answer: 'Yes. Stretching reliably gives more range of motion. Lifting through a full range does so about as well.',
         minimum: '2 × 30 s per muscle, 3 days a week.',
@@ -158,25 +201,106 @@ const PLANS: Record<StretchGoal, Goal> = {
     }
 };
 
-const card = (s: Stretch): string =>
+/** How well a stretch does per part of an area; empty when it does nothing there. */
+const rating = (a: Area, name: string): string => a.ratings[name] ?? '';
+const score = (a: Area, name: string, part: number): number => points(rating(a, name)[part] ?? '-');
+
+/** The parts that some stretch reaches; the others cannot count against any. */
+const reachable = (a: Area): number[] => a.parts.map((_, i) => i).filter(i => Object.keys(a.ratings).some(n => score(a, n, i)));
+
+const tierOf = (a: Area, name: string): string => overall(reachable(a).map(i => score(a, name, i))) ?? 'C';
+
+const dots = (a: Area, name: string): string =>
+    `<span class="wp-meters">${a.parts.map((part, i) => meter(part, rating(a, name)[i] ?? '-')).join('')}</span>`;
+
+/** The area's stretches, best first. */
+const rankedIn = (a: Area): Stretch[] => {
+    const total = (s: Stretch): number => a.parts.reduce((sum, _, i) => sum + score(a, s.name, i), 0);
+    const worst = (s: Stretch): number => Math.min(...reachable(a).map(i => score(a, s.name, i)));
+    return STRETCHES.filter(s => rating(a, s.name)).sort((x, y) => worst(y) - worst(x) || total(y) - total(x));
+};
+
+/** A stretch rated for one area, with a note on what it is picked for. */
+const card = (a: Area, s: Stretch, note = ''): string =>
     `<div class="wp-pick">
         <a class="wp-media" href="${videoOf(s.name)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${esc(s.name)}">${photos(s.name)}<span class="wp-play">▶ Watch</span></a>
-        <div class="wp-info"><span><strong>${esc(s.name)}</strong></span><span>${esc(s.where)}</span><span>${esc(s.how)}</span></div></div>`;
+        <div class="wp-info"><span>${tierMark(tierOf(a, s.name))}<strong>${esc(s.name)}</strong></span>${note ? `<span>${note}</span>` : ''}<span>${s.how}</span>${dots(a, s.name)}</div></div>`;
 
-const cards = (list: Stretch[]): string => `<div class="wp-pair">${list.map(card).join('')}</div>`;
+/** One stretch for the whole muscle when it reaches every part well, else the best one for each part. */
+function picksFor(a: Area): string {
+    const list = rankedIn(a);
+    const [top] = list;
+    if (!top) return '';
+    const parts = reachable(a);
+    const lower = a.name.toLowerCase();
+    if (parts.every(i => score(a, top.name, i) >= 3)) return card(a, top, `For all of ${lower}`);
+    const picks = new Map<Stretch, string[]>();
+    for (const i of parts) {
+        const best = list.reduce((b, s) => (score(a, s.name, i) > score(a, b.name, i) ? s : b), top);
+        picks.set(best, [...(picks.get(best) ?? []), (a.parts[i] ?? '').toLowerCase()]);
+    }
+    return [...picks].map(([s, names]) => card(a, s, `For the ${names.join(' and ')} of the ${lower}`)).join('');
+}
 
-const named = (names: string[]): Stretch[] => names.flatMap(name => STRETCHES.filter(s => s.name === name));
+export interface Session {
+    name: string;
+    muscles: Muscle[];
+}
 
-/** A closed list under a session: one held stretch for each muscle it trained. */
-export function afterSession(muscles: Muscle[]): string {
-    const held = STRETCHES.filter(s => !s.moving);
-    const list = new Set(muscles.flatMap(m => held.find(s => s.after.includes(m)) ?? []));
-    if (!list.size) return '';
-    return `<details class="wp-after">
-        <summary>Stretches after this session (optional)</summary>
-        <p class="wp-note">Only for flexibility: it does not reduce soreness or injuries in any way you would notice. 2 × 30 s each.</p>
-        ${cards([...list])}
-    </details>`;
+function fromRoutine(sessions: Session[]): string {
+    const days = sessions.map(session => {
+        const rows = [...new Set(session.muscles)].flatMap(muscle => {
+            const a = AREAS.find(x => x.muscle === muscle);
+            const picks = a ? picksFor(a) : '';
+            return a && picks ? [`<h5>${a.name}</h5><div class="wp-pair">${picks}</div>`] : [];
+        });
+        return `<div class="wp-blocks"><h3>${session.name}</h3>${rows.join('')}</div>`;
+    });
+    return `<p class="wp-note">Matched to the muscles in your routine, 2 × 30 s each. Only for flexibility: it does not noticeably reduce soreness or injuries.</p>${days.join('')}`;
+}
+
+/** The goal's answer and doses, with its stretches, each rated for the area it does most for. */
+function forGoal(id: Exclude<StretchTab, 'routine'>): string {
+    const plan = PLANS[id];
+    const moves = plan.moves.flatMap(name => {
+        const s = STRETCHES.find(x => x.name === name);
+        const best = (x: Area): number => Math.max(0, ...x.parts.map((_, i) => score(x, name, i)));
+        const a = AREAS.reduce<Area | undefined>((found, x) => (best(x) > (found ? best(found) : 0) ? x : found), undefined);
+        return s && a ? [card(a, s, a.name)] : [];
+    });
+    return `<div class="wp-how">
+            <p><strong>Does it work?</strong> ${plan.answer}</p>
+            <p><strong>Minimum:</strong> ${plan.minimum}</p>
+            <p><strong>Best:</strong> ${plan.best}</p>
+            ${plan.also ? `<p>${plan.also}</p>` : ''}
+        </div>
+        ${moves.length ? `<div class="wp-pair">${moves.join('')}</div>` : ''}`;
+}
+
+function tierList(open: Set<string>): string {
+    return [...AREAS]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(a => {
+            const list = rankedIn(a);
+            const key = `stretch/${a.name}`;
+            const entries = list.map(s => {
+                const own = `${key}/${s.name}`;
+                return `<details class="wp-exercise" data-key="${esc(own)}"${open.has(own) ? ' open' : ''}>
+                    <summary>${tierMark(tierOf(a, s.name))}<strong>${esc(s.name)}</strong></summary>
+                    ${photos(s.name)}
+                    ${dots(a, s.name)}
+                    <dl>
+                        <dt>How</dt><dd>${s.how}</dd>
+                        <dt>Watch</dt><dd><a href="${videoOf(s.name)}" target="_blank" rel="noopener noreferrer">Videos of the form</a></dd>
+                    </dl>
+                </details>`;
+            });
+            return `<details class="wp-muscle" data-key="${esc(key)}"${open.has(key) ? ' open' : ''}>
+                <summary><strong>${a.name}</strong><span>${esc(list[0]?.name ?? '')}</span></summary>
+                ${entries.join('')}
+            </details>`;
+        })
+        .join('');
 }
 
 const fact = (title: string, text: string): string => `<div><h3>${title}</h3><p>${text}</p></div>`;
@@ -196,32 +320,21 @@ const FACTS = [
     fact('Stop if', 'You feel sharp pain, numbness or tingling, or it hurts in a joint. See a physio if it stays.')
 ].join('');
 
-export function renderStretching(goal: StretchGoal): string {
-    const plan = PLANS[goal];
-    const chips = Object.entries(STRETCH_GOALS)
+export function renderStretching(tab: StretchTab, sessions: Session[], open: Set<string>): string {
+    const chips = Object.entries(STRETCH_TABS)
         .map(
             ([id, label]) =>
-                `<button type="button" class="preset-chip-btn${id === goal ? ' active' : ''}" data-wp="stretchgoal:${id}" aria-pressed="${String(id === goal)}">${label}</button>`
+                `<button type="button" class="preset-chip-btn${id === tab ? ' active' : ''}" data-wp="stretchtab:${id}" aria-pressed="${String(id === tab)}">${label}</button>`
         )
         .join('');
-    const moves = named(plan.moves);
-    return `<section class="card wp-card" aria-label="Your stretching goal">
-            <h2>What do you want from stretching?</h2>
+    return `<section class="card wp-card" aria-label="Your stretches">
             <div class="wp-chips">${chips}</div>
-            <div class="wp-how">
-                <p><strong>Does it work?</strong> ${plan.answer}</p>
-                <p><strong>Minimum:</strong> ${plan.minimum}</p>
-                <p><strong>Best:</strong> ${plan.best}</p>
-                ${plan.also ? `<p>${plan.also}</p>` : ''}
-            </div>
-            ${moves.length ? cards(moves) : ''}
+            ${tab === 'routine' ? fromRoutine(sessions) : forGoal(tab)}
         </section>
-        <section class="card wp-guide" aria-label="Stretching basics">${FACTS}</section>
-        <section class="card wp-card" aria-label="All stretches">
-            <h2>All stretches</h2>
-            <h3>Held</h3>
-            ${cards(STRETCHES.filter(s => !s.moving))}
-            <h3>Moving, for warming up</h3>
-            ${cards(STRETCHES.filter(s => s.moving))}
-        </section>`;
+        <section class="card wp-card" aria-label="Stretch tier lists">
+            <h2>Best stretches per muscle</h2>
+            <p class="wp-note">Five dots reaches that part fully. Ranked from anatomy, not measured in studies.</p>
+            <div>${tierList(open)}</div>
+        </section>
+        <section class="card wp-guide" aria-label="Stretching basics">${FACTS}</section>`;
 }

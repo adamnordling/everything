@@ -128,6 +128,9 @@ const PHOTOS: Record<string, string> = {
     'Forearm stretch': 'Kneeling_Forearm_Stretch',
     'World’s greatest stretch': 'Worlds_Greatest_Stretch',
     Inchworm: 'Inchworm',
+    'Standing biceps stretch': 'Standing_Biceps_Stretch',
+    'Hands-behind-head chest stretch': 'Behind_Head_Chest_Stretch',
+    'Standing side bend stretch': 'Standing_Lateral_Stretch',
     'Arm circles': 'Arm_Circles',
     'Front leg swings': 'Front_Leg_Raises',
     'Side leg swings': 'Side_Leg_Raises'
@@ -152,6 +155,17 @@ export const photos = (name: string): string => {
         ? `<div class="wp-photos">${found.map(src => `<img src="${src}" alt="" loading="lazy" width="240" height="160" />`).join('')}</div>`
         : '';
 };
+
+export const tierMark = (tier: string): string =>
+    `<b class="wp-tier is-${tier.replace('+', 'plus').toLowerCase()}">${tier}</b>`;
+
+/** Ratings as dots out of five. */
+const DOTS: Record<string, number> = { 'S+': 5, S: 5, A: 4, B: 3, C: 2 };
+
+export function meter(name: string, letter: string): string {
+    const dots = DOTS[letter] ?? 0;
+    return `<span class="wp-meter is-${letter.replace('+', 'plus').toLowerCase()}" role="img" aria-label="${name}: ${String(dots)} of 5"><span>${name}</span><b>${'●'.repeat(dots)}</b><i>${'●'.repeat(5 - dots)}</i></span>`;
+}
 
 async function keep(store: Cache | undefined, url: string): Promise<void> {
     let answer = await store?.match(url);

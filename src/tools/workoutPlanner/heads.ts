@@ -211,7 +211,7 @@ export interface Rated {
 }
 
 const POINTS: Record<string, number> = { S: 4, A: 3, B: 2, C: 1 };
-const points = (letter: string): number => POINTS[letter] ?? 0;
+export const points = (letter: string): number => POINTS[letter] ?? 0;
 
 /** What each lift asks of the lower back, which no tier list group holds. */
 export const LOWER_BACK: Record<string, string> = {
@@ -247,7 +247,7 @@ export function headRatings(muscle: Muscle, exercise: Exercise): { name: string;
 }
 
 /** One grade for the whole muscle, held back by its weakest head; null when a head gets nothing. */
-function overall(letters: number[]): Tier | null {
+export function overall(letters: number[]): Tier | null {
     const worst = Math.min(...letters);
     const average = letters.reduce((a, b) => a + b, 0) / letters.length;
     if (worst === 0) return null;
