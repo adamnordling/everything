@@ -1,0 +1,85 @@
+<div class="handbook-container ps-section-stack">
+    <div class="card ps-nav-card tool-head">
+        <div>
+            <h1>Coding Agent Setup</h1>
+            <p class="tool-sub">Pick your instructions and settings, then install them for every project</p>
+        </div>
+        <div class="tool-tabs" id="cas-agents">
+            <button type="button" data-agent="claude">Claude Code</button>
+            <button type="button" data-agent="codex">Codex</button>
+        </div>
+    </div>
+
+    <div class="cas-agent" id="cas-claude">
+        <section class="card handbook-hero">
+            <h2 class="ps-title">1. Install Claude Code</h2>
+            <div class="cas-commands cas-install" id="cas-install"></div>
+        </section>
+
+        <section class="card handbook-hero">
+            <h2 class="ps-title">2. CLAUDE.md</h2>
+            <div class="tool-tabs" id="cas-presets"></div>
+            <p class="ps-desc" id="cas-preset-help"></p>
+            <div class="cas-repos" id="cas-preset-repos"></div>
+            <div class="cas-options" id="cas-rules"></div>
+            <div data-preview="CLAUDE.md"></div>
+        </section>
+
+        <section class="card handbook-hero">
+            <div>
+                <h2 class="ps-title">3. settings.json</h2>
+                <p class="ps-desc">The file cannot hold comments, so each setting is explained here</p>
+            </div>
+            <div class="tool-tabs" id="cas-profiles"></div>
+            <p class="ps-desc" id="cas-profile-help"></p>
+            <div class="handbook-profile-selectors" id="cas-choices"></div>
+            <div id="cas-toggles"></div>
+            <div data-preview="settings.json"></div>
+        </section>
+
+        <section class="card handbook-hero">
+            <h2 class="ps-title">4. Add-ons</h2>
+            <div class="tool-tabs" id="cas-addon-tabs"></div>
+
+            <div class="cas-addon-head">
+                <p class="ps-desc" id="cas-addon-about"></p>
+                <div class="cas-repos" id="cas-addon-repo"></div>
+            </div>
+            <div class="cas-commands" id="cas-addon-commands"></div>
+
+            <div class="cas-addon" id="cas-ctx7-panel">
+                <div class="tool-tabs" id="cas-ctx7">
+                    <button type="button" class="section-tab-btn" data-ctx7="global">Global, without npx</button>
+                    <button type="button" class="section-tab-btn" data-ctx7="npx">Original (npx)</button>
+                    <button type="button" class="section-tab-btn" data-ctx7="none">Don't add</button>
+                </div>
+                <div class="cas-commands" id="cas-ctx7-install"></div>
+                <p class="ps-desc" id="cas-ctx7-note">
+                    <code>ctx7 setup</code> also writes a rule, <code>~/.claude/rules/context7.md</code>. Delete it: the
+                    skill already covers it, and the rule loads into every session. Run setup before the install script
+                    below, which puts the SKILL.md shown here in place.
+                </p>
+                <p class="ps-desc cas-warning" id="cas-npx-warning" role="status" hidden>
+                    npx mode needs npx, so the "Bash(npx *)" block is left out of your settings.
+                </p>
+                <div data-preview="skills/find-docs/SKILL.md"></div>
+            </div>
+        </section>
+
+        <section class="card handbook-bootstrapper-card">
+            <div class="bootstrapper-header">
+                <div>
+                    <h2 class="ps-title">5. Install script</h2>
+                    <p class="ps-desc">Writes to ~/.claude and keeps a .bak copy of every file it replaces</p>
+                </div>
+                <div class="tool-tabs" id="cas-platforms">
+                    <button type="button" class="section-tab-btn" data-platform="bash">Bash / macOS / Linux</button>
+                    <button type="button" class="section-tab-btn" data-platform="powershell">Windows PowerShell</button>
+                </div>
+            </div>
+            <div data-preview="script"></div>
+        </section>
+    </div>
+
+    <div class="cas-agent" id="cas-codex" hidden></div>
+</div>

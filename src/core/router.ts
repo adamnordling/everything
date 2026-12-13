@@ -27,7 +27,7 @@ const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<Mount>> = {
     'comment-remover': () => import('../tools/commentRemover/index').then(m => m.initCommentRemover),
     'project-scaffolder': () => import('../tools/projectScaffolder/index').then(m => m.initProjectScaffolder),
     'coding-flashcards': () => import('../tools/codingFlashcards/index').then(m => m.initCodingFlashcards),
-    'claude-code-setup': () => import('../tools/claudeCodeSetup/index').then(m => m.initClaudeCodeSetup),
+    'coding-agent-setup': () => import('../tools/codingAgentSetup/index').then(m => m.initCodingAgentSetup),
     'brain-training': () => import('../tools/brainTraining/index').then(m => m.initBrainTraining),
     'image-pdf-converter': () => import('../tools/imagePdfConverter/index').then(m => m.initImagePdfConverter),
     'hash-calculator': () => import('../tools/hashCalculator/index').then(m => m.initHashCalculator),
@@ -240,6 +240,7 @@ function focusStage(): void {
 /** Addresses used before the tools were renamed, so old bookmarks still open. */
 const OLD_HASHES: Record<string, string | undefined> = {
     brainlab: 'brain-training',
+    'claude-code-setup': 'coding-agent-setup',
     flashcards: 'coding-flashcards',
     handbook: 'project-scaffolder',
     random: 'random-picker',

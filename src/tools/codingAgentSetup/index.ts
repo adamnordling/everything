@@ -1,15 +1,14 @@
 import { readRecord, writeJson } from '../../core/storage';
-import { copyText, el, req } from '../../core/dom';
+import { el, req } from '../../core/dom';
+import { button, commandBlocks, option, preview, repoLink, type Preview } from './ui';
+import { initCodexSetup } from './codex';
 import { CHOICES, PROFILES, TOGGLES, buildSettings, npxBlocksCtx7, type Ctx7Mode, type Profile } from './options';
 import { PRESETS, RULES, buildFiles, buildScript, claudeMd, type PresetId } from './generate';
-import template from './claudeCodeSetupView.html?raw';
+import template from './codingAgentSetupView.html?raw';
 import '../projectScaffolder/projectScaffolder.css';
-import './claudeCodeSetup.css';
+import './codingAgentSetup.css';
 
 const STORAGE_KEY = 'everything:claude-code-setup:v1';
-const GITHUB_ICON =
-    '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>';
-
 const INSTALL: [title: string, command: string][] = [
     ['macOS / Linux / WSL', 'curl -fsSL https://claude.ai/install.sh | bash'],
     ['Windows PowerShell', 'irm https://claude.ai/install.ps1 | iex'],
@@ -87,6 +86,8 @@ interface State {
     preset: PresetId;
     ctx7: Ctx7Mode;
     platform: 'bash' | 'powershell';
+    /** Which assistant's setup is on screen. */
+    agent: 'claude' | 'codex';
     toggles: string[];
     choices: Record<string, string>;
     /** Ids of the optional CLAUDE.md rules that are on. */
@@ -110,6 +111,7 @@ function loadState(): State {
                 : navigator.userAgent.includes('Windows')
                   ? 'powershell'
                   : 'bash',
+        agent: saved['agent'] === 'codex' ? 'codex' : 'claude',
         toggles: Array.isArray(savedToggles)
             ? TOGGLES.filter(t => savedToggles.includes(t.id)).map(t => t.id)
             : [...full.toggles],
@@ -125,28 +127,6 @@ function loadState(): State {
     };
 }
 
-function button(className: string, text: string, onClick: () => void): HTMLButtonElement {
-    const node = el('button', className, text);
-    node.type = 'button';
-    node.addEventListener('click', onClick);
-    return node;
-}
-
-/** A checkbox with its explanation underneath. */
-function option(label: string, help: string, checked: boolean, onChange: (checked: boolean) => void): HTMLElement {
-    const row = el('label', 'ccs-option');
-    const box = el('input', 'task-check-custom');
-    box.type = 'checkbox';
-    box.checked = checked;
-    box.addEventListener('change', () => {
-        onChange(box.checked);
-    });
-    const text = el('span', undefined, label);
-    text.append(el('small', undefined, help));
-    row.append(box, text);
-    return row;
-}
-
 /** True when the clicked options are exactly the profile's. */
 function matches(state: State, profile: Profile): boolean {
     const keys = Object.keys(profile.choices);
@@ -158,55 +138,7 @@ function matches(state: State, profile: Profile): boolean {
     );
 }
 
-function commandBlocks(commands: [string, string][]): HTMLElement[] {
-    return commands.map(([title, command]) => {
-        const block = el('div', 'ccs-command');
-        const copy = button('btn-action-pill', 'Copy', () => {
-            copyText(command, copy);
-        });
-        copy.setAttribute('aria-label', `Copy: ${title}`);
-        block.append(el('strong', undefined, title), el('pre', undefined, command), copy);
-        return block;
-    });
-}
-
-/** A button-like link to a GitHub repository, given as `owner/name`. */
-function repoLink(repo: string): HTMLAnchorElement {
-    const link = el('a', 'btn-action-pill ccs-repo');
-    link.href = `https://github.com/${repo}`;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.innerHTML = GITHUB_ICON;
-    link.append(repo, ' ↗');
-    return link;
-}
-
-interface Preview {
-    root: HTMLElement;
-    text: HTMLTextAreaElement;
-}
-
-/** A read-only code window with a copy button, placed in `[data-preview="name"]`. */
-function preview(stage: HTMLElement, name: string, title: string): Preview {
-    const root = req(`[data-preview="${name}"]`, stage);
-    root.className = 'terminal-code-window';
-    const text = el('textarea', 'terminal-code-area ccs-preview');
-    text.readOnly = true;
-    text.spellcheck = false;
-    text.setAttribute('aria-label', title);
-    const bar = el('div', 'terminal-bar');
-    const badge = el('div', 'terminal-badge');
-    badge.append(el('span', 'terminal-dot'), el('span', 'terminal-title', title));
-    const copy = button('btn-action-pill', 'Copy', () => {
-        copyText(text.value, copy);
-    });
-    copy.setAttribute('aria-label', `Copy ${title}`);
-    bar.append(badge, copy);
-    root.append(bar, text);
-    return { root, text };
-}
-
-export function initClaudeCodeSetup(stage: HTMLElement): void {
+export function initCodingAgentSetup(stage: HTMLElement): void {
     stage.innerHTML = template;
 
     const state = loadState();
@@ -215,17 +147,17 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
     const previews = ['CLAUDE.md', 'settings.json', 'skills/find-docs/SKILL.md'].map(
         path => [path, preview(stage, path, `~/.claude/${path}`)] as const
     );
-    const presetHelp = req('#ccs-preset-help', stage);
-    const presetRepos = req('#ccs-preset-repos', stage);
-    const rules = req('#ccs-rules', stage);
-    const profileHelp = req('#ccs-profile-help', stage);
-    const addonAbout = req('#ccs-addon-about', stage);
-    const addonRepo = req('#ccs-addon-repo', stage);
-    const addonCommands = req('#ccs-addon-commands', stage);
-    const ctx7Panel = req('#ccs-ctx7-panel', stage);
-    const ctx7Install = req('#ccs-ctx7-install', stage);
-    const ctx7Note = req('#ccs-ctx7-note', stage);
-    const npxWarning = req('#ccs-npx-warning', stage);
+    const presetHelp = req('#cas-preset-help', stage);
+    const presetRepos = req('#cas-preset-repos', stage);
+    const rules = req('#cas-rules', stage);
+    const profileHelp = req('#cas-profile-help', stage);
+    const addonAbout = req('#cas-addon-about', stage);
+    const addonRepo = req('#cas-addon-repo', stage);
+    const addonCommands = req('#cas-addon-commands', stage);
+    const ctx7Panel = req('#cas-ctx7-panel', stage);
+    const ctx7Install = req('#cas-ctx7-install', stage);
+    const ctx7Note = req('#cas-ctx7-note', stage);
+    const npxWarning = req('#cas-npx-warning', stage);
 
     function markActive(selector: string, attribute: string, value: string): void {
         stage.querySelectorAll<HTMLButtonElement>(`${selector} button`).forEach(btn => {
@@ -263,10 +195,10 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
 
         const profile = PROFILES.findIndex(p => matches(state, p));
         profileHelp.textContent = PROFILES[profile]?.help ?? 'Your own mix.';
-        markActive('#ccs-profiles', 'data-profile', String(profile));
-        markActive('#ccs-presets', 'data-preset', state.preset);
-        markActive('#ccs-ctx7', 'data-ctx7', state.ctx7);
-        markActive('#ccs-platforms', 'data-platform', state.platform);
+        markActive('#cas-profiles', 'data-profile', String(profile));
+        markActive('#cas-presets', 'data-preset', state.preset);
+        markActive('#cas-ctx7', 'data-ctx7', state.ctx7);
+        markActive('#cas-platforms', 'data-platform', state.platform);
     }
 
     function showAddon(index: number): void {
@@ -276,7 +208,7 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
         addonCommands.replaceChildren(...commandBlocks(addon.commands));
         addonCommands.hidden = addon.commands.length === 0;
         ctx7Panel.hidden = index !== 0;
-        markActive('#ccs-addon-tabs', 'data-addon', String(index));
+        markActive('#cas-addon-tabs', 'data-addon', String(index));
     }
 
     function update(): void {
@@ -285,12 +217,12 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
     }
 
     function renderSettingsControls(): void {
-        req('#ccs-choices', stage).replaceChildren(
+        req('#cas-choices', stage).replaceChildren(
             ...CHOICES.map(choice => {
                 const field = el('div', 'selector-field');
                 const label = el('label', undefined, choice.label);
                 const select = el('select', 'handbook-select');
-                select.id = `ccs-${choice.id.replace('.', '-')}`;
+                select.id = `cas-${choice.id.replace('.', '-')}`;
                 label.htmlFor = select.id;
                 select.append(...choice.values.map(([value, text]) => new Option(text, value)));
                 select.value = state.choices[choice.id] ?? '';
@@ -300,15 +232,15 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
                 });
                 const wrapper = el('div', 'select-wrapper');
                 wrapper.append(select);
-                field.append(label, wrapper, el('span', 'ccs-help', choice.help));
+                field.append(label, wrapper, el('span', 'cas-help', choice.help));
                 return field;
             })
         );
 
         const groups = [...new Set(TOGGLES.map(t => t.group))];
-        req('#ccs-toggles', stage).replaceChildren(
+        req('#cas-toggles', stage).replaceChildren(
             ...groups.flatMap(group => {
-                const list = el('div', 'ccs-options');
+                const list = el('div', 'cas-options');
                 list.append(
                     ...TOGGLES.filter(t => t.group === group).map(toggle =>
                         option(toggle.label, toggle.help, state.toggles.includes(toggle.id), checked => {
@@ -319,13 +251,13 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
                         })
                     )
                 );
-                return [el('h3', 'ccs-group', group), list];
+                return [el('h3', 'cas-group', group), list];
             })
         );
     }
 
-    req('#ccs-install', stage).append(...commandBlocks(INSTALL));
-    req('#ccs-addon-tabs', stage).append(
+    req('#cas-install', stage).append(...commandBlocks(INSTALL));
+    req('#cas-addon-tabs', stage).append(
         ...ADDONS.map((addon, index) => {
             const btn = button('section-tab-btn', addon.name, () => {
                 showAddon(index);
@@ -335,7 +267,7 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
         })
     );
 
-    req('#ccs-presets', stage).append(
+    req('#cas-presets', stage).append(
         ...PRESETS.map(preset => {
             const btn = button('section-tab-btn', preset.label, () => {
                 state.preset = preset.id;
@@ -346,7 +278,7 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
         })
     );
 
-    req('#ccs-profiles', stage).append(
+    req('#cas-profiles', stage).append(
         ...PROFILES.map((profile, index) => {
             const btn = button('section-tab-btn', profile.label, () => {
                 state.toggles = [...profile.toggles];
@@ -368,20 +300,36 @@ export function initClaudeCodeSetup(stage: HTMLElement): void {
         )
     );
 
-    stage.querySelectorAll<HTMLButtonElement>('#ccs-ctx7 button').forEach(btn => {
+    stage.querySelectorAll<HTMLButtonElement>('#cas-ctx7 button').forEach(btn => {
         btn.addEventListener('click', () => {
             state.ctx7 = btn.dataset['ctx7'] as Ctx7Mode;
             update();
         });
     });
-    stage.querySelectorAll<HTMLButtonElement>('#ccs-platforms button').forEach(btn => {
+    stage.querySelectorAll<HTMLButtonElement>('#cas-platforms button').forEach(btn => {
         btn.addEventListener('click', () => {
             state.platform = btn.dataset['platform'] as State['platform'];
             update();
         });
     });
 
+    function showAgent(): void {
+        req('#cas-claude', stage).hidden = state.agent !== 'claude';
+        req('#cas-codex', stage).hidden = state.agent !== 'codex';
+        markActive('#cas-agents', 'data-agent', state.agent);
+    }
+
+    stage.querySelectorAll<HTMLButtonElement>('#cas-agents button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.agent = btn.dataset['agent'] as State['agent'];
+            writeJson(STORAGE_KEY, state);
+            showAgent();
+        });
+    });
+
     renderSettingsControls();
     render();
     showAddon(0);
+    initCodexSetup(req('#cas-codex', stage));
+    showAgent();
 }

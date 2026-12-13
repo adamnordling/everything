@@ -27,7 +27,7 @@ No account, no ads, no tracking.
 | **Everyday** | Workout Planner · Job Tracker · Money Check · Stock & Crypto Prices · Sports & Esports · Timer & Stopwatch · Unit Converter · Dice & Random Picker |
 | **Learn** | Brain Training · Coding Flashcards |
 | **Music & video** | Song Finder · yt-dlp Command Builder |
-| **Developer & design** | Project Scaffolder · Claude Code Setup · Comment Remover · Favicon Generator · Open Graph Image Maker · QR Code Generator · Colour Picker · Contrast Checker |
+| **Developer & design** | Project Scaffolder · Coding Agent Setup · Comment Remover · Favicon Generator · Open Graph Image Maker · QR Code Generator · Colour Picker · Contrast Checker |
 | **Files & text** | Image & PDF Converter · File Viewer · Text Tools |
 | **Security & network** | Password & Token Generator · Hash Calculator · DNS Lookup · Subnet Calculator |
 | **Setup guides** | Windows · Linux · Phone · TV · Apps |

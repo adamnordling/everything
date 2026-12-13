@@ -54,14 +54,8 @@ check naming for every tool adn everything - does it suit it? Will an user under
 
 apk calculator systembolaget lol
 
-improve developer handbook with calude code debloat full settings etc.
-
-Ambient bakgrund bugg när jag går ut och in från appen? Blir en svart blå bakgrund typ
-
 Windows fixa dns test proper. Vadå current? Man vill ju checka detta och kanske låt den gå mer än några minuter och gör den supersäker så vi verkligen vet vilken dns vi ska använda och sen kanske ett script att ändra dns på ditt nätverk
 Ge detta dna testet också som tips under real dns test och förklara varför det kan vara mer accurate än browser
-
-Och varför är mullvad ens med om det inte finns?
 
 Spara collapse elr inte på windows i localstorage
 Lägg in activate mas windows när du är klar
@@ -75,8 +69,6 @@ snake? dumm aspel?
 
 Sen skapa flashcards av det jobbsökande skills?
 
-IQ test i brain exercise? vad heter det alla gör på intervju?
-
 github summary? lines of code?
 
 imrpvoe all guides for every guide, especially zetamac and logic. we need those min max tips that nobody but the pros knows
@@ -87,11 +79,8 @@ does sprint never end? shouldnt it be a speedrun instead and total questions? si
 hitta korrekta testen som körs i intervjuer o sånt.
 Brain training speech? Tongue twisters?
 
-Stretching i workoutplanner xxxx
-
-Salary budget byt namn och adda bidragstagning sverige? xxxxx
-
 Machine learning models stuff? Idk inspiration
+
 Youtube summary
 
 Bookmark extension create chromium Firefox?

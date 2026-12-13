@@ -1,26 +1,26 @@
 @layer tools {
-    .ccs-commands,
-    .ccs-options {
+    .cas-commands,
+    .cas-options {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px 24px;
     }
 
     @media (max-width: 700px) {
-        .ccs-commands,
-        .ccs-options {
+        .cas-commands,
+        .cas-options {
             grid-template-columns: minmax(0, 1fr);
         }
     }
 
-    .ccs-group {
+    .cas-group {
         margin: 16px 0 8px;
         padding-top: 10px;
         border-top: 1px solid var(--line-layout);
         font-size: 0.82rem;
     }
 
-    .ccs-option {
+    .cas-option {
         display: flex;
         align-items: flex-start;
         gap: 10px;
@@ -30,15 +30,15 @@
         cursor: pointer;
     }
 
-    .ccs-option small,
-    .ccs-help {
+    .cas-option small,
+    .cas-help {
         display: block;
         font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 400;
         color: var(--text-secondary);
     }
 
-    .ccs-command {
+    .cas-command {
         display: flex;
         flex-direction: column;
         gap: 4px;
@@ -47,7 +47,7 @@
         font-size: 0.78rem;
     }
 
-    .ccs-command pre {
+    .cas-command pre {
         box-sizing: border-box;
         width: 100%;
         margin: 0;
@@ -57,53 +57,59 @@
         color: var(--text-secondary);
     }
 
-    .ccs-warning {
+    .cas-warning {
         color: var(--text-primary);
         font-weight: 600;
     }
 
-    .ccs-install {
+    .cas-install {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .ccs-install pre {
+    .cas-install pre {
         flex: 1;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
     }
 
     @media (max-width: 700px) {
-        .ccs-install {
+        .cas-install {
             grid-template-columns: minmax(0, 1fr);
         }
     }
 
-    .ccs-addon,
-    .ccs-addon-head {
+    .cas-addon,
+    .cas-addon-head {
         display: flex;
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
     }
 
-    .ccs-addon[hidden],
-    .ccs-commands[hidden],
-    .ccs-options[hidden] {
+    .cas-addon[hidden],
+    .cas-commands[hidden],
+    .cas-options[hidden] {
         display: none;
     }
 
-    .ccs-repos {
+    .cas-repos {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
     }
 
-    .ccs-repo {
+    .cas-repo {
         gap: 7px;
     }
 
-    .ccs-preview {
+    .cas-preview {
         height: 320px;
         resize: vertical;
     }
+}
+
+.cas-agent:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }

@@ -1,0 +1,59 @@
+<section class="card handbook-hero">
+    <h2 class="ps-title">1. Install Codex</h2>
+    <div class="cas-commands cas-install" id="cx-install"></div>
+</section>
+
+<section class="card handbook-hero">
+    <h2 class="ps-title">2. AGENTS.md</h2>
+    <div class="tool-tabs" id="cx-presets"></div>
+    <p class="ps-desc" id="cx-preset-help"></p>
+    <div class="cas-repos" id="cx-preset-repos"></div>
+    <div class="cas-options" id="cx-rules"></div>
+    <div data-preview="agents"></div>
+</section>
+
+<section class="card handbook-hero">
+    <div>
+        <h2 class="ps-title">3. config.toml</h2>
+        <p class="ps-desc">Pick the model inside Codex with /model</p>
+    </div>
+    <div class="tool-tabs" id="cx-profiles"></div>
+    <p class="ps-desc" id="cx-profile-help"></p>
+    <div class="handbook-profile-selectors" id="cx-choices"></div>
+    <div class="cas-options" id="cx-toggles"></div>
+    <div data-preview="config"></div>
+</section>
+
+<section class="card handbook-hero">
+    <div>
+        <h2 class="ps-title">4. Blocked commands</h2>
+        <p class="ps-desc">Codex calls these rules, and marks the feature as experimental</p>
+    </div>
+    <div class="cas-options" id="cx-blocks"></div>
+    <div data-preview="rules"></div>
+</section>
+
+<section class="card handbook-hero">
+    <h2 class="ps-title">5. Context7 docs</h2>
+    <div class="tool-tabs" id="cx-ctx7">
+        <button type="button" class="section-tab-btn" data-ctx7="mcp">MCP server (npx)</button>
+        <button type="button" class="section-tab-btn" data-ctx7="skill">Skill, without npx</button>
+        <button type="button" class="section-tab-btn" data-ctx7="none">Don't add</button>
+    </div>
+    <p class="ps-desc" id="cx-ctx7-help"></p>
+    <div data-preview="skill"></div>
+</section>
+
+<section class="card handbook-bootstrapper-card">
+    <div class="bootstrapper-header">
+        <div>
+            <h2 class="ps-title">6. Install script</h2>
+            <p class="ps-desc">Writes to ~/.codex and keeps a .bak copy of every file it replaces</p>
+        </div>
+        <div class="tool-tabs" id="cx-platforms">
+            <button type="button" class="section-tab-btn" data-platform="bash">Bash / macOS / Linux</button>
+            <button type="button" class="section-tab-btn" data-platform="powershell">Windows PowerShell</button>
+        </div>
+    </div>
+    <div data-preview="script"></div>
+</section>
