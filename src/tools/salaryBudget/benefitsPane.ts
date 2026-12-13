@@ -5,18 +5,30 @@ import { COUNTRIES, WORK, type Answers, type Benefit, type Status, type Work } f
 const STORAGE_KEY = 'everything:salary-budget:benefits:v1';
 const LABELS: Record<Status, string> = { yes: 'Likely', maybe: 'Maybe', no: 'Not now' };
 const ORDER: Record<Status, number> = { yes: 0, maybe: 1, no: 2 };
+/** Below this age, pensions are not worth a question or a row. */
+const PENSION_AGE_SHOWN = 40;
+/** The highest number each field takes; those with `shown` print it after the box. */
+const LIMITS: Partial<Record<Field, { max: number; shown?: boolean }>> = {
+    age: { max: 120 },
+    workedMonths: { max: 12, shown: true },
+    studyWeeks: { max: 240, shown: true }
+};
 
 const NUMBERS = {
     age: 'Your age',
     income: 'Your income before tax, kr a month',
     housing: 'Housing cost, kr a month',
     savings: 'Savings and other assets, kr',
-    workedMonths: 'Months of the last 12 with at least 11 000 kr earned',
-    akassaMonths: 'Months as an a-kassa member'
+    workedMonths: 'Months with at least 11 000 kr earned, of the last 12 (before any studies)',
+    akassaMonths: 'Months as an a-kassa member',
+    studyWeeks: 'Weeks of studiemedel (CSN) used at university level'
 } as const;
 
 const CHECKS = {
+    hasChildren: 'I have children at home',
     partner: 'I live with a partner',
+    hasIncome: 'I have some income, such as a job on the side or a-kassa',
+    afterStudies: 'I just finished or quit full-time studies',
     otherParentAway: 'A child’s other parent lives elsewhere',
     expecting: 'Expecting a child',
     illness: 'Long-term illness or disability',
@@ -44,26 +56,37 @@ function loadSaved(salary: string): Saved {
         text: { age: '30', income: salary, ...text }
     };
     for (const key of Object.keys(CHECKS) as Array<keyof typeof CHECKS>) saved[key] = raw[key] === true;
+    // Ages typed in before the question existed
+    if (raw.hasChildren === undefined && text.children) saved.hasChildren = true;
     return saved;
 }
 
+/** Without work or during studies, income is nothing unless the person says otherwise. */
+const asksIncome = (saved: Saved): boolean =>
+    saved.hasIncome === true || (saved.work !== 'unemployed' && saved.work !== 'student');
+
 function answers(saved: Saved): Answers {
     const n = (field: Field): number => number(saved.text[field]);
+    // Whatever a hidden question holds does not count
+    const kids = saved.hasChildren === true;
+    const unemployed = saved.work === 'unemployed';
     return {
         age: n('age'),
         work: saved.work,
         partner: saved.partner === true,
-        children: (String(saved.text.children ?? '').match(/\d+/g) ?? []).map(Number).slice(0, 15),
-        otherParentAway: saved.otherParentAway === true,
+        children: kids ? (String(saved.text.children ?? '').match(/\d+/g) ?? []).map(Number).slice(0, 15) : [],
+        otherParentAway: kids && saved.otherParentAway === true,
         expecting: saved.expecting === true,
-        income: n('income'),
+        income: asksIncome(saved) ? n('income') : 0,
         partnerIncome: n('partnerIncome'),
         housing: n('housing'),
         savings: n('savings'),
-        workedMonths: Math.min(12, n('workedMonths')),
-        akassaMonths: n('akassaMonths'),
+        workedMonths: unemployed ? Math.min(12, n('workedMonths')) : 0,
+        akassaMonths: unemployed ? n('akassaMonths') : 0,
+        afterStudies: unemployed && saved.afterStudies === true,
+        studyWeeks: unemployed || saved.work === 'student' ? n('studyWeeks') : 0,
         illness: saved.illness === true,
-        childDisability: saved.childDisability === true,
+        childDisability: kids && saved.childDisability === true,
         newInSweden: saved.newInSweden === true
     };
 }
@@ -74,6 +97,7 @@ export function initBenefits(root: HTMLElement, salary: string): void {
     const list = req('#sb-benefits', pane);
     const country = req<HTMLSelectElement>('#sb-country', pane);
     const saved = loadSaved(salary);
+    let showOthers = false;
 
     const changed = (): void => {
         writeJson(STORAGE_KEY, saved);
@@ -85,12 +109,15 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         input.value = String(saved.text[field] ?? '');
         input.placeholder = placeholder;
         input.inputMode = field === 'children' ? 'text' : 'numeric';
+        const limit = LIMITS[field];
         input.addEventListener('input', () => {
+            if (limit && number(input.value) > limit.max) input.value = String(limit.max);
             saved.text[field] = input.value;
             changed();
         });
         const wrap = el('label', undefined, label);
         wrap.append(input);
+        if (limit?.shown) wrap.append(`/ ${limit.max}`);
         return wrap;
     }
 
@@ -104,37 +131,77 @@ export function initBenefits(root: HTMLElement, salary: string): void {
     const workLabel = el('label', undefined, 'You are');
     workLabel.append(work);
 
-    const partnerIncome = textField('partnerIncome', 'Partner’s income before tax, kr a month');
-    const checks = Object.entries(CHECKS).map(([key, label]) => {
+    const check = (id: keyof typeof CHECKS): HTMLElement => {
         const box = el('input', 'task-check-custom');
         box.type = 'checkbox';
-        const id = key as keyof typeof CHECKS;
         box.checked = saved[id] === true;
         box.addEventListener('change', () => {
             saved[id] = box.checked;
             changed();
         });
         const wrap = el('label');
-        wrap.append(box, ` ${label}`);
+        wrap.append(box, ` ${CHECKS[id]}`);
         return wrap;
-    });
-
+    };
     const line = (...items: HTMLElement[]): HTMLElement => {
         const row = el('div', 'sb-line');
         row.append(...items);
         return row;
     };
-    form.replaceChildren(
-        line(textField('age', NUMBERS.age), workLabel),
-        line(textField('children', 'Ages of children at home', 'e.g. 2, 9')),
-        line(textField('income', NUMBERS.income), partnerIncome),
-        line(textField('housing', NUMBERS.housing), textField('savings', NUMBERS.savings)),
-        line(
-            textField('workedMonths', NUMBERS.workedMonths),
-            textField('akassaMonths', NUMBERS.akassaMonths)
-        ),
-        line(...checks)
-    );
+    /** A titled step of the form; it leaves with its last question. */
+    const step = (title: string, ...lines: HTMLElement[]): HTMLElement => {
+        const block = el('section', 'sb-step');
+        block.append(el('h2', undefined, title), ...lines);
+        return block;
+    };
+
+    const income = textField('income', NUMBERS.income);
+    const hasIncome = check('hasIncome');
+    const partnerIncome = textField('partnerIncome', 'Partner’s income before tax, kr a month');
+    const children = textField('children', 'Their ages', 'e.g. 2, 9');
+    const childChecks = [check('otherParentAway'), check('childDisability')];
+    const expecting = check('expecting');
+    const afterStudies = check('afterStudies');
+    const workedMonths = textField('workedMonths', NUMBERS.workedMonths);
+    const akassaMonths = textField('akassaMonths', NUMBERS.akassaMonths);
+    const studyWeeks = textField('studyWeeks', NUMBERS.studyWeeks);
+    const steps = [
+        step('About you', line(textField('age', NUMBERS.age), workLabel), line(check('illness'), check('newInSweden'))),
+        step('Work and studies', line(afterStudies), line(workedMonths, akassaMonths), line(studyWeeks)),
+        step('Money', line(hasIncome, income), line(textField('savings', NUMBERS.savings))),
+        step(
+            'Home and household',
+            line(textField('housing', NUMBERS.housing)),
+            line(check('partner'), partnerIncome),
+            line(check('hasChildren'), children, ...childChecks),
+            line(expecting)
+        )
+    ];
+    form.replaceChildren(...steps);
+
+    /** Only the questions whose answer can change a result. */
+    function showQuestions(given: Answers): void {
+        const unemployed = saved.work === 'unemployed';
+        const studying = saved.work === 'student';
+        afterStudies.hidden = !unemployed;
+        workedMonths.hidden = !unemployed;
+        // The membership only sets the level, so it waits for enough months of work
+        akassaMonths.hidden = !unemployed || given.workedMonths < 4;
+        studyWeeks.hidden = (!unemployed && !studying) || given.age > 60;
+        hasIncome.hidden = !unemployed && !studying;
+        income.hidden = !asksIncome(saved);
+        partnerIncome.hidden = !saved.partner;
+        for (const item of [children, ...childChecks]) item.hidden = !saved.hasChildren;
+        expecting.hidden = given.age > 55;
+        const retired = [...work.options].find(o => o.value === 'retired');
+        if (retired) retired.hidden = given.age < PENSION_AGE_SHOWN && saved.work !== 'retired';
+        for (const block of steps) {
+            for (const row of block.querySelectorAll<HTMLElement>('.sb-line')) {
+                row.hidden = [...row.children].every(item => (item as HTMLElement).hidden);
+            }
+            block.hidden = [...block.querySelectorAll<HTMLElement>('.sb-line')].every(row => row.hidden);
+        }
+    }
 
     function card(benefit: Benefit, status: Status, reason: string): HTMLElement {
         const item = el('li', `sb-benefit is-${status}`);
@@ -150,7 +217,7 @@ export function initBenefits(root: HTMLElement, salary: string): void {
 
     function render(): void {
         const given = answers(saved);
-        partnerIncome.hidden = !given.partner;
+        showQuestions(given);
         const { benefits } = COUNTRIES.find(c => c.id === saved.country) ?? COUNTRIES[0];
         const checked = benefits.map(benefit => {
             let [status, reason] = benefit.check(given);
@@ -162,21 +229,32 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         });
 
         const count = (status: Status): number => checked.filter(c => c.status === status).length;
-        req('#sb-tally', pane).textContent =
-            `${count('yes')} likely, ${count('maybe')} maybe, ${count('no')} not with these answers`;
+        req('#sb-tally', pane).textContent = `${count('yes')} likely, ${count('maybe')} maybe`;
 
-        const groups = [...new Set(benefits.map(b => b.group))];
+        const cards = (items: typeof checked): HTMLElement => {
+            const grid = el('ul');
+            grid.append(
+                ...items
+                    .sort((a, b) => ORDER[a.status] - ORDER[b.status])
+                    .map(c => card(c.benefit, c.status, c.reason))
+            );
+            return grid;
+        };
+        const open = checked.filter(c => c.status !== 'no');
+        const groups = [...new Set(open.map(c => c.benefit.group))];
+        const rest = checked.filter(
+            c => c.status === 'no' && !(given.age < PENSION_AGE_SHOWN && /pension/i.test(c.benefit.name + c.benefit.group))
+        );
+        // Ruled out, but still there to read
+        const others = el('details');
+        others.open = showOthers;
+        others.addEventListener('toggle', () => {
+            showOthers = others.open;
+        });
+        others.append(el('summary', undefined, `Not with your answers (${rest.length})`), cards(rest));
         list.replaceChildren(
-            ...groups.flatMap(group => {
-                const items = el('ul');
-                items.append(
-                    ...checked
-                        .filter(c => c.benefit.group === group)
-                        .sort((a, b) => ORDER[a.status] - ORDER[b.status])
-                        .map(c => card(c.benefit, c.status, c.reason))
-                );
-                return [el('h2', undefined, group), items];
-            })
+            ...groups.flatMap(group => [el('h2', undefined, group), cards(open.filter(c => c.benefit.group === group))]),
+            others
         );
     }
 

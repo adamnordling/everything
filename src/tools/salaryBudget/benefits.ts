@@ -25,6 +25,10 @@ export interface Answers {
     /** Months out of the last 12 with at least 11 000 kr earned. */
     workedMonths: number;
     akassaMonths: number;
+    /** Full-time studies just finished or quit. */
+    afterStudies: boolean;
+    /** Weeks of studiemedel already used above upper secondary level. */
+    studyWeeks: number;
     illness: boolean;
     childDisability: boolean;
     /** Moved to Sweden in 2027 or later and not yet here five years. */
@@ -69,6 +73,12 @@ const maintenance = (a: Answers): number =>
 
 /** Days of unemployment insurance by months with enough income. */
 const akassaDays = (months: number): number => (months >= 11 ? 300 : months >= 8 ? 200 : months >= 4 ? 100 : 0);
+
+/** The most studiemedel above upper secondary level: about six years full time. */
+const STUDY_WEEKS = 240;
+
+/** Savings above this count in part as income when housing support is worked out. */
+const countedAssets = (a: Answers, free: number): number => Math.max(0, a.savings - free) * 0.15;
 
 const retiredAge = (a: Answers): boolean => a.age >= 67;
 
@@ -154,10 +164,10 @@ export const SWEDEN: readonly Benefit[] = [
         qualify: true,
         check: a => {
             const limit = a.partner ? 103_720 : 86_720;
-            const year = (a.income + (a.partner ? a.partnerIncome : 0)) * 12;
+            const year = (a.income + (a.partner ? a.partnerIncome : 0)) * 12 + countedAssets(a, 100_000);
             if (a.children.length) return ['no', 'With children, see the family allowance'];
             if (a.age < 18 || a.age > 28) return ['no', 'Only for ages 18–28'];
-            if (year > limit) return ['no', `Income over ${kr(limit)} a year`];
+            if (year > limit) return ['no', `Income, with part of savings over 100 000 kr, is above ${kr(limit)} a year`];
             if (a.housing <= 1800) return ['no', 'Housing has to cost more than 1 800 kr a month'];
             return ['yes', `Your income is within ${kr(limit)} a year`];
         }
@@ -173,7 +183,9 @@ export const SWEDEN: readonly Benefit[] = [
             if (!supported(a)) return ['no', 'Needs a child at home'];
             // Reduced above 150 000 kr a year, or 75 000 kr each for a couple
             const limit = a.partner ? 6250 : 12_500;
-            const over = Math.max(0, a.income - limit) + (a.partner ? Math.max(0, a.partnerIncome - limit) : 0);
+            const over =
+                Math.max(0, a.income + countedAssets(a, 100_000) / 12 - limit) +
+                (a.partner ? Math.max(0, a.partnerIncome - limit) : 0);
             if (!over) return ['yes', 'Your income is low enough for no reduction'];
             return over * 0.2 < 4000
                 ? ['maybe', `Reduced by about ${kr(over * 0.2)} a month for your income`]
@@ -187,10 +199,16 @@ export const SWEDEN: readonly Benefit[] = [
         amount: 'Up to 7 290 kr a month, tax-free',
         url: PENSION,
         qualify: true,
-        check: a =>
-            retiredAge(a)
-                ? ['maybe', 'Depends on pension, other income, savings and housing cost. You have to apply']
-                : ['no', 'From age 67']
+        check: a => {
+            if (!retiredAge(a)) return ['no', 'From age 67'];
+            const counted = countedAssets(a, a.partner ? 200_000 : 100_000);
+            return [
+                'maybe',
+                counted
+                    ? `Depends on pension and housing cost. ${kr(counted)} a year of your savings counts as income`
+                    : 'Depends on pension, other income and housing cost. You have to apply'
+            ];
+        }
     },
     {
         name: 'Bostadstillägg vid sjuk- eller aktivitetsersättning',
@@ -214,13 +232,21 @@ export const SWEDEN: readonly Benefit[] = [
             if (a.work !== 'unemployed') return ['no', 'When unemployed and registered at Arbetsförmedlingen'];
             if (a.age >= 67) return ['no', 'Not after 66'];
             const days = akassaDays(a.workedMonths);
-            if (!days) return ['no', 'Needs at least 4 months with 11 000 kr or more in the last 12'];
+            if (!days) {
+                return [
+                    'no',
+                    a.afterStudies
+                        ? 'Studies give no right in themselves. Needs 4 months with 11 000 kr in the year before them'
+                        : 'Needs at least 4 months with 11 000 kr or more in the last 12'
+                ];
+            }
             const share = a.akassaMonths >= 12 ? 80 : a.akassaMonths >= 6 ? 60 : 50;
             // The full rule also asks for 120 000 kr in total; four months in a row gives 66 days
-            return [
-                'yes',
-                `${share} % at first, up to ${days} days, if you earned 120 000 kr over the year (else 66 days may apply)`
-            ];
+            const rule = `${share} % at first, up to ${days} days, if you earned 120 000 kr over the year (else 66 days may apply)`;
+            // Full-time studies can be skipped over, so that work from before them still counts
+            return a.afterStudies
+                ? ['maybe', `${rule}. Work before your studies counts if you finished them after 25, or had worked full time first`]
+                : ['yes', rule];
         }
     },
     {
@@ -241,12 +267,18 @@ export const SWEDEN: readonly Benefit[] = [
         amount: 'About 13 600 kr per four weeks full time, of which about 4 100 kr is grant',
         url: CSN,
         check: a => {
+            const left = Math.max(0, STUDY_WEEKS - a.studyWeeks);
+            const weeks = `${left} of ${STUDY_WEEKS} weeks left above upper secondary level`;
+            if (a.work === 'unemployed' && a.age <= 60) {
+                return left ? ['maybe', `If you go back to studying: ${weeks}`] : ['no', `All ${STUDY_WEEKS} weeks are used`];
+            }
             if (a.work !== 'student') return ['no', 'For students'];
+            if (!left) return ['no', `All ${STUDY_WEEKS} weeks above upper secondary level are used`];
             if (a.age < 20) return ['maybe', 'Below 20 it is usually studiebidrag, except at university'];
             if (a.age > 60) return ['no', 'Not after 60'];
             // 114 676 kr per half year
             if (a.income > 19_100) return ['maybe', 'Your income may pass the free amount and lower it'];
-            return ['yes', a.age > 50 ? 'The loan part shrinks with age' : 'For approved studies, at least half time'];
+            return ['yes', `${a.age > 50 ? 'The loan part shrinks with age' : 'For approved studies, at least half time'}. ${weeks}`];
         }
     },
     {
@@ -386,6 +418,7 @@ export const SWEDEN: readonly Benefit[] = [
             // Children vary by age; 3 000 kr each and 25 % tax are rough stand-ins
             const need = norm + a.children.length * 3000 + a.housing;
             const money = (a.income + (a.partner ? a.partnerIncome : 0)) * 0.75;
+            if (a.work === 'student') return ['no', 'Students are expected to live on studiemedel, with rare exceptions'];
             if (a.savings >= norm) return ['no', 'Savings have to be used first'];
             if (money >= need) return ['no', 'Your income looks enough for the national standard'];
             return ['maybe', 'After all other benefits, and you have to do what the municipality asks to support yourself'];

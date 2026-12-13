@@ -130,6 +130,20 @@
         background: var(--accent-mint);
     }
 
+    .sb-step {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .sb-benefits summary {
+        padding: 8px 0;
+        cursor: pointer;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    .sb-step h2,
     .sb-benefits h2 {
         margin: 6px 0;
         font-size: 0.95rem;
