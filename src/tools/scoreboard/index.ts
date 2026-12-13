@@ -160,6 +160,9 @@ function standings(league: League, table: Table, picked: string, pick: (name: st
     const grid = el('table', 'sbd-table');
     const head = el('tr');
     head.append(el('th', undefined, '#'), el('th', 'sbd-team', 'Team'));
+    // The money column only where the source knows any of it
+    const paid = table.rows.some(entry => entry.prize);
+    if (paid) head.append(el('th', undefined, 'Prize'));
     head.append(...league.columns.map(label => el('th', undefined, label)), el('th', 'sbd-form', 'Form'));
     grid.append(head);
     table.rows.forEach((entry, i) => {
@@ -177,8 +180,9 @@ function standings(league: League, table: Table, picked: string, pick: (name: st
         const form = el('td', 'sbd-form');
         form.append(...entry.form.map(result => el('span', `sbd-mark is-${result}`, result)));
         row.append(
-            el('td', undefined, String(i + 1)),
+            el('td', undefined, entry.place || String(i + 1)),
             name,
+            ...(paid ? [el('td', 'sbd-prize', entry.prize)] : []),
             ...entry.values.map((value, n) => el('td', column(league.columns[n]), value)),
             form
         );

@@ -375,6 +375,11 @@
         color: var(--accent-rose);
     }
 
+    .sbd-table td.sbd-prize {
+        color: var(--accent-amber);
+        white-space: nowrap;
+    }
+
     .sbd-table td.sbd-form {
         white-space: nowrap;
     }

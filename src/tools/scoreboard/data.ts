@@ -152,6 +152,9 @@ export interface Row {
     name: string;
     logo?: string | undefined;
     values: string[];
+    prize?: string | undefined;
+    /** Final placing, where the event has one. */
+    place?: string | undefined;
     /** The latest results, oldest first. */
     form: Result[];
 }
@@ -349,12 +352,15 @@ interface LolFact {
     end?: string;
     pool?: string;
     currency?: string;
+    team?: string;
     place?: string;
+    /** As written, such as "3-4". */
+    placing?: string;
     prize?: string;
     unit?: string;
 }
 
-const FACTS_KEY = 'everything:scoreboard:facts:v1';
+const FACTS_KEY = 'everything:scoreboard:facts:v3';
 /** End dates and prize money hardly move, and every question counts against the wiki's limit. */
 const FACTS_MS = 86_400_000;
 
@@ -370,7 +376,7 @@ async function lolFacts(pages: string[]): Promise<LolFact[]> {
         origin: '*',
         tables: 'Tournaments=T,TournamentResults=R',
         join_on: 'T.OverviewPage=R.OverviewPage',
-        fields: 'T.OverviewPage=page,T.Date=end,T.Prizepool=pool,T.Currency=currency,R.Place_Number=place,R.Prize=prize,R.PrizeUnit=unit',
+        fields: 'T.OverviewPage=page,T.Date=end,T.Prizepool=pool,T.Currency=currency,R.Team=team,R.Place=placing,R.Place_Number=place,R.Prize=prize,R.PrizeUnit=unit',
         where: pages.map(page => `T.OverviewPage="${page.replaceAll('"', '')}"`).join(' OR '),
         limit: '500'
     });
@@ -382,7 +388,7 @@ async function lolFacts(pages: string[]): Promise<LolFact[]> {
             forget();
             return hit?.facts ?? [];
         }
-        const facts = cargoquery.map(row => row.title).filter(f => !f.place || f.place === '1');
+        const facts = cargoquery.map(row => row.title);
         writeJson(FACTS_KEY, { ...stored, [id]: { at: Date.now(), facts } });
         return facts;
     } catch {
@@ -398,24 +404,40 @@ function money(amount: string | undefined, currency: string | undefined): string
     return /[1-9]/.test(figure) ? `${figure} ${currency ?? ''}`.trim() : '';
 }
 
-/** What is known about one stage: finished or not, who won and what it paid. */
-function stageFacts(matches: LolMatch[], page: string, facts: LolFact[]): string[] {
+const SIGNS: Record<string, string> = { USD: '$', EUR: '€', KRW: '₩', CNY: '¥' };
+
+const amountOf = (prize: string | undefined): number => Number(prize?.replaceAll(',', '')) || 0;
+
+/** Such as "50,000 $". */
+const amountText = (amount: number, unit = ''): string =>
+    `${amount.toLocaleString('en-US')} ${SIGNS[unit] ?? unit}`.trim();
+
+/** The final placings for a page. An event files them under its edition, above the main stage's page. */
+function placings(facts: LolFact[], page: string, main: string): LolFact[] {
+    const own = facts.filter(f => f.page === page && f.team);
+    return own.length || page !== main ? own : facts.filter(f => f.page === edition(page) && f.team);
+}
+
+/** What is known about one stage: finished or not, and the money on offer. */
+function stageFacts(matches: LolMatch[], page: string, facts: LolFact[], placed: LolFact[]): string[] {
     const own = matches.filter(m => m.page === page);
     const starts = own.filter(m => m.winner).map(m => m.start ?? '');
     const last = starts.sort().at(-1)?.slice(0, 10) ?? '';
-    const fact = facts.find(f => f.page === page && f.place === '1') ?? facts.find(f => f.page === page);
+    const fact = facts.find(f => f.page === page && f.end) ?? placed[0];
     const today = day(0);
     // Without an end date: over when nothing is left to play and a week has passed
     const unplayed = own.some(m => !m.winner && (m.start ?? '') > day(-1));
     const over = fact?.end ? fact.end < today : !unplayed && last < day(-7);
     const date = new Date(over ? (fact?.end ?? last) : last);
     const when = Number.isNaN(date.getTime()) ? '' : dateText.format(date);
-    const pool = money(fact?.pool, fact?.currency);
-    const prize = money(fact?.prize, fact?.unit);
+    // Where the wiki names no pool, the prizes paid out add up to it
+    const paid = placed.reduce((sum, f) => sum + amountOf(f.prize), 0);
+    const pool =
+        money(placed[0]?.pool ?? fact?.pool, placed[0]?.currency ?? fact?.currency) ||
+        (paid ? amountText(paid, placed.find(f => amountOf(f.prize))?.unit) : '');
     return [
         // First, as it goes beside the table's name
         over ? `✓ Finished ${when}` : `● Ongoing, last result ${when}`,
-        over && prize ? `1st place won ${prize}` : '',
         pool ? `Prize pool: ${pool}` : ''
     ].filter(Boolean);
 }
@@ -434,8 +456,11 @@ async function lolTable(league: League): Promise<Table[]> {
     );
 
     const pages = [main, ...others.slice(0, 2)];
-    const facts = await lolFacts(pages);
+    const facts = await lolFacts([...new Set([...pages, edition(main)])]);
     const table = (page: string): Table => {
+        const placed = placings(facts, page, main);
+        const of = (team: string): LolFact | undefined => placed.find(f => f.team === team);
+        const rank = (team: string): number => Number(of(team)?.place) || Infinity;
         const games = matches
             .filter(m => m.page === page)
             .flatMap(m => lolGame(m, league, logos) ?? [])
@@ -446,10 +471,16 @@ async function lolTable(league: League): Promise<Table[]> {
                 const wins = own.filter(g => (g.home.name === name ? g.home : g.away).winner).length;
                 return { name, wins, losses: own.length - wins };
             })
-            .sort((a, b) => b.wins - a.wins || a.losses - b.losses)
+            // Final placings first where they exist, since a bracket is not won on the count of wins
+            .sort((a, b) => rank(a.name) - rank(b.name) || b.wins - a.wins || a.losses - b.losses)
             .map(({ name, wins, losses }) => ({
                 name,
                 logo: logos.get(name),
+                place: of(name)?.placing,
+                prize:
+                    rank(name) <= 5 && amountOf(of(name)?.prize)
+                        ? amountText(amountOf(of(name)?.prize), of(name)?.unit)
+                        : undefined,
                 values: [String(wins), String(losses), `${Math.round((wins / (wins + losses)) * 100)}%`],
                 form: formOf(games, name)
             }));
@@ -457,7 +488,7 @@ async function lolTable(league: League): Promise<Table[]> {
             name: page.replaceAll('/', ' · '),
             rows,
             minor: page !== main,
-            facts: stageFacts(matches, page, facts)
+            facts: stageFacts(matches, page, facts, placed)
         };
     };
 
