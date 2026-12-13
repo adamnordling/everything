@@ -13,11 +13,16 @@ import {
     type Table
 } from './data';
 import { fillLogos } from './more';
+import { SCORES_MS } from './http';
 import './sportsEsports.css';
 import template from './sportsEsportsView.html?raw';
 import { WATCH } from './watch';
 
-const SECTIONS = ['esports', 'sports'] as const;
+const SECTIONS = ['sports', 'esports'] as const;
+/** The front page of a sport; the other leagues follow by name. */
+const FRONT = /-latest$|^cs-ranking$|^dota-pro$/;
+/** Between background requests, so that the free services' limits are left for the visitor. */
+const PRELOAD_GAP_MS = 15_000;
 
 interface Saved {
     section: (typeof SECTIONS)[number];
@@ -32,7 +37,7 @@ const MOST = 80;
 function loadSaved(): Saved {
     const raw = readRecord(STORAGE_KEY);
     return {
-        section: SECTIONS.find(s => s === raw['section']) ?? 'esports',
+        section: SECTIONS.find(s => s === raw['section']) ?? 'sports',
         sport: SPORTS.find(s => s.id === raw['sport'])?.id ?? '',
         league: LEAGUES.find(l => l.id === raw['league'])?.id ?? ''
     };
@@ -55,6 +60,11 @@ function until(at: Date): string {
     if (hours < 24) return relative.format(Math.round(hours), 'hour');
     return relative.format(Math.round(hours / 24), 'day');
 }
+
+const leaguesOf = (sport: string | undefined): League[] =>
+    LEAGUES.filter(l => l.sport === sport).sort(
+        (a, b) => Number(FRONT.test(b.id)) - Number(FRONT.test(a.id)) || a.name.localeCompare(b.name, 'en')
+    );
 
 /** The same team always gets the same colour. */
 const hue = (name: string): number => [...name].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 360, 0);
@@ -263,7 +273,7 @@ export function initSportsEsports(view: HTMLElement): void {
     function renderMenus(): League {
         const sports = SPORTS.filter(s => s.section === saved.section);
         const sport = sports.find(s => s.id === saved.sport) ?? sports[0];
-        const inSport = LEAGUES.filter(l => l.sport === sport?.id);
+        const inSport = leaguesOf(sport?.id);
         const league = inSport.find(l => l.id === saved.league) ?? (inSport[0] as League);
 
         view.querySelectorAll<HTMLButtonElement>('#spe-section button').forEach(b => {
@@ -333,33 +343,83 @@ export function initSportsEsports(view: HTMLElement): void {
         });
     }
 
-    async function load(): Promise<void> {
+    let loadedAt = 0;
+    /** Sections already fetched ahead during this visit. */
+    const preloaded = new Set<string>();
+
+    /** Fetches the section's other leagues one at a time, so that opening them is instant. */
+    async function preload(section: Saved['section']): Promise<void> {
+        const connection = (navigator as { connection?: { saveData?: boolean } }).connection;
+        if (preloaded.has(section) || connection?.saveData) return;
+        preloaded.add(section);
+        for (const league of SPORTS.filter(s => s.section === section).flatMap(s => leaguesOf(s.id))) {
+            // Nobody is looking: stop, and take it up again on the next visit to the section
+            if (document.hidden || !view.offsetParent) {
+                preloaded.delete(section);
+                return;
+            }
+            const began = Date.now();
+            await Promise.allSettled([fetchGames(league), fetchStandings(league)]);
+            // Saved answers come at once and cost the services nothing
+            if (Date.now() - began > 200) await new Promise(resolve => setTimeout(resolve, PRELOAD_GAP_MS));
+        }
+    }
+
+    /** `quiet` refreshes what is on screen without blanking it. */
+    async function load(quiet = false): Promise<void> {
         const mine = ++turn;
         const league = renderMenus();
-        team = '';
-        status.hidden = false;
-        status.textContent = 'Loading…';
-        out.replaceChildren();
+        if (!quiet) {
+            team = '';
+            games = [];
+            tables = [];
+            status.hidden = false;
+            status.textContent = 'Loading…';
+            out.replaceChildren();
+        }
 
-        const [matches, table] = await Promise.allSettled([fetchGames(league), fetchStandings(league)]);
+        // Whichever of the two arrives first is shown without waiting for the other
+        const show = (): void => {
+            if (mine === turn) draw(league);
+        };
+        const [matches, table] = await Promise.allSettled([
+            fetchGames(league).then(found => {
+                if (mine !== turn) return;
+                games = found;
+                show();
+            }),
+            fetchStandings(league).then(found => {
+                if (mine !== turn || !found.length) return;
+                tables = found;
+                show();
+            })
+        ]);
         if (mine !== turn) return;
+        loadedAt = Date.now();
 
-        games = matches.status === 'fulfilled' ? matches.value : [];
-        tables = table.status === 'fulfilled' ? table.value : [];
         status.hidden = matches.status === 'fulfilled' && table.status === 'fulfilled';
         status.textContent = 'The source did not answer. Try Refresh in a minute.';
-        draw(league);
+        show();
+        void preload(saved.section);
 
         // Pictures arrive afterwards, so that they never hold up the matches
         if (league.sport === 'lol' || league.sport === 'dota') return;
         const items = [...games.flatMap(g => [g.home, g.away]), ...tables.flatMap(t => t.rows)];
         const found = await fillLogos(items).catch(() => false);
-        if (found && mine === turn) draw(league);
+        if (found) show();
     }
+
+    // A match on screen is followed while the tool stays open
+    setInterval(() => {
+        const live = games.some(g => g.state === 'in' || (g.state === 'pre' && g.at.getTime() <= Date.now()));
+        // A minute past the cache's age, so that the answer is really asked for again
+        const stale = Date.now() - loadedAt > SCORES_MS + 60_000;
+        if (live && stale && !document.hidden && view.offsetParent) void load(true);
+    }, 60_000);
 
     view.querySelectorAll<HTMLButtonElement>('#spe-section button').forEach(b => {
         b.addEventListener('click', () => {
-            choose({ section: SECTIONS.find(s => s === b.dataset['section']) ?? 'esports', sport: '', league: '' });
+            choose({ section: SECTIONS.find(s => s === b.dataset['section']) ?? 'sports', sport: '', league: '' });
         });
     });
     req('#spe-refresh', view).addEventListener('click', () => {

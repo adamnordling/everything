@@ -138,6 +138,24 @@ export const LEAGUES: readonly League[] = [
     ...MORE_LEAGUES,
     ...TOUR_LEAGUES,
     {
+        id: 'hockey-latest',
+        name: 'Latest',
+        about: 'Live, upcoming and finished games from the SHL and the NHL.',
+        sport: 'hockey',
+        columns: [],
+        watch: { label: 'NHL scores', url: 'https://www.nhl.com/scores' },
+        games: () => latestOf('hockey')
+    },
+    {
+        id: 'tennis-latest',
+        name: 'Latest',
+        about: 'The finals of the last two weeks and the next two, from both tours.',
+        sport: 'tennis',
+        columns: [],
+        watch: { label: 'ATP Tour', url: 'https://www.atptour.com' },
+        games: () => latestOf('tennis')
+    },
+    {
         id: 'dota-pro',
         name: 'Latest',
         about: 'The latest professional Dota 2 series, with tables counted from them. Dota’s biggest event is The International, held since 2011.',
@@ -151,7 +169,8 @@ export const LEAGUES: readonly League[] = [
         about: 'Live, upcoming and finished matches from every competition here, two weeks each way.',
         sport: 'football',
         columns: [],
-        watch: { label: 'Football scores', url: 'https://www.bbc.com/sport/football/scores-fixtures' }
+        watch: { label: 'Football scores', url: 'https://www.bbc.com/sport/football/scores-fixtures' },
+        games: () => latestOf('football')
     },
     {
         id: 'allsvenskan',
@@ -881,18 +900,17 @@ async function sdbTable(league: League): Promise<Table[]> {
     return rows.length ? [{ name: `${league.name} ${year}`, rows }] : [];
 }
 
-/** Every football competition, two weeks each way, each match named after its own. */
-async function footballLatest(): Promise<Game[]> {
-    const leagues = LEAGUES.filter(l => l.sport === 'football' && l.id !== 'football-latest');
+/** Every competition of one sport, two weeks each way, each match named after its own. */
+async function latestOf(sport: SportId): Promise<Game[]> {
+    const leagues = LEAGUES.filter(l => l.sport === sport && !l.id.endsWith('-latest'));
     const answers = await Promise.allSettled(
-        leagues.map(async league => {
-            const games = await (league.games?.(league) ?? (league.liga ? ligaGames(league) : sdbGames(league)));
-            return games
+        leagues.map(async league =>
+            (await fetchGames(league))
                 .filter(g => Math.abs(+g.at - Date.now()) < 14 * 86_400_000)
-                .map(g => ({ ...g, info: [league.name, ...g.info] }));
-        })
+                .map(g => ({ ...g, info: [league.name, ...g.info] }))
+        )
     );
-    if (answers.every(a => a.status === 'rejected')) throw new Error('No football source answered');
+    if (answers.every(a => a.status === 'rejected')) throw new Error('No source answered');
     return answers.flatMap(a => (a.status === 'fulfilled' ? a.value : []));
 }
 
@@ -1005,7 +1023,6 @@ export function fetchGames(league: League): Promise<Game[]> {
         });
     }
     if (league.sport === 'dota') return dotaSeries();
-    if (league.id === 'football-latest') return footballLatest();
     if (league.sport === 'football') return league.liga ? ligaGames(league) : sdbGames(league);
     return mlbGames();
 }

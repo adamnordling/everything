@@ -1,7 +1,10 @@
-/** Fetching shared by all the sources. Answers are kept for half a day, so a new visit is quick. */
+/** Fetching shared by all the sources. Answers are kept, so a new visit is quick. */
 
 const STORE = 'everything-sports-esports-v1';
 const KEEP_MS = 12 * 3_600_000;
+/** Lists of matches can hold one that is being played, so they are asked for again sooner. */
+export const SCORES_MS = 30 * 60_000;
+const SCORES = /MatchSchedule|getmatchdata|\/events[a-z]*\.php|\/schedule\?|proMatches/;
 /** Older answers are thrown out; until then they stand in when a source is down. */
 const DROP_MS = 7 * 86_400_000;
 const SAVED = 'x-saved';
@@ -31,7 +34,7 @@ async function load(url: string): Promise<string> {
     const store = await (opened ??= open());
     const hit = await store?.match(url);
     const at = savedAt(hit);
-    if (hit && at > forgottenAt && Date.now() - at < KEEP_MS) return hit.text();
+    if (hit && at > forgottenAt && Date.now() - at < (SCORES.test(url) ? SCORES_MS : KEEP_MS)) return hit.text();
     try {
         const res = await fetch(url);
         if (!res.ok) throw new Error(String(res.status));
