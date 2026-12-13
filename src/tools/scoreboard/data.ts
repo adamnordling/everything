@@ -135,7 +135,7 @@ export const LEAGUES: readonly League[] = [
     {
         id: 'allsvenskan',
         name: 'Allsvenskan',
-        about: 'Sweden’s top football league since 1924, with 16 clubs playing from spring to autumn. The free source only shows the top 5 and the latest rounds.',
+        about: 'Sweden’s top football league since 1924, with 16 clubs playing from spring to autumn.',
         sport: 'football',
         columns: ['P', 'W', 'D', 'L', '+/-', 'Pts'],
         watch: { label: 'Allsvenskan', url: 'https://allsvenskan.se' }
@@ -842,15 +842,69 @@ async function sdbGames(league: League): Promise<Game[]> {
     });
 }
 
+/** A club's name without the letters and accents that the two sources write differently. */
+const club = (name: string): string =>
+    name
+        .normalize('NFD')
+        .replace(/\p{M}/gu, '')
+        .toLowerCase()
+        .replace(/\b(ik|if|ifk|fk|bk|ff|aif|is|sk)\b/g, '')
+        .trim();
+
+/** The whole table as Wikipedia has it: rank, team, then P W D L +/- Pts. Empty before the season starts. */
+async function wikiTable(year: number): Promise<Array<{ name: string; values: string[] }>> {
+    const { parse } = await getJson<{ parse?: { text?: string } }>(
+        `https://en.wikipedia.org/w/api.php?action=parse&page=${year}_Allsvenskan&prop=text&format=json&formatversion=2&origin=*&redirects=1`
+    );
+    // A parsed document runs nothing, and only its text is read
+    const page = new DOMParser().parseFromString(parse?.text ?? '', 'text/html');
+    for (const table of page.querySelectorAll('table.wikitable')) {
+        const [head, ...body] = [...table.querySelectorAll('tr')].map(row =>
+            [...row.querySelectorAll('th, td')].map(cell => cell.textContent.trim())
+        );
+        const columns = ['Team', 'Pld', 'W', 'D', 'L', 'GD', 'Pts'].map(label =>
+            (head ?? []).findIndex(text => text.startsWith(label))
+        );
+        if (columns.includes(-1)) continue;
+        const rows = body.flatMap(cells => {
+            const [name, ...values] = columns.map(i => cells[i] ?? '');
+            // Marks such as "(C)" for champions follow the name
+            return name ? [{ name: name.replace(/\s*\([A-Z, ]+\)$/, ''), values }] : [];
+        });
+        return rows.some(row => Number(row.values[0]) > 0) ? rows : [];
+    }
+    return [];
+}
+
+/** Wikipedia for every team; the free sports source, which only gives five, for their logos. */
 async function sdbTable(league: League): Promise<Table[]> {
     const [{ year, table }, games] = await Promise.all([sdbStandings(), sdbGames(league)]);
-    const rows = table.map(t => ({
-        name: t.strTeam ?? '?',
-        logo: t.strBadge,
-        values: [t.intPlayed, t.intWin, t.intDraw, t.intLoss, t.intGoalDifference, t.intPoints].map(v => v ?? '-'),
-        form: formOf(games, t.strTeam ?? '')
-    }));
-    return rows.length ? [{ name: `${league.name} ${year}, top ${rows.length}`, rows }] : [];
+    const logos = new Map<string, string | undefined>([
+        ...games.flatMap(g => [g.home, g.away]).map(side => [side.name, side.logo] as const),
+        ...table.map(t => [t.strTeam ?? '', t.strBadge] as const)
+    ]);
+    // The matches' spelling, so that picking a team in the table finds them
+    const known = (name: string): string =>
+        [...logos.keys()].find(other => {
+            const a = club(name);
+            const b = club(other);
+            return !!a && !!b && (a.includes(b) || b.includes(a));
+        }) ?? name;
+
+    const full = await wikiTable(year).catch(() => []);
+    const source = full.length
+        ? full
+        : table.map(t => ({
+              name: t.strTeam ?? '?',
+              values: [t.intPlayed, t.intWin, t.intDraw, t.intLoss, t.intGoalDifference, t.intPoints].map(
+                  v => v ?? '-'
+              )
+          }));
+    const rows = source.map(({ name, values }) => {
+        const team = known(name);
+        return { name: team, logo: logos.get(team), values, form: formOf(games, team) };
+    });
+    return rows.length ? [{ name: `${league.name} ${year}`, rows }] : [];
 }
 
 /** Every football competition, two weeks each way, each match named after its own. */
