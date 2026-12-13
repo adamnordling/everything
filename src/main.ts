@@ -11,9 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initDashboard();
 
     // 2. Background canvas runs in animation frame after initial layout is clean
-    // The timeout makes the painting its own task, so startup is not one long one
     requestAnimationFrame(() => {
-        setTimeout(initAmbientBackground);
+        initAmbientBackground();
     });
 });
 

@@ -71,18 +71,25 @@ function drawPainterlyStroke(
 function buildPaintedBuffer(sessionSeed: number, palette: AmbientPalette): HTMLCanvasElement {
     const pw = 420;
     const ph = 260;
+    // Blurring is the slow part, and a blurred picture looks the same painted small: 16 times fewer pixels
+    const shrink = 4;
+    const sketch = document.createElement('canvas');
+    sketch.width = pw / shrink;
+    sketch.height = ph / shrink;
     const paint = document.createElement('canvas');
     paint.width = pw;
     paint.height = ph;
-    const pCtx = paint.getContext('2d');
+    const pCtx = sketch.getContext('2d');
     if (!pCtx) return paint;
+    pCtx.scale(1 / shrink, 1 / shrink);
 
     const rand = createPrng(sessionSeed);
 
     // Core base
     pCtx.fillStyle = palette.base;
     pCtx.fillRect(0, 0, pw, ph);
-    pCtx.filter = 'blur(20px)';
+    // Filter lengths ignore the scale above
+    pCtx.filter = `blur(${20 / shrink}px)`;
 
     // Calm anchor along Sidebar
     drawPainterlyStroke(pCtx, pw * 0.1, ph * 0.45, pw * 0.22, ph * 0.65, (rand() - 0.5) * 0.35, palette.anchor, 0.85);
@@ -147,7 +154,7 @@ function buildPaintedBuffer(sessionSeed: number, palette: AmbientPalette): HTMLC
         );
     }
 
-    pCtx.filter = 'none';
+    paint.getContext('2d')?.drawImage(sketch, 0, 0, pw, ph);
     return paint;
 }
 

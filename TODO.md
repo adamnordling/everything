@@ -85,3 +85,18 @@ logic, isnt more matricer more popular? is this number shit really done? and the
 does sprint never end? shouldnt it be a speedrun instead and total questions? simulation of real tests
 
 hitta korrekta testen som körs i intervjuer o sånt.
+Brain training speech? Tongue twisters?
+Adam — 2:29 AM
+Stretching i workoutplanner
+Adam — 11:00 AM
+Salary budget byt namn och adda bidragstagning sverige?
+Adam — 11:09 AM
+Machine learning models stuff? Idk inspiration
+Youtube summary
+Adam — 11:17 AM
+Bookmark extension create chromium Firefox?
+Apps opti, se vilka browser är literally bäst in testing som dns test typ
+Adam — 11:26 AM
+Sports esports standing winnings and matches
+ta bort my profile, gör en legit default profile på job tracker
+gör en riktigt my profile, spara någonstans, importa, routines, task, finnhub, job tracker etc.
