@@ -2,21 +2,22 @@
 import { readRecord, writeJson } from '../../core/storage';
 import { day, forget, getJson, season } from './http';
 import { MORE_LEAGUES } from './more';
+import { CS_LEAGUES } from './cs';
 
 export { forget };
 
 export const SPORTS = [
     { id: 'lol', name: 'League of Legends', section: 'esports' },
+    { id: 'cs', name: 'Counter-Strike 2', section: 'esports' },
     { id: 'dota', name: 'Dota 2', section: 'esports' },
     { id: 'football', name: 'Football', section: 'sports' },
     { id: 'hockey', name: 'Hockey', section: 'sports' },
     { id: 'basketball', name: 'Basketball', section: 'sports' },
-    { id: 'american', name: 'American football', section: 'sports' },
-    { id: 'f1', name: 'Formula 1', section: 'sports' },
-    { id: 'ufc', name: 'UFC', section: 'sports' },
-    { id: 'champs', name: 'Championships', section: 'sports' },
     { id: 'baseball', name: 'Baseball', section: 'sports' },
-    { id: 'cs', name: 'Counter-Strike 2', section: 'esports' }
+    { id: 'american', name: 'American football', section: 'sports' },
+    { id: 'ufc', name: 'UFC', section: 'sports' },
+    { id: 'f1', name: 'Formula 1', section: 'sports' },
+    { id: 'champs', name: 'Championships', section: 'sports' }
 ] as const;
 export type SportId = (typeof SPORTS)[number]['id'];
 
@@ -130,6 +131,7 @@ export const LEAGUES: readonly League[] = [
         days: 90
     },
     ...LOL_LEAGUES,
+    ...CS_LEAGUES,
     ...MORE_LEAGUES,
     {
         id: 'dota-pro',
@@ -186,11 +188,13 @@ export interface Game {
     at: Date;
     state: 'pre' | 'in' | 'post';
     /** For an event without two sides, such as a race. */
-    title?: string;
+    title?: string | undefined;
     /** Shown under the title. */
     lines?: string[];
     /** When only the championship's date is known, so none is shown. */
     undated?: boolean;
+    /** When the source knows the date but not the time. */
+    dayOnly?: boolean;
     /** Short facts: the round, the format, the stadium. */
     info: string[];
     /** Whether the score means anything. */
@@ -696,7 +700,8 @@ async function ligaGames(league: League): Promise<Game[]> {
         if (!home || !away || Number.isNaN(at.getTime())) return [];
         const done = m.matchIsFinished === true;
         const age = Date.now() - at.getTime();
-        const state = done ? 'post' : age > 0 && age < 3 * 3_600_000 ? 'in' : 'pre';
+        if (!done && age >= 3 * 3_600_000) return [];
+        const state = done ? 'post' : age > 0 ? 'in' : 'pre';
         // Type 2 is the result at full time; during a match the last entry is the latest score
         const result = m.matchResults?.find(r => r.resultTypeID === 2) ?? m.matchResults?.at(-1);
         const a = state === 'pre' ? undefined : result?.pointsTeam1;
@@ -820,6 +825,7 @@ async function sdbGames(league: League): Promise<Game[]> {
         const played = a != null && b != null;
         const age = Date.now() - at.getTime();
         const state = age < 0 ? 'pre' : age < 2 * 3_600_000 ? 'in' : 'post';
+        if (state === 'post' && !played) return [];
         const side = (name: string, logo: string | undefined, own: string, other: string): Side => ({
             name,
             logo,
@@ -964,6 +970,8 @@ async function mlbGames(): Promise<Game[]> {
             const home = side(game.teams?.home);
             const away = side(game.teams?.away);
             if (!home || !away || Number.isNaN(at.getTime())) return [];
+            // Postponed games are closed without a score
+            if (state === 'post' && home.score === '') return [];
             return [
                 {
                     at,

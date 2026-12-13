@@ -108,16 +108,19 @@ function sideLine(game: Game, side: Side): HTMLElement {
 function gameCard(game: Game): HTMLElement {
     const card = el('li', `sbd-game${game.state === 'in' ? ' is-live' : ''}`);
     const top = el('div', 'sbd-meta');
-    if (!game.undated) top.append(el('span', undefined, when.format(game.at)));
+    if (!game.undated) top.append(el('span', undefined, (game.dayOnly ? day : when).format(game.at)));
     if (game.state === 'in') top.append(el('span', 'sbd-live', '● Live'));
-    if (game.state === 'pre') top.append(el('span', 'sbd-soon', until(game.at)));
+    if (game.state === 'pre' && !game.undated) {
+        // A time that has passed must not count down
+        const passed = game.at.getTime() <= Date.now();
+        const soon = !passed ? until(game.at) : game.at.toDateString() === new Date().toDateString() ? 'Today' : 'Awaiting result';
+        top.append(el('span', 'sbd-soon', soon));
+    }
     if (game.state === 'post') top.append(el('span', 'sbd-over', '✓ Finished'));
     card.append(top);
-    if (game.title) {
-        card.append(el('strong', 'sbd-name', game.title));
-        card.append(...(game.lines ?? []).map(line => el('div', undefined, line)));
-    }
+    if (game.title) card.append(el('strong', 'sbd-name', game.title));
     else card.append(sideLine(game, game.home), sideLine(game, game.away));
+    card.append(...(game.lines ?? []).map(line => el('div', 'sbd-line', line)));
     const foot = el('div', 'sbd-foot');
     const info = el('span', 'sbd-info', game.info.join(' · '));
     info.title = info.textContent;
@@ -317,7 +320,7 @@ export function initScoreboard(view: HTMLElement): void {
         if (games.length && (!historic || coming.length)) {
             windows.append(gameWindow('Live and coming up', coming, 'No matches are scheduled yet.'));
         }
-        if (games.length) windows.append(gameWindow(league.id === 'athletics' ? 'Event winners' : 'Latest results', done, 'No results for this period.'));
+        if (games.length) windows.append(gameWindow(league.id === 'athletics' ? 'Event winners' : league.sport === 'cs' ? 'Finals' : 'Latest results', done, 'No results for this period.'));
         // Picking a team redraws, which must not throw the tables back to their top
         const scrolled = new Map(
             [...out.querySelectorAll('.sbd-rows')].map(box => [box.getAttribute('aria-label'), box.scrollTop])

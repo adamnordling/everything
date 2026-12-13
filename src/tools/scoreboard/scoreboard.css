@@ -426,6 +426,18 @@
         white-space: nowrap;
     }
 
+    .sbd-table td.sbd-col-Players {
+        font-size: 0.72rem;
+        text-align: left;
+        color: var(--text-muted);
+    }
+
+    .sbd-table td.sbd-col-Points,
+    .sbd-table td.sbd-col-Titles {
+        font-weight: 700;
+        color: var(--accent-amber);
+    }
+
     .sbd-table td.sbd-form {
         white-space: nowrap;
     }
@@ -435,6 +447,7 @@
     }
 
     @media (max-width: 600px) {
+        .sbd-table .sbd-col-Players,
         .sbd-table .sbd-form {
             display: none;
         }

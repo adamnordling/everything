@@ -1,4 +1,4 @@
-/** Hockey, basketball, American football, Formula 1, UFC, championships and Counter-Strike. */
+/** Hockey, basketball, American football, Formula 1, UFC, and championships. */
 import type { Game, League, Row, Side, Table } from './data';
 import { readRecord, writeJson } from '../../core/storage';
 import { day, getJson, getKept, season } from './http';
@@ -50,7 +50,7 @@ function heading(table: Element): string {
     return '';
 }
 
-async function wikiTables(page: string): Promise<WikiTable[]> {
+export async function wikiTables(page: string): Promise<WikiTable[]> {
     const { parse } = await getJson<{ parse?: { text?: string } }>(
         `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(page)}&prop=text&format=json&formatversion=2&origin=*&redirects=1`
     );
@@ -160,6 +160,8 @@ const sdbGames =
             const played = a != null && b != null;
             const age = Date.now() - at.getTime();
             const state = age < 0 ? 'pre' : age < 3 * 3_600_000 ? 'in' : 'post';
+            // A past match without a score was postponed, not finished
+            if (state === 'post' && !played) return [];
             const side = (name: string, logo: string | undefined, own: string, other: string): Side => ({
                 name,
                 logo,
@@ -277,7 +279,7 @@ async function f1Tables(): Promise<Table[]> {
     return tables;
 }
 
-// ---- UFC and Counter-Strike: Wikipedia lists ----
+// ---- UFC: Wikipedia lists ----
 
 async function ufcGames(league: League): Promise<Game[]> {
     const tables = await wikiTables('List_of_UFC_events');
@@ -289,49 +291,19 @@ async function ufcGames(league: League): Promise<Game[]> {
             const at = new Date(cells[date]?.text ?? '');
             const title = cells[name]?.text;
             if (!title || Number.isNaN(at.getTime())) return [];
-            const done = Date.now() - at.getTime() > 86_400_000;
+            // American cards run into the next day in Europe
+            const done = Date.now() - at.getTime() > 36 * 3_600_000;
             return [
                 {
                     at,
                     state: done ? 'post' : 'pre',
+                    dayOnly: true,
                     title,
                     info: [cells[venue ?? -1]?.text ?? '', cells[place ?? -1]?.text ?? ''].filter(Boolean),
                     played: false,
                     home: NOBODY,
                     away: NOBODY,
                     link: done ? undefined : league.watch
-                }
-            ];
-        });
-    });
-}
-
-async function csGames(): Promise<Game[]> {
-    const tables = await wikiTables('Counter-Strike_Major_Championships');
-    return tables.flatMap(({ head, rows }) => {
-        const at = ['Edition', 'Organizer', 'Date', 'Winner', 'Result', 'Runner-up'].map(l => head.indexOf(l));
-        if (at.includes(-1)) return [];
-        return rows.flatMap((cells): Game[] => {
-            const [edition, organizer, date, winner, result, second] = at.map(i => cells[i]?.text ?? '');
-            const [, , , first, , runner] = at.map(i => cells[i]?.page);
-            // "November 28–30, 2013": the last day is the one that counts
-            const when = new Date((date ?? '').replace(/\d+\s*[–-]\s*(?=\d)/, ''));
-            if (!winner || !second || Number.isNaN(when.getTime())) return [];
-            const [a, b] = (result ?? '').split(/[–-]/);
-            const side = (name: string, page: string | undefined, score: string, won: boolean): Side => ({
-                name,
-                page,
-                score,
-                winner: won
-            });
-            return [
-                {
-                    at: when,
-                    state: 'post',
-                    info: [edition ?? '', organizer ?? ''].filter(Boolean),
-                    played: true,
-                    home: side(winner, first, a?.trim() ?? '', true),
-                    away: side(second, runner, b?.trim() ?? '', false)
                 }
             ];
         });
@@ -482,15 +454,6 @@ export const MORE_LEAGUES: readonly League[] = [
                 1
             )
         )
-    },
-    {
-        id: 'cs-majors',
-        name: 'Majors',
-        about: 'Counter-Strike’s biggest tournaments since 2013, with the final of each.',
-        sport: 'cs',
-        columns: [],
-        watch: link('Live Counter-Strike on Twitch', 'https://www.twitch.tv/directory/category/counter-strike'),
-        games: csGames
     }
 ];
 

@@ -23,5 +23,9 @@ export const WATCH: Partial<Record<string, Link[]>> = {
     mlb: [link('MLB.TV', 'https://www.mlb.com/tv')],
     f1: [link('F1 TV', 'https://f1tv.formula1.com'), link('Formula 1', 'https://www.formula1.com')],
     ufc: [link('UFC Fight Pass', 'https://ufcfightpass.com'), link('UFC events', 'https://www.ufc.com/events')],
-    athletics: [link('World Athletics', 'https://worldathletics.org'), link('YouTube', 'https://www.youtube.com/@WorldAthletics')]
+    athletics: [link('World Athletics', 'https://worldathletics.org'), link('YouTube', 'https://www.youtube.com/@WorldAthletics')],
+    'cs-majors': [link('Twitch', 'https://www.twitch.tv/directory/category/counter-strike')],
+    iem: [link('ESL on Twitch', 'https://www.twitch.tv/eslcs'), link('ESL on YouTube', 'https://www.youtube.com/@ESLCS')],
+    epl: [link('ESL on Twitch', 'https://www.twitch.tv/eslcs')],
+    blast: [link('BLAST on Twitch', 'https://www.twitch.tv/blastpremier'), link('BLAST', 'https://blast.tv')]
 };
