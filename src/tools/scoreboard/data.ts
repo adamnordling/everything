@@ -1,11 +1,22 @@
 /** Matches and tables from free services that let a browser read them without a key. */
 import { readRecord, writeJson } from '../../core/storage';
+import { day, forget, getJson, season } from './http';
+import { MORE_LEAGUES } from './more';
+
+export { forget };
 
 export const SPORTS = [
     { id: 'lol', name: 'League of Legends', section: 'esports' },
     { id: 'dota', name: 'Dota 2', section: 'esports' },
     { id: 'football', name: 'Football', section: 'sports' },
-    { id: 'baseball', name: 'Baseball', section: 'sports' }
+    { id: 'hockey', name: 'Hockey', section: 'sports' },
+    { id: 'basketball', name: 'Basketball', section: 'sports' },
+    { id: 'american', name: 'American football', section: 'sports' },
+    { id: 'f1', name: 'Formula 1', section: 'sports' },
+    { id: 'ufc', name: 'UFC', section: 'sports' },
+    { id: 'champs', name: 'Championships', section: 'sports' },
+    { id: 'baseball', name: 'Baseball', section: 'sports' },
+    { id: 'cs', name: 'Counter-Strike 2', section: 'esports' }
 ] as const;
 export type SportId = (typeof SPORTS)[number]['id'];
 
@@ -31,6 +42,9 @@ export interface League {
     liga?: string;
     /** Its season, where that is not the running club season. */
     season?: number;
+    /** How a league from another source is fetched. */
+    games?: (league: League) => Promise<Game[]>;
+    tables?: (league: League) => Promise<Table[]>;
 }
 
 const LOL_COLUMNS = ['W', 'L', 'Win %'];
@@ -116,6 +130,7 @@ export const LEAGUES: readonly League[] = [
         days: 90
     },
     ...LOL_LEAGUES,
+    ...MORE_LEAGUES,
     {
         id: 'dota-pro',
         name: 'Latest',
@@ -168,6 +183,8 @@ export interface Side {
 export interface Game {
     at: Date;
     state: 'pre' | 'in' | 'post';
+    /** For an event without two sides, such as a race. */
+    title?: string;
     /** Short facts: the round, the format, the stadium. */
     info: string[];
     /** Whether the score means anything. */
@@ -200,32 +217,6 @@ export interface Table {
     /** Whether it is over, the winner and the money, as far as the source knows. */
     facts?: string[];
 }
-
-/** Long enough that clicking between leagues asks only once. */
-const CACHE_MS = 60_000;
-const cache = new Map<string, { at: number; data: Promise<unknown> }>();
-
-async function request<T>(url: string): Promise<T> {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(String(res.status));
-    return (await res.json()) as T;
-}
-
-function getJson<T>(url: string): Promise<T> {
-    const hit = cache.get(url);
-    if (hit && Date.now() - hit.at < CACHE_MS) return hit.data as Promise<T>;
-    const data = request<T>(url);
-    cache.set(url, { at: Date.now(), data });
-    // A failure is not worth remembering
-    data.catch(() => cache.delete(url));
-    return data;
-}
-
-export const forget = (): void => {
-    cache.clear();
-};
-
-const day = (daysFromNow: number): string => new Date(Date.now() + daysFromNow * 86_400_000).toISOString().slice(0, 10);
 
 /** A team's last five results among games in any order. */
 function formOf(games: Game[], team: string): Result[] {
@@ -662,8 +653,6 @@ async function dotaTables(): Promise<Table[]> {
 // ---- Bundesliga: OpenLigaDB ----
 
 const LIGA = 'https://api.openligadb.de';
-/** The season is named after the year it starts in, in July. */
-const season = (): number => new Date().getFullYear() - (new Date().getMonth() < 6 ? 1 : 0);
 
 interface LigaTeam {
     teamName?: string;
@@ -1019,6 +1008,9 @@ async function mlbTable(): Promise<Table[]> {
 }
 
 export function fetchGames(league: League): Promise<Game[]> {
+    if (league.games) return league.games(league);
+    // Some have only a table
+    if (league.tables) return Promise.resolve([]);
     if (league.sport === 'lol') {
         return lolMatches(league).then(async matches => {
             const logos = await lolLogos(matches);
@@ -1033,6 +1025,8 @@ export function fetchGames(league: League): Promise<Game[]> {
 
 export function fetchStandings(league: League): Promise<Table[]> {
     if (!league.columns.length) return Promise.resolve([]);
+    if (league.tables) return league.tables(league);
+    if (league.games) return Promise.resolve([]);
     if (league.sport === 'lol') return lolTable(league);
     if (league.sport === 'dota') return dotaTables();
     if (league.sport === 'football') return league.liga ? ligaTable(league) : sdbTable(league);

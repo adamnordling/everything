@@ -1,0 +1,410 @@
+/** Hockey, basketball, American football, Formula 1, UFC, championships and Counter-Strike. */
+import type { Game, League, Row, Side, Table } from './data';
+import { day, getJson, getKept, season } from './http';
+
+/** Stands in for the two sides of an event that has none. */
+const NOBODY: Side = { name: '', score: '', winner: false };
+
+// ---- Wikipedia tables ----
+
+interface WikiTable {
+    title: string;
+    head: string[];
+    rows: string[][];
+}
+
+const clean = (cell: Element): string => cell.textContent.replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
+
+/** The heading a table stands under. */
+function heading(table: Element): string {
+    for (let node: Element | null = table; node; node = node.parentElement) {
+        for (let before = node.previousElementSibling; before; before = before.previousElementSibling) {
+            const found = before.matches('.mw-heading, h2, h3, h4') ? before : null;
+            if (found) return clean(found).replace(/edit$/, '');
+        }
+    }
+    return '';
+}
+
+async function wikiTables(page: string): Promise<WikiTable[]> {
+    const { parse } = await getJson<{ parse?: { text?: string } }>(
+        `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(page)}&prop=text&format=json&formatversion=2&origin=*&redirects=1`
+    );
+    if (!parse?.text) throw new Error('No such page');
+    // A parsed document runs nothing, and only its text is read
+    const doc = new DOMParser().parseFromString(parse.text, 'text/html');
+    // Hidden style rules would otherwise count as text
+    doc.querySelectorAll('style, sup').forEach(node => {
+        node.remove();
+    });
+    return [...doc.querySelectorAll('table')].flatMap(table => {
+        const [head, ...rows] = [...table.rows].map(row => [...row.cells].map(clean));
+        return head ? [{ title: heading(table), head, rows }] : [];
+    });
+}
+
+/**
+ * Tables that have all the wanted columns. The name is under Team or Nation, or else first.
+ * A tied rank spans several rows, which leaves the later ones a cell short at the start.
+ */
+function pick(tables: WikiTable[], wanted: string[], limit: number): Table[] {
+    const found = new Map<string, Table>();
+    for (const { title, head, rows } of tables) {
+        const columns = wanted.map(label => head.indexOf(label));
+        if (columns.includes(-1)) continue;
+        const named = head.findIndex(text => /^(Team|Nation|NOC|Club)/.test(text));
+        const nameAt = Math.max(named, 0);
+        const ranked = /^(Rank|Pos)/.test(head[0] ?? '');
+        const list = rows.flatMap((raw): Row[] => {
+            const cells = ranked && raw.length < head.length && !/^\d+$/.test(raw[0] ?? '') ? ['', ...raw] : raw;
+            // Marks such as "(C)" for champions or "*" for the host follow the name
+            const name = cells[nameAt]?.replace(/(\s*\([A-Za-z, ]{1,6}\)|\*)+$/, '') ?? '';
+            const values = columns.map(i => cells[i] ?? '');
+            return name && !name.startsWith('Total') && values.every(Boolean) ? [{ name, values, form: [] }] : [];
+        });
+        const first = list[0]?.name;
+        if (first && !found.has(first) && found.size < limit) {
+            // A division table is titled by its first column
+            found.set(first, { name: (named < 0 && head[0]) || title, rows: list });
+        }
+    }
+    return [...found.values()];
+}
+
+const wikiStandings =
+    (page: () => string, wanted: string[], limit = 1) =>
+    async (): Promise<Table[]> =>
+        pick(await wikiTables(page()), wanted, limit);
+
+const split = (): string => `${season()}–${String((season() + 1) % 100).padStart(2, '0')}`;
+
+// ---- Matches: TheSportsDB ----
+
+const SPORTSDB = 'https://www.thesportsdb.com/api/v1/json/123';
+
+interface SdbEvent {
+    idEvent?: string;
+    strTimestamp?: string;
+    strVenue?: string;
+    strSeason?: string;
+    intRound?: string;
+    strHomeTeam?: string;
+    strAwayTeam?: string;
+    strHomeTeamBadge?: string;
+    strAwayTeamBadge?: string;
+    intHomeScore?: string | null;
+    intAwayScore?: string | null;
+}
+
+const events = async (path: string): Promise<SdbEvent[]> =>
+    (await getKept<{ events?: SdbEvent[] | null }>(`${SPORTSDB}/${path}`)).events ?? [];
+
+/**
+ * The free answers are cut short, so matches are asked for by round where a league has them,
+ * and otherwise day by day.
+ */
+const sdbGames =
+    (id: number, by: 'round' | 'day') =>
+    async (league: League): Promise<Game[]> => {
+        const [past, next] = await Promise.all([
+            events(`eventspastleague.php?id=${id}`),
+            events(`eventsnextleague.php?id=${id}`)
+        ]);
+        const round = Number(past[0]?.intRound);
+        const paths =
+            by === 'round' && round
+                ? [round - 1, round, round + 1].map(
+                      r => `eventsround.php?id=${id}&r=${r}&s=${past[0]?.strSeason ?? ''}`
+                  )
+                : [-3, -2, -1, 0, 1, 2].map(n => `eventsday.php?d=${day(n)}&l=${id}`);
+        const answers = await Promise.allSettled(paths.map(events));
+        const all = new Map(
+            [...past, ...next, ...answers.flatMap(a => (a.status === 'fulfilled' ? a.value : []))].map(e => [
+                e.idEvent,
+                e
+            ])
+        );
+        return [...all.values()].flatMap((e): Game[] => {
+            const at = new Date(`${e.strTimestamp ?? ''}Z`);
+            if (!e.strHomeTeam || !e.strAwayTeam || Number.isNaN(at.getTime())) return [];
+            const a = e.intHomeScore;
+            const b = e.intAwayScore;
+            const played = a != null && b != null;
+            const age = Date.now() - at.getTime();
+            const state = age < 0 ? 'pre' : age < 3 * 3_600_000 ? 'in' : 'post';
+            const side = (name: string, logo: string | undefined, own: string, other: string): Side => ({
+                name,
+                logo,
+                score: own,
+                winner: state === 'post' && Number(own) > Number(other)
+            });
+            return [
+                {
+                    at,
+                    state,
+                    info: [Number(e.intRound) ? `Round ${e.intRound}` : '', e.strVenue ?? ''].filter(Boolean),
+                    played,
+                    home: side(e.strHomeTeam, e.strHomeTeamBadge, a ?? '', b ?? ''),
+                    away: side(e.strAwayTeam, e.strAwayTeamBadge, b ?? '', a ?? ''),
+                    link: state === 'post' ? undefined : league.watch
+                }
+            ];
+        });
+    };
+
+// ---- Formula 1: Jolpica ----
+
+const F1 = 'https://api.jolpi.ca/ergast/f1/current';
+
+interface Driver {
+    givenName?: string;
+    familyName?: string;
+}
+
+interface Race {
+    raceName?: string;
+    date?: string;
+    time?: string;
+    Circuit?: { circuitName?: string; Location?: { country?: string } };
+    Results?: Array<{ position?: string; Driver?: Driver; Constructor?: { name?: string } }>;
+}
+
+interface Standing {
+    points?: string;
+    wins?: string;
+    Driver?: Driver;
+    Constructor?: { name?: string };
+}
+
+interface F1Answer {
+    MRData?: {
+        RaceTable?: { Races?: Race[] };
+        StandingsTable?: {
+            StandingsLists?: Array<{ DriverStandings?: Standing[]; ConstructorStandings?: Standing[] }>;
+        };
+    };
+}
+
+const fullName = (driver: Driver | undefined): string =>
+    `${driver?.givenName ?? ''} ${driver?.familyName ?? ''}`.trim();
+
+async function f1Games(league: League): Promise<Game[]> {
+    // One after another: the service allows only a few requests a second
+    const calendar = (await getJson<F1Answer>(`${F1}.json`)).MRData?.RaceTable?.Races ?? [];
+    const podium = new Map<string, string[]>();
+    for (const place of [1, 2, 3]) {
+        const answer = await getJson<F1Answer>(`${F1}/results/${place}.json?limit=40`);
+        for (const race of answer.MRData?.RaceTable?.Races ?? []) {
+            const result = race.Results?.[0];
+            if (!race.raceName || !result) continue;
+            podium.set(race.raceName, [
+                ...(podium.get(race.raceName) ?? []),
+                `${place}. ${fullName(result.Driver)} (${result.Constructor?.name ?? '?'})`
+            ]);
+        }
+    }
+    return calendar.flatMap((race): Game[] => {
+        const at = new Date(`${race.date ?? ''}T${race.time ?? '12:00:00Z'}`);
+        if (!race.raceName || Number.isNaN(at.getTime())) return [];
+        const lines = podium.get(race.raceName);
+        const done = !!lines || Date.now() - at.getTime() > 3 * 3_600_000;
+        return [
+            {
+                at,
+                state: done ? 'post' : at.getTime() < Date.now() ? 'in' : 'pre',
+                title: race.raceName,
+                info: [race.Circuit?.circuitName ?? '', race.Circuit?.Location?.country ?? ''].filter(Boolean),
+                played: false,
+                home: NOBODY,
+                away: NOBODY,
+                details: lines ? { label: `Winner: ${lines[0]?.slice(3) ?? ''}`, lines } : undefined,
+                link: done ? undefined : league.watch
+            }
+        ];
+    });
+}
+
+async function f1Tables(): Promise<Table[]> {
+    const tables: Table[] = [];
+    for (const [path, title] of [
+        ['driverstandings', 'Drivers'],
+        ['constructorstandings', 'Constructors']
+    ] as const) {
+        const list = (await getJson<F1Answer>(`${F1}/${path}.json`)).MRData?.StandingsTable?.StandingsLists?.[0];
+        const rows = (list?.DriverStandings ?? list?.ConstructorStandings ?? []).map(s => ({
+            name: s.Driver ? fullName(s.Driver) : (s.Constructor?.name ?? '?'),
+            values: [s.points ?? '-', s.wins ?? '-'],
+            form: []
+        }));
+        if (rows.length) tables.push({ name: title, rows });
+    }
+    return tables;
+}
+
+// ---- UFC and Counter-Strike: Wikipedia lists ----
+
+async function ufcGames(league: League): Promise<Game[]> {
+    const tables = await wikiTables('List_of_UFC_events');
+    return tables.flatMap(({ head, rows }) => {
+        const [name, date, venue, place] = ['Event', 'Date', 'Venue', 'Location'].map(l => head.indexOf(l));
+        if (name === undefined || name < 0 || date === undefined || date < 0) return [];
+        // The list of past events goes back to 1993
+        return rows.slice(0, 40).flatMap((cells): Game[] => {
+            const at = new Date(cells[date] ?? '');
+            const title = cells[name];
+            if (!title || Number.isNaN(at.getTime())) return [];
+            const done = Date.now() - at.getTime() > 86_400_000;
+            return [
+                {
+                    at,
+                    state: done ? 'post' : 'pre',
+                    title,
+                    info: [cells[venue ?? -1] ?? '', cells[place ?? -1] ?? ''].filter(Boolean),
+                    played: false,
+                    home: NOBODY,
+                    away: NOBODY,
+                    link: done ? undefined : league.watch
+                }
+            ];
+        });
+    });
+}
+
+async function csGames(): Promise<Game[]> {
+    const tables = await wikiTables('Counter-Strike_Major_Championships');
+    return tables.flatMap(({ head, rows }) => {
+        const at = ['Edition', 'Organizer', 'Date', 'Winner', 'Result', 'Runner-up'].map(l => head.indexOf(l));
+        if (at.includes(-1)) return [];
+        return rows.flatMap((cells): Game[] => {
+            const [edition, organizer, date, winner, result, second] = at.map(i => cells[i] ?? '');
+            // "November 28–30, 2013": the last day is the one that counts
+            const when = new Date((date ?? '').replace(/\d+\s*[–-]\s*(?=\d)/, ''));
+            if (!winner || !second || Number.isNaN(when.getTime())) return [];
+            const [a, b] = (result ?? '').split(/[–-]/);
+            const side = (name: string, score: string, won: boolean): Side => ({ name, score, winner: won });
+            return [
+                {
+                    at: when,
+                    state: 'post',
+                    info: [edition ?? '', organizer ?? ''].filter(Boolean),
+                    played: true,
+                    home: side(winner, a?.trim() ?? '', true),
+                    away: side(second, b?.trim() ?? '', false)
+                }
+            ];
+        });
+    });
+}
+
+// ---- the leagues ----
+
+const link = (label: string, url: string): League['watch'] => ({ label, url });
+const MEDALS = ['Gold', 'Silver', 'Bronze', 'Total'];
+
+const medals = (id: string, name: string, page: string, url: string, about: string): League => ({
+    id,
+    name,
+    about,
+    sport: 'champs',
+    columns: MEDALS,
+    watch: link('Official site', url),
+    tables: wikiStandings(() => page, MEDALS)
+});
+
+export const MORE_LEAGUES: readonly League[] = [
+    {
+        id: 'shl',
+        name: 'SHL',
+        about: 'Sweden’s top hockey league since 1975, with 14 clubs and a playoff for the Swedish title in spring.',
+        sport: 'hockey',
+        columns: ['P', 'W', 'OTW', 'OTL', 'L', '+/-', 'Pts'],
+        watch: link('SHL', 'https://www.shl.se'),
+        games: sdbGames(4419, 'round'),
+        tables: wikiStandings(() => `${split()}_SHL_season`, ['Pld', 'W', 'OTW', 'OTL', 'L', 'GD', 'Pts'])
+    },
+    {
+        id: 'nhl',
+        name: 'NHL',
+        about: 'The world’s best hockey league, founded in 1917: 32 clubs in the USA and Canada playing for the Stanley Cup.',
+        sport: 'hockey',
+        columns: ['GP', 'W', 'L', 'OTL', '+/-', 'Pts'],
+        watch: link('NHL scores', 'https://www.nhl.com/scores'),
+        games: sdbGames(4380, 'day'),
+        tables: wikiStandings(() => `${split()}_NHL_season`, ['GP', 'W', 'L', 'OTL', 'GD', 'Pts'], 4)
+    },
+    {
+        id: 'nba',
+        name: 'NBA',
+        about: 'The top basketball league since 1946, with 30 teams and 82 games each a season.',
+        sport: 'basketball',
+        columns: ['W', 'L', 'PCT'],
+        watch: link('NBA games', 'https://www.nba.com/games'),
+        games: sdbGames(4387, 'day'),
+        tables: wikiStandings(() => `${split()}_NBA_season`, ['W', 'L', 'PCT'], 6)
+    },
+    {
+        id: 'nfl',
+        name: 'NFL',
+        about: 'American football’s top league since 1920: 32 teams, ending in the Super Bowl, the most watched broadcast in the USA.',
+        sport: 'american',
+        columns: ['W', 'L', 'PCT'],
+        watch: link('NFL scores', 'https://www.nfl.com/scores'),
+        games: sdbGames(4391, 'round'),
+        tables: wikiStandings(() => `${season()}_NFL_season`, ['W', 'L', 'PCT'], 8)
+    },
+    {
+        id: 'f1',
+        name: 'Formula 1',
+        about: 'The top class of motor racing, with a world champion every year since 1950.',
+        sport: 'f1',
+        columns: ['Pts', 'Wins'],
+        watch: link('Formula 1', 'https://www.formula1.com'),
+        games: f1Games,
+        tables: f1Tables
+    },
+    {
+        id: 'ufc',
+        name: 'UFC',
+        about: 'The largest mixed martial arts promotion, holding events since 1993, now more than 40 a year.',
+        sport: 'ufc',
+        columns: [],
+        watch: link('UFC events', 'https://www.ufc.com/events'),
+        games: ufcGames
+    },
+    medals(
+        'olympics',
+        'Winter Olympics 2026',
+        '2026_Winter_Olympics_medal_table',
+        'https://www.olympics.com',
+        'Milano Cortina, February 2026. Medals by nation; the Winter Games have been held since 1924.'
+    ),
+    medals(
+        'athletics',
+        'Athletics Worlds 2025',
+        '2025_World_Athletics_Championships',
+        'https://worldathletics.org',
+        'The World Athletics Championships in Tokyo, September 2025. Held since 1983.'
+    ),
+    {
+        id: 'iihf',
+        name: 'Hockey Worlds 2026',
+        about: 'The IIHF World Championship in Switzerland, May 2026: the group stage tables.',
+        sport: 'champs',
+        columns: ['P', 'W', 'OTW', 'OTL', 'L', '+/-', 'Pts'],
+        watch: link('IIHF', 'https://www.iihf.com'),
+        tables: wikiStandings(
+            () => '2026_IIHF_World_Championship',
+            ['Pld', 'W', 'OTW', 'OTL', 'L', 'GD', 'Pts'],
+            2
+        )
+    },
+    {
+        id: 'cs-majors',
+        name: 'Majors',
+        about: 'Counter-Strike’s biggest tournaments since 2013, with the final of each.',
+        sport: 'cs',
+        columns: [],
+        watch: link('Live Counter-Strike on Twitch', 'https://www.twitch.tv/directory/category/counter-strike'),
+        games: csGames
+    }
+];

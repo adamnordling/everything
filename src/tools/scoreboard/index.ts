@@ -110,7 +110,9 @@ function gameCard(game: Game): HTMLElement {
     if (game.state === 'in') top.append(el('span', 'sbd-live', '● Live'));
     if (game.state === 'pre') top.append(el('span', 'sbd-soon', until(game.at)));
     if (game.state === 'post') top.append(el('span', 'sbd-over', '✓ Finished'));
-    card.append(top, sideLine(game, game.home), sideLine(game, game.away));
+    card.append(top);
+    if (game.title) card.append(el('strong', 'sbd-name', game.title));
+    else card.append(sideLine(game, game.home), sideLine(game, game.away));
     const foot = el('div', 'sbd-foot');
     const info = el('span', 'sbd-info', game.info.join(' · '));
     info.title = info.textContent;
@@ -163,7 +165,9 @@ function standings(league: League, table: Table, picked: string, pick: (name: st
     // The money column only where the source knows any of it
     const paid = table.rows.some(entry => entry.prize);
     if (paid) head.append(el('th', undefined, 'Prize'));
-    head.append(...league.columns.map(label => el('th', undefined, label)), el('th', 'sbd-form', 'Form'));
+    head.append(...league.columns.map(label => el('th', undefined, label)));
+    const formed = table.rows.some(entry => entry.form.length);
+    if (formed) head.append(el('th', 'sbd-form', 'Form'));
     grid.append(head);
     table.rows.forEach((entry, i) => {
         const row = el('tr', entry.name === picked ? 'is-picked' : undefined);
@@ -184,7 +188,7 @@ function standings(league: League, table: Table, picked: string, pick: (name: st
             name,
             ...(paid ? [el('td', 'sbd-prize', entry.prize)] : []),
             ...entry.values.map((value, n) => el('td', column(league.columns[n]), value)),
-            form
+            ...(formed ? [form] : [])
         );
         grid.append(row);
     });
@@ -272,7 +276,7 @@ export function initScoreboard(view: HTMLElement): void {
                 pick(team);
             });
             bar.append(clear);
-        } else if (tables.length) {
+        } else if (tables.length && games.some(g => !g.title)) {
             bar.append(el('span', 'sbd-note', 'Click a team to see only its matches.'));
         }
 
@@ -282,11 +286,12 @@ export function initScoreboard(view: HTMLElement): void {
             return box;
         }) as [HTMLElement, HTMLElement];
         const windows = el('div', 'sbd-windows');
-        // Dota's source only knows what has been played, or is being played
-        if (league.sport !== 'dota' || coming.length) {
+        // Some sources only know what has been played, and some only have a table
+        const historic = league.sport === 'dota' || league.sport === 'cs';
+        if (games.length && (!historic || coming.length)) {
             windows.append(gameWindow('Live and coming up', coming, 'No matches are scheduled yet.'));
         }
-        windows.append(gameWindow('Latest results', done, 'No results for this period.'));
+        if (games.length) windows.append(gameWindow('Latest results', done, 'No results for this period.'));
         // Picking a team redraws, which must not throw the tables back to their top
         const scrolled = new Map(
             [...out.querySelectorAll('.sbd-rows')].map(box => [box.getAttribute('aria-label'), box.scrollTop])

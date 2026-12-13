@@ -312,7 +312,7 @@ export const TOOLS = [
         group: 'Everyday tools',
         keywords: 'sports esports scores matches standings results league of legends lec lck lpl lcs dota football bundesliga baseball mlb',
         summary:
-            'Matches, results and standings for League of Legends, Dota 2, the Bundesliga and MLB.',
+            'Matches, results and standings for esports, football, hockey, basketball, Formula 1, UFC and more.',
         feature: 'esports and sports fixtures, results and standings',
         style: 'round',
         icon: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22"></path><path d="M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>'
