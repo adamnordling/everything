@@ -13,7 +13,12 @@ export function button(className: string, text: string, onClick: () => void): HT
 }
 
 /** A checkbox with its explanation underneath. */
-export function option(label: string, help: string, checked: boolean, onChange: (checked: boolean) => void): HTMLElement {
+export function option(
+    label: string,
+    help: string,
+    checked: boolean,
+    onChange: (checked: boolean) => void
+): HTMLElement {
     const row = el('label', 'cas-option');
     const box = el('input', 'task-check-custom');
     box.type = 'checkbox';

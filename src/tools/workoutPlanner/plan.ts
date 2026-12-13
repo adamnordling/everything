@@ -81,7 +81,18 @@ export interface Plan {
 
 const ALL = Object.keys(MUSCLES) as Muscle[];
 const PUSH: Muscle[] = ['chest', 'sidedelts', 'frontdelts', 'triceps'];
-const PULL: Muscle[] = ['lats', 'upperback', 'reardelts', 'biceps', 'traps', 'forearms', 'lowerback', 'abs', 'obliques', 'deepcore'];
+const PULL: Muscle[] = [
+    'lats',
+    'upperback',
+    'reardelts',
+    'biceps',
+    'traps',
+    'forearms',
+    'lowerback',
+    'abs',
+    'obliques',
+    'deepcore'
+];
 const LEGS: Muscle[] = ['quads', 'hamstrings', 'glutes', 'calves'];
 const CORE: Muscle[] = ['abs', 'obliques', 'deepcore'];
 const UPPER = ALL.filter(m => !LEGS.includes(m) && !CORE.includes(m) && m !== 'lowerback');
@@ -185,7 +196,7 @@ function missing(muscle: Muscle, main: Exercise, pool: Exercise[]): Exercise[] {
     const found: Exercise[] = [];
     scores(main).forEach((own, i) => {
         if (own >= 3 || found.some(e => score(e, i) >= 3)) return;
-        const best = pool.reduce((a, b) => (score(b, i) - score(a, i) || total(b) - total(a)) > 0 ? b : a, main);
+        const best = pool.reduce((a, b) => ((score(b, i) - score(a, i) || total(b) - total(a)) > 0 ? b : a), main);
         if (score(best, i) > own && !found.includes(best)) found.push(best);
     });
     return found;
@@ -221,7 +232,11 @@ export function buildPlan(
     if (profile.days === 'auto') {
         chosen.push(`${String(days)} days, a good fit with ${LEVELS[profile.level].toLowerCase()} of training.`);
     }
-    let plan = schedule({ ...profile, days, volume: profile.volume === 'auto' ? 'standard' : profile.volume }, extras, swapped);
+    let plan = schedule(
+        { ...profile, days, volume: profile.volume === 'auto' ? 'standard' : profile.volume },
+        extras,
+        swapped
+    );
     if (profile.volume === 'auto') {
         const long = plan.days.some(d => d.minutes > LONG_MINUTES);
         if (long) plan = schedule({ ...profile, days, volume: 'low' }, extras, swapped);
@@ -297,7 +312,16 @@ function schedule(profile: Settled, extras: ReadonlySet<string>, swapped: Readon
                 });
                 const alternative = e === main ? swap : undefined;
                 const dose = prescription(e, profile.goal);
-                lines.push({ muscle, exercise: e, sets: count, ...dose, swap: alternative, key: swapKey, helper, extra });
+                lines.push({
+                    muscle,
+                    exercise: e,
+                    sets: count,
+                    ...dose,
+                    swap: alternative,
+                    key: swapKey,
+                    helper,
+                    extra
+                });
             };
             const key = `${name}/${muscle}`;
             const few = low ? 1 : 2;

@@ -223,8 +223,7 @@ function muscleRows(plan: Plan, day: Day, line: Line, p: Profile): string {
         const lefts = names.map((_, i) => routine.reduce((a, b) => (score(b, i) > score(a, i) ? b : a)));
         // The alternative to the main exercise sits in the row where that one does most
         const at = lefts.reduce(
-            (found, e, i) =>
-                e === line.exercise && (found < 0 || score(e, i) > score(e, found)) ? i : found,
+            (found, e, i) => (e === line.exercise && (found < 0 || score(e, i) > score(e, found)) ? i : found),
             -1
         );
         rows = names.map((head, i) => {
@@ -242,10 +241,7 @@ function muscleRows(plan: Plan, day: Day, line: Line, p: Profile): string {
     }
     return rows
         .filter(row => row.cards.length)
-        .map(
-            row =>
-                `<h5>${row.title}</h5><div class="wp-pair">${row.cards.map(e => card(e, row.head)).join('')}</div>`
-        )
+        .map(row => `<h5>${row.title}</h5><div class="wp-pair">${row.cards.map(e => card(e, row.head)).join('')}</div>`)
         .join('');
 }
 
@@ -442,7 +438,10 @@ export function initWorkoutPlanner(view: HTMLElement): void {
             mode === 'stretching'
                 ? renderStretching(
                       stretchTab,
-                      plan.days.map(d => ({ name: d.name, muscles: sorted(d.lines, profile.order).map(l => l.muscle) })),
+                      plan.days.map(d => ({
+                          name: d.name,
+                          muscles: sorted(d.lines, profile.order).map(l => l.muscle)
+                      })),
                       open
                   )
                 : '';

@@ -16,7 +16,10 @@ interface Stretch {
 const st = (name: string, how: string): Stretch => ({ name, how });
 
 const STRETCHES: Stretch[] = [
-    st('Kneeling hip flexor stretch', 'One knee down, tuck your pelvis under, then shift forward without arching your back.'),
+    st(
+        'Kneeling hip flexor stretch',
+        'One knee down, tuck your pelvis under, then shift forward without arching your back.'
+    ),
     st('Quad stretch on all fours', 'From a half kneel, pull the back heel towards your seat.'),
     st('Side-lying quad stretch', 'Lie on your side and pull the top heel back, knees together.'),
     st('Standing hamstring and calf stretch', 'Heel forward, toes up, hinge at the hips with a flat back.'),
@@ -169,7 +172,13 @@ const PLANS: Record<Exclude<StretchTab, 'routine'>, Goal> = {
         answer: 'Stretching is the main tool. No good study says how long it takes: expect months, and it differs a lot between people.',
         minimum: '3 × 45 s per stretch and side, 3 days a week.',
         best: '4 × 60 s per stretch and side, 3 days a week. Finish with a few gentle tries at the split, hands on blocks or chairs.',
-        moves: ['Kneeling hip flexor stretch', 'Lying hamstring stretch', 'Quad stretch on all fours', 'Standing hamstring and calf stretch', 'Wall calf stretch'],
+        moves: [
+            'Kneeling hip flexor stretch',
+            'Lying hamstring stretch',
+            'Quad stretch on all fours',
+            'Standing hamstring and calf stretch',
+            'Wall calf stretch'
+        ],
         also: 'Strength at long lengths helps you use the range: Romanian deadlifts and Bulgarian split squats.'
     },
     middle: {
@@ -205,7 +214,8 @@ const rating = (a: Area, name: string): string => a.ratings[name] ?? '';
 const score = (a: Area, name: string, part: number): number => points(rating(a, name)[part] ?? '-');
 
 /** The parts that some stretch reaches; the others cannot count against any. */
-const reachable = (a: Area): number[] => a.parts.map((_, i) => i).filter(i => Object.keys(a.ratings).some(n => score(a, n, i)));
+const reachable = (a: Area): number[] =>
+    a.parts.map((_, i) => i).filter(i => Object.keys(a.ratings).some(n => score(a, n, i)));
 
 const tierOf = (a: Area, name: string): string => overall(reachable(a).map(i => score(a, name, i))) ?? 'C';
 
@@ -264,13 +274,14 @@ function forGoal(id: Exclude<StretchTab, 'routine'>): string {
     const moves = plan.moves.flatMap(name => {
         const s = STRETCHES.find(x => x.name === name);
         const best = (x: Area): number => Math.max(0, ...x.parts.map((_, i) => score(x, name, i)));
-        const a = AREAS.reduce<Area | undefined>((found, x) => (best(x) > (found ? best(found) : 0) ? x : found), undefined);
+        const a = AREAS.reduce<Area | undefined>(
+            (found, x) => (best(x) > (found ? best(found) : 0) ? x : found),
+            undefined
+        );
         return s && a ? [{ a, s }] : [];
     });
     // A number instead of a tier: a grade for one muscle would seem to argue with the order
-    const cards = moves.map(({ a, s }, i) =>
-        card(a, s, a.name, `<b class="wp-tier is-s">${String(i + 1)}.</b>`)
-    );
+    const cards = moves.map(({ a, s }, i) => card(a, s, a.name, `<b class="wp-tier is-s">${String(i + 1)}.</b>`));
     return `<div class="wp-how">
             <p><strong>Does it work?</strong> ${plan.answer}</p>
             <p><strong>Minimum:</strong> ${plan.minimum}</p>

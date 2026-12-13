@@ -57,7 +57,8 @@ export const ANATOMY: Record<Muscle, string> = {
         'Middle traps, rhomboids and teres major pull the shoulder blades together. Rows with the elbows 45–90° out, letting the blades spread at the bottom, train them.',
     hamstrings:
         'Three of the four parts cross both hip and knee. You need a hip hinge and a knee curl: neither covers it alone, and the short head of the biceps femoris only works in curls.',
-    lowerback: 'The muscles beside the spine (erector spinae). They hold the back straight and lift it from a bend. Hinges such as deadlifts already work them.',
+    lowerback:
+        'The muscles beside the spine (erector spinae). They hold the back straight and lift it from a bend. Hinges such as deadlifts already work them.',
     glutes: 'Gluteus maximus straightens the hip, hardest when the hip is deeply bent: deep squats, lunges and thrusts.',
     sidedelts:
         'Lift the arm out to the side. Pressing does little for them, and they give shoulders their width. No exercise trains all three delt parts hard at once: a press plus a lateral raise plus a reverse fly is the shortest full set.',
@@ -551,8 +552,22 @@ export const EXERCISES: Record<Muscle, Exercise[]> = {
             'Soft knees, push the hips back with a straight back, then stand.',
             true
         ),
-        ex('Superman', 'B', [], ['glutes'], 'Needs nothing but floor.', 'Lift arms and legs, hold briefly, lower slowly.'),
-        ex('Bird dog', 'C', [], ['glutes'], 'Gentle, and teaches a still spine.', 'On all fours, reach out opposite arm and leg.')
+        ex(
+            'Superman',
+            'B',
+            [],
+            ['glutes'],
+            'Needs nothing but floor.',
+            'Lift arms and legs, hold briefly, lower slowly.'
+        ),
+        ex(
+            'Bird dog',
+            'C',
+            [],
+            ['glutes'],
+            'Gentle, and teaches a still spine.',
+            'On all fours, reach out opposite arm and leg.'
+        )
     ],
     glutes: [
         ex(

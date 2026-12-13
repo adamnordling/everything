@@ -34,9 +34,12 @@ const GUIDES: Record<ModuleId, ProGuide> = {
             'Keep your eyes on the next problem, never on what you typed.',
             'Make 2-digit × 1-digit instant: it is where the time goes.'
         ],
-        mindset: 'Nobody calculates faster as much as they hesitate less. One method per operation, used every time, so there is nothing to choose.',
-        routine: '1 warm-up, 3 real runs, then 2 minutes on the weakest operation. Around 40–60 is good and 70+ very strong, by what candidates report.',
-        mistakes: 'Changing settings to get a better score, fixing a method mid-run, and playing twenty tired runs in a row.',
+        mindset:
+            'Nobody calculates faster as much as they hesitate less. One method per operation, used every time, so there is nothing to choose.',
+        routine:
+            '1 warm-up, 3 real runs, then 2 minutes on the weakest operation. Around 40–60 is good and 70+ very strong, by what candidates report.',
+        mistakes:
+            'Changing settings to get a better score, fixing a method mid-run, and playing twenty tired runs in a row.',
         links: [
             ['Zetamac tips and score bands', 'https://quantvault.org/zetamac-practice.html'],
             ['How to get better at Zetamac', 'https://wallstmath.com/resources/how-to-get-better-at-zetamac'],
@@ -59,7 +62,8 @@ const GUIDES: Record<ModuleId, ProGuide> = {
             'Let the answer arrive instead of replaying the flash.',
             'Stop while still sharp; tired rounds teach guessing.'
         ],
-        mindset: 'You are not looking harder, you are spreading attention wider. The centre is where the eyes are; the ring is noticed, not searched.',
+        mindset:
+            'You are not looking harder, you are spreading attention wider. The centre is where the eyes are; the ring is noticed, not searched.',
         routine: '10 minutes, a few times a week. Note the flash time where you stay accurate, not your single best.',
         mistakes: 'Darting your eyes to the outer target: the flash is over before they arrive.',
         links: [
@@ -83,8 +87,10 @@ const GUIDES: Record<ModuleId, ProGuide> = {
             'Answer only what you know, without guessing patterns.',
             'At a plateau, rest a day rather than grind.'
         ],
-        mindset: 'Calm rhythm beats effort. Experienced players disagree on strategy: some rehearse and chunk, others refuse shortcuts to keep it hard.',
-        routine: 'About 20 minutes, three to five times a week. It makes you better at the task; wider gains are disputed.',
+        mindset:
+            'Calm rhythm beats effort. Experienced players disagree on strategy: some rehearse and chunk, others refuse shortcuts to keep it hard.',
+        routine:
+            'About 20 minutes, three to five times a week. It makes you better at the task; wider gains are disputed.',
         mistakes: 'Jumping up a level too early, and panicking after one miss so the next three go too.',
         links: [
             ['Training tips', 'https://dual-nback.pages.dev/en/articles/dual-n-back-tips'],
@@ -108,7 +114,8 @@ const GUIDES: Record<ModuleId, ProGuide> = {
             'For reverse order, hold the shapes and walk them backwards.',
             'Click in a steady rhythm; long pauses let it fade.'
         ],
-        mindset: 'A span of 5 to 7 blocks is typical. Higher spans come from packing more into each shape, more than from holding more shapes.',
+        mindset:
+            'A span of 5 to 7 blocks is typical. Higher spans come from packing more into each shape, more than from holding more shapes.',
         routine: '5–10 minutes. Push one step past your comfortable span, then finish on an easier one.',
         mistakes: 'Naming rows and columns, and clicking the first tile before you have the whole path.',
         links: [
@@ -132,12 +139,16 @@ const GUIDES: Record<ModuleId, ProGuide> = {
             'Ease off just enough after a miss, then speed back up.',
             'In task switching, read the rule first, every time.'
         ],
-        mindset: 'Reading is automatic and will not switch off. Good players give it less to read and keep their eyes on colour.',
+        mindset:
+            'Reading is automatic and will not switch off. Good players give it less to read and keep their eyes on colour.',
         routine: '3–5 short rounds. Compare the gap between matching and clashing items, not only the total.',
         mistakes: 'Rushing after a good streak, and relearning key positions each day.',
         links: [
             ['The Stroop effect', 'https://www.apa.org/research-practice/conduct-research/stroop-effect'],
-            ['Why colour and words clash', 'https://www.scientificamerican.com/article/seeing-science-exploring-color-perception-with-the-stroop-effect/']
+            [
+                'Why colour and words clash',
+                'https://www.scientificamerican.com/article/seeing-science-exploring-color-perception-with-the-stroop-effect/'
+            ]
         ]
     },
     reaction: {
@@ -156,10 +167,16 @@ const GUIDES: Record<ModuleId, ProGuide> = {
             'For go / no-go, wait to be sure it is “go”.',
             'Treat a slow day as a sign to sleep, not to grind.'
         ],
-        mindset: 'Practice trims little from raw reaction time. The wins are consistency, sleep and less delay in your hardware.',
+        mindset:
+            'Practice trims little from raw reaction time. The wins are consistency, sleep and less delay in your hardware.',
         routine: 'One run a day is enough. It works best as a check on how rested you are.',
         mistakes: 'Comparing with scores from other hardware, and guessing the signal.',
-        links: [['How to lower system latency', 'https://www.nvidia.com/en-gb/geforce/guides/system-latency-optimization-guide/']]
+        links: [
+            [
+                'How to lower system latency',
+                'https://www.nvidia.com/en-gb/geforce/guides/system-latency-optimization-guide/'
+            ]
+        ]
     },
     wordle: {
         beginner: [
@@ -182,7 +199,10 @@ const GUIDES: Record<ModuleId, ProGuide> = {
         mistakes: 'Chasing the answer on guess two, and guessing rare words early.',
         links: [
             ['3Blue1Brown: Wordle and information theory', 'https://www.3blue1brown.com/lessons/wordle'],
-            ['The best starting words', 'https://www.scientificamerican.com/article/information-theory-finds-the-best-wordle-starting-words/']
+            [
+                'The best starting words',
+                'https://www.scientificamerican.com/article/information-theory-finds-the-best-wordle-starting-words/'
+            ]
         ]
     },
     logic: {
@@ -201,7 +221,8 @@ const GUIDES: Record<ModuleId, ProGuide> = {
             'Set a limit per item and guess when it is up.',
             'Take the simplest rule that fits both full rows.'
         ],
-        mindset: 'It is a search, not inspiration. Strong solvers test a short list of rules quickly and drop the ones that fail.',
+        mindset:
+            'It is a search, not inspiration. Strong solvers test a short list of rules quickly and drop the ones that fail.',
         routine: '10 minutes of Practice on your weakest type, then the daily test with the clock.',
         mistakes: 'Spending five minutes on one item, and patching a rule with exceptions.',
         links: [['Free Swedish logic tests', 'https://logiktester.se/en/']]
@@ -222,12 +243,16 @@ const GUIDES: Record<ModuleId, ProGuide> = {
             'Keep a light grip; tension makes tracking shaky.',
             'Alternate a speed run that misses with a calm, accurate one.'
         ],
-        mindset: 'Accuracy is trained first and speed is added to it. Serious players follow a routine and benchmarks, and do not just replay their favourite.',
+        mindset:
+            'Accuracy is trained first and speed is added to it. Serious players follow a routine and benchmarks, and do not just replay their favourite.',
         routine: '15–20 minutes: warm up, one focus, one benchmark. Daily beats long weekend sessions.',
         mistakes: 'Changing sensitivity after a bad day, and grinding with a sore wrist.',
         links: [
             ['Getting started with Voltaic', 'https://voltaic.medium.com/getting-started-with-voltaic-20fa06c65342'],
-            ['Voltaic benchmarks', 'https://docs.google.com/document/d/1vHiQRZMBJlmI69-SgHm3i0eS5ALfq2hEu-ZPyvC6ycE/mobilebasic'],
+            [
+                'Voltaic benchmarks',
+                'https://docs.google.com/document/d/1vHiQRZMBJlmI69-SgHm3i0eS5ALfq2hEu-ZPyvC6ycE/mobilebasic'
+            ],
             ['Aim training explained', 'https://www.pcgamer.com/aim-training']
         ]
     },
@@ -247,7 +272,8 @@ const GUIDES: Record<ModuleId, ProGuide> = {
             'Think in phrases and read further ahead.',
             'Mix push runs above your speed with clean ones below it.'
         ],
-        mindset: 'Fast typists are smooth more than frantic: an even rhythm, few corrections. Long plateaus above 100 WPM are normal.',
+        mindset:
+            'Fast typists are smooth more than frantic: an even rhythm, few corrections. Long plateaus above 100 WPM are normal.',
         routine: '15 minutes a day: 5 on weak keys, 5 pushing speed, 5 for accuracy.',
         mistakes: 'Restarting at every typo, and practising only the words you already type well.',
         links: [

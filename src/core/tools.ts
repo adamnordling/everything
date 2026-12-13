@@ -65,7 +65,8 @@ export const TOOLS = [
         id: 'coding-agent-setup',
         name: 'Coding Agent Setup',
         group: 'Developer & design',
-        keywords: 'claude.md settings.json permissions context7 ctx7 karpathy ponytail adhd skills ai agent codex openai agents.md config.toml',
+        keywords:
+            'claude.md settings.json permissions context7 ctx7 karpathy ponytail adhd skills ai agent codex openai agents.md config.toml',
         summary:
             'Sets up Claude Code or Codex for all your projects: pick your instructions, click together the settings with every option explained, add Context7 docs and copy one install script.',
         feature: 'Claude Code and Codex instructions, settings and skill installer',
@@ -322,7 +323,8 @@ export const TOOLS = [
         id: 'workout-planner',
         name: 'Workout Planner',
         group: 'Everyday tools',
-        keywords: 'gym training exercise muscle strength hypertrophy dumbbell barbell bodyweight split tier list stretching flexibility splits mobility posture warm-up',
+        keywords:
+            'gym training exercise muscle strength hypertrophy dumbbell barbell bodyweight split tier list stretching flexibility splits mobility posture warm-up',
         summary:
             'A weekly training plan built from the equipment you have, your goal and your days, with a tier list of exercises for every muscle and why each ranks where it does, and a stretching guide for your goal.',
         feature: 'workout plan generator with exercise tier lists',

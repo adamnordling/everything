@@ -38,7 +38,11 @@ const CHOICES: Choice[] = [
         help: 'What commands may touch. read-only is the safest, danger-full-access removes the sandbox.',
         values: ['read-only', 'workspace-write', 'danger-full-access']
     },
-    { id: 'web_search', help: 'cached uses stored results, live fetches fresh ones.', values: ['disabled', 'cached', 'live'] },
+    {
+        id: 'web_search',
+        help: 'cached uses stored results, live fetches fresh ones.',
+        values: ['disabled', 'cached', 'live']
+    },
     { id: 'model_verbosity', help: 'How long the answers are.', values: ['low', 'medium', 'high'] },
     { id: 'file_opener', help: 'Which editor file links open in.', values: ['vscode', 'cursor', 'windsurf', 'none'] }
 ];
@@ -53,10 +57,32 @@ interface Toggle {
 }
 
 const TOGGLES: Toggle[] = [
-    { id: 'no-update-check', label: 'No update check', help: 'Skips the check at startup.', line: 'check_for_update_on_startup = false' },
-    { id: 'hide-reasoning', label: 'Hide reasoning', help: 'Keeps the thinking out of the output.', line: 'hide_agent_reasoning = true' },
-    { id: 'no-history', label: 'No saved history', help: 'Prompts are not written to disk.', line: 'persistence = "none"', table: 'history' },
-    { id: 'notify', label: 'Notifications', help: 'Tells you when Codex is waiting.', line: 'notifications = true', table: 'tui' }
+    {
+        id: 'no-update-check',
+        label: 'No update check',
+        help: 'Skips the check at startup.',
+        line: 'check_for_update_on_startup = false'
+    },
+    {
+        id: 'hide-reasoning',
+        label: 'Hide reasoning',
+        help: 'Keeps the thinking out of the output.',
+        line: 'hide_agent_reasoning = true'
+    },
+    {
+        id: 'no-history',
+        label: 'No saved history',
+        help: 'Prompts are not written to disk.',
+        line: 'persistence = "none"',
+        table: 'history'
+    },
+    {
+        id: 'notify',
+        label: 'Notifications',
+        help: 'Tells you when Codex is waiting.',
+        line: 'notifications = true',
+        table: 'tui'
+    }
 ];
 
 interface Block {
@@ -74,7 +100,20 @@ const BLOCKS: Block[] = [
         label: 'No git changes',
         help: 'Codex can read history but not commit, push or rewrite it.',
         commands: ['git'],
-        then: ['add', 'commit', 'push', 'pull', 'reset', 'rebase', 'merge', 'checkout', 'switch', 'restore', 'stash', 'clean']
+        then: [
+            'add',
+            'commit',
+            'push',
+            'pull',
+            'reset',
+            'rebase',
+            'merge',
+            'checkout',
+            'switch',
+            'restore',
+            'stash',
+            'clean'
+        ]
     },
     {
         id: 'recursive-delete',
@@ -120,7 +159,13 @@ const PROFILES: Profile[] = [
         toggles: ['no-history'],
         blocks: ['git-write', 'recursive-delete']
     },
-    { label: 'Codex defaults', help: 'Sets nothing, so Codex behaves as it ships.', choices: {}, toggles: [], blocks: [] }
+    {
+        label: 'Codex defaults',
+        help: 'Sets nothing, so Codex behaves as it ships.',
+        choices: {},
+        toggles: [],
+        blocks: []
+    }
 ];
 
 type Ctx7 = 'mcp' | 'skill' | 'none';
@@ -150,7 +195,11 @@ function loadState(): State {
     const choices = saved['choices'] as Record<string, unknown> | null | undefined;
     return {
         preset: PRESETS.find(p => p.id === saved['preset'])?.id ?? 'combined',
-        rules: known(saved['rules'], RULES.map(r => r.id), RULES.map(r => r.id)),
+        rules: known(
+            saved['rules'],
+            RULES.map(r => r.id),
+            RULES.map(r => r.id)
+        ),
         choices: choices
             ? Object.fromEntries(
                   CHOICES.flatMap<[string, string]>(c => {
@@ -159,8 +208,16 @@ function loadState(): State {
                   })
               )
             : { ...mine.choices },
-        toggles: known(saved['toggles'], TOGGLES.map(t => t.id), mine.toggles),
-        blocks: known(saved['blocks'], BLOCKS.map(b => b.id), mine.blocks),
+        toggles: known(
+            saved['toggles'],
+            TOGGLES.map(t => t.id),
+            mine.toggles
+        ),
+        blocks: known(
+            saved['blocks'],
+            BLOCKS.map(b => b.id),
+            mine.blocks
+        ),
         ctx7: saved['ctx7'] === 'skill' || saved['ctx7'] === 'none' ? saved['ctx7'] : 'mcp',
         platform:
             saved['platform'] === 'bash' || saved['platform'] === 'powershell'
@@ -173,7 +230,10 @@ function loadState(): State {
 
 function agentsMd(state: State): string {
     const preset = PRESETS.find(p => p.id === state.preset) as (typeof PRESETS)[number];
-    const text = claudeMd(preset, state.rules, state.ctx7 === 'none' ? 'none' : 'global').replaceAll('CLAUDE.md', 'AGENTS.md');
+    const text = claudeMd(preset, state.rules, state.ctx7 === 'none' ? 'none' : 'global').replaceAll(
+        'CLAUDE.md',
+        'AGENTS.md'
+    );
     return state.ctx7 === 'mcp' ? text.replace('with `ctx7`', 'with Context7') : text;
 }
 
@@ -291,13 +351,24 @@ export function initCodexSetup(stage: HTMLElement): void {
             { root: 'codex' as const, path: 'AGENTS.md', content: agentsMd(state) },
             { root: 'codex' as const, path: 'config.toml', content: configToml(state) },
             { root: 'codex' as const, path: 'rules/setup.rules', content: rulesFile(state) },
-            { root: 'agents' as const, path: 'skills/find-docs/SKILL.md', content: state.ctx7 === 'skill' ? findDocs : '' }
+            {
+                root: 'agents' as const,
+                path: 'skills/find-docs/SKILL.md',
+                content: state.ctx7 === 'skill' ? findDocs : ''
+            }
         ];
         [agents, config, rules, skill].forEach((target, i) => {
             show(target, files[i]?.content ?? '');
         });
         // An emptied rules file is still written, so that rules switched off stop applying
-        show(script, buildScript(files.filter(f => f.content || f.path.startsWith('rules/')), state.ctx7, state.platform));
+        show(
+            script,
+            buildScript(
+                files.filter(f => f.content || f.path.startsWith('rules/')),
+                state.ctx7,
+                state.platform
+            )
+        );
 
         req('#cx-preset-help', stage).textContent = preset.help.replaceAll('CLAUDE.md', 'AGENTS.md');
         req('#cx-preset-repos', stage).replaceChildren(...preset.repos.map(repoLink));
