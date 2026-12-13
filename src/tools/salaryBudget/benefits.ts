@@ -55,6 +55,10 @@ export interface Benefit {
     url: string;
     /** How to get it, one step per line. */
     apply: string[];
+    /** What has to be done to keep it. */
+    duties: string[];
+    /** How it goes with other support. */
+    together: string;
     /** One of those that newcomers have to qualify for from 2027. */
     qualify?: boolean;
     check(a: Answers): Verdict;
@@ -106,6 +110,10 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Children and family',
         amount: '1 250 kr per child a month; 2 650 kr for two, 4 480 kr for three',
         url: `${FK}/familj-och-barn/barnbidrag-och-flerbarnstillagg`,
+        duties: [
+            'Nothing to do. Report if you or the child move abroad.',
+        ],
+        together: 'Can be had with everything else.',
         apply: [
             'No application: it is paid automatically once the child is registered in Sweden.',
             'Parents who share custody can change who gets it on Försäkringskassan’s Mina sidor.'
@@ -122,6 +130,10 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Children and family',
         amount: '1 250 kr a month, ten months a year',
         url: `${CSN}/bidrag-och-lan/bidrag-for-gymnasiestudier-i-sverige.html`,
+        duties: [
+            'Attend: unexcused absence stops the payment.',
+        ],
+        together: 'Takes over from barnbidrag. Not at the same time as studiemedel.',
         apply: [
             'No application for upper secondary school: CSN pays it from the term after turning 16.',
             'Extra supplement (household income under 125 000 kr a school year) and lodging supplement are applied for at CSN.'
@@ -137,6 +149,11 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Children and family',
         amount: '480 days per child, 250–1 259 kr a day by your income',
         url: `${FK}/familj-och-barn/foraldrapenning`,
+        duties: [
+            'Stay home with the child for the days you claim.',
+            'Claim within 90 days.',
+        ],
+        together: 'Not for the same time as sick pay, a-kassa or work.',
         apply: [
             'Before the birth you can get it from 60 days ahead: send a pregnancy certificate.',
             'Plan and apply on Mina sidor or in Försäkringskassan’s app.',
@@ -156,6 +173,11 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Children and family',
         amount: 'Just under 80 % of your pay, up to 7.5 price base amounts a year',
         url: `${FK}/familj-och-barn/vab-for-barn-under-12-ar`,
+        duties: [
+            'Claim only for time you really stayed home.',
+            'Send a doctor’s certificate if asked, or after many days.',
+        ],
+        together: 'Not for the same hours as pay, sick pay or parental benefit.',
         apply: [
             'Tell your employer and stay home with the child.',
             'Apply afterwards in the app or on Mina sidor.',
@@ -174,6 +196,10 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Children and family',
         amount: 'About 80 % of your pay, at most 944 kr a day',
         url: `${FK}/familj-och-barn/gravid-och-kan-inte-jobba-graviditetspenning`,
+        duties: [
+            'Report if you go back to work or your duties change.',
+        ],
+        together: 'Not for the same days as sick pay or parental benefit.',
         apply: [
             'Ask your employer whether the work can be changed or you can be moved.',
             'Get a certificate from the midwife or doctor, and apply on Mina sidor.',
@@ -192,6 +218,11 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Children and family',
         amount: 'Per child a month: 1 673 kr under 7, 1 823 kr to 15, then 2 223 kr',
         url: `${FK}/familj-och-barn/foraldrar-som-inte-lever-ihop/om-den-som-ska-betala-underhall-inte-kan-eller-vill-betala`,
+        duties: [
+            'Report if you move in with the other parent or the child moves.',
+            'The paying parent owes the money back to Försäkringskassan.',
+        ],
+        together: 'Lowers social assistance, as it counts as income.',
         apply: [
             'Try to agree on maintenance with the other parent first.',
             'Apply in Försäkringskassan’s e-service or with form 5012.',
@@ -208,6 +239,11 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Housing',
         amount: 'Up to about 1 300 kr a month',
         url: `${FK}/arbetssokande/bostadsbidrag/bostadsbidrag-till-unga-under-29-ar`,
+        duties: [
+            'Report changes in income, household or home at once, or you may have to pay back.',
+            'Apply again after at most 12 months.',
+        ],
+        together: 'Not together with a housing supplement: that one replaces it.',
         apply: [
             'Have your lease or housing documents ready as files.',
             'Apply on Mina sidor; a partner logs in and signs the same application.',
@@ -230,6 +266,11 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Housing',
         amount: 'Depends on children, housing cost and income',
         url: `${FK}/familj-och-barn/bostadsbidrag-for-barnfamiljer`,
+        duties: [
+            'Report changes in income, household or home at once, or you may have to pay back.',
+            'Apply again after at most 12 months.',
+        ],
+        together: 'Counts as income for social assistance. Ask before combining it with a housing supplement.',
         apply: [
             'Have your housing documents and monthly incomes ready.',
             'Apply on Mina sidor; a partner signs the same application.',
@@ -255,6 +296,10 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Housing',
         amount: 'Up to 7 290 kr a month, tax-free',
         url: `${PENSION}/bostadstillagg`,
+        duties: [
+            'Report changes in income, household or home at once, or you may have to pay back.',
+        ],
+        together: 'Replaces housing allowance. Goes with pension and elderly support.',
         apply: [
             'Take out your whole public pension first.',
             'Apply in Pensionsmyndigheten’s e-service or on paper, with housing cost, income and assets.',
@@ -279,6 +324,11 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Housing',
         amount: 'Part of the housing cost',
         url: `${FK}/vuxen-med-funktionsnedsattning/bostadstillagg-for-dig-med-aktivitetsersattning-eller-sjukersattning`,
+        duties: [
+            'Report changes in income, household or home at once, or you may have to pay back.',
+            'Apply again when asked.',
+        ],
+        together: 'Only with sickness or activity compensation. Replaces the youth housing allowance.',
         apply: [
             'Get sickness or activity compensation first.',
             'Have documents about your home ready.',
@@ -296,6 +346,14 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Work and study',
         amount: '50 to 80 % of earlier income, at most about 27 200 kr a month before tax',
         url: 'https://www.sverigesakassor.se/sv/sok-ersattning/villkor-for-ersattning',
+        duties: [
+            'Stay registered at Arbetsförmedlingen and follow your action plan (handlingsplan).',
+            'Apply for suitable jobs: at least 6 a month unless your plan says another number.',
+            'Send the activity report (aktivitetsrapport) between the 1st and 14th, about the month before. Keep proof for three months.',
+            'Accept suitable work. Missed reports, too few applications or a refused job can give a warning or lost days.',
+            'File your a-kassa time report as often as your a-kassa asks.',
+        ],
+        together: 'Not for the same time as programme pay, sick pay, parental benefit or full-time studies.',
         apply: [
             'Register at Arbetsförmedlingen on your first day without work: earlier days are never paid.',
             'Apply to your a-kassa, or to Alfa-kassan if you are not a member of one.',
@@ -328,6 +386,12 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Work and study',
         amount: '365–1 236 kr a day; under 25 without a-kassa it can be 57 or 206 kr a day',
         url: `${FK}/arbetssokande/aktivitetsstod-eller-utvecklingsersattning-nar-du-deltar-i-arbetsformedlingens-program`,
+        duties: [
+            'Take part in the programme as planned and report sickness the same day.',
+            'Send the monthly activity report to Arbetsförmedlingen, even if you need not apply for jobs.',
+            'Apply to Försäkringskassan every month.',
+        ],
+        together: 'Replaces a-kassa while you are in the programme.',
         apply: [
             'Register at Arbetsförmedlingen and ask your handler which programme could fit: you cannot just sign up.',
             'A programme can be training, work experience, help to start a business, or a job guarantee after a long time without work.',
@@ -348,6 +412,13 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Work and study',
         amount: 'About 13 600 kr per four weeks full time, of which about 4 100 kr is grant',
         url: `${CSN}/bidrag-och-lan/studiemedel.html`,
+        duties: [
+            'Pass enough of your courses, or new payments stop.',
+            'Report if you study less or quit.',
+            'Stay under the free income amount.',
+            'Pay back the loan part later.',
+        ],
+        together: 'Not with a-kassa. Not for the same time as sick pay from work.',
         apply: [
             'Get admitted to an approved school first.',
             'Apply on CSN’s Mina sidor; you choose grant only, or grant and loan.',
@@ -375,6 +446,11 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Work and study',
         amount: 'Per four weeks full time (2027): 784 kr for one child, 1 284 kr for two, 1 544 kr for three',
         url: `${CSN}/bidrag-och-lan/studiemedel/tillaggsbidrag.html`,
+        duties: [
+            'Report if the child no longer is in your custody.',
+            'Same study results as for studiemedel.',
+        ],
+        together: 'Comes on top of studiemedel.',
         apply: [
             'Apply in the same studiemedel service on CSN’s Mina sidor.',
             'You must have custody of the child; only one guardian can get it.'
@@ -391,6 +467,11 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Work and study',
         amount: 'Up to about 80 % of earlier pay',
         url: `${CSN}/bidrag-och-lan/omstallningsstudiestod-for-dig-mitt-i-arbetslivet.html`,
+        duties: [
+            'Study as granted and pass your courses.',
+            'Do not work more than you were granted leave for.',
+        ],
+        together: 'Not together with studiemedel for the same time.',
         apply: [
             'Choose a course that makes you stronger on the labour market.',
             'Apply at CSN on the set application dates: places are limited.',
@@ -409,6 +490,11 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: 'About 80 % of your pay, at most 1 259 kr a day',
         url: `${FK}/sjuk-eller-skadad/ersattning-nar-du-ar-sjuk-eller-skadad-sjukpenning`,
+        duties: [
+            'Send a doctor’s certificate and follow the rehabilitation plan.',
+            'Report if you start working or travel abroad.',
+        ],
+        together: 'Not for the same time as a-kassa or parental benefit.',
         apply: [
             'Employed: report sick to your employer, who pays the first two weeks.',
             'Unemployed: report sick to Försäkringskassan from the first day.',
@@ -425,6 +511,11 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: 'Guarantee level 12 235–13 468 kr a month by age, at most 23 939 kr',
         url: `${FK}/vuxen-med-funktionsnedsattning/aktivitetsersattning-for-unga-vuxna`,
+        duties: [
+            'Report if you start working or studying, or your health changes.',
+            'It is time limited: apply again before it ends.',
+        ],
+        together: 'Goes with a housing supplement and merkostnadsersättning. Not with sjukersättning.',
         apply: [
             'Ask your doctor for a medical statement (läkarutlåtande).',
             'Apply in the e-service or with form 5007.',
@@ -441,6 +532,10 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: 'About 65 % of earlier average income, at most 23 939 kr a month',
         url: `${FK}/vuxen-med-funktionsnedsattning/sjukersattning-resten-av-arbetslivet-sjukpension`,
+        duties: [
+            'Report work, studies and other income.',
+        ],
+        together: 'Goes with a housing supplement. Ends when pension starts.',
         apply: [
             'Ask your doctor for a medical statement (läkarutlåtande).',
             'Apply in the e-service or with form 3030.',
@@ -457,6 +552,10 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: '3 083, 6 167, 9 250 or 12 333 kr a month before tax',
         url: `${FK}/familj-och-barn/barn-med-funktionsnedsattning-eller-behov-av-extra-stod/omvardnadsbidrag`,
+        duties: [
+            'Report if the child’s needs change or the child stays elsewhere.',
+        ],
+        together: 'Can be had with merkostnadsersättning.',
         apply: [
             'Get a medical certificate about the child.',
             'Describe the child’s extra needs day by day in the e-service.',
@@ -474,6 +573,10 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: '1 480 to 3 453 kr a month, by the size of the costs',
         url: `${FK}/vuxen-med-funktionsnedsattning/sa-har-fungerar-merkostnadsersattning`,
+        duties: [
+            'Keep receipts and report if the costs change a lot.',
+        ],
+        together: 'Can be had with omvårdnadsbidrag or activity compensation.',
         apply: [
             'List the extra costs the disability causes over twelve months, with receipts.',
             'Get a medical certificate.',
@@ -488,6 +591,10 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: 'About 348 kr per granted hour',
         url: `${FK}/vuxen-med-funktionsnedsattning/assistansersattning`,
+        duties: [
+            'Account for the hours used, and report hospital stays.',
+        ],
+        together: 'May lower omvårdnadsbidrag for the same needs.',
         apply: [
             'Under 20 hours a week of basic needs: apply to your municipality.',
             'More than that: apply to Försäkringskassan with a medical certificate.'
@@ -500,6 +607,10 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: 'Grants to buy a car (partly by income) and to adapt it',
         url: `${FK}/vuxen-med-funktionsnedsattning/kopa-eller-anpassa-bil-for-vuxen`,
+        duties: [
+            'Own and use the car. It may have to be repaid if sold early.',
+        ],
+        together: 'A one-off grant beside monthly support.',
         apply: [
             'Apply to Försäkringskassan before you buy or adapt the car.',
             'Attach a medical certificate about your difficulty getting around.'
@@ -512,6 +623,10 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: 'Just under 80 % of pay, up to 100 days; job seekers at most 543 kr a day',
         url: `${FK}/sjuk-eller-skadad/stodja-en-svart-sjuk-narstaende`,
+        duties: [
+            'Claim only days you gave up work or job seeking.',
+        ],
+        together: 'Not for the same hours as sick pay or parental benefit.',
         apply: [
             'The ill person has to agree, and a doctor writes a certificate.',
             'Apply within 3 months of the first day, for days already passed.'
@@ -529,6 +644,10 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Pension',
         amount: 'At most about 12 000 kr a month before tax',
         url: `${PENSION}/garantipension`,
+        duties: [
+            'Report if you move abroad or your civil status changes.',
+        ],
+        together: 'Goes with a housing supplement.',
         apply: [
             'No separate application: apply for your public pension.',
             'Pensionsmyndigheten works out the guarantee part automatically.'
@@ -544,6 +663,12 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Pension',
         amount: 'Tops you up to 7 576 kr a month alone (6 094 kr each as a couple) after housing',
         url: `${PENSION}/for-pensionarer/ekonomiskt-stod/ansok-om-aldreforsorjningsstod`,
+        duties: [
+            'Report changes in income, household or home at once, or you may have to pay back.',
+            'Claim all pensions you can first.',
+            'Report stays abroad.',
+        ],
+        together: 'Comes on top of pension and housing supplement.',
         apply: [
             'Apply for your public pension and any other pension first.',
             'Send the form online or on paper, with income and housing cost.',
@@ -567,6 +692,13 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Last resort',
         amount: '5 170 kr a month for one adult (9 260 kr for two) plus children, rent and electricity (2027)',
         url: 'https://www.socialstyrelsen.se/kunskapsstod-och-regler/omraden/ekonomiskt-bistand/',
+        duties: [
+            'Apply again every month with statements and receipts.',
+            'Do what socialtjänsten plans with you. After three months, activities are normally full time.',
+            'Stay registered at Arbetsförmedlingen and follow your action plan (handlingsplan).',
+            'Look for work as agreed, and use your savings and all other support first.',
+        ],
+        together: 'The last resort: nearly all other money counts against it.',
         apply: [
             'Contact socialtjänsten in your municipality and ask for ekonomiskt bistånd.',
             'Bring bank statements, proof of income, your lease and bills.',
@@ -585,4 +717,13 @@ export const SWEDEN: readonly Benefit[] = [
     }
 ];
 
-export const COUNTRIES = [{ id: 'se', name: 'Sweden', benefits: SWEDEN }] as const;
+/** Which support can be had together. */
+const SWEDEN_RULES = [
+    'You can have several at once, such as child allowance, housing allowance and a-kassa.',
+    'The same day or hour is paid only once: a-kassa, programme pay, sick pay and parental benefit do not stack.',
+    'Full-time students get studiemedel, not a-kassa.',
+    'A housing supplement replaces the youth or pensioner housing allowance.',
+    'Most support counts as income for housing support, and nearly all of it for social assistance.',
+];
+
+export const COUNTRIES = [{ id: 'se', name: 'Sweden', benefits: SWEDEN, rules: SWEDEN_RULES }] as const;

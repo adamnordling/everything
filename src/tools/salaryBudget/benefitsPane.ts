@@ -230,6 +230,12 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         }
     }
 
+    const points = (tag: 'ol' | 'ul', texts: readonly string[]): HTMLElement => {
+        const items = el(tag);
+        items.append(...texts.map(text => el('li', undefined, text)));
+        return items;
+    };
+
     function card(benefit: Benefit, status: Status, reason: string): HTMLElement {
         const item = el('li', `sb-benefit is-${status}`);
         const link = el('a', undefined, benefit.name);
@@ -244,9 +250,15 @@ export function initBenefits(root: HTMLElement, salary: string): void {
             if (how.open) openSteps.add(benefit.name);
             else openSteps.delete(benefit.name);
         });
-        const steps = el('ol');
-        steps.append(...benefit.apply.map(text => el('li', undefined, text)));
-        how.append(el('summary', undefined, 'How to apply'), steps);
+        how.append(
+            el('summary', undefined, 'How to get and keep it'),
+            el('strong', undefined, 'Apply'),
+            points('ol', benefit.apply),
+            el('strong', undefined, 'What you must do'),
+            points('ul', benefit.duties),
+            el('strong', undefined, 'With other support'),
+            el('p', undefined, benefit.together)
+        );
         item.append(head, el('p', undefined, reason), el('small', undefined, benefit.amount), how);
         return item;
     }
@@ -254,7 +266,8 @@ export function initBenefits(root: HTMLElement, salary: string): void {
     function render(): void {
         const given = answers(saved);
         showQuestions(given);
-        const { benefits } = COUNTRIES.find(c => c.id === saved.country) ?? COUNTRIES[0];
+        const { benefits, rules } = COUNTRIES.find(c => c.id === saved.country) ?? COUNTRIES[0];
+        req('#sb-rules ul', pane).replaceChildren(...rules.map(text => el('li', undefined, text)));
         const checked = benefits.map(benefit => {
             let [status, reason] = benefit.check(given);
             if (benefit.qualify && given.newInSweden && status !== 'no') {
@@ -268,7 +281,7 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         req('#sb-tally', pane).textContent = `${count('yes')} likely, ${count('maybe')} for the agency to decide`;
 
         const cards = (items: typeof checked): HTMLElement => {
-            const grid = el('ul');
+            const grid = el('ul', 'sb-grid');
             grid.append(
                 ...items
                     .sort((a, b) => ORDER[a.status] - ORDER[b.status])
