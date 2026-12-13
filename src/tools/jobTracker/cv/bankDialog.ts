@@ -174,12 +174,14 @@ export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks):
         copyText(asText(bank), copy);
     });
     req('#cv-bank-build', root).addEventListener('click', () => {
-        const question = 'Put your imports on the CV? Its skills and projects are rewritten, and the example’s job is removed.';
+        const question =
+            'Put your imports on the CV? Its skills and projects are rewritten, and the example’s job is removed.';
         if (window.confirm(question)) status.textContent = hooks.build();
     });
 
     req('#cv-bank-default', root).addEventListener('click', () => {
-        if (bank.length && !window.confirm(`Replace the ${bank.length} saved entries with the example profile?`)) return;
+        if (bank.length && !window.confirm(`Replace the ${bank.length} saved entries with the example profile?`))
+            return;
         // Replaced in place: the editor saves this same list
         bank.splice(0, bank.length, ...structuredClone(EXAMPLE_BANK));
         status.textContent = 'The example profile is loaded.';

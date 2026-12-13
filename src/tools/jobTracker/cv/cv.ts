@@ -904,7 +904,8 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const typed =
             Object.values(data.fields).some(Boolean) ||
             [...data.experience, ...data.education, ...data.projects].some(e => Object.values(e).some(Boolean));
-        if (typed && !window.confirm('Replace what you have written, contact details included, with the example?')) return;
+        if (typed && !window.confirm('Replace what you have written, contact details included, with the example?'))
+            return;
         Object.assign(data, structuredClone(EXAMPLES[data.lang]));
         const chosen = selected();
         if (chosen) {

@@ -1030,7 +1030,7 @@
         flex-basis: 100%;
         text-align: center;
         color: var(--text-muted);
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 600;
         letter-spacing: 0.06em;
         text-transform: uppercase;

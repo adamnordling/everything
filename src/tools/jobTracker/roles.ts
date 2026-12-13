@@ -80,22 +80,110 @@ const CLUSTERS: string[][] = [
     ['Accountant', 'Economist', 'Payroll specialist', 'Administrator', 'HR specialist', 'Receptionist'],
     ['Sales', 'Account manager', 'Customer service', 'Receptionist', 'Marketing specialist'],
     ['Cook', 'Chef', 'Waiter', 'Barista', 'Kitchen assistant', 'Bartender', 'Baker', 'Butcher'],
-    ['Java developer', 'Python developer', '.NET developer', 'C# developer', 'C++ developer', 'Backend developer', 'System developer', 'Integration developer', 'Software engineer'],
-    ['JavaScript developer', 'TypeScript developer', 'React developer', 'Frontend developer', 'Web developer', 'Full stack developer', 'UX designer', 'UI designer'],
-    ['iOS developer', 'Android developer', 'Mobile developer', 'Game developer', 'Software developer', 'Software engineer'],
-    ['Cloud developer', 'Cloud architect', 'Cloud engineer', 'Solution architect', 'Enterprise architect', 'Software architect', 'DevOps engineer'],
+    [
+        'Java developer',
+        'Python developer',
+        '.NET developer',
+        'C# developer',
+        'C++ developer',
+        'Backend developer',
+        'System developer',
+        'Integration developer',
+        'Software engineer'
+    ],
+    [
+        'JavaScript developer',
+        'TypeScript developer',
+        'React developer',
+        'Frontend developer',
+        'Web developer',
+        'Full stack developer',
+        'UX designer',
+        'UI designer'
+    ],
+    [
+        'iOS developer',
+        'Android developer',
+        'Mobile developer',
+        'Game developer',
+        'Software developer',
+        'Software engineer'
+    ],
+    [
+        'Cloud developer',
+        'Cloud architect',
+        'Cloud engineer',
+        'Solution architect',
+        'Enterprise architect',
+        'Software architect',
+        'DevOps engineer'
+    ],
     ['AI engineer', 'Machine learning engineer', 'Data scientist', 'Data analyst', 'Data engineer', 'Python developer'],
-    ['UX designer', 'UI designer', 'Product designer', 'Graphic designer', 'Art director', 'Photographer', 'Product manager'],
-    ['Product manager', 'Product owner', 'Project manager', 'Agile coach', 'Scrum master', 'Business analyst', 'Management consultant'],
+    [
+        'UX designer',
+        'UI designer',
+        'Product designer',
+        'Graphic designer',
+        'Art director',
+        'Photographer',
+        'Product manager'
+    ],
+    [
+        'Product manager',
+        'Product owner',
+        'Project manager',
+        'Agile coach',
+        'Scrum master',
+        'Business analyst',
+        'Management consultant'
+    ],
     ['Nurse', 'Midwife', 'Paramedic', 'Dentist', 'Dental nurse', 'Dental hygienist', 'Pharmacist', 'Veterinarian'],
     ['Psychologist', 'Social worker', 'Personal assistant', 'Care assistant', 'School counsellor', 'Youth leader'],
     ['Lecturer', 'Researcher', 'PhD student', 'Librarian', 'Teacher', 'Translator'],
-    ['Carpenter', 'Bricklayer', 'Roofer', 'Construction worker', 'Site manager', 'Painter', 'Civil engineer', 'Architect'],
+    [
+        'Carpenter',
+        'Bricklayer',
+        'Roofer',
+        'Construction worker',
+        'Site manager',
+        'Painter',
+        'Civil engineer',
+        'Architect'
+    ],
     ['Machine operator', 'CNC operator', 'Industrial worker', 'Assembler', 'Welder', 'Car mechanic', 'Mechanic'],
-    ['Mechanical engineer', 'Electrical engineer', 'Civil engineer', 'Chemical engineer', 'Production engineer', 'Automation engineer', 'Quality engineer', 'Process engineer'],
+    [
+        'Mechanical engineer',
+        'Electrical engineer',
+        'Civil engineer',
+        'Chemical engineer',
+        'Production engineer',
+        'Automation engineer',
+        'Quality engineer',
+        'Process engineer'
+    ],
     ['Truck driver', 'Bus driver', 'Taxi driver', 'Train driver', 'Pilot', 'Delivery driver', 'Purchaser'],
-    ['Accountant', 'Accounting assistant', 'Auditor', 'Financial controller', 'Financial analyst', 'Bank advisor', 'Economist', 'Lawyer', 'Recruiter'],
-    ['Sales', 'Sales assistant', 'Store manager', 'Telemarketer', 'Key account manager', 'Real estate agent', 'Marketing coordinator', 'Communications officer', 'Journalist'],
+    [
+        'Accountant',
+        'Accounting assistant',
+        'Auditor',
+        'Financial controller',
+        'Financial analyst',
+        'Bank advisor',
+        'Economist',
+        'Lawyer',
+        'Recruiter'
+    ],
+    [
+        'Sales',
+        'Sales assistant',
+        'Store manager',
+        'Telemarketer',
+        'Key account manager',
+        'Real estate agent',
+        'Marketing coordinator',
+        'Communications officer',
+        'Journalist'
+    ],
     ['Cleaner', 'Janitor', 'Security guard', 'Police officer', 'Firefighter', 'Hairdresser', 'Gardener', 'Farm worker']
 ];
 
@@ -529,7 +617,10 @@ export function suggest(picked: string[], groups: string[][]): string[] {
         [groups, 1]
     ] as const) {
         for (const group of list) {
-            if (group.some(t => wanted.has(t.toLowerCase()))) group.forEach(t => add(t, points));
+            if (group.some(t => wanted.has(t.toLowerCase())))
+                group.forEach(t => {
+                    add(t, points);
+                });
         }
     }
     // Words of your own are in no group, so titles that share one stand in

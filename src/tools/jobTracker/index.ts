@@ -415,7 +415,7 @@ export function initJobTracker(view: HTMLElement): void {
     if (profile.roles.length) void allTitles().then(draw);
     for (const [input, items, source] of [
         [roleInput, profile.roles, allTitles],
-        [placeInput, profile.cities, () => Promise.resolve(PLACES)]
+        [placeInput, profile.cities, (): Promise<string[]> => Promise.resolve(PLACES)]
     ] as const) {
         attachSuggest(input, source, value => {
             if (!items.some(i => i.toLowerCase() === value.toLowerCase())) items.push(value);
