@@ -115,14 +115,14 @@ function gameCard(game: Game): HTMLElement {
     const info = el('span', 'sbd-info', game.info.join(' · '));
     info.title = info.textContent;
     foot.append(info);
-    // Goals share the last line, so that every card is the same height until they are opened
-    if (game.goals?.length) {
-        const goals = el('details', 'sbd-info');
-        goals.append(
-            el('summary', undefined, `Goals (${game.goals.length})`),
-            ...game.goals.map(goal => el('div', undefined, goal))
+    // Folded details share the last line, so that every card is the same height until they are opened
+    if (game.details) {
+        const details = el('details', 'sbd-info');
+        details.append(
+            el('summary', undefined, game.details.label),
+            ...game.details.lines.map(line => el('div', undefined, line))
         );
-        foot.append(goals);
+        foot.append(details);
     }
     if (game.link) foot.append(external(game.link, 'sbd-link'));
     card.append(foot);
@@ -282,8 +282,8 @@ export function initScoreboard(view: HTMLElement): void {
             return box;
         }) as [HTMLElement, HTMLElement];
         const windows = el('div', 'sbd-windows');
-        // Dota's source only knows what has been played
-        if (league.sport !== 'dota') {
+        // Dota's source only knows what has been played, or is being played
+        if (league.sport !== 'dota' || coming.length) {
             windows.append(gameWindow('Live and coming up', coming, 'No matches are scheduled yet.'));
         }
         windows.append(gameWindow('Latest results', done, 'No results for this period.'));

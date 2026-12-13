@@ -27,6 +27,10 @@ export interface League {
     /** Leaguepedia page names that belong to it, as LIKE patterns, and how many days of them to ask for. */
     pages?: readonly string[];
     days?: number;
+    /** OpenLigaDB's short name for a football competition. */
+    liga?: string;
+    /** Its season, where that is not the running club season. */
+    season?: number;
 }
 
 const LOL_COLUMNS = ['W', 'L', 'Win %'];
@@ -54,6 +58,18 @@ const event = (id: string, name: string, page: string, about: string, watch = LO
     pages: [page],
     days: 400
 });
+
+function football(id: string, name: string, liga: string, url: string, about: string): League {
+    return {
+        id,
+        name,
+        about,
+        sport: 'football',
+        columns: ['P', 'W', 'D', 'L', '+/-', 'Pts'],
+        watch: { label: `${name} official site`, url },
+        liga
+    };
+}
 
 const LOL_LEAGUES: readonly League[] = [
     lol('LEC', 'Europe’s top league, started in 2013 as the EU LCS. 10 teams, and up to 562,000 viewers at once in spring 2026.'),
@@ -102,20 +118,36 @@ export const LEAGUES: readonly League[] = [
     ...LOL_LEAGUES,
     {
         id: 'dota-pro',
-        name: 'Pro matches',
-        about: 'The latest professional Dota 2 games from tournaments around the world.',
+        name: 'Latest',
+        about: 'The latest professional Dota 2 series, with tables counted from them. Dota’s biggest event is The International, held since 2011.',
         sport: 'dota',
-        columns: [],
+        columns: LOL_COLUMNS,
         watch: { label: 'Live Dota 2 on Twitch', url: 'https://www.twitch.tv/directory/category/dota-2' }
     },
     {
-        id: 'bl1',
-        name: 'Bundesliga',
-        about: 'Germany’s top football league since 1963. 18 clubs, and 41,562 fans at the average match in 2025/26.',
+        id: 'football-latest',
+        name: 'Latest',
+        about: 'Live, upcoming and finished matches from every competition here, two weeks each way.',
+        sport: 'football',
+        columns: [],
+        watch: { label: 'Football scores', url: 'https://www.bbc.com/sport/football/scores-fixtures' }
+    },
+    {
+        id: 'allsvenskan',
+        name: 'Allsvenskan',
+        about: 'Sweden’s top football league since 1924, with 16 clubs playing from spring to autumn. The free source only shows the top 5 and the latest rounds.',
         sport: 'football',
         columns: ['P', 'W', 'D', 'L', '+/-', 'Pts'],
-        watch: { label: 'Bundesliga match centre', url: 'https://www.bundesliga.com/en/bundesliga/matchday' }
+        watch: { label: 'Allsvenskan', url: 'https://allsvenskan.se' }
     },
+    football('pl', 'Premier League', 'pl', 'https://www.premierleague.com', 'England’s top league since 1992, with 20 clubs. The most watched football league in the world.'),
+    football('bl1', 'Bundesliga', 'bl1', 'https://www.bundesliga.com/en/bundesliga/matchday', 'Germany’s top football league since 1963. 18 clubs, and 41,562 fans at the average match in 2025/26.'),
+    football('bl2', '2. Bundesliga', 'bl2', 'https://www.bundesliga.com/en/2bundesliga', 'Germany’s second tier since 1974, with 18 clubs fighting for promotion.'),
+    football('ucl', 'Champions League', 'ucl', 'https://www.uefa.com/uefachampionsleague/', 'Europe’s biggest club tournament since 1955. 36 clubs share one league phase before the knockouts.'),
+    football('uel', 'Europa League', 'uel2026', 'https://www.uefa.com/uefaeuropaleague/', 'Europe’s second club tournament since 1971, with 36 clubs in its league phase.'),
+    // Knockouts and groups do not make one table
+    { ...football('dfb', 'DFB-Pokal', 'dfb', 'https://www.dfb.de', 'Germany’s knockout cup since 1935, open to 64 clubs from every level.'), columns: [] },
+    { ...football('wm', 'World Cup', 'wm26', 'https://www.fifa.com', 'Held since 1930. The 2026 edition in the USA, Canada and Mexico was the first with 48 nations and 104 matches.'), columns: [], season: 2026 },
     {
         id: 'mlb',
         name: 'MLB',
@@ -142,7 +174,8 @@ export interface Game {
     played: boolean;
     home: Side;
     away: Side;
-    goals?: string[] | undefined;
+    /** Folded away under the match: goal scorers, or a series' games. */
+    details?: { label: string; lines: string[] } | undefined;
     link?: Link | undefined;
 }
 
@@ -513,38 +546,117 @@ interface DotaMatch {
 
 const DOTA = 'https://api.opendota.com/api';
 
-/** Single maps that have been played; the score is kills. */
-async function dotaGames(): Promise<Game[]> {
+interface Series extends Game {
+    tournament: string;
+    logos: Array<[string, string | undefined]>;
+}
+
+/** The last few hundred games, a hundred at a time. */
+async function dotaMatches(): Promise<DotaMatch[]> {
+    const all: DotaMatch[] = [];
+    for (let page = 0; page < 3; page++) {
+        const before = all.at(-1)?.match_id;
+        try {
+            all.push(...(await getJson<DotaMatch[]>(`${DOTA}/proMatches${before ? `?less_than_match_id=${before}` : ''}`)));
+        } catch (error) {
+            if (!page) throw error;
+            break;
+        }
+    }
+    return all;
+}
+
+/** The source lists single games, so those of one series are put back together. */
+async function dotaSeries(): Promise<Series[]> {
     const [matches, teams] = await Promise.all([
-        getJson<DotaMatch[]>(`${DOTA}/proMatches`),
+        dotaMatches(),
         // Only the logos come from here, so the matches show without it
         getJson<Array<{ team_id?: number; logo_url?: string | null }>>(`${DOTA}/teams`).catch(() => [])
     ]);
     const logos = new Map(teams.map(t => [t.team_id, t.logo_url ?? undefined]));
-    return matches.flatMap((m): Game[] => {
-        if (!m.radiant_name || !m.dire_name || !m.start_time) return [];
-        const side = (name: string, id: number | undefined, kills: number | undefined, winner: boolean): Side => ({
-            name,
-            logo: logos.get(id),
-            score: String(kills ?? ''),
-            winner
-        });
-        return [
-            {
-                at: new Date(m.start_time * 1000),
-                state: 'post',
-                info: [m.league_name?.trim() ?? '', m.duration ? `${Math.round(m.duration / 60)} min` : ''].filter(
-                    Boolean
-                ),
-                played: true,
-                home: side(m.radiant_name, m.radiant_team_id, m.radiant_score, m.radiant_win === true),
-                away: side(m.dire_name, m.dire_team_id, m.dire_score, m.radiant_win === false),
-                link: m.match_id
-                    ? { label: 'Match stats', url: `https://www.opendota.com/matches/${m.match_id}` }
-                    : undefined
-            }
+    const series = new Map<number, DotaMatch[]>();
+    for (const m of matches) {
+        if (!m.radiant_name || !m.dire_name || !m.start_time) continue;
+        const id = m.series_id || m.match_id || 0;
+        series.set(id, [...(series.get(id) ?? []), m]);
+    }
+    return [...series.values()].map(games => {
+        games.sort((a, b) => (a.start_time ?? 0) - (b.start_time ?? 0));
+        const first = games[0] as DotaMatch;
+        const last = games.at(-1) as DotaMatch;
+        const names = [first.radiant_name as string, first.dire_name as string] as const;
+        const winnerOf = (m: DotaMatch): string | undefined => (m.radiant_win ? m.radiant_name : m.dire_name);
+        const wins = names.map(name => games.filter(m => winnerOf(m) === name).length) as [number, number];
+        // 0 is a single game, 1 is best of three, 2 is best of five
+        const bestOf = first.series_type === 2 ? 5 : first.series_type === 1 ? 3 : 1;
+        const decided = Math.max(...wins) > bestOf / 2;
+        // Undecided and recent means the next game is still to come
+        const open = !decided && Date.now() / 1000 - (last.start_time ?? 0) < 3 * 3600;
+        const sideLogos: Array<[string, string | undefined]> = [
+            [names[0], logos.get(first.radiant_team_id)],
+            [names[1], logos.get(first.dire_team_id)]
         ];
+        const side = (i: 0 | 1): Side => ({
+            name: names[i],
+            logo: sideLogos[i]?.[1],
+            score: String(wins[i]),
+            winner: !open && wins[i] > wins[i === 0 ? 1 : 0]
+        });
+        const tournament = first.league_name?.trim() || 'Other games';
+        return {
+            tournament,
+            logos: sideLogos,
+            at: new Date((first.start_time ?? 0) * 1000),
+            state: open ? 'in' : 'post',
+            info: [tournament, `Best of ${bestOf}`],
+            played: true,
+            home: side(0),
+            away: side(1),
+            details: {
+                label: `Games (${games.length})`,
+                lines: games.map(
+                    (m, i) =>
+                        `${i + 1}. ${winnerOf(m)} won, kills ${m.radiant_score ?? '?'}–${m.dire_score ?? '?'}, ${Math.round((m.duration ?? 0) / 60)} min`
+                )
+            },
+            link: last.match_id
+                ? { label: 'Match stats', url: `https://www.opendota.com/matches/${last.match_id}` }
+                : undefined
+        };
     });
+}
+
+/** Tables for the three tournaments with the most recent series. */
+async function dotaTables(): Promise<Table[]> {
+    const all = (await dotaSeries()).filter(g => g.state === 'post');
+    const tournaments = new Map<string, Series[]>();
+    for (const g of all) tournaments.set(g.tournament, [...(tournaments.get(g.tournament) ?? []), g]);
+    return [...tournaments]
+        .sort(([, a], [, b]) => b.length - a.length)
+        .slice(0, 3)
+        .map(([name, games], i) => {
+            const logos = new Map(games.flatMap(g => g.logos));
+            const latest = Math.max(...games.map(g => +g.at));
+            const rows = [...logos.keys()]
+                .map(team => {
+                    const own = games.filter(g => g.home.name === team || g.away.name === team);
+                    const wins = own.filter(g => (g.home.name === team ? g.home : g.away).winner).length;
+                    return { team, wins, losses: own.length - wins };
+                })
+                .sort((a, b) => b.wins - a.wins || a.losses - b.losses)
+                .map(({ team, wins, losses }) => ({
+                    name: team,
+                    logo: logos.get(team),
+                    values: [String(wins), String(losses), `${Math.round((wins / (wins + losses)) * 100)}%`],
+                    form: formOf(games, team)
+                }));
+            return {
+                name,
+                rows,
+                minor: i > 0,
+                facts: [`Recent series only, last on ${dateText.format(latest)}`]
+            };
+        });
 }
 
 // ---- Bundesliga: OpenLigaDB ----
@@ -574,8 +686,11 @@ interface LigaMatch {
     }>;
 }
 
+/** Logos come as plain http from some contributors. */
+const secure = (url: string | undefined): string | undefined => url?.replace(/^http:/, 'https:');
+
 async function ligaGames(league: League): Promise<Game[]> {
-    const matches = await getJson<LigaMatch[]>(`${LIGA}/getmatchdata/bl1/${season()}`);
+    const matches = await getJson<LigaMatch[]>(`${LIGA}/getmatchdata/${league.liga}/${league.season ?? season()}`);
     return matches.flatMap((m): Game[] => {
         const at = new Date(m.matchDateTimeUTC ?? '');
         const home = m.team1?.teamName;
@@ -590,7 +705,7 @@ async function ligaGames(league: League): Promise<Game[]> {
         const b = state === 'pre' ? undefined : result?.pointsTeam2;
         const side = (name: string, team: LigaTeam | undefined, own?: number, other?: number): Side => ({
             name,
-            logo: team?.teamIconUrl,
+            logo: secure(team?.teamIconUrl),
             score: own === undefined ? '' : String(own),
             winner: done && own !== undefined && other !== undefined && own > other
         });
@@ -602,15 +717,18 @@ async function ligaGames(league: League): Promise<Game[]> {
                 played: a !== undefined && b !== undefined,
                 home: side(home, m.team1, a, b),
                 away: side(away, m.team2, b, a),
-                goals: (m.goals ?? []).flatMap(g =>
-                    g.goalGetterName
-                        ? [`${g.matchMinute ?? '?'}' ${g.goalGetterName} (${g.scoreTeam1}–${g.scoreTeam2})`]
-                        : []
-                ),
+                details: goalList(m),
                 link: done ? undefined : league.watch
             }
         ];
     });
+}
+
+function goalList(m: LigaMatch): Game['details'] {
+    const lines = (m.goals ?? []).flatMap(g =>
+        g.goalGetterName ? [`${g.matchMinute ?? '?'}' ${g.goalGetterName} (${g.scoreTeam1}–${g.scoreTeam2})`] : []
+    );
+    return lines.length ? { label: `Goals (${lines.length})`, lines } : undefined;
 }
 
 interface LigaRow extends LigaTeam {
@@ -624,16 +742,130 @@ interface LigaRow extends LigaTeam {
 
 async function ligaTable(league: League): Promise<Table[]> {
     const [teams, games] = await Promise.all([
-        getJson<LigaRow[]>(`${LIGA}/getbltable/bl1/${season()}`),
+        getJson<LigaRow[]>(`${LIGA}/getbltable/${league.liga}/${league.season ?? season()}`),
         ligaGames(league)
     ]);
     const rows = teams.map(t => ({
         name: t.teamName ?? '?',
-        logo: t.teamIconUrl,
+        logo: secure(t.teamIconUrl),
         values: [t.matches, t.won, t.draw, t.lost, t.goalDiff, t.points].map(v => String(v ?? '-')),
         form: formOf(games, t.teamName ?? '')
     }));
     return rows.length ? [{ name: league.name, rows }] : [];
+}
+
+// ---- Allsvenskan: TheSportsDB ----
+
+/** The public key for free use; its answers are cut short. */
+const SPORTSDB = 'https://www.thesportsdb.com/api/v1/json/123';
+const ALLSVENSKAN = 4347;
+
+interface SdbEvent {
+    idEvent?: string;
+    strTimestamp?: string;
+    strStatus?: string;
+    strVenue?: string;
+    intRound?: string;
+    strHomeTeam?: string;
+    strAwayTeam?: string;
+    strHomeTeamBadge?: string;
+    strAwayTeamBadge?: string;
+    intHomeScore?: string | null;
+    intAwayScore?: string | null;
+}
+
+interface SdbRow {
+    strTeam?: string;
+    strBadge?: string;
+    intPlayed?: string;
+    intWin?: string;
+    intDraw?: string;
+    intLoss?: string;
+    intGoalDifference?: string;
+    intPoints?: string;
+}
+
+/** The season follows the calendar year; early in the year the last one is still the latest. */
+async function sdbStandings(): Promise<{ year: number; table: SdbRow[] }> {
+    const now = new Date().getFullYear();
+    for (const year of [now, now - 1]) {
+        const { table } = await getJson<{ table?: SdbRow[] | null }>(
+            `${SPORTSDB}/lookuptable.php?l=${ALLSVENSKAN}&s=${year}`
+        );
+        if (table?.length) return { year, table };
+    }
+    return { year: now, table: [] };
+}
+
+/** The latest three rounds, plus whatever was played or is next, such as the play-off. */
+async function sdbGames(league: League): Promise<Game[]> {
+    const { year, table } = await sdbStandings();
+    const round = Number(table[0]?.intPlayed) || 1;
+    const paths = [
+        ...[round, round - 1, round - 2]
+            .filter(r => r > 0)
+            .map(r => `eventsround.php?id=${ALLSVENSKAN}&r=${r}&s=${year}`),
+        `eventspastleague.php?id=${ALLSVENSKAN}`,
+        `eventsnextleague.php?id=${ALLSVENSKAN}`
+    ];
+    const answers = await Promise.all(
+        paths.map(path => getJson<{ events?: SdbEvent[] | null }>(`${SPORTSDB}/${path}`))
+    );
+    const events = new Map(answers.flatMap(a => a.events ?? []).map(e => [e.idEvent, e]));
+    return [...events.values()].flatMap((e): Game[] => {
+        const at = new Date(`${e.strTimestamp ?? ''}Z`);
+        const home = e.strHomeTeam;
+        const away = e.strAwayTeam;
+        if (!home || !away || Number.isNaN(at.getTime())) return [];
+        const a = e.intHomeScore;
+        const b = e.intAwayScore;
+        const played = a != null && b != null;
+        const age = Date.now() - at.getTime();
+        const state = age < 0 ? 'pre' : age < 2 * 3_600_000 ? 'in' : 'post';
+        const side = (name: string, logo: string | undefined, own: string, other: string): Side => ({
+            name,
+            logo,
+            score: own,
+            winner: state === 'post' && Number(own) > Number(other)
+        });
+        return [
+            {
+                at,
+                state,
+                info: [Number(e.intRound) ? `Round ${e.intRound}` : '', e.strVenue ?? ''].filter(Boolean),
+                played,
+                home: side(home, e.strHomeTeamBadge, a ?? '', b ?? ''),
+                away: side(away, e.strAwayTeamBadge, b ?? '', a ?? ''),
+                link: state === 'post' ? undefined : league.watch
+            }
+        ];
+    });
+}
+
+async function sdbTable(league: League): Promise<Table[]> {
+    const [{ year, table }, games] = await Promise.all([sdbStandings(), sdbGames(league)]);
+    const rows = table.map(t => ({
+        name: t.strTeam ?? '?',
+        logo: t.strBadge,
+        values: [t.intPlayed, t.intWin, t.intDraw, t.intLoss, t.intGoalDifference, t.intPoints].map(v => v ?? '-'),
+        form: formOf(games, t.strTeam ?? '')
+    }));
+    return rows.length ? [{ name: `${league.name} ${year}, top ${rows.length}`, rows }] : [];
+}
+
+/** Every football competition, two weeks each way, each match named after its own. */
+async function footballLatest(): Promise<Game[]> {
+    const leagues = LEAGUES.filter(l => l.liga || l.id === 'allsvenskan');
+    const answers = await Promise.allSettled(
+        leagues.map(async league => {
+            const games = await (league.liga ? ligaGames(league) : sdbGames(league));
+            return games
+                .filter(g => Math.abs(+g.at - Date.now()) < 14 * 86_400_000)
+                .map(g => ({ ...g, info: [league.name, ...g.info] }));
+        })
+    );
+    if (answers.every(a => a.status === 'rejected')) throw new Error('No football source answered');
+    return answers.flatMap(a => (a.status === 'fulfilled' ? a.value : []));
 }
 
 // ---- Baseball: MLB Stats API ----
@@ -739,14 +971,16 @@ export function fetchGames(league: League): Promise<Game[]> {
             return matches.flatMap(m => lolGame(m, league, logos) ?? []);
         });
     }
-    if (league.sport === 'dota') return dotaGames();
-    if (league.sport === 'football') return ligaGames(league);
+    if (league.sport === 'dota') return dotaSeries();
+    if (league.id === 'football-latest') return footballLatest();
+    if (league.sport === 'football') return league.liga ? ligaGames(league) : sdbGames(league);
     return mlbGames();
 }
 
 export function fetchStandings(league: League): Promise<Table[]> {
     if (!league.columns.length) return Promise.resolve([]);
     if (league.sport === 'lol') return lolTable(league);
-    if (league.sport === 'football') return ligaTable(league);
+    if (league.sport === 'dota') return dotaTables();
+    if (league.sport === 'football') return league.liga ? ligaTable(league) : sdbTable(league);
     return mlbTable();
 }
