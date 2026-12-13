@@ -4,23 +4,28 @@
             <h1>Workout Planner</h1>
             <p class="tool-sub">
                 Say what equipment you have and how often you train. You get a weekly plan and the best exercises for
-                each muscle, with the reason. Your choices stay in your browser.
+                each muscle, with the reason, and a stretching guide for your goal. Your choices stay in your browser.
             </p>
         </div>
+        <div class="tool-tabs" id="wp-modes"></div>
     </div>
 
-    <section class="card wp-card" id="wp-setup" aria-label="Your setup"></section>
+    <div class="wp-mode" id="wp-strength">
+        <section class="card wp-card" id="wp-setup" aria-label="Your setup"></section>
 
-    <section class="card wp-card" aria-label="Your week">
-        <div class="wp-card" id="wp-plan"></div>
-        <button type="button" class="btn-action-pill" id="wp-copy">Copy plan</button>
-    </section>
+        <section class="card wp-card" aria-label="Your week">
+            <div class="wp-card" id="wp-plan"></div>
+            <button type="button" class="btn-action-pill" id="wp-copy">Copy plan</button>
+        </section>
 
-    <section class="card wp-card" aria-label="Exercise tier lists">
-        <h2>Best exercises per muscle</h2>
-        <p class="wp-note">S+ beat the alternative in a study, C is a fallback. Dimmed ones need equipment you lack.</p>
-        <div id="wp-tiers"></div>
-    </section>
+        <section class="card wp-card" aria-label="Exercise tier lists">
+            <h2>Best exercises per muscle</h2>
+            <p class="wp-note">S+ beat the alternative in a study, C is a fallback. Dimmed ones need equipment you lack.</p>
+            <div id="wp-tiers"></div>
+        </section>
 
-    <section class="card wp-guide" aria-label="How to train" id="wp-guide"></section>
+        <section class="card wp-guide" aria-label="How to train" id="wp-guide"></section>
+    </div>
+
+    <div class="wp-mode" id="wp-stretch" hidden></div>
 </div>

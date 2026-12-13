@@ -3,7 +3,7 @@ import { readList, readRecord, writeJson } from '../../core/storage';
 import { ANATOMY, EQUIPMENT, MUSCLES, PRESETS, type Equipment, type Exercise, type Muscle } from './data';
 import { GUIDE } from './guide';
 import { GROUPS, HINGE_BACK, LOWER_BACK, headRatings, rate, verdict, type Group } from './heads';
-import { TIPS, photosOf, videoOf } from './media';
+import { TIPS, photos, preloadPhotos, videoOf } from './media';
 import {
     DAYS,
     GOALS,
@@ -21,10 +21,13 @@ import {
     type Plan,
     type Profile
 } from './plan';
+import { STRETCH_GOALS, afterSession, renderStretching, type StretchGoal } from './stretch';
 import template from './workoutPlannerView.html?raw';
 import './workoutPlanner.css';
 
 const STORAGE_KEY = 'everything:workout-planner:v1';
+const VIEW_KEY = 'everything:workout-planner:view:v1';
+const MODES = { strength: 'Strength', stretching: 'Stretching' } as const;
 /** Exercises traded for their "Or instead", kept apart from the profile as they change no plan. */
 const SWAPS_KEY = 'everything:workout-planner:swaps:v1';
 /** Muscles given an exercise on request. */
@@ -116,13 +119,6 @@ const BLOCKS: [string, Muscle[]][] = [
 
 const blocksIn = (order: Profile['order']): typeof BLOCKS =>
     order === 'az' ? [...BLOCKS].sort(([a], [b]) => a.localeCompare(b)) : BLOCKS;
-
-const photos = (name: string): string => {
-    const found = photosOf(name);
-    return found.length
-        ? `<div class="wp-photos">${found.map(src => `<img src="${src}" alt="" loading="lazy" width="240" height="160" />`).join('')}</div>`
-        : '';
-};
 
 const tierMark = (tier: string): string => `<b class="wp-tier is-${tier.replace('+', 'plus').toLowerCase()}">${tier}</b>`;
 
@@ -289,8 +285,9 @@ function planDay(plan: Plan, d: Day, p: Profile): string {
             ${covered.map(m => coveredNote(plan, d, m, p)).join('')}</section>`;
         })
         .join('');
+    const stretches = afterSession(sorted(d.lines, p.order).map(l => l.muscle));
     const times = d.times > 1 ? `do this ${String(d.times)}× a week · ` : '';
-    return `<div><h3>${d.name} <small>${times}about ${String(d.minutes)} min</small></h3><div class="wp-blocks">${blocks}</div></div>`;
+    return `<div><h3>${d.name} <small>${times}about ${String(d.minutes)} min</small></h3><div class="wp-blocks">${blocks}</div>${stretches}</div>`;
 }
 
 function renderPlan(plan: Plan, p: Profile, picked: number): string {
@@ -428,6 +425,10 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     const open = new Set<string>();
     /** The head shown in each muscle group; 0 is all of them. */
     const tabs = new Map<string, number>();
+    const saved = readRecord(VIEW_KEY);
+    let mode: keyof typeof MODES = saved['mode'] === 'stretching' ? 'stretching' : 'strength';
+    let stretchGoal: StretchGoal =
+        typeof saved['goal'] === 'string' && saved['goal'] in STRETCH_GOALS ? (saved['goal'] as StretchGoal) : 'general';
     /** The training day on screen. */
     let weekday = 0;
     const setup = req('#wp-setup', view);
@@ -435,6 +436,19 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     const tiers = req('#wp-tiers', view);
     req('#wp-guide', view).innerHTML = GUIDE;
     let plan = buildPlan(profile, extras, swapped);
+
+    function showMode(): void {
+        req('#wp-modes', view).innerHTML = Object.entries(MODES)
+            .map(
+                ([id, label]) =>
+                    `<button type="button" class="${id === mode ? 'active' : ''}" data-wp="mode:${id}" aria-pressed="${String(id === mode)}">${label}</button>`
+            )
+            .join('');
+        req('#wp-strength', view).hidden = mode !== 'strength';
+        const stretching = req('#wp-stretch', view);
+        stretching.hidden = mode !== 'stretching';
+        stretching.innerHTML = mode === 'stretching' ? renderStretching(stretchGoal) : '';
+    }
 
     function render(): void {
         plan = buildPlan(profile, extras, swapped);
@@ -468,6 +482,14 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         const [kind, value = ''] = (target.dataset['wp'] ?? '').split(':');
         const flip = <T>(list: T[], item: T): T[] =>
             list.includes(item) ? list.filter(x => x !== item) : [...list, item];
+        if (kind === 'mode' || kind === 'stretchgoal') {
+            if (kind === 'mode') mode = value === 'stretching' ? 'stretching' : 'strength';
+            else stretchGoal = value as StretchGoal;
+            writeJson(VIEW_KEY, { mode, goal: stretchGoal });
+            showMode();
+            view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
+            return;
+        }
         if (kind === 'tab') {
             const [group = '', index] = value.split('/');
             tabs.set(group, Number(index));
@@ -513,4 +535,6 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     });
 
     render();
+    showMode();
+    preloadPhotos();
 }

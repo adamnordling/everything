@@ -104,13 +104,83 @@ const PHOTOS: Record<string, string> = {
     'Side plank': 'Side_Bridge',
     'Pallof press': 'Pallof_Press',
     'Stomach vacuum': 'Stomach_Vacuum',
-    'Dead bug': 'Dead_Bug'
+    'Dead bug': 'Dead_Bug',
+    'Kneeling hip flexor stretch': 'Kneeling_Hip_Flexor',
+    'Quad stretch on all fours': 'All_Fours_Quad_Stretch',
+    'Side-lying quad stretch': 'On_Your_Side_Quad_Stretch',
+    'Standing hamstring and calf stretch': 'Standing_Hamstring_and_Calf_Stretch',
+    'Lying hamstring stretch': 'Lying_Hamstring',
+    'Seated hamstring stretch': 'Seated_Floor_Hamstring_Stretch',
+    'Straddle stretch': 'The_Straddle',
+    'Butterfly stretch': 'Butterfly',
+    'Wall calf stretch': 'Calf_Stretch_Hands_Against_Wall',
+    'Soleus stretch': 'Standing_Soleus_And_Achilles_Stretch',
+    'Ankle-on-knee glute stretch': 'Ankle_On_The_Knee',
+    'Knee across the body': 'Knee_Across_The_Body',
+    'Child’s pose': 'Childs_Pose',
+    'Cat stretch': 'Cat_Stretch',
+    'Overhead lat stretch': 'Overhead_Lat',
+    'Chest and shoulder stretch': 'Chest_And_Front_Of_Shoulder_Stretch',
+    'Cross-body shoulder stretch': 'Shoulder_Stretch',
+    'Overhead triceps stretch': 'Overhead_Triceps',
+    'Upper back stretch': 'Upper_Back_Stretch',
+    'Side neck stretch': 'Side_Neck_Stretch',
+    'Forearm stretch': 'Kneeling_Forearm_Stretch',
+    'World’s greatest stretch': 'Worlds_Greatest_Stretch',
+    Inchworm: 'Inchworm',
+    'Arm circles': 'Arm_Circles',
+    'Front leg swings': 'Front_Leg_Raises',
+    'Side leg swings': 'Side_Leg_Raises'
 };
+
+const CACHE = 'everything-workout-photos-v1';
+/** Photos already held in memory, by their address. */
+const held = new Map<string, string>();
+let loading: Promise<void> | undefined;
+
+const addresses = (id: string): string[] => [`${BASE}/${id}/0.jpg`, `${BASE}/${id}/1.jpg`];
 
 export const photosOf = (name: string): string[] => {
     const id = PHOTOS[name];
-    return id ? [`${BASE}/${id}/0.jpg`, `${BASE}/${id}/1.jpg`] : [];
+    return id ? addresses(id).map(url => held.get(url) ?? url) : [];
 };
+
+/** The two positions of an exercise, one on top of the other; the style sheet flips between them. */
+export const photos = (name: string): string => {
+    const found = photosOf(name);
+    return found.length
+        ? `<div class="wp-photos">${found.map(src => `<img src="${src}" alt="" loading="lazy" width="240" height="160" />`).join('')}</div>`
+        : '';
+};
+
+async function keep(store: Cache | undefined, url: string): Promise<void> {
+    let answer = await store?.match(url);
+    if (!answer) {
+        answer = await fetch(url);
+        if (!answer.ok) return;
+        await store?.put(url, answer.clone()).catch(() => undefined);
+    }
+    held.set(url, URL.createObjectURL(await answer.blob()));
+}
+
+async function loadAll(): Promise<void> {
+    // No storage, as in some private windows: the photos are then only held for this visit
+    const store = await caches.open(CACHE).catch(() => undefined);
+    const queue = [...new Set(Object.values(PHOTOS).flatMap(addresses))];
+    // A few at a time, so the ones on screen are not left waiting behind the rest
+    const worker = async (): Promise<void> => {
+        for (let url = queue.shift(); url; url = queue.shift()) {
+            await keep(store, url).catch(() => undefined);
+        }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+}
+
+/** Fetches every photo once and keeps it, so later visits show them at once. Not done when saving data. */
+export function preloadPhotos(): void {
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (!connection?.saveData) loading ??= loadAll();
+}
 
 export const videoOf = (name: string): string =>
     `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} proper form`)}`;

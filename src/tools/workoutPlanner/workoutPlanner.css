@@ -1,4 +1,16 @@
 @layer tools {
+    .wp-mode:not([hidden]) {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .wp-after summary {
+        cursor: pointer;
+        color: var(--accent-sky);
+        font-size: 0.82rem;
+    }
+
     .wp-card {
         display: flex;
         flex-direction: column;

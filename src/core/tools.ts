@@ -322,9 +322,9 @@ export const TOOLS = [
         id: 'workout-planner',
         name: 'Workout Planner',
         group: 'Everyday tools',
-        keywords: 'gym training exercise muscle strength hypertrophy dumbbell barbell bodyweight split tier list',
+        keywords: 'gym training exercise muscle strength hypertrophy dumbbell barbell bodyweight split tier list stretching flexibility splits mobility posture warm-up',
         summary:
-            'A weekly training plan built from the equipment you have, your goal and your days, with a tier list of exercises for every muscle and why each ranks where it does.',
+            'A weekly training plan built from the equipment you have, your goal and your days, with a tier list of exercises for every muscle and why each ranks where it does, and a stretching guide for your goal.',
         feature: 'workout plan generator with exercise tier lists',
         style: 'round',
         icon: '<line x1="6" y1="12" x2="18" y2="12"></line><rect x="3" y="7" width="3" height="10" rx="1"></rect><rect x="18" y="7" width="3" height="10" rx="1"></rect>'
