@@ -48,6 +48,10 @@ export interface Line {
     rest: string;
     /** The next best choice, for variety or a busy station. */
     swap: Exercise | undefined;
+    /** Remembers that the two were traded, under the name of the one first planned. */
+    key: string;
+    /** Added by the routine for a part its main exercise does not train well. */
+    helper: boolean;
     /** For an exercise added on request: the name it was asked for by, which also removes it. */
     extra: string | undefined;
 }
@@ -160,22 +164,31 @@ function mostEven(muscle: Muscle, options: Exercise[]): Exercise | undefined {
         .reduce((best, e) => (score(e) > score(best) ? e : best), top);
 }
 
-/** Exercises that train some head better than those already done, each with the heads it improves. */
-export function additions(muscle: Muscle, done: Exercise[], pool: Exercise[]): { exercise: Exercise; heads: string[] }[] {
-    const score = (e: Exercise, i: number): number => headRatings(muscle, e)[i]?.score ?? 0;
-    const found = new Map<Exercise, string[]>();
-    const [first] = done;
-    (first ? headRatings(muscle, first) : []).forEach((head, i) => {
-        let top = Math.max(...done.map(e => score(e, i)));
-        let best: Exercise | undefined;
-        for (const e of pool) {
-            if (score(e, i) <= top) continue;
-            top = score(e, i);
-            best = e;
-        }
-        if (best) found.set(best, [...(found.get(best) ?? []), head.name.toLowerCase()]);
+/** An exercise no other beats on any head, when the muscle has several and one such exists. */
+function superior(muscle: Muscle, options: Exercise[]): Exercise | undefined {
+    const scores = (e: Exercise): number[] => headRatings(muscle, e).map(head => head.score);
+    const all = options.map(scores);
+    return options.find(e => {
+        const own = scores(e);
+        return own.length > 0 && all.every(other => other.every((score, i) => score <= (own[i] ?? 0)));
     });
-    return [...found].map(([exercise, heads]) => ({ exercise, heads }));
+}
+
+/** Good on every part: at least 'A' on each head, or a muscle with no separate heads. */
+export const allRound = (muscle: Muscle, e: Exercise): boolean => headRatings(muscle, e).every(head => head.score >= 3);
+
+/** For each head `main` does not train well, the best exercise there is for it. */
+function missing(muscle: Muscle, main: Exercise, pool: Exercise[]): Exercise[] {
+    const scores = (e: Exercise): number[] => headRatings(muscle, e).map(head => head.score);
+    const total = (e: Exercise): number => scores(e).reduce((a, b) => a + b, 0);
+    const score = (e: Exercise, i: number): number => scores(e)[i] ?? 0;
+    const found: Exercise[] = [];
+    scores(main).forEach((own, i) => {
+        if (own >= 3 || found.some(e => score(e, i) >= 3)) return;
+        const best = pool.reduce((a, b) => (score(b, i) - score(a, i) || total(b) - total(a)) > 0 ? b : a, main);
+        if (score(best, i) > own && !found.includes(best)) found.push(best);
+    });
+    return found;
 }
 
 /** Held for time, not repeated. */
@@ -192,17 +205,24 @@ export function prescription(exercise: Exercise, goal: Profile['goal']): Pick<Li
     return { reps, rest: heavy ? '3–5 min' : exercise.compound ? '2–3 min' : '1–2 min' };
 }
 
-/** `extras` names the "session/muscle" pairs that get an exercise although other lifts cover them. */
-export function buildPlan(profile: Profile, extras: ReadonlySet<string> = new Set()): Plan {
+/**
+ * `extras` names the "session/muscle" pairs that get an exercise although other lifts cover them, `swapped` the
+ * planned exercises traded for their alternative.
+ */
+export function buildPlan(
+    profile: Profile,
+    extras: ReadonlySet<string> = new Set(),
+    swapped: ReadonlySet<string> = new Set()
+): Plan {
     const days = profile.days === 'auto' ? RECOMMENDED_DAYS[profile.level] : profile.days;
     const chosen: string[] = [];
     if (profile.days === 'auto') {
         chosen.push(`${String(days)} days, a good fit with ${LEVELS[profile.level].toLowerCase()} of training.`);
     }
-    let plan = schedule({ ...profile, days, volume: profile.volume === 'auto' ? 'standard' : profile.volume }, extras);
+    let plan = schedule({ ...profile, days, volume: profile.volume === 'auto' ? 'standard' : profile.volume }, extras, swapped);
     if (profile.volume === 'auto') {
         const long = plan.days.some(d => d.minutes > LONG_MINUTES);
-        if (long) plan = schedule({ ...profile, days, volume: 'low' }, extras);
+        if (long) plan = schedule({ ...profile, days, volume: 'low' }, extras, swapped);
         chosen.push(
             long
                 ? `1–2 sets to failure, because full sets would run past ${String(LONG_MINUTES)} minutes.`
@@ -212,7 +232,7 @@ export function buildPlan(profile: Profile, extras: ReadonlySet<string> = new Se
     return { ...plan, chosen };
 }
 
-function schedule(profile: Settled, extras: ReadonlySet<string>): Plan {
+function schedule(profile: Settled, extras: ReadonlySet<string>, swapped: ReadonlySet<string>): Plan {
     const split = week(profile);
     // A session that repeats is planned once, so identical days are not listed twice
     const sessions = [...new Map(split).entries()].map(([name, muscles]) => ({
@@ -256,21 +276,35 @@ function schedule(profile: Settled, extras: ReadonlySet<string>): Plan {
             const sets = low
                 ? Math.min(2, Math.max(1, Math.round(need * 0.6)))
                 : Math.min(4, Math.max(2, Math.round(need)));
-            const put = (e: Exercise, count: number, swap: Exercise | undefined, extra: string | undefined): void => {
+            const others = options.filter(e => e !== exercise);
+            const best = superior(muscle, options);
+            // An all-round exercise is only traded for another; else preferably not for one added beside it
+            const alternatives = allRound(muscle, exercise)
+                ? others.filter(e => allRound(muscle, e))
+                : others.filter(e => !missing(muscle, exercise, others).includes(e));
+            const second = best ? (best === exercise ? undefined : best) : alternatives[0];
+            const swapKey = `${name}/${exercise.name}`;
+            const traded = second !== undefined && swapped.has(swapKey);
+            const main = traded ? second : exercise;
+            const swap = traded ? exercise : second;
+            const helpers = spare ? [] : missing(muscle, main, options);
+            const put = (e: Exercise, count: number, extra: string | undefined, helper: boolean): void => {
                 add(muscle, count * times);
                 e.also.forEach(m => {
                     add(m, (count * times) / 2);
                 });
-                lines.push({ muscle, exercise: e, sets: count, ...prescription(e, profile.goal), swap, extra });
+                const alternative = e === main ? swap : undefined;
+                const dose = prescription(e, profile.goal);
+                lines.push({ muscle, exercise: e, sets: count, ...dose, swap: alternative, key: swapKey, helper, extra });
             };
             const key = `${name}/${muscle}`;
-            const others = options.filter(e => e !== exercise);
-            // The one shown beside it is an alternative, so preferably not one offered as an addition too
-            const suggested = additions(muscle, [exercise], others).map(a => a.exercise);
-            put(exercise, sets, others.find(e => !suggested.includes(e)) ?? others[0], spare ? key : undefined);
+            const few = low ? 1 : 2;
+            // Helpers share the muscle's sets with the main exercise
+            put(main, Math.max(few, sets - helpers.length * few), spare ? key : undefined, false);
+            for (const helper of helpers) put(helper, few, undefined, true);
             for (const added of options) {
-                if (added !== exercise && extras.has(`${key}+${added.name}`)) {
-                    put(added, low ? 1 : 2, undefined, `${key}+${added.name}`);
+                if (added !== main && !helpers.includes(added) && extras.has(`${key}+${added.name}`)) {
+                    put(added, few, `${key}+${added.name}`, false);
                 }
             }
         }

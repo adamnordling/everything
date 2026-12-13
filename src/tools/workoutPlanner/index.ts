@@ -11,7 +11,7 @@ import {
     ORDERS,
     STYLES,
     VOLUMES,
-    additions,
+    allRound,
     buildPlan,
     canDo,
     prescription,
@@ -126,15 +126,6 @@ const photos = (name: string): string => {
 
 const tierMark = (tier: string): string => `<b class="wp-tier is-${tier.replace('+', 'plus').toLowerCase()}">${tier}</b>`;
 
-/** How a routine line is told apart when remembering that it was swapped. */
-const swapKey = (day: Day, l: Line): string => `${day.name}/${l.exercise.name}`;
-
-/** The line as it is to be done: the planned exercise, or the one traded in for it. */
-function chosen(day: Day, l: Line, goal: Profile['goal'], swapped: Set<string>): Line {
-    if (!l.swap || !swapped.has(swapKey(day, l))) return l;
-    return { ...l, ...prescription(l.swap, goal), exercise: l.swap, swap: l.exercise };
-}
-
 /** Head ratings as dots out of five. */
 const DOTS: Record<string, number> = { 'S+': 5, S: 5, A: 4, B: 3, C: 2 };
 
@@ -199,41 +190,80 @@ const offered = (l: Parameters<typeof facts>[0], action: string, hint: string): 
     `<button type="button" class="wp-pick is-off" data-wp="${esc(action)}">${photos(l.exercise.name)}<span class="wp-info">${facts(l)}
         <span class="wp-hint">${hint}</span></span></button>`;
 
-/** A muscle's exercise beside its alternative, and under them what would add to it. */
-function muscleRows(plan: Plan, day: Day, line: Line, p: Profile, swapped: Set<string>): string {
-    const current = chosen(day, line, p.goal, swapped);
-    const isSwapped = current !== line;
-    const key = swapKey(day, line);
-    // Both keep their side, so nothing jumps when one is pressed
-    const pair = [line.exercise, line.swap].map((exercise, i) => {
-        if (!exercise) return '';
-        const shown = { ...line, ...prescription(exercise, p.goal), exercise };
-        return (i === 1) === isSwapped
-            ? picked(shown, line.extra)
-            : offered(shown, `swap:${key}`, 'Press to do this instead');
-    });
-    const extras = day.lines.filter(l => l.muscle === line.muscle && l.extra?.includes('+'));
-    const used = [line.exercise, line.swap, ...extras.map(l => l.exercise)];
-    const pool = ranked(line.muscle, p.equipment).filter(e => canDo(e, p.equipment) && !used.includes(e));
-    const done = [current, ...extras].map(l => l.exercise);
-    const more = [
-        ...extras.map(l => picked(l, l.extra)),
-        ...additions(line.muscle, done, pool).map(({ exercise, heads }) =>
-            offered(
-                { muscle: line.muscle, exercise, sets: plan.low ? 1 : 2, ...prescription(exercise, p.goal) },
-                `extra:${day.name}/${line.muscle}+${exercise.name}`,
-                `Press to add it, for more ${heads.join(' and ')}`
-            )
+/**
+ * A muscle with its routine on the left and alternatives on the right. An all-round exercise gets a row for the whole
+ * muscle and its parts are optional; otherwise each part's row starts with what the routine does for it.
+ */
+function muscleRows(plan: Plan, day: Day, line: Line, p: Profile): string {
+    const { muscle } = line;
+    const pool = ranked(muscle, p.equipment).filter(e => canDo(e, p.equipment));
+    const lines = day.lines.filter(l => l.muscle === muscle);
+    const routine = lines.filter(l => l === line || l.helper).map(l => l.exercise);
+    const added = lines.filter(l => l.extra?.includes('+')).map(l => l.exercise);
+    const names = headRatings(muscle, line.exercise).map(h => h.name);
+    const score = (e: Exercise, i: number): number => headRatings(muscle, e)[i]?.score ?? 0;
+    const total = (e: Exercise): number => names.reduce((sum, _, i) => sum + score(e, i), 0);
+    const best = (i: number, skip: Exercise[]): Exercise[] =>
+        pool
+            .filter(e => !skip.includes(e) && score(e, i) > 0)
+            .sort((a, b) => score(b, i) - score(a, i) || total(b) - total(a));
+    const pair = [line.exercise, ...(line.swap ? [line.swap] : [])];
+
+    // An exercise looks the same in every row it appears in
+    const card = (exercise: Exercise, head: string): string => {
+        const own = lines.find(l => l.exercise === exercise);
+        if (own) return picked(own, own.extra);
+        const sets = exercise === line.swap ? line.sets : plan.low ? 1 : 2;
+        const shown = { muscle, exercise, sets, ...prescription(exercise, p.goal) };
+        return exercise === line.swap
+            ? offered(shown, `swap:${line.key}`, 'Press to do this instead')
+            : offered(
+                  shown,
+                  `extra:${day.name}/${muscle}+${exercise.name}`,
+                  `Press to add it, for more ${head.toLowerCase()}`
+              );
+    };
+
+    let rows: { title: string; head: string; cards: Exercise[] }[];
+    if (allRound(muscle, line.exercise)) {
+        const title = names.length ? `All of ${shortName(muscle).toLowerCase()}` : shortName(muscle);
+        rows = [
+            { title, head: title, cards: pair },
+            ...names.map((head, i) => ({ title: `Optional: ${head}`, head, cards: best(i, pair).slice(0, 2) }))
+        ];
+    } else {
+        const lefts = names.map((_, i) => routine.reduce((a, b) => (score(b, i) > score(a, i) ? b : a)));
+        // The alternative to the main exercise sits in the row where that one does most
+        const at = lefts.reduce(
+            (found, e, i) =>
+                e === line.exercise && (found < 0 || score(e, i) > score(e, found)) ? i : found,
+            -1
+        );
+        rows = names.map((head, i) => {
+            const left = lefts[i] ?? line.exercise;
+            const right = i === at && line.swap ? line.swap : best(i, routine)[0];
+            return { title: head, head, cards: right ? [left, right] : [left] };
+        });
+    }
+    // Whatever is being done must stay in sight, also when no row above holds it
+    const listed = new Set(rows.flatMap(row => row.cards));
+    const rest = [...routine, ...added].filter(e => !listed.has(e));
+    if (rest.length) {
+        const cards = rest.includes(line.exercise) && line.swap ? [...rest, line.swap] : rest;
+        rows.push({ title: 'Also in your routine', head: shortName(muscle), cards });
+    }
+    return rows
+        .map(
+            row =>
+                `<h5>${row.title}</h5><div class="wp-pair">${row.cards.map(e => card(e, row.head)).join('')}</div>`
         )
-    ];
-    return `<div class="wp-pair">${pair.join('')}${more.join('')}</div>`;
+        .join('');
 }
 
 /** Why a muscle got no exercise: the lifts that train it anyway, and a way to get one regardless. */
-function coveredNote(plan: Plan, day: Day, muscle: Muscle, p: Profile, swapped: Set<string>): string {
+function coveredNote(plan: Plan, day: Day, muscle: Muscle, p: Profile): string {
     const lifts = plan.days.flatMap(d =>
         d.lines
-            .map(line => chosen(d, line, p.goal, swapped))
             .filter(l => l.exercise.also.includes(muscle))
             .map(l => `${l.exercise.name}${d === day ? '' : ` (${d.name})`}`)
     );
@@ -244,7 +274,7 @@ function coveredNote(plan: Plan, day: Day, muscle: Muscle, p: Profile, swapped: 
     return `<p class="wp-note">Enough ${MUSCLES[muscle].toLowerCase()} from ${esc(from)}.${add}</p>`;
 }
 
-function planDay(plan: Plan, d: Day, p: Profile, swapped: Set<string>): string {
+function planDay(plan: Plan, d: Day, p: Profile): string {
     const blocks = blocksIn(p.order)
         .map(([name, muscles]) => {
             const lines = d.lines.filter(l => muscles.includes(l.muscle));
@@ -252,17 +282,17 @@ function planDay(plan: Plan, d: Day, p: Profile, swapped: Set<string>): string {
             if (!lines.length && !covered.length) return '';
             return `<section><h4>${name}</h4>
             ${lines
-                .filter(l => !l.extra?.includes('+'))
-                .map(l => muscleRows(plan, d, l, p, swapped))
+                .filter(l => !l.helper && !l.extra?.includes('+'))
+                .map(l => muscleRows(plan, d, l, p))
                 .join('')}
-            ${covered.map(m => coveredNote(plan, d, m, p, swapped)).join('')}</section>`;
+            ${covered.map(m => coveredNote(plan, d, m, p)).join('')}</section>`;
         })
         .join('');
     const times = d.times > 1 ? `do this ${String(d.times)}× a week · ` : '';
     return `<div><h3>${d.name} <small>${times}about ${String(d.minutes)} min</small></h3><div class="wp-blocks">${blocks}</div></div>`;
 }
 
-function renderPlan(plan: Plan, p: Profile, picked: number, swapped: Set<string>): string {
+function renderPlan(plan: Plan, p: Profile, picked: number): string {
     const long = plan.days.some(d => d.minutes > 80);
     // One repeated session needs no weekday picker
     const single = plan.days.length === 1;
@@ -271,7 +301,7 @@ function renderPlan(plan: Plan, p: Profile, picked: number, swapped: Set<string>
     const weekdays = single
         ? `<p class="wp-note">Same session ${plan.week.map(w => w.weekday).join(', ')}.</p>`
         : `<div class="wp-chips">${plan.week.map((w, i) => chip(`weekday:${String(i)}`, `${w.weekday} · ${w.session}`, w === today)).join('')}</div>`;
-    const days = session ? planDay(plan, session, p, swapped) : '';
+    const days = session ? planDay(plan, session, p) : '';
     const volume = plan.volume
         .filter(v => v.target)
         .map(
@@ -286,6 +316,10 @@ function renderPlan(plan: Plan, p: Profile, picked: number, swapped: Set<string>
             .map(([id, label]) => chip(`order:${id}`, label, p.order === id))
             .join('')}</div>
         ${weekdays}
+        <div class="wp-how"><strong>How to read the routine</strong>
+            <p>Your routine is on the left, alternatives on the right. When one exercise is good for every part of a muscle, it stands alone at the top and the rows under it are optional. Otherwise the routine takes what it needs to cover each part. One exercise can be good for several parts, so it may show more than once.</p>
+            <p>Bright cards are your workout. Faded cards are optional: press one to add it, or to swap it in where it says so, and press an added one to hide it again.</p>
+            <p>Dots show how hard an exercise works each part, five being the most.</p></div>
         <p class="wp-note">${plan.low ? 'Take every set to failure: the last rep you can do with good form. More sets would still build more; this trades some growth for time.' : 'Finish most sets with 1–3 good reps left.'}</p>
         ${long ? '<p class="wp-note">Sessions this long are easier with more days, fewer muscles trained directly, or supersets of different muscles.</p>' : ''}
         <div class="wp-days">${days}</div>
@@ -373,12 +407,11 @@ function renderTiers(p: Profile, open: Set<string>, tabs: Map<string, number>): 
 const sorted = (lines: Line[], order: Profile['order']): Line[] =>
     blocksIn(order).flatMap(([, muscles]) => lines.filter(l => muscles.includes(l.muscle)));
 
-const asText = (plan: Plan, p: Profile, swapped: Set<string>): string =>
+const asText = (plan: Plan, p: Profile): string =>
     plan.days
         .map(
             d =>
                 `${d.name}${d.times > 1 ? ` (${String(d.times)}x a week)` : ''}\n${sorted(d.lines, p.order)
-                    .map(line => chosen(d, line, p.goal, swapped))
                     .map(l => `- ${l.exercise.name}: ${String(l.sets)} x ${l.reps}, rest ${l.rest}`)
                     .join('\n')}`
         )
@@ -399,12 +432,12 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     const planOut = req('#wp-plan', view);
     const tiers = req('#wp-tiers', view);
     req('#wp-guide', view).innerHTML = GUIDE;
-    let plan = buildPlan(profile, extras);
+    let plan = buildPlan(profile, extras, swapped);
 
     function render(): void {
-        plan = buildPlan(profile, extras);
+        plan = buildPlan(profile, extras, swapped);
         setup.innerHTML = renderSetup(profile);
-        planOut.innerHTML = renderPlan(plan, profile, weekday, swapped);
+        planOut.innerHTML = renderPlan(plan, profile, weekday);
         tiers.innerHTML = renderTiers(profile, open, tabs);
     }
 
@@ -427,7 +460,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         const target = pressed.closest('a') ? null : pressed.closest<HTMLElement>('button, [data-wp]');
         if (!target) return;
         if (target.id === 'wp-copy') {
-            copyText(asText(plan, profile, swapped), target);
+            copyText(asText(plan, profile), target);
             return;
         }
         const [kind, value = ''] = (target.dataset['wp'] ?? '').split(':');
@@ -443,8 +476,8 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         if (kind === 'swap') {
             if (!swapped.delete(value)) swapped.add(value);
             saveKeys(SWAPS_KEY, swapped);
-            planOut.innerHTML = renderPlan(plan, profile, weekday, swapped);
-            view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
+            render();
+            view.querySelector<HTMLElement>(`button[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;
         }
         if (kind === 'extra') {
@@ -456,7 +489,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         }
         if (kind === 'weekday') {
             weekday = Number(value);
-            planOut.innerHTML = renderPlan(plan, profile, weekday, swapped);
+            planOut.innerHTML = renderPlan(plan, profile, weekday);
             view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;
         }
