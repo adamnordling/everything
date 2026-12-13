@@ -1,39 +1,38 @@
 @layer tools {
-    .sb,
-    .sb-body,
-    .sb-out {
+    .sbd-body,
+    .sbd-out {
         display: flex;
         flex-direction: column;
         gap: 14px;
     }
 
-    .sb [hidden] {
+    .sbd [hidden] {
         display: none;
     }
 
-    .sb-out {
+    .sbd-out {
         gap: 24px;
     }
 
-    .sb-chips,
-    .sb-bar {
+    .sbd-chips,
+    .sbd-bar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 6px 14px;
     }
 
-    .sb-note {
+    .sbd-note {
         margin: 0;
         font-size: max(0.78rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
-    .sb-note a {
+    .sbd-note a {
         color: var(--text-primary);
     }
 
-    .sb-link {
+    .sbd-link {
         align-self: flex-start;
         font-size: max(0.76rem, var(--fs-min, 0px));
         font-weight: 700;
@@ -41,11 +40,11 @@
         text-decoration: none;
     }
 
-    .sb-link:hover {
+    .sbd-link:hover {
         text-decoration: underline;
     }
 
-    .sb-heading {
+    .sbd-heading {
         margin: 0 0 8px;
         border-bottom: 2px solid var(--accent-amber);
         padding-bottom: 5px;
@@ -53,35 +52,55 @@
         color: var(--text-primary);
     }
 
-    .sb-boards,
-    .sb-windows {
+    .sbd-boards,
+    .sbd-windows {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
         align-items: start;
         gap: 24px;
     }
 
-    .sb-boards:empty {
+    .sbd-boards:empty {
         display: none;
     }
 
-    .sb-window {
+    .sbd-window {
         min-width: 0;
     }
 
-    .sb-games {
+    .sbd-scroll {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .sbd-scroll.is-more {
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
+    }
+
+    /* Five teams and half of the sixth */
+    .sbd-rows {
+        --fade: 40px;
+        max-height: 254px;
+    }
+
+    /* Three matches and half of the fourth; both windows stay the same size */
+    .sbd-games {
+        --card: 132px;
+        --fade: 70px;
         display: flex;
         flex-direction: column;
         gap: 8px;
-        max-height: 560px;
-        overflow-y: auto;
-        overscroll-behavior: contain;
+        height: calc(3.5 * var(--card) + 24px);
         margin: 0;
         padding: 0;
         list-style: none;
     }
 
-    .sb-game {
+    .sbd-game {
+        box-sizing: border-box;
+        flex: none;
+        min-height: var(--card);
         display: flex;
         flex-direction: column;
         gap: 6px;
@@ -92,11 +111,11 @@
         color: var(--text-primary);
     }
 
-    .sb-game.is-live {
+    .sbd-game.is-live {
         border-color: var(--accent-rose);
     }
 
-    .sb-meta {
+    .sbd-meta {
         display: flex;
         justify-content: space-between;
         gap: 10px;
@@ -104,60 +123,84 @@
         color: var(--text-muted);
     }
 
-    .sb-live {
+    .sbd-live {
         font-weight: 800;
         color: var(--accent-rose);
     }
 
-    .sb-soon {
+    .sbd-soon {
         font-weight: 700;
         color: var(--accent-amber);
     }
 
-    .sb-info {
+    .sbd-foot {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .sbd-foot span.sbd-info {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sbd-foot .sbd-link {
+        flex: none;
+    }
+
+    .sbd-info {
         font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
-    .sb-info summary {
+    .sbd-foot details[open] {
+        order: 1;
+        flex-basis: 100%;
+    }
+
+    .sbd-info summary {
         cursor: pointer;
     }
 
-    .sb-side {
+    .sbd-side {
         display: flex;
         align-items: center;
         gap: 9px;
     }
 
-    .sb-name {
+    .sbd-name {
         min-width: 0;
         overflow-wrap: anywhere;
     }
 
-    .sb-score {
+    .sbd-score {
         margin-left: auto;
         font-family: var(--font-mono);
         font-size: 1rem;
     }
 
-    .sb-side.is-W {
+    .sbd-side.is-W {
         font-weight: 700;
     }
 
-    .sb-side.is-W .sb-score {
+    .sbd-side.is-W .sbd-score {
         color: var(--accent-mint);
     }
 
-    .sb-side.is-L {
+    .sbd-side.is-L {
         color: var(--text-muted);
     }
 
-    .sb-side.is-L .sb-score {
+    .sbd-side.is-L .sbd-score {
         color: var(--accent-rose);
     }
 
     /* The letter carries the meaning too, so it reads without colour vision */
-    .sb-mark {
+    .sbd-mark {
         display: inline-grid;
         place-items: center;
         flex: none;
@@ -169,19 +212,19 @@
         color: #0b1424;
     }
 
-    .sb-mark.is-W {
+    .sbd-mark.is-W {
         background: var(--accent-mint);
     }
 
-    .sb-mark.is-L {
+    .sbd-mark.is-L {
         background: var(--accent-rose);
     }
 
-    .sb-mark.is-D {
+    .sbd-mark.is-D {
         background: var(--accent-amber);
     }
 
-    .sb-logo {
+    .sbd-logo {
         position: relative;
         display: inline-grid;
         place-items: center;
@@ -197,12 +240,12 @@
     }
 
     /* A light plate, since many logos are drawn in black */
-    .sb-logo.has-logo {
+    .sbd-logo.has-logo {
         box-shadow: 0 0 0 2px hsl(var(--team) 65% 55%);
         background: #eef2f8;
     }
 
-    .sb-logo img {
+    .sbd-logo img {
         /* Out of the way until it has loaded, but still rendered so that it does */
         position: absolute;
         width: 1px;
@@ -210,7 +253,7 @@
         opacity: 0;
     }
 
-    .sb-logo.has-logo img {
+    .sbd-logo.has-logo img {
         position: static;
         width: 22px;
         height: 22px;
@@ -218,11 +261,11 @@
         opacity: 1;
     }
 
-    .sb-standings {
+    .sbd-standings {
         min-width: 0;
     }
 
-    .sb-table {
+    .sbd-table {
         width: 100%;
         border-collapse: collapse;
         font-size: 0.8rem;
@@ -230,24 +273,24 @@
         color: var(--text-primary);
     }
 
-    .sb-table th,
-    .sb-table td {
+    .sbd-table th,
+    .sbd-table td {
         border-bottom: 1px solid var(--line-layout);
         padding: 6px 4px;
         text-align: right;
     }
 
-    .sb-table th {
+    .sbd-table th {
         font-size: max(0.68rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
-    .sb-table .sb-team {
+    .sbd-table .sbd-team {
         width: 100%;
         text-align: left;
     }
 
-    .sb-team button {
+    .sbd-team button {
         display: flex;
         align-items: center;
         gap: 9px;
@@ -260,35 +303,31 @@
         cursor: pointer;
     }
 
-    .sb-table tr:hover td,
-    .sb-table tr.is-picked td {
+    .sbd-table tr:hover td,
+    .sbd-table tr.is-picked td {
         background: var(--bg-hover);
     }
 
-    .sb-table td.sb-col-W {
+    .sbd-table td.sbd-col-W {
         font-weight: 700;
         color: var(--accent-mint);
     }
 
-    .sb-table td.sb-col-L {
+    .sbd-table td.sbd-col-L {
         color: var(--accent-rose);
     }
 
-    .sb-table td.sb-form {
+    .sbd-table td.sbd-form {
         white-space: nowrap;
     }
 
-    .sb-form .sb-mark {
+    .sbd-form .sbd-mark {
         margin-left: 2px;
     }
 
     @media (max-width: 600px) {
-        .sb-table .sb-form {
+        .sbd-table .sbd-form {
             display: none;
-        }
-
-        .sb-games {
-            max-height: 420px;
         }
     }
 }

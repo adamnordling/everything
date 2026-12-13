@@ -184,11 +184,58 @@ async function lolMatches(league: League): Promise<LolMatch[]> {
     }
 }
 
-/** Fandom redirects this to the image; a team without one falls back to its initials. */
-const lolLogo = (team: string): string =>
-    `https://lol.fandom.com/wiki/Special:FilePath/${encodeURIComponent(`${team}logo square.png`)}`;
+const LOGO_KEY = 'everything:scoreboard:logos:v1';
 
-function lolGame(m: LolMatch, league: League): Game | undefined {
+interface LogoAnswer {
+    query?: {
+        normalized?: Array<{ from: string; to: string }>;
+        redirects?: Array<{ from: string; to: string }>;
+        pages?: Record<string, { title?: string; imageinfo?: Array<{ thumburl?: string }> }>;
+    };
+}
+
+/** Team name to logo address. The wiki refuses guessed addresses, so it is asked for them, 50 at a time. */
+async function lolLogos(matches: LolMatch[]): Promise<Map<string, string>> {
+    const stored = readRecord(LOGO_KEY) as Record<string, string>;
+    const teams = [...new Set(matches.flatMap(m => [m.t1 ?? '', m.t2 ?? '']))]
+        .filter(name => name && name !== 'TBD' && !stored[name])
+        .sort();
+    const file = (team: string): string => `File:${team}logo square.png`;
+    try {
+        for (let i = 0; i < teams.length; i += 50) {
+            const batch = teams.slice(i, i + 50);
+            const query = new URLSearchParams({
+                action: 'query',
+                format: 'json',
+                origin: '*',
+                prop: 'imageinfo',
+                iiprop: 'url',
+                iiurlwidth: '64',
+                redirects: '1',
+                titles: batch.map(file).join('|')
+            });
+            const { query: found } = await getJson<LogoAnswer>(`https://lol.fandom.com/api.php?${query.toString()}`);
+            const renamed = new Map(
+                [...(found?.normalized ?? []), ...(found?.redirects ?? [])].map(r => [r.from, r.to])
+            );
+            const urls = new Map(Object.values(found?.pages ?? {}).map(p => [p.title, p.imageinfo?.[0]?.thumburl]));
+            for (const team of batch) {
+                // A title may be tidied first and then redirected
+                let title = file(team);
+                title = renamed.get(title) ?? title;
+                title = renamed.get(title) ?? title;
+                const url = urls.get(title);
+                if (url) stored[team] = url;
+            }
+        }
+        writeJson(LOGO_KEY, stored);
+    } catch {
+        // Initials stand in until the wiki answers again
+    }
+    return new Map(Object.entries(stored));
+}
+
+function lolGame(m: LolMatch, league: League, logos: Map<string, string>): Game | undefined {
     const at = new Date(`${(m.start ?? '').replace(' ', 'T')}Z`);
     if (!m.t1 || !m.t2 || Number.isNaN(at.getTime())) return undefined;
     const done = m.winner === '1' || m.winner === '2';
@@ -197,7 +244,7 @@ function lolGame(m: LolMatch, league: League): Game | undefined {
     if (!done && age > 6 * 3_600_000) return undefined;
     const side = (name: string, score: string | undefined, number: string): Side => ({
         name,
-        logo: name === 'TBD' ? undefined : lolLogo(name),
+        logo: logos.get(name),
         score: score ?? '',
         winner: m.winner === number
     });
@@ -217,10 +264,11 @@ function lolGame(m: LolMatch, league: League): Game | undefined {
 /** Counted from the latest regular season; Leaguepedia's own tiebreakers are not applied. */
 async function lolTable(league: League): Promise<Table[]> {
     const matches = await lolMatches(league);
+    const logos = await lolLogos(matches);
     const page = matches.find(m => m.winner && !/playoff|final|qualifier|promotion/i.test(m.page ?? ''))?.page;
     const games = matches
         .filter(m => m.page === page)
-        .flatMap(m => lolGame(m, league) ?? [])
+        .flatMap(m => lolGame(m, league, logos) ?? [])
         .filter(g => g.state === 'post');
     const teams = [...new Set(games.flatMap(g => [g.home.name, g.away.name]))];
     const rows = teams
@@ -232,7 +280,7 @@ async function lolTable(league: League): Promise<Table[]> {
         .sort((a, b) => b.wins - a.wins || a.losses - b.losses)
         .map(({ name, wins, losses }) => ({
             name,
-            logo: lolLogo(name),
+            logo: logos.get(name),
             values: [String(wins), String(losses), `${Math.round((wins / (wins + losses)) * 100)}%`],
             form: formOf(games, name)
         }));
@@ -478,7 +526,10 @@ async function mlbTable(): Promise<Table[]> {
 
 export function fetchGames(league: League): Promise<Game[]> {
     if (league.sport === 'lol') {
-        return lolMatches(league).then(matches => matches.flatMap(m => lolGame(m, league) ?? []));
+        return lolMatches(league).then(async matches => {
+            const logos = await lolLogos(matches);
+            return matches.flatMap(m => lolGame(m, league, logos) ?? []);
+        });
     }
     if (league.sport === 'dota') return dotaGames();
     if (league.sport === 'football') return ligaGames(league);
