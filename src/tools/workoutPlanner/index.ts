@@ -419,7 +419,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     const saved = readRecord(VIEW_KEY);
     let mode: keyof typeof MODES = saved['mode'] === 'stretching' ? 'stretching' : 'strength';
     let stretchTab: StretchTab =
-        typeof saved['tab'] === 'string' && saved['tab'] in STRETCH_TABS ? (saved['tab'] as StretchTab) : 'routine';
+        typeof saved['tab'] === 'string' && saved['tab'] in STRETCH_TABS ? (saved['tab'] as StretchTab) : 'general';
     /** The training day on screen. */
     let weekday = 0;
     const setup = req('#wp-setup', view);

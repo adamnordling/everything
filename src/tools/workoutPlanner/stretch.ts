@@ -71,10 +71,10 @@ const AREAS: Area[] = [
     area(
         'hamstrings',
         {
-            'Lying hamstring stretch': 'SB',
-            'Standing hamstring and calf stretch': 'AB',
-            'Seated hamstring stretch': 'AB',
-            'Straddle stretch': 'BB'
+            'Lying hamstring stretch': 'S-',
+            'Standing hamstring and calf stretch': 'A-',
+            'Seated hamstring stretch': 'A-',
+            'Straddle stretch': 'B-'
         },
         'Long heads',
         'Short head'
@@ -124,14 +124,15 @@ const AREAS: Area[] = [
     }
 ];
 
+// What stretching does well comes first, what it does not do comes last
 export const STRETCH_TABS = {
-    routine: 'For your routine',
     general: 'General flexibility',
+    routine: 'For your routine',
     front: 'Front split',
     middle: 'Middle split',
+    warmup: 'Warm-up',
     posture: 'Better posture',
-    soreness: 'Less soreness',
-    warmup: 'Warm-up'
+    soreness: 'Less soreness'
 } as const;
 
 export type StretchTab = keyof typeof STRETCH_TABS;
@@ -154,30 +155,28 @@ const PLANS: Record<Exclude<StretchTab, 'routine'>, Goal> = {
         moves: [
             'Kneeling hip flexor stretch',
             'Lying hamstring stretch',
+            'Chest and shoulder stretch',
             'Wall calf stretch',
             'Ankle-on-knee glute stretch',
-            'Chest and shoulder stretch',
-            'Overhead lat stretch'
+            'Overhead lat stretch',
+            'Quad stretch on all fours',
+            'Butterfly stretch',
+            'Overhead triceps stretch',
+            'Child’s pose'
         ]
     },
     front: {
         answer: 'Stretching is the main tool. No good study says how long it takes: expect months, and it differs a lot between people.',
         minimum: '3 × 45 s per stretch and side, 3 days a week.',
         best: '4 × 60 s per stretch and side, 3 days a week. Finish with a few gentle tries at the split, hands on blocks or chairs.',
-        moves: [
-            'Kneeling hip flexor stretch',
-            'Quad stretch on all fours',
-            'Standing hamstring and calf stretch',
-            'Lying hamstring stretch',
-            'Wall calf stretch'
-        ],
+        moves: ['Kneeling hip flexor stretch', 'Lying hamstring stretch', 'Quad stretch on all fours', 'Standing hamstring and calf stretch', 'Wall calf stretch'],
         also: 'Strength at long lengths helps you use the range: Romanian deadlifts and Bulgarian split squats.'
     },
     middle: {
         answer: 'Stretching helps, but the shape of your hips sets a limit, so not everyone gets flat. A pinch on the outside of the hip is a reason to stop, not to push.',
         minimum: '3 × 45 s per stretch, 3 days a week.',
         best: '4 × 60 s per stretch, 3 days a week, going a little wider over weeks, never by force.',
-        moves: ['Butterfly stretch', 'Straddle stretch', 'Kneeling hip flexor stretch', 'Seated hamstring stretch'],
+        moves: ['Straddle stretch', 'Butterfly stretch', 'Kneeling hip flexor stretch', 'Seated hamstring stretch'],
         also: 'Wide-stance squats and Romanian deadlifts build strength in the same range. Ease off if the inner knee hurts.'
     },
     posture: {
@@ -197,7 +196,7 @@ const PLANS: Record<Exclude<StretchTab, 'routine'>, Goal> = {
         answer: 'Move rather than hold. Short holds under 60 s per muscle do no real harm before lifting.',
         minimum: '5 minutes of easy moving, then lighter sets of your first lift.',
         best: 'One round of these, then 2–3 warm-up sets.',
-        moves: ['World’s greatest stretch', 'Inchworm', 'Arm circles', 'Front leg swings', 'Side leg swings']
+        moves: ['World’s greatest stretch', 'Front leg swings', 'Inchworm', 'Side leg swings', 'Arm circles']
     }
 };
 
@@ -221,10 +220,10 @@ const rankedIn = (a: Area): Stretch[] => {
 };
 
 /** A stretch rated for one area, with a note on what it is picked for. */
-const card = (a: Area, s: Stretch, note = ''): string =>
+const card = (a: Area, s: Stretch, note = '', mark = tierMark(tierOf(a, s.name))): string =>
     `<div class="wp-pick">
         <a class="wp-media" href="${videoOf(s.name)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${esc(s.name)}">${photos(s.name)}<span class="wp-play">▶ Watch</span></a>
-        <div class="wp-info"><span>${tierMark(tierOf(a, s.name))}<strong>${esc(s.name)}</strong></span>${note ? `<span>${note}</span>` : ''}<span>${s.how}</span>${dots(a, s.name)}</div></div>`;
+        <div class="wp-info"><span>${mark}<strong>${esc(s.name)}</strong></span>${note ? `<span>${note}</span>` : ''}<span>${s.how}</span>${dots(a, s.name)}</div></div>`;
 
 /** One stretch for the whole muscle when it reaches every part well, else the best one for each part. */
 function picksFor(a: Area): string {
@@ -259,22 +258,26 @@ function fromRoutine(sessions: Session[]): string {
     return `<p class="wp-note">Matched to the muscles in your routine, 2 × 30 s each. Only for flexibility: it does not noticeably reduce soreness or injuries.</p>${days.join('')}`;
 }
 
-/** The goal's answer and doses, with its stretches, each rated for the area it does most for. */
+/** The goal's answer and doses, then its stretches ranked, the most useful first. */
 function forGoal(id: Exclude<StretchTab, 'routine'>): string {
     const plan = PLANS[id];
     const moves = plan.moves.flatMap(name => {
         const s = STRETCHES.find(x => x.name === name);
         const best = (x: Area): number => Math.max(0, ...x.parts.map((_, i) => score(x, name, i)));
         const a = AREAS.reduce<Area | undefined>((found, x) => (best(x) > (found ? best(found) : 0) ? x : found), undefined);
-        return s && a ? [card(a, s, a.name)] : [];
+        return s && a ? [{ a, s }] : [];
     });
+    // A number instead of a tier: a grade for one muscle would seem to argue with the order
+    const cards = moves.map(({ a, s }, i) =>
+        card(a, s, a.name, `<b class="wp-tier is-s">${String(i + 1)}.</b>`)
+    );
     return `<div class="wp-how">
             <p><strong>Does it work?</strong> ${plan.answer}</p>
             <p><strong>Minimum:</strong> ${plan.minimum}</p>
             <p><strong>Best:</strong> ${plan.best}</p>
             ${plan.also ? `<p>${plan.also}</p>` : ''}
         </div>
-        ${moves.length ? `<div class="wp-pair">${moves.join('')}</div>` : ''}`;
+        ${cards.length ? `<h3>Ranked, most useful first</h3><div class="wp-pair">${cards.join('')}</div>` : ''}`;
 }
 
 function tierList(open: Set<string>): string {
