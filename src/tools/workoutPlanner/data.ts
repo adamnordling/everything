@@ -32,6 +32,7 @@ export const MUSCLES = {
     upperback: 'Upper back (thickness)',
     hamstrings: 'Hamstrings',
     glutes: 'Glutes',
+    lowerback: 'Lower back',
     sidedelts: 'Side delts',
     reardelts: 'Rear delts',
     frontdelts: 'Front delts',
@@ -56,6 +57,7 @@ export const ANATOMY: Record<Muscle, string> = {
         'Middle traps, rhomboids and teres major pull the shoulder blades together. Rows with the elbows 45–90° out, letting the blades spread at the bottom, train them.',
     hamstrings:
         'Three of the four parts cross both hip and knee. You need a hip hinge and a knee curl: neither covers it alone, and the short head of the biceps femoris only works in curls.',
+    lowerback: 'The muscles beside the spine (erector spinae). They hold the back straight and lift it from a bend. Hinges such as deadlifts already work them.',
     glutes: 'Gluteus maximus straightens the hip, hardest when the hip is deeply bent: deep squats, lunges and thrusts.',
     sidedelts:
         'Lift the arm out to the side. Pressing does little for them, and they give shoulders their width. No exercise trains all three delt parts hard at once: a press plus a lateral raise plus a reverse fly is the shortest full set.',
@@ -467,7 +469,7 @@ export const EXERCISES: Record<Muscle, Exercise[]> = {
             'Barbell Romanian deadlift',
             'S',
             ['barbell'],
-            ['glutes', 'upperback', 'traps', 'forearms'],
+            ['glutes', 'lowerback', 'upperback', 'traps', 'forearms'],
             'The heaviest hamstring stretch there is. It trains the hip end, so pair it with a curl.',
             'Soft knees, push the hips back until the stretch stops you, bar against the legs.',
             true
@@ -476,7 +478,7 @@ export const EXERCISES: Record<Muscle, Exercise[]> = {
             'Dumbbell Romanian deadlift, B-stance',
             'A',
             ['dumbbell'],
-            ['glutes', 'forearms'],
+            ['glutes', 'lowerback', 'forearms'],
             'Niche fix for light dumbbells: most weight on one leg, the other toe only for balance, which roughly doubles the challenge.',
             'Back foot just behind, hinge over the front leg.',
             true
@@ -521,6 +523,36 @@ export const EXERCISES: Record<Muscle, Exercise[]> = {
             'Home knee curl; progress to one leg.',
             'Hips up, heels slide out slowly.'
         )
+    ],
+    lowerback: [
+        ex(
+            'Back extension, 45°',
+            'S',
+            ['machine'],
+            ['glutes', 'hamstrings'],
+            'Works the lower back through a full range and is easy to recover from.',
+            'Pad below the hips, bend forward, come up until the body is straight.'
+        ),
+        ex(
+            'Barbell deadlift',
+            'A',
+            ['barbell'],
+            ['glutes', 'hamstrings', 'upperback', 'traps', 'forearms'],
+            'Heavy work for the whole back of the body, but tiring to recover from.',
+            'Bar over mid-foot, brace, push the floor away with a straight back.',
+            true
+        ),
+        ex(
+            'Good morning',
+            'A',
+            ['barbell', 'rack'],
+            ['glutes', 'hamstrings'],
+            'A hinge with the bar on your back, which loads the lower back with less weight.',
+            'Soft knees, push the hips back with a straight back, then stand.',
+            true
+        ),
+        ex('Superman', 'B', [], ['glutes'], 'Needs nothing but floor.', 'Lift arms and legs, hold briefly, lower slowly.'),
+        ex('Bird dog', 'C', [], ['glutes'], 'Gentle, and teaches a still spine.', 'On all fours, reach out opposite arm and leg.')
     ],
     glutes: [
         ex(

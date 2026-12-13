@@ -103,7 +103,7 @@ const video = (name: string, label: string): string =>
 const BLOCKS: [string, Muscle[]][] = [
     ['Quads', ['quads']],
     ['Chest', ['chest']],
-    ['Back', ['lats', 'upperback', 'traps']],
+    ['Back', ['lats', 'upperback', 'lowerback', 'traps']],
     ['Hamstrings', ['hamstrings']],
     ['Glutes', ['glutes']],
     ['Shoulders', ['frontdelts', 'sidedelts', 'reardelts']],
@@ -135,27 +135,40 @@ function chosen(day: Day, l: Line, goal: Profile['goal'], swapped: Set<string>):
     return { ...l, ...prescription(l.swap, goal), exercise: l.swap, swap: l.exercise };
 }
 
-const HOW_WELL: Record<string, string> = { S: 'fully', A: 'well', B: 'partly', C: 'a little', '-': 'not' };
+/** Head ratings as dots out of five. */
+const DOTS: Record<string, number> = { 'S+': 5, S: 5, A: 4, B: 3, C: 2 };
 
-/** Which heads the exercise trains, for a muscle that has several. */
-const trains = (muscle: Muscle, e: Exercise): string => {
-    const heads = headRatings(muscle, e);
-    return heads.length
-        ? `<span>Trains: ${heads.map(h => `${h.name.toLowerCase()} ${HOW_WELL[h.letter] ?? ''}`).join(' · ')}</span>`
-        : '';
-};
+/** How hard each part is worked: the heads or neighbours that share a group, else the muscle itself. */
+function meters(muscle: Muscle, e: Exercise): string {
+    const group = GROUPS.find(g => g.parts.some(p => p.muscle === muscle));
+    const rating = group?.ratings[e.name];
+    const rows =
+        group && rating
+            ? group.parts.map((part, i) => ({ name: part.name, muscle: part.muscle, letter: rating[i] ?? '-' }))
+            : [{ name: MUSCLES[muscle], muscle, letter: e.tier as string }];
+    const shown = rows.map(row => row.muscle);
+    const also = e.also.filter(m => !shown.includes(m)).map(m => MUSCLES[m].toLowerCase());
+    const bars = rows.map(({ name, letter }) => {
+        const dots = DOTS[letter] ?? 0;
+        return `<span class="wp-meter is-${letter.replace('+', 'plus').toLowerCase()}" role="img" aria-label="${name}: ${String(dots)} of 5"><span>${name}</span><b>${'●'.repeat(dots)}</b><i>${'●'.repeat(5 - dots)}</i></span>`;
+    });
+    return `<span class="wp-meters">${bars.join('')}${also.length ? `<span>Also helps: ${also.join(', ')}</span>` : ''}</span>`;
+}
 
 /** What every exercise shows, whether it is in the routine or only offered. */
 const facts = (l: Pick<Line, 'muscle' | 'exercise' | 'sets' | 'reps' | 'rest'>): string =>
     `<span>${tierMark(l.exercise.tier)}<strong>${esc(l.exercise.name)}</strong></span>
     <span>${String(l.sets)} × ${l.reps} · rest ${l.rest}</span>
-    ${trains(l.muscle, l.exercise)}`;
+    ${meters(l.muscle, l.exercise)}`;
 
 /** An exercise in the routine: full strength, with its video. */
-const picked = (l: Line, removeKey: string | undefined): string =>
-    `<div class="wp-pick">${photos(l.exercise.name)}<div>${facts(l)}
-        <span>${video(l.exercise.name, 'Video')}</span>
-        ${removeKey ? `<span><button type="button" class="wp-swap" data-wp="extra:${esc(removeKey)}">✕ Remove</button></span>` : ''}</div></div>`;
+const picked = (l: Line, removeKey: string | undefined): string => {
+    const remove = removeKey ? ` data-wp="extra:${esc(removeKey)}"` : '';
+    // The hint is the button, so that keyboards reach what a press on the card does
+    const hint = removeKey ? `<button type="button" class="wp-swap wp-hint"${remove}>Press to remove</button>` : '';
+    return `<div class="wp-pick${removeKey ? ' is-added' : ''}"${remove}>${photos(l.exercise.name)}<div>${facts(l)}
+        <span>${video(l.exercise.name, 'Video')}</span>${hint}</div></div>`;
+};
 
 /** An exercise on offer: faded, and the whole of it takes it into the routine. */
 const offered = (l: Parameters<typeof facts>[0], action: string, hint: string): string =>
@@ -272,6 +285,7 @@ function entry(
     return `<details class="wp-exercise${missing.length ? ' is-off' : ''}" ${attrs(key, open)}>
         <summary>${tierMark(tier)}<strong>${esc(e.name)}</strong>${missing.length ? `<span>Needs: ${missing.join(', ')}</span>` : ''}</summary>
         ${photos(e.name)}
+        ${meters(muscle, e)}
         <dl>
             <dt>Why</dt><dd>${esc(e.why)}</dd>
             <dt>How</dt><dd>${esc(e.how)}</dd>
@@ -384,7 +398,9 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     );
 
     view.addEventListener('click', e => {
-        const target = (e.target as Element).closest<HTMLElement>('button');
+        const pressed = e.target as Element;
+        // A link inside a card is followed, without also pressing the card
+        const target = pressed.closest('a') ? null : pressed.closest<HTMLElement>('button, [data-wp]');
         if (!target) return;
         if (target.id === 'wp-copy') {
             copyText(asText(plan, profile, swapped), target);
@@ -411,7 +427,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
             if (!extras.delete(value)) extras.add(value);
             saveKeys(EXTRAS_KEY, extras);
             render();
-            view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
+            view.querySelector<HTMLElement>(`button[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;
         }
         if (kind === 'weekday') {

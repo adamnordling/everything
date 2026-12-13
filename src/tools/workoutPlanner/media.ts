@@ -71,6 +71,10 @@ const PHOTOS: Record<string, string> = {
     'Close-grip bench press': 'Close-Grip_Barbell_Bench_Press',
     'Diamond push-up': 'Push-Ups_-_Close_Triceps_Position',
     'Preacher curl': 'Preacher_Curl',
+    'Back extension, 45°': 'Hyperextensions_Back_Extensions',
+    'Barbell deadlift': 'Barbell_Deadlift',
+    'Good morning': 'Good_Morning',
+    Superman: 'Superman',
     'Incline dumbbell curl': 'Incline_Dumbbell_Curl',
     'Spider or chest-supported curl': 'Spider_Curl',
     'One-arm dumbbell preacher curl over a bench or chair': 'One_Arm_Dumbbell_Preacher_Curl',
@@ -112,6 +116,11 @@ export const videoOf = (name: string): string =>
     `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} proper form`)}`;
 
 export const TIPS: Record<string, string> = {
+    'Back extension, 45°': 'Do not arch past straight at the top.',
+    'Barbell deadlift': 'Stop the set when your back starts to round.',
+    'Good morning': 'Start light and add weight slowly.',
+    Superman: 'Look at the floor to keep the neck relaxed.',
+    'Bird dog': 'Keep the hips level, as if balancing a glass.',
     'Hack squat or pendulum squat':
         'Feet low on the platform for more quad, high for more glute. Keep the whole foot down.',
     'Back squat':

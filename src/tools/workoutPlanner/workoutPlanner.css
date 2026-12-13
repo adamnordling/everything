@@ -108,7 +108,51 @@
     }
 
     .wp-hint {
+        font-size: inherit;
         font-style: italic;
+    }
+
+    .wp-pick.is-added {
+        cursor: pointer;
+    }
+
+    .wp-meters {
+        display: block;
+        margin: 4px 0;
+        color: var(--text-muted);
+    }
+
+    .wp-meters .wp-meter {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--accent-amber);
+    }
+
+    .wp-meter span {
+        min-width: 9.5em;
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .wp-meter b,
+    .wp-meter i {
+        font-style: normal;
+        letter-spacing: 2px;
+    }
+
+    .wp-meter b + i {
+        margin-left: -8px;
+        opacity: 0.2;
+    }
+
+    .wp-meter.is-splus,
+    .wp-meter.is-s {
+        color: var(--accent-mint);
+    }
+
+    .wp-meter.is-a {
+        color: var(--accent-sky);
     }
 
     /* No fixed width here, so the letter starts where the lines below it do */

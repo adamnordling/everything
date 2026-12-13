@@ -77,11 +77,12 @@ export interface Plan {
 
 const ALL = Object.keys(MUSCLES) as Muscle[];
 const PUSH: Muscle[] = ['chest', 'sidedelts', 'frontdelts', 'triceps'];
-const PULL: Muscle[] = ['lats', 'upperback', 'reardelts', 'biceps', 'traps', 'forearms', 'abs', 'obliques', 'deepcore'];
+const PULL: Muscle[] = ['lats', 'upperback', 'reardelts', 'biceps', 'traps', 'forearms', 'lowerback', 'abs', 'obliques', 'deepcore'];
 const LEGS: Muscle[] = ['quads', 'hamstrings', 'glutes', 'calves'];
 const CORE: Muscle[] = ['abs', 'obliques', 'deepcore'];
-const UPPER = ALL.filter(m => !LEGS.includes(m) && !CORE.includes(m));
-const LOWER: Muscle[] = [...LEGS, ...CORE];
+const UPPER = ALL.filter(m => !LEGS.includes(m) && !CORE.includes(m) && m !== 'lowerback');
+// The lower back comes after the hinges, which often train it enough already
+const LOWER: Muscle[] = [...LEGS, ...CORE, 'lowerback'];
 
 type Template = [string, Muscle[]];
 
@@ -114,6 +115,7 @@ const WEEKLY: Record<Profile['level'], number> = { beginner: 8, intermediate: 12
 /** Smaller muscles, or ones compounds cover well, get a share of that. */
 const SHARE: Partial<Record<Muscle, number>> = {
     glutes: 0.75,
+    lowerback: 0.5,
     reardelts: 0.75,
     frontdelts: 0.5,
     traps: 0.5,
@@ -125,7 +127,7 @@ const SHARE: Partial<Record<Muscle, number>> = {
 };
 
 /** Trained well enough by other lifts that they may get no exercise of their own. */
-const FILLABLE: Muscle[] = ['frontdelts', 'glutes', 'traps', 'forearms'];
+const FILLABLE: Muscle[] = ['frontdelts', 'glutes', 'lowerback', 'traps', 'forearms'];
 /** Which days to train, spread for rest. */
 const WEEKDAYS: Record<Settled['days'], string[]> = {
     2: ['Monday', 'Thursday'],
