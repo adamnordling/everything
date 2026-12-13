@@ -216,7 +216,6 @@
         list-style: none;
         max-height: 220px;
         overflow-y: auto;
-        overscroll-behavior: contain;
     }
 
     .ts-laps:empty::before {

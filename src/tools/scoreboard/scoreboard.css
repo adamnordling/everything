@@ -128,7 +128,6 @@
 
     .sbd-scroll {
         overflow-y: auto;
-        overscroll-behavior: contain;
     }
 
     .sbd-scroll.is-more {
@@ -287,7 +286,7 @@
         display: inline-grid;
         place-items: center;
         flex: none;
-        width: 28px;
+        width: 34px;
         height: 28px;
         overflow: hidden;
         border-radius: 7px;
@@ -313,7 +312,7 @@
 
     .sbd-logo.has-logo img {
         position: static;
-        width: 22px;
+        width: 30px;
         height: 22px;
         object-fit: contain;
         opacity: 1;
@@ -366,9 +365,56 @@
         background: var(--bg-hover);
     }
 
+    .sbd-table td.sbd-col-Win,
     .sbd-table td.sbd-col-W {
         font-weight: 700;
         color: var(--accent-mint);
+    }
+
+    .sbd-table .sbd-col-Gold {
+        font-weight: 700;
+        color: #f5c542;
+    }
+
+    .sbd-table .sbd-col-Silver {
+        color: #c9d3df;
+    }
+
+    .sbd-table .sbd-col-Bronze {
+        color: #d8904f;
+    }
+
+    .sbd-podium {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin: 0 0 10px;
+        padding: 0;
+        list-style: none;
+        text-align: center;
+        color: var(--text-primary);
+    }
+
+    .sbd-podium li {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        border: 2px solid #f5c542;
+        border-radius: 10px;
+        padding: 10px 6px;
+    }
+
+    .sbd-podium li:nth-child(2) {
+        border-color: #c9d3df;
+    }
+
+    .sbd-podium li:nth-child(3) {
+        border-color: #d8904f;
+    }
+
+    .sbd-medal {
+        font-size: 1.5rem;
     }
 
     .sbd-table td.sbd-col-L {

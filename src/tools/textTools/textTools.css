@@ -200,7 +200,6 @@
     .tt-diff {
         max-height: 520px;
         overflow: auto;
-        overscroll-behavior: contain;
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
         font-family: var(--font-mono);

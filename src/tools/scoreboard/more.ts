@@ -1,5 +1,6 @@
 /** Hockey, basketball, American football, Formula 1, UFC, championships and Counter-Strike. */
 import type { Game, League, Row, Side, Table } from './data';
+import { readRecord, writeJson } from '../../core/storage';
 import { day, getJson, getKept, season } from './http';
 
 /** Stands in for the two sides of an event that has none. */
@@ -7,13 +8,36 @@ const NOBODY: Side = { name: '', score: '', winner: false };
 
 // ---- Wikipedia tables ----
 
+interface Cell {
+    text: string;
+    /** The article its first link leads to. */
+    page?: string | undefined;
+    /** A flag or logo inside the cell. */
+    image?: string | undefined;
+    /** The texts of its links: an athlete, then a country. */
+    links: string[];
+}
+
 interface WikiTable {
     title: string;
     head: string[];
-    rows: string[][];
+    rows: Cell[][];
 }
 
 const clean = (cell: Element): string => cell.textContent.replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
+
+function read(cell: Element): Cell {
+    const anchors = [...cell.querySelectorAll('a')].filter(a => clean(a));
+    const title = anchors[0]?.title;
+    const src = cell.querySelector('img')?.getAttribute('src');
+    return {
+        text: clean(cell),
+        // A link to a season's article would not show the club's logo
+        page: title && !/^\d{4}/.test(title) ? title : undefined,
+        image: src?.startsWith('//') ? `https:${src}` : undefined,
+        links: anchors.map(clean)
+    };
+}
 
 /** The heading a table stands under. */
 function heading(table: Element): string {
@@ -38,8 +62,8 @@ async function wikiTables(page: string): Promise<WikiTable[]> {
         node.remove();
     });
     return [...doc.querySelectorAll('table')].flatMap(table => {
-        const [head, ...rows] = [...table.rows].map(row => [...row.cells].map(clean));
-        return head ? [{ title: heading(table), head, rows }] : [];
+        const [first, ...rows] = [...table.rows].map(row => [...row.cells].map(read));
+        return first ? [{ title: heading(table), head: first.map(cell => cell.text), rows }] : [];
     });
 }
 
@@ -56,11 +80,15 @@ function pick(tables: WikiTable[], wanted: string[], limit: number): Table[] {
         const nameAt = Math.max(named, 0);
         const ranked = /^(Rank|Pos)/.test(head[0] ?? '');
         const list = rows.flatMap((raw): Row[] => {
-            const cells = ranked && raw.length < head.length && !/^\d+$/.test(raw[0] ?? '') ? ['', ...raw] : raw;
+            const short = ranked && raw.length < head.length && !/^\d+$/.test(raw[0]?.text ?? '');
+            const cells: Cell[] = short ? [{ text: '', links: [] }, ...raw] : raw;
             // Marks such as "(C)" for champions or "*" for the host follow the name
-            const name = cells[nameAt]?.replace(/(\s*\([A-Za-z, ]{1,6}\)|\*)+$/, '') ?? '';
-            const values = columns.map(i => cells[i] ?? '');
-            return name && !name.startsWith('Total') && values.every(Boolean) ? [{ name, values, form: [] }] : [];
+            const cell = cells[nameAt];
+            const name = cell?.text.replace(/(\s*\([A-Za-z, ]{1,6}\)|\*)+$/, '') ?? '';
+            const values = columns.map(i => cells[i]?.text ?? '');
+            return name && !name.startsWith('Total') && values.every(Boolean)
+                ? [{ name, logo: cell?.image, page: cell?.page, values, form: [] }]
+                : [];
         });
         const first = list[0]?.name;
         if (first && !found.has(first) && found.size < limit) {
@@ -159,6 +187,7 @@ const F1 = 'https://api.jolpi.ca/ergast/f1/current';
 interface Driver {
     givenName?: string;
     familyName?: string;
+    url?: string;
 }
 
 interface Race {
@@ -173,7 +202,7 @@ interface Standing {
     points?: string;
     wins?: string;
     Driver?: Driver;
-    Constructor?: { name?: string };
+    Constructor?: { name?: string; url?: string };
 }
 
 interface F1Answer {
@@ -187,6 +216,12 @@ interface F1Answer {
 
 const fullName = (driver: Driver | undefined): string =>
     `${driver?.givenName ?? ''} ${driver?.familyName ?? ''}`.trim();
+
+/** The article's title out of its address. */
+const article = (url: string | undefined): string | undefined => {
+    const title = url?.split('/wiki/')[1];
+    return title ? decodeURIComponent(title).replaceAll('_', ' ') : undefined;
+};
 
 async function f1Games(league: League): Promise<Game[]> {
     // One after another: the service allows only a few requests a second
@@ -233,6 +268,7 @@ async function f1Tables(): Promise<Table[]> {
         const list = (await getJson<F1Answer>(`${F1}/${path}.json`)).MRData?.StandingsTable?.StandingsLists?.[0];
         const rows = (list?.DriverStandings ?? list?.ConstructorStandings ?? []).map(s => ({
             name: s.Driver ? fullName(s.Driver) : (s.Constructor?.name ?? '?'),
+            page: article(s.Driver?.url ?? s.Constructor?.url),
             values: [s.points ?? '-', s.wins ?? '-'],
             form: []
         }));
@@ -250,8 +286,8 @@ async function ufcGames(league: League): Promise<Game[]> {
         if (name === undefined || name < 0 || date === undefined || date < 0) return [];
         // The list of past events goes back to 1993
         return rows.slice(0, 40).flatMap((cells): Game[] => {
-            const at = new Date(cells[date] ?? '');
-            const title = cells[name];
+            const at = new Date(cells[date]?.text ?? '');
+            const title = cells[name]?.text;
             if (!title || Number.isNaN(at.getTime())) return [];
             const done = Date.now() - at.getTime() > 86_400_000;
             return [
@@ -259,7 +295,7 @@ async function ufcGames(league: League): Promise<Game[]> {
                     at,
                     state: done ? 'post' : 'pre',
                     title,
-                    info: [cells[venue ?? -1] ?? '', cells[place ?? -1] ?? ''].filter(Boolean),
+                    info: [cells[venue ?? -1]?.text ?? '', cells[place ?? -1]?.text ?? ''].filter(Boolean),
                     played: false,
                     home: NOBODY,
                     away: NOBODY,
@@ -276,20 +312,26 @@ async function csGames(): Promise<Game[]> {
         const at = ['Edition', 'Organizer', 'Date', 'Winner', 'Result', 'Runner-up'].map(l => head.indexOf(l));
         if (at.includes(-1)) return [];
         return rows.flatMap((cells): Game[] => {
-            const [edition, organizer, date, winner, result, second] = at.map(i => cells[i] ?? '');
+            const [edition, organizer, date, winner, result, second] = at.map(i => cells[i]?.text ?? '');
+            const [, , , first, , runner] = at.map(i => cells[i]?.page);
             // "November 28–30, 2013": the last day is the one that counts
             const when = new Date((date ?? '').replace(/\d+\s*[–-]\s*(?=\d)/, ''));
             if (!winner || !second || Number.isNaN(when.getTime())) return [];
             const [a, b] = (result ?? '').split(/[–-]/);
-            const side = (name: string, score: string, won: boolean): Side => ({ name, score, winner: won });
+            const side = (name: string, page: string | undefined, score: string, won: boolean): Side => ({
+                name,
+                page,
+                score,
+                winner: won
+            });
             return [
                 {
                     at: when,
                     state: 'post',
                     info: [edition ?? '', organizer ?? ''].filter(Boolean),
                     played: true,
-                    home: side(winner, a?.trim() ?? '', true),
-                    away: side(second, b?.trim() ?? '', false)
+                    home: side(winner, first, a?.trim() ?? '', true),
+                    away: side(second, runner, b?.trim() ?? '', false)
                 }
             ];
         });
@@ -301,6 +343,43 @@ async function csGames(): Promise<Game[]> {
 const link = (label: string, url: string): League['watch'] => ({ label, url });
 const MEDALS = ['Gold', 'Silver', 'Bronze', 'Total'];
 
+const podium =
+    (tables: () => Promise<Table[]>) =>
+    async (): Promise<Table[]> =>
+        (await tables()).map(table => ({ ...table, podium: true }));
+
+/** Every event's medallists. The cells are the event, then a name and a mark for each medal. */
+async function athleticsEvents(): Promise<Game[]> {
+    const tables = await wikiTables('2025_World_Athletics_Championships');
+    return tables.flatMap(({ title, head, rows }) => {
+        if (head.join() !== 'Event,Gold,Silver,Bronze') return [];
+        return rows.flatMap((cells): Game[] => {
+            const name = cells[0]?.text.replace(/details$/, '').trim();
+            const lines = ['🥇', '🥈', '🥉'].flatMap((medal, i) => {
+                const winner = cells[1 + i * 2];
+                const [who, country] = winner?.links ?? [];
+                const from = winner?.links.length === 2 ? ` (${country})` : '';
+                return who ? [`${medal} ${who}${from} · ${cells[2 + i * 2]?.text ?? ''}`] : [];
+            });
+            return name && lines.length
+                ? [
+                      {
+                          at: new Date('2025-09-21'),
+                          undated: true,
+                          state: 'post',
+                          title: `${name} · ${title}`,
+                          lines,
+                          info: [],
+                          played: false,
+                          home: NOBODY,
+                          away: NOBODY
+                      }
+                  ]
+                : [];
+        });
+    });
+}
+
 const medals = (id: string, name: string, page: string, url: string, about: string): League => ({
     id,
     name,
@@ -308,7 +387,7 @@ const medals = (id: string, name: string, page: string, url: string, about: stri
     sport: 'champs',
     columns: MEDALS,
     watch: link('Official site', url),
-    tables: wikiStandings(() => page, MEDALS)
+    tables: podium(wikiStandings(() => page, MEDALS))
 });
 
 export const MORE_LEAGUES: readonly League[] = [
@@ -378,24 +457,30 @@ export const MORE_LEAGUES: readonly League[] = [
         'https://www.olympics.com',
         'Milano Cortina, February 2026. Medals by nation; the Winter Games have been held since 1924.'
     ),
-    medals(
-        'athletics',
-        'Athletics Worlds 2025',
-        '2025_World_Athletics_Championships',
-        'https://worldathletics.org',
-        'The World Athletics Championships in Tokyo, September 2025. Held since 1983.'
-    ),
+    {
+        ...medals(
+            'athletics',
+            'Athletics Worlds 2025',
+            '2025_World_Athletics_Championships',
+            'https://worldathletics.org',
+            'The World Athletics Championships in Tokyo, September 2025. Held since 1983.'
+        ),
+        games: athleticsEvents
+    },
     {
         id: 'iihf',
         name: 'Hockey Worlds 2026',
-        about: 'The IIHF World Championship in Switzerland, May 2026: the group stage tables.',
+        about: 'The IIHF World Championship in Switzerland, May 2026: the final ranking.',
         sport: 'champs',
         columns: ['P', 'W', 'OTW', 'OTL', 'L', '+/-', 'Pts'],
         watch: link('IIHF', 'https://www.iihf.com'),
-        tables: wikiStandings(
-            () => '2026_IIHF_World_Championship',
-            ['Pld', 'W', 'OTW', 'OTL', 'L', 'GD', 'Pts'],
-            2
+        // Only the final ranking has a column for the group a team came from
+        tables: podium(async () =>
+            pick(
+                (await wikiTables('2026_IIHF_World_Championship')).filter(t => t.head.includes('Grp')),
+                ['Pld', 'W', 'OTW', 'OTL', 'L', 'GD', 'Pts'],
+                1
+            )
         )
     },
     {
@@ -408,3 +493,55 @@ export const MORE_LEAGUES: readonly League[] = [
         games: csGames
     }
 ];
+
+// ---- logos for whatever came without one ----
+
+const IMAGES_KEY = 'everything:scoreboard:images:v1';
+
+interface ImageAnswer {
+    query?: {
+        normalized?: Array<{ from: string; to: string }>;
+        redirects?: Array<{ from: string; to: string }>;
+        pages?: Array<{ title?: string; thumbnail?: { source?: string } }>;
+    };
+}
+
+interface Pictured {
+    name: string;
+    logo?: string | undefined;
+    page?: string | undefined;
+}
+
+/** Fills in the picture at the head of each one's Wikipedia article: a club's logo, a driver's photo, a flag. */
+export async function fillLogos(items: Pictured[]): Promise<boolean> {
+    const missing = items.filter(item => !item.logo && item.name && item.name !== 'TBD');
+    if (!missing.length) return false;
+    const stored = readRecord(IMAGES_KEY) as Record<string, string>;
+    const titles = [...new Set(missing.map(item => item.page ?? item.name))].filter(title => !stored[title]).sort();
+    for (let i = 0; i < titles.length; i += 50) {
+        const batch = titles.slice(i, i + 50);
+        const query = new URLSearchParams({
+            action: 'query',
+            format: 'json',
+            formatversion: '2',
+            origin: '*',
+            prop: 'pageimages',
+            piprop: 'thumbnail',
+            pithumbsize: '64',
+            pilicense: 'any',
+            redirects: '1',
+            titles: batch.join('|')
+        });
+        const { query: found } = await getJson<ImageAnswer>(`https://en.wikipedia.org/w/api.php?${query.toString()}`);
+        const renamed = new Map([...(found?.normalized ?? []), ...(found?.redirects ?? [])].map(r => [r.from, r.to]));
+        const images = new Map((found?.pages ?? []).map(p => [p.title, p.thumbnail?.source]));
+        for (const title of batch) {
+            const tidied = renamed.get(title) ?? title;
+            const url = images.get(renamed.get(tidied) ?? tidied);
+            if (url) stored[title] = url;
+        }
+    }
+    writeJson(IMAGES_KEY, stored);
+    for (const item of missing) item.logo = stored[item.page ?? item.name];
+    return missing.some(item => item.logo);
+}

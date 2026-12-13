@@ -12,8 +12,10 @@ import {
     type Side,
     type Table
 } from './data';
+import { fillLogos } from './more';
 import './scoreboard.css';
 import template from './scoreboardView.html?raw';
+import { WATCH } from './watch';
 
 const SECTIONS = ['esports', 'sports'] as const;
 
@@ -106,12 +108,15 @@ function sideLine(game: Game, side: Side): HTMLElement {
 function gameCard(game: Game): HTMLElement {
     const card = el('li', `sbd-game${game.state === 'in' ? ' is-live' : ''}`);
     const top = el('div', 'sbd-meta');
-    top.append(el('span', undefined, when.format(game.at)));
+    if (!game.undated) top.append(el('span', undefined, when.format(game.at)));
     if (game.state === 'in') top.append(el('span', 'sbd-live', '● Live'));
     if (game.state === 'pre') top.append(el('span', 'sbd-soon', until(game.at)));
     if (game.state === 'post') top.append(el('span', 'sbd-over', '✓ Finished'));
     card.append(top);
-    if (game.title) card.append(el('strong', 'sbd-name', game.title));
+    if (game.title) {
+        card.append(el('strong', 'sbd-name', game.title));
+        card.append(...(game.lines ?? []).map(line => el('div', undefined, line)));
+    }
     else card.append(sideLine(game, game.home), sideLine(game, game.away));
     const foot = el('div', 'sbd-foot');
     const info = el('span', 'sbd-info', game.info.join(' · '));
@@ -126,7 +131,10 @@ function gameCard(game: Game): HTMLElement {
         );
         foot.append(details);
     }
-    if (game.link) foot.append(external(game.link, 'sbd-link'));
+    if (game.link) {
+        const label = game.state === 'in' ? '▶ Watch live' : game.link.label;
+        foot.append(external({ ...game.link, label }, 'sbd-link'));
+    }
     card.append(foot);
     return card;
 }
@@ -157,7 +165,7 @@ function gameWindow(heading: string, games: Game[], empty: string): HTMLElement 
 }
 
 function standings(league: League, table: Table, picked: string, pick: (name: string) => void): HTMLElement {
-    const column = (label: string | undefined): string => `sbd-col-${label?.charAt(0) ?? ''}`;
+    const column = (label: string | undefined): string => `sbd-col-${label?.split(' ')[0] ?? ''}`;
     const box = el('section', `sbd-standings${table.minor ? ' is-minor' : ''}`);
     const grid = el('table', 'sbd-table');
     const head = el('tr');
@@ -165,7 +173,7 @@ function standings(league: League, table: Table, picked: string, pick: (name: st
     // The money column only where the source knows any of it
     const paid = table.rows.some(entry => entry.prize);
     if (paid) head.append(el('th', undefined, 'Prize'));
-    head.append(...league.columns.map(label => el('th', undefined, label)));
+    head.append(...league.columns.map(label => el('th', column(label), label)));
     const formed = table.rows.some(entry => entry.form.length);
     if (formed) head.append(el('th', 'sbd-form', 'Form'));
     grid.append(head);
@@ -199,6 +207,23 @@ function standings(league: League, table: Table, picked: string, pick: (name: st
     if (state) heading.append(el('span', 'sbd-state', state));
     box.append(heading);
     if (money.length) box.append(el('p', 'sbd-facts', money.join(' · ')));
+    if (table.podium) {
+        const medallists = el('ol', 'sbd-podium');
+        medallists.append(
+            ...table.rows.slice(0, 3).map((entry, i) => {
+                const place = el('li');
+                const counts = entry.values.map((value, n) => `${league.columns[n] ?? ''} ${value}`);
+                place.append(
+                    el('span', 'sbd-medal', ['🥇', '🥈', '🥉'][i]),
+                    badge(entry.name, entry.logo),
+                    el('strong', 'sbd-name', entry.name),
+                    el('span', 'sbd-info', league.columns[0] === 'Gold' ? counts.join(' · ') : '')
+                );
+                return place;
+            })
+        );
+        box.append(medallists);
+    }
     box.append(rows);
     return box;
 }
@@ -268,7 +293,8 @@ export function initScoreboard(view: HTMLElement): void {
 
         const about = el('p', 'sbd-about', league.about);
         const bar = el('div', 'sbd-bar');
-        bar.append(external(league.watch, 'sbd-link'));
+        const places = WATCH[league.id] ?? [league.watch];
+        bar.append(el('span', 'sbd-note', '▶ Watch:'), ...places.map(place => external(place, 'sbd-link')));
         if (team) {
             const clear = el('button', 'preset-chip-btn active', `${team} ✕`);
             clear.type = 'button';
@@ -291,7 +317,7 @@ export function initScoreboard(view: HTMLElement): void {
         if (games.length && (!historic || coming.length)) {
             windows.append(gameWindow('Live and coming up', coming, 'No matches are scheduled yet.'));
         }
-        if (games.length) windows.append(gameWindow('Latest results', done, 'No results for this period.'));
+        if (games.length) windows.append(gameWindow(league.id === 'athletics' ? 'Event winners' : 'Latest results', done, 'No results for this period.'));
         // Picking a team redraws, which must not throw the tables back to their top
         const scrolled = new Map(
             [...out.querySelectorAll('.sbd-rows')].map(box => [box.getAttribute('aria-label'), box.scrollTop])
@@ -320,6 +346,12 @@ export function initScoreboard(view: HTMLElement): void {
         status.hidden = matches.status === 'fulfilled' && table.status === 'fulfilled';
         status.textContent = 'The source did not answer. Try Refresh in a minute.';
         draw(league);
+
+        // Pictures arrive afterwards, so that they never hold up the matches
+        if (league.sport === 'lol' || league.sport === 'dota') return;
+        const items = [...games.flatMap(g => [g.home, g.away]), ...tables.flatMap(t => t.rows)];
+        const found = await fillLogos(items).catch(() => false);
+        if (found && mine === turn) draw(league);
     }
 
     view.querySelectorAll<HTMLButtonElement>('#sbd-section button').forEach(b => {

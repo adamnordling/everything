@@ -268,7 +268,6 @@
     .sc-table-wrap {
         overflow: auto;
         max-height: 560px;
-        overscroll-behavior: contain;
         border-block: 1px solid var(--line-layout);
     }
 

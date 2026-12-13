@@ -176,6 +176,8 @@ export const LEAGUES: readonly League[] = [
 export interface Side {
     name: string;
     logo?: string | undefined;
+    /** Its Wikipedia article, for the logo, where the name alone could mislead. */
+    page?: string | undefined;
     score: string;
     winner: boolean;
 }
@@ -185,6 +187,10 @@ export interface Game {
     state: 'pre' | 'in' | 'post';
     /** For an event without two sides, such as a race. */
     title?: string;
+    /** Shown under the title. */
+    lines?: string[];
+    /** When only the championship's date is known, so none is shown. */
+    undated?: boolean;
     /** Short facts: the round, the format, the stadium. */
     info: string[];
     /** Whether the score means anything. */
@@ -201,6 +207,7 @@ export type Result = 'W' | 'D' | 'L';
 export interface Row {
     name: string;
     logo?: string | undefined;
+    page?: string | undefined;
     values: string[];
     prize?: string | undefined;
     /** Final placing, where the event has one. */
@@ -214,6 +221,8 @@ export interface Table {
     rows: Row[];
     /** A side stage such as the play-ins. */
     minor?: boolean;
+    /** The order is the result, so the first three are medallists. */
+    podium?: boolean;
     /** Whether it is over, the winner and the money, as far as the source knows. */
     facts?: string[];
 }

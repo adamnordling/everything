@@ -192,7 +192,6 @@
         min-width: 0;
         max-height: 205px;
         overflow-y: auto;
-        overscroll-behavior: contain;
         scroll-behavior: smooth;
         padding-right: 6px;
         padding-bottom: 18px;

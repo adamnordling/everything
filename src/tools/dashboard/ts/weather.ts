@@ -201,9 +201,12 @@ export function initWeather(): void {
             'wheel',
             (e: WheelEvent): void => {
                 if (hourlyStrip.scrollWidth <= hourlyStrip.clientWidth) return;
-                if (e.deltaY !== 0 || e.deltaX !== 0) {
+                const move = e.deltaY + e.deltaX;
+                // At either end the wheel goes on to the page
+                const room = move < 0 ? hourlyStrip.scrollLeft : hourlyStrip.scrollWidth - hourlyStrip.clientWidth - hourlyStrip.scrollLeft;
+                if (move !== 0 && room > 1) {
                     e.preventDefault();
-                    hourlyStrip.scrollLeft += e.deltaY + e.deltaX;
+                    hourlyStrip.scrollLeft += move;
                 }
             },
             { passive: false }

@@ -43,7 +43,6 @@
         display: flex;
         flex-direction: column;
         gap: 3px;
-        overscroll-behavior: contain;
     }
 
     /* Desktop: the sidebar stays put and only the tool list scrolls, fading out at the end */

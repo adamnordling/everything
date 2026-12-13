@@ -91,7 +91,6 @@
         min-width: 0;
         max-height: 72vh;
         overflow: auto;
-        overscroll-behavior: contain;
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
         background: rgba(6, 10, 22, 0.28);
