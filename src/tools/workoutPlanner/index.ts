@@ -2,7 +2,7 @@ import { copyText, escapeHtml as esc, req } from '../../core/dom';
 import { readList, readRecord, writeJson } from '../../core/storage';
 import { ANATOMY, EQUIPMENT, MUSCLES, PRESETS, type Equipment, type Exercise, type Muscle } from './data';
 import { GUIDE } from './guide';
-import { GROUPS, rate, verdict, type Group } from './heads';
+import { GROUPS, headRatings, rate, verdict, type Group } from './heads';
 import { TIPS, photosOf, videoOf } from './media';
 import {
     DAYS,
@@ -11,6 +11,7 @@ import {
     ORDERS,
     STYLES,
     VOLUMES,
+    additions,
     buildPlan,
     canDo,
     prescription,
@@ -134,16 +135,61 @@ function chosen(day: Day, l: Line, goal: Profile['goal'], swapped: Set<string>):
     return { ...l, ...prescription(l.swap, goal), exercise: l.swap, swap: l.exercise };
 }
 
-function planLine(day: Day, line: Line, goal: Profile['goal'], swapped: Set<string>): string {
-    const l = chosen(day, line, goal, swapped);
-    const other = l.swap
-        ? `<span>Or instead: <button type="button" class="wp-swap" data-wp="swap:${esc(swapKey(day, line))}">${esc(l.swap.name)}</button></span>`
+const HOW_WELL: Record<string, string> = { S: 'fully', A: 'well', B: 'partly', C: 'a little', '-': 'not' };
+
+/** Which heads the exercise trains, for a muscle that has several. */
+const trains = (muscle: Muscle, e: Exercise): string => {
+    const heads = headRatings(muscle, e);
+    return heads.length
+        ? `<span>Trains: ${heads.map(h => `${h.name.toLowerCase()} ${HOW_WELL[h.letter] ?? ''}`).join(' · ')}</span>`
         : '';
-    return `<li>${photos(l.exercise.name)}<div>${tierMark(l.exercise.tier)}<strong>${esc(l.exercise.name)}</strong>
-        <span>${String(l.sets)} × ${l.reps} · rest ${l.rest}</span>
+};
+
+/** What every exercise shows, whether it is in the routine or only offered. */
+const facts = (l: Pick<Line, 'muscle' | 'exercise' | 'sets' | 'reps' | 'rest'>): string =>
+    `<span>${tierMark(l.exercise.tier)}<strong>${esc(l.exercise.name)}</strong></span>
+    <span>${String(l.sets)} × ${l.reps} · rest ${l.rest}</span>
+    ${trains(l.muscle, l.exercise)}`;
+
+/** An exercise in the routine: full strength, with its video. */
+const picked = (l: Line, removeKey: string | undefined): string =>
+    `<div class="wp-pick">${photos(l.exercise.name)}<div>${facts(l)}
         <span>${video(l.exercise.name, 'Video')}</span>
-        ${other}
-        ${line.extra ? `<span><button type="button" class="wp-swap" data-wp="extra:${esc(`${day.name}/${line.muscle}`)}">Remove this extra</button></span>` : ''}</div></li>`;
+        ${removeKey ? `<span><button type="button" class="wp-swap" data-wp="extra:${esc(removeKey)}">✕ Remove</button></span>` : ''}</div></div>`;
+
+/** An exercise on offer: faded, and the whole of it takes it into the routine. */
+const offered = (l: Parameters<typeof facts>[0], action: string, hint: string): string =>
+    `<button type="button" class="wp-pick is-off" data-wp="${esc(action)}">${photos(l.exercise.name)}<span>${facts(l)}
+        <span class="wp-hint">${hint}</span></span></button>`;
+
+/** A muscle's exercise beside its alternative, and under them what would add to it. */
+function muscleRows(plan: Plan, day: Day, line: Line, p: Profile, swapped: Set<string>): string {
+    const current = chosen(day, line, p.goal, swapped);
+    const isSwapped = current !== line;
+    const key = swapKey(day, line);
+    // Both keep their side, so nothing jumps when one is pressed
+    const pair = [line.exercise, line.swap].map((exercise, i) => {
+        if (!exercise) return '';
+        const shown = { ...line, ...prescription(exercise, p.goal), exercise };
+        return (i === 1) === isSwapped
+            ? picked(shown, line.extra)
+            : offered(shown, `swap:${key}`, 'Press to do this instead');
+    });
+    const extras = day.lines.filter(l => l.muscle === line.muscle && l.extra?.includes('+'));
+    const used = [line.exercise, line.swap, ...extras.map(l => l.exercise)];
+    const pool = ranked(line.muscle, p.equipment).filter(e => canDo(e, p.equipment) && !used.includes(e));
+    const done = [current, ...extras].map(l => l.exercise);
+    const more = [
+        ...extras.map(l => picked(l, l.extra)),
+        ...additions(line.muscle, done, pool).map(({ exercise, heads }) =>
+            offered(
+                { muscle: line.muscle, exercise, sets: plan.low ? 1 : 2, ...prescription(exercise, p.goal) },
+                `extra:${day.name}/${line.muscle}+${exercise.name}`,
+                `Press to add it, for more ${heads.join(' and ')}`
+            )
+        )
+    ];
+    return `<div class="wp-pair">${pair.join('')}${more.join('')}</div>`;
 }
 
 /** Why a muscle got no exercise: the lifts that train it anyway, and a way to get one regardless. */
@@ -168,7 +214,10 @@ function planDay(plan: Plan, d: Day, p: Profile, swapped: Set<string>): string {
             const covered = d.covered.filter(m => muscles.includes(m));
             if (!lines.length && !covered.length) return '';
             return `<section><h4>${name}</h4>
-            ${lines.length ? `<ul>${lines.map(l => planLine(d, l, p.goal, swapped)).join('')}</ul>` : ''}
+            ${lines
+                .filter(l => !l.extra?.includes('+'))
+                .map(l => muscleRows(plan, d, l, p, swapped))
+                .join('')}
             ${covered.map(m => coveredNote(plan, d, m, p, swapped)).join('')}</section>`;
         })
         .join('');

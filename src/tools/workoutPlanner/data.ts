@@ -73,6 +73,9 @@ export const ANATOMY: Record<Muscle, string> = {
         'Transverse abdominis, a corset-like layer under the other abs. It tightens the waist wall while you hold it; it is not a “six-pack” muscle.'
 };
 
+export const canDo = (exercise: Exercise, equipment: Equipment[]): boolean =>
+    exercise.needs.every(item => equipment.includes(item));
+
 /** S+ is kept for lifts that beat the alternative in a training study. */
 export const TIERS = ['S+', 'S', 'A', 'B', 'C'] as const;
 

@@ -3,8 +3,7 @@
  * it does not train that part to speak of. Few exercises have been measured head by head, so most of this is anatomy.
  */
 
-import { EXERCISES, TIERS, type Equipment, type Exercise, type Muscle } from './data';
-import { canDo } from './plan';
+import { EXERCISES, TIERS, canDo, type Equipment, type Exercise, type Muscle } from './data';
 
 export interface Part {
     name: string;
@@ -213,6 +212,17 @@ export interface Rated {
 
 const POINTS: Record<string, number> = { S: 4, A: 3, B: 2, C: 1 };
 const points = (letter: string): number => POINTS[letter] ?? 0;
+
+/** How an exercise rates on each head of one muscle; nothing for a muscle with a single part. */
+export function headRatings(muscle: Muscle, exercise: Exercise): { name: string; letter: string; score: number }[] {
+    const group = GROUPS.find(g => g.parts.some(p => p.muscle === muscle));
+    const rating = group?.ratings[exercise.name] ?? '';
+    const found = (group?.parts ?? []).flatMap((part, i) => {
+        const letter = part.muscle === muscle ? (rating[i] ?? '-') : null;
+        return letter === null ? [] : [{ name: part.name, letter, score: points(letter) }];
+    });
+    return found.length > 1 ? found : [];
+}
 
 /** One grade for the whole muscle, held back by its weakest head; null when a head gets nothing. */
 function overall(letters: number[]): Tier | null {

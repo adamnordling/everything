@@ -1,4 +1,7 @@
-import { EXERCISES, MUSCLES, TIERS, type Equipment, type Exercise, type Muscle } from './data';
+import { EXERCISES, MUSCLES, TIERS, canDo, type Equipment, type Exercise, type Muscle } from './data';
+import { headRatings } from './heads';
+
+export { canDo };
 
 export const GOALS = { muscle: 'Build muscle', strength: 'Get stronger' } as const;
 export const LEVELS = { beginner: 'Under 1 year', intermediate: '1–3 years', advanced: 'Over 3 years' } as const;
@@ -45,8 +48,8 @@ export interface Line {
     rest: string;
     /** The next best choice, for variety or a busy station. */
     swap: Exercise | undefined;
-    /** Added on request, for a muscle the other lifts already train enough. */
-    extra: boolean;
+    /** For an exercise added on request: the name it was asked for by, which also removes it. */
+    extra: string | undefined;
 }
 
 export interface Day {
@@ -132,13 +135,45 @@ const WEEKDAYS: Record<Settled['days'], string[]> = {
     6: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 };
 
-export const canDo = (exercise: Exercise, equipment: Equipment[]): boolean =>
-    exercise.needs.every(item => equipment.includes(item));
-
 /** Every exercise for a muscle, those you can do first, each part best tier first. */
 export function ranked(muscle: Muscle, equipment: Equipment[]): Exercise[] {
     const order = (e: Exercise): number => (canDo(e, equipment) ? 0 : TIERS.length) + TIERS.indexOf(e.tier);
     return [...EXERCISES[muscle]].sort((a, b) => order(a) - order(b));
+}
+
+/**
+ * The choice for a muscle trained by one exercise alone: among those within a tier of the best, and as much a
+ * compound lift as it is, the one whose weakest head fares best.
+ */
+function mostEven(muscle: Muscle, options: Exercise[]): Exercise | undefined {
+    const [top] = options;
+    if (!top) return undefined;
+    const score = (e: Exercise): number => {
+        const heads = headRatings(muscle, e).map(head => head.score);
+        return heads.length ? Math.min(...heads) * 10 + heads.reduce((a, b) => a + b, 0) / heads.length : 0;
+    };
+    const limit = TIERS.indexOf(top.tier) + 1;
+    return options
+        .filter(e => TIERS.indexOf(e.tier) <= limit && e.compound === top.compound)
+        .reduce((best, e) => (score(e) > score(best) ? e : best), top);
+}
+
+/** Exercises that train some head better than those already done, each with the heads it improves. */
+export function additions(muscle: Muscle, done: Exercise[], pool: Exercise[]): { exercise: Exercise; heads: string[] }[] {
+    const score = (e: Exercise, i: number): number => headRatings(muscle, e)[i]?.score ?? 0;
+    const found = new Map<Exercise, string[]>();
+    const [first] = done;
+    (first ? headRatings(muscle, first) : []).forEach((head, i) => {
+        let top = Math.max(...done.map(e => score(e, i)));
+        let best: Exercise | undefined;
+        for (const e of pool) {
+            if (score(e, i) <= top) continue;
+            top = score(e, i);
+            best = e;
+        }
+        if (best) found.set(best, [...(found.get(best) ?? []), head.name.toLowerCase()]);
+    });
+    return [...found].map(([exercise, heads]) => ({ exercise, heads }));
 }
 
 /** Held for time, not repeated. */
@@ -212,24 +247,30 @@ function schedule(profile: Settled, extras: ReadonlySet<string>): Plan {
             // The two best take turns between different sessions, unless the second is clearly worse
             const good = options[1] !== undefined && options[1].tier !== 'B' && options[1].tier !== 'C';
             const pick = turn % 2 && good ? 1 : 0;
-            const exercise = options[pick];
+            const alone = sessions.filter(s => s.muscles.includes(muscle)).length === 1;
+            const exercise = alone ? mostEven(muscle, options) : options[pick];
             if (!exercise) continue;
             turns.set(muscle, turn + 1);
             const sets = low
                 ? Math.min(2, Math.max(1, Math.round(need * 0.6)))
                 : Math.min(4, Math.max(2, Math.round(need)));
-            add(muscle, sets * times);
-            exercise.also.forEach(m => {
-                add(m, (sets * times) / 2);
-            });
-            lines.push({
-                muscle,
-                exercise,
-                sets,
-                ...prescription(exercise, profile.goal),
-                swap: options[pick ? 0 : 1],
-                extra: spare
-            });
+            const put = (e: Exercise, count: number, swap: Exercise | undefined, extra: string | undefined): void => {
+                add(muscle, count * times);
+                e.also.forEach(m => {
+                    add(m, (count * times) / 2);
+                });
+                lines.push({ muscle, exercise: e, sets: count, ...prescription(e, profile.goal), swap, extra });
+            };
+            const key = `${name}/${muscle}`;
+            const others = options.filter(e => e !== exercise);
+            // The one shown beside it is an alternative, so preferably not one offered as an addition too
+            const suggested = additions(muscle, [exercise], others).map(a => a.exercise);
+            put(exercise, sets, others.find(e => !suggested.includes(e)) ?? others[0], spare ? key : undefined);
+            for (const added of options) {
+                if (added !== exercise && extras.has(`${key}+${added.name}`)) {
+                    put(added, low ? 1 : 2, undefined, `${key}+${added.name}`);
+                }
+            }
         }
         // About 2.5 minutes per set with its rest, plus warm-up
         const total = lines.reduce((sum, l) => sum + l.sets, 0);
