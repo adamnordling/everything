@@ -17,6 +17,8 @@ export interface Answers {
     children: number[];
     otherParentAway: boolean;
     expecting: boolean;
+    /** Expecting, with work that is physically heavy or risky. */
+    heavyJob: boolean;
     /** Before tax, per month. */
     income: number;
     partnerIncome: number;
@@ -29,13 +31,19 @@ export interface Answers {
     afterStudies: boolean;
     /** Weeks of studiemedel already used above upper secondary level. */
     studyWeeks: number;
+    /** Has worked at least 8 of the last 14 years. */
+    longCareer: boolean;
     illness: boolean;
+    /** Already granted sickness or activity compensation. */
+    hasCompensation: boolean;
     childDisability: boolean;
+    /** Someone close is life-threateningly ill. */
+    relativeIll: boolean;
     /** Moved to Sweden in 2027 or later and not yet here five years. */
     newInSweden: boolean;
 }
 
-/** `yes`: these answers meet the main rules. `maybe`: it turns on something not asked. */
+/** `yes`: these answers meet the main rules. `maybe`: the agency has to assess the case. */
 export type Status = 'yes' | 'maybe' | 'no';
 export type Verdict = [Status, string];
 
@@ -45,6 +53,8 @@ export interface Benefit {
     group: 'Children and family' | 'Housing' | 'Work and study' | 'Sickness and disability' | 'Pension' | 'Last resort';
     amount: string;
     url: string;
+    /** How to get it, one step per line. */
+    apply: string[];
     /** One of those that newcomers have to qualify for from 2027. */
     qualify?: boolean;
     check(a: Answers): Verdict;
@@ -71,6 +81,9 @@ const childAllowance = (a: Answers): number => {
 const maintenance = (a: Answers): number =>
     a.children.filter(c => c < 18).reduce((sum, c) => sum + (c < 7 ? 1673 : c < 15 ? 1823 : 2223), 0);
 
+/** Extra study grant per four weeks full time in 2027, by number of children under 18. */
+const STUDY_SUPPLEMENT = [0, 784, 1284, 1544, 1804, 2064];
+
 /** Days of unemployment insurance by months with enough income. */
 const akassaDays = (months: number): number => (months >= 11 ? 300 : months >= 8 ? 200 : months >= 4 ? 100 : 0);
 
@@ -82,13 +95,21 @@ const countedAssets = (a: Answers, free: number): number => Math.max(0, a.saving
 
 const retiredAge = (a: Answers): boolean => a.age >= 67;
 
+/** Disability benefits are always assessed one by one. */
+const assessed = (a: Answers, reason: string): Verdict =>
+    a.illness || a.childDisability ? ['maybe', reason] : ['no', 'Needs a serious, lasting disability'];
+
 export const SWEDEN: readonly Benefit[] = [
     {
         name: 'Barnbidrag',
         english: 'Child allowance',
         group: 'Children and family',
-        amount: '1 250 kr per child a month, more for two or more',
+        amount: '1 250 kr per child a month; 2 650 kr for two, 4 480 kr for three',
         url: `${FK}/familj-och-barn/barnbidrag-och-flerbarnstillagg`,
+        apply: [
+            'No application: it is paid automatically once the child is registered in Sweden.',
+            'Parents who share custody can change who gets it on Försäkringskassan’s Mina sidor.'
+        ],
         qualify: true,
         check: a =>
             under(a, 16)
@@ -100,56 +121,82 @@ export const SWEDEN: readonly Benefit[] = [
         english: 'Study allowance at upper secondary school',
         group: 'Children and family',
         amount: '1 250 kr a month, ten months a year',
-        url: CSN,
+        url: `${CSN}/bidrag-och-lan/bidrag-for-gymnasiestudier-i-sverige.html`,
+        apply: [
+            'No application for upper secondary school: CSN pays it from the term after turning 16.',
+            'Extra supplement (household income under 125 000 kr a school year) and lodging supplement are applied for at CSN.'
+        ],
         check: a =>
             a.children.some(c => c >= 16 && c <= 20) || (a.work === 'student' && a.age >= 16 && a.age <= 20)
-                ? ['maybe', 'For full-time upper secondary studies, until the spring of the year turning 20']
+                ? ['yes', 'For full-time upper secondary studies, until the spring of the year turning 20']
                 : ['no', 'For 16–20 year olds at upper secondary school']
     },
     {
         name: 'Föräldrapenning',
         english: 'Parental benefit',
         group: 'Children and family',
-        amount: '480 days per child, up to 1 259 kr a day',
-        url: FK,
+        amount: '480 days per child, 250–1 259 kr a day by your income',
+        url: `${FK}/familj-och-barn/foraldrapenning`,
+        apply: [
+            'Before the birth you can get it from 60 days ahead: send a pregnancy certificate.',
+            'Plan and apply on Mina sidor or in Försäkringskassan’s app.',
+            'Apply at the latest 90 days after the first day at home.'
+        ],
         qualify: true,
         check: a =>
             a.expecting || under(a, 4)
-                ? ['yes', 'Days depend on how many are already used']
+                ? ['yes', 'Your unused days are shown on Mina sidor']
                 : under(a, 12)
-                  ? ['maybe', 'Only saved days, and few can be kept after the child turns four']
+                  ? ['yes', 'Only days you saved, and at most 96 can be kept after the child turns four']
                   : ['no', 'Needs a young child or one on the way']
     },
     {
         name: 'Tillfällig föräldrapenning (vab)',
         english: 'Care of a sick child',
         group: 'Children and family',
-        amount: 'Part of your pay for the days you stay home',
-        url: FK,
+        amount: 'Just under 80 % of your pay, up to 7.5 price base amounts a year',
+        url: `${FK}/familj-och-barn/vab-for-barn-under-12-ar`,
+        apply: [
+            'Tell your employer and stay home with the child.',
+            'Apply afterwards in the app or on Mina sidor.',
+            'If you are unemployed, always mark that on the application.'
+        ],
         check: a =>
             under(a, 12) && a.work !== 'retired'
                 ? ['yes', 'When you miss work or job seeking because a child is ill']
                 : under(a, 16) && a.childDisability
-                  ? ['maybe', 'Older children can count when ill or disabled']
+                  ? ['maybe', 'For older children a doctor’s certificate has to show the extra need']
                   : ['no', 'Mainly for children under 12']
     },
     {
         name: 'Graviditetspenning',
         english: 'Pregnancy benefit',
         group: 'Children and family',
-        amount: 'Close to sick pay, for the last weeks',
-        url: FK,
-        check: a =>
-            a.expecting
-                ? ['maybe', 'If the job is physically heavy or risky and cannot be adapted']
-                : ['no', 'Only during pregnancy']
+        amount: 'About 80 % of your pay, at most 944 kr a day',
+        url: `${FK}/familj-och-barn/gravid-och-kan-inte-jobba-graviditetspenning`,
+        apply: [
+            'Ask your employer whether the work can be changed or you can be moved.',
+            'Get a certificate from the midwife or doctor, and apply on Mina sidor.',
+            'A decision usually takes 30 days. Then confirm which days you did not work.'
+        ],
+        check: a => {
+            if (!a.expecting) return ['no', 'Only during pregnancy'];
+            return a.heavyJob
+                ? ['yes', 'If your employer cannot adapt the work or move you']
+                : ['no', 'Only for physically heavy or risky work'];
+        }
     },
     {
         name: 'Underhållsstöd',
         english: 'Maintenance support',
         group: 'Children and family',
-        amount: '1 673 to 2 223 kr per child a month',
-        url: FK,
+        amount: 'Per child a month: 1 673 kr under 7, 1 823 kr to 15, then 2 223 kr',
+        url: `${FK}/familj-och-barn/foraldrar-som-inte-lever-ihop/om-den-som-ska-betala-underhall-inte-kan-eller-vill-betala`,
+        apply: [
+            'Try to agree on maintenance with the other parent first.',
+            'Apply in Försäkringskassan’s e-service or with form 5012.',
+            'Försäkringskassan writes to the other parent before deciding.'
+        ],
         check: a =>
             a.otherParentAway && a.children.some(c => c < 18)
                 ? ['yes', `Up to ${kr(maintenance(a))} a month if the other parent does not pay`]
@@ -161,6 +208,11 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Housing',
         amount: 'Up to about 1 300 kr a month',
         url: `${FK}/arbetssokande/bostadsbidrag/bostadsbidrag-till-unga-under-29-ar`,
+        apply: [
+            'Have your lease or housing documents ready as files.',
+            'Apply on Mina sidor; a partner logs in and signs the same application.',
+            'Upload the documents at the latest 7 days after applying.'
+        ],
         qualify: true,
         check: a => {
             const limit = a.partner ? 103_720 : 86_720;
@@ -176,8 +228,13 @@ export const SWEDEN: readonly Benefit[] = [
         name: 'Bostadsbidrag för barnfamiljer',
         english: 'Housing allowance for families',
         group: 'Housing',
-        amount: 'Depends on children, rent and income',
+        amount: 'Depends on children, housing cost and income',
         url: `${FK}/familj-och-barn/bostadsbidrag-for-barnfamiljer`,
+        apply: [
+            'Have your housing documents and monthly incomes ready.',
+            'Apply on Mina sidor; a partner signs the same application.',
+            'From 2027 it is worked out from your income month by month.'
+        ],
         qualify: true,
         check: a => {
             if (!supported(a)) return ['no', 'Needs a child at home'];
@@ -188,7 +245,7 @@ export const SWEDEN: readonly Benefit[] = [
                 (a.partner ? Math.max(0, a.partnerIncome - limit) : 0);
             if (!over) return ['yes', 'Your income is low enough for no reduction'];
             return over * 0.2 < 4000
-                ? ['maybe', `Reduced by about ${kr(over * 0.2)} a month for your income`]
+                ? ['yes', `Reduced by about ${kr(over * 0.2)} a month because of your income`]
                 : ['no', 'The income reduction is likely larger than the allowance'];
         }
     },
@@ -197,16 +254,22 @@ export const SWEDEN: readonly Benefit[] = [
         english: 'Housing supplement for pensioners',
         group: 'Housing',
         amount: 'Up to 7 290 kr a month, tax-free',
-        url: PENSION,
+        url: `${PENSION}/bostadstillagg`,
+        apply: [
+            'Take out your whole public pension first.',
+            'Apply in Pensionsmyndigheten’s e-service or on paper, with housing cost, income and assets.',
+            'It can be paid up to three months back, so do not wait.'
+        ],
         qualify: true,
         check: a => {
             if (!retiredAge(a)) return ['no', 'From age 67'];
+            if (!a.housing) return ['no', 'Needs a housing cost'];
             const counted = countedAssets(a, a.partner ? 200_000 : 100_000);
             return [
                 'maybe',
                 counted
-                    ? `Depends on pension and housing cost. ${kr(counted)} a year of your savings counts as income`
-                    : 'Depends on pension, other income and housing cost. You have to apply'
+                    ? `Depends on your pension. ${kr(counted)} a year of your savings counts as income`
+                    : 'Depends on your pension and other income: apply to find out'
             ];
         }
     },
@@ -216,18 +279,28 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Housing',
         amount: 'Part of the housing cost',
         url: `${FK}/vuxen-med-funktionsnedsattning/bostadstillagg-for-dig-med-aktivitetsersattning-eller-sjukersattning`,
+        apply: [
+            'Get sickness or activity compensation first.',
+            'Have documents about your home ready.',
+            'Apply in the e-service or with form 5199; couples who are not both able to sign use paper.'
+        ],
         qualify: true,
         check: a =>
-            a.illness && a.age >= 19 && a.age < 67
-                ? ['maybe', 'Only if you are granted sickness or activity compensation']
-                : ['no', 'Needs sickness or activity compensation']
+            a.hasCompensation && a.housing && a.age < 67
+                ? ['yes', 'You have the compensation that it goes with']
+                : ['no', 'Needs sickness or activity compensation and a housing cost']
     },
     {
         name: 'A-kassa',
         english: 'Unemployment insurance',
         group: 'Work and study',
-        amount: '50 to 80 % of earlier income, at most about 27 200 kr a month',
-        url: 'https://www.sverigesakassor.se',
+        amount: '50 to 80 % of earlier income, at most about 27 200 kr a month before tax',
+        url: 'https://www.sverigesakassor.se/sv/sok-ersattning/villkor-for-ersattning',
+        apply: [
+            'Register at Arbetsförmedlingen on your first day without work: earlier days are never paid.',
+            'Apply to your a-kassa, or to Alfa-kassan if you are not a member of one.',
+            'Ask your employers for an employer’s certificate (arbetsgivarintyg).'
+        ],
         check: a => {
             if (a.work !== 'unemployed') return ['no', 'When unemployed and registered at Arbetsförmedlingen'];
             if (a.age >= 67) return ['no', 'Not after 66'];
@@ -253,97 +326,142 @@ export const SWEDEN: readonly Benefit[] = [
         name: 'Aktivitetsstöd, utvecklingsersättning, etableringsersättning',
         english: 'Pay while in an Employment Service programme',
         group: 'Work and study',
-        amount: 'Depends on age and a-kassa',
+        amount: '365–1 236 kr a day; under 25 without a-kassa it can be 57 or 206 kr a day',
         url: `${FK}/arbetssokande/aktivitetsstod-eller-utvecklingsersattning-nar-du-deltar-i-arbetsformedlingens-program`,
-        check: a =>
-            a.work === 'unemployed' && a.age < 67
-                ? ['maybe', 'If Arbetsförmedlingen places you in a programme']
-                : ['no', 'For job seekers in a programme']
+        apply: [
+            'Register at Arbetsförmedlingen and ask your handler which programme could fit: you cannot just sign up.',
+            'A programme can be training, work experience, help to start a business, or a job guarantee after a long time without work.',
+            'Apply to Försäkringskassan the month after, for the month you took part.',
+            'Apply between the 1st and 7th to be paid the same month (e-service or form 7114).'
+        ],
+        check: a => {
+            if (a.work !== 'unemployed' || a.age >= 67) return ['no', 'For job seekers in a programme'];
+            let pay = 'the basic level, 365 kr a day before tax';
+            if (akassaDays(a.workedMonths)) pay = 'by your earlier income, 365 to 1 236 kr a day';
+            else if (a.age < 25) pay = 'utvecklingsersättning, 57 or 206 kr a day tax-free';
+            return ['maybe', `If Arbetsförmedlingen places you in a programme, you would get ${pay}`];
+        }
     },
     {
         name: 'Studiemedel',
         english: 'Student grant and loan',
         group: 'Work and study',
         amount: 'About 13 600 kr per four weeks full time, of which about 4 100 kr is grant',
-        url: CSN,
+        url: `${CSN}/bidrag-och-lan/studiemedel.html`,
+        apply: [
+            'Get admitted to an approved school first.',
+            'Apply on CSN’s Mina sidor; you choose grant only, or grant and loan.',
+            'Apply early: the school reports that you study before the first payment.'
+        ],
         check: a => {
             const left = Math.max(0, STUDY_WEEKS - a.studyWeeks);
             const weeks = `${left} of ${STUDY_WEEKS} weeks left above upper secondary level`;
-            if (a.work === 'unemployed' && a.age <= 60) {
-                return left ? ['maybe', `If you go back to studying: ${weeks}`] : ['no', `All ${STUDY_WEEKS} weeks are used`];
+            if (a.age > 60) return ['no', 'Not after 60'];
+            if (a.work === 'unemployed') {
+                return ['no', left ? `Only while studying. If you go back: ${weeks}` : `All ${STUDY_WEEKS} weeks are used`];
             }
             if (a.work !== 'student') return ['no', 'For students'];
             if (!left) return ['no', `All ${STUDY_WEEKS} weeks above upper secondary level are used`];
-            if (a.age < 20) return ['maybe', 'Below 20 it is usually studiebidrag, except at university'];
-            if (a.age > 60) return ['no', 'Not after 60'];
             // 114 676 kr per half year
             if (a.income > 19_100) return ['maybe', 'Your income may pass the free amount and lower it'];
-            return ['yes', `${a.age > 50 ? 'The loan part shrinks with age' : 'For approved studies, at least half time'}. ${weeks}`];
+            let note = a.age > 50 ? 'The loan part shrinks with age' : 'At least half time';
+            if (a.age < 20) note = 'Below 20 only for university studies';
+            return ['yes', `${note}. ${weeks}`];
         }
     },
     {
         name: 'Tilläggsbidrag',
         english: 'Extra grant for students with children',
         group: 'Work and study',
-        amount: 'Grows with the number of children',
-        url: CSN,
-        check: a =>
-            a.work === 'student' && supported(a)
-                ? ['yes', 'Apply together with your studiemedel']
-                : ['no', 'For students with children']
+        amount: 'Per four weeks full time (2027): 784 kr for one child, 1 284 kr for two, 1 544 kr for three',
+        url: `${CSN}/bidrag-och-lan/studiemedel/tillaggsbidrag.html`,
+        apply: [
+            'Apply in the same studiemedel service on CSN’s Mina sidor.',
+            'You must have custody of the child; only one guardian can get it.'
+        ],
+        check: a => {
+            const count = under(a, 19);
+            if (a.work !== 'student' || !count) return ['no', 'For students with children'];
+            return ['yes', `${kr(STUDY_SUPPLEMENT[Math.min(count, 5)] ?? 0)} per four weeks full time`];
+        }
     },
     {
         name: 'Omställningsstudiestöd',
         english: 'Transition study support',
         group: 'Work and study',
         amount: 'Up to about 80 % of earlier pay',
-        url: CSN,
-        check: a =>
-            a.age >= 27 && a.age <= 62 && a.work !== 'retired'
-                ? ['maybe', 'Needs about 8 working years out of the last 14']
-                : ['no', 'For ages 27–62 with long work experience']
+        url: `${CSN}/bidrag-och-lan/omstallningsstudiestod-for-dig-mitt-i-arbetslivet.html`,
+        apply: [
+            'Choose a course that makes you stronger on the labour market.',
+            'Apply at CSN on the set application dates: places are limited.',
+            'A transition organisation may be asked to give a statement about the course.'
+        ],
+        check: a => {
+            if (a.age < 27 || a.age > 62 || a.work === 'retired') return ['no', 'For ages 27–62'];
+            return a.longCareer
+                ? ['maybe', 'You meet the work rule; CSN picks among applicants']
+                : ['no', 'Needs about 8 years of work in the last 14'];
+        }
     },
     {
         name: 'Sjukpenning',
         english: 'Sickness benefit',
         group: 'Sickness and disability',
-        amount: 'Up to 1 259 kr a day',
-        url: FK,
-        check: a => {
-            if (a.work === 'retired' && a.income === 0) return ['no', 'Needs income from work'];
-            return a.work === 'sick' || a.illness
-                ? ['maybe', 'When illness lowers your ability to work by at least a quarter']
-                : ['maybe', 'If you fall ill and have an income or are registered as a job seeker'];
-        }
+        amount: 'About 80 % of your pay, at most 1 259 kr a day',
+        url: `${FK}/sjuk-eller-skadad/ersattning-nar-du-ar-sjuk-eller-skadad-sjukpenning`,
+        apply: [
+            'Employed: report sick to your employer, who pays the first two weeks.',
+            'Unemployed: report sick to Försäkringskassan from the first day.',
+            'Get a doctor’s certificate from the eighth day, then apply on Mina sidor.'
+        ],
+        check: a =>
+            a.work === 'sick'
+                ? ['yes', 'While illness lowers your ability to work by at least a quarter']
+                : ['no', 'Only while you are ill: choose “On long sick leave” if you are']
     },
     {
         name: 'Aktivitetsersättning',
         english: 'Activity compensation',
         group: 'Sickness and disability',
-        amount: 'Guarantee level about 12 200–13 500 kr a month, at most 23 939 kr',
+        amount: 'Guarantee level 12 235–13 468 kr a month by age, at most 23 939 kr',
         url: `${FK}/vuxen-med-funktionsnedsattning/aktivitetsersattning-for-unga-vuxna`,
+        apply: [
+            'Ask your doctor for a medical statement (läkarutlåtande).',
+            'Apply in the e-service or with form 5007.',
+            'Försäkringskassan assesses whether your work ability is lowered for at least a year.'
+        ],
         check: a =>
             a.illness && a.age >= 19 && a.age <= 29
-                ? ['maybe', 'If you cannot work full time for at least a year']
+                ? ['maybe', 'If a doctor expects you cannot work full time for at least a year']
                 : ['no', 'Ages 19–29 with long-term illness or disability']
     },
     {
         name: 'Sjukersättning',
         english: 'Sickness compensation',
         group: 'Sickness and disability',
-        amount: 'At most 23 939 kr a month',
-        url: FK,
+        amount: 'About 65 % of earlier average income, at most 23 939 kr a month',
+        url: `${FK}/vuxen-med-funktionsnedsattning/sjukersattning-resten-av-arbetslivet-sjukpension`,
+        apply: [
+            'Ask your doctor for a medical statement (läkarutlåtande).',
+            'Apply in the e-service or with form 3030.',
+            'Försäkringskassan talks with you and assesses the lasting loss of work ability.'
+        ],
         check: a =>
             a.illness && a.age >= 30 && a.age < 67
-                ? ['maybe', 'If your ability to work is permanently lowered']
+                ? ['maybe', 'Only if your ability to work is lowered for the foreseeable future']
                 : ['no', 'Ages 30–66 with a permanent loss of work ability (from 19 in rare cases)']
     },
     {
         name: 'Omvårdnadsbidrag',
         english: 'Care allowance for a child with a disability',
         group: 'Sickness and disability',
-        amount: '3 083 to 12 333 kr a month',
-        url: FK,
+        amount: '3 083, 6 167, 9 250 or 12 333 kr a month before tax',
+        url: `${FK}/familj-och-barn/barn-med-funktionsnedsattning-eller-behov-av-extra-stod/omvardnadsbidrag`,
+        apply: [
+            'Get a medical certificate about the child.',
+            'Describe the child’s extra needs day by day in the e-service.',
+            'Both parents can apply together.'
+        ],
         qualify: true,
         check: a =>
             a.childDisability && a.children.some(c => c <= 18)
@@ -354,58 +472,94 @@ export const SWEDEN: readonly Benefit[] = [
         name: 'Merkostnadsersättning',
         english: 'Extra costs from a disability',
         group: 'Sickness and disability',
-        amount: '1 480 to 3 453 kr a month',
-        url: FK,
+        amount: '1 480 to 3 453 kr a month, by the size of the costs',
+        url: `${FK}/vuxen-med-funktionsnedsattning/sa-har-fungerar-merkostnadsersattning`,
+        apply: [
+            'List the extra costs the disability causes over twelve months, with receipts.',
+            'Get a medical certificate.',
+            'Apply in the e-service.'
+        ],
         qualify: true,
-        check: a =>
-            a.illness || a.childDisability
-                ? ['maybe', 'If the disability costs you extra, at least about 15 000 kr a year']
-                : ['no', 'Needs a disability']
+        check: a => assessed(a, 'If the disability costs you at least about 15 000 kr extra a year')
     },
     {
-        name: 'Assistansersättning och bilstöd',
-        english: 'Personal assistance and car support',
+        name: 'Assistansersättning',
+        english: 'Personal assistance',
         group: 'Sickness and disability',
-        amount: 'Decided case by case',
-        url: FK,
-        check: a =>
-            a.illness || a.childDisability
-                ? ['maybe', 'For serious, lasting disability affecting daily life or travel']
-                : ['no', 'Needs a serious disability']
+        amount: 'About 348 kr per granted hour',
+        url: `${FK}/vuxen-med-funktionsnedsattning/assistansersattning`,
+        apply: [
+            'Under 20 hours a week of basic needs: apply to your municipality.',
+            'More than that: apply to Försäkringskassan with a medical certificate.'
+        ],
+        check: a => assessed(a, 'For help with basic needs such as eating, dressing and hygiene')
+    },
+    {
+        name: 'Bilstöd',
+        english: 'Car support',
+        group: 'Sickness and disability',
+        amount: 'Grants to buy a car (partly by income) and to adapt it',
+        url: `${FK}/vuxen-med-funktionsnedsattning/kopa-eller-anpassa-bil-for-vuxen`,
+        apply: [
+            'Apply to Försäkringskassan before you buy or adapt the car.',
+            'Attach a medical certificate about your difficulty getting around.'
+        ],
+        check: a => assessed(a, 'If a lasting disability makes travel very hard')
     },
     {
         name: 'Närståendepenning',
         english: 'Care of a seriously ill relative',
         group: 'Sickness and disability',
-        amount: 'Up to 100 days, about 80 % of pay',
-        url: FK,
-        check: a =>
-            a.work === 'working' || a.work === 'unemployed'
-                ? ['maybe', 'If someone close to you is gravely ill and you stay with them']
-                : ['no', 'For those who give up work or job seeking to be there']
+        amount: 'Just under 80 % of pay, up to 100 days; job seekers at most 543 kr a day',
+        url: `${FK}/sjuk-eller-skadad/stodja-en-svart-sjuk-narstaende`,
+        apply: [
+            'The ill person has to agree, and a doctor writes a certificate.',
+            'Apply within 3 months of the first day, for days already passed.'
+        ],
+        check: a => {
+            if (!a.relativeIll) return ['no', 'Needs someone close with a life-threatening illness'];
+            return a.work === 'working' || a.work === 'unemployed'
+                ? ['yes', 'For the days you give up work or job seeking to be there']
+                : ['no', 'For those who give up work or job seeking to be there'];
+        }
     },
     {
         name: 'Garantipension',
         english: 'Guarantee pension',
         group: 'Pension',
         amount: 'At most about 12 000 kr a month before tax',
-        url: PENSION,
+        url: `${PENSION}/garantipension`,
+        apply: [
+            'No separate application: apply for your public pension.',
+            'Pensionsmyndigheten works out the guarantee part automatically.'
+        ],
         check: a =>
             retiredAge(a)
-                ? ['maybe', 'For a low earned pension, reduced for fewer than 40 years in Sweden']
+                ? ['maybe', 'Worked out from your earned pension and your years in Sweden']
                 : ['no', 'From age 67']
     },
     {
         name: 'Äldreförsörjningsstöd',
         english: 'Maintenance support for the elderly',
         group: 'Pension',
-        amount: 'Tops your money up to a set level',
-        url: PENSION,
+        amount: 'Tops you up to 7 576 kr a month alone (6 094 kr each as a couple) after housing',
+        url: `${PENSION}/for-pensionarer/ekonomiskt-stod/ansok-om-aldreforsorjningsstod`,
+        apply: [
+            'Apply for your public pension and any other pension first.',
+            'Send the form online or on paper, with income and housing cost.',
+            'It is paid from the month the application arrives.'
+        ],
         qualify: true,
-        check: a =>
-            retiredAge(a)
-                ? ['maybe', 'If pension and housing supplement are not enough to live on']
-                : ['no', 'From age 67']
+        check: a => {
+            if (!retiredAge(a)) return ['no', 'From age 67'];
+            // Couples are counted as half each; 25 % tax is a rough stand-in
+            const money = (a.partner ? (a.income + a.partnerIncome) / 2 : a.income) * 0.75;
+            const home = a.partner ? Math.min(a.housing / 2, 3750) : Math.min(a.housing, 7500);
+            const need = (a.partner ? 6094 : 7576) + home;
+            return money < need
+                ? ['yes', `Your money looks about ${kr(need - money)} a month short of the level`]
+                : ['no', 'Your income looks above the level'];
+        }
     },
     {
         name: 'Försörjningsstöd',
@@ -413,6 +567,11 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Last resort',
         amount: '5 170 kr a month for one adult (9 260 kr for two) plus children, rent and electricity (2027)',
         url: 'https://www.socialstyrelsen.se/kunskapsstod-och-regler/omraden/ekonomiskt-bistand/',
+        apply: [
+            'Contact socialtjänsten in your municipality and ask for ekonomiskt bistånd.',
+            'Bring bank statements, proof of income, your lease and bills.',
+            'Apply for every other benefit first, and join the activities they ask for.'
+        ],
         check: a => {
             const norm = a.partner ? 9260 : 5170;
             // Children vary by age; 3 000 kr each and 25 % tax are rough stand-ins
@@ -421,7 +580,7 @@ export const SWEDEN: readonly Benefit[] = [
             if (a.work === 'student') return ['no', 'Students are expected to live on studiemedel, with rare exceptions'];
             if (a.savings >= norm) return ['no', 'Savings have to be used first'];
             if (money >= need) return ['no', 'Your income looks enough for the national standard'];
-            return ['maybe', 'After all other benefits, and you have to do what the municipality asks to support yourself'];
+            return ['maybe', `You look about ${kr(need - money)} a month short; other benefits are counted first`];
         }
     }
 ];

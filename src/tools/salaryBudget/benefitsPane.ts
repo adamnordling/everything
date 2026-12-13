@@ -3,7 +3,7 @@ import { el, req } from '../../core/dom';
 import { COUNTRIES, WORK, type Answers, type Benefit, type Status, type Work } from './benefits';
 
 const STORAGE_KEY = 'everything:salary-budget:benefits:v1';
-const LABELS: Record<Status, string> = { yes: 'Likely', maybe: 'Maybe', no: 'Not now' };
+const LABELS: Record<Status, string> = { yes: 'Likely', maybe: 'They decide', no: 'Not now' };
 const ORDER: Record<Status, number> = { yes: 0, maybe: 1, no: 2 };
 /** Below this age, pensions are not worth a question or a row. */
 const PENSION_AGE_SHOWN = 40;
@@ -33,7 +33,11 @@ const CHECKS = {
     expecting: 'Expecting a child',
     illness: 'Long-term illness or disability',
     childDisability: 'A child with a disability or long illness',
-    newInSweden: 'Moved to Sweden in 2027 or later, under 5 years ago'
+    newInSweden: 'Moved to Sweden in 2027 or later, under 5 years ago',
+    longCareer: 'I have worked at least 8 of the last 14 years',
+    hasCompensation: 'I already get sickness or activity compensation',
+    heavyJob: 'My job is physically heavy or risky',
+    relativeIll: 'Someone close to me is life-threateningly ill'
 } as const;
 
 type Field = keyof typeof NUMBERS | 'partnerIncome' | 'children';
@@ -77,6 +81,7 @@ function answers(saved: Saved): Answers {
         children: kids ? (String(saved.text.children ?? '').match(/\d+/g) ?? []).map(Number).slice(0, 15) : [],
         otherParentAway: kids && saved.otherParentAway === true,
         expecting: saved.expecting === true,
+        heavyJob: saved.expecting === true && saved.heavyJob === true,
         income: asksIncome(saved) ? n('income') : 0,
         partnerIncome: n('partnerIncome'),
         housing: n('housing'),
@@ -86,6 +91,9 @@ function answers(saved: Saved): Answers {
         afterStudies: unemployed && saved.afterStudies === true,
         studyWeeks: unemployed || saved.work === 'student' ? n('studyWeeks') : 0,
         illness: saved.illness === true,
+        hasCompensation: saved.illness === true && saved.hasCompensation === true,
+        longCareer: saved.longCareer === true,
+        relativeIll: saved.relativeIll === true,
         childDisability: kids && saved.childDisability === true,
         newInSweden: saved.newInSweden === true
     };
@@ -98,6 +106,8 @@ export function initBenefits(root: HTMLElement, salary: string): void {
     const country = req<HTMLSelectElement>('#sb-country', pane);
     const saved = loadSaved(salary);
     let showOthers = false;
+    /** Kept open while the answers change. */
+    const openSteps = new Set<string>();
 
     const changed = (): void => {
         writeJson(STORAGE_KEY, saved);
@@ -165,16 +175,30 @@ export function initBenefits(root: HTMLElement, salary: string): void {
     const workedMonths = textField('workedMonths', NUMBERS.workedMonths);
     const akassaMonths = textField('akassaMonths', NUMBERS.akassaMonths);
     const studyWeeks = textField('studyWeeks', NUMBERS.studyWeeks);
+    const heavyJob = check('heavyJob');
+    const longCareer = check('longCareer');
+    const hasCompensation = check('hasCompensation');
     const steps = [
-        step('About you', line(textField('age', NUMBERS.age), workLabel), line(check('illness'), check('newInSweden'))),
-        step('Work and studies', line(afterStudies), line(workedMonths, akassaMonths), line(studyWeeks)),
+        step(
+            'About you',
+            line(textField('age', NUMBERS.age), workLabel),
+            line(check('illness'), hasCompensation),
+            line(check('relativeIll'), check('newInSweden'))
+        ),
+        step(
+            'Work and studies',
+            line(afterStudies),
+            line(workedMonths, akassaMonths),
+            line(studyWeeks),
+            line(longCareer)
+        ),
         step('Money', line(hasIncome, income), line(textField('savings', NUMBERS.savings))),
         step(
             'Home and household',
             line(textField('housing', NUMBERS.housing)),
             line(check('partner'), partnerIncome),
             line(check('hasChildren'), children, ...childChecks),
-            line(expecting)
+            line(expecting, heavyJob)
         )
     ];
     form.replaceChildren(...steps);
@@ -193,6 +217,9 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         partnerIncome.hidden = !saved.partner;
         for (const item of [children, ...childChecks]) item.hidden = !saved.hasChildren;
         expecting.hidden = given.age > 55;
+        heavyJob.hidden = expecting.hidden || !saved.expecting;
+        longCareer.hidden = given.age < 27 || given.age > 62 || saved.work === 'retired';
+        hasCompensation.hidden = !saved.illness;
         const retired = [...work.options].find(o => o.value === 'retired');
         if (retired) retired.hidden = given.age < PENSION_AGE_SHOWN && saved.work !== 'retired';
         for (const block of steps) {
@@ -211,7 +238,16 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         link.rel = 'noopener';
         const head = el('div', 'sb-benefit-head');
         head.append(el('span', 'sb-badge', LABELS[status]), link, el('small', undefined, benefit.english));
-        item.append(head, el('p', undefined, reason), el('small', undefined, benefit.amount));
+        const how = el('details');
+        how.open = openSteps.has(benefit.name);
+        how.addEventListener('toggle', () => {
+            if (how.open) openSteps.add(benefit.name);
+            else openSteps.delete(benefit.name);
+        });
+        const steps = el('ol');
+        steps.append(...benefit.apply.map(text => el('li', undefined, text)));
+        how.append(el('summary', undefined, 'How to apply'), steps);
+        item.append(head, el('p', undefined, reason), el('small', undefined, benefit.amount), how);
         return item;
     }
 
@@ -229,7 +265,7 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         });
 
         const count = (status: Status): number => checked.filter(c => c.status === status).length;
-        req('#sb-tally', pane).textContent = `${count('yes')} likely, ${count('maybe')} maybe`;
+        req('#sb-tally', pane).textContent = `${count('yes')} likely, ${count('maybe')} for the agency to decide`;
 
         const cards = (items: typeof checked): HTMLElement => {
             const grid = el('ul');

@@ -27,6 +27,8 @@ interface Cost {
 interface Saved {
     tab: 'salary' | 'budget' | 'benefits';
     gross: string;
+    compare: string;
+    year: string;
     municipality: string;
     parish: string;
     church: boolean;
@@ -50,6 +52,8 @@ function loadSaved(): Saved {
     const saved: Saved = {
         tab: 'salary',
         gross: '35000',
+        compare: '',
+        year: '',
         municipality: 'Stockholm',
         parish: '',
         church: false,
@@ -58,7 +62,7 @@ function loadSaved(): Saved {
         costs: DEFAULT_COSTS.map(([name, type]) => ({ name, type, amount: '' }))
     };
     const raw = readRecord(STORAGE_KEY) as Partial<Saved>;
-    for (const key of ['gross', 'municipality', 'parish', 'other'] as const) {
+    for (const key of ['gross', 'compare', 'year', 'municipality', 'parish', 'other'] as const) {
         const value = raw[key];
         if (typeof value === 'string') saved[key] = value;
     }
@@ -122,7 +126,10 @@ export function initSalaryBudget(root: HTMLElement): void {
 
     const current = new Date().getFullYear();
     year.replaceChildren(...[current - 1, current, current + 1].map(y => new Option(String(y), String(y))));
-    year.value = String(current);
+    // A year saved long ago may have left the list
+    const years = [...year.options].map(o => o.value);
+    year.value = years.includes(saved.year) ? saved.year : String(current);
+    compare.value = saved.compare;
     gross.value = saved.gross;
     other.value = saved.other;
     church.checked = saved.church;
@@ -304,6 +311,8 @@ export function initSalaryBudget(root: HTMLElement): void {
 
     const update = (): void => {
         saved.gross = gross.value;
+        saved.compare = compare.value;
+        saved.year = year.value;
         saved.church = church.checked;
         saved.over66 = old.checked;
         persist();

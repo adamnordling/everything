@@ -194,6 +194,16 @@
         color: var(--text-primary);
     }
 
+    .sb-benefit summary {
+        padding: 4px 0;
+    }
+
+    .sb-benefit ol {
+        margin: 0;
+        padding-left: 18px;
+        line-height: 1.5;
+    }
+
     .sb-badge {
         font-weight: 700;
         color: var(--tone);
