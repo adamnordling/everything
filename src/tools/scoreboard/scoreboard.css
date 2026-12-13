@@ -12,13 +12,15 @@
     }
 
     .sb-out {
-        gap: 26px;
+        gap: 24px;
     }
 
-    .sb-chips {
+    .sb-chips,
+    .sb-bar {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
+        align-items: center;
+        gap: 6px 14px;
     }
 
     .sb-note {
@@ -31,18 +33,49 @@
         color: var(--text-primary);
     }
 
+    .sb-link {
+        align-self: flex-start;
+        font-size: max(0.76rem, var(--fs-min, 0px));
+        font-weight: 700;
+        color: var(--accent-mint);
+        text-decoration: none;
+    }
+
+    .sb-link:hover {
+        text-decoration: underline;
+    }
+
     .sb-heading {
-        margin: 0 0 6px;
-        border-bottom: 1px solid var(--border-bold);
-        padding-bottom: 4px;
-        font-size: 0.86rem;
+        margin: 0 0 8px;
+        border-bottom: 2px solid var(--accent-amber);
+        padding-bottom: 5px;
+        font-size: 0.9rem;
         color: var(--text-primary);
     }
 
-    .sb-games {
+    .sb-boards,
+    .sb-windows {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-        gap: 0 28px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        align-items: start;
+        gap: 24px;
+    }
+
+    .sb-boards:empty {
+        display: none;
+    }
+
+    .sb-window {
+        min-width: 0;
+    }
+
+    .sb-games {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 560px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
         margin: 0;
         padding: 0;
         list-style: none;
@@ -51,11 +84,16 @@
     .sb-game {
         display: flex;
         flex-direction: column;
-        gap: 4px;
-        border-bottom: 1px solid var(--border-subtle);
-        padding: 10px 0;
+        gap: 6px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        padding: 10px 12px;
         font-size: 0.82rem;
-        color: var(--text-secondary);
+        color: var(--text-primary);
+    }
+
+    .sb-game.is-live {
+        border-color: var(--accent-rose);
     }
 
     .sb-meta {
@@ -66,24 +104,122 @@
         color: var(--text-muted);
     }
 
-    .sb-game.is-live .sb-meta {
-        color: var(--accent-mint);
+    .sb-live {
+        font-weight: 800;
+        color: var(--accent-rose);
+    }
+
+    .sb-soon {
+        font-weight: 700;
+        color: var(--accent-amber);
+    }
+
+    .sb-info {
+        font-size: max(0.72rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    .sb-info summary {
+        cursor: pointer;
     }
 
     .sb-side {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 9px;
     }
 
-    .sb-side strong {
+    .sb-name {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .sb-score {
         margin-left: auto;
         font-family: var(--font-mono);
+        font-size: 1rem;
     }
 
-    .sb-side.is-winner {
+    .sb-side.is-W {
         font-weight: 700;
-        color: var(--text-primary);
+    }
+
+    .sb-side.is-W .sb-score {
+        color: var(--accent-mint);
+    }
+
+    .sb-side.is-L {
+        color: var(--text-muted);
+    }
+
+    .sb-side.is-L .sb-score {
+        color: var(--accent-rose);
+    }
+
+    /* The letter carries the meaning too, so it reads without colour vision */
+    .sb-mark {
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        font-size: 0.66rem;
+        font-weight: 800;
+        color: #0b1424;
+    }
+
+    .sb-mark.is-W {
+        background: var(--accent-mint);
+    }
+
+    .sb-mark.is-L {
+        background: var(--accent-rose);
+    }
+
+    .sb-mark.is-D {
+        background: var(--accent-amber);
+    }
+
+    .sb-logo {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 28px;
+        height: 28px;
+        overflow: hidden;
+        border-radius: 7px;
+        background: hsl(var(--team) 55% 38%);
+        font-size: 0.6rem;
+        font-weight: 800;
+        color: #fff;
+    }
+
+    /* A light plate, since many logos are drawn in black */
+    .sb-logo.has-logo {
+        box-shadow: 0 0 0 2px hsl(var(--team) 65% 55%);
+        background: #eef2f8;
+    }
+
+    .sb-logo img {
+        /* Out of the way until it has loaded, but still rendered so that it does */
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    }
+
+    .sb-logo.has-logo img {
+        position: static;
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+        opacity: 1;
+    }
+
+    .sb-standings {
+        min-width: 0;
     }
 
     .sb-table {
@@ -97,7 +233,7 @@
     .sb-table th,
     .sb-table td {
         border-bottom: 1px solid var(--line-layout);
-        padding: 7px 4px;
+        padding: 6px 4px;
         text-align: right;
     }
 
@@ -109,5 +245,50 @@
     .sb-table .sb-team {
         width: 100%;
         text-align: left;
+    }
+
+    .sb-team button {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border: 0;
+        background: none;
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .sb-table tr:hover td,
+    .sb-table tr.is-picked td {
+        background: var(--bg-hover);
+    }
+
+    .sb-table td.sb-col-W {
+        font-weight: 700;
+        color: var(--accent-mint);
+    }
+
+    .sb-table td.sb-col-L {
+        color: var(--accent-rose);
+    }
+
+    .sb-table td.sb-form {
+        white-space: nowrap;
+    }
+
+    .sb-form .sb-mark {
+        margin-left: 2px;
+    }
+
+    @media (max-width: 600px) {
+        .sb-table .sb-form {
+            display: none;
+        }
+
+        .sb-games {
+            max-height: 420px;
+        }
     }
 }

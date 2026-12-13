@@ -9,25 +9,27 @@ export const SPORTS = [
 ] as const;
 export type SportId = (typeof SPORTS)[number]['id'];
 
-export const VIEWS = ['overview', 'standings', 'upcoming', 'results'] as const;
-export type View = (typeof VIEWS)[number];
+export interface Link {
+    label: string;
+    url: string;
+}
 
 export interface League {
     id: string;
     name: string;
     sport: SportId;
-    /** Column headings of the standings. */
+    /** Column headings of the standings; none when the source has no table. */
     columns: readonly string[];
-    /** What the source can answer for this league. */
-    views: readonly View[];
+    /** Where to watch or follow it. */
+    watch: Link;
 }
 
 const lol = (name: string): League => ({
     id: name.toLowerCase(),
     name,
     sport: 'lol',
-    columns: ['W', 'L'],
-    views: VIEWS
+    columns: ['W', 'L', 'Win %'],
+    watch: { label: `Watch ${name} on Twitch`, url: `https://www.twitch.tv/${name.toLowerCase()}` }
 });
 
 export const LEAGUES: readonly League[] = [
@@ -35,35 +37,65 @@ export const LEAGUES: readonly League[] = [
     lol('LCK'),
     lol('LPL'),
     lol('LCS'),
-    { id: 'dota-pro', name: 'Pro matches', sport: 'dota', columns: [], views: ['overview', 'results'] },
-    { id: 'bl1', name: 'Bundesliga', sport: 'football', columns: ['P', 'W', 'D', 'L', '+/-', 'Pts'], views: VIEWS },
-    { id: 'mlb', name: 'MLB', sport: 'baseball', columns: ['W', 'L', 'Pct'], views: VIEWS }
+    {
+        id: 'dota-pro',
+        name: 'Pro matches',
+        sport: 'dota',
+        columns: [],
+        watch: { label: 'Live Dota 2 on Twitch', url: 'https://www.twitch.tv/directory/category/dota-2' }
+    },
+    {
+        id: 'bl1',
+        name: 'Bundesliga',
+        sport: 'football',
+        columns: ['P', 'W', 'D', 'L', '+/-', 'Pts'],
+        watch: { label: 'Bundesliga match centre', url: 'https://www.bundesliga.com/en/bundesliga/matchday' }
+    },
+    {
+        id: 'mlb',
+        name: 'MLB',
+        sport: 'baseball',
+        columns: ['W', 'L', 'Pct'],
+        watch: { label: 'MLB scoreboard', url: 'https://www.mlb.com/scores' }
+    }
 ];
 
 export interface Side {
     name: string;
+    logo?: string | undefined;
     score: string;
     winner: boolean;
 }
 
 export interface Game {
-    league: string;
     at: Date;
     state: 'pre' | 'in' | 'post';
-    /** A short note, such as "Final", "Postponed" or a tournament's name. */
-    status: string;
+    /** Short facts: the round, the format, the stadium. */
+    info: string[];
     /** Whether the score means anything. */
     played: boolean;
     home: Side;
     away: Side;
+    goals?: string[] | undefined;
+    link?: Link | undefined;
+}
+
+export type Result = 'W' | 'D' | 'L';
+
+export interface Row {
+    name: string;
+    logo?: string | undefined;
+    values: string[];
+    /** The latest results, oldest first. */
+    form: Result[];
 }
 
 export interface Table {
     name: string;
-    rows: Array<{ name: string; values: string[] }>;
+    rows: Row[];
 }
 
-/** Long enough that clicking between views asks only once. */
+/** Long enough that clicking between leagues asks only once. */
 const CACHE_MS = 60_000;
 const cache = new Map<string, { at: number; data: Promise<unknown> }>();
 
@@ -89,6 +121,18 @@ export const forget = (): void => {
 
 const day = (daysFromNow: number): string => new Date(Date.now() + daysFromNow * 86_400_000).toISOString().slice(0, 10);
 
+/** A team's last five results among games in any order. */
+function formOf(games: Game[], team: string): Result[] {
+    return games
+        .filter(g => g.state === 'post' && g.played && (g.home.name === team || g.away.name === team))
+        .sort((a, b) => +a.at - +b.at)
+        .slice(-5)
+        .map(g => {
+            const [own, other] = g.home.name === team ? [g.home, g.away] : [g.away, g.home];
+            return own.winner ? 'W' : other.winner ? 'L' : 'D';
+        });
+}
+
 // ---- League of Legends: Leaguepedia ----
 
 interface LolMatch {
@@ -99,25 +143,25 @@ interface LolMatch {
     s1?: string;
     s2?: string;
     page?: string;
+    bo?: string;
+    tab?: string;
 }
 
-const LOL_KEY = 'everything:scoreboard:lol:v1';
+const LOL_KEY = 'everything:scoreboard:lol:v2';
 /** Leaguepedia allows very few requests, so answers are kept across visits. */
 const LOL_MS = 10 * 60_000;
 
-async function lolMatches(leagues: string[], since: string): Promise<LolMatch[]> {
-    const id = leagues.join();
+async function lolMatches(league: League): Promise<LolMatch[]> {
     const stored = readRecord(LOL_KEY) as Partial<Record<string, { at: number; matches: LolMatch[] }>>;
-    const hit = stored[id];
+    const hit = stored[league.id];
     if (hit && Array.isArray(hit.matches) && Date.now() - hit.at < LOL_MS) return hit.matches;
-    const names = leagues.map(l => `MS.OverviewPage LIKE "${l.toUpperCase()}/%"`).join(' OR ');
     const query = new URLSearchParams({
         action: 'cargoquery',
         format: 'json',
         origin: '*',
         tables: 'MatchSchedule=MS',
-        fields: 'MS.Team1=t1,MS.Team2=t2,MS.DateTime_UTC=start,MS.Winner=winner,MS.Team1Score=s1,MS.Team2Score=s2,MS.OverviewPage=page',
-        where: `(${names}) AND MS.DateTime_UTC >= "${since}"`,
+        fields: 'MS.Team1=t1,MS.Team2=t2,MS.DateTime_UTC=start,MS.Winner=winner,MS.Team1Score=s1,MS.Team2Score=s2,MS.OverviewPage=page,MS.BestOf=bo,MS.Tab=tab',
+        where: `MS.OverviewPage LIKE "${league.name}/%" AND MS.DateTime_UTC >= "${day(-180)}"`,
         order_by: 'MS.DateTime_UTC DESC',
         limit: '500'
     });
@@ -131,7 +175,7 @@ async function lolMatches(leagues: string[], since: string): Promise<LolMatch[]>
             throw new Error('Leaguepedia limit');
         }
         const matches = answer.cargoquery.map(row => row.title);
-        writeJson(LOL_KEY, { ...stored, [id]: { at: Date.now(), matches } });
+        writeJson(LOL_KEY, { ...stored, [league.id]: { at: Date.now(), matches } });
         return matches;
     } catch (error) {
         // Old matches beat none
@@ -140,63 +184,69 @@ async function lolMatches(leagues: string[], since: string): Promise<LolMatch[]>
     }
 }
 
-const lolIds = LEAGUES.filter(l => l.sport === 'lol').map(l => l.id);
+/** Fandom redirects this to the image; a team without one falls back to its initials. */
+const lolLogo = (team: string): string =>
+    `https://lol.fandom.com/wiki/Special:FilePath/${encodeURIComponent(`${team}logo square.png`)}`;
 
-/** One league reaches far back for its table; all of them together stay recent, in one request. */
-const lolFor = (leagues: League[]): Promise<LolMatch[]> =>
-    leagues.length === 1
-        ? lolMatches([(leagues[0] as League).id], day(-180))
-        : lolMatches(lolIds, day(-30));
-
-async function lolGames(leagues: League[]): Promise<Game[]> {
-    return (await lolFor(leagues)).flatMap(m => {
-        const at = new Date(`${(m.start ?? '').replace(' ', 'T')}Z`);
-        if (!m.t1 || !m.t2 || Number.isNaN(at.getTime())) return [];
-        const done = m.winner === '1' || m.winner === '2';
-        // Without a winner a past start means it is being played, unless it is so old that it never was
-        const age = Date.now() - at.getTime();
-        if (!done && age > 12 * 3_600_000) return [];
-        const state = done ? 'post' : age > 0 ? 'in' : 'pre';
-        return [
-            {
-                league: m.page?.split('/')[0] ?? 'LoL',
-                at,
-                state,
-                status: state === 'in' ? 'Live' : done ? 'Final' : '',
-                played: done,
-                home: { name: m.t1, score: m.s1 ?? '', winner: m.winner === '1' },
-                away: { name: m.t2, score: m.s2 ?? '', winner: m.winner === '2' }
-            }
-        ];
+function lolGame(m: LolMatch, league: League): Game | undefined {
+    const at = new Date(`${(m.start ?? '').replace(' ', 'T')}Z`);
+    if (!m.t1 || !m.t2 || Number.isNaN(at.getTime())) return undefined;
+    const done = m.winner === '1' || m.winner === '2';
+    // Without a winner a past start means it is being played, unless it is so old that it never was
+    const age = Date.now() - at.getTime();
+    if (!done && age > 6 * 3_600_000) return undefined;
+    const side = (name: string, score: string | undefined, number: string): Side => ({
+        name,
+        logo: name === 'TBD' ? undefined : lolLogo(name),
+        score: score ?? '',
+        winner: m.winner === number
     });
+    return {
+        at,
+        state: done ? 'post' : age > 0 ? 'in' : 'pre',
+        info: [m.page?.split('/').slice(1).join(' · ') ?? '', m.tab ?? '', m.bo ? `Best of ${m.bo}` : ''].filter(
+            Boolean
+        ),
+        played: done,
+        home: side(m.t1, m.s1, '1'),
+        away: side(m.t2, m.s2, '2'),
+        link: done ? undefined : league.watch
+    };
 }
 
-/** Counted from the latest regular season's finished matches; Leaguepedia's own tiebreakers are not applied. */
+/** Counted from the latest regular season; Leaguepedia's own tiebreakers are not applied. */
 async function lolTable(league: League): Promise<Table[]> {
-    const finished = (await lolFor([league])).filter(m => m.winner === '1' || m.winner === '2');
-    const page = finished.find(m => !/playoff|final|qualifier|promotion/i.test(m.page ?? ''))?.page;
-    const record = new Map<string, [number, number]>();
-    for (const m of finished.filter(x => x.page === page)) {
-        for (const [team, side] of [
-            [m.t1, '1'],
-            [m.t2, '2']
-        ] as const) {
-            if (!team) continue;
-            const tally = record.get(team) ?? [0, 0];
-            tally[m.winner === side ? 0 : 1]++;
-            record.set(team, tally);
-        }
-    }
-    const rows = [...record]
-        .sort(([, a], [, b]) => b[0] - a[0] || a[1] - b[1])
-        .map(([name, [wins, losses]]) => ({ name, values: [String(wins), String(losses)] }));
+    const matches = await lolMatches(league);
+    const page = matches.find(m => m.winner && !/playoff|final|qualifier|promotion/i.test(m.page ?? ''))?.page;
+    const games = matches
+        .filter(m => m.page === page)
+        .flatMap(m => lolGame(m, league) ?? [])
+        .filter(g => g.state === 'post');
+    const teams = [...new Set(games.flatMap(g => [g.home.name, g.away.name]))];
+    const rows = teams
+        .map(name => {
+            const own = games.filter(g => g.home.name === name || g.away.name === name);
+            const wins = own.filter(g => (g.home.name === name ? g.home : g.away).winner).length;
+            return { name, wins, losses: own.length - wins };
+        })
+        .sort((a, b) => b.wins - a.wins || a.losses - b.losses)
+        .map(({ name, wins, losses }) => ({
+            name,
+            logo: lolLogo(name),
+            values: [String(wins), String(losses), `${Math.round((wins / (wins + losses)) * 100)}%`],
+            form: formOf(games, name)
+        }));
     return rows.length ? [{ name: page?.replaceAll('/', ' · ') ?? league.name, rows }] : [];
 }
 
 // ---- Dota 2: OpenDota ----
 
 interface DotaMatch {
+    match_id?: number;
     start_time?: number;
+    duration?: number;
+    radiant_team_id?: number;
+    dire_team_id?: number;
     radiant_name?: string;
     dire_name?: string;
     radiant_score?: number;
@@ -205,24 +255,40 @@ interface DotaMatch {
     league_name?: string;
 }
 
+const DOTA = 'https://api.opendota.com/api';
+
 /** Single maps that have been played; the score is kills. */
 async function dotaGames(): Promise<Game[]> {
-    const matches = await getJson<DotaMatch[]>('https://api.opendota.com/api/proMatches');
-    return matches.flatMap(m =>
-        m.radiant_name && m.dire_name && m.start_time
-            ? [
-                  {
-                      league: m.league_name?.trim() ?? 'Dota 2',
-                      at: new Date(m.start_time * 1000),
-                      state: 'post' as const,
-                      status: 'Kills',
-                      played: true,
-                      home: { name: m.radiant_name, score: String(m.radiant_score ?? ''), winner: m.radiant_win === true },
-                      away: { name: m.dire_name, score: String(m.dire_score ?? ''), winner: m.radiant_win === false }
-                  }
-              ]
-            : []
-    );
+    const [matches, teams] = await Promise.all([
+        getJson<DotaMatch[]>(`${DOTA}/proMatches`),
+        // Only the logos come from here, so the matches show without it
+        getJson<Array<{ team_id?: number; logo_url?: string | null }>>(`${DOTA}/teams`).catch(() => [])
+    ]);
+    const logos = new Map(teams.map(t => [t.team_id, t.logo_url ?? undefined]));
+    return matches.flatMap((m): Game[] => {
+        if (!m.radiant_name || !m.dire_name || !m.start_time) return [];
+        const side = (name: string, id: number | undefined, kills: number | undefined, winner: boolean): Side => ({
+            name,
+            logo: logos.get(id),
+            score: String(kills ?? ''),
+            winner
+        });
+        return [
+            {
+                at: new Date(m.start_time * 1000),
+                state: 'post',
+                info: [m.league_name?.trim() ?? '', m.duration ? `${Math.round(m.duration / 60)} min` : ''].filter(
+                    Boolean
+                ),
+                played: true,
+                home: side(m.radiant_name, m.radiant_team_id, m.radiant_score, m.radiant_win === true),
+                away: side(m.dire_name, m.dire_team_id, m.dire_score, m.radiant_win === false),
+                link: m.match_id
+                    ? { label: 'Match stats', url: `https://www.opendota.com/matches/${m.match_id}` }
+                    : undefined
+            }
+        ];
+    });
 }
 
 // ---- Bundesliga: OpenLigaDB ----
@@ -231,17 +297,30 @@ const LIGA = 'https://api.openligadb.de';
 /** The season is named after the year it starts in, in July. */
 const season = (): number => new Date().getFullYear() - (new Date().getMonth() < 6 ? 1 : 0);
 
+interface LigaTeam {
+    teamName?: string;
+    teamIconUrl?: string;
+}
+
 interface LigaMatch {
     matchDateTimeUTC?: string;
     matchIsFinished?: boolean;
-    team1?: { teamName?: string };
-    team2?: { teamName?: string };
+    group?: { groupName?: string };
+    location?: { locationStadium?: string | null } | null;
+    team1?: LigaTeam;
+    team2?: LigaTeam;
     matchResults?: Array<{ resultTypeID?: number; pointsTeam1?: number; pointsTeam2?: number }>;
+    goals?: Array<{
+        goalGetterName?: string | null;
+        matchMinute?: number | null;
+        scoreTeam1?: number;
+        scoreTeam2?: number;
+    }>;
 }
 
-async function ligaGames(): Promise<Game[]> {
+async function ligaGames(league: League): Promise<Game[]> {
     const matches = await getJson<LigaMatch[]>(`${LIGA}/getmatchdata/bl1/${season()}`);
-    return matches.flatMap(m => {
+    return matches.flatMap((m): Game[] => {
         const at = new Date(m.matchDateTimeUTC ?? '');
         const home = m.team1?.teamName;
         const away = m.team2?.teamName;
@@ -251,25 +330,34 @@ async function ligaGames(): Promise<Game[]> {
         const state = done ? 'post' : age > 0 && age < 3 * 3_600_000 ? 'in' : 'pre';
         // Type 2 is the result at full time; during a match the last entry is the latest score
         const result = m.matchResults?.find(r => r.resultTypeID === 2) ?? m.matchResults?.at(-1);
-        const a = result?.pointsTeam1;
-        const b = result?.pointsTeam2;
-        const played = a !== undefined && b !== undefined && state !== 'pre';
+        const a = state === 'pre' ? undefined : result?.pointsTeam1;
+        const b = state === 'pre' ? undefined : result?.pointsTeam2;
+        const side = (name: string, team: LigaTeam | undefined, own?: number, other?: number): Side => ({
+            name,
+            logo: team?.teamIconUrl,
+            score: own === undefined ? '' : String(own),
+            winner: done && own !== undefined && other !== undefined && own > other
+        });
         return [
             {
-                league: 'Bundesliga',
                 at,
                 state,
-                status: state === 'in' ? 'Live' : done ? 'Full time' : '',
-                played,
-                home: { name: home, score: played ? String(a) : '', winner: done && played && a > b },
-                away: { name: away, score: played ? String(b) : '', winner: done && played && b > a }
+                info: [m.group?.groupName ?? '', m.location?.locationStadium ?? ''].filter(Boolean),
+                played: a !== undefined && b !== undefined,
+                home: side(home, m.team1, a, b),
+                away: side(away, m.team2, b, a),
+                goals: (m.goals ?? []).flatMap(g =>
+                    g.goalGetterName
+                        ? [`${g.matchMinute ?? '?'}' ${g.goalGetterName} (${g.scoreTeam1}–${g.scoreTeam2})`]
+                        : []
+                ),
+                link: done ? undefined : league.watch
             }
         ];
     });
 }
 
-interface LigaRow {
-    teamName?: string;
+interface LigaRow extends LigaTeam {
     matches?: number;
     won?: number;
     draw?: number;
@@ -278,56 +366,95 @@ interface LigaRow {
     points?: number;
 }
 
-async function ligaTable(): Promise<Table[]> {
-    const teams = await getJson<LigaRow[]>(`${LIGA}/getbltable/bl1/${season()}`);
+async function ligaTable(league: League): Promise<Table[]> {
+    const [teams, games] = await Promise.all([
+        getJson<LigaRow[]>(`${LIGA}/getbltable/bl1/${season()}`),
+        ligaGames(league)
+    ]);
     const rows = teams.map(t => ({
         name: t.teamName ?? '?',
-        values: [t.matches, t.won, t.draw, t.lost, t.goalDiff, t.points].map(v => String(v ?? '-'))
+        logo: t.teamIconUrl,
+        values: [t.matches, t.won, t.draw, t.lost, t.goalDiff, t.points].map(v => String(v ?? '-')),
+        form: formOf(games, t.teamName ?? '')
     }));
-    return rows.length ? [{ name: 'Bundesliga', rows }] : [];
+    return rows.length ? [{ name: league.name, rows }] : [];
 }
 
 // ---- Baseball: MLB Stats API ----
 
 const MLB = 'https://statsapi.mlb.com/api/v1';
 
+const mlbLogo = (id: number | undefined): string | undefined =>
+    id ? `https://www.mlbstatic.com/team-logos/${id}.svg` : undefined;
+
 interface MlbSide {
-    team?: { name?: string };
+    team?: { id?: number; name?: string };
     score?: number;
     isWinner?: boolean;
 }
 
 interface MlbGame {
+    gamePk?: number;
     gameDate?: string;
+    seriesDescription?: string;
+    venue?: { name?: string };
     status?: { abstractGameState?: string; detailedState?: string };
     teams?: { home?: MlbSide; away?: MlbSide };
 }
 
 async function mlbGames(): Promise<Game[]> {
+    // Far enough back to still show the post-season during the winter
     const { dates = [] } = await getJson<{ dates?: Array<{ games?: MlbGame[] }> }>(
-        `${MLB}/schedule?sportId=1&startDate=${day(-14)}&endDate=${day(14)}`
+        `${MLB}/schedule?sportId=1&startDate=${day(-60)}&endDate=${day(30)}`
     );
     return dates.flatMap(d =>
-        (d.games ?? []).flatMap(game => {
+        (d.games ?? []).flatMap((game): Game[] => {
             const at = new Date(game.gameDate ?? '');
             const phase = game.status?.abstractGameState;
             const state = phase === 'Final' ? 'post' : phase === 'Live' ? 'in' : 'pre';
             const side = (s: MlbSide | undefined): Side | undefined =>
                 s?.team?.name
-                    ? { name: s.team.name, score: String(s.score ?? ''), winner: s.isWinner === true }
+                    ? {
+                          name: s.team.name,
+                          logo: mlbLogo(s.team.id),
+                          score: String(s.score ?? ''),
+                          winner: s.isWinner === true
+                      }
                     : undefined;
             const home = side(game.teams?.home);
             const away = side(game.teams?.away);
             if (!home || !away || Number.isNaN(at.getTime())) return [];
-            const played = state !== 'pre' && home.score !== '';
-            return [{ league: 'MLB', at, state, status: game.status?.detailedState ?? '', played, home, away }];
+            return [
+                {
+                    at,
+                    state,
+                    info: [game.seriesDescription ?? '', game.venue?.name ?? '', game.status?.detailedState ?? ''].filter(
+                        Boolean
+                    ),
+                    played: state !== 'pre' && home.score !== '',
+                    home,
+                    away,
+                    link: game.gamePk
+                        ? {
+                              label: state === 'in' ? 'Follow live' : 'Gameday',
+                              url: `https://www.mlb.com/gameday/${game.gamePk}`
+                          }
+                        : undefined
+                }
+            ];
         })
     );
 }
 
 interface MlbRecord {
     division?: { name?: string };
-    teamRecords?: Array<{ team?: { name?: string }; wins?: number; losses?: number; winningPercentage?: string }>;
+    teamRecords?: Array<{
+        team?: { id?: number; name?: string };
+        wins?: number;
+        losses?: number;
+        winningPercentage?: string;
+        streak?: { streakCode?: string };
+    }>;
 }
 
 async function mlbTable(): Promise<Table[]> {
@@ -336,26 +463,31 @@ async function mlbTable(): Promise<Table[]> {
     );
     return records.map(record => ({
         name: record.division?.name ?? 'MLB',
-        rows: (record.teamRecords ?? []).map(t => ({
-            name: t.team?.name ?? '?',
-            values: [String(t.wins ?? '-'), String(t.losses ?? '-'), t.winningPercentage ?? '-']
-        }))
+        rows: (record.teamRecords ?? []).map(t => {
+            // "W3" is three wins in a row
+            const streak = /^([WL])(\d+)$/.exec(t.streak?.streakCode ?? '');
+            return {
+                name: t.team?.name ?? '?',
+                logo: mlbLogo(t.team?.id),
+                values: [String(t.wins ?? '-'), String(t.losses ?? '-'), t.winningPercentage ?? '-'],
+                form: streak ? Array<Result>(Math.min(Number(streak[2]), 5)).fill(streak[1] as Result) : []
+            };
+        })
     }));
 }
 
-/** One promise per source, so that one failing does not hide the others. */
-export function fetchGames(leagues: League[]): Array<Promise<Game[]>> {
-    const has = (sport: SportId): boolean => leagues.some(l => l.sport === sport);
-    return [
-        ...(has('lol') ? [lolGames(leagues.filter(l => l.sport === 'lol'))] : []),
-        ...(has('dota') ? [dotaGames()] : []),
-        ...(has('football') ? [ligaGames()] : []),
-        ...(has('baseball') ? [mlbGames()] : [])
-    ];
+export function fetchGames(league: League): Promise<Game[]> {
+    if (league.sport === 'lol') {
+        return lolMatches(league).then(matches => matches.flatMap(m => lolGame(m, league) ?? []));
+    }
+    if (league.sport === 'dota') return dotaGames();
+    if (league.sport === 'football') return ligaGames(league);
+    return mlbGames();
 }
 
 export function fetchStandings(league: League): Promise<Table[]> {
+    if (!league.columns.length) return Promise.resolve([]);
     if (league.sport === 'lol') return lolTable(league);
-    if (league.sport === 'football') return ligaTable();
+    if (league.sport === 'football') return ligaTable(league);
     return mlbTable();
 }
