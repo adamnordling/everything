@@ -1,7 +1,7 @@
 /** Hockey, basketball, American football, Formula 1, UFC, and championships. */
 import type { Game, League, Row, Side, Table } from './data';
 import { readRecord, writeJson } from '../../core/storage';
-import { day, getJson, getKept, season } from './http';
+import { day, getJson, season } from './http';
 
 /** Stands in for the two sides of an event that has none. */
 const NOBODY: Side = { name: '', score: '', winner: false };
@@ -125,7 +125,7 @@ interface SdbEvent {
 }
 
 const events = async (path: string): Promise<SdbEvent[]> =>
-    (await getKept<{ events?: SdbEvent[] | null }>(`${SPORTSDB}/${path}`)).events ?? [];
+    (await getJson<{ events?: SdbEvent[] | null }>(`${SPORTSDB}/${path}`)).events ?? [];
 
 /**
  * The free answers are cut short, so matches are asked for by round where a league has them,
@@ -279,6 +279,24 @@ async function f1Tables(): Promise<Table[]> {
     return tables;
 }
 
+/** Who has won it most, counted from finals. */
+export function countTitles(games: Game[]): Table[] {
+    const record = new Map<string, { page?: string | undefined; won: number; finals: number }>();
+    for (const game of games) {
+        if (game.state !== 'post') continue;
+        for (const side of [game.home, game.away]) {
+            const entry = record.get(side.name) ?? { page: side.page, won: 0, finals: 0 };
+            entry.won += side.winner ? 1 : 0;
+            entry.finals++;
+            record.set(side.name, entry);
+        }
+    }
+    const rows = [...record]
+        .sort(([, a], [, b]) => b.won - a.won || b.finals - a.finals)
+        .map(([name, { page, won, finals }]) => ({ name, page, values: [String(won), String(finals)], form: [] }));
+    return rows.length ? [{ name: 'Most titles', rows, facts: [] }] : [];
+}
+
 // ---- UFC: Wikipedia lists ----
 
 async function ufcGames(league: League): Promise<Game[]> {
@@ -362,7 +380,35 @@ const medals = (id: string, name: string, page: string, url: string, about: stri
     tables: podium(wikiStandings(() => page, MEDALS))
 });
 
+/** A football league whose table is on Wikipedia and whose matches come round by round. */
+const roundLeague = (id: string, name: string, sdb: number, page: string, url: string, about: string): League => ({
+    id,
+    name,
+    about,
+    sport: 'football',
+    columns: ['P', 'W', 'D', 'L', '+/-', 'Pts'],
+    watch: link(`${name} official site`, url),
+    games: sdbGames(sdb, 'round'),
+    tables: wikiStandings(() => `${split()}_${page}`, ['Pld', 'W', 'D', 'L', 'GD', 'Pts'])
+});
+
 export const MORE_LEAGUES: readonly League[] = [
+    roundLeague(
+        'laliga',
+        'La Liga',
+        4335,
+        'La_Liga',
+        'https://www.laliga.com',
+        'Spain’s top football league since 1929, with 20 clubs and the home of Real Madrid and Barcelona.'
+    ),
+    roundLeague(
+        'seriea',
+        'Serie A',
+        4332,
+        'Serie_A',
+        'https://www.legaseriea.it',
+        'Italy’s top football league in its present form since 1929, with 20 clubs playing for the scudetto.'
+    ),
     {
         id: 'shl',
         name: 'SHL',

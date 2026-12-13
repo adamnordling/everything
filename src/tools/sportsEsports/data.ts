@@ -3,6 +3,7 @@ import { readRecord, writeJson } from '../../core/storage';
 import { day, forget, getJson, season } from './http';
 import { MORE_LEAGUES } from './more';
 import { CS_LEAGUES } from './cs';
+import { TOUR_LEAGUES } from './tour';
 
 export { forget };
 
@@ -17,6 +18,8 @@ export const SPORTS = [
     { id: 'american', name: 'American football', section: 'sports' },
     { id: 'ufc', name: 'UFC', section: 'sports' },
     { id: 'f1', name: 'Formula 1', section: 'sports' },
+    { id: 'tennis', name: 'Tennis', section: 'sports' },
+    { id: 'golf', name: 'Golf', section: 'sports' },
     { id: 'champs', name: 'Championships', section: 'sports' }
 ] as const;
 export type SportId = (typeof SPORTS)[number]['id'];
@@ -133,6 +136,7 @@ export const LEAGUES: readonly League[] = [
     ...LOL_LEAGUES,
     ...CS_LEAGUES,
     ...MORE_LEAGUES,
+    ...TOUR_LEAGUES,
     {
         id: 'dota-pro',
         name: 'Latest',
@@ -257,14 +261,7 @@ interface LolMatch {
     tab?: string;
 }
 
-const LOL_KEY = 'everything:sports-esports:lol:v2';
-/** Leaguepedia allows very few requests, so answers are kept across visits. */
-const LOL_MS = 10 * 60_000;
-
 async function lolMatches(league: League): Promise<LolMatch[]> {
-    const stored = readRecord(LOL_KEY) as Partial<Record<string, { at: number; matches: LolMatch[] }>>;
-    const hit = stored[league.id];
-    if (hit && Array.isArray(hit.matches) && Date.now() - hit.at < LOL_MS) return hit.matches;
     const query = new URLSearchParams({
         action: 'cargoquery',
         format: 'json',
@@ -276,23 +273,10 @@ async function lolMatches(league: League): Promise<LolMatch[]> {
         order_by: 'MS.DateTime_UTC DESC',
         limit: '500'
     });
-    try {
-        const answer = await getJson<{ cargoquery?: Array<{ title: LolMatch }> }>(
-            `https://lol.fandom.com/api.php?${query.toString()}`
-        );
-        // A refusal comes back as 200 with an error instead of rows
-        if (!answer.cargoquery) {
-            forget();
-            throw new Error('Leaguepedia limit');
-        }
-        const matches = answer.cargoquery.map(row => row.title);
-        writeJson(LOL_KEY, { ...stored, [league.id]: { at: Date.now(), matches } });
-        return matches;
-    } catch (error) {
-        // Old matches beat none
-        if (hit && Array.isArray(hit.matches)) return hit.matches;
-        throw error;
-    }
+    const { cargoquery } = await getJson<{ cargoquery?: Array<{ title: LolMatch }> }>(
+        `https://lol.fandom.com/api.php?${query.toString()}`
+    );
+    return (cargoquery ?? []).map(row => row.title);
 }
 
 const LOGO_KEY = 'everything:sports-esports:logos:v1';
@@ -397,16 +381,8 @@ interface LolFact {
     unit?: string;
 }
 
-const FACTS_KEY = 'everything:sports-esports:facts:v3';
-/** End dates and prize money hardly move, and every question counts against the wiki's limit. */
-const FACTS_MS = 86_400_000;
-
 /** Each page's end date, prize pool and winner. Nothing when the wiki cannot say. */
 async function lolFacts(pages: string[]): Promise<LolFact[]> {
-    const id = pages.join('|');
-    const stored = readRecord(FACTS_KEY) as Partial<Record<string, { at: number; facts: LolFact[] }>>;
-    const hit = stored[id];
-    if (hit && Array.isArray(hit.facts) && Date.now() - hit.at < FACTS_MS) return hit.facts;
     const query = new URLSearchParams({
         action: 'cargoquery',
         format: 'json',
@@ -421,15 +397,9 @@ async function lolFacts(pages: string[]): Promise<LolFact[]> {
         const { cargoquery } = await getJson<{ cargoquery?: Array<{ title: LolFact }> }>(
             `https://lol.fandom.com/api.php?${query.toString()}`
         );
-        if (!cargoquery) {
-            forget();
-            return hit?.facts ?? [];
-        }
-        const facts = cargoquery.map(row => row.title);
-        writeJson(FACTS_KEY, { ...stored, [id]: { at: Date.now(), facts } });
-        return facts;
+        return (cargoquery ?? []).map(row => row.title);
     } catch {
-        return hit?.facts ?? [];
+        return [];
     }
 }
 
@@ -913,10 +883,10 @@ async function sdbTable(league: League): Promise<Table[]> {
 
 /** Every football competition, two weeks each way, each match named after its own. */
 async function footballLatest(): Promise<Game[]> {
-    const leagues = LEAGUES.filter(l => l.liga || l.id === 'allsvenskan');
+    const leagues = LEAGUES.filter(l => l.sport === 'football' && l.id !== 'football-latest');
     const answers = await Promise.allSettled(
         leagues.map(async league => {
-            const games = await (league.liga ? ligaGames(league) : sdbGames(league));
+            const games = await (league.games?.(league) ?? (league.liga ? ligaGames(league) : sdbGames(league)));
             return games
                 .filter(g => Math.abs(+g.at - Date.now()) < 14 * 86_400_000)
                 .map(g => ({ ...g, info: [league.name, ...g.info] }));

@@ -1,7 +1,7 @@
 /** Counter-Strike: Valve's official team ranking from GitHub, and tournament finals from Wikipedia. */
 import type { Game, League, Side, Table } from './data';
-import { getKept } from './http';
-import { wikiTables } from './more';
+import { getJson, getText } from './http';
+import { countTitles, wikiTables } from './more';
 
 // ---- Valve's regional standings ----
 
@@ -31,17 +31,11 @@ const ARTICLES: Partial<Record<string, string>> = {
     Complexity: 'Complexity Gaming'
 };
 
-async function text(url: string): Promise<string> {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(String(res.status));
-    return res.text();
-}
-
 /** The date of the newest ranking, such as "2026_12_07". */
 async function latestDate(): Promise<string> {
     const now = new Date().getFullYear();
     for (const year of [now, now - 1]) {
-        const files = await getKept<Array<{ name?: string }>>(`${LISTING}/${year}`).catch(() => []);
+        const files = await getJson<Array<{ name?: string }>>(`${LISTING}/${year}`).catch(() => []);
         const date = files
             .flatMap(file => /^standings_global_(\d{4}_\d\d_\d\d)\.md$/.exec(file.name ?? '')?.[1] ?? [])
             .sort()
@@ -53,7 +47,7 @@ async function latestDate(): Promise<string> {
 
 /** A ranking is a Markdown table: place, points, team, players. */
 async function ranking(region: string, title: string, date: string): Promise<Table> {
-    const markdown = await text(`${FILES}/${date.slice(0, 4)}/standings_${region}_${date}.md`);
+    const markdown = await getText(`${FILES}/${date.slice(0, 4)}/standings_${region}_${date}.md`);
     const rows = markdown.split('\n').flatMap(line => {
         const [, place, points, name, players] = line.split('|').map(part => part.trim());
         return name && /^\d+$/.test(place ?? '')
@@ -184,31 +178,6 @@ async function finals(layout: Layout): Promise<Game[]> {
     });
 }
 
-/** Who has won it most, counted from the finals. */
-const titles =
-    (layout: Layout) =>
-    async (): Promise<Table[]> => {
-        const record = new Map<string, { page?: string | undefined; won: number; finals: number }>();
-        for (const game of await finals(layout)) {
-            if (game.state !== 'post') continue;
-            for (const side of [game.home, game.away]) {
-                const entry = record.get(side.name) ?? { page: side.page, won: 0, finals: 0 };
-                entry.won += side.winner ? 1 : 0;
-                entry.finals++;
-                record.set(side.name, entry);
-            }
-        }
-        const rows = [...record]
-            .sort(([, a], [, b]) => b.won - a.won || b.finals - a.finals)
-            .map(([name, { page, won, finals: played }]) => ({
-                name,
-                page,
-                values: [String(won), String(played)],
-                form: []
-            }));
-        return rows.length ? [{ name: 'Most titles', rows, facts: [] }] : [];
-    };
-
 const tournament = (id: string, name: string, about: string, url: string, layout: Layout): League => ({
     id,
     name,
@@ -217,7 +186,7 @@ const tournament = (id: string, name: string, about: string, url: string, layout
     columns: ['Titles', 'Finals'],
     watch: { label: 'Live Counter-Strike on Twitch', url },
     games: () => finals(layout),
-    tables: titles(layout)
+    tables: async () => countTitles(await finals(layout))
 });
 
 const CATEGORY = 'https://www.twitch.tv/directory/category/counter-strike';
