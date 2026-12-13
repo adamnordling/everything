@@ -186,8 +186,11 @@ function standings(league: League, table: Table, picked: string, pick: (name: st
     });
     const rows = scroller(el('div', 'sbd-rows'), table.name);
     rows.append(grid);
-    box.append(el('h2', 'sbd-heading', table.name));
-    if (table.facts?.length) box.append(el('p', 'sbd-facts', table.facts.join(' · ')));
+    const [state, ...money] = table.facts ?? [];
+    const heading = el('h2', 'sbd-heading', table.name);
+    if (state) heading.append(el('span', 'sbd-state', state));
+    box.append(heading);
+    if (money.length) box.append(el('p', 'sbd-facts', money.join(' · ')));
     box.append(rows);
     return box;
 }

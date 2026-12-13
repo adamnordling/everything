@@ -70,6 +70,14 @@
         color: var(--text-secondary);
     }
 
+    .sbd-state {
+        margin-left: 10px;
+        font-size: max(0.72rem, var(--fs-min, 0px));
+        font-weight: 600;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
     .sbd-facts {
         margin: -2px 0 6px;
         font-size: max(0.74rem, var(--fs-min, 0px));

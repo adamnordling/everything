@@ -56,34 +56,34 @@ const event = (id: string, name: string, page: string, about: string, watch = LO
 });
 
 const LOL_LEAGUES: readonly League[] = [
-    lol('LEC', 'The top league for Europe, the Middle East and Africa.'),
-    lol('LCK', 'The top league of South Korea, home to T1 and many world champions.'),
-    lol('LPL', 'The top league of China, the largest of them all.'),
-    lol('LCS', 'The top league of North America.'),
+    lol('LEC', 'Europe’s top league, started in 2013 as the EU LCS. 10 teams, and up to 562,000 viewers at once in spring 2026.'),
+    lol('LCK', 'South Korea’s league, running since 2012 and home of T1. 10 teams, and a peak of 1.56 million viewers in 2026, the most of any league here.'),
+    lol('LPL', 'China’s league, running since 2013. Most fans watch on Chinese platforms, which are not counted: elsewhere it peaked at 177,000 in 2026.'),
+    lol('LCS', 'North America’s league, running since 2013. 8 teams in 2026, and its summer final drew 279,000 viewers, the most since 2022.'),
     event(
         'first-stand',
         'First Stand',
         '%First Stand%',
-        'The first international tournament of the year, between the best of the opening split.'
+        'The year’s first international tournament, new in 2025. Bilibili Gaming’s 2026 final against G2 in São Paulo peaked at 1.5 million viewers.'
     ),
     event(
         'msi',
         'MSI',
         '%Mid-Season Invitational%',
-        'The Mid-Season Invitational: the best teams of each region meet halfway through the year.'
+        'The Mid-Season Invitational, held since 2015: each region’s best meet halfway through the year. 2026 peaked above 2 million viewers.'
     ),
     event(
         'ewc',
         'Esports World Cup',
         '%Esports World Cup%',
-        'A festival of many games with large prize money, where League of Legends is one of the titles.',
+        'A many-game festival started in 2024. In 2026, 16 League of Legends teams played in Paris for $2,000,000.',
         { label: 'Esports World Cup', url: 'https://esportsworldcup.com' }
     ),
     event(
         'worlds',
         'Worlds',
         '%Season World Championship%',
-        'The World Championship, which ends the season and crowns the best team in the world.'
+        'The World Championship, held since 2011 and the biggest event in the game. The 2025 final peaked at 6.7 million viewers, not counting China.'
     )
 ];
 
@@ -111,7 +111,7 @@ export const LEAGUES: readonly League[] = [
     {
         id: 'bl1',
         name: 'Bundesliga',
-        about: 'Germany\u2019s top football league: 18 clubs, each meeting the others twice.',
+        about: 'Germany’s top football league since 1963. 18 clubs, and 41,562 fans at the average match in 2025/26.',
         sport: 'football',
         columns: ['P', 'W', 'D', 'L', '+/-', 'Pts'],
         watch: { label: 'Bundesliga match centre', url: 'https://www.bundesliga.com/en/bundesliga/matchday' }
@@ -119,7 +119,7 @@ export const LEAGUES: readonly League[] = [
     {
         id: 'mlb',
         name: 'MLB',
-        about: 'Major League Baseball: 30 clubs in the United States and Canada, ending in the World Series.',
+        about: 'Major League Baseball: 30 clubs in the United States and Canada, with a World Series first played in 1903.',
         sport: 'baseball',
         columns: ['W', 'L', 'Pct'],
         watch: { label: 'MLB scoreboard', url: 'https://www.mlb.com/scores' }
@@ -349,7 +349,6 @@ interface LolFact {
     end?: string;
     pool?: string;
     currency?: string;
-    team?: string;
     place?: string;
     prize?: string;
     unit?: string;
@@ -371,7 +370,7 @@ async function lolFacts(pages: string[]): Promise<LolFact[]> {
         origin: '*',
         tables: 'Tournaments=T,TournamentResults=R',
         join_on: 'T.OverviewPage=R.OverviewPage',
-        fields: 'T.OverviewPage=page,T.Date=end,T.Prizepool=pool,T.Currency=currency,R.Team=team,R.Place_Number=place,R.Prize=prize,R.PrizeUnit=unit',
+        fields: 'T.OverviewPage=page,T.Date=end,T.Prizepool=pool,T.Currency=currency,R.Place_Number=place,R.Prize=prize,R.PrizeUnit=unit',
         where: pages.map(page => `T.OverviewPage="${page.replaceAll('"', '')}"`).join(' OR '),
         limit: '500'
     });
@@ -414,8 +413,9 @@ function stageFacts(matches: LolMatch[], page: string, facts: LolFact[]): string
     const pool = money(fact?.pool, fact?.currency);
     const prize = money(fact?.prize, fact?.unit);
     return [
+        // First, as it goes beside the table's name
         over ? `✓ Finished ${when}` : `● Ongoing, last result ${when}`,
-        over && fact?.team ? `🏆 Winner: ${fact.team}${prize ? ` (won ${prize})` : ''}` : '',
+        over && prize ? `1st place won ${prize}` : '',
         pool ? `Prize pool: ${pool}` : ''
     ].filter(Boolean);
 }
