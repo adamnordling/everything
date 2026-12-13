@@ -2,6 +2,7 @@ import { readRecord, writeJson } from '../../core/storage';
 import { el, req } from '../../core/dom';
 import './salaryBudget.css';
 import template from './salaryBudgetView.html?raw';
+import { initBenefits } from './benefitsPane';
 import {
     fetchMunicipalities,
     fetchTaxTable,
@@ -24,7 +25,7 @@ interface Cost {
 }
 
 interface Saved {
-    tab: 'salary' | 'budget';
+    tab: 'salary' | 'budget' | 'benefits';
     gross: string;
     municipality: string;
     parish: string;
@@ -61,7 +62,7 @@ function loadSaved(): Saved {
         const value = raw[key];
         if (typeof value === 'string') saved[key] = value;
     }
-    if (raw.tab === 'budget') saved.tab = 'budget';
+    if (raw.tab === 'budget' || raw.tab === 'benefits') saved.tab = raw.tab;
     saved.church = raw.church === true;
     saved.over66 = raw.over66 === true;
     if (Array.isArray(raw.costs)) {
@@ -296,7 +297,8 @@ export function initSalaryBudget(root: HTMLElement): void {
     };
     tabs.forEach(b => {
         b.addEventListener('click', () => {
-            showTab(b.dataset['tab'] === 'budget' ? 'budget' : 'salary');
+            const tab = b.dataset['tab'];
+            showTab(tab === 'budget' || tab === 'benefits' ? tab : 'salary');
         });
     });
 
@@ -332,6 +334,7 @@ export function initSalaryBudget(root: HTMLElement): void {
         renderCosts();
     });
 
+    initBenefits(root, saved.gross);
     showTab(saved.tab);
     renderCosts();
     void renderSalary();

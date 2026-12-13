@@ -10,6 +10,7 @@
         <div class="tool-tabs" id="sb-tabs" role="tablist">
             <button type="button" data-tab="salary">Salary after tax</button>
             <button type="button" data-tab="budget">Budget</button>
+            <button type="button" data-tab="benefits">Benefits (bidrag)</button>
         </div>
     </div>
 
@@ -66,5 +67,19 @@
         <div class="sb-result" id="sb-budget-result"></div>
         <div id="sb-shares"></div>
         <p class="sb-note">The 50 / 30 / 20 rule of thumb: half on needs, 30 % on wants and 20 % saved.</p>
+    </div>
+
+    <div class="sb-pane" data-pane="benefits" hidden>
+        <div class="sb-line">
+            <label>Country <select class="sb-select" id="sb-country"></select></label>
+        </div>
+        <div class="sb-pane" id="sb-questions"></div>
+        <p class="sb-status" id="sb-tally" role="status"></p>
+        <div class="sb-benefits" id="sb-benefits"></div>
+        <p class="sb-note">
+            A rough guide, not a decision: the agency looks at much more than this. Rules as of December 2026; several
+            amounts change on 1 January 2027. Municipal and private support is not listed. Your answers stay in this
+            browser.
+        </p>
     </div>
 </div>

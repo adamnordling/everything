@@ -140,9 +140,9 @@ export const TOOLS = [
         id: 'salary-budget',
         name: 'Salary & Budget',
         group: 'Everyday tools',
-        keywords: 'salary after tax sweden lön efter skatt budget calculator skatteverket',
-        summary: "Swedish salary after tax from Skatteverket's tax tables, plus a simple monthly budget.",
-        feature: 'Swedish salary after tax calculator and monthly budget',
+        keywords: 'salary after tax sweden lön efter skatt budget calculator skatteverket benefits bidrag bostadsbidrag a-kassa eligibility',
+        summary: "Swedish salary after tax from Skatteverket's tax tables, a monthly budget and a check of which benefits you may get.",
+        feature: 'Swedish salary after tax calculator, monthly budget and benefit check',
         style: 'cap',
         icon: '<rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M3 10h18"></path><path d="M16 14.5h2"></path>'
     },
