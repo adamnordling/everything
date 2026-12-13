@@ -347,9 +347,9 @@ export const SWEDEN: readonly Benefit[] = [
         amount: '50 to 80 % of earlier income, at most about 27 200 kr a month before tax',
         url: 'https://www.sverigesakassor.se/sv/sok-ersattning/villkor-for-ersattning',
         duties: [
-            'Stay registered at Arbetsförmedlingen and follow your action plan (handlingsplan).',
+            'Stay registered at Arbetsförmedlingen and follow your action plan.',
             'Apply for suitable jobs: at least 6 a month unless your plan says another number.',
-            'Send the activity report (aktivitetsrapport) between the 1st and 14th, about the month before. Keep proof for three months.',
+            'Send the activity report between the 1st and 14th, about the month before. Keep proof for three months.',
             'Accept suitable work. Missed reports, too few applications or a refused job can give a warning or lost days.',
             'File your a-kassa time report as often as your a-kassa asks.',
         ],
@@ -357,7 +357,7 @@ export const SWEDEN: readonly Benefit[] = [
         apply: [
             'Register at Arbetsförmedlingen on your first day without work: earlier days are never paid.',
             'Apply to your a-kassa, or to Alfa-kassan if you are not a member of one.',
-            'Ask your employers for an employer’s certificate (arbetsgivarintyg).'
+            'Ask your employers for an employer’s certificate.'
         ],
         check: a => {
             if (a.work !== 'unemployed') return ['no', 'When unemployed and registered at Arbetsförmedlingen'];
@@ -517,7 +517,7 @@ export const SWEDEN: readonly Benefit[] = [
         ],
         together: 'Goes with a housing supplement and merkostnadsersättning. Not with sjukersättning.',
         apply: [
-            'Ask your doctor for a medical statement (läkarutlåtande).',
+            'Ask your doctor for a medical statement.',
             'Apply in the e-service or with form 5007.',
             'Försäkringskassan assesses whether your work ability is lowered for at least a year.'
         ],
@@ -537,7 +537,7 @@ export const SWEDEN: readonly Benefit[] = [
         ],
         together: 'Goes with a housing supplement. Ends when pension starts.',
         apply: [
-            'Ask your doctor for a medical statement (läkarutlåtande).',
+            'Ask your doctor for a medical statement.',
             'Apply in the e-service or with form 3030.',
             'Försäkringskassan talks with you and assesses the lasting loss of work ability.'
         ],
@@ -695,7 +695,7 @@ export const SWEDEN: readonly Benefit[] = [
         duties: [
             'Apply again every month with statements and receipts.',
             'Do what socialtjänsten plans with you. After three months, activities are normally full time.',
-            'Stay registered at Arbetsförmedlingen and follow your action plan (handlingsplan).',
+            'Stay registered at Arbetsförmedlingen and follow your action plan.',
             'Look for work as agreed, and use your savings and all other support first.',
         ],
         together: 'The last resort: nearly all other money counts against it.',
@@ -717,13 +717,34 @@ export const SWEDEN: readonly Benefit[] = [
     }
 ];
 
-/** Which support can be had together. */
-const SWEDEN_RULES = [
-    'You can have several at once, such as child allowance, housing allowance and a-kassa.',
-    'The same day or hour is paid only once: a-kassa, programme pay, sick pay and parental benefit do not stack.',
-    'Full-time students get studiemedel, not a-kassa.',
-    'A housing supplement replaces the youth or pensioner housing allowance.',
-    'Most support counts as income for housing support, and nearly all of it for social assistance.',
+/** Support that affects other support, when two or more of the names are in the results. */
+const SWEDEN_CLASHES: ReadonlyArray<{ of: readonly string[]; note: string; pickOne?: boolean }> = [
+    {
+        of: [
+            'A-kassa',
+            'Aktivitetsstöd, utvecklingsersättning, etableringsersättning',
+            'Sjukpenning',
+            'Föräldrapenning',
+            'Tillfällig föräldrapenning (vab)',
+            'Graviditetspenning',
+            'Närståendepenning'
+        ],
+        note: 'only one of them is paid for any given day.',
+        pickOne: true
+    },
+    { of: ['Studiemedel', 'Studiebidrag'], note: 'one or the other for the same studies.', pickOne: true },
+    { of: ['Studiemedel', 'Omställningsstudiestöd'], note: 'only one for the same time.', pickOne: true },
+    { of: ['A-kassa', 'Studiemedel'], note: 'a-kassa is not paid while you study full time.', pickOne: true },
+    {
+        of: ['Bostadsbidrag för unga', 'Bostadstillägg vid sjuk- eller aktivitetsersättning'],
+        note: 'you keep only the housing supplement.',
+        pickOne: true
+    },
+    {
+        of: ['Bostadsbidrag för barnfamiljer', 'Bostadstillägg för pensionärer'],
+        note: 'ask before counting on both, the supplement usually replaces the allowance.'
+    },
+    { of: ['Omvårdnadsbidrag', 'Assistansersättning'], note: 'you can have both, but one can lower the other.' }
 ];
 
-export const COUNTRIES = [{ id: 'se', name: 'Sweden', benefits: SWEDEN, rules: SWEDEN_RULES }] as const;
+export const COUNTRIES = [{ id: 'se', name: 'Sweden', benefits: SWEDEN, clashes: SWEDEN_CLASHES }] as const;

@@ -1,0 +1,86 @@
+<div class="mc-studio">
+    <div class="card tool-head">
+        <div>
+            <h1>Money Check</h1>
+            <p class="tool-sub">
+                Check your Swedish salary after tax, plan your monthly budget and see which benefits you may get. Your
+                figures stay in this browser.
+            </p>
+        </div>
+        <div class="tool-tabs" id="mc-tabs" role="tablist">
+            <button type="button" data-tab="salary">Salary after tax</button>
+            <button type="button" data-tab="budget">Budget</button>
+            <button type="button" data-tab="benefits">Benefits</button>
+        </div>
+    </div>
+
+    <div class="mc-pane" data-pane="salary">
+        <div class="mc-line">
+            <label>Monthly salary before tax <input class="mc-input" id="mc-gross" inputmode="numeric" /> kr</label>
+        </div>
+        <div class="mc-line">
+            <label
+                >Municipality
+                <select class="mc-select" id="mc-municipality"></select
+            ></label>
+            <label
+                >Year
+                <select class="mc-select" id="mc-year"></select
+            ></label>
+        </div>
+        <div class="mc-line">
+            <label
+                ><input type="checkbox" class="task-check-custom" id="mc-church" /> Member of the Church of
+                Sweden</label
+            >
+            <label id="mc-parish-field" hidden
+                >Parish
+                <select class="mc-select" id="mc-parish"></select
+            ></label>
+            <label><input type="checkbox" class="task-check-custom" id="mc-old" /> 66 or older</label>
+        </div>
+
+        <p class="mc-status" id="mc-status" role="status" hidden></p>
+        <div class="mc-result" id="mc-result"></div>
+
+        <div class="mc-line">
+            <label
+                >Compare with
+                <input class="mc-input" id="mc-compare" inputmode="numeric" placeholder="new salary" /> kr</label
+            >
+            <span id="mc-difference"></span>
+        </div>
+
+        <p class="mc-note">
+            Worked out from Skatteverket’s own tax tables. This is the tax your employer withholds. The final tax can differ with deductions, a second job or an uneven
+            income, and shows on your tax return.
+        </p>
+    </div>
+
+    <div class="mc-pane" data-pane="budget" hidden>
+        <div class="mc-line">
+            <span id="mc-net-label"></span>
+            <label>Other income <input class="mc-input" id="mc-other" inputmode="numeric" /> kr</label>
+        </div>
+        <div class="mc-rows" id="mc-rows"></div>
+        <button type="button" class="btn-action-pill mc-add" id="mc-add">Add a cost</button>
+        <div class="mc-result" id="mc-budget-result"></div>
+        <div id="mc-shares"></div>
+        <p class="mc-note">The 50 / 30 / 20 rule of thumb: half on needs, 30 % on wants and 20 % saved.</p>
+    </div>
+
+    <div class="mc-pane" data-pane="benefits" hidden>
+        <div class="mc-line">
+            <label>Country <select class="mc-select" id="mc-country"></select></label>
+        </div>
+        <div class="mc-pane" id="mc-questions"></div>
+        <p class="mc-status" id="mc-tally" role="status"></p>
+        <div class="mc-together" id="mc-together" hidden></div>
+        <div class="mc-benefits" id="mc-benefits"></div>
+        <p class="mc-note">
+            A rough guide, not a decision: the agency looks at much more than this. Rules as of December 2026; several
+            amounts change on 1 January 2027. Municipal and private support is not listed. Your answers stay in this
+            browser.
+        </p>
+    </div>
+</div>

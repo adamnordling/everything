@@ -1,7 +1,7 @@
 import { readRecord, writeJson } from '../../core/storage';
 import { el, req } from '../../core/dom';
-import './salaryBudget.css';
-import template from './salaryBudgetView.html?raw';
+import './moneyCheck.css';
+import template from './moneyCheckView.html?raw';
 import { initBenefits } from './benefitsPane';
 import {
     fetchMunicipalities,
@@ -12,6 +12,7 @@ import {
     type TaxRow
 } from './taxData';
 
+// Named after the tool's earlier name, so that what people typed stays
 const STORAGE_KEY = 'everything:salary-budget:v1';
 const TYPES = ['Needs', 'Wants', 'Savings'] as const;
 type Type = (typeof TYPES)[number];
@@ -89,24 +90,24 @@ const amount = (text: string): number => {
 const kr = (value: number): string => `${Math.round(value).toLocaleString('sv-SE')} kr`;
 
 const stat = (label: string, value: string, big = false): HTMLElement => {
-    const box = el('div', big ? 'sb-stat is-big' : 'sb-stat');
+    const box = el('div', big ? 'mc-stat is-big' : 'mc-stat');
     box.append(el('span', undefined, label), el('strong', undefined, value));
     return box;
 };
 
-export function initSalaryBudget(root: HTMLElement): void {
+export function initMoneyCheck(root: HTMLElement): void {
     root.innerHTML = template;
 
     const saved = loadSaved();
-    const gross = req<HTMLInputElement>('#sb-gross', root);
-    const compare = req<HTMLInputElement>('#sb-compare', root);
-    const other = req<HTMLInputElement>('#sb-other', root);
-    const municipality = req<HTMLSelectElement>('#sb-municipality', root);
-    const parish = req<HTMLSelectElement>('#sb-parish', root);
-    const year = req<HTMLSelectElement>('#sb-year', root);
-    const church = req<HTMLInputElement>('#sb-church', root);
-    const old = req<HTMLInputElement>('#sb-old', root);
-    const status = req('#sb-status', root);
+    const gross = req<HTMLInputElement>('#mc-gross', root);
+    const compare = req<HTMLInputElement>('#mc-compare', root);
+    const other = req<HTMLInputElement>('#mc-other', root);
+    const municipality = req<HTMLSelectElement>('#mc-municipality', root);
+    const parish = req<HTMLSelectElement>('#mc-parish', root);
+    const year = req<HTMLSelectElement>('#mc-year', root);
+    const church = req<HTMLInputElement>('#mc-church', root);
+    const old = req<HTMLInputElement>('#mc-old', root);
+    const status = req('#mc-status', root);
 
     const rates = new Map<number, Municipalities>();
     const tables = new Map<string, TaxRow[]>();
@@ -143,8 +144,8 @@ export function initSalaryBudget(root: HTMLElement): void {
     async function renderSalary(): Promise<void> {
         const mine = ++request;
         const chosenYear = Number(year.value);
-        const result = req('#sb-result', root);
-        const difference = req('#sb-difference', root);
+        const result = req('#mc-result', root);
+        const difference = req('#mc-difference', root);
         try {
             let all = rates.get(chosenYear);
             if (!all) {
@@ -159,7 +160,7 @@ export function initSalaryBudget(root: HTMLElement): void {
             parish.replaceChildren(...parishes.map(p => new Option(p.name, p.name)));
             const picked = chosenParish(all);
             if (picked) parish.value = picked.name;
-            req('#sb-parish-field', root).hidden = !saved.church;
+            req('#mc-parish-field', root).hidden = !saved.church;
             if (!picked) throw new Error('no rate');
 
             // The table number is the total tax rate, rounded
@@ -213,14 +214,14 @@ export function initSalaryBudget(root: HTMLElement): void {
 
     function renderBudget(): void {
         const income = (net ?? 0) + amount(saved.other);
-        req('#sb-net-label', root).textContent =
+        req('#mc-net-label', root).textContent =
             net === null ? 'Take-home pay: not worked out yet' : `Take-home pay: ${kr(net)}`;
         const totals: Record<Type, number> = { Needs: 0, Wants: 0, Savings: 0 };
         for (const cost of saved.costs) totals[cost.type] += amount(cost.amount);
         const spent = totals.Needs + totals.Wants + totals.Savings;
         const left = income - spent;
 
-        const result = req('#sb-budget-result', root);
+        const result = req('#mc-budget-result', root);
         result.replaceChildren(
             stat(left >= 0 ? 'Left over per month' : 'Short per month', kr(Math.abs(left)), true),
             stat('Income', kr(income)),
@@ -229,10 +230,10 @@ export function initSalaryBudget(root: HTMLElement): void {
         );
         result.classList.toggle('is-short', left < 0);
 
-        req('#sb-shares', root).replaceChildren(
+        req('#mc-shares', root).replaceChildren(
             ...TYPES.map(type => {
                 const share = income ? (totals[type] / income) * 100 : 0;
-                const row = el('div', 'sb-share');
+                const row = el('div', 'mc-share');
                 const bar = el('i');
                 bar.style.width = `${Math.min(100, share)}%`;
                 row.append(
@@ -246,18 +247,18 @@ export function initSalaryBudget(root: HTMLElement): void {
     }
 
     function renderCosts(): void {
-        req('#sb-rows', root).replaceChildren(
+        req('#mc-rows', root).replaceChildren(
             ...saved.costs.map((cost, i) => {
-                const row = el('div', 'sb-cost');
-                const name = el('input', 'sb-input sb-name');
+                const row = el('div', 'mc-cost');
+                const name = el('input', 'mc-input mc-name');
                 name.value = cost.name;
                 name.setAttribute('aria-label', 'Cost name');
-                const value = el('input', 'sb-input');
+                const value = el('input', 'mc-input');
                 value.value = cost.amount;
                 value.inputMode = 'numeric';
                 value.placeholder = '0';
                 value.setAttribute('aria-label', `${cost.name} per month`);
-                const type = el('select', 'sb-select');
+                const type = el('select', 'mc-select');
                 type.setAttribute('aria-label', `${cost.name} type`);
                 type.replaceChildren(...TYPES.map(t => new Option(t, t)));
                 type.value = cost.type;
@@ -293,7 +294,7 @@ export function initSalaryBudget(root: HTMLElement): void {
 
     // ---- events ----
 
-    const tabs = root.querySelectorAll<HTMLButtonElement>('#sb-tabs button');
+    const tabs = root.querySelectorAll<HTMLButtonElement>('#mc-tabs button');
     const showTab = (tab: Saved['tab']): void => {
         saved.tab = tab;
         tabs.forEach(b => b.classList.toggle('active', b.dataset['tab'] === tab));
@@ -337,7 +338,7 @@ export function initSalaryBudget(root: HTMLElement): void {
         persist();
         renderBudget();
     });
-    req('#sb-add', root).addEventListener('click', () => {
+    req('#mc-add', root).addEventListener('click', () => {
         saved.costs.push({ name: 'New cost', amount: '', type: 'Needs' });
         persist();
         renderCosts();

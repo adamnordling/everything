@@ -101,9 +101,9 @@ function answers(saved: Saved): Answers {
 
 export function initBenefits(root: HTMLElement, salary: string): void {
     const pane = req('[data-pane="benefits"]', root);
-    const form = req('#sb-questions', pane);
-    const list = req('#sb-benefits', pane);
-    const country = req<HTMLSelectElement>('#sb-country', pane);
+    const form = req('#mc-questions', pane);
+    const list = req('#mc-benefits', pane);
+    const country = req<HTMLSelectElement>('#mc-country', pane);
     const saved = loadSaved(salary);
     let showOthers = false;
     /** Kept open while the answers change. */
@@ -115,7 +115,7 @@ export function initBenefits(root: HTMLElement, salary: string): void {
     };
 
     function textField(field: Field, label: string, placeholder = '0'): HTMLElement {
-        const input = el('input', field === 'children' ? 'sb-input sb-name' : 'sb-input');
+        const input = el('input', field === 'children' ? 'mc-input mc-name' : 'mc-input');
         input.value = String(saved.text[field] ?? '');
         input.placeholder = placeholder;
         input.inputMode = field === 'children' ? 'text' : 'numeric';
@@ -131,7 +131,7 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         return wrap;
     }
 
-    const work = el('select', 'sb-select');
+    const work = el('select', 'mc-select');
     work.replaceChildren(...Object.entries(WORK).map(([id, name]) => new Option(name, id)));
     work.value = saved.work;
     work.addEventListener('change', () => {
@@ -154,13 +154,13 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         return wrap;
     };
     const line = (...items: HTMLElement[]): HTMLElement => {
-        const row = el('div', 'sb-line');
+        const row = el('div', 'mc-line');
         row.append(...items);
         return row;
     };
     /** A titled step of the form; it leaves with its last question. */
     const step = (title: string, ...lines: HTMLElement[]): HTMLElement => {
-        const block = el('section', 'sb-step');
+        const block = el('section', 'mc-step');
         block.append(el('h2', undefined, title), ...lines);
         return block;
     };
@@ -223,10 +223,10 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         const retired = [...work.options].find(o => o.value === 'retired');
         if (retired) retired.hidden = given.age < PENSION_AGE_SHOWN && saved.work !== 'retired';
         for (const block of steps) {
-            for (const row of block.querySelectorAll<HTMLElement>('.sb-line')) {
+            for (const row of block.querySelectorAll<HTMLElement>('.mc-line')) {
                 row.hidden = [...row.children].every(item => (item as HTMLElement).hidden);
             }
-            block.hidden = [...block.querySelectorAll<HTMLElement>('.sb-line')].every(row => row.hidden);
+            block.hidden = [...block.querySelectorAll<HTMLElement>('.mc-line')].every(row => row.hidden);
         }
     }
 
@@ -237,13 +237,13 @@ export function initBenefits(root: HTMLElement, salary: string): void {
     };
 
     function card(benefit: Benefit, status: Status, reason: string): HTMLElement {
-        const item = el('li', `sb-benefit is-${status}`);
+        const item = el('li', `mc-benefit is-${status}`);
         const link = el('a', undefined, benefit.name);
         link.href = benefit.url;
         link.target = '_blank';
         link.rel = 'noopener';
-        const head = el('div', 'sb-benefit-head');
-        head.append(el('span', 'sb-badge', LABELS[status]), link, el('small', undefined, benefit.english));
+        const head = el('div', 'mc-benefit-head');
+        head.append(el('span', 'mc-badge', LABELS[status]), link, el('small', undefined, benefit.english));
         const how = el('details');
         how.open = openSteps.has(benefit.name);
         how.addEventListener('toggle', () => {
@@ -263,11 +263,46 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         return item;
     }
 
+    /** Answers outright whether the results shown can be had at once. */
+    function showTogether(names: string[], clashes: (typeof COUNTRIES)[number]['clashes']): void {
+        const box = req('#mc-together', pane);
+        box.hidden = names.length < 2;
+        if (box.hidden) return;
+        // The first word of a long name is enough in a sentence
+        const short = (name: string): string => name.split(',')[0] ?? name;
+        let limited = false;
+        const notes = clashes.flatMap(({ of, note, pickOne }) => {
+            const found = of.filter(name => names.includes(name));
+            if (found.length < 2) return [];
+            limited ||= pickOne === true;
+            return [`${found.map(short).join(' and ')}: ${note}`];
+        });
+        // Social assistance never rules anything out, it shrinks by whatever else is paid
+        const others = names.filter(name => name !== 'Försörjningsstöd');
+        if (others.length < names.length) {
+            const what = others.length === 1 ? short(others[0] ?? '') : 'The others';
+            notes.push(
+                `Försörjningsstöd is a top-up. ${what} counts as your income first, and you get only what is still missing for rent and living costs. If nothing is missing, you get none.`
+            );
+        }
+        const every = names.length === 2 ? 'both' : `all ${names.length}`;
+        const list = el('ul');
+        list.append(...notes.map(note => el('li', undefined, note)));
+        box.replaceChildren(
+            el(
+                'strong',
+                undefined,
+                limited ? 'No, not all of these at the same time.' : `Yes, you can have ${every}, if they are granted.`
+            ),
+            list
+        );
+        box.classList.toggle('is-limited', limited);
+    }
+
     function render(): void {
         const given = answers(saved);
         showQuestions(given);
-        const { benefits, rules } = COUNTRIES.find(c => c.id === saved.country) ?? COUNTRIES[0];
-        req('#sb-rules ul', pane).replaceChildren(...rules.map(text => el('li', undefined, text)));
+        const { benefits, clashes } = COUNTRIES.find(c => c.id === saved.country) ?? COUNTRIES[0];
         const checked = benefits.map(benefit => {
             let [status, reason] = benefit.check(given);
             if (benefit.qualify && given.newInSweden && status !== 'no') {
@@ -278,10 +313,10 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         });
 
         const count = (status: Status): number => checked.filter(c => c.status === status).length;
-        req('#sb-tally', pane).textContent = `${count('yes')} likely, ${count('maybe')} for the agency to decide`;
+        req('#mc-tally', pane).textContent = `${count('yes')} likely, ${count('maybe')} for the agency to decide`;
 
         const cards = (items: typeof checked): HTMLElement => {
-            const grid = el('ul', 'sb-grid');
+            const grid = el('ul', 'mc-grid');
             grid.append(
                 ...items
                     .sort((a, b) => ORDER[a.status] - ORDER[b.status])
@@ -291,6 +326,10 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         };
         const open = checked.filter(c => c.status !== 'no');
         const groups = [...new Set(open.map(c => c.benefit.group))];
+        showTogether(
+            open.map(c => c.benefit.name),
+            clashes
+        );
         const rest = checked.filter(
             c => c.status === 'no' && !(given.age < PENSION_AGE_SHOWN && /pension/i.test(c.benefit.name + c.benefit.group))
         );

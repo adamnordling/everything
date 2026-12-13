@@ -80,7 +80,7 @@ const GROUPS: BackupGroup[] = [
         desc: 'Watchlist and currency',
         keys: ['everything:stock-crypto-prices:v1']
     },
-    { label: toolName('salary-budget'), desc: 'Salary, municipality and costs', keys: ['everything:salary-budget:v1'] },
+    { label: toolName('money-check'), desc: 'Salary, municipality and costs', keys: ['everything:salary-budget:v1'] },
     { label: toolName('open-graph-maker'), desc: 'Saved design settings', keys: ['everything:open-graph-maker:v1'] },
     {
         label: toolName('qr-code-generator'),

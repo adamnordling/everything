@@ -137,12 +137,12 @@ export const TOOLS = [
         icon: '<rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8" cy="8" r="1" fill="currentColor"></circle><circle cx="16" cy="8" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="8" cy="16" r="1" fill="currentColor"></circle><circle cx="16" cy="16" r="1" fill="currentColor"></circle>'
     },
     {
-        id: 'salary-budget',
-        name: 'Salary & Budget',
+        id: 'money-check',
+        name: 'Money Check',
         group: 'Everyday tools',
         keywords: 'salary after tax sweden lön efter skatt budget calculator skatteverket benefits bidrag bostadsbidrag a-kassa eligibility',
-        summary: "Swedish salary after tax from Skatteverket's tax tables, a monthly budget and a check of which benefits you may get.",
-        feature: 'Swedish salary after tax calculator, monthly budget and benefit check',
+        summary: "Your Swedish salary after tax, a monthly budget and a check of which benefits you may get.",
+        feature: 'Swedish salary after tax, budget and benefit check',
         style: 'cap',
         icon: '<rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M3 10h18"></path><path d="M16 14.5h2"></path>'
     },
