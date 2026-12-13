@@ -16,7 +16,9 @@ import {
     renderTable,
     renderCompanies
 } from './render';
-import { DEFAULT_CITY, DEFAULT_ROLES, searchTerms } from './roles';
+import { PLACES } from './places';
+import { searchTerms, TITLES } from './roles';
+import { attachSuggest } from './suggest';
 import { SAMPLE_AD } from './sample';
 import { findSkills } from './skills';
 import { STATUSES, type Job, type Status, type Step, today } from './types';
@@ -120,13 +122,8 @@ export function initJobTracker(view: HTMLElement): void {
     const known = list(stored['known']);
     // Older saves kept a single title and place as text
     const profile = {
-        roles:
-            stored['roles'] === undefined
-                ? stored['role'] === undefined
-                    ? [...DEFAULT_ROLES]
-                    : [text(stored['role'])].filter(Boolean)
-                : list(stored['roles']),
-        cities: stored['cities'] === undefined ? [text(stored['place']) || DEFAULT_CITY] : list(stored['cities'])
+        roles: stored['roles'] === undefined ? [text(stored['role'])].filter(Boolean) : list(stored['roles']),
+        cities: stored['cities'] === undefined ? [text(stored['place'])].filter(Boolean) : list(stored['cities'])
     };
     const open = new Set<string>();
     const savedTab = stored['tab'];
@@ -382,15 +379,18 @@ export function initJobTracker(view: HTMLElement): void {
 
     // ---- events -------------------------------------------------------------------------------
 
-    for (const [input, items] of [
-        [roleInput, profile.roles],
-        [placeInput, profile.cities]
+    // Loaded on first use: two thousand Swedish job titles
+    let titles: Promise<string[]> | undefined;
+    const allTitles = (): Promise<string[]> =>
+        (titles ??= import('./occupations.txt?raw')
+            .then(file => [...new Set([...TITLES, ...file.default.split(/\r?\n/).filter(Boolean)])])
+            .catch(() => TITLES));
+    for (const [input, items, source] of [
+        [roleInput, profile.roles, allTitles],
+        [placeInput, profile.cities, () => Promise.resolve(PLACES)]
     ] as const) {
-        input.addEventListener('keydown', e => {
-            const value = input.value.trim();
-            if (e.key !== 'Enter' || !value) return;
+        attachSuggest(input, source, value => {
             if (!items.some(i => i.toLowerCase() === value.toLowerCase())) items.push(value);
-            input.value = '';
             research();
         });
     }
