@@ -154,7 +154,7 @@ function gameWindow(heading: string, games: Game[], empty: string): HTMLElement 
 
 function standings(league: League, table: Table, picked: string, pick: (name: string) => void): HTMLElement {
     const column = (label: string | undefined): string => `sbd-col-${label?.charAt(0) ?? ''}`;
-    const box = el('section', 'sbd-standings');
+    const box = el('section', `sbd-standings${table.minor ? ' is-minor' : ''}`);
     const grid = el('table', 'sbd-table');
     const head = el('tr');
     head.append(el('th', undefined, '#'), el('th', 'sbd-team', 'Team'));
@@ -256,15 +256,18 @@ export function initScoreboard(view: HTMLElement): void {
             bar.append(el('span', 'sbd-note', 'Click a team to see only its matches.'));
         }
 
-        const boards = el('div', 'sbd-boards');
-        boards.append(...tables.map(t => standings(league, t, team, pick)));
+        const [boards, stages] = [false, true].map(minor => {
+            const box = el('div', 'sbd-boards');
+            box.append(...tables.filter(t => !!t.minor === minor).map(t => standings(league, t, team, pick)));
+            return box;
+        }) as [HTMLElement, HTMLElement];
         const windows = el('div', 'sbd-windows');
         // Dota's source only knows what has been played
         if (league.sport !== 'dota') {
             windows.append(gameWindow('Live and coming up', coming, 'No matches are scheduled yet.'));
         }
         windows.append(gameWindow('Latest results', done, 'No results for this period.'));
-        out.replaceChildren(bar, boards, windows);
+        out.replaceChildren(bar, boards, stages, windows);
         // Only a box that is on the page knows whether it overflows
         out.querySelectorAll<HTMLElement>('.sbd-scroll').forEach(fade);
     }

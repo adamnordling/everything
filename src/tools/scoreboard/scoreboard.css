@@ -64,6 +64,30 @@
         display: none;
     }
 
+    .sbd-standings.is-minor {
+        font-size: 0.9em;
+        opacity: 0.85;
+    }
+
+    .sbd-standings.is-minor .sbd-heading {
+        border-bottom: 1px solid var(--border-bold);
+        font-size: 0.8rem;
+    }
+
+    .sbd-standings.is-minor .sbd-table {
+        font-size: 0.74rem;
+    }
+
+    .sbd-standings.is-minor .sbd-logo {
+        width: 22px;
+        height: 22px;
+    }
+
+    .sbd-standings.is-minor .sbd-logo.has-logo img {
+        width: 17px;
+        height: 17px;
+    }
+
     .sbd-window {
         min-width: 0;
     }

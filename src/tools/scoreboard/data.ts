@@ -22,21 +22,61 @@ export interface League {
     columns: readonly string[];
     /** Where to watch or follow it. */
     watch: Link;
+    /** Leaguepedia page names that belong to it, as LIKE patterns, and how many days of them to ask for. */
+    pages?: readonly string[];
+    days?: number;
 }
+
+const LOL_COLUMNS = ['W', 'L', 'Win %'];
+const LOL_ESPORTS: Link = { label: 'Watch on LoL Esports', url: 'https://lolesports.com' };
 
 const lol = (name: string): League => ({
     id: name.toLowerCase(),
     name,
     sport: 'lol',
-    columns: ['W', 'L', 'Win %'],
-    watch: { label: `Watch ${name} on Twitch`, url: `https://www.twitch.tv/${name.toLowerCase()}` }
+    columns: LOL_COLUMNS,
+    watch: { label: `Watch ${name} on Twitch`, url: `https://www.twitch.tv/${name.toLowerCase()}` },
+    pages: [`${name}/%`],
+    days: 180
 });
 
-export const LEAGUES: readonly League[] = [
+/** Once a year, so the last one is asked for from further back. */
+const event = (id: string, name: string, page: string, watch = LOL_ESPORTS): League => ({
+    id,
+    name,
+    sport: 'lol',
+    columns: LOL_COLUMNS,
+    watch,
+    pages: [page],
+    days: 400
+});
+
+const LOL_LEAGUES: readonly League[] = [
     lol('LEC'),
     lol('LCK'),
     lol('LPL'),
     lol('LCS'),
+    event('first-stand', 'First Stand', '%First Stand%'),
+    event('msi', 'MSI', '%Mid-Season Invitational%'),
+    event('ewc', 'Esports World Cup', '%Esports World Cup%', {
+        label: 'Esports World Cup',
+        url: 'https://esportsworldcup.com'
+    }),
+    event('worlds', 'Worlds', '%Season World Championship%')
+];
+
+export const LEAGUES: readonly League[] = [
+    // First, so that it is where League of Legends opens
+    {
+        id: 'lol-latest',
+        name: 'Latest',
+        sport: 'lol',
+        columns: [],
+        watch: LOL_ESPORTS,
+        pages: LOL_LEAGUES.flatMap(l => l.pages ?? []),
+        days: 90
+    },
+    ...LOL_LEAGUES,
     {
         id: 'dota-pro',
         name: 'Pro matches',
@@ -93,6 +133,8 @@ export interface Row {
 export interface Table {
     name: string;
     rows: Row[];
+    /** A side stage such as the play-ins. */
+    minor?: boolean;
 }
 
 /** Long enough that clicking between leagues asks only once. */
@@ -161,7 +203,8 @@ async function lolMatches(league: League): Promise<LolMatch[]> {
         origin: '*',
         tables: 'MatchSchedule=MS',
         fields: 'MS.Team1=t1,MS.Team2=t2,MS.DateTime_UTC=start,MS.Winner=winner,MS.Team1Score=s1,MS.Team2Score=s2,MS.OverviewPage=page,MS.BestOf=bo,MS.Tab=tab',
-        where: `MS.OverviewPage LIKE "${league.name}/%" AND MS.DateTime_UTC >= "${day(-180)}"`,
+        // The upper end keeps far-off fixtures from filling the 500 rows
+        where: `(${(league.pages ?? []).map(page => `MS.OverviewPage LIKE "${page}"`).join(' OR ')}) AND MS.DateTime_UTC >= "${day(-(league.days ?? 180))}" AND MS.DateTime_UTC <= "${day(60)}"`,
         order_by: 'MS.DateTime_UTC DESC',
         limit: '500'
     });
@@ -251,9 +294,12 @@ function lolGame(m: LolMatch, league: League, logos: Map<string, string>): Game 
     return {
         at,
         state: done ? 'post' : age > 0 ? 'in' : 'pre',
-        info: [m.page?.split('/').slice(1).join(' · ') ?? '', m.tab ?? '', m.bo ? `Best of ${m.bo}` : ''].filter(
-            Boolean
-        ),
+        // Matches from everywhere need the league's name too
+        info: [
+            m.page?.split('/').slice(league.columns.length ? 1 : 0).join(' · ') ?? '',
+            m.tab ?? '',
+            m.bo ? `Best of ${m.bo}` : ''
+        ].filter(Boolean),
         played: done,
         home: side(m.t1, m.s1, '1'),
         away: side(m.t2, m.s2, '2'),
@@ -261,30 +307,50 @@ function lolGame(m: LolMatch, league: League, logos: Map<string, string>): Game 
     };
 }
 
-/** Counted from the latest regular season; Leaguepedia's own tiebreakers are not applied. */
+/** Stages that are shown smaller, under the main table. */
+const SIDE_STAGE = /play-?in|playoff|final|qualifier|promotion/i;
+
+/** A league's pages end in the split, an event's may; what is left names the edition. */
+const edition = (page: string): string => {
+    const parts = page.split('/');
+    return parts.length > 1 ? parts.slice(0, -1).join('/') : page;
+};
+
+/** Counted from the latest edition's matches; Leaguepedia's own tiebreakers are not applied. */
 async function lolTable(league: League): Promise<Table[]> {
     const matches = await lolMatches(league);
     const logos = await lolLogos(matches);
-    const page = matches.find(m => m.winner && !/playoff|final|qualifier|promotion/i.test(m.page ?? ''))?.page;
-    const games = matches
-        .filter(m => m.page === page)
-        .flatMap(m => lolGame(m, league, logos) ?? [])
-        .filter(g => g.state === 'post');
-    const teams = [...new Set(games.flatMap(g => [g.home.name, g.away.name]))];
-    const rows = teams
-        .map(name => {
-            const own = games.filter(g => g.home.name === name || g.away.name === name);
-            const wins = own.filter(g => (g.home.name === name ? g.home : g.away).winner).length;
-            return { name, wins, losses: own.length - wins };
-        })
-        .sort((a, b) => b.wins - a.wins || a.losses - b.losses)
-        .map(({ name, wins, losses }) => ({
-            name,
-            logo: logos.get(name),
-            values: [String(wins), String(losses), `${Math.round((wins / (wins + losses)) * 100)}%`],
-            form: formOf(games, name)
-        }));
-    return rows.length ? [{ name: page?.replaceAll('/', ' · ') ?? league.name, rows }] : [];
+    const played = matches.flatMap(m => (m.winner && m.page ? [m.page] : []));
+    // Newest first, so this is the latest regular season, or the event's main stage
+    const main = played.find(page => !SIDE_STAGE.test(page)) ?? played[0];
+    if (!main) return [];
+    const stem = edition(main);
+    const others = [...new Set(played)].filter(
+        page => page !== main && (edition(page) === stem || page.startsWith(`${main}/`))
+    );
+
+    const table = (page: string): Table => {
+        const games = matches
+            .filter(m => m.page === page)
+            .flatMap(m => lolGame(m, league, logos) ?? [])
+            .filter(g => g.state === 'post');
+        const rows = [...new Set(games.flatMap(g => [g.home.name, g.away.name]))]
+            .map(name => {
+                const own = games.filter(g => g.home.name === name || g.away.name === name);
+                const wins = own.filter(g => (g.home.name === name ? g.home : g.away).winner).length;
+                return { name, wins, losses: own.length - wins };
+            })
+            .sort((a, b) => b.wins - a.wins || a.losses - b.losses)
+            .map(({ name, wins, losses }) => ({
+                name,
+                logo: logos.get(name),
+                values: [String(wins), String(losses), `${Math.round((wins / (wins + losses)) * 100)}%`],
+                form: formOf(games, name)
+            }));
+        return { name: page.replaceAll('/', ' · '), rows, minor: page !== main };
+    };
+
+    return [main, ...others.slice(0, 2)].map(table).filter(t => t.rows.length);
 }
 
 // ---- Dota 2: OpenDota ----
