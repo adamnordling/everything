@@ -19,8 +19,10 @@ import template from './sportsEsportsView.html?raw';
 import { WATCH } from './watch';
 
 const SECTIONS = ['sports', 'esports'] as const;
-/** The front page of a sport; the other leagues follow by name. */
+/** The front page of a sport. */
 const FRONT = /-latest$|^cs-ranking$|^dota-pro$/;
+/** Football's leagues come from two lists: home first, the big leagues, then the cups. */
+const FOOTBALL = ['allsvenskan', 'pl', 'laliga', 'seriea', 'bl1', 'bl2', 'dfb', 'ucl', 'uel', 'wm'];
 /** Between background requests, so that the free services' limits are left for the visitor. */
 const PRELOAD_GAP_MS = 15_000;
 
@@ -61,10 +63,11 @@ function until(at: Date): string {
     return relative.format(Math.round(hours / 24), 'day');
 }
 
-const leaguesOf = (sport: string | undefined): League[] =>
-    LEAGUES.filter(l => l.sport === sport).sort(
-        (a, b) => Number(FRONT.test(b.id)) - Number(FRONT.test(a.id)) || a.name.localeCompare(b.name, 'en')
-    );
+/** Front pages first, then the order the leagues are written in: by season, not by name. */
+const leaguesOf = (sport: string | undefined): League[] => {
+    const rank = (l: League): number => (FRONT.test(l.id) ? -2 : FOOTBALL.indexOf(l.id));
+    return LEAGUES.filter(l => l.sport === sport).sort((x, y) => rank(x) - rank(y));
+};
 
 /** The same team always gets the same colour. */
 const hue = (name: string): number => [...name].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 360, 0);
