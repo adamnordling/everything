@@ -109,7 +109,7 @@
     }
 
     .spe-standings.is-minor .spe-table {
-        font-size: 0.74rem;
+        font-size: max(0.74rem, var(--fs-min, 0px));
     }
 
     .spe-standings.is-minor .spe-logo {
@@ -264,7 +264,7 @@
         width: 18px;
         height: 18px;
         border-radius: 4px;
-        font-size: 0.66rem;
+        font-size: max(0.66rem, var(--fs-min, 0px));
         font-weight: 800;
         color: #0b1424;
     }
@@ -291,7 +291,7 @@
         overflow: hidden;
         border-radius: 7px;
         background: hsl(var(--team) 55% 38%);
-        font-size: 0.6rem;
+        font-size: max(0.6rem, var(--fs-min, 0px));
         font-weight: 800;
         color: #fff;
     }
@@ -427,7 +427,7 @@
     }
 
     .spe-table td.spe-col-Players {
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         text-align: left;
         color: var(--text-muted);
     }

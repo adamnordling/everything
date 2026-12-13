@@ -90,10 +90,22 @@ function football(id: string, name: string, liga: string, url: string, about: st
 }
 
 const LOL_LEAGUES: readonly League[] = [
-    lol('LEC', 'Europe’s top league, started in 2013 as the EU LCS. 10 teams, and up to 562,000 viewers at once in spring 2026.'),
-    lol('LCK', 'South Korea’s league, running since 2012 and home of T1. 10 teams, and a peak of 1.56 million viewers in 2026, the most of any league here.'),
-    lol('LPL', 'China’s league, running since 2013. Most fans watch on Chinese platforms, which are not counted: elsewhere it peaked at 177,000 in 2026.'),
-    lol('LCS', 'North America’s league, running since 2013. 8 teams in 2026, and its summer final drew 279,000 viewers, the most since 2022.'),
+    lol(
+        'LEC',
+        'Europe’s top league, started in 2013 as the EU LCS. 10 teams, and up to 562,000 viewers at once in spring 2026.'
+    ),
+    lol(
+        'LCK',
+        'South Korea’s league, running since 2012 and home of T1. 10 teams, and a peak of 1.56 million viewers in 2026, the most of any league here.'
+    ),
+    lol(
+        'LPL',
+        'China’s league, running since 2013. Most fans watch on Chinese platforms, which are not counted: elsewhere it peaked at 177,000 in 2026.'
+    ),
+    lol(
+        'LCS',
+        'North America’s league, running since 2013. 8 teams in 2026, and its summer final drew 279,000 viewers, the most since 2022.'
+    ),
     event(
         'first-stand',
         'First Stand',
@@ -180,14 +192,63 @@ export const LEAGUES: readonly League[] = [
         columns: ['P', 'W', 'D', 'L', '+/-', 'Pts'],
         watch: { label: 'Allsvenskan', url: 'https://allsvenskan.se' }
     },
-    football('pl', 'Premier League', 'pl', 'https://www.premierleague.com', 'England’s top league since 1992, with 20 clubs. The most watched football league in the world.'),
-    football('bl1', 'Bundesliga', 'bl1', 'https://www.bundesliga.com/en/bundesliga/matchday', 'Germany’s top football league since 1963. 18 clubs, and 41,562 fans at the average match in 2025/26.'),
-    football('bl2', '2. Bundesliga', 'bl2', 'https://www.bundesliga.com/en/2bundesliga', 'Germany’s second tier since 1974, with 18 clubs fighting for promotion.'),
-    football('ucl', 'Champions League', 'ucl', 'https://www.uefa.com/uefachampionsleague/', 'Europe’s biggest club tournament since 1955. 36 clubs share one league phase before the knockouts.'),
-    football('uel', 'Europa League', 'uel2026', 'https://www.uefa.com/uefaeuropaleague/', 'Europe’s second club tournament since 1971, with 36 clubs in its league phase.'),
+    football(
+        'pl',
+        'Premier League',
+        'pl',
+        'https://www.premierleague.com',
+        'England’s top league since 1992, with 20 clubs. The most watched football league in the world.'
+    ),
+    football(
+        'bl1',
+        'Bundesliga',
+        'bl1',
+        'https://www.bundesliga.com/en/bundesliga/matchday',
+        'Germany’s top football league since 1963. 18 clubs, and 41,562 fans at the average match in 2025/26.'
+    ),
+    football(
+        'bl2',
+        '2. Bundesliga',
+        'bl2',
+        'https://www.bundesliga.com/en/2bundesliga',
+        'Germany’s second tier since 1974, with 18 clubs fighting for promotion.'
+    ),
+    football(
+        'ucl',
+        'Champions League',
+        'ucl',
+        'https://www.uefa.com/uefachampionsleague/',
+        'Europe’s biggest club tournament since 1955. 36 clubs share one league phase before the knockouts.'
+    ),
+    football(
+        'uel',
+        'Europa League',
+        'uel2026',
+        'https://www.uefa.com/uefaeuropaleague/',
+        'Europe’s second club tournament since 1971, with 36 clubs in its league phase.'
+    ),
     // Knockouts and groups do not make one table
-    { ...football('dfb', 'DFB-Pokal', 'dfb', 'https://www.dfb.de', 'Germany’s knockout cup since 1935, open to 64 clubs from every level.'), columns: [] },
-    { ...football('wm', 'World Cup', 'wm26', 'https://www.fifa.com', 'Held since 1930. The 2026 edition in the USA, Canada and Mexico was the first with 48 nations and 104 matches.'), columns: [], season: 2026 },
+    {
+        ...football(
+            'dfb',
+            'DFB-Pokal',
+            'dfb',
+            'https://www.dfb.de',
+            'Germany’s knockout cup since 1935, open to 64 clubs from every level.'
+        ),
+        columns: []
+    },
+    {
+        ...football(
+            'wm',
+            'World Cup',
+            'wm26',
+            'https://www.fifa.com',
+            'Held since 1930. The 2026 edition in the USA, Canada and Mexico was the first with 48 nations and 104 matches.'
+        ),
+        columns: [],
+        season: 2026
+    },
     {
         id: 'mlb',
         name: 'MLB',
@@ -367,7 +428,10 @@ function lolGame(m: LolMatch, league: League, logos: Map<string, string>): Game 
         state: done ? 'post' : age > 0 ? 'in' : 'pre',
         // Matches from everywhere need the league's name too
         info: [
-            m.page?.split('/').slice(league.columns.length ? 1 : 0).join(' · ') ?? '',
+            m.page
+                ?.split('/')
+                .slice(league.columns.length ? 1 : 0)
+                .join(' · ') ?? '',
             m.tab ?? '',
             m.bo ? `Best of ${m.bo}` : ''
         ].filter(Boolean),
@@ -525,6 +589,9 @@ async function lolTable(league: League): Promise<Table[]> {
 
 interface DotaMatch {
     match_id?: number;
+    series_id?: number;
+    /** 0 a single game, 1 best of three, 2 best of five. */
+    series_type?: number;
     start_time?: number;
     duration?: number;
     radiant_team_id?: number;
@@ -550,7 +617,9 @@ async function dotaMatches(): Promise<DotaMatch[]> {
     for (let page = 0; page < 3; page++) {
         const before = all.at(-1)?.match_id;
         try {
-            all.push(...(await getJson<DotaMatch[]>(`${DOTA}/proMatches${before ? `?less_than_match_id=${before}` : ''}`)));
+            all.push(
+                ...(await getJson<DotaMatch[]>(`${DOTA}/proMatches${before ? `?less_than_match_id=${before}` : ''}`))
+            );
         } catch (error) {
             if (!page) throw error;
             break;
@@ -889,9 +958,7 @@ async function sdbTable(league: League): Promise<Table[]> {
         ? full
         : table.map(t => ({
               name: t.strTeam ?? '?',
-              values: [t.intPlayed, t.intWin, t.intDraw, t.intLoss, t.intGoalDifference, t.intPoints].map(
-                  v => v ?? '-'
-              )
+              values: [t.intPlayed, t.intWin, t.intDraw, t.intLoss, t.intGoalDifference, t.intPoints].map(v => v ?? '-')
           }));
     const rows = source.map(({ name, values }) => {
         const team = known(name);
@@ -964,9 +1031,11 @@ async function mlbGames(): Promise<Game[]> {
                 {
                     at,
                     state,
-                    info: [game.seriesDescription ?? '', game.venue?.name ?? '', game.status?.detailedState ?? ''].filter(
-                        Boolean
-                    ),
+                    info: [
+                        game.seriesDescription ?? '',
+                        game.venue?.name ?? '',
+                        game.status?.detailedState ?? ''
+                    ].filter(Boolean),
                     played: state !== 'pre' && home.score !== '',
                     home,
                     away,

@@ -70,7 +70,7 @@ const leaguesOf = (sport: string | undefined): League[] => {
 };
 
 /** The same team always gets the same colour. */
-const hue = (name: string): number => [...name].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 360, 0);
+const hue = (name: string): number => Array.from(name).reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 360, 0);
 
 /** The team's logo on its colour, or its initials when there is no logo. */
 function badge(name: string, logo: string | undefined): HTMLElement {
@@ -126,7 +126,11 @@ function gameCard(game: Game): HTMLElement {
     if (game.state === 'pre' && !game.undated) {
         // A time that has passed must not count down
         const passed = game.at.getTime() <= Date.now();
-        const soon = !passed ? until(game.at) : game.at.toDateString() === new Date().toDateString() ? 'Today' : 'Awaiting result';
+        const soon = !passed
+            ? until(game.at)
+            : game.at.toDateString() === new Date().toDateString()
+              ? 'Today'
+              : 'Awaiting result';
         top.append(el('span', 'spe-soon', soon));
     }
     if (game.state === 'post') top.append(el('span', 'spe-over', '✓ Finished'));
@@ -277,7 +281,8 @@ export function initSportsEsports(view: HTMLElement): void {
         const sports = SPORTS.filter(s => s.section === saved.section);
         const sport = sports.find(s => s.id === saved.sport) ?? sports[0];
         const inSport = leaguesOf(sport?.id);
-        const league = inSport.find(l => l.id === saved.league) ?? (inSport[0] as League);
+        const league = inSport.find(l => l.id === saved.league) ?? inSport.at(0);
+        if (!league) throw new Error('A sport without leagues');
 
         view.querySelectorAll<HTMLButtonElement>('#spe-section button').forEach(b => {
             b.classList.toggle('active', b.dataset['section'] === saved.section);
@@ -322,18 +327,31 @@ export function initSportsEsports(view: HTMLElement): void {
             bar.append(el('span', 'spe-note', 'Click a team to see only its matches.'));
         }
 
-        const [boards, stages] = [false, true].map(minor => {
+        const board = (minor: boolean): HTMLElement => {
             const box = el('div', 'spe-boards');
-            box.append(...tables.filter(t => !!t.minor === minor).map(t => standings(league, { facts: fallback, ...t }, team, pick)));
+            box.append(
+                ...tables
+                    .filter(t => !!t.minor === minor)
+                    .map(t => standings(league, { facts: fallback, ...t }, team, pick))
+            );
             return box;
-        }) as [HTMLElement, HTMLElement];
+        };
+        const boards = board(false);
+        const stages = board(true);
         const windows = el('div', 'spe-windows');
         // Some sources only know what has been played, and some only have a table
         const historic = league.sport === 'dota' || league.sport === 'cs';
         if (games.length && (!historic || coming.length)) {
             windows.append(gameWindow('Live and coming up', coming, 'No matches are scheduled yet.'));
         }
-        if (games.length) windows.append(gameWindow(league.id === 'athletics' ? 'Event winners' : league.sport === 'cs' ? 'Finals' : 'Latest results', done, 'No results for this period.'));
+        if (games.length)
+            windows.append(
+                gameWindow(
+                    league.id === 'athletics' ? 'Event winners' : league.sport === 'cs' ? 'Finals' : 'Latest results',
+                    done,
+                    'No results for this period.'
+                )
+            );
         // Picking a team redraws, which must not throw the tables back to their top
         const scrolled = new Map(
             [...out.querySelectorAll('.spe-rows')].map(box => [box.getAttribute('aria-label'), box.scrollTop])

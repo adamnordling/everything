@@ -53,10 +53,10 @@ async function tennis(tour: 'ATP' | 'WTA'): Promise<Game[]> {
                 state: done ? 'post' : 'pre',
                 title: done ? undefined : name,
                 info: [name],
-                lines: done ? [champion?.text.replace(winner, '').trim() ?? ''].filter(Boolean) : [],
+                lines: done ? [champion.text.replace(winner, '').trim()].filter(Boolean) : [],
                 played: false,
-                home: done ? side(winner, champion?.page, '', true) : NOBODY,
-                away: done ? side(loser, second?.page, '', false) : NOBODY
+                home: done ? side(winner, champion.page, '', true) : NOBODY,
+                away: done ? side(loser, second.page, '', false) : NOBODY
             });
         }
     }

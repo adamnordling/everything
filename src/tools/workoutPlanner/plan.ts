@@ -142,6 +142,17 @@ export function ranked(muscle: Muscle, equipment: Equipment[]): Exercise[] {
 /** Held for time, not repeated. */
 const HOLDS = ['Stomach vacuum', 'Plank', 'Side plank', 'Hollow body hold', 'Dead hang'];
 
+/** How an exercise is loaded and rested, which differs between a lift and the one that replaces it. */
+export function prescription(exercise: Exercise, goal: Profile['goal']): Pick<Line, 'reps' | 'rest'> {
+    const bodyweight = exercise.needs.length === 0;
+    const heavy = goal === 'strength' && exercise.compound && !bodyweight;
+    let reps = exercise.compound ? '6–10' : '10–15';
+    if (bodyweight) reps = '8–30';
+    if (heavy) reps = '3–6';
+    if (HOLDS.includes(exercise.name)) reps = '10–30 s holds';
+    return { reps, rest: heavy ? '3–5 min' : exercise.compound ? '2–3 min' : '1–2 min' };
+}
+
 export function buildPlan(profile: Profile): Plan {
     const days = profile.days === 'auto' ? RECOMMENDED_DAYS[profile.level] : profile.days;
     const chosen: string[] = [];
@@ -207,22 +218,11 @@ function schedule(profile: Settled): Plan {
             exercise.also.forEach(m => {
                 add(m, (sets * times) / 2);
             });
-            const bodyweight = exercise.needs.length === 0;
-            const heavy = profile.goal === 'strength' && exercise.compound && !bodyweight;
             lines.push({
                 muscle,
                 exercise,
                 sets,
-                reps: HOLDS.includes(exercise.name)
-                    ? '10–30 s holds'
-                    : heavy
-                      ? '3–6'
-                      : bodyweight
-                        ? '8–30'
-                        : exercise.compound
-                          ? '6–10'
-                          : '10–15',
-                rest: heavy ? '3–5 min' : exercise.compound ? '2–3 min' : '1–2 min',
+                ...prescription(exercise, profile.goal),
                 swap: options[pick ? 0 : 1]
             });
         }

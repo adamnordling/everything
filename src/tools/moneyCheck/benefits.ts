@@ -110,9 +110,7 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Children and family',
         amount: '1 250 kr per child a month; 2 650 kr for two, 4 480 kr for three',
         url: `${FK}/familj-och-barn/barnbidrag-och-flerbarnstillagg`,
-        duties: [
-            'Nothing to do. Report if you or the child move abroad.',
-        ],
+        duties: ['Nothing to do. Report if you or the child move abroad.'],
         together: 'Can be had with everything else.',
         apply: [
             'No application: it is paid automatically once the child is registered in Sweden.',
@@ -130,9 +128,7 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Children and family',
         amount: '1 250 kr a month, ten months a year',
         url: `${CSN}/bidrag-och-lan/bidrag-for-gymnasiestudier-i-sverige.html`,
-        duties: [
-            'Attend: unexcused absence stops the payment.',
-        ],
+        duties: ['Attend: unexcused absence stops the payment.'],
         together: 'Takes over from barnbidrag. Not at the same time as studiemedel.',
         apply: [
             'No application for upper secondary school: CSN pays it from the term after turning 16.',
@@ -149,10 +145,7 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Children and family',
         amount: '480 days per child, 250–1 259 kr a day by your income',
         url: `${FK}/familj-och-barn/foraldrapenning`,
-        duties: [
-            'Stay home with the child for the days you claim.',
-            'Claim within 90 days.',
-        ],
+        duties: ['Stay home with the child for the days you claim.', 'Claim within 90 days.'],
         together: 'Not for the same time as sick pay, a-kassa or work.',
         apply: [
             'Before the birth you can get it from 60 days ahead: send a pregnancy certificate.',
@@ -175,7 +168,7 @@ export const SWEDEN: readonly Benefit[] = [
         url: `${FK}/familj-och-barn/vab-for-barn-under-12-ar`,
         duties: [
             'Claim only for time you really stayed home.',
-            'Send a doctor’s certificate if asked, or after many days.',
+            'Send a doctor’s certificate if asked, or after many days.'
         ],
         together: 'Not for the same hours as pay, sick pay or parental benefit.',
         apply: [
@@ -196,16 +189,14 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Children and family',
         amount: 'About 80 % of your pay, at most 944 kr a day',
         url: `${FK}/familj-och-barn/gravid-och-kan-inte-jobba-graviditetspenning`,
-        duties: [
-            'Report if you go back to work or your duties change.',
-        ],
+        duties: ['Report if you go back to work or your duties change.'],
         together: 'Not for the same days as sick pay or parental benefit.',
         apply: [
             'Ask your employer whether the work can be changed or you can be moved.',
             'Get a certificate from the midwife or doctor, and apply on Mina sidor.',
             'A decision usually takes 30 days. Then confirm which days you did not work.'
         ],
-        check: a => {
+        check: (a): Verdict => {
             if (!a.expecting) return ['no', 'Only during pregnancy'];
             return a.heavyJob
                 ? ['yes', 'If your employer cannot adapt the work or move you']
@@ -220,7 +211,7 @@ export const SWEDEN: readonly Benefit[] = [
         url: `${FK}/familj-och-barn/foraldrar-som-inte-lever-ihop/om-den-som-ska-betala-underhall-inte-kan-eller-vill-betala`,
         duties: [
             'Report if you move in with the other parent or the child moves.',
-            'The paying parent owes the money back to Försäkringskassan.',
+            'The paying parent owes the money back to Försäkringskassan.'
         ],
         together: 'Lowers social assistance, as it counts as income.',
         apply: [
@@ -241,7 +232,7 @@ export const SWEDEN: readonly Benefit[] = [
         url: `${FK}/arbetssokande/bostadsbidrag/bostadsbidrag-till-unga-under-29-ar`,
         duties: [
             'Report changes in income, household or home at once, or you may have to pay back.',
-            'Apply again after at most 12 months.',
+            'Apply again after at most 12 months.'
         ],
         together: 'Not together with a housing supplement: that one replaces it.',
         apply: [
@@ -250,12 +241,13 @@ export const SWEDEN: readonly Benefit[] = [
             'Upload the documents at the latest 7 days after applying.'
         ],
         qualify: true,
-        check: a => {
+        check: (a): Verdict => {
             const limit = a.partner ? 103_720 : 86_720;
             const year = (a.income + (a.partner ? a.partnerIncome : 0)) * 12 + countedAssets(a, 100_000);
             if (a.children.length) return ['no', 'With children, see the family allowance'];
             if (a.age < 18 || a.age > 28) return ['no', 'Only for ages 18–28'];
-            if (year > limit) return ['no', `Income, with part of savings over 100 000 kr, is above ${kr(limit)} a year`];
+            if (year > limit)
+                return ['no', `Income, with part of savings over 100 000 kr, is above ${kr(limit)} a year`];
             if (a.housing <= 1800) return ['no', 'Housing has to cost more than 1 800 kr a month'];
             return ['yes', `Your income is within ${kr(limit)} a year`];
         }
@@ -268,7 +260,7 @@ export const SWEDEN: readonly Benefit[] = [
         url: `${FK}/familj-och-barn/bostadsbidrag-for-barnfamiljer`,
         duties: [
             'Report changes in income, household or home at once, or you may have to pay back.',
-            'Apply again after at most 12 months.',
+            'Apply again after at most 12 months.'
         ],
         together: 'Counts as income for social assistance. Ask before combining it with a housing supplement.',
         apply: [
@@ -277,7 +269,7 @@ export const SWEDEN: readonly Benefit[] = [
             'From 2027 it is worked out from your income month by month.'
         ],
         qualify: true,
-        check: a => {
+        check: (a): Verdict => {
             if (!supported(a)) return ['no', 'Needs a child at home'];
             // Reduced above 150 000 kr a year, or 75 000 kr each for a couple
             const limit = a.partner ? 6250 : 12_500;
@@ -296,9 +288,7 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Housing',
         amount: 'Up to 7 290 kr a month, tax-free',
         url: `${PENSION}/bostadstillagg`,
-        duties: [
-            'Report changes in income, household or home at once, or you may have to pay back.',
-        ],
+        duties: ['Report changes in income, household or home at once, or you may have to pay back.'],
         together: 'Replaces housing allowance. Goes with pension and elderly support.',
         apply: [
             'Take out your whole public pension first.',
@@ -306,7 +296,7 @@ export const SWEDEN: readonly Benefit[] = [
             'It can be paid up to three months back, so do not wait.'
         ],
         qualify: true,
-        check: a => {
+        check: (a): Verdict => {
             if (!retiredAge(a)) return ['no', 'From age 67'];
             if (!a.housing) return ['no', 'Needs a housing cost'];
             const counted = countedAssets(a, a.partner ? 200_000 : 100_000);
@@ -326,7 +316,7 @@ export const SWEDEN: readonly Benefit[] = [
         url: `${FK}/vuxen-med-funktionsnedsattning/bostadstillagg-for-dig-med-aktivitetsersattning-eller-sjukersattning`,
         duties: [
             'Report changes in income, household or home at once, or you may have to pay back.',
-            'Apply again when asked.',
+            'Apply again when asked.'
         ],
         together: 'Only with sickness or activity compensation. Replaces the youth housing allowance.',
         apply: [
@@ -351,7 +341,7 @@ export const SWEDEN: readonly Benefit[] = [
             'Apply for suitable jobs: at least 6 a month unless your plan says another number.',
             'Send the activity report between the 1st and 14th, about the month before. Keep proof for three months.',
             'Accept suitable work. Missed reports, too few applications or a refused job can give a warning or lost days.',
-            'File your a-kassa time report as often as your a-kassa asks.',
+            'File your a-kassa time report as often as your a-kassa asks.'
         ],
         together: 'Not for the same time as programme pay, sick pay, parental benefit or full-time studies.',
         apply: [
@@ -359,7 +349,7 @@ export const SWEDEN: readonly Benefit[] = [
             'Apply to your a-kassa, or to Alfa-kassan if you are not a member of one.',
             'Ask your employers for an employer’s certificate.'
         ],
-        check: a => {
+        check: (a): Verdict => {
             if (a.work !== 'unemployed') return ['no', 'When unemployed and registered at Arbetsförmedlingen'];
             if (a.age >= 67) return ['no', 'Not after 66'];
             const days = akassaDays(a.workedMonths);
@@ -376,7 +366,10 @@ export const SWEDEN: readonly Benefit[] = [
             const rule = `${share} % at first, up to ${days} days, if you earned 120 000 kr over the year (else 66 days may apply)`;
             // Full-time studies can be skipped over, so that work from before them still counts
             return a.afterStudies
-                ? ['maybe', `${rule}. Work before your studies counts if you finished them after 25, or had worked full time first`]
+                ? [
+                      'maybe',
+                      `${rule}. Work before your studies counts if you finished them after 25, or had worked full time first`
+                  ]
                 : ['yes', rule];
         }
     },
@@ -389,7 +382,7 @@ export const SWEDEN: readonly Benefit[] = [
         duties: [
             'Take part in the programme as planned and report sickness the same day.',
             'Send the monthly activity report to Arbetsförmedlingen, even if you need not apply for jobs.',
-            'Apply to Försäkringskassan every month.',
+            'Apply to Försäkringskassan every month.'
         ],
         together: 'Replaces a-kassa while you are in the programme.',
         apply: [
@@ -398,7 +391,7 @@ export const SWEDEN: readonly Benefit[] = [
             'Apply to Försäkringskassan the month after, for the month you took part.',
             'Apply between the 1st and 7th to be paid the same month (e-service or form 7114).'
         ],
-        check: a => {
+        check: (a): Verdict => {
             if (a.work !== 'unemployed' || a.age >= 67) return ['no', 'For job seekers in a programme'];
             let pay = 'the basic level, 365 kr a day before tax';
             if (akassaDays(a.workedMonths)) pay = 'by your earlier income, 365 to 1 236 kr a day';
@@ -416,7 +409,7 @@ export const SWEDEN: readonly Benefit[] = [
             'Pass enough of your courses, or new payments stop.',
             'Report if you study less or quit.',
             'Stay under the free income amount.',
-            'Pay back the loan part later.',
+            'Pay back the loan part later.'
         ],
         together: 'Not with a-kassa. Not for the same time as sick pay from work.',
         apply: [
@@ -424,12 +417,15 @@ export const SWEDEN: readonly Benefit[] = [
             'Apply on CSN’s Mina sidor; you choose grant only, or grant and loan.',
             'Apply early: the school reports that you study before the first payment.'
         ],
-        check: a => {
+        check: (a): Verdict => {
             const left = Math.max(0, STUDY_WEEKS - a.studyWeeks);
             const weeks = `${left} of ${STUDY_WEEKS} weeks left above upper secondary level`;
             if (a.age > 60) return ['no', 'Not after 60'];
             if (a.work === 'unemployed') {
-                return ['no', left ? `Only while studying. If you go back: ${weeks}` : `All ${STUDY_WEEKS} weeks are used`];
+                return [
+                    'no',
+                    left ? `Only while studying. If you go back: ${weeks}` : `All ${STUDY_WEEKS} weeks are used`
+                ];
             }
             if (a.work !== 'student') return ['no', 'For students'];
             if (!left) return ['no', `All ${STUDY_WEEKS} weeks above upper secondary level are used`];
@@ -446,16 +442,13 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Work and study',
         amount: 'Per four weeks full time (2027): 784 kr for one child, 1 284 kr for two, 1 544 kr for three',
         url: `${CSN}/bidrag-och-lan/studiemedel/tillaggsbidrag.html`,
-        duties: [
-            'Report if the child no longer is in your custody.',
-            'Same study results as for studiemedel.',
-        ],
+        duties: ['Report if the child no longer is in your custody.', 'Same study results as for studiemedel.'],
         together: 'Comes on top of studiemedel.',
         apply: [
             'Apply in the same studiemedel service on CSN’s Mina sidor.',
             'You must have custody of the child; only one guardian can get it.'
         ],
-        check: a => {
+        check: (a): Verdict => {
             const count = under(a, 19);
             if (a.work !== 'student' || !count) return ['no', 'For students with children'];
             return ['yes', `${kr(STUDY_SUPPLEMENT[Math.min(count, 5)] ?? 0)} per four weeks full time`];
@@ -467,17 +460,14 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Work and study',
         amount: 'Up to about 80 % of earlier pay',
         url: `${CSN}/bidrag-och-lan/omstallningsstudiestod-for-dig-mitt-i-arbetslivet.html`,
-        duties: [
-            'Study as granted and pass your courses.',
-            'Do not work more than you were granted leave for.',
-        ],
+        duties: ['Study as granted and pass your courses.', 'Do not work more than you were granted leave for.'],
         together: 'Not together with studiemedel for the same time.',
         apply: [
             'Choose a course that makes you stronger on the labour market.',
             'Apply at CSN on the set application dates: places are limited.',
             'A transition organisation may be asked to give a statement about the course.'
         ],
-        check: a => {
+        check: (a): Verdict => {
             if (a.age < 27 || a.age > 62 || a.work === 'retired') return ['no', 'For ages 27–62'];
             return a.longCareer
                 ? ['maybe', 'You meet the work rule; CSN picks among applicants']
@@ -492,7 +482,7 @@ export const SWEDEN: readonly Benefit[] = [
         url: `${FK}/sjuk-eller-skadad/ersattning-nar-du-ar-sjuk-eller-skadad-sjukpenning`,
         duties: [
             'Send a doctor’s certificate and follow the rehabilitation plan.',
-            'Report if you start working or travel abroad.',
+            'Report if you start working or travel abroad.'
         ],
         together: 'Not for the same time as a-kassa or parental benefit.',
         apply: [
@@ -513,7 +503,7 @@ export const SWEDEN: readonly Benefit[] = [
         url: `${FK}/vuxen-med-funktionsnedsattning/aktivitetsersattning-for-unga-vuxna`,
         duties: [
             'Report if you start working or studying, or your health changes.',
-            'It is time limited: apply again before it ends.',
+            'It is time limited: apply again before it ends.'
         ],
         together: 'Goes with a housing supplement and merkostnadsersättning. Not with sjukersättning.',
         apply: [
@@ -532,9 +522,7 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: 'About 65 % of earlier average income, at most 23 939 kr a month',
         url: `${FK}/vuxen-med-funktionsnedsattning/sjukersattning-resten-av-arbetslivet-sjukpension`,
-        duties: [
-            'Report work, studies and other income.',
-        ],
+        duties: ['Report work, studies and other income.'],
         together: 'Goes with a housing supplement. Ends when pension starts.',
         apply: [
             'Ask your doctor for a medical statement.',
@@ -552,9 +540,7 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: '3 083, 6 167, 9 250 or 12 333 kr a month before tax',
         url: `${FK}/familj-och-barn/barn-med-funktionsnedsattning-eller-behov-av-extra-stod/omvardnadsbidrag`,
-        duties: [
-            'Report if the child’s needs change or the child stays elsewhere.',
-        ],
+        duties: ['Report if the child’s needs change or the child stays elsewhere.'],
         together: 'Can be had with merkostnadsersättning.',
         apply: [
             'Get a medical certificate about the child.',
@@ -573,9 +559,7 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: '1 480 to 3 453 kr a month, by the size of the costs',
         url: `${FK}/vuxen-med-funktionsnedsattning/sa-har-fungerar-merkostnadsersattning`,
-        duties: [
-            'Keep receipts and report if the costs change a lot.',
-        ],
+        duties: ['Keep receipts and report if the costs change a lot.'],
         together: 'Can be had with omvårdnadsbidrag or activity compensation.',
         apply: [
             'List the extra costs the disability causes over twelve months, with receipts.',
@@ -591,9 +575,7 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: 'About 348 kr per granted hour',
         url: `${FK}/vuxen-med-funktionsnedsattning/assistansersattning`,
-        duties: [
-            'Account for the hours used, and report hospital stays.',
-        ],
+        duties: ['Account for the hours used, and report hospital stays.'],
         together: 'May lower omvårdnadsbidrag for the same needs.',
         apply: [
             'Under 20 hours a week of basic needs: apply to your municipality.',
@@ -607,9 +589,7 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: 'Grants to buy a car (partly by income) and to adapt it',
         url: `${FK}/vuxen-med-funktionsnedsattning/kopa-eller-anpassa-bil-for-vuxen`,
-        duties: [
-            'Own and use the car. It may have to be repaid if sold early.',
-        ],
+        duties: ['Own and use the car. It may have to be repaid if sold early.'],
         together: 'A one-off grant beside monthly support.',
         apply: [
             'Apply to Försäkringskassan before you buy or adapt the car.',
@@ -623,15 +603,13 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Sickness and disability',
         amount: 'Just under 80 % of pay, up to 100 days; job seekers at most 543 kr a day',
         url: `${FK}/sjuk-eller-skadad/stodja-en-svart-sjuk-narstaende`,
-        duties: [
-            'Claim only days you gave up work or job seeking.',
-        ],
+        duties: ['Claim only days you gave up work or job seeking.'],
         together: 'Not for the same hours as sick pay or parental benefit.',
         apply: [
             'The ill person has to agree, and a doctor writes a certificate.',
             'Apply within 3 months of the first day, for days already passed.'
         ],
-        check: a => {
+        check: (a): Verdict => {
             if (!a.relativeIll) return ['no', 'Needs someone close with a life-threatening illness'];
             return a.work === 'working' || a.work === 'unemployed'
                 ? ['yes', 'For the days you give up work or job seeking to be there']
@@ -644,9 +622,7 @@ export const SWEDEN: readonly Benefit[] = [
         group: 'Pension',
         amount: 'At most about 12 000 kr a month before tax',
         url: `${PENSION}/garantipension`,
-        duties: [
-            'Report if you move abroad or your civil status changes.',
-        ],
+        duties: ['Report if you move abroad or your civil status changes.'],
         together: 'Goes with a housing supplement.',
         apply: [
             'No separate application: apply for your public pension.',
@@ -666,7 +642,7 @@ export const SWEDEN: readonly Benefit[] = [
         duties: [
             'Report changes in income, household or home at once, or you may have to pay back.',
             'Claim all pensions you can first.',
-            'Report stays abroad.',
+            'Report stays abroad.'
         ],
         together: 'Comes on top of pension and housing supplement.',
         apply: [
@@ -675,7 +651,7 @@ export const SWEDEN: readonly Benefit[] = [
             'It is paid from the month the application arrives.'
         ],
         qualify: true,
-        check: a => {
+        check: (a): Verdict => {
             if (!retiredAge(a)) return ['no', 'From age 67'];
             // Couples are counted as half each; 25 % tax is a rough stand-in
             const money = (a.partner ? (a.income + a.partnerIncome) / 2 : a.income) * 0.75;
@@ -696,7 +672,7 @@ export const SWEDEN: readonly Benefit[] = [
             'Apply again every month with statements and receipts.',
             'Do what socialtjänsten plans with you. After three months, activities are normally full time.',
             'Stay registered at Arbetsförmedlingen and follow your action plan.',
-            'Look for work as agreed, and use your savings and all other support first.',
+            'Look for work as agreed, and use your savings and all other support first.'
         ],
         together: 'The last resort: nearly all other money counts against it.',
         apply: [
@@ -704,12 +680,13 @@ export const SWEDEN: readonly Benefit[] = [
             'Bring bank statements, proof of income, your lease and bills.',
             'Apply for every other benefit first, and join the activities they ask for.'
         ],
-        check: a => {
+        check: (a): Verdict => {
             const norm = a.partner ? 9260 : 5170;
             // Children vary by age; 3 000 kr each and 25 % tax are rough stand-ins
             const need = norm + a.children.length * 3000 + a.housing;
             const money = (a.income + (a.partner ? a.partnerIncome : 0)) * 0.75;
-            if (a.work === 'student') return ['no', 'Students are expected to live on studiemedel, with rare exceptions'];
+            if (a.work === 'student')
+                return ['no', 'Students are expected to live on studiemedel, with rare exceptions'];
             if (a.savings >= norm) return ['no', 'Savings have to be used first'];
             if (money >= need) return ['no', 'Your income looks enough for the national standard'];
             return ['maybe', `You look about ${kr(need - money)} a month short; other benefits are counted first`];

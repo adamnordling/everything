@@ -52,7 +52,12 @@ const number = (text: string | undefined): number => {
 
 function loadSaved(salary: string): Saved {
     const raw = readRecord(STORAGE_KEY) as Partial<Saved>;
-    const text = typeof raw.text === 'object' && raw.text !== null ? raw.text : {};
+    // Only text may come through: anything else in storage would break the form
+    const text: Saved['text'] = Object.fromEntries(
+        Object.entries((raw.text ?? {}) as Record<string, unknown>).filter(
+            (entry): entry is [string, string] => typeof entry[1] === 'string'
+        )
+    );
     const saved: Saved = {
         country: COUNTRIES.find(c => c.id === raw.country)?.id ?? 'se',
         work: (Object.keys(WORK) as Work[]).find(w => w === raw.work) ?? 'working',
@@ -78,7 +83,7 @@ function answers(saved: Saved): Answers {
         age: n('age'),
         work: saved.work,
         partner: saved.partner === true,
-        children: kids ? (String(saved.text.children ?? '').match(/\d+/g) ?? []).map(Number).slice(0, 15) : [],
+        children: kids ? ((saved.text.children ?? '').match(/\d+/g) ?? []).map(Number).slice(0, 15) : [],
         otherParentAway: kids && saved.otherParentAway === true,
         expecting: saved.expecting === true,
         heavyJob: saved.expecting === true && saved.heavyJob === true,
@@ -116,7 +121,7 @@ export function initBenefits(root: HTMLElement, salary: string): void {
 
     function textField(field: Field, label: string, placeholder = '0'): HTMLElement {
         const input = el('input', field === 'children' ? 'mc-input mc-name' : 'mc-input');
-        input.value = String(saved.text[field] ?? '');
+        input.value = saved.text[field] ?? '';
         input.placeholder = placeholder;
         input.inputMode = field === 'children' ? 'text' : 'numeric';
         const limit = LIMITS[field];
@@ -270,11 +275,10 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         if (box.hidden) return;
         // The first word of a long name is enough in a sentence
         const short = (name: string): string => name.split(',')[0] ?? name;
-        let limited = false;
-        const notes = clashes.flatMap(({ of, note, pickOne }) => {
+        const limited = clashes.some(c => c.pickOne === true && c.of.filter(name => names.includes(name)).length > 1);
+        const notes = clashes.flatMap(({ of, note }) => {
             const found = of.filter(name => names.includes(name));
             if (found.length < 2) return [];
-            limited ||= pickOne === true;
             return [`${found.map(short).join(' and ')}: ${note}`];
         });
         // Social assistance never rules anything out, it shrinks by whatever else is paid
@@ -318,9 +322,7 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         const cards = (items: typeof checked): HTMLElement => {
             const grid = el('ul', 'mc-grid');
             grid.append(
-                ...items
-                    .sort((a, b) => ORDER[a.status] - ORDER[b.status])
-                    .map(c => card(c.benefit, c.status, c.reason))
+                ...items.sort((a, b) => ORDER[a.status] - ORDER[b.status]).map(c => card(c.benefit, c.status, c.reason))
             );
             return grid;
         };
@@ -331,7 +333,9 @@ export function initBenefits(root: HTMLElement, salary: string): void {
             clashes
         );
         const rest = checked.filter(
-            c => c.status === 'no' && !(given.age < PENSION_AGE_SHOWN && /pension/i.test(c.benefit.name + c.benefit.group))
+            c =>
+                c.status === 'no' &&
+                !(given.age < PENSION_AGE_SHOWN && /pension/i.test(c.benefit.name + c.benefit.group))
         );
         // Ruled out, but still there to read
         const others = el('details');
@@ -341,7 +345,10 @@ export function initBenefits(root: HTMLElement, salary: string): void {
         });
         others.append(el('summary', undefined, `Not with your answers (${rest.length})`), cards(rest));
         list.replaceChildren(
-            ...groups.flatMap(group => [el('h2', undefined, group), cards(open.filter(c => c.benefit.group === group))]),
+            ...groups.flatMap(group => [
+                el('h2', undefined, group),
+                cards(open.filter(c => c.benefit.group === group))
+            ]),
             others
         );
     }

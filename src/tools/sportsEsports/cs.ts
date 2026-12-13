@@ -108,7 +108,10 @@ const MONTHS = [
 /** The last day of a span such as "13 February - 3 March 2019" or "November 9–15". */
 function lastDay(span: string, year: string | undefined): Date | undefined {
     const written = span.match(/\b(19|20)\d\d\b/g)?.at(-1) ?? year;
-    const month = span.toLowerCase().match(new RegExp(MONTHS.join('|'), 'g'))?.at(-1);
+    const month = span
+        .toLowerCase()
+        .match(new RegExp(MONTHS.join('|'), 'g'))
+        ?.at(-1);
     const date = span.match(/\b\d{1,2}\b/g)?.at(-1);
     if (!written || !month || !date) return undefined;
     return new Date(Date.UTC(Number(written), MONTHS.indexOf(month), Number(date), 12));
@@ -196,7 +199,9 @@ const short = (name: string): string => name.replace(/^Team | (Gaming|Esports|Cl
 
 /** Every tournament's finals that have a date, under one roof. */
 async function latestFinals(): Promise<Game[]> {
-    const answers = await Promise.allSettled(TOURNAMENTS.map(league => (league.games as NonNullable<League['games']>)(league)));
+    const answers = await Promise.allSettled(
+        TOURNAMENTS.map(league => (league.games as NonNullable<League['games']>)(league))
+    );
     if (answers.every(a => a.status === 'rejected')) throw new Error('No finals found');
     return answers
         .flatMap(a => (a.status === 'fulfilled' ? a.value : []))

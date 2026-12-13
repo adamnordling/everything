@@ -24,7 +24,11 @@ interface WikiTable {
     rows: Cell[][];
 }
 
-const clean = (cell: Element): string => cell.textContent.replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
+const clean = (cell: Element): string =>
+    cell.textContent
+        .replace(/\[[^\]]*\]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
 
 function read(cell: Element): Cell {
     const anchors = [...cell.querySelectorAll('a')].filter(a => clean(a));
@@ -333,10 +337,8 @@ async function ufcGames(league: League): Promise<Game[]> {
 const link = (label: string, url: string): League['watch'] => ({ label, url });
 const MEDALS = ['Gold', 'Silver', 'Bronze', 'Total'];
 
-const podium =
-    (tables: () => Promise<Table[]>) =>
-    async (): Promise<Table[]> =>
-        (await tables()).map(table => ({ ...table, podium: true }));
+const podium = (tables: () => Promise<Table[]>) => async (): Promise<Table[]> =>
+    (await tables()).map(table => ({ ...table, podium: true }));
 
 /** Every event's medallists. The cells are the event, then a name and a mark for each medal. */
 async function athleticsEvents(): Promise<Game[]> {

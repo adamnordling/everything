@@ -1,5 +1,5 @@
 import { copyText, escapeHtml as esc, req } from '../../core/dom';
-import { readRecord, writeJson } from '../../core/storage';
+import { readList, readRecord, writeJson } from '../../core/storage';
 import { ANATOMY, EQUIPMENT, MUSCLES, PRESETS, type Equipment, type Exercise, type Muscle } from './data';
 import { GUIDE } from './guide';
 import { GROUPS, rate, verdict, type Group } from './heads';
@@ -13,6 +13,7 @@ import {
     VOLUMES,
     buildPlan,
     canDo,
+    prescription,
     ranked,
     type Day,
     type Line,
@@ -23,6 +24,8 @@ import template from './workoutPlannerView.html?raw';
 import './workoutPlanner.css';
 
 const STORAGE_KEY = 'everything:workout-planner:v1';
+/** Exercises traded for their "Or instead", kept apart from the profile as they change no plan. */
+const SWAPS_KEY = 'everything:workout-planner:swaps:v1';
 const ALL_MUSCLES = Object.keys(MUSCLES) as Muscle[];
 
 function loadProfile(): Profile {
@@ -108,21 +111,36 @@ const photos = (name: string): string => {
         : '';
 };
 
-function planLine(l: Line): string {
-    return `<li>${photos(l.exercise.name)}<div><strong>${esc(l.exercise.name)}</strong>
-        <span>${String(l.sets)} × ${l.reps} · rest ${l.rest}</span>
-        <span>${video(l.exercise.name, 'Video')}</span>
-        ${l.swap ? `<span>Or instead: ${video(l.swap.name, esc(l.swap.name))}</span>` : ''}</div></li>`;
+const tierMark = (tier: string): string => `<b class="wp-tier is-${tier.replace('+', 'plus').toLowerCase()}">${tier}</b>`;
+
+/** How a routine line is told apart when remembering that it was swapped. */
+const swapKey = (day: Day, l: Line): string => `${day.name}/${l.exercise.name}`;
+
+/** The line as it is to be done: the planned exercise, or the one traded in for it. */
+function chosen(day: Day, l: Line, goal: Profile['goal'], swapped: Set<string>): Line {
+    if (!l.swap || !swapped.has(swapKey(day, l))) return l;
+    return { ...l, ...prescription(l.swap, goal), exercise: l.swap, swap: l.exercise };
 }
 
-function planDay(d: Day, order: Profile['order']): string {
-    const blocks = blocksIn(order)
+function planLine(day: Day, line: Line, goal: Profile['goal'], swapped: Set<string>): string {
+    const l = chosen(day, line, goal, swapped);
+    const other = l.swap
+        ? `<span>Or instead: <button type="button" class="wp-swap" data-wp="swap:${esc(swapKey(day, line))}">${esc(l.swap.name)}</button></span>`
+        : '';
+    return `<li>${photos(l.exercise.name)}<div>${tierMark(l.exercise.tier)}<strong>${esc(l.exercise.name)}</strong>
+        <span>${String(l.sets)} × ${l.reps} · rest ${l.rest}</span>
+        <span>${video(l.exercise.name, 'Video')}</span>
+        ${other}</div></li>`;
+}
+
+function planDay(d: Day, p: Profile, swapped: Set<string>): string {
+    const blocks = blocksIn(p.order)
         .map(([name, muscles]) => {
             const lines = d.lines.filter(l => muscles.includes(l.muscle));
             const covered = d.covered.filter(m => muscles.includes(m)).map(m => MUSCLES[m].toLowerCase());
             if (!lines.length && !covered.length) return '';
             return `<section><h4>${name}</h4>
-            ${lines.length ? `<ul>${lines.map(planLine).join('')}</ul>` : ''}
+            ${lines.length ? `<ul>${lines.map(l => planLine(d, l, p.goal, swapped)).join('')}</ul>` : ''}
             ${covered.length ? `<p class="wp-note">Enough ${covered.join(', ')} from your other lifts.</p>` : ''}</section>`;
         })
         .join('');
@@ -130,7 +148,7 @@ function planDay(d: Day, order: Profile['order']): string {
     return `<div><h3>${d.name} <small>${times}about ${String(d.minutes)} min</small></h3><div class="wp-blocks">${blocks}</div></div>`;
 }
 
-function renderPlan(plan: Plan, p: Profile, picked: number): string {
+function renderPlan(plan: Plan, p: Profile, picked: number, swapped: Set<string>): string {
     const long = plan.days.some(d => d.minutes > 80);
     // One repeated session needs no weekday picker
     const single = plan.days.length === 1;
@@ -139,7 +157,7 @@ function renderPlan(plan: Plan, p: Profile, picked: number): string {
     const weekdays = single
         ? `<p class="wp-note">Same session ${plan.week.map(w => w.weekday).join(', ')}.</p>`
         : `<div class="wp-chips">${plan.week.map((w, i) => chip(`weekday:${String(i)}`, `${w.weekday} · ${w.session}`, w === today)).join('')}</div>`;
-    const days = session ? planDay(session, p.order) : '';
+    const days = session ? planDay(session, p, swapped) : '';
     const volume = plan.volume
         .filter(v => v.target)
         .map(
@@ -175,7 +193,7 @@ function entry(
 ): string {
     const missing = e.needs.filter(n => !equipment.includes(n)).map(n => EQUIPMENT[n]);
     return `<details class="wp-exercise${missing.length ? ' is-off' : ''}" ${attrs(key, open)}>
-        <summary><b class="wp-tier is-${tier.replace('+', 'plus').toLowerCase()}">${tier}</b><strong>${esc(e.name)}</strong>${missing.length ? `<span>Needs: ${missing.join(', ')}</span>` : ''}</summary>
+        <summary>${tierMark(tier)}<strong>${esc(e.name)}</strong>${missing.length ? `<span>Needs: ${missing.join(', ')}</span>` : ''}</summary>
         ${photos(e.name)}
         <dl>
             <dt>Why</dt><dd>${esc(e.why)}</dd>
@@ -240,11 +258,12 @@ function renderTiers(p: Profile, open: Set<string>, tabs: Map<string, number>): 
 const sorted = (lines: Line[], order: Profile['order']): Line[] =>
     blocksIn(order).flatMap(([, muscles]) => lines.filter(l => muscles.includes(l.muscle)));
 
-const asText = (plan: Plan, order: Profile['order']): string =>
+const asText = (plan: Plan, p: Profile, swapped: Set<string>): string =>
     plan.days
         .map(
             d =>
-                `${d.name}${d.times > 1 ? ` (${String(d.times)}x a week)` : ''}\n${sorted(d.lines, order)
+                `${d.name}${d.times > 1 ? ` (${String(d.times)}x a week)` : ''}\n${sorted(d.lines, p.order)
+                    .map(line => chosen(d, line, p.goal, swapped))
                     .map(l => `- ${l.exercise.name}: ${String(l.sets)} x ${l.reps}, rest ${l.rest}`)
                     .join('\n')}`
         )
@@ -253,6 +272,9 @@ const asText = (plan: Plan, order: Profile['order']): string =>
 export function initWorkoutPlanner(view: HTMLElement): void {
     view.innerHTML = template;
     const profile = loadProfile();
+    const swapped = new Set(
+        readList(SWAPS_KEY).flatMap(item => ('key' in item && typeof item.key === 'string' ? [item.key] : []))
+    );
     /** Open tier-list entries, so a redraw leaves them as they were. */
     const open = new Set<string>();
     /** The head shown in each muscle group; 0 is all of them. */
@@ -268,7 +290,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     function render(): void {
         plan = buildPlan(profile);
         setup.innerHTML = renderSetup(profile);
-        planOut.innerHTML = renderPlan(plan, profile, weekday);
+        planOut.innerHTML = renderPlan(plan, profile, weekday, swapped);
         tiers.innerHTML = renderTiers(profile, open, tabs);
     }
 
@@ -289,7 +311,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         const target = (e.target as Element).closest<HTMLElement>('button');
         if (!target) return;
         if (target.id === 'wp-copy') {
-            copyText(asText(plan, profile.order), target);
+            copyText(asText(plan, profile, swapped), target);
             return;
         }
         const [kind, value = ''] = (target.dataset['wp'] ?? '').split(':');
@@ -302,9 +324,19 @@ export function initWorkoutPlanner(view: HTMLElement): void {
             view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;
         }
+        if (kind === 'swap') {
+            if (!swapped.delete(value)) swapped.add(value);
+            writeJson(
+                SWAPS_KEY,
+                [...swapped].map(key => ({ key }))
+            );
+            planOut.innerHTML = renderPlan(plan, profile, weekday, swapped);
+            view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
+            return;
+        }
         if (kind === 'weekday') {
             weekday = Number(value);
-            planOut.innerHTML = renderPlan(plan, profile, weekday);
+            planOut.innerHTML = renderPlan(plan, profile, weekday, swapped);
             view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;
         }
