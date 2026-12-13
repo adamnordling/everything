@@ -253,6 +253,7 @@ function muscleRows(plan: Plan, day: Day, line: Line, p: Profile): string {
         rows.push({ title: 'Also in your routine', head: shortName(muscle), cards });
     }
     return rows
+        .filter(row => row.cards.length)
         .map(
             row =>
                 `<h5>${row.title}</h5><div class="wp-pair">${row.cards.map(e => card(e, row.head)).join('')}</div>`
@@ -320,7 +321,8 @@ function renderPlan(plan: Plan, p: Profile, picked: number): string {
             <p>Your routine is on the left, alternatives on the right. When one exercise is good for every part of a muscle, it stands alone at the top and the rows under it are optional. Otherwise the routine takes what it needs to cover each part. One exercise can be good for several parts, so it may show more than once.</p>
             <p>Bright cards are your workout. Faded cards are optional: press one to add it, or to swap it in where it says so, and press an added one to hide it again.</p>
             <p>Dots show how hard an exercise works each part, five being the most.</p></div>
-        <p class="wp-note">${plan.low ? 'Take every set to failure: the last rep you can do with good form. More sets would still build more; this trades some growth for time.' : 'Finish most sets with 1–3 good reps left.'}</p>
+        <p class="wp-note">${plan.low ? `Take every set to failure: the last rep you can do with good form.${p.goal === 'strength' ? ' On heavy 3–6 rep lifts, stop one rep short.' : ''} More sets would still build more; this trades some growth for time.` : 'Finish most sets with 1–3 good reps left.'}</p>
+        ${p.style === 'ppl' && plan.week.length < 3 ? '<p class="wp-note">Two days of push / pull / legs never reaches your legs. Pick full body, upper / lower or “Choose for me”.</p>' : ''}
         ${long ? '<p class="wp-note">Sessions this long are easier with more days, fewer muscles trained directly, or supersets of different muscles.</p>' : ''}
         <div class="wp-days">${days}</div>
         <h3>Weekly sets per muscle</h3>

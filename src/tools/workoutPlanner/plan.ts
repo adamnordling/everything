@@ -191,6 +191,8 @@ function missing(muscle: Muscle, main: Exercise, pool: Exercise[]): Exercise[] {
     return found;
 }
 
+const HEAVY_REST = '3–5 min';
+
 /** Held for time, not repeated. */
 const HOLDS = ['Stomach vacuum', 'Plank', 'Side plank', 'Hollow body hold', 'Dead hang'];
 
@@ -202,7 +204,7 @@ export function prescription(exercise: Exercise, goal: Profile['goal']): Pick<Li
     if (bodyweight) reps = '8–30';
     if (heavy) reps = '3–6';
     if (HOLDS.includes(exercise.name)) reps = '10–30 s holds';
-    return { reps, rest: heavy ? '3–5 min' : exercise.compound ? '2–3 min' : '1–2 min' };
+    return { reps, rest: heavy ? HEAVY_REST : exercise.compound ? '2–3 min' : '1–2 min' };
 }
 
 /**
@@ -308,9 +310,9 @@ function schedule(profile: Settled, extras: ReadonlySet<string>, swapped: Readon
                 }
             }
         }
-        // About 2.5 minutes per set with its rest, plus warm-up
-        const total = lines.reduce((sum, l) => sum + l.sets, 0);
-        return { name, times, lines, covered, minutes: Math.round((total * 2.5 + 10) / 5) * 5 };
+        // About 2.5 minutes per set with its rest, or 4.5 after a heavy one, plus warm-up
+        const total = lines.reduce((sum, l) => sum + l.sets * (l.rest === HEAVY_REST ? 4.5 : 2.5), 0);
+        return { name, times, lines, covered, minutes: Math.round((total + 10) / 5) * 5 };
     });
 
     return {
