@@ -20,6 +20,8 @@ export interface League {
     sport: SportId;
     /** Column headings of the standings; none when the source has no table. */
     columns: readonly string[];
+    /** One or two sentences on what it is. */
+    about: string;
     /** Where to watch or follow it. */
     watch: Link;
     /** Leaguepedia page names that belong to it, as LIKE patterns, and how many days of them to ask for. */
@@ -30,9 +32,10 @@ export interface League {
 const LOL_COLUMNS = ['W', 'L', 'Win %'];
 const LOL_ESPORTS: Link = { label: 'Watch on LoL Esports', url: 'https://lolesports.com' };
 
-const lol = (name: string): League => ({
+const lol = (name: string, about: string): League => ({
     id: name.toLowerCase(),
     name,
+    about,
     sport: 'lol',
     columns: LOL_COLUMNS,
     watch: { label: `Watch ${name} on Twitch`, url: `https://www.twitch.tv/${name.toLowerCase()}` },
@@ -41,9 +44,10 @@ const lol = (name: string): League => ({
 });
 
 /** Once a year, so the last one is asked for from further back. */
-const event = (id: string, name: string, page: string, watch = LOL_ESPORTS): League => ({
+const event = (id: string, name: string, page: string, about: string, watch = LOL_ESPORTS): League => ({
     id,
     name,
+    about,
     sport: 'lol',
     columns: LOL_COLUMNS,
     watch,
@@ -52,17 +56,35 @@ const event = (id: string, name: string, page: string, watch = LOL_ESPORTS): Lea
 });
 
 const LOL_LEAGUES: readonly League[] = [
-    lol('LEC'),
-    lol('LCK'),
-    lol('LPL'),
-    lol('LCS'),
-    event('first-stand', 'First Stand', '%First Stand%'),
-    event('msi', 'MSI', '%Mid-Season Invitational%'),
-    event('ewc', 'Esports World Cup', '%Esports World Cup%', {
-        label: 'Esports World Cup',
-        url: 'https://esportsworldcup.com'
-    }),
-    event('worlds', 'Worlds', '%Season World Championship%')
+    lol('LEC', 'The top league for Europe, the Middle East and Africa.'),
+    lol('LCK', 'The top league of South Korea, home to T1 and many world champions.'),
+    lol('LPL', 'The top league of China, the largest of them all.'),
+    lol('LCS', 'The top league of North America.'),
+    event(
+        'first-stand',
+        'First Stand',
+        '%First Stand%',
+        'The first international tournament of the year, between the best of the opening split.'
+    ),
+    event(
+        'msi',
+        'MSI',
+        '%Mid-Season Invitational%',
+        'The Mid-Season Invitational: the best teams of each region meet halfway through the year.'
+    ),
+    event(
+        'ewc',
+        'Esports World Cup',
+        '%Esports World Cup%',
+        'A festival of many games with large prize money, where League of Legends is one of the titles.',
+        { label: 'Esports World Cup', url: 'https://esportsworldcup.com' }
+    ),
+    event(
+        'worlds',
+        'Worlds',
+        '%Season World Championship%',
+        'The World Championship, which ends the season and crowns the best team in the world.'
+    )
 ];
 
 export const LEAGUES: readonly League[] = [
@@ -70,6 +92,7 @@ export const LEAGUES: readonly League[] = [
     {
         id: 'lol-latest',
         name: 'Latest',
+        about: 'Live, upcoming and finished matches from every league and event here.',
         sport: 'lol',
         columns: [],
         watch: LOL_ESPORTS,
@@ -80,6 +103,7 @@ export const LEAGUES: readonly League[] = [
     {
         id: 'dota-pro',
         name: 'Pro matches',
+        about: 'The latest professional Dota 2 games from tournaments around the world.',
         sport: 'dota',
         columns: [],
         watch: { label: 'Live Dota 2 on Twitch', url: 'https://www.twitch.tv/directory/category/dota-2' }
@@ -87,6 +111,7 @@ export const LEAGUES: readonly League[] = [
     {
         id: 'bl1',
         name: 'Bundesliga',
+        about: 'Germany\u2019s top football league: 18 clubs, each meeting the others twice.',
         sport: 'football',
         columns: ['P', 'W', 'D', 'L', '+/-', 'Pts'],
         watch: { label: 'Bundesliga match centre', url: 'https://www.bundesliga.com/en/bundesliga/matchday' }
@@ -94,6 +119,7 @@ export const LEAGUES: readonly League[] = [
     {
         id: 'mlb',
         name: 'MLB',
+        about: 'Major League Baseball: 30 clubs in the United States and Canada, ending in the World Series.',
         sport: 'baseball',
         columns: ['W', 'L', 'Pct'],
         watch: { label: 'MLB scoreboard', url: 'https://www.mlb.com/scores' }
@@ -135,6 +161,8 @@ export interface Table {
     rows: Row[];
     /** A side stage such as the play-ins. */
     minor?: boolean;
+    /** Whether it is over, the winner and the money, as far as the source knows. */
+    facts?: string[];
 }
 
 /** Long enough that clicking between leagues asks only once. */
@@ -316,6 +344,82 @@ const edition = (page: string): string => {
     return parts.length > 1 ? parts.slice(0, -1).join('/') : page;
 };
 
+interface LolFact {
+    page?: string;
+    end?: string;
+    pool?: string;
+    currency?: string;
+    team?: string;
+    place?: string;
+    prize?: string;
+    unit?: string;
+}
+
+const FACTS_KEY = 'everything:scoreboard:facts:v1';
+/** End dates and prize money hardly move, and every question counts against the wiki's limit. */
+const FACTS_MS = 86_400_000;
+
+/** Each page's end date, prize pool and winner. Nothing when the wiki cannot say. */
+async function lolFacts(pages: string[]): Promise<LolFact[]> {
+    const id = pages.join('|');
+    const stored = readRecord(FACTS_KEY) as Partial<Record<string, { at: number; facts: LolFact[] }>>;
+    const hit = stored[id];
+    if (hit && Array.isArray(hit.facts) && Date.now() - hit.at < FACTS_MS) return hit.facts;
+    const query = new URLSearchParams({
+        action: 'cargoquery',
+        format: 'json',
+        origin: '*',
+        tables: 'Tournaments=T,TournamentResults=R',
+        join_on: 'T.OverviewPage=R.OverviewPage',
+        fields: 'T.OverviewPage=page,T.Date=end,T.Prizepool=pool,T.Currency=currency,R.Team=team,R.Place_Number=place,R.Prize=prize,R.PrizeUnit=unit',
+        where: pages.map(page => `T.OverviewPage="${page.replaceAll('"', '')}"`).join(' OR '),
+        limit: '500'
+    });
+    try {
+        const { cargoquery } = await getJson<{ cargoquery?: Array<{ title: LolFact }> }>(
+            `https://lol.fandom.com/api.php?${query.toString()}`
+        );
+        if (!cargoquery) {
+            forget();
+            return hit?.facts ?? [];
+        }
+        const facts = cargoquery.map(row => row.title).filter(f => !f.place || f.place === '1');
+        writeJson(FACTS_KEY, { ...stored, [id]: { at: Date.now(), facts } });
+        return facts;
+    } catch {
+        return hit?.facts ?? [];
+    }
+}
+
+const dateText = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** An amount as the wiki writes it, or nothing if it holds no figure. */
+function money(amount: string | undefined, currency: string | undefined): string {
+    const figure = amount?.replace(/<[^>]*>/g, '').trim() ?? '';
+    return /[1-9]/.test(figure) ? `${figure} ${currency ?? ''}`.trim() : '';
+}
+
+/** What is known about one stage: finished or not, who won and what it paid. */
+function stageFacts(matches: LolMatch[], page: string, facts: LolFact[]): string[] {
+    const own = matches.filter(m => m.page === page);
+    const starts = own.filter(m => m.winner).map(m => m.start ?? '');
+    const last = starts.sort().at(-1)?.slice(0, 10) ?? '';
+    const fact = facts.find(f => f.page === page && f.place === '1') ?? facts.find(f => f.page === page);
+    const today = day(0);
+    // Without an end date: over when nothing is left to play and a week has passed
+    const unplayed = own.some(m => !m.winner && (m.start ?? '') > day(-1));
+    const over = fact?.end ? fact.end < today : !unplayed && last < day(-7);
+    const date = new Date(over ? (fact?.end ?? last) : last);
+    const when = Number.isNaN(date.getTime()) ? '' : dateText.format(date);
+    const pool = money(fact?.pool, fact?.currency);
+    const prize = money(fact?.prize, fact?.unit);
+    return [
+        over ? `✓ Finished ${when}` : `● Ongoing, last result ${when}`,
+        over && fact?.team ? `🏆 Winner: ${fact.team}${prize ? ` (won ${prize})` : ''}` : '',
+        pool ? `Prize pool: ${pool}` : ''
+    ].filter(Boolean);
+}
+
 /** Counted from the latest edition's matches; Leaguepedia's own tiebreakers are not applied. */
 async function lolTable(league: League): Promise<Table[]> {
     const matches = await lolMatches(league);
@@ -329,6 +433,8 @@ async function lolTable(league: League): Promise<Table[]> {
         page => page !== main && (edition(page) === stem || page.startsWith(`${main}/`))
     );
 
+    const pages = [main, ...others.slice(0, 2)];
+    const facts = await lolFacts(pages);
     const table = (page: string): Table => {
         const games = matches
             .filter(m => m.page === page)
@@ -347,10 +453,15 @@ async function lolTable(league: League): Promise<Table[]> {
                 values: [String(wins), String(losses), `${Math.round((wins / (wins + losses)) * 100)}%`],
                 form: formOf(games, name)
             }));
-        return { name: page.replaceAll('/', ' · '), rows, minor: page !== main };
+        return {
+            name: page.replaceAll('/', ' · '),
+            rows,
+            minor: page !== main,
+            facts: stageFacts(matches, page, facts)
+        };
     };
 
-    return [main, ...others.slice(0, 2)].map(table).filter(t => t.rows.length);
+    return pages.map(table).filter(t => t.rows.length);
 }
 
 // ---- Dota 2: OpenDota ----

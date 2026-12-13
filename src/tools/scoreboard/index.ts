@@ -43,6 +43,7 @@ const when = new Intl.DateTimeFormat('en-GB', {
     hour: '2-digit',
     minute: '2-digit'
 });
+const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const relative = new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' });
 
 /** "in 3 hours", "tomorrow". */
@@ -108,6 +109,7 @@ function gameCard(game: Game): HTMLElement {
     top.append(el('span', undefined, when.format(game.at)));
     if (game.state === 'in') top.append(el('span', 'sbd-live', '● Live'));
     if (game.state === 'pre') top.append(el('span', 'sbd-soon', until(game.at)));
+    if (game.state === 'post') top.append(el('span', 'sbd-over', '✓ Finished'));
     card.append(top, sideLine(game, game.home), sideLine(game, game.away));
     const foot = el('div', 'sbd-foot');
     const info = el('span', 'sbd-info', game.info.join(' · '));
@@ -166,7 +168,8 @@ function standings(league: League, table: Table, picked: string, pick: (name: st
         button.type = 'button';
         button.setAttribute('aria-pressed', String(entry.name === picked));
         button.append(badge(entry.name, entry.logo), el('span', 'sbd-name', entry.name));
-        button.addEventListener('click', () => {
+        // The button's clicks arrive here too, so the whole row works and the keyboard still does
+        row.addEventListener('click', () => {
             pick(entry.name);
         });
         const name = el('td', 'sbd-team');
@@ -183,7 +186,9 @@ function standings(league: League, table: Table, picked: string, pick: (name: st
     });
     const rows = scroller(el('div', 'sbd-rows'), table.name);
     rows.append(grid);
-    box.append(el('h2', 'sbd-heading', table.name), rows);
+    box.append(el('h2', 'sbd-heading', table.name));
+    if (table.facts?.length) box.append(el('p', 'sbd-facts', table.facts.join(' · ')));
+    box.append(rows);
     return box;
 }
 
@@ -243,6 +248,14 @@ export function initScoreboard(view: HTMLElement): void {
             draw(league);
         };
 
+        // Tables without their own facts get the date from the matches
+        const last = games.filter(g => g.state === 'post').sort((a, b) => +b.at - +a.at)[0];
+        const ongoing = games.some(g => g.state !== 'post');
+        const fallback = last
+            ? [ongoing ? `● Ongoing, last result ${day.format(last.at)}` : `✓ Finished ${day.format(last.at)}`]
+            : [];
+
+        const about = el('p', 'sbd-about', league.about);
         const bar = el('div', 'sbd-bar');
         bar.append(external(league.watch, 'sbd-link'));
         if (team) {
@@ -258,7 +271,7 @@ export function initScoreboard(view: HTMLElement): void {
 
         const [boards, stages] = [false, true].map(minor => {
             const box = el('div', 'sbd-boards');
-            box.append(...tables.filter(t => !!t.minor === minor).map(t => standings(league, t, team, pick)));
+            box.append(...tables.filter(t => !!t.minor === minor).map(t => standings(league, { facts: fallback, ...t }, team, pick)));
             return box;
         }) as [HTMLElement, HTMLElement];
         const windows = el('div', 'sbd-windows');
@@ -267,9 +280,16 @@ export function initScoreboard(view: HTMLElement): void {
             windows.append(gameWindow('Live and coming up', coming, 'No matches are scheduled yet.'));
         }
         windows.append(gameWindow('Latest results', done, 'No results for this period.'));
-        out.replaceChildren(bar, boards, stages, windows);
-        // Only a box that is on the page knows whether it overflows
-        out.querySelectorAll<HTMLElement>('.sbd-scroll').forEach(fade);
+        // Picking a team redraws, which must not throw the tables back to their top
+        const scrolled = new Map(
+            [...out.querySelectorAll('.sbd-rows')].map(box => [box.getAttribute('aria-label'), box.scrollTop])
+        );
+        out.replaceChildren(about, bar, boards, stages, windows);
+        // Only a box that is on the page knows its height and whether it overflows
+        out.querySelectorAll<HTMLElement>('.sbd-scroll').forEach(box => {
+            if (box.matches('.sbd-rows')) box.scrollTop = scrolled.get(box.getAttribute('aria-label')) ?? 0;
+            fade(box);
+        });
     }
 
     async function load(): Promise<void> {

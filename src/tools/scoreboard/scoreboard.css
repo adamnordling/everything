@@ -64,6 +64,32 @@
         display: none;
     }
 
+    .sbd-about {
+        margin: 0;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+    }
+
+    .sbd-facts {
+        margin: -2px 0 6px;
+        font-size: max(0.74rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    .sbd-over {
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    .sbd-table tr + tr {
+        cursor: pointer;
+    }
+
+    /* Side stages: three teams and half of the fourth */
+    .sbd-standings.is-minor .sbd-rows {
+        max-height: 148px;
+    }
+
     .sbd-standings.is-minor {
         font-size: 0.9em;
         opacity: 0.85;
