@@ -59,7 +59,7 @@ export const linuxTerminalScenes = {
 } satisfies Partial<Record<Scene, (kind: Scene) => string>>;
 
 export const linuxTerminalDiagrams = {
-    'linux-pipes': () =>
+    'linux-pipes': (): string =>
         svgCompare(
             'STREAM FD',
             '1: stdout (out)',
@@ -70,7 +70,7 @@ export const linuxTerminalDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'linux-chmod': () =>
+    'linux-chmod': (): string =>
         svgTriad(
             [
                 { title: 'Owner (7)', sub: 'rwx (4+2+1)', color: 'var(--accent-mint)' },
@@ -79,7 +79,7 @@ export const linuxTerminalDiagrams = {
             ],
             'Unix octal permissions'
         ),
-    'linux-symlink': () =>
+    'linux-symlink': (): string =>
         svgCompare(
             'SYMLINK',
             'ln -s target link',
@@ -90,7 +90,7 @@ export const linuxTerminalDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'linux-ports': () =>
+    'linux-ports': (): string =>
         wrapSvg(
             `
             <rect x="18" y="14" width="284" height="64" rx="5" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
@@ -100,7 +100,7 @@ export const linuxTerminalDiagrams = {
         `,
             'Active listening socket ports and HTTP headers'
         ),
-    'linux-ssh-tunnel': () =>
+    'linux-ssh-tunnel': (): string =>
         svgPipeline(
             [
                 { title: 'localhost:8080', sub: 'Your Browser', color: 'var(--accent-brand)' },

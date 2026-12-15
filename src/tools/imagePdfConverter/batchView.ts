@@ -402,7 +402,7 @@ export function initBatchView(): BatchView {
 
     return {
         add: files => void addBatchFiles(files),
-        showError: msg => {
+        showError: (msg): void => {
             showErrorBanner(batchErrorEl, msg);
         },
         showGlobalSettings

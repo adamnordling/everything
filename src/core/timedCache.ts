@@ -15,5 +15,4 @@ export async function openCache(name: string): Promise<Cache | undefined> {
 export const savedAt = (answer: Response | undefined): number => Number(answer?.headers.get(SAVED) ?? 0);
 
 /** An answer to keep, stamped with the current time. */
-export const stamped = (body: string): Response =>
-    new Response(body, { headers: { [SAVED]: String(Date.now()) } });
+export const stamped = (body: string): Response => new Response(body, { headers: { [SAVED]: String(Date.now()) } });

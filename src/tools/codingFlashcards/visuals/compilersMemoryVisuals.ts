@@ -1,7 +1,7 @@
 import { svgCompare, svgGrid4, svgPipeline, wrapSvg, type Diagram } from './shared';
 
 export const compilersMemoryDiagrams = {
-    'compiler-pipeline': () =>
+    'compiler-pipeline': (): string =>
         svgPipeline(
             [
                 { title: 'Lexer', sub: 'Tokens', color: 'var(--accent-sky)' },
@@ -11,7 +11,7 @@ export const compilersMemoryDiagrams = {
             ],
             'Compiler pipeline'
         ),
-    'aot-vs-jit': () =>
+    'aot-vs-jit': (): string =>
         svgCompare(
             'AOT (Rust/C++)',
             'Native binary upfront',
@@ -22,7 +22,7 @@ export const compilersMemoryDiagrams = {
             'var(--accent-mint)',
             'var(--accent-amber)'
         ),
-    'static-dynamic-type': () =>
+    'static-dynamic-type': (): string =>
         svgCompare(
             'STATIC CHECK',
             'Verified at compile',
@@ -33,7 +33,7 @@ export const compilersMemoryDiagrams = {
             'var(--accent-brand)',
             'var(--accent-amber)'
         ),
-    'static-dynamic-link': () =>
+    'static-dynamic-link': (): string =>
         svgCompare(
             'STATIC (.a/.lib)',
             'Copied into binary',
@@ -44,7 +44,7 @@ export const compilersMemoryDiagrams = {
             'var(--accent-mint)',
             'var(--accent-sky)'
         ),
-    'static-dynamic-dispatch': () =>
+    'static-dynamic-dispatch': (): string =>
         svgCompare(
             'STATIC DISPATCH',
             'Direct call address',
@@ -55,7 +55,7 @@ export const compilersMemoryDiagrams = {
             'var(--accent-mint)',
             'var(--accent-amber)'
         ),
-    'stack-heap': () =>
+    'stack-heap': (): string =>
         svgCompare(
             'STACK (LIFO)',
             'SP bump (1 instr)',
@@ -66,7 +66,7 @@ export const compilersMemoryDiagrams = {
             'var(--accent-mint)',
             'var(--accent-amber)'
         ),
-    'raii-gc-rc': () =>
+    'raii-gc-rc': (): string =>
         svgGrid4(
             [
                 { title: 'Manual (C)', sub: 'Fast · Use-after-free risk', color: 'var(--accent-rose)' },
@@ -76,7 +76,7 @@ export const compilersMemoryDiagrams = {
             ],
             'Memory management models'
         ),
-    'virtual-memory-tlb': () =>
+    'virtual-memory-tlb': (): string =>
         svgPipeline(
             [
                 { title: 'Virt Addr', sub: 'Process ptr', color: 'var(--accent-brand)' },
@@ -86,7 +86,7 @@ export const compilersMemoryDiagrams = {
             ],
             'Virtual memory translation'
         ),
-    'cache-locality': () =>
+    'cache-locality': (): string =>
         svgCompare(
             'ARRAY [1][2][3][4]',
             'Contiguous in RAM',
@@ -97,7 +97,7 @@ export const compilersMemoryDiagrams = {
             'var(--accent-mint)',
             'var(--accent-rose)'
         ),
-    'false-sharing': () =>
+    'false-sharing': (): string =>
         wrapSvg(
             `
             <rect x="20" y="18" width="280" height="56" rx="6" fill="var(--bg-surface)" stroke="var(--accent-rose)"/>
@@ -109,7 +109,7 @@ export const compilersMemoryDiagrams = {
         `,
             'CPU cache line false sharing'
         ),
-    'branch-prediction': () =>
+    'branch-prediction': (): string =>
         svgCompare(
             'SORTED DATA',
             'Predictable branch',
@@ -120,7 +120,7 @@ export const compilersMemoryDiagrams = {
             'var(--accent-mint)',
             'var(--accent-rose)'
         ),
-    'syscall-ring': () =>
+    'syscall-ring': (): string =>
         svgPipeline(
             [
                 { title: 'Ring 3', sub: 'User App', color: 'var(--accent-brand)' },
@@ -129,7 +129,7 @@ export const compilersMemoryDiagrams = {
             ],
             'User space to kernel syscall transition'
         ),
-    'zero-copy-io': () =>
+    'zero-copy-io': (): string =>
         svgCompare(
             'STANDARD I/O (4×)',
             'Disk->Kern->User',
@@ -140,7 +140,7 @@ export const compilersMemoryDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'abi-calling-conv': () =>
+    'abi-calling-conv': (): string =>
         svgCompare(
             'API (Source)',
             'fn add(a, b)',
@@ -151,7 +151,7 @@ export const compilersMemoryDiagrams = {
             'var(--accent-brand)',
             'var(--accent-sky)'
         ),
-    endianness: () =>
+    endianness: (): string =>
         svgCompare(
             'LITTLE-ENDIAN (x86)',
             '0x1234 -> [34][12]',
@@ -162,7 +162,7 @@ export const compilersMemoryDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'ieee754-float': () =>
+    'ieee754-float': (): string =>
         svgCompare(
             'IEEE-754 FLOAT',
             '0.1 + 0.2 = 0.30004',

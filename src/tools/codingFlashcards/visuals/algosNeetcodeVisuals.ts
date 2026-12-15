@@ -20,7 +20,7 @@ export const algosNeetcodeDiagrams = {
     'big-o-hash': bigOHash,
     'big-o-binary': bigOHash,
     'big-o-sort': bigOHash,
-    'stack-queue': () =>
+    'stack-queue': (): string =>
         wrapSvg(
             `
             <rect x="20" y="16" width="120" height="60" rx="5" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
@@ -35,7 +35,7 @@ export const algosNeetcodeDiagrams = {
         `,
             'Stack LIFO vs Queue FIFO'
         ),
-    'nc-two-pointers': () =>
+    'nc-two-pointers': (): string =>
         wrapSvg(
             `
             <rect x="30" y="24" width="44" height="28" rx="4" fill="var(--bg-surface)" stroke="var(--accent-mint)"/>
@@ -53,7 +53,7 @@ export const algosNeetcodeDiagrams = {
         `,
             'Two pointers converging'
         ),
-    'nc-sliding-window': () =>
+    'nc-sliding-window': (): string =>
         wrapSvg(
             `
             <rect x="28" y="26" width="42" height="26" rx="4" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
@@ -68,7 +68,7 @@ export const algosNeetcodeDiagrams = {
         `,
             'Sliding window subarray'
         ),
-    'nc-monotonic-stack': () =>
+    'nc-monotonic-stack': (): string =>
         wrapSvg(
             `
             <rect x="30" y="44" width="30" height="28" rx="3" fill="var(--bg-surface)" stroke="var(--border-bold)"/>
@@ -81,7 +81,7 @@ export const algosNeetcodeDiagrams = {
         `,
             'Monotonic stack next greater element'
         ),
-    'nc-fast-slow': () =>
+    'nc-fast-slow': (): string =>
         wrapSvg(
             `
             <line x1="28" y1="46" x2="128" y2="46" stroke="var(--border-bold)" stroke-width="2"/>
@@ -96,7 +96,7 @@ export const algosNeetcodeDiagrams = {
         `,
             'Floyd cycle detection fast and slow pointers'
         ),
-    'nc-binary-ans': () =>
+    'nc-binary-ans': (): string =>
         svgPipeline(
             [
                 { title: 'F F F', sub: 'Too small', color: 'var(--accent-rose)' },
@@ -105,7 +105,7 @@ export const algosNeetcodeDiagrams = {
             ],
             'Binary search on monotonic answer space'
         ),
-    'nc-prefix-sum': () =>
+    'nc-prefix-sum': (): string =>
         svgPipeline(
             [
                 { title: 'prefix[i]', sub: 'Running sum', color: 'var(--accent-brand)' },
@@ -114,7 +114,7 @@ export const algosNeetcodeDiagrams = {
             ],
             'Prefix sums plus hashmap'
         ),
-    'nc-heap-topk': () =>
+    'nc-heap-topk': (): string =>
         svgCompare(
             'MIN-HEAP (Size K)',
             'Root = Kth largest',
@@ -125,7 +125,7 @@ export const algosNeetcodeDiagrams = {
             'var(--accent-mint)',
             'var(--accent-brand)'
         ),
-    'bfs-dfs': () =>
+    'bfs-dfs': (): string =>
         svgCompare(
             'BFS (Queue)',
             'Level by level',
@@ -136,7 +136,7 @@ export const algosNeetcodeDiagrams = {
             'var(--accent-mint)',
             'var(--accent-brand)'
         ),
-    'nc-dijkstra': () =>
+    'nc-dijkstra': (): string =>
         svgTriad(
             [
                 { title: 'BFS', sub: 'Unweighted O(V+E)', color: 'var(--accent-mint)' },
@@ -145,7 +145,7 @@ export const algosNeetcodeDiagrams = {
             ],
             'Shortest path algorithms'
         ),
-    'nc-topo-sort': () =>
+    'nc-topo-sort': (): string =>
         svgPipeline(
             [
                 { title: 'in_deg=0', sub: 'Queue init', color: 'var(--accent-mint)' },
@@ -154,7 +154,7 @@ export const algosNeetcodeDiagrams = {
             ],
             'Kahns topological sort'
         ),
-    'nc-union-find': () =>
+    'nc-union-find': (): string =>
         svgCompare(
             'FIND(x)',
             'Path Compression',
@@ -165,7 +165,7 @@ export const algosNeetcodeDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'nc-trie': () =>
+    'nc-trie': (): string =>
         wrapSvg(
             `
             <circle cx="160" cy="20" r="8" fill="var(--bg-surface)" stroke="var(--accent-brand)" stroke-width="2"/>
@@ -180,7 +180,7 @@ export const algosNeetcodeDiagrams = {
         `,
             'Trie prefix tree'
         ),
-    'nc-backtracking': () =>
+    'nc-backtracking': (): string =>
         svgTriad(
             [
                 { title: 'Greedy', sub: '1 local choice', color: 'var(--accent-amber)' },
@@ -189,7 +189,7 @@ export const algosNeetcodeDiagrams = {
             ],
             'Greedy vs Backtracking vs DP'
         ),
-    'nc-dp-memo': () =>
+    'nc-dp-memo': (): string =>
         svgCompare(
             'TOP-DOWN (Memo)',
             'Recursion + Cache',

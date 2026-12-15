@@ -1,7 +1,7 @@
 import { svgCompare, svgGrid4, svgPipeline, svgSequence, svgTriad, type Diagram } from './shared';
 
 export const appSecCryptoDiagrams = {
-    'xss-csrf': () =>
+    'xss-csrf': (): string =>
         svgCompare(
             'XSS (Code Inject)',
             'Runs evil JS in site',
@@ -12,7 +12,7 @@ export const appSecCryptoDiagrams = {
             'var(--accent-rose)',
             'var(--accent-amber)'
         ),
-    'csp-block': () =>
+    'csp-block': (): string =>
         svgCompare(
             'CSP GUARD',
             "object-src 'none'",
@@ -23,7 +23,7 @@ export const appSecCryptoDiagrams = {
             'var(--accent-mint)',
             'var(--accent-brand)'
         ),
-    'ssrf-metadata': () =>
+    'ssrf-metadata': (): string =>
         svgPipeline(
             [
                 { title: 'User URL', sub: 'Unvalidated', color: 'var(--accent-rose)' },
@@ -32,7 +32,7 @@ export const appSecCryptoDiagrams = {
             ],
             'SSRF to cloud metadata service'
         ),
-    'idor-bola': () =>
+    'idor-bola': (): string =>
         svgCompare(
             'VULNERABLE',
             '/invoices/102',
@@ -43,7 +43,7 @@ export const appSecCryptoDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'sqli-param': () =>
+    'sqli-param': (): string =>
         svgCompare(
             'STRING CONCAT',
             "WHERE id='" + "' OR 1=1",
@@ -54,7 +54,7 @@ export const appSecCryptoDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'toctou-race': () =>
+    'toctou-race': (): string =>
         svgCompare(
             'TOCTOU RACE',
             'Both check bal>=100',
@@ -65,7 +65,7 @@ export const appSecCryptoDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    nosniff: () =>
+    nosniff: (): string =>
         svgCompare(
             'SNIFFING / TRAVERSAL',
             'avatar.jpg -> HTML/JS',
@@ -76,7 +76,7 @@ export const appSecCryptoDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'samesite-cookie': () =>
+    'samesite-cookie': (): string =>
         svgTriad(
             [
                 { title: 'HttpOnly', sub: 'Hidden from JS', color: 'var(--accent-mint)' },
@@ -85,7 +85,7 @@ export const appSecCryptoDiagrams = {
             ],
             'Secure cookie flags'
         ),
-    'oauth2-pkce': () =>
+    'oauth2-pkce': (): string =>
         svgSequence(
             'Client',
             'Auth Srv',
@@ -96,7 +96,7 @@ export const appSecCryptoDiagrams = {
             ],
             'OAuth 2.0 Authorization Code with PKCE'
         ),
-    'jwt-pitfalls': () =>
+    'jwt-pitfalls': (): string =>
         svgGrid4(
             [
                 { title: '1. alg: none / HS256', sub: 'Pin expected verify alg!', color: 'var(--accent-rose)' },
@@ -106,7 +106,7 @@ export const appSecCryptoDiagrams = {
             ],
             'Top 4 JWT security pitfalls'
         ),
-    'crypto-triad': () =>
+    'crypto-triad': (): string =>
         svgTriad(
             [
                 { title: 'Encode', sub: 'Base64 (0 secrecy)', color: 'var(--text-secondary)' },
@@ -115,7 +115,7 @@ export const appSecCryptoDiagrams = {
             ],
             'Encoding vs Hashing vs Encryption'
         ),
-    'sym-asym-aead': () =>
+    'sym-asym-aead': (): string =>
         svgCompare(
             'AEAD (AES-GCM)',
             'Confidential + Auth Tag',
@@ -126,7 +126,7 @@ export const appSecCryptoDiagrams = {
             'var(--accent-mint)',
             'var(--accent-brand)'
         ),
-    'password-kdf': () =>
+    'password-kdf': (): string =>
         svgCompare(
             'SHA-256 (FAST)',
             'Billions/sec on GPU',
@@ -137,7 +137,7 @@ export const appSecCryptoDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'tls13-handshake': () =>
+    'tls13-handshake': (): string =>
         svgSequence(
             'Client',
             'Server',
@@ -148,7 +148,7 @@ export const appSecCryptoDiagrams = {
             ],
             'TLS 1.3 1-RTT handshake with PFS'
         ),
-    'mtls-pki': () =>
+    'mtls-pki': (): string =>
         svgPipeline(
             [
                 { title: 'Root CA', sub: 'OS Trust Store', color: 'var(--accent-sky)' },
@@ -157,7 +157,7 @@ export const appSecCryptoDiagrams = {
             ],
             'PKI trust chain and mutual TLS'
         ),
-    'timing-attack': () =>
+    'timing-attack': (): string =>
         svgCompare(
             'NAIVE ==',
             'Fails on 1st bad byte',

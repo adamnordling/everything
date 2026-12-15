@@ -460,7 +460,8 @@ export function initCommentStudio(mount: HTMLElement): void {
             );
 
             if (code !== (inputArea?.value ?? '')) {
-                if (trStatusEl) trStatusEl.textContent = 'The code changed while it was translated. Translate it again.';
+                if (trStatusEl)
+                    trStatusEl.textContent = 'The code changed while it was translated. Translate it again.';
                 return;
             }
 

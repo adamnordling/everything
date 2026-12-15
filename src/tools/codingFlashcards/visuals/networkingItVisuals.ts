@@ -1,7 +1,7 @@
 import { svgCompare, svgGrid4, svgPipeline, svgSequence, svgTriad, type Diagram } from './shared';
 
 export const networkingItDiagrams = {
-    'tcp-handshake': () =>
+    'tcp-handshake': (): string =>
         svgSequence(
             'Client',
             'Server',
@@ -12,7 +12,7 @@ export const networkingItDiagrams = {
             ],
             'TCP 3-way handshake'
         ),
-    'tcp-udp': () =>
+    'tcp-udp': (): string =>
         svgCompare(
             'TCP (Reliable)',
             'Ordered + Backoff',
@@ -23,7 +23,7 @@ export const networkingItDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'http-1-2-3': () =>
+    'http-1-2-3': (): string =>
         svgTriad(
             [
                 { title: 'HTTP/1.1', sub: 'App HOL block', color: 'var(--accent-rose)' },
@@ -32,7 +32,7 @@ export const networkingItDiagrams = {
             ],
             'HTTP protocol evolution'
         ),
-    'ws-sse-poll': () =>
+    'ws-sse-poll': (): string =>
         svgTriad(
             [
                 { title: 'Long Poll', sub: 'Repeated HTTP', color: 'var(--text-secondary)' },
@@ -41,7 +41,7 @@ export const networkingItDiagrams = {
             ],
             'Real-time web transports'
         ),
-    'http-401-403': () =>
+    'http-401-403': (): string =>
         svgGrid4(
             [
                 { title: '301 / 302', sub: 'Perm / Temp Redirect', color: 'var(--accent-sky)' },
@@ -51,7 +51,7 @@ export const networkingItDiagrams = {
             ],
             'Essential HTTP status codes'
         ),
-    'dns-resolution': () =>
+    'dns-resolution': (): string =>
         svgPipeline(
             [
                 { title: 'Resolver', sub: 'Recursive', color: 'var(--accent-brand)' },
@@ -61,7 +61,7 @@ export const networkingItDiagrams = {
             ],
             'Recursive DNS lookup chain'
         ),
-    'dns-records-sec': () =>
+    'dns-records-sec': (): string =>
         svgGrid4(
             [
                 { title: 'A / AAAA', sub: 'IPv4 / IPv6 address', color: 'var(--accent-brand)' },
@@ -71,7 +71,7 @@ export const networkingItDiagrams = {
             ],
             'DNS records and email security'
         ),
-    'cidr-subnet': () =>
+    'cidr-subnet': (): string =>
         svgGrid4(
             [
                 { title: '/24 (254 hosts)', sub: '255.255.255.0', color: 'var(--accent-mint)' },
@@ -81,7 +81,7 @@ export const networkingItDiagrams = {
             ],
             'CIDR subnet host counts'
         ),
-    'nat-pat': () =>
+    'nat-pat': (): string =>
         svgPipeline(
             [
                 { title: 'LAN Hosts', sub: '192.168.x:5100', color: 'var(--accent-brand)' },
@@ -90,7 +90,7 @@ export const networkingItDiagrams = {
             ],
             'NAT / PAT address translation'
         ),
-    'vlan-trunk': () =>
+    'vlan-trunk': (): string =>
         svgCompare(
             'L2 SWITCH (MAC)',
             '802.1Q VLAN tags',
@@ -101,7 +101,7 @@ export const networkingItDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'bgp-vs-ospf': () =>
+    'bgp-vs-ospf': (): string =>
         svgTriad(
             [
                 { title: 'OSPF', sub: 'Internal IGP cost', color: 'var(--accent-sky)' },
@@ -110,7 +110,7 @@ export const networkingItDiagrams = {
             ],
             'OSPF, BGP and Anycast'
         ),
-    'dhcp-dora': () =>
+    'dhcp-dora': (): string =>
         svgPipeline(
             [
                 { title: 'Discover', sub: 'Broadcast', color: 'var(--accent-sky)' },
@@ -120,7 +120,7 @@ export const networkingItDiagrams = {
             ],
             'DHCP DORA handshake'
         ),
-    ports: () =>
+    ports: (): string =>
         svgGrid4(
             [
                 { title: '22 · 53 · 67', sub: 'SSH · DNS · DHCP', color: 'var(--accent-sky)' },
@@ -130,7 +130,7 @@ export const networkingItDiagrams = {
             ],
             'Standard network ports'
         ),
-    'kerberos-flow': () =>
+    'kerberos-flow': (): string =>
         svgPipeline(
             [
                 { title: 'AS Login', sub: 'Get TGT', color: 'var(--accent-brand)' },
@@ -139,7 +139,7 @@ export const networkingItDiagrams = {
             ],
             'Kerberos authentication flow'
         ),
-    'saml-vs-oidc': () =>
+    'saml-vs-oidc': (): string =>
         svgCompare(
             'SAML 2.0',
             'Signed XML assertions',
@@ -150,7 +150,7 @@ export const networkingItDiagrams = {
             'var(--accent-amber)',
             'var(--accent-mint)'
         ),
-    'rbac-vs-abac': () =>
+    'rbac-vs-abac': (): string =>
         svgCompare(
             'RBAC (Roles)',
             'User -> Role -> Perm',

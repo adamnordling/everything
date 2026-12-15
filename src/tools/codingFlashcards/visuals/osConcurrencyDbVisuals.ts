@@ -1,7 +1,7 @@
 import { svgCompare, svgGrid4, svgPipeline, svgTriad, type Diagram } from './shared';
 
 export const osConcurrencyDbDiagrams = {
-    'process-thread': () =>
+    'process-thread': (): string =>
         svgTriad(
             [
                 { title: 'Process', sub: 'Isolated RAM (~MB)', color: 'var(--accent-amber)' },
@@ -10,7 +10,7 @@ export const osConcurrencyDbDiagrams = {
             ],
             'Process vs Thread vs Coroutine'
         ),
-    'race-vs-datarace': () =>
+    'race-vs-datarace': (): string =>
         svgCompare(
             'DATA RACE',
             '2 threads, 1 addr',
@@ -21,7 +21,7 @@ export const osConcurrencyDbDiagrams = {
             'var(--accent-rose)',
             'var(--accent-amber)'
         ),
-    'mutex-sem-spin': () =>
+    'mutex-sem-spin': (): string =>
         svgGrid4(
             [
                 { title: 'Mutex', sub: '1 owner · Sleeps waiters', color: 'var(--accent-brand)' },
@@ -31,7 +31,7 @@ export const osConcurrencyDbDiagrams = {
             ],
             'Synchronization primitives'
         ),
-    deadlock: () =>
+    deadlock: (): string =>
         svgGrid4(
             [
                 { title: '1. Mutual Excl', sub: 'Exclusive resource', color: 'var(--accent-rose)' },
@@ -41,7 +41,7 @@ export const osConcurrencyDbDiagrams = {
             ],
             'Deadlock 4 Coffman conditions'
         ),
-    'lockfree-cas': () =>
+    'lockfree-cas': (): string =>
         svgPipeline(
             [
                 { title: 'Read Val', sub: 'Expected = A', color: 'var(--accent-brand)' },
@@ -50,7 +50,7 @@ export const osConcurrencyDbDiagrams = {
             ],
             'Compare-And-Swap lock-free atomic'
         ),
-    'async-state-machine': () =>
+    'async-state-machine': (): string =>
         svgPipeline(
             [
                 { title: 'Poll()', sub: 'Run to await', color: 'var(--accent-brand)' },
@@ -59,7 +59,7 @@ export const osConcurrencyDbDiagrams = {
             ],
             'Async/await compiler state machine'
         ),
-    'io-epoll-iocp': () =>
+    'io-epoll-iocp': (): string =>
         svgCompare(
             'BLOCKING I/O',
             '1 thread per socket',
@@ -70,7 +70,7 @@ export const osConcurrencyDbDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'btree-vs-lsm': () =>
+    'btree-vs-lsm': (): string =>
         svgCompare(
             'B+TREE (Postgres)',
             'In-place page update',
@@ -81,7 +81,7 @@ export const osConcurrencyDbDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'acid-mvcc': () =>
+    'acid-mvcc': (): string =>
         svgCompare(
             'WAL (Durability)',
             'Append log BEFORE',
@@ -92,7 +92,7 @@ export const osConcurrencyDbDiagrams = {
             'var(--accent-amber)',
             'var(--accent-mint)'
         ),
-    'isolation-levels': () =>
+    'isolation-levels': (): string =>
         svgTriad(
             [
                 { title: 'Read Commit', sub: 'Fresh snap/stmt', color: 'var(--accent-sky)' },
@@ -101,7 +101,7 @@ export const osConcurrencyDbDiagrams = {
             ],
             'SQL isolation levels'
         ),
-    'index-leftmost': () =>
+    'index-leftmost': (): string =>
         svgCompare(
             'INDEX (a, b, c)',
             'WHERE a=1 AND b=2',
@@ -112,7 +112,7 @@ export const osConcurrencyDbDiagrams = {
             'var(--accent-mint)',
             'var(--accent-rose)'
         ),
-    'n-plus-one': () =>
+    'n-plus-one': (): string =>
         svgCompare(
             'N+1 QUERIES',
             '1 parent + 100 loops',
@@ -123,7 +123,7 @@ export const osConcurrencyDbDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'conn-pool': () =>
+    'conn-pool': (): string =>
         svgPipeline(
             [
                 { title: 'App Reqs', sub: '1,000 workers', color: 'var(--accent-brand)' },

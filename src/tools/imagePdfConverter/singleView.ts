@@ -274,7 +274,7 @@ export function initSingleView(stage: HTMLElement): SingleView {
 
     return {
         load: file => void loadSingleFile(file),
-        showError: msg => {
+        showError: (msg): void => {
             showErrorBanner(singleErrorEl, msg);
         }
     };

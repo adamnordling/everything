@@ -1,7 +1,7 @@
 import { svgCompare, svgPipeline, svgSequence, svgTriad, type Diagram } from './shared';
 
 export const aiEngineeringDiagrams = {
-    'llm-token-bpe': () =>
+    'llm-token-bpe': (): string =>
         svgPipeline(
             [
                 { title: '"strawberry"', sub: 'Raw text', color: 'var(--text-secondary)' },
@@ -10,7 +10,7 @@ export const aiEngineeringDiagrams = {
             ],
             'BPE subword tokenization'
         ),
-    'llm-attention-kv': () =>
+    'llm-attention-kv': (): string =>
         svgCompare(
             'PREFILL O(N²)',
             'All prompt tokens',
@@ -21,7 +21,7 @@ export const aiEngineeringDiagrams = {
             'var(--accent-amber)',
             'var(--accent-mint)'
         ),
-    'llm-sampling': () =>
+    'llm-sampling': (): string =>
         svgTriad(
             [
                 { title: 'Temp = 0', sub: 'Deterministic', color: 'var(--accent-mint)' },
@@ -30,7 +30,7 @@ export const aiEngineeringDiagrams = {
             ],
             'LLM sampling and constrained decoding'
         ),
-    'rag-pipeline': () =>
+    'rag-pipeline': (): string =>
         svgPipeline(
             [
                 { title: 'Chunk', sub: 'Split + Meta', color: 'var(--accent-sky)' },
@@ -40,7 +40,7 @@ export const aiEngineeringDiagrams = {
             ],
             'RAG pipeline'
         ),
-    'rag-hybrid-rerank': () =>
+    'rag-hybrid-rerank': (): string =>
         svgPipeline(
             [
                 { title: 'BM25 + Vec', sub: 'Exact + Meaning', color: 'var(--accent-brand)' },
@@ -49,7 +49,7 @@ export const aiEngineeringDiagrams = {
             ],
             'Hybrid search with RRF and reranker'
         ),
-    'llm-tool-mcp': () =>
+    'llm-tool-mcp': (): string =>
         svgSequence(
             'LLM',
             'Host / MCP',
@@ -60,7 +60,7 @@ export const aiEngineeringDiagrams = {
             ],
             'Tool calling and MCP execution'
         ),
-    'agent-vs-workflow': () =>
+    'agent-vs-workflow': (): string =>
         svgCompare(
             'WORKFLOW (Fixed)',
             'Deterministic steps',
@@ -71,7 +71,7 @@ export const aiEngineeringDiagrams = {
             'var(--accent-mint)',
             'var(--accent-amber)'
         ),
-    'llm-evals': () =>
+    'llm-evals': (): string =>
         svgTriad(
             [
                 { title: 'Retrieval', sub: 'Recall@K · MRR', color: 'var(--accent-sky)' },
@@ -80,7 +80,7 @@ export const aiEngineeringDiagrams = {
             ],
             'AI evaluation layers'
         ),
-    'owasp-llm-inject': () =>
+    'owasp-llm-inject': (): string =>
         svgCompare(
             'DIRECT / INDIRECT',
             'Prompt + Doc in',
@@ -91,7 +91,7 @@ export const aiEngineeringDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'ai-rag-poison': () =>
+    'ai-rag-poison': (): string =>
         svgPipeline(
             [
                 { title: 'Query', sub: 'tenant_id=A', color: 'var(--accent-brand)' },

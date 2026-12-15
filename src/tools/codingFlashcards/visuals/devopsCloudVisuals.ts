@@ -25,7 +25,7 @@ function gitSoftReset(diagram: Diagram): string {
 }
 
 export const devopsCloudDiagrams = {
-    'git-objects': () =>
+    'git-objects': (): string =>
         svgGrid4(
             [
                 { title: 'Blob', sub: 'Raw file bytes', color: 'var(--accent-sky)' },
@@ -35,7 +35,7 @@ export const devopsCloudDiagrams = {
             ],
             'Git internal object model'
         ),
-    'git-reset-modes': () =>
+    'git-reset-modes': (): string =>
         svgTriad(
             [
                 { title: '--soft', sub: 'Keeps STAGED', color: 'var(--accent-mint)' },
@@ -44,7 +44,7 @@ export const devopsCloudDiagrams = {
             ],
             'Git reset modes'
         ),
-    'git-bisect': () =>
+    'git-bisect': (): string =>
         svgPipeline(
             [
                 { title: 'Good', sub: 'Old hash', color: 'var(--accent-mint)' },
@@ -58,7 +58,7 @@ export const devopsCloudDiagrams = {
     'git-revert': gitSoftReset,
     'git-cherry': gitSoftReset,
     'git-rebase': gitSoftReset,
-    'container-ns-cgroups': () =>
+    'container-ns-cgroups': (): string =>
         svgTriad(
             [
                 { title: 'Namespaces', sub: 'PID / Net / Mount', color: 'var(--accent-brand)' },
@@ -67,7 +67,7 @@ export const devopsCloudDiagrams = {
             ],
             'Linux container primitives'
         ),
-    multistage: () =>
+    multistage: (): string =>
         svgCompare(
             'STAGE 1: BUILDER',
             'SDK + Source (~900MB)',
@@ -78,7 +78,7 @@ export const devopsCloudDiagrams = {
             'var(--accent-amber)',
             'var(--accent-mint)'
         ),
-    'cmd-entry': () =>
+    'cmd-entry': (): string =>
         svgCompare(
             'ENTRYPOINT',
             'Fixed executable',
@@ -89,7 +89,7 @@ export const devopsCloudDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'wslc-run': () =>
+    'wslc-run': (): string =>
         svgPipeline(
             [
                 { title: 'Windows', sub: 'wslc.exe', color: 'var(--accent-brand)' },
@@ -98,7 +98,7 @@ export const devopsCloudDiagrams = {
             ],
             'WSLC Windows container flow'
         ),
-    'wslc-mount': () =>
+    'wslc-mount': (): string =>
         svgCompare(
             'PATH SYNTAX',
             '-v C:/src:/app',
@@ -109,7 +109,7 @@ export const devopsCloudDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'deploy-blue-canary': () =>
+    'deploy-blue-canary': (): string =>
         svgTriad(
             [
                 { title: 'Blue-Green', sub: 'Instant LB flip', color: 'var(--accent-sky)' },
@@ -118,7 +118,7 @@ export const devopsCloudDiagrams = {
             ],
             'Zero-downtime deployment patterns'
         ),
-    'iac-state-drift': () =>
+    'iac-state-drift': (): string =>
         svgCompare(
             'DESIRED (Git)',
             'terraform.tfstate',

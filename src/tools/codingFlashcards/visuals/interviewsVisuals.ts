@@ -1,7 +1,7 @@
 import { svgCompare, svgGrid4, svgPipeline, svgTriad, type Diagram } from './shared';
 
 export const interviewsDiagrams = {
-    'iv-url-to-pixel': () =>
+    'iv-url-to-pixel': (): string =>
         svgPipeline(
             [
                 { title: 'DNS', sub: 'Resolve IP', color: 'var(--accent-sky)' },
@@ -11,7 +11,7 @@ export const interviewsDiagrams = {
             ],
             'End-to-end URL to pixel flow'
         ),
-    'iv-debug-502': () =>
+    'iv-debug-502': (): string =>
         svgPipeline(
             [
                 { title: 'Deploys?', sub: 'Check diff', color: 'var(--accent-amber)' },
@@ -21,7 +21,7 @@ export const interviewsDiagrams = {
             ],
             'Production 502/504 debugging'
         ),
-    'iv-memory-leak': () =>
+    'iv-memory-leak': (): string =>
         svgPipeline(
             [
                 { title: 'RSS Climb', sub: 'No GC sawtooth', color: 'var(--accent-rose)' },
@@ -30,7 +30,7 @@ export const interviewsDiagrams = {
             ],
             'Memory leak triage'
         ),
-    'iv-api-styles': () =>
+    'iv-api-styles': (): string =>
         svgTriad(
             [
                 { title: 'REST', sub: 'HTTP cache/CRUD', color: 'var(--accent-mint)' },
@@ -39,7 +39,7 @@ export const interviewsDiagrams = {
             ],
             'API architecture styles'
         ),
-    'iv-cursor-paging': () =>
+    'iv-cursor-paging': (): string =>
         svgCompare(
             'OFFSET ?page=500',
             'Discards 10k rows',
@@ -50,7 +50,7 @@ export const interviewsDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'iv-test-pyramid': () =>
+    'iv-test-pyramid': (): string =>
         svgTriad(
             [
                 { title: 'Unit (Many)', sub: 'Pure fast logic', color: 'var(--accent-mint)' },
@@ -59,7 +59,7 @@ export const interviewsDiagrams = {
             ],
             'Software testing pyramid'
         ),
-    'iv-slo-error-budget': () =>
+    'iv-slo-error-budget': (): string =>
         svgGrid4(
             [
                 { title: 'SLI', sub: 'Measured 99.95%', color: 'var(--accent-sky)' },
@@ -69,7 +69,7 @@ export const interviewsDiagrams = {
             ],
             'SLI, SLO, Error Budget and tail latency'
         ),
-    'iv-star-tradeoff': () =>
+    'iv-star-tradeoff': (): string =>
         svgPipeline(
             [
                 { title: 'Context', sub: 'Scale & Goal', color: 'var(--accent-sky)' },

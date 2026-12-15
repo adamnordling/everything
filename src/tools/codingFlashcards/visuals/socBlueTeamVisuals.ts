@@ -1,7 +1,7 @@
 import { svgCompare, svgGrid4, svgPipeline, svgTriad, type Diagram } from './shared';
 
 export const socBlueTeamDiagrams = {
-    'zero-trust': () =>
+    'zero-trust': (): string =>
         svgTriad(
             [
                 { title: 'Verify Always', sub: 'Identity + Device', color: 'var(--accent-brand)' },
@@ -10,7 +10,7 @@ export const socBlueTeamDiagrams = {
             ],
             'Zero Trust Architecture pillars'
         ),
-    'stride-model': () =>
+    'stride-model': (): string =>
         svgGrid4(
             [
                 { title: 'S · T', sub: 'Spoofing · Tampering', color: 'var(--accent-rose)' },
@@ -20,7 +20,7 @@ export const socBlueTeamDiagrams = {
             ],
             'STRIDE threat modeling'
         ),
-    'mitre-attack': () =>
+    'mitre-attack': (): string =>
         svgPipeline(
             [
                 { title: 'Access', sub: 'Phish / Exploit', color: 'var(--accent-amber)' },
@@ -30,7 +30,7 @@ export const socBlueTeamDiagrams = {
             ],
             'MITRE ATT&CK kill chain'
         ),
-    'ir-picerl': () =>
+    'ir-picerl': (): string =>
         svgPipeline(
             [
                 { title: '1. Prep', sub: 'Playbooks', color: 'var(--accent-sky)' },
@@ -40,7 +40,7 @@ export const socBlueTeamDiagrams = {
             ],
             'PICERL incident response lifecycle'
         ),
-    'siem-edr': () =>
+    'siem-edr': (): string =>
         svgGrid4(
             [
                 { title: 'EDR', sub: 'Endpoint procs & isolate', color: 'var(--accent-mint)' },
@@ -50,7 +50,7 @@ export const socBlueTeamDiagrams = {
             ],
             'SOC detection stack'
         ),
-    'win-event-ids': () =>
+    'win-event-ids': (): string =>
         svgGrid4(
             [
                 { title: '4624 / 4625', sub: 'OK / Failed Logon', color: 'var(--accent-sky)' },
@@ -60,7 +60,7 @@ export const socBlueTeamDiagrams = {
             ],
             'Windows security event IDs'
         ),
-    'container-escape': () =>
+    'container-escape': (): string =>
         svgCompare(
             'DANGER FLAGS',
             '--privileged · UID 0',
@@ -71,7 +71,7 @@ export const socBlueTeamDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'supply-chain-sbom': () =>
+    'supply-chain-sbom': (): string =>
         svgTriad(
             [
                 { title: 'SAST', sub: 'Source AST scan', color: 'var(--accent-brand)' },

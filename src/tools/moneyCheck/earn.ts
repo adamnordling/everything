@@ -129,8 +129,7 @@ export const METHODS: readonly Method[] = [
             'Study which videos hold viewers and make more like them.',
             'Join the Partner Programme when you qualify and fill in your tax information in AdSense.'
         ],
-        payout:
-            'AdSense pays by bank transfer once your balance reaches the payout limit (about 100 USD). Brand deals and affiliate links are paid by the brand directly, and that is a separate income to declare.',
+        payout: 'AdSense pays by bank transfer once your balance reaches the payout limit (about 100 USD). Brand deals and affiliate links are paid by the brand directly, and that is a separate income to declare.',
         watchOut: [
             'YouTube demonetises mass-produced, repetitive or reused content. Spamming near-identical videos is the way to lose a channel.',
             'Do not use music, clips or voices you do not have the right to use. Copyright claims take the money.',
@@ -142,7 +141,8 @@ export const METHODS: readonly Method[] = [
         name: 'Freelancing',
         reality: 'yes',
         summary: 'Sell a skill by the job: writing, editing, design, translation, programming, voice work, support.',
-        earnings: 'The fastest of these to start earning. Pay depends on skill and ranges from small gigs to a full salary.',
+        earnings:
+            'The fastest of these to start earning. Pay depends on skill and ranges from small gigs to a full salary.',
         cost: 'Free. Platforms keep a share, for example about 20 % on Fiverr.',
         tools: ['Fiverr', 'Upwork', 'Malt', 'LinkedIn', 'A simple portfolio page'],
         howItWorks: [
@@ -150,8 +150,7 @@ export const METHODS: readonly Method[] = [
             'Reach out to clients or list your service on a platform.',
             'Deliver, ask for a review, and raise your price as the reviews come.'
         ],
-        payout:
-            'The platform pays out to PayPal, Wise or the bank after the job clears. Direct clients pay on an invoice you write yourself, which needs F-skatt and, above the limit, moms.',
+        payout: 'The platform pays out to PayPal, Wise or the bank after the job clears. Direct clients pay on an invoice you write yourself, which needs F-skatt and, above the limit, moms.',
         watchOut: [
             'Never work outside the platform with someone who wants you to pay first.',
             'Invoices to clients in other EU countries follow special VAT rules.',
@@ -171,8 +170,7 @@ export const METHODS: readonly Method[] = [
             'Build the product, write a plain page that says what it does, and list it.',
             'Bring people in with short videos, posts or search.'
         ],
-        payout:
-            'Gumroad and Lemon Squeezy act as the seller of record: they collect and pay the VAT, and pay you the rest by bank or PayPal. You still report your income.',
+        payout: 'Gumroad and Lemon Squeezy act as the seller of record: they collect and pay the VAT, and pay you the rest by bank or PayPal. You still report your income.',
         watchOut: [
             'Do not resell other people’s templates or AI output you cannot show you own.',
             'No audience means no sales, however good it is.'
@@ -190,8 +188,7 @@ export const METHODS: readonly Method[] = [
             'Make designs, add them to products and write good titles for search.',
             'Test several designs and keep what sells.'
         ],
-        payout:
-            'The sale price minus the print cost lands in Etsy Payments, PayPal or your shop, and is paid on to your bank.',
+        payout: 'The sale price minus the print cost lands in Etsy Payments, PayPal or your shop, and is paid on to your bank.',
         watchOut: [
             'Do not use logos, characters or quotes you do not own: shops are taken down for it.',
             'Selling to EU customers brings VAT rules and shipping costs.'
@@ -201,7 +198,8 @@ export const METHODS: readonly Method[] = [
         name: 'Affiliate marketing and blogs',
         reality: 'maybe',
         summary: 'Recommend products with a tracked link and earn a commission when someone buys.',
-        earnings: 'It takes months for search traffic to build. Then it pays slowly and steadily, if the content stays useful.',
+        earnings:
+            'It takes months for search traffic to build. Then it pays slowly and steadily, if the content stays useful.',
         cost: 'A domain and hosting, or free on social media.',
         tools: ['Adtraction', 'Awin', 'Amazon Associates', 'Google Search Console', 'WordPress'],
         howItWorks: [
@@ -209,8 +207,7 @@ export const METHODS: readonly Method[] = [
             'Join an affiliate network and apply to the shops you actually recommend.',
             'Place your links where a reader is ready to decide.'
         ],
-        payout:
-            'The network collects the commission and pays you monthly, once you pass its minimum. It counts as business income.',
+        payout: 'The network collects the commission and pays you monthly, once you pass its minimum. It counts as business income.',
         watchOut: [
             'Swedish law requires ads to be clearly marked. Say that a link is a paid one.',
             'Networks cancel commissions on returns.'
@@ -237,7 +234,8 @@ export const METHODS: readonly Method[] = [
     {
         name: 'UGC creator',
         reality: 'yes',
-        summary: 'Brands pay for short videos in a customer’s voice, filmed on a phone and posted on their own channels.',
+        summary:
+            'Brands pay for short videos in a customer’s voice, filmed on a phone and posted on their own channels.',
         earnings: 'Per video, often a few hundred kronor to start. It is paid work, not a wait for views.',
         cost: 'A phone, good light and a quiet room.',
         tools: ['Billo', 'Insense', 'Collabstr', 'CapCut'],
@@ -246,15 +244,15 @@ export const METHODS: readonly Method[] = [
             'Apply on a marketplace or pitch brands directly.',
             'Follow the brief, deliver on time and ask for more work.'
         ],
-        payout:
-            'The marketplace pays after the brand accepts the video. Direct deals are invoiced by you, which needs a business.',
+        payout: 'The marketplace pays after the brand accepts the video. Direct deals are invoiced by you, which needs a business.',
         watchOut: ['Check who owns the videos and how long the brand may use them.']
     },
     {
         name: 'Newsletters and memberships',
         reality: 'maybe',
         summary: 'Readers or fans pay a monthly fee for what you write, make or teach.',
-        earnings: 'Takes a loyal audience first. A few hundred paying readers can add up, but most take a year or more to get there.',
+        earnings:
+            'Takes a loyal audience first. A few hundred paying readers can add up, but most take a year or more to get there.',
         cost: 'Free to start. The platform keeps a share.',
         tools: ['Substack', 'Patreon', 'Ghost', 'Buy Me a Coffee'],
         howItWorks: [

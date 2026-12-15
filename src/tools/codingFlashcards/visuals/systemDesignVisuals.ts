@@ -1,7 +1,7 @@
 import { svgCompare, svgPipeline, svgTriad, wrapSvg, type Diagram } from './shared';
 
 export const systemDesignDiagrams = {
-    'cap-pacelc': () =>
+    'cap-pacelc': (): string =>
         svgCompare(
             'P: PARTITION',
             'Pick CP (Consistent)',
@@ -12,7 +12,7 @@ export const systemDesignDiagrams = {
             'var(--accent-amber)',
             'var(--accent-brand)'
         ),
-    'lb-l4-l7': () =>
+    'lb-l4-l7': (): string =>
         svgCompare(
             'L4 BALANCER',
             'IP + Port packets',
@@ -23,7 +23,7 @@ export const systemDesignDiagrams = {
             'var(--accent-sky)',
             'var(--accent-mint)'
         ),
-    'consistent-hash': () =>
+    'consistent-hash': (): string =>
         wrapSvg(
             `
             <circle cx="90" cy="46" r="30" fill="none" stroke="var(--border-bold)" stroke-width="2"/>
@@ -37,7 +37,7 @@ export const systemDesignDiagrams = {
         `,
             'Consistent hashing ring'
         ),
-    'cache-patterns': () =>
+    'cache-patterns': (): string =>
         svgTriad(
             [
                 { title: 'Cache-Aside', sub: 'App reads/fills', color: 'var(--accent-brand)' },
@@ -46,7 +46,7 @@ export const systemDesignDiagrams = {
             ],
             'Caching strategies'
         ),
-    'cache-stampede': () =>
+    'cache-stampede': (): string =>
         svgCompare(
             'STAMPEDE RISK',
             'Hot key expires',
@@ -57,7 +57,7 @@ export const systemDesignDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'rate-limit-bucket': () =>
+    'rate-limit-bucket': (): string =>
         wrapSvg(
             `
             <rect x="26" y="18" width="76" height="56" rx="6" fill="var(--bg-surface)" stroke="var(--accent-brand)" stroke-width="2"/>
@@ -72,7 +72,7 @@ export const systemDesignDiagrams = {
         `,
             'Token bucket rate limiter'
         ),
-    'queue-vs-pubsub': () =>
+    'queue-vs-pubsub': (): string =>
         svgCompare(
             'QUEUE (1 Worker)',
             'Point-to-point job',
@@ -83,7 +83,7 @@ export const systemDesignDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'idempotency-key': () =>
+    'idempotency-key': (): string =>
         svgPipeline(
             [
                 { title: 'Client UUID', sub: 'Retry x3', color: 'var(--accent-amber)' },
@@ -92,7 +92,7 @@ export const systemDesignDiagrams = {
             ],
             'Idempotency key retry safety'
         ),
-    'circuit-breaker': () =>
+    'circuit-breaker': (): string =>
         svgTriad(
             [
                 { title: 'CLOSED', sub: 'Normal traffic', color: 'var(--accent-mint)' },
@@ -101,7 +101,7 @@ export const systemDesignDiagrams = {
             ],
             'Circuit breaker state machine'
         ),
-    'sharding-repl': () =>
+    'sharding-repl': (): string =>
         svgCompare(
             'REPLICATION',
             'Full copy on followers',
@@ -112,7 +112,7 @@ export const systemDesignDiagrams = {
             'var(--accent-sky)',
             'var(--accent-brand)'
         ),
-    'cdn-edge': () =>
+    'cdn-edge': (): string =>
         svgCompare(
             '/assets/app.hash.js',
             'max-age=31536000',
@@ -123,7 +123,7 @@ export const systemDesignDiagrams = {
             'var(--accent-mint)',
             'var(--accent-amber)'
         ),
-    'observability-pillars': () =>
+    'observability-pillars': (): string =>
         svgTriad(
             [
                 { title: 'LOGS', sub: 'JSON events', color: 'var(--accent-sky)' },

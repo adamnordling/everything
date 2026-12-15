@@ -27,7 +27,7 @@ function rustOwn(): string {
 }
 
 export const languagesUniversalDiagrams = {
-    'val-vs-ref': () =>
+    'val-vs-ref': (): string =>
         svgCompare(
             'VALUE / INLINE',
             'Copied on assign',
@@ -38,7 +38,7 @@ export const languagesUniversalDiagrams = {
             'var(--accent-mint)',
             'var(--accent-brand)'
         ),
-    'nominal-vs-structural': () =>
+    'nominal-vs-structural': (): string =>
         svgCompare(
             'NOMINAL (Java/Rust)',
             'Must share name/impl',
@@ -49,7 +49,7 @@ export const languagesUniversalDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'ts-unknown-any': () =>
+    'ts-unknown-any': (): string =>
         svgCompare(
             'unknown (Safe)',
             'Must narrow first',
@@ -62,7 +62,7 @@ export const languagesUniversalDiagrams = {
         ),
     'ts-pick-omit': tsPickOmit,
     'ts-record': tsPickOmit,
-    'variance-co-contra': () =>
+    'variance-co-contra': (): string =>
         svgTriad(
             [
                 { title: 'Covariant', sub: 'Read: Dog->Animal', color: 'var(--accent-mint)' },
@@ -71,7 +71,7 @@ export const languagesUniversalDiagrams = {
             ],
             'Type variance rules'
         ),
-    'generics-mono-erasure': () =>
+    'generics-mono-erasure': (): string =>
         svgTriad(
             [
                 { title: 'Monomorph', sub: 'Rust/C++ · N copies', color: 'var(--accent-mint)' },
@@ -80,7 +80,7 @@ export const languagesUniversalDiagrams = {
             ],
             'Generics implementation models'
         ),
-    'closures-capture': () =>
+    'closures-capture': (): string =>
         svgCompare(
             'CLOSURE ENV',
             'Captures outer vars',
@@ -91,7 +91,7 @@ export const languagesUniversalDiagrams = {
             'var(--accent-brand)',
             'var(--accent-rose)'
         ),
-    'tail-call-opt': () =>
+    'tail-call-opt': (): string =>
         svgCompare(
             'NORMAL RECURSION',
             'Grows O(n) stack',
@@ -102,7 +102,7 @@ export const languagesUniversalDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'errors-exc-result': () =>
+    'errors-exc-result': (): string =>
         svgCompare(
             'EXCEPTIONS',
             'try / catch unwind',
@@ -113,7 +113,7 @@ export const languagesUniversalDiagrams = {
             'var(--accent-amber)',
             'var(--accent-mint)'
         ),
-    'sum-types-match': () =>
+    'sum-types-match': (): string =>
         svgCompare(
             'SUM TYPE (|)',
             'Ok(T) | Err(E)',
@@ -124,7 +124,7 @@ export const languagesUniversalDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'null-safety': () =>
+    'null-safety': (): string =>
         svgCompare(
             'UNCHECKED NULL',
             'NullPointerException',
@@ -135,7 +135,7 @@ export const languagesUniversalDiagrams = {
             'var(--accent-rose)',
             'var(--accent-mint)'
         ),
-    'event-loop': () =>
+    'event-loop': (): string =>
         svgPipeline(
             [
                 { title: '1. Sync', sub: 'Call stack', color: 'var(--accent-brand)' },
@@ -144,7 +144,7 @@ export const languagesUniversalDiagrams = {
             ],
             'Event loop execution order'
         ),
-    'py-gil': () =>
+    'py-gil': (): string =>
         svgCompare(
             'THREADING (GIL)',
             '1 Python bytecode',
@@ -157,7 +157,7 @@ export const languagesUniversalDiagrams = {
         ),
     'rust-own': rustOwn,
     'rust-borrow': rustOwn,
-    'py-gen': () =>
+    'py-gen': (): string =>
         svgCompare(
             'EAGER LIST [ ]',
             'Allocates all in RAM',
@@ -168,7 +168,7 @@ export const languagesUniversalDiagrams = {
             'var(--accent-amber)',
             'var(--accent-mint)'
         ),
-    'immutability-cow': () =>
+    'immutability-cow': (): string =>
         svgCompare(
             'STRUCTURAL SHARE',
             'New root node',
@@ -179,7 +179,7 @@ export const languagesUniversalDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'reflection-macros': () =>
+    'reflection-macros': (): string =>
         svgCompare(
             'REFLECTION',
             'Runtime type inspect',
@@ -190,7 +190,7 @@ export const languagesUniversalDiagrams = {
             'var(--accent-amber)',
             'var(--accent-mint)'
         ),
-    'browser-crp': () =>
+    'browser-crp': (): string =>
         svgPipeline(
             [
                 { title: 'DOM+CSS', sub: 'Parse tree', color: 'var(--accent-sky)' },
@@ -200,7 +200,7 @@ export const languagesUniversalDiagrams = {
             ],
             'Browser critical rendering path'
         ),
-    'css-layers': () =>
+    'css-layers': (): string =>
         svgPipeline(
             [
                 { title: 'reset', sub: 'Lowest', color: 'var(--text-muted)' },
@@ -210,7 +210,7 @@ export const languagesUniversalDiagrams = {
             ],
             'CSS cascade layers precedence'
         ),
-    'cors-preflight': () =>
+    'cors-preflight': (): string =>
         svgSequence(
             'Browser',
             'API',

@@ -67,13 +67,15 @@ export async function pool<T, R>(items: T[], size: number, fn: (item: T, index: 
 
 /** Lowercase, accent-free, letters and digits of any script only, so "Nights (Remastered)" and "nights" can match. */
 export function normalise(text: string): string {
-    return text
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .toLowerCase()
-        .replace(/\(.*?\)|\[.*?\]/g, '')
-        // Marks stay: in Japanese, Hindi and others they tell letters apart
-        .replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
+    return (
+        text
+            .normalize('NFD')
+            .replace(/[̀-ͯ]/g, '')
+            .toLowerCase()
+            .replace(/\(.*?\)|\[.*?\]/g, '')
+            // Marks stay: in Japanese, Hindi and others they tell letters apart
+            .replace(/[^\p{L}\p{M}\p{N}]+/gu, '')
+    );
 }
 
 /** The lead artist of "A feat. B", "A & B" or "A, B". */
@@ -336,10 +338,10 @@ export async function previewUrl(song: Candidate): Promise<string> {
             (Math.min(other.length, artist.length) >= 3 && (other.includes(artist) || artist.includes(other)))
         );
     };
-    let hasFailed = false;
+    const failures: unknown[] = [];
     for (const country of new Set([storefront(), 'US'])) {
-        const found = await itunes(`${song.artist} ${song.title}`, country).catch(() => {
-            hasFailed = true;
+        const found = await itunes(`${song.artist} ${song.title}`, country).catch((err: unknown) => {
+            failures.push(err);
             return [];
         });
         const hit = found.find(
@@ -347,7 +349,7 @@ export async function previewUrl(song: Candidate): Promise<string> {
         );
         if (hit) return str(hit['previewUrl']);
     }
-    if (hasFailed) throw new Error('A catalogue did not answer');
+    if (failures.length > 0) throw new Error('A catalogue did not answer');
     return '';
 }
 

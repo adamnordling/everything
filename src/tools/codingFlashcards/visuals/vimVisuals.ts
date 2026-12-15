@@ -250,7 +250,7 @@ export const vimScenes = {
 } satisfies Partial<Record<Scene, (kind: Scene) => string>>;
 
 export const vimDiagrams = {
-    'vim-modes-diag': () =>
+    'vim-modes-diag': (): string =>
         svgCompare(
             'NORMAL (~80%)',
             'Motions & Verbs',
@@ -261,7 +261,7 @@ export const vimDiagrams = {
             'var(--accent-brand)',
             'var(--accent-mint)'
         ),
-    'vim-grammar-diag': () =>
+    'vim-grammar-diag': (): string =>
         svgPipeline(
             [
                 { title: '1. VERB', sub: 'd / c / y', color: 'var(--accent-rose)' },
@@ -270,7 +270,7 @@ export const vimDiagrams = {
             ],
             'Vim verb plus motion grammar'
         ),
-    'vim-textobj-diag': () =>
+    'vim-textobj-diag': (): string =>
         wrapSvg(
             `
             <rect x="18" y="14" width="284" height="64" rx="6" fill="var(--bg-surface)" stroke="var(--border-subtle)"/>
@@ -282,7 +282,7 @@ export const vimDiagrams = {
         `,
             'Inner versus around text objects'
         ),
-    'vim-buffers-diag': () =>
+    'vim-buffers-diag': (): string =>
         svgCompare(
             'BUFFERS (RAM)',
             '[main.ts] [css]',
