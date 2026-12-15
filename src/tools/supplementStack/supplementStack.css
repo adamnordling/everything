@@ -1,0 +1,381 @@
+@layer tools {
+    /* The grid, tabs and notes set their own display, which would beat the hidden attribute */
+    .ss [hidden] {
+        display: none !important;
+    }
+
+    .ss h2,
+    .ss h3,
+    .ss p,
+    .ss dl,
+    .ss dd {
+        margin: 0;
+    }
+
+    .ss-note,
+    .ss small {
+        color: var(--text-muted);
+        font-size: max(0.78rem, var(--fs-min, 0px));
+    }
+
+    .ss-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+        gap: 8px;
+        position: relative;
+        padding: 2px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+
+    /* Fade the edge where more boxes are hidden */
+    .ss-grid[data-fade='bottom'] {
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+    }
+
+    .ss-grid[data-fade='top'] {
+        mask-image: linear-gradient(to bottom, transparent, #000 36px);
+    }
+
+    .ss-grid[data-fade='top bottom'] {
+        mask-image: linear-gradient(to bottom, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+    }
+
+    /* The boxes share one look: the tile, an info box and a pick */
+    .ss-tile,
+    .ss-box,
+    .ss-pick {
+        min-width: 0;
+        padding: 14px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        background: var(--bg-subtle);
+        font-size: 0.84rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+    }
+
+    .ss-tile {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition:
+            border-color 0.15s ease,
+            background 0.15s ease;
+    }
+
+    .ss-tile:hover,
+    .ss-tile:focus-visible {
+        border-color: var(--border-bold);
+        background: var(--bg-hover);
+    }
+
+    .ss-tile strong,
+    .ss-item strong {
+        color: var(--text-primary);
+    }
+
+    .ss-tile {
+        padding: 10px 12px;
+    }
+
+    .ss-tile.is-on {
+        border-color: var(--text-primary);
+        background: var(--bg-hover);
+    }
+
+    .ss-tile .ss-meta {
+        margin-top: auto;
+        color: var(--text-muted);
+        font-size: max(0.74rem, var(--fs-min, 0px));
+    }
+
+    .ss-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .ss-tags i {
+        padding: 1px 8px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: max(0.7rem, var(--fs-min, 0px));
+        font-style: normal;
+        color: var(--text-muted);
+    }
+
+    /* Facts on the left, the tier list on the right, both always in view */
+    .ss-split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 24px;
+        align-items: start;
+    }
+
+    .ss-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .ss-facts {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 0;
+    }
+
+    .ss-box dt,
+    .ss-stats dt {
+        margin-bottom: 2px;
+        font-family: var(--font-mono);
+        font-size: max(0.66rem, var(--fs-min, 0px));
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+    }
+
+    .ss-box.is-care {
+        border-left: 3px solid var(--accent-amber);
+    }
+
+    .ss-box.is-debate {
+        grid-column: 1 / -1;
+        border-left: 3px solid var(--accent-violet);
+    }
+
+    .ss-col h2:not(.ss-title),
+    .ss-col h3,
+    .ss-more h2 {
+        margin-top: 8px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid var(--border-bold);
+        font-size: 0.86rem;
+    }
+
+    .ss-title {
+        font-size: 1.2rem;
+    }
+
+    .ss-sort {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 14px;
+    }
+
+    .ss-picks {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .ss-pick {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .ss-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ss-tier {
+        font-size: 1.15rem;
+    }
+
+    .ss-tier.is-s {
+        color: var(--accent-mint);
+    }
+
+    .ss-tier.is-a {
+        color: var(--accent-sky);
+    }
+
+    .ss-tier.is-b {
+        color: var(--accent-amber);
+    }
+
+    .ss-badge {
+        padding: 1px 8px;
+        border: 1px solid var(--accent-mint);
+        border-radius: 999px;
+        font-size: max(0.68rem, var(--fs-min, 0px));
+        font-style: normal;
+        color: var(--accent-mint);
+    }
+
+    .ss-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 28px;
+    }
+
+    .ss-stats dd {
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .ss-items {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .ss-item {
+        display: grid;
+        grid-template-columns: 64px minmax(0, 1fr);
+        gap: 6px 14px;
+        align-items: center;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .ss-photo {
+        aspect-ratio: 1;
+        padding: 4px;
+        border-radius: 8px;
+        background: #e2e8f0;
+    }
+
+    .ss-photo svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .ss-info small {
+        display: block;
+    }
+
+    .ss-buy {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+        grid-column: 1 / -1;
+    }
+
+    .ss-drawback {
+        color: var(--text-muted);
+    }
+
+    .ss-drawback strong {
+        color: var(--accent-amber);
+    }
+
+    .ss-more {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .ss-schedule {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+        gap: 12px;
+        font-size: 0.84rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+    }
+
+    .ss-schedule strong {
+        display: block;
+        color: var(--text-primary);
+    }
+
+    .ss-take {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 12px 14px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        background: var(--bg-subtle);
+    }
+
+    .ss-take small {
+        color: var(--text-muted);
+    }
+
+    .ss-reasons {
+        margin: 0;
+        padding-left: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        color: var(--text-secondary);
+        font-size: max(0.86rem, var(--fs-min, 0px));
+    }
+
+    .ss-label summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .ss-label table {
+        width: 100%;
+        margin-top: 6px;
+        border-collapse: collapse;
+        font-size: max(0.8rem, var(--fs-min, 0px));
+    }
+
+    .ss-label th,
+    .ss-label td {
+        padding: 3px 8px 3px 0;
+        text-align: left;
+        border-bottom: 1px solid var(--border-subtle);
+        font-weight: 400;
+    }
+
+    .ss-label thead th {
+        color: var(--text-muted);
+        font-size: max(0.72rem, var(--fs-min, 0px));
+    }
+
+    .ss-label td {
+        font-family: var(--font-mono);
+        white-space: nowrap;
+    }
+
+    .ss-label .is-near td:last-child {
+        color: var(--accent-amber);
+    }
+
+    .ss-label .is-over td:last-child {
+        color: var(--accent-rose);
+        font-weight: 700;
+    }
+
+    .ss-box ul {
+        margin: 0;
+        padding-left: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    @media (max-width: 899px) {
+        .ss-split {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}

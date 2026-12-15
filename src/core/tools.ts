@@ -332,6 +332,18 @@ export const TOOLS = [
         icon: '<line x1="6" y1="12" x2="18" y2="12"></line><rect x="3" y="7" width="3" height="10" rx="1"></rect><rect x="18" y="7" width="3" height="10" rx="1"></rect>'
     },
     {
+        id: 'supplement-stack',
+        name: 'Supplement Stack',
+        group: 'Everyday tools',
+        keywords:
+            'vitamin d3 k2 mk7 magnesium omega 3 zinc selenium boron glycine creatine nac b12 iodine jod multivitamin taurine citrulline fibre fiber psyllium husk kosttillskott tillskott apotea price sek',
+        summary:
+            'The supplements worth taking in Sweden, with why you may be short, the dose, the best form, what to take them with and what to keep apart, plus a ranked list of Swedish products priced in SEK.',
+        feature: 'supplement guide with doses, forms, interactions and Swedish product tier lists in SEK',
+        style: 'round',
+        icon: '<path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"></path><path d="m8.5 8.5 7 7"></path>'
+    },
+    {
         id: 'linux-optimization',
         name: 'Linux Optimization',
         group: 'Setup & optimization',

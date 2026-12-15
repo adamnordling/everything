@@ -40,3 +40,4 @@ Apps opti, se vilka browser är literally bäst in testing som dns test typ
 
 ta bort my profile, gör en legit default profile på job tracker
 gör en riktigt my profile, spara någonstans, importa, routines, task, finnhub, job tracker etc.
+test
