@@ -20,7 +20,7 @@
         align-items: center;
         gap: 8px 12px;
         font-size: 0.88rem;
-        color: var(--text-muted);
+        color: var(--text-secondary);
     }
 
     .mc-line {
@@ -72,7 +72,7 @@
         flex-direction: column;
         gap: 2px;
         font-size: max(0.72rem, var(--fs-min, 0px));
-        color: var(--text-muted);
+        color: var(--text-secondary);
     }
 
     .mc-stat strong {
@@ -93,8 +93,8 @@
     .mc-status,
     .mc-note {
         margin: 0;
-        font-size: 0.76rem;
-        color: var(--text-muted);
+        font-size: 0.84rem;
+        color: var(--text-secondary);
     }
 
     .mc-rows {
@@ -115,7 +115,7 @@
         padding: 8px 0;
         border-bottom: 1px solid var(--line-layout);
         font-size: 0.8rem;
-        color: var(--text-muted);
+        color: var(--text-secondary);
     }
 
     .mc-share strong {
@@ -141,7 +141,7 @@
         padding: 8px 0;
         cursor: pointer;
         font-size: 0.85rem;
-        color: var(--text-muted);
+        color: var(--text-secondary);
     }
 
     .mc-step h2,
@@ -165,8 +165,8 @@
         padding: 8px 0 8px 10px;
         border-left: 3px solid var(--tone);
         border-bottom: 1px solid var(--line-layout);
-        font-size: 0.8rem;
-        color: var(--text-muted);
+        font-size: 0.86rem;
+        color: var(--text-secondary);
     }
 
     .mc-benefit.is-maybe {
@@ -214,9 +214,9 @@
     .mc-process p,
     .mc-faq p {
         margin: 3px 0 0;
-        font-size: 0.82rem;
+        font-size: 0.88rem;
         line-height: 1.5;
-        color: var(--text-muted);
+        color: var(--text-secondary);
     }
 
     .mc-faq {
@@ -280,7 +280,7 @@
 
     .mc-together p {
         margin: 0;
-        color: var(--text-muted);
+        color: var(--text-secondary);
     }
 
     .mc-benefit ul,
@@ -296,7 +296,7 @@
     }
 
     .mc-benefit.is-no .mc-badge {
-        color: var(--text-muted);
+        color: var(--text-secondary);
     }
 
     @media (max-width: 599px) {
