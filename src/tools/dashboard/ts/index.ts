@@ -6,28 +6,62 @@ import { initWeather } from './weather';
 import { initTasks } from './tasks';
 import { initWater } from './water';
 import { initNews } from './news';
-import { initBackup } from './backup';
 import { initTooltips } from './tooltips';
 import { initInlineSpeedtest } from './speedtest';
 import { initDashboardLayout } from './layoutSettings';
+
+/** Loaded apart from the dashboard: only the backup dialog needs the full list of tools. */
+function loadBackupWhenNeeded(whenIdle: (task: () => void) => void): void {
+    let isReady = false;
+    let loading: Promise<void> | null = null;
+    const load = (): Promise<void> =>
+        (loading ??= import('./backup')
+            .then(m => {
+                m.initBackup();
+                isReady = true;
+            })
+            .catch(() => {
+                loading = null;
+            }));
+
+    for (const id of ['btn-export-data', 'btn-import-data']) {
+        const button = document.getElementById(id);
+        button?.addEventListener('click', () => {
+            // Once loaded, the dialog listens on these buttons itself
+            if (isReady) return;
+            void load().then(() => {
+                if (isReady) button.click();
+                else window.alert('The backup dialog could not be loaded. Check your connection and try again.');
+            });
+        });
+    }
+    whenIdle(() => void load());
+}
 
 export function initDashboard(): void {
     const view = document.getElementById('view-dashboard');
     if (view) initTooltips(view);
     const initUnitConverter = initClockAndConverter();
 
-    let reRenderCalendar: (() => void) | null = null;
+    let calendar: ReturnType<typeof initCalendar> | null = null;
     const refreshWater = initWater();
-    const taskHandlers = initTasks(() => {
-        if (reRenderCalendar) reRenderCalendar();
-    }, refreshWater);
+    const taskHandlers = initTasks(
+        () => {
+            calendar?.refresh();
+        },
+        () => {
+            refreshWater();
+            calendar?.rollOver();
+        }
+    );
 
     const intelHoliday = document.getElementById('intel-holiday-name');
     const intelNameday = document.getElementById('intel-nameday-text');
     const intelCountdown = document.getElementById('intel-countdown-badge');
 
-    reRenderCalendar = initCalendar((selectedDateStr, activeDeadlines) => {
-        taskHandlers.setDeadlineDate(selectedDateStr);
+    calendar = initCalendar((selectedDateStr, activeDeadlines, isNewChoice) => {
+        // A redraw must not replace a date typed into the deadline form
+        if (isNewChoice) taskHandlers.setDeadlineDate(selectedDateStr);
 
         const dateParts = selectedDateStr.split('-');
         const dayDate = new Date(Number(dateParts[0]), Number(dateParts[1]) - 1, Number(dateParts[2]));
@@ -85,5 +119,5 @@ export function initDashboard(): void {
         // Not deferred: a restored mobile session must unfold before the router restores the scroll position
         news: initNews
     });
-    whenIdle(initBackup);
+    loadBackupWhenNeeded(whenIdle);
 }

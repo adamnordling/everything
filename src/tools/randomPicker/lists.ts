@@ -1,4 +1,4 @@
-import { randInt, shuffle } from './rng';
+import { randInt, shuffle } from '../../core/rng';
 import { button, confetti, el, stepper, wait } from './ui';
 
 export function mountLists(host: HTMLElement): void {

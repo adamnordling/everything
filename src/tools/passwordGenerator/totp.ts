@@ -1,5 +1,4 @@
-import { copyText, req } from '../../core/dom';
-import { button, el } from '../randomPicker/ui';
+import { button, copyText, el, req } from '../../core/dom';
 import { asBuffer, base32ToBytes, bytesToBase32, randomBytes } from './codec';
 
 type Alg = 'SHA-1' | 'SHA-256' | 'SHA-512';

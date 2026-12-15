@@ -30,7 +30,8 @@ function inlineMainCssAndMinifyPlugin(): Plugin {
                     if (asset?.type === 'asset') {
                         const cssText =
                             typeof asset.source === 'string' ? asset.source : new TextDecoder().decode(asset.source);
-                        processed = processed.replace(fullTag, `<style>${cssText}</style>`);
+                        // A function, because $ in the CSS would otherwise be read as a replacement pattern
+                        processed = processed.replace(fullTag, () => `<style>${cssText}</style>`);
                         Reflect.deleteProperty(bundle, normalizedKey);
                     }
                 }
@@ -70,7 +71,7 @@ export default defineConfig({
         emptyOutDir: true,
         target: 'es2022',
         cssCodeSplit: true,
-        chunkSizeWarningLimit: 1600,
+        chunkSizeWarningLimit: 1000,
         rolldownOptions: {
             input: {
                 main: 'index.html',

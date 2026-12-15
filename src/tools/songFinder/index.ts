@@ -391,7 +391,7 @@ export function initSongFinder(view: HTMLElement): void {
                         if (recs.length) stoodIn.set(song.mbid, 'all');
                     }
                     if (!recs.length) {
-                        recs = await artistSongs(song).catch(() => []);
+                        recs = await artistSongs(song);
                         if (recs.length) stoodIn.set(song.mbid, 'artists');
                     }
                     cache.set(key, recs);

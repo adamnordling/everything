@@ -1,4 +1,5 @@
-import { decodeResponse, encodeQuery, toBase64Url, type DnsResponse } from './wire';
+import { bytesToBase64Url } from '../../core/bytes';
+import { decodeResponse, encodeQuery, type DnsResponse } from './wire';
 
 export interface Resolver {
     id: string;
@@ -117,7 +118,7 @@ function request(
     signal?: AbortSignal
 ): Promise<Response> {
     const timeout = AbortSignal.timeout(TIMEOUT_MS);
-    return fetch(`${resolver.url}?dns=${toBase64Url(encodeQuery(name, type))}`, {
+    return fetch(`${resolver.url}?dns=${bytesToBase64Url(encodeQuery(name, type))}`, {
         mode,
         cache: 'no-store',
         credentials: 'omit',

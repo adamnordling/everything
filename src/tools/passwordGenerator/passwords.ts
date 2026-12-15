@@ -1,6 +1,5 @@
-import { copyText, req } from '../../core/dom';
-import { button, el } from '../randomPicker/ui';
-import { randInt, shuffle } from '../randomPicker/rng';
+import { button, copyText, el, req } from '../../core/dom';
+import { randInt, shuffle } from '../../core/rng';
 import { bytesToHex, utf8Bytes } from './codec';
 import { WORDS } from './words';
 
@@ -132,7 +131,8 @@ export function crackTime(bits: number): string {
         if (v < size) return `${Math.round(v)} ${name}${Math.round(v) === 1 ? '' : 's'}`;
         v /= size;
     }
-    return v > 1e6 ? 'longer than the age of the universe' : `${Math.round(v)} centuries`;
+    // The universe is about 13.8 billion years old
+    return v > 1.38e8 ? 'longer than the age of the universe' : `${Math.round(v).toLocaleString('en-GB')} centuries`;
 }
 
 async function leakCount(pw: string): Promise<number> {
@@ -308,10 +308,12 @@ export function mountPasswords(host: HTMLElement): void {
     });
     req('#pg-chk-actions', host).appendChild(
         button('Check breach database', 'btn-action-pill highlight', () => {
-            if (!chk.value) return;
+            const checked = chk.value;
+            if (!checked) return;
             leak.replaceChildren(el('p', 'pg-hint', 'Checking…'));
-            leakCount(chk.value)
+            leakCount(checked)
                 .then(c => {
+                    if (chk.value !== checked) return;
                     leak.replaceChildren(
                         el(
                             'div',
@@ -323,6 +325,7 @@ export function mountPasswords(host: HTMLElement): void {
                     );
                 })
                 .catch(() => {
+                    if (chk.value !== checked) return;
                     leak.replaceChildren(
                         el('div', 'pg-finding pg-warn', 'Could not reach the breach service. Check your connection.')
                     );

@@ -4,6 +4,8 @@
 
 import { writeClipboard } from '../../../core/dom';
 import { readText } from '../../../core/storage';
+import { showCopyBadge } from './copyBadge';
+import { isDashboardVisible, onDashboardReturn } from './visible';
 
 export interface TimezoneOption {
     label: string;
@@ -36,6 +38,17 @@ export const TIMEZONES: TimezoneOption[] = [
         code: 'Auckland'
     }
 ];
+
+interface ClockFormatters {
+    time: Intl.DateTimeFormat;
+    day: Intl.DateTimeFormat;
+    date: Intl.DateTimeFormat;
+    hourMinute: Intl.DateTimeFormat;
+    /** Swedish dates are written YYYY-MM-DD, which is easy to take apart. */
+    iso: Intl.DateTimeFormat;
+}
+
+const DAY_MS = 86400000;
 
 const US_12H_ZONES = new Set(['America/Los_Angeles', 'America/Denver', 'America/Chicago', 'America/New_York']);
 
@@ -83,17 +96,9 @@ export function initClockAndConverter(): () => void {
     let targetUtcTimestamp: number = Date.now();
 
     let cachedFormatTz = '';
-    let clockFormatters: {
-        time: Intl.DateTimeFormat;
-        day: Intl.DateTimeFormat;
-        date: Intl.DateTimeFormat;
-    } | null = null;
+    let clockFormatters: ClockFormatters | null = null;
 
-    function getClockFormatters(): {
-        time: Intl.DateTimeFormat;
-        day: Intl.DateTimeFormat;
-        date: Intl.DateTimeFormat;
-    } {
+    function getClockFormatters(): ClockFormatters {
         if (clockFormatters && cachedFormatTz === activeTz) {
             return clockFormatters;
         }
@@ -106,10 +111,24 @@ export function initClockAndConverter(): () => void {
                 timeZone: activeTz
             }),
             day: new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: activeTz }),
-            date: new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: activeTz })
+            date: new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: activeTz }),
+            hourMinute: new Intl.DateTimeFormat('en-GB', {
+                hour: '2-digit',
+                minute: '2-digit',
+                timeZone: activeTz
+            }),
+            iso: new Intl.DateTimeFormat('sv-SE', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                timeZone: activeTz
+            })
         };
         return clockFormatters;
     }
+
+    /** The calendar day in the chosen zone, as midnight UTC so that days can be subtracted. */
+    const zonedDay = (d: Date): Date => new Date(`${getClockFormatters().iso.format(d)}T00:00:00Z`);
 
     function updateDateBadgeUI(): void {
         if (!dateDisplay) return;
@@ -150,27 +169,7 @@ export function initClockAndConverter(): () => void {
     epochBtn?.addEventListener('click', (): void => {
         const currentSec = String(Math.floor(Date.now() / 1000));
         void writeClipboard(currentSec).then(ok => {
-            if (!ok) return;
-
-            document.querySelectorAll('.inline-copy-badge').forEach(el => {
-                el.remove();
-            });
-            const rect = epochBtn.getBoundingClientRect();
-            const badge = document.createElement('div');
-            badge.className = 'inline-copy-badge';
-            badge.textContent = `✓ Copied Epoch: ${currentSec}`;
-            document.body.appendChild(badge);
-
-            const badgeRect = badge.getBoundingClientRect();
-            badge.style.top = `${Math.max(8, rect.top - badgeRect.height - 6)}px`;
-            badge.style.left = `${Math.max(8, rect.left + (rect.width - badgeRect.width) / 2)}px`;
-
-            setTimeout((): void => {
-                badge.classList.add('fade-out');
-                setTimeout((): void => {
-                    badge.remove();
-                }, 200);
-            }, 1200);
+            if (ok) showCopyBadge(epochBtn, `✓ Copied Epoch: ${currentSec}`);
         });
     });
 
@@ -225,19 +224,28 @@ export function initClockAndConverter(): () => void {
         return isDst ? `Ends in ${daysUntil}d (${dateStr})` : `Starts in ${daysUntil}d (${dateStr})`;
     }
 
+    /** Sun events as stored by the weather block; read again only when it has new ones. */
+    let sunTimes: Record<'sunrise' | 'sunriseNext' | 'sunset' | 'sunsetNext', string | null> | null = null;
+    const loadSunTimes = (): NonNullable<typeof sunTimes> =>
+        (sunTimes ??= {
+            sunrise: readText('everything:weather:sunrise:v1'),
+            sunriseNext: readText('everything:weather:sunrise-next:v1'),
+            sunset: readText('everything:weather:sunset:v1'),
+            sunsetNext: readText('everything:weather:sunset-next:v1')
+        });
+
     /** Shows the next occurrence of a sun event: today's if still ahead, otherwise tomorrow's. */
     function updateSunsetDisplay(): void {
         if (!sunsetVal || !sunriseVal) return;
         const now = new Date();
-        const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: activeTz });
-        const render = (target: HTMLElement, label: string, todayKey: string, nextKey: string): void => {
-            const today = readText(todayKey);
+        const fmt = getClockFormatters().hourMinute;
+        const times = loadSunTimes();
+        const render = (target: HTMLElement, label: string, today: string | null, next: string | null): void => {
             if (!today) {
                 target.textContent = 'Awaiting solar data...';
                 return;
             }
             const todayDate = new Date(today);
-            const next = readText(nextKey);
             const upcoming = todayDate > now ? todayDate : next ? new Date(next) : null;
             if (!upcoming || upcoming < now) {
                 target.textContent = `${label} was at ${fmt.format(todayDate)}`;
@@ -248,11 +256,14 @@ export function initClockAndConverter(): () => void {
             const m = Math.floor((diffMs % 3600000) / 60000);
             target.textContent = `${fmt.format(upcoming)} · in ${h}h ${m}m`;
         };
-        render(sunriseVal, 'Sunrise', 'everything:weather:sunrise:v1', 'everything:weather:sunrise-next:v1');
-        render(sunsetVal, 'Sunset', 'everything:weather:sunset:v1', 'everything:weather:sunset-next:v1');
+        render(sunriseVal, 'Sunrise', times.sunrise, times.sunriseNext);
+        render(sunsetVal, 'Sunset', times.sunset, times.sunsetNext);
     }
 
-    window.addEventListener('sunset-updated', updateSunsetDisplay);
+    window.addEventListener('sunset-updated', () => {
+        sunTimes = null;
+        updateSunsetDisplay();
+    });
 
     function updateDstDisplay(): void {
         if (dstVal) dstVal.textContent = calculateDstHorizon(activeTz);
@@ -260,6 +271,10 @@ export function initClockAndConverter(): () => void {
 
     if (tzSelect) {
         tzSelect.innerHTML = TIMEZONES.map(t => `<option value="${t.zone}">${t.label}</option>`).join('');
+        // The visitor's own zone, when it is not one of the listed ones
+        if (!TIMEZONES.some(t => t.zone === activeTz)) {
+            tzSelect.prepend(new Option(activeTz.replace(/_/g, ' '), activeTz));
+        }
         tzSelect.value = activeTz;
     }
 
@@ -280,7 +295,7 @@ export function initClockAndConverter(): () => void {
     });
 
     tzSaveBtn?.addEventListener('click', (): void => {
-        if (tzSelect) {
+        if (tzSelect?.value) {
             activeTz = tzSelect.value;
             if (activeTzDisplay) activeTzDisplay.textContent = activeTz;
             closeTzModal();
@@ -303,8 +318,9 @@ export function initClockAndConverter(): () => void {
         }, 250);
     }
 
-    function getISOWeek(d: Date): number {
-        const target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    /** `day` is a calendar day from zonedDay. */
+    function getISOWeek(day: Date): number {
+        const target = new Date(day);
         const dayNr = target.getUTCDay() || 7;
         target.setUTCDate(target.getUTCDate() + 4 - dayNr);
         const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
@@ -313,14 +329,15 @@ export function initClockAndConverter(): () => void {
 
     function tick(): void {
         const now = new Date();
-        const year = now.getFullYear();
+        const today = zonedDay(now);
+        const year = today.getUTCFullYear();
         const fmts = getClockFormatters();
 
         if (clockDisplay) clockDisplay.textContent = fmts.time.format(now);
 
         const fDay = fmts.day.format(now);
         const fDate = fmts.date.format(now);
-        const weekNum = getISOWeek(now);
+        const weekNum = getISOWeek(today);
 
         if (dateSubEl) {
             dateSubEl.textContent = `${fDay}, ${fDate} · Week ${weekNum}`;
@@ -338,11 +355,10 @@ export function initClockAndConverter(): () => void {
         const s = String(elapsed % 60).padStart(2, '0');
         if (sessionBadge) sessionBadge.textContent = `Session: ${h}:${m}:${s}`;
 
-        const startOfYear = new Date(year, 0, 1);
-        const dayOfYear = Math.floor((now.getTime() - startOfYear.getTime()) / 86400000) + 1;
+        const dayOfYear = (today.getTime() - Date.UTC(year, 0, 1)) / DAY_MS + 1;
         const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
         const totalDays = isLeap ? 366 : 365;
-        const qtr = Math.floor(now.getMonth() / 3) + 1;
+        const qtr = Math.floor(today.getUTCMonth() / 3) + 1;
         const pct = ((dayOfYear / totalDays) * 100).toFixed(1);
 
         if (yearStatsText) yearStatsText.textContent = `DAY ${dayOfYear}/${totalDays} · Q${qtr} · ${pct}%`;
@@ -350,7 +366,10 @@ export function initClockAndConverter(): () => void {
     }
 
     tick();
-    setInterval(tick, 1000);
+    setInterval(() => {
+        if (isDashboardVisible()) tick();
+    }, 1000);
+    onDashboardReturn(tick);
 
     function initUnitConverter(): void {
         if (!hourInput || !minInput || !formatBtn || !sourceSelect || !outputBadge) return;
@@ -616,26 +635,22 @@ export function initClockAndConverter(): () => void {
             const days = Math.floor(totalHours / 24);
             const remHours = totalHours % 24;
             const remMins = totalMinutes % 60;
+            // Dates in the chosen zone: 02:00 tonight is tomorrow, though only hours away
+            const dayDiff = Math.round((zonedDay(targetDate).getTime() - zonedDay(now).getTime()) / DAY_MS);
+            const daysText = `${days} ${days === 1 ? 'day' : 'days'}`;
+            const span = totalHours > 0 ? `${totalHours}h ${remMins}m` : `${remMins}m`;
 
             let relativeText: string;
             if (absDiff < 60000) {
                 relativeText = 'Right now';
             } else if (diffMs > 0) {
-                if (days >= 2) {
-                    relativeText = `in ${days} days and ${remHours}h ${remMins}m`;
-                } else if (days === 1) {
-                    relativeText = `Tomorrow · in ${remHours}h ${remMins}m`;
-                } else {
-                    relativeText = remHours > 0 ? `Today · in ${remHours}h ${remMins}m` : `Today · in ${remMins}m`;
-                }
+                if (dayDiff === 0) relativeText = `Today · in ${span}`;
+                else if (dayDiff === 1) relativeText = `Tomorrow · in ${span}`;
+                else relativeText = `in ${daysText} and ${remHours}h ${remMins}m`;
             } else {
-                if (days >= 2) {
-                    relativeText = `${days} days and ${remHours}h ago`;
-                } else if (days === 1) {
-                    relativeText = `Yesterday · ${remHours}h ${remMins}m ago`;
-                } else {
-                    relativeText = remHours > 0 ? `Today · ${remHours}h ago` : `Today · ${remMins}m ago`;
-                }
+                if (dayDiff === 0) relativeText = `Today · ${totalHours > 0 ? `${totalHours}h` : span} ago`;
+                else if (dayDiff === -1) relativeText = `Yesterday · ${span} ago`;
+                else relativeText = `${daysText} and ${remHours}h ago`;
             }
 
             outputBadge.innerHTML = `
@@ -659,7 +674,7 @@ export function initClockAndConverter(): () => void {
             minute: number,
             timeZone: string
         ): Date {
-            const guessUtc = new Date(Date.UTC(year, month - 1, day, hour, minute, 0));
+            const wall = Date.UTC(year, month - 1, day, hour, minute, 0);
             const dtf = new Intl.DateTimeFormat('en-US', {
                 timeZone,
                 year: 'numeric',
@@ -671,23 +686,28 @@ export function initClockAndConverter(): () => void {
                 hour12: false
             });
 
-            const parts = dtf.formatToParts(guessUtc);
-            const p: Record<string, number | undefined> = {};
-            for (const part of parts) {
-                if (part.type !== 'literal') p[part.type] = parseInt(part.value, 10);
-            }
-            if (p.hour === 24) p.hour = 0;
+            /** What to add to the zone's clock time at `instant` to get UTC. */
+            const offsetAt = (instant: number): number => {
+                const p: Record<string, number | undefined> = {};
+                for (const part of dtf.formatToParts(instant)) {
+                    if (part.type !== 'literal') p[part.type] = parseInt(part.value, 10);
+                }
+                if (p.hour === 24) p.hour = 0;
 
-            const wallClockAsUtc = Date.UTC(
-                p.year ?? year,
-                (p.month ?? month) - 1,
-                p.day ?? day,
-                p.hour ?? hour,
-                p.minute ?? minute,
-                p.second ?? 0
-            );
-            const offset = guessUtc.getTime() - wallClockAsUtc;
-            return new Date(guessUtc.getTime() + offset);
+                const wallClockAsUtc = Date.UTC(
+                    p.year ?? year,
+                    (p.month ?? month) - 1,
+                    p.day ?? day,
+                    p.hour ?? hour,
+                    p.minute ?? minute,
+                    p.second ?? 0
+                );
+                return instant - wallClockAsUtc;
+            };
+
+            // Twice: near a clock change, the first guess can land on the other side of it
+            const first = wall + offsetAt(wall);
+            return new Date(wall + offsetAt(first));
         }
 
         recalc = (): void => {

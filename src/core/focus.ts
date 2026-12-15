@@ -49,6 +49,8 @@ export function initOverlayFocus(): void {
             const overlay = openOverlay();
             if (!overlay) return;
             if (event.key === 'Escape') {
+                // Tells listeners further out that this key press has closed its dialog
+                event.preventDefault();
                 overlay.querySelector<HTMLElement>('[id*="close"]')?.click();
                 return;
             }

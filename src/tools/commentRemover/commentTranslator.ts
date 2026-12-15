@@ -193,14 +193,27 @@ function restoreCodeTokens(text: string, tokens: string[]): string {
     });
 }
 
+/** Splits by sentence, else by word, else (as in Chinese or Japanese) into fixed pieces. */
+function splitForRequest(text: string): { parts: string[]; glue: string } {
+    for (const gap of [/(?<=[.!?\n])\s+/, /\s+/]) {
+        const parts = text.split(gap).filter(Boolean);
+        if (parts.length > 1) return { parts, glue: ' ' };
+    }
+    const letters = Array.from(text);
+    const parts: string[] = [];
+    // A letter takes at most 4 bytes, so 100 always fit in one request
+    for (let i = 0; i < letters.length; i += 100) parts.push(letters.slice(i, i + 100).join(''));
+    return { parts, glue: '' };
+}
+
 async function translateViaMyMemory(text: string, sourceLang: string, targetLang: string): Promise<string> {
     const encodedLen = new TextEncoder().encode(text).length;
     if (encodedLen > 450) {
-        const parts = text.split(/(?<=[.!?\n])\s+/);
+        const { parts, glue } = splitForRequest(text);
         const translatedParts: string[] = [];
         let buffer = '';
         for (const part of parts) {
-            const candidate = buffer ? `${buffer} ${part}` : part;
+            const candidate = buffer ? `${buffer}${glue}${part}` : part;
             if (new TextEncoder().encode(candidate).length > 420 && buffer) {
                 translatedParts.push(await translateViaMyMemory(buffer, sourceLang, targetLang));
                 buffer = part;
@@ -211,13 +224,13 @@ async function translateViaMyMemory(text: string, sourceLang: string, targetLang
         if (buffer) {
             translatedParts.push(await translateViaMyMemory(buffer, sourceLang, targetLang));
         }
-        return translatedParts.join(' ');
+        return translatedParts.join(glue);
     }
 
     const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(
         `${sourceLang}|${targetLang}`
     )}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
     if (!res.ok) {
         throw new Error(`Translation API returned HTTP ${res.status}`);
     }

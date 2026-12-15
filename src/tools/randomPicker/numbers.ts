@@ -1,5 +1,5 @@
 import { copyText } from '../../core/dom';
-import { randRange, sample } from './rng';
+import { randRange, sample } from '../../core/rng';
 import { button, el } from './ui';
 
 interface Preset {

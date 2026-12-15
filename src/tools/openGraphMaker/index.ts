@@ -30,7 +30,7 @@ import {
     type OgSubtitleAlign,
     createDefaultOgState
 } from './types';
-import { sanitizeSvg, startsWithAscii } from '../imagePdfConverter/security';
+import { isSvgStart, sanitizeSvg, startsWithAscii } from '../../core/imageFile';
 
 const STORAGE_KEY = 'everything:open-graph-maker:v1';
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
@@ -107,7 +107,7 @@ async function validateAndNormalizeUpload(file: File): Promise<string> {
         .replace(/^\uFEFF/, '')
         .trimStart()
         .toLowerCase();
-    const isSvg = headText.startsWith('<svg') || headText.startsWith('<?xml') || headText.startsWith('<!--');
+    const isSvg = isSvgStart(headText);
 
     if (!isPng && !isJpeg && !isGif && !isBmp && !isIco && !isWebp && !isAvif && !isSvg) {
         throw new Error(`"${file.name}" is not a recognized safe image format.`);

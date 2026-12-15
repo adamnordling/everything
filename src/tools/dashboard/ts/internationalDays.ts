@@ -1,5 +1,7 @@
 // Days from outside the Swedish almanac: national days and international observances.
 
+import { monthDayKey } from '../../../core/dates';
+
 const FIXED: Record<string, string | undefined> = {
     '01-26': 'Australia Day · India’s Republic Day',
     '02-04': 'World Cancer Day',
@@ -105,7 +107,6 @@ function movable(d: Date): string[] {
 }
 
 export function internationalDays(d: Date): string[] {
-    const key = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const fixed = FIXED[key];
+    const fixed = FIXED[monthDayKey(d)];
     return [...(fixed ? [fixed] : []), ...movable(d)];
 }

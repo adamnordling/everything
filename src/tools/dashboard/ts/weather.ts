@@ -158,6 +158,8 @@ function loadLeafletOnDemand(): Promise<void> {
 
         script.onerror = (): void => {
             leafletLoadingPromise = null;
+            link.remove();
+            script.remove();
             reject(new Error('Failed to load Leaflet'));
         };
 
@@ -218,22 +220,27 @@ export function initWeather(): void {
 
     let leafletMap: LeafletMapInstance | null = null;
     let leafletMarker: LeafletMarkerInstance | null = null;
+    /** Counts place-name lookups, so a slow answer for an earlier click is dropped. */
+    let latestPlaceLookup = 0;
 
     function initLeafletMap(): void {
         const mapContainer = document.getElementById('real-weather-map');
         if (!mapContainer || leafletMap || typeof L === 'undefined') return;
+        mapContainer.textContent = '';
 
         leafletMap = L.map('real-weather-map', {
             center: [lat, lon],
             zoom: 5,
             minZoom: 2,
-            maxZoom: 18,
-            attributionControl: false
+            maxZoom: 18
         });
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
-            subdomains: ['a', 'b', 'c']
+            subdomains: ['a', 'b', 'c'],
+            // Required by OpenStreetMap for using its map
+            attribution:
+                '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
         }).addTo(leafletMap);
 
         leafletMarker = L.marker([lat, lon]).addTo(leafletMap);
@@ -249,11 +256,17 @@ export function initWeather(): void {
 
             if (nameInput) {
                 nameInput.value = 'Locating...';
+                const lookup = ++latestPlaceLookup;
                 fetch(
-                    `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${clickedLat}&longitude=${clickedLon}&localityLanguage=en`
+                    `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${clickedLat}&longitude=${clickedLon}&localityLanguage=en`,
+                    { signal: AbortSignal.timeout(8000) }
                 )
-                    .then(res => res.json())
+                    .then(res => {
+                        if (!res.ok) throw new Error();
+                        return res.json();
+                    })
                     .then((data: { city?: string; locality?: string; countryName?: string }) => {
+                        if (lookup !== latestPlaceLookup) return;
                         const place = data.city || data.locality || data.countryName || `${clickedLat}, ${clickedLon}`;
                         nameInput.value =
                             data.countryName && !place.includes(data.countryName)
@@ -261,6 +274,7 @@ export function initWeather(): void {
                                 : place;
                     })
                     .catch(() => {
+                        if (lookup !== latestPlaceLookup) return;
                         const latFormatted = clickedLat > 0 ? `${clickedLat}°N` : `${Math.abs(clickedLat)}°S`;
                         const lonFormatted = clickedLon > 0 ? `${clickedLon}°E` : `${Math.abs(clickedLon)}°W`;
                         nameInput.value = `${latFormatted}, ${lonFormatted}`;
@@ -271,20 +285,29 @@ export function initWeather(): void {
 
     openLocBtn?.addEventListener('click', () => {
         if (modalLoc) modalLoc.style.display = 'flex';
+        latestPlaceLookup++;
         if (latInput) latInput.value = String(lat);
         if (lonInput) lonInput.value = String(lon);
         if (nameInput) nameInput.value = locName;
 
-        void loadLeafletOnDemand().then(() => {
-            initLeafletMap();
-            if (leafletMap) {
-                leafletMap.invalidateSize();
-                leafletMap.setView([lat, lon], 5);
-            }
-            if (leafletMarker) {
-                leafletMarker.setLatLng([lat, lon]);
-            }
-        });
+        loadLeafletOnDemand()
+            .then(() => {
+                initLeafletMap();
+                if (leafletMap) {
+                    leafletMap.invalidateSize();
+                    leafletMap.setView([lat, lon], 5);
+                }
+                if (leafletMarker) {
+                    leafletMarker.setLatLng([lat, lon]);
+                }
+            })
+            .catch(() => {
+                const mapContainer = document.getElementById('real-weather-map');
+                if (mapContainer && !leafletMap) {
+                    mapContainer.textContent =
+                        'The map could not be loaded. Type the coordinates below, or open this again to retry.';
+                }
+            });
     });
 
     function closeWeatherModal(): void {

@@ -89,18 +89,26 @@ function loadSaved(): Saved {
     return saved;
 }
 
-const money = (value: number, currency: Money, compact = false): string =>
-    new Intl.NumberFormat('en-GB', {
-        style: 'currency',
-        currency,
-        ...(compact
-            ? { notation: 'compact', maximumFractionDigits: 2 }
-            : value >= 1000
-              ? { maximumFractionDigits: 0 }
-              : value >= 1
-                ? { maximumFractionDigits: 2 }
-                : { maximumSignificantDigits: 4 })
-    }).format(value);
+const SHAPES = {
+    compact: { notation: 'compact', maximumFractionDigits: 2 },
+    large: { maximumFractionDigits: 0 },
+    normal: { maximumFractionDigits: 2 },
+    small: { maximumSignificantDigits: 4 }
+} as const;
+
+/** Building a formatter is slow and the table needs hundreds of prices, so each kind is built once. */
+const formatters = new Map<string, Intl.NumberFormat>();
+
+const money = (value: number, currency: Money, compact = false): string => {
+    const shape = compact ? 'compact' : value >= 1000 ? 'large' : value >= 1 ? 'normal' : 'small';
+    const id = `${currency}:${shape}`;
+    let formatter = formatters.get(id);
+    if (!formatter) {
+        formatter = new Intl.NumberFormat('en-GB', { style: 'currency', currency, ...SHAPES[shape] });
+        formatters.set(id, formatter);
+    }
+    return formatter.format(value);
+};
 
 /** Arrow as well as colour, so up and down read without colour vision. */
 const change = (value: number): HTMLElement =>
@@ -154,6 +162,8 @@ export function initStockCryptoPrices(root: HTMLElement): void {
     const cache = new Map<string, Entry>(loadSnapshot().filter(([id]) => apiKey || !id.startsWith('stock:')));
     const pending = new Map<string, Promise<Entry>>();
     const failed = new Map<Kind, string>();
+    /** Goes up when the stock list or the key changes: answers asked for before that no longer apply. */
+    let stockVersion = 0;
     let sort: Sort = 'rank';
     let ascending = true;
     let onlyStarred = false;
@@ -185,7 +195,9 @@ export function initStockCryptoPrices(root: HTMLElement): void {
     const entry = (kind: Kind): Entry | undefined => cache.get(`${kind}:${saved.money}`);
 
     const forgetStocks = (): void => {
+        stockVersion++;
         for (const id of [...cache.keys()]) if (id.startsWith('stock:')) cache.delete(id);
+        for (const id of [...pending.keys()]) if (id.startsWith('stock:')) pending.delete(id);
         failed.delete('stock');
         saveSnapshot(cache);
     };
@@ -200,7 +212,8 @@ export function initStockCryptoPrices(root: HTMLElement): void {
         const running = pending.get(id);
         if (running) return running;
 
-        const request = (async (): Promise<Entry> => {
+        const version = stockVersion;
+        const request: Promise<Entry> = (async (): Promise<Entry> => {
             let next: Entry;
             if (kind === 'fx') {
                 next = { at: Date.now(), assets: await fetchRates(wanted) };
@@ -216,10 +229,13 @@ export function initStockCryptoPrices(root: HTMLElement): void {
                 ]);
                 next = { at: Date.now(), assets, open: isOpen };
             }
+            if (kind === 'stock' && version !== stockVersion) return next;
             cache.set(id, next);
             saveSnapshot(cache);
             return next;
-        })().finally(() => pending.delete(id));
+        })().finally(() => {
+            if (pending.get(id) === request) pending.delete(id);
+        });
 
         pending.set(id, request);
         return request;
@@ -234,18 +250,25 @@ export function initStockCryptoPrices(root: HTMLElement): void {
         return `No new ${what} prices: the free service has a limit, so try again in a minute.`;
     };
 
-    async function load(force = false): Promise<void> {
+    /** Draws at once unless `quiet`, then again for each kind whose prices or message changed. */
+    async function load(force = false, quiet = false): Promise<void> {
         const wanted = saved.money;
-        render();
+        const version = stockVersion;
+        if (!quiet) render();
         await Promise.all(
             kinds().map(async kind => {
+                const id = `${kind}:${wanted}`;
+                const [prices, message] = [cache.get(id), failed.get(kind)];
+                let next: string | undefined;
                 try {
                     await get(kind, wanted, force);
-                    failed.delete(kind);
                 } catch (error) {
-                    failed.set(kind, problem(kind, error));
+                    next = problem(kind, error);
                 }
-                render();
+                if (kind === 'stock' && version !== stockVersion) return;
+                if (next) failed.set(kind, next);
+                else failed.delete(kind);
+                if (cache.get(id) !== prices || next !== message) render();
             })
         );
     }
@@ -518,8 +541,11 @@ export function initStockCryptoPrices(root: HTMLElement): void {
     search.addEventListener('keydown', e => {
         const query = search.value.trim();
         if (e.key !== 'Enter' || saved.tab !== 'stocks' || !query) return;
+        // The search may have been edited, or a stock added, before the answer arrives
+        const outdated = (): boolean => saved.tab !== 'stocks' || search.value.trim() !== query;
         void searchStocks(query, apiKey)
             .then(results => {
+                if (outdated()) return;
                 found.replaceChildren(
                     ...(results.length
                         ? results.map(r =>
@@ -532,6 +558,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
                 found.hidden = false;
             })
             .catch((error: unknown) => {
+                if (outdated()) return;
                 status.textContent = problem('stock', error);
                 status.hidden = false;
             });
@@ -621,7 +648,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
 
     // Only while the page is on screen. Checked each minute; only prices past their age are fetched.
     window.setInterval(() => {
-        if (document.visibilityState === 'visible' && root.offsetParent) void load();
+        if (document.visibilityState === 'visible' && root.offsetParent) void load(false, true);
     }, 60_000);
 
     void load();

@@ -1,6 +1,5 @@
-import { copyText, req } from '../../core/dom';
-import { button, el } from '../randomPicker/ui';
-import { randInt } from '../randomPicker/rng';
+import { button, copyText, el, escapeHtml, req } from '../../core/dom';
+import { randInt } from '../../core/rng';
 import {
     base64ToBytes,
     base64UrlToBytes,
@@ -44,8 +43,6 @@ const fromAlphabet = (alphabet: string, n: number): string =>
 const FORMATS = ['Base64', 'Base64URL', 'Hex', 'URL', 'HTML'] as const;
 type Format = (typeof FORMATS)[number];
 
-const escapeHtml = (s: string): string =>
-    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const unescapeHtml = (s: string): string => new DOMParser().parseFromString(s, 'text/html').documentElement.textContent;
 
 function encode(format: Format, text: string): string {
@@ -59,7 +56,7 @@ function encode(format: Format, text: string): string {
         case 'URL':
             return encodeURIComponent(text);
         case 'HTML':
-            return escapeHtml(text);
+            return escapeHtml(text).replace(/'/g, '&#39;');
     }
 }
 

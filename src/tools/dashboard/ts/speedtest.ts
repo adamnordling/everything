@@ -49,6 +49,7 @@ export function initInlineSpeedtest(): void {
     if (!startBtn || !idleView || !activeView) return;
 
     let isTesting = false;
+    const CONNECT_TIMEOUT_MS = 8000;
 
     const setProgress = (pct: number, status: string, color?: string): void => {
         if (progressFill) {
@@ -131,9 +132,13 @@ export function initInlineSpeedtest(): void {
                 ws.binaryType = 'arraybuffer';
 
                 let dlStartTime = 0;
-                let testTimer: number | undefined;
+                let testTimer: number | undefined = window.setTimeout((): void => {
+                    ws.close();
+                    resolve();
+                }, CONNECT_TIMEOUT_MS);
 
                 ws.onopen = (): void => {
+                    clearTimeout(testTimer);
                     dlStartTime = performance.now();
                     testTimer = window.setTimeout((): void => {
                         try {
@@ -191,6 +196,8 @@ export function initInlineSpeedtest(): void {
                 };
             });
 
+            if (dlBytes === 0) throw new Error('No data received from the test server');
+
             // -------------------------------------------------------------
             // PHASE 3: UPLOAD THROUGHPUT & REVERSE PACKET PACE (65% -> 95%)
             // -------------------------------------------------------------
@@ -198,6 +205,7 @@ export function initInlineSpeedtest(): void {
 
             const uploadUrl = server.urls['wss:///ndt/v7/upload'];
             const ulDurationSec = 5; // 5-second upload saturation window
+            let ulBytesQueued = 0;
             let ulBytesSent = 0;
 
             await new Promise<void>((resolve): void => {
@@ -209,16 +217,23 @@ export function initInlineSpeedtest(): void {
 
                 let ulStartTime = 0;
                 let sendInterval: number | undefined;
-                let testTimer: number | undefined;
+                let testTimer: number | undefined = window.setTimeout((): void => {
+                    ws.close();
+                    resolve();
+                }, CONNECT_TIMEOUT_MS);
 
                 ws.onopen = (): void => {
+                    clearTimeout(testTimer);
                     ulStartTime = performance.now();
 
                     sendInterval = window.setInterval((): void => {
-                        while (ws.bufferedAmount < 512 * 1024) {
+                        // Once closing, send() no longer sends but still adds to bufferedAmount
+                        while (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 512 * 1024) {
                             ws.send(chunk);
-                            ulBytesSent += chunk.byteLength;
+                            ulBytesQueued += chunk.byteLength;
                         }
+                        // What still waits in the buffer has not been uploaded yet
+                        ulBytesSent = ulBytesQueued - ws.bufferedAmount;
 
                         const elapsedSec = (performance.now() - ulStartTime) / 1000;
                         if (elapsedSec > 0.25) {
@@ -257,9 +272,18 @@ export function initInlineSpeedtest(): void {
             // -------------------------------------------------------------
             // PHASE 4: FINAL RECONCILIATION & STABILIZATION (100%)
             // -------------------------------------------------------------
-            setProgress(100, `Benchmark complete · Node: ${serverCity}`, 'var(--accent-emerald)');
+            if (ulBytesSent > 0) {
+                setProgress(100, `Benchmark complete · Node: ${serverCity}`, 'var(--accent-emerald)');
+            } else {
+                setProgress(100, 'Download finished, but the upload test could not connect', 'var(--accent-amber)');
+            }
         } catch {
-            setProgress(100, 'Benchmark completed with local connection limits', 'var(--accent-amber)');
+            if (serverVal) serverVal.textContent = 'Unavailable';
+            setProgress(
+                100,
+                'Could not run the test: the server did not answer, or a blocker or network stopped it',
+                'var(--accent-amber)'
+            );
         } finally {
             isTesting = false;
         }

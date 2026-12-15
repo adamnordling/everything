@@ -304,6 +304,7 @@ export function initJobTracker(view: HTMLElement): void {
                 b.posted.localeCompare(a.posted)
             );
             feedMore = found.more;
+            if (found.missed) say('Some searches did not answer, so a few ads may be missing. Try again in a moment.');
             if (reset) feedSelected = feed[0]?.id ?? '';
         } catch (e) {
             if (mine !== run) return;

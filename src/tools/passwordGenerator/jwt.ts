@@ -1,5 +1,4 @@
-import { copyText, req } from '../../core/dom';
-import { button, el } from '../randomPicker/ui';
+import { button, copyText, el, req } from '../../core/dom';
 import {
     TIME_CLAIMS,
     analyze,

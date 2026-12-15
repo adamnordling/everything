@@ -1,4 +1,4 @@
-import { el } from '../randomPicker/ui';
+import { el } from '../../core/dom';
 import { READABLE, resolve } from './doh';
 import { RECORD_TYPES, normalizeHost, type DnsRecord, type RecordType } from './wire';
 

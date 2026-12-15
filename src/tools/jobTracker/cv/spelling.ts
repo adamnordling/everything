@@ -24,7 +24,8 @@ export async function checkSpelling(content: CvContent, lang: CvLang, doc: DocKi
 
     const response = await fetch('https://api.languagetool.org/v2/check', {
         method: 'POST',
-        body: new URLSearchParams({ text, language: lang === 'sv' ? 'sv' : 'en-US' })
+        body: new URLSearchParams({ text, language: lang === 'sv' ? 'sv' : 'en-US' }),
+        signal: AbortSignal.timeout(30_000)
     });
     if (!response.ok) throw new Error(`LanguageTool returned HTTP ${response.status}`);
     const { matches } = (await response.json()) as { matches: Match[] };

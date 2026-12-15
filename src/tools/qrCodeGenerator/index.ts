@@ -1,7 +1,6 @@
 import { readJson, writeJson } from '../../core/storage';
 import { req, loadImage, downloadBlob } from '../../core/dom';
-import { readDimensions } from '../faviconGenerator/export';
-import { validatePixelBounds } from '../imagePdfConverter/security';
+import { readDimensions, validatePixelBounds } from '../../core/imageFile';
 import { encodeQr, type Ecc, type QrMatrix } from './qrCode';
 import {
     EMPTY_FIELDS,

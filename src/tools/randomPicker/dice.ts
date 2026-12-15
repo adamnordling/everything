@@ -1,5 +1,5 @@
 import { buildPoly, type Poly, type PolyKind } from './polyhedra';
-import { randInt, randRange } from './rng';
+import { randInt, randRange } from '../../core/rng';
 import { button, el, stepper, wait } from './ui';
 
 const TYPES = [4, 6, 8, 10, 12, 20, 100] as const;

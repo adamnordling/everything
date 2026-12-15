@@ -1,4 +1,5 @@
-import { MAX_PDF_PAGES, sanitizeSvg, validatePixelBounds } from '../security';
+import { sanitizeSvg, validatePixelBounds } from '../../../core/imageFile';
+import { MAX_PDF_PAGES } from '../security';
 import type { MediaConversionSettings } from '../types';
 
 async function closePdfDoc(doc: unknown): Promise<void> {

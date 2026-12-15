@@ -3,7 +3,9 @@
 // =============================================================================
 
 import { writeClipboard } from '../../../core/dom';
+import { showCopyBadge } from './copyBadge';
 import { fillCard, renderDns } from './dns';
+import { isDashboardVisible, onDashboardReturn } from './visible';
 
 interface HighEntropyValues {
     platform?: string;
@@ -68,29 +70,6 @@ export function initSystemIntel(): void {
     const hudContainer = document.querySelector('.telemetry-vertical-hud');
 
     // 1. Scoped clipboard copy
-    function showCopyPopup(target: HTMLElement): void {
-        document.querySelectorAll('.inline-copy-badge').forEach(el => {
-            el.remove();
-        });
-
-        const rect = target.getBoundingClientRect();
-        const badge = document.createElement('div');
-        badge.className = 'inline-copy-badge';
-        badge.textContent = '✓ Copied!';
-        document.body.appendChild(badge);
-
-        const badgeRect = badge.getBoundingClientRect();
-        badge.style.top = `${Math.max(8, rect.top - badgeRect.height - 6)}px`;
-        badge.style.left = `${Math.max(8, rect.left + (rect.width - badgeRect.width) / 2)}px`;
-
-        setTimeout(() => {
-            badge.classList.add('fade-out');
-            setTimeout(() => {
-                badge.remove();
-            }, 200);
-        }, 1200);
-    }
-
     document.querySelectorAll('.telemetry-block .copyable').forEach(el => {
         if (el instanceof HTMLElement) el.title ||= 'Click to copy';
         el.addEventListener('click', () => {
@@ -98,7 +77,7 @@ export function initSystemIntel(): void {
             const cleanText = rawText.split('·')[0]?.trim() || rawText;
             if (cleanText && !cleanText.startsWith('---') && !cleanText.startsWith('Resolving')) {
                 void writeClipboard(cleanText).then(ok => {
-                    if (ok) showCopyPopup(el as HTMLElement);
+                    if (ok) showCopyBadge(el as HTMLElement);
                 });
             }
         });
@@ -218,7 +197,10 @@ export function initSystemIntel(): void {
     }
 
     // 7. Live ping
+    const PING_EVERY_MS = 30000;
+    let lastPingAt = 0;
     const pingPulse = async (): Promise<void> => {
+        lastPingAt = Date.now();
         if (!navigator.onLine) {
             if (pingText) pingText.textContent = 'Offline';
             if (pingDot) pingDot.className = 'live-ping-dot offline';
@@ -253,8 +235,11 @@ export function initSystemIntel(): void {
     window.addEventListener('online', () => void pingPulse());
     window.addEventListener('offline', () => void pingPulse());
     setInterval(() => {
-        if (document.visibilityState === 'visible') void pingPulse();
-    }, 30000);
+        if (isDashboardVisible()) void pingPulse();
+    }, PING_EVERY_MS);
+    onDashboardReturn(() => {
+        if (Date.now() - lastPingAt > PING_EVERY_MS) void pingPulse();
+    });
 
     // 8. IP, ISP & DNS: third-party lookups, so nothing is sent until the visitor asks
     const makeCopyable = (chip: HTMLElement, value: string): void => {
@@ -262,7 +247,7 @@ export function initSystemIntel(): void {
         chip.title = 'Click to copy';
         chip.addEventListener('click', () => {
             void writeClipboard(value).then(ok => {
-                if (ok) showCopyPopup(chip);
+                if (ok) showCopyBadge(chip);
             });
         });
     };
@@ -270,7 +255,7 @@ export function initSystemIntel(): void {
     const fetchNetworkInfo = async (): Promise<void> => {
         let ispName = '';
         try {
-            const res = await fetch('https://ipwho.is/');
+            const res = await fetch('https://ipwho.is/', { signal: AbortSignal.timeout(8000) });
             if (!res.ok) throw new Error();
             const data = (await res.json()) as {
                 success: boolean;
@@ -323,7 +308,7 @@ export function initSystemIntel(): void {
                 if (card) fillCard(card, 'Lookup blocked', 'An ad blocker or strict network stopped the check.');
             }
         }
-        if (dnsText && dnsCard) await renderDns(dnsText, dnsCard, ispName, showCopyPopup);
+        if (dnsText && dnsCard) await renderDns(dnsText, dnsCard, ispName, showCopyBadge);
     };
 
     const networkChips = [ipText, ispText, dnsText];
@@ -349,7 +334,12 @@ export function initSystemIntel(): void {
         void probeIPv6();
         void fetchNetworkInfo();
     };
-    for (const chip of networkChips) chip?.addEventListener('click', revealNetworkInfo);
+    for (const chip of networkChips) {
+        chip?.addEventListener('click', () => {
+            // A DNS chip that has its answer only copies; the other two retry a failed lookup
+            if (chip !== dnsText || chip.dataset['copy'] === undefined) revealNetworkInfo();
+        });
+    }
 
     // 9. Heap memory & OS detection
     const updateMemory = (): void => {
@@ -365,7 +355,10 @@ export function initSystemIntel(): void {
         }
     };
     updateMemory();
-    setInterval(updateMemory, 10000);
+    setInterval(() => {
+        if (isDashboardVisible()) updateMemory();
+    }, 10000);
+    onDashboardReturn(updateMemory);
 
     // Browsers reveal little: Linux distros only show up when the user agent names one
     const osFromUserAgent = (ua: string): string => {
@@ -449,7 +442,9 @@ export function initSystemIntel(): void {
         shieldTag.addEventListener('blur', () => hudContainer?.classList.remove('pulse-farbled'));
     };
 
+    let lastMeasuredAt = 0;
     const measureRefreshRate = (): void => {
+        lastMeasuredAt = Date.now();
         let frames = 0;
         let lastTime = performance.now();
         const deltas: number[] = [];
@@ -510,6 +505,8 @@ export function initSystemIntel(): void {
                     } else {
                         gpuText.textContent = 'Hardware Accelerated';
                     }
+                    // Browsers allow only a few contexts at a time
+                    gl.getExtension('WEBGL_lose_context')?.loseContext();
                 }
             } catch {
                 gpuText.textContent = 'Hardware Accelerated';
@@ -527,7 +524,10 @@ export function initSystemIntel(): void {
         });
 
         measureRefreshRate();
-        window.addEventListener('focus', measureRefreshRate);
+        // The window may have moved to another monitor, which does not need checking on every focus
+        window.addEventListener('focus', () => {
+            if (isDashboardVisible() && Date.now() - lastMeasuredAt > 3 * 60000) measureRefreshRate();
+        });
 
         if (cpuBenchText) {
             const t0 = performance.now();

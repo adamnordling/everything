@@ -1,3 +1,4 @@
+import { localDateKey } from '../../core/dates';
 import { readJson, writeJson } from '../../core/storage';
 import type { BrainTrainingState, ModuleId } from './types';
 
@@ -16,21 +17,31 @@ export const MODULE_ORDER: ModuleId[] = [
     'type-racer'
 ];
 
-export function getTodayDateKey(date = new Date()): string {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-}
-
 function getYesterdayDateKey(): string {
     const d = new Date();
     d.setDate(d.getDate() - 1);
-    return getTodayDateKey(d);
+    return localDateKey(d);
+}
+
+const freshDay = (date = localDateKey()): BrainTrainingState['today'] => ({
+    date,
+    completed: {},
+    externalDone: [],
+    circuitElapsedMs: 0,
+    circuitFinishedAt: null
+});
+
+/** Starts a new day's circuit when the page was left open past midnight. False when it is still the same day. */
+export function rollOverDay(state: BrainTrainingState): boolean {
+    const todayKey = localDateKey();
+    if (state.today.date === todayKey) return false;
+    state.today = freshDay(todayKey);
+    if (state.lastCompletedDate && state.lastCompletedDate !== getYesterdayDateKey()) state.streakDays = 0;
+    if (state.wordleDaily?.date !== todayKey) state.wordleDaily = null;
+    return true;
 }
 
 export function createDefaultState(): BrainTrainingState {
-    const today = getTodayDateKey();
     return {
         streakDays: 0,
         lastCompletedDate: null,
@@ -54,13 +65,7 @@ export function createDefaultState(): BrainTrainingState {
             logicLevel: 2,
             logicStats: {}
         },
-        today: {
-            date: today,
-            completed: {},
-            externalDone: [],
-            circuitElapsedMs: 0,
-            circuitFinishedAt: null
-        },
+        today: freshDay(),
         wordleDaily: null
     };
 }
@@ -78,7 +83,7 @@ function keep<T>(value: unknown, valid: (v: unknown) => v is T): Record<string, 
 const isTally = (v: unknown): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every(isNumber);
 
 export function loadBrainTrainingState(): BrainTrainingState {
-    const todayKey = getTodayDateKey();
+    const todayKey = localDateKey();
     const yesterdayKey = getYesterdayDateKey();
     const fallback = createDefaultState();
 

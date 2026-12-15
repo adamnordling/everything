@@ -100,7 +100,7 @@ export const TOOLS = [
         keywords:
             'remove strip delete comments code todo fixme extract translate diff minify clean javascript python css html',
         summary:
-            'Removes comments from code in many languages, or pulls out the TODOs, FIXMEs and doc comments instead. Can translate comments and shows a diff of every change. Nothing is uploaded.',
+            'Removes comments from code in many languages, or pulls out the TODOs, FIXMEs and doc comments instead. Can translate comments and shows a diff of every change. The code stays in your browser; only online translation sends the comments to MyMemory.',
         feature: 'remove, extract and translate code comments with a diff',
         icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line>'
     },

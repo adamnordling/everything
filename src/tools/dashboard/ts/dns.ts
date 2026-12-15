@@ -270,12 +270,16 @@ export async function renderDns(
           : 'Click the DNS label to copy the resolver address.';
     fillCard(card, title, blurb, rows, hint);
     if (copy) {
+        // Looked up again after a failed ISP lookup: one listener is enough, and it copies the latest
+        const isWired = chip.dataset['copy'] !== undefined;
         chip.dataset['copy'] = copy;
-        chip.addEventListener('click', () => {
-            void writeClipboard(copy).then(ok => {
-                if (ok) onCopy(chip);
+        if (!isWired) {
+            chip.addEventListener('click', () => {
+                void writeClipboard(chip.dataset['copy'] ?? '').then(ok => {
+                    if (ok) onCopy(chip);
+                });
             });
-        });
+        }
         chip.classList.add('copyable');
     }
 }

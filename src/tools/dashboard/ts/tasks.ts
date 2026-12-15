@@ -1,5 +1,7 @@
+import { localDateKey } from '../../../core/dates';
 import { copyText } from '../../../core/dom';
 import { readList, writeJson } from '../../../core/storage';
+import { isDashboardVisible, onDashboardReturn } from './visible';
 
 // =============================================================================
 // DEADLINES, TASKS & ROUTINE ENGINE
@@ -40,9 +42,8 @@ function generateId(): string {
     return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function getTodayKey(now = new Date()): string {
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-}
+/** Hand-written backups may leave ids out, and deleting goes by id: without one, all such items would go at once. */
+const withId = <T extends { id: string }>(item: T): T => (item.id ? item : { ...item, id: generateId() });
 
 function formatClockTime(epochMs: number): string {
     const d = new Date(epochMs);
@@ -271,13 +272,16 @@ export function initTasks(
     const dInsertCancelBtn = document.getElementById('deadline-insert-cancel-btn');
 
     // Stored data can come from an imported file, so entries missing what rendering needs are dropped
-    let deadlines = (readList('everything:deadlines:v1') as Deadline[]).filter(
-        d => typeof d.title === 'string' && typeof d.dueDate === 'string'
-    );
+    let deadlines = (readList('everything:deadlines:v1') as Deadline[])
+        .filter(d => typeof d.title === 'string' && typeof d.dueDate === 'string')
+        .map(withId);
 
     const persistDeadlines = (): void => {
         writeJson('everything:deadlines:v1', deadlines);
     };
+
+    const badgesNow = (): string => deadlines.map(d => JSON.stringify(getDeadlineBadgeInfo(d))).join();
+    let shownBadges = '';
 
     function renderDeadlines(): void {
         if (!dStream || !dEmpty) return;
@@ -292,6 +296,7 @@ export function initTasks(
 
         dEmpty.style.display = 'none';
         deadlines.sort((a, b) => getDeadlineTimestamp(a) - getDeadlineTimestamp(b));
+        shownBadges = badgesNow();
 
         deadlines.forEach(item => {
             const { text: badgeText, urgency } = getDeadlineBadgeInfo(item);
@@ -324,7 +329,7 @@ export function initTasks(
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
             delBtn.className = 'icon-action-btn btn-delete';
-            delBtn.setAttribute('aria-label', 'Delete deadline');
+            delBtn.setAttribute('aria-label', `Delete deadline: ${item.title}`);
             delBtn.innerHTML = SVG.delete;
 
             delBtn.addEventListener('click', (): void => {
@@ -407,7 +412,9 @@ export function initTasks(
     const tInput = document.getElementById('daily-task-input') as HTMLInputElement | null;
     const tStream = document.getElementById('daily-task-stream');
 
-    let dailyTasks = (readList('everything:tasks:v1') as DailyTask[]).filter(t => typeof t.title === 'string');
+    let dailyTasks = (readList('everything:tasks:v1') as DailyTask[])
+        .filter(t => typeof t.title === 'string')
+        .map(withId);
 
     function renderTasks(): void {
         if (!tStream) return;
@@ -429,6 +436,7 @@ export function initTasks(
             check.type = 'checkbox';
             check.className = 'task-check-custom';
             check.checked = task.isDone;
+            check.setAttribute('aria-label', task.title);
 
             const toggleTask = (): void => {
                 task.isDone = !task.isDone;
@@ -455,6 +463,7 @@ export function initTasks(
             del.type = 'button';
             del.className = 'icon-action-btn btn-delete';
             del.innerHTML = SVG.delete;
+            del.setAttribute('aria-label', `Delete task: ${task.title}`);
 
             del.addEventListener('click', (e: MouseEvent): void => {
                 e.stopPropagation();
@@ -506,7 +515,7 @@ export function initTasks(
 
     let habits = (readList(ROUTINE_KEY) as RoutineHabit[])
         .filter(h => typeof h.title === 'string')
-        .map(h => ({ ...h, history: { ...h.history } }));
+        .map(h => ({ ...withId(h), history: { ...h.history } }));
 
     const persistHabits = (): void => {
         writeJson(ROUTINE_KEY, habits);
@@ -514,6 +523,17 @@ export function initTasks(
     };
 
     let lastDragEndAt = 0;
+
+    /** Keyboard counterpart of dragging; focus follows the moved item. */
+    function moveHabit(from: number, to: number): void {
+        const moved = habits[from];
+        if (!moved || to < 0 || to >= habits.length) return;
+        habits.splice(from, 1);
+        habits.splice(to, 0, moved);
+        persistHabits();
+        renderHabits();
+        hStream?.querySelectorAll<HTMLElement>('.habit-drag-grip')[to]?.focus();
+    }
 
     function startRoutineDrag(e: PointerEvent, sourceIdx: number, card: HTMLElement): void {
         if (!hStream) return;
@@ -600,7 +620,7 @@ export function initTasks(
         }
 
         const now = new Date();
-        const todayKey = getTodayKey(now);
+        const todayKey = localDateKey(now);
 
         const timedEntries = habits
             .map(h => ({ id: h.id, title: h.title, ts: h.completedAt?.[todayKey] }))
@@ -631,8 +651,16 @@ export function initTasks(
 
             const grip = document.createElement('span');
             grip.className = 'habit-drag-grip';
-            grip.title = 'Drag to reorder';
+            grip.title = 'Drag to reorder, or use the arrow keys';
             grip.innerHTML = SVG.grip;
+            grip.tabIndex = 0;
+            grip.setAttribute('role', 'button');
+            grip.setAttribute('aria-label', `Move ${habit.title}: press arrow up or down`);
+            grip.addEventListener('keydown', (e: KeyboardEvent): void => {
+                if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                e.preventDefault();
+                moveHabit(index, index + (e.key === 'ArrowUp' ? -1 : 1));
+            });
             grip.addEventListener('pointerdown', (e: PointerEvent): void => {
                 startRoutineDrag(e, index, card);
             });
@@ -644,6 +672,7 @@ export function initTasks(
             check.type = 'checkbox';
             check.className = 'task-check-custom';
             check.checked = habit.history[todayKey] ?? false;
+            check.setAttribute('aria-label', habit.title);
 
             const setHabitChecked = (checked: boolean): void => {
                 habit.history[todayKey] = checked;
@@ -689,6 +718,7 @@ export function initTasks(
             editBtn.type = 'button';
             editBtn.className = 'icon-action-btn';
             editBtn.innerHTML = SVG.edit;
+            editBtn.setAttribute('aria-label', `Edit routine: ${habit.title}`);
             editBtn.addEventListener('click', (e: MouseEvent): void => {
                 e.stopPropagation();
                 const next = prompt('Edit routine title:', habit.title);
@@ -703,6 +733,7 @@ export function initTasks(
             delBtn.type = 'button';
             delBtn.className = 'icon-action-btn btn-delete';
             delBtn.innerHTML = SVG.delete;
+            delBtn.setAttribute('aria-label', `Delete routine: ${habit.title}`);
             delBtn.addEventListener('click', (e: MouseEvent): void => {
                 e.stopPropagation();
                 habits = habits.filter(h => h.id !== habit.id);
@@ -809,7 +840,7 @@ export function initTasks(
     });
 
     refreshRoutineBtn?.addEventListener('click', (): void => {
-        const todayKey = getTodayKey();
+        const todayKey = localDateKey();
         habits.forEach(habit => {
             habit.history[todayKey] = false;
             if (habit.completedAt) {
@@ -826,21 +857,20 @@ export function initTasks(
 
     renderHabits();
 
-    // Refresh live deadline countdowns every 60s + midnight reset at 00:00
-    let activeDateKey = getTodayKey();
+    // Live deadline countdowns + midnight reset at 00:00
+    let activeDateKey = localDateKey();
     const tickMinuteAndMidnight = (): void => {
-        const nowKey = getTodayKey();
+        const nowKey = localDateKey();
         if (nowKey !== activeDateKey) {
             activeDateKey = nowKey;
             renderHabits();
             if (onMidnightRollover) onMidnightRollover();
         }
-        renderDeadlines();
+        // Only on change: rebuilding the rows takes the keyboard focus away from them
+        if (isDashboardVisible() && badgesNow() !== shownBadges) renderDeadlines();
     };
     window.setInterval(tickMinuteAndMidnight, 30000);
-    document.addEventListener('visibilitychange', (): void => {
-        if (document.visibilityState === 'visible') tickMinuteAndMidnight();
-    });
+    onDashboardReturn(tickMinuteAndMidnight);
 
     return {
         setDeadlineDate(dateStr: string): void {

@@ -24,7 +24,9 @@ interface Row {
 async function allRows(url: string, filter: Record<string, string>): Promise<Row[]> {
     const query = new URLSearchParams({ ...filter, _limit: String(PAGE) });
     const page = async (offset: number): Promise<{ resultCount: number; results: Row[] }> => {
-        const res = await fetch(`${url}?${query.toString()}&_offset=${offset}`);
+        const res = await fetch(`${url}?${query.toString()}&_offset=${offset}`, {
+            signal: AbortSignal.timeout(20_000)
+        });
         if (!res.ok) throw new Error(String(res.status));
         return (await res.json()) as { resultCount: number; results: Row[] };
     };

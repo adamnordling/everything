@@ -39,14 +39,14 @@ export const PAGE = 25;
 export async function browse(
     queries: string[][],
     page: number
-): Promise<{ total: number; jobs: Job[]; more: boolean }> {
+): Promise<{ total: number; jobs: Job[]; more: boolean; missed: number }> {
     const ask = async (query: string): Promise<Rec> => {
         const [, filter = '', q = query] = /^#(\S+)\s*(.*)$/.exec(query) ?? [];
         const params = `limit=${String(PAGE)}&offset=${String(page * PAGE)}&q=${encodeURIComponent(q)}`;
         return obj(await getJson(`/search?${params}${filter ? `&${filter}` : ''}`));
     };
     // Each search lists looser wordings to fall back to, used only while the stricter one finds nothing
-    const answers = await Promise.all(
+    const settled = await Promise.allSettled(
         queries.map(async alternatives => {
             let data: Rec = {};
             for (const q of alternatives) {
@@ -56,6 +56,12 @@ export async function browse(
             return data;
         })
     );
+    // One failed search must not hide what the others found
+    const answers = settled.flatMap(s => (s.status === 'fulfilled' ? [s.value] : []));
+    const failure = settled.find(s => s.status === 'rejected');
+    if (failure && !answers.length) {
+        throw failure.reason instanceof Error ? failure.reason : new Error('Platsbanken did not answer.');
+    }
     const byId = new Map<string, Job>();
     let total = 0;
     let more = false;
@@ -68,7 +74,7 @@ export async function browse(
             byId.set(job.id, job);
         }
     }
-    return { total, jobs: [...byId.values()], more };
+    return { total, jobs: [...byId.values()], more, missed: settled.length - answers.length };
 }
 
 /** The ad's contacts, with union representatives left out of the one you would write to. */

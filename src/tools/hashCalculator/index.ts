@@ -30,8 +30,33 @@ function formatBytes(bytes: number): string {
     return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 }
 
+const ALGOS: Array<{ id: HashAlgoId; label: string }> = [
+    { id: 'sha256', label: 'SHA-256' },
+    { id: 'sha384', label: 'SHA-384' },
+    { id: 'sha512', label: 'SHA-512' },
+    { id: 'sha1', label: 'SHA-1' },
+    { id: 'md5', label: 'MD5' },
+    { id: 'crc32', label: 'CRC32' }
+];
+
+const digestRow = (label: string, value: string): string => `
+    <div class="hc-digest-row">
+        <span class="hc-digest-algo">${label}</span>
+        <span class="hc-digest-val">${escapeHtml(value)}</span>
+        <button type="button" class="btn-action-pill" data-hc-copy="${escapeHtml(value)}">Copy</button>
+    </div>
+`;
+
+const errorBanner = (err: unknown, fallback: string): string =>
+    `<div class="hc-error-banner" role="alert">${escapeHtml(err instanceof Error && err.message ? err.message : fallback)}</div>`;
+
 export function initHashCalculator(stage: HTMLElement): void {
     stage.innerHTML = template;
+
+    stage.addEventListener('click', e => {
+        const copyBtn = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-hc-copy]') : null;
+        if (copyBtn) copyText(copyBtn.getAttribute('data-hc-copy') ?? '', copyBtn);
+    });
 
     // Mode Switcher Tabs
     const modeTabs = stage.querySelectorAll<HTMLButtonElement>('[data-hc-mode]');
@@ -75,6 +100,9 @@ export function initHashCalculator(stage: HTMLElement): void {
     const batchCopyJsonBtn = document.getElementById('hc-batch-copy-json-btn');
 
     let activeEncoding: OutputEncoding = 'hex';
+    /** Typing starts a new run before the last one is done; only the newest may show its result. */
+    let textRun = 0;
+    let batchJson = '';
 
     fmtPills.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -89,6 +117,7 @@ export function initHashCalculator(stage: HTMLElement): void {
 
     async function computeTextHashes(): Promise<void> {
         if (!textInput || !textResults) return;
+        const run = ++textRun;
         const raw = textInput.value;
         const inEnc = (textInEnc?.value ?? 'utf8') as InputEncoding;
         const nlMode = (textNl?.value ?? 'preserve') as NewlineMode;
@@ -111,6 +140,7 @@ export function initHashCalculator(stage: HTMLElement): void {
                 for (const line of lines) {
                     const bytes = decodeInputBytes(line, 'utf8', 'preserve');
                     const d = await hashBytesAll(bytes);
+                    if (run !== textRun) return;
                     batchData.push({
                         line,
                         sha256: formatDigest(d.sha256, activeEncoding, 'sha256'),
@@ -118,6 +148,7 @@ export function initHashCalculator(stage: HTMLElement): void {
                     });
                 }
 
+                batchJson = JSON.stringify(batchData, null, 2);
                 if (batchOutput) {
                     batchOutput.value = batchData.map(b => `${b.sha256}  ${b.line}`).join('\n');
                 }
@@ -137,36 +168,13 @@ export function initHashCalculator(stage: HTMLElement): void {
             }
 
             const digests = await hashBytesAll(bytes);
-            const algos: Array<{ id: HashAlgoId; label: string }> = [
-                { id: 'sha256', label: 'SHA-256' },
-                { id: 'sha384', label: 'SHA-384' },
-                { id: 'sha512', label: 'SHA-512' },
-                { id: 'sha1', label: 'SHA-1' },
-                { id: 'md5', label: 'MD5' },
-                { id: 'crc32', label: 'CRC32' }
-            ];
+            if (run !== textRun) return;
 
-            textResults.innerHTML = algos
-                .map(algo => {
-                    const str = formatDigest(digests[algo.id], activeEncoding, algo.id);
-                    return `
-                        <div class="hc-digest-row">
-                            <span class="hc-digest-algo">${algo.label}</span>
-                            <span class="hc-digest-val">${escapeHtml(str)}</span>
-                            <button type="button" class="btn-action-pill" data-hc-copy="${escapeHtml(str)}">Copy</button>
-                        </div>
-                    `;
-                })
-                .join('');
-
-            textResults.querySelectorAll<HTMLButtonElement>('[data-hc-copy]').forEach(b => {
-                b.addEventListener('click', () => {
-                    const val = b.getAttribute('data-hc-copy') ?? '';
-                    copyText(val, b);
-                });
-            });
+            textResults.innerHTML = ALGOS.map(algo =>
+                digestRow(algo.label, formatDigest(digests[algo.id], activeEncoding, algo.id))
+            ).join('');
         } catch (err) {
-            if (textError) {
+            if (run === textRun && textError) {
                 textError.textContent = err instanceof Error ? err.message : 'Invalid input string';
                 textError.classList.remove('is-hidden');
             }
@@ -183,9 +191,7 @@ export function initHashCalculator(stage: HTMLElement): void {
     });
 
     batchCopyJsonBtn?.addEventListener('click', () => {
-        if (batchOutput) {
-            copyText(batchOutput.value, batchCopyJsonBtn);
-        }
+        copyText(batchJson, batchCopyJsonBtn);
     });
 
     // =========================================================================
@@ -286,35 +292,10 @@ export function initHashCalculator(stage: HTMLElement): void {
                 };
                 currentFileDigests = digests;
 
-                const algos: Array<{ id: HashAlgoId; label: string }> = [
-                    { id: 'sha256', label: 'SHA-256' },
-                    { id: 'sha384', label: 'SHA-384' },
-                    { id: 'sha512', label: 'SHA-512' },
-                    { id: 'sha1', label: 'SHA-1' },
-                    { id: 'md5', label: 'MD5' },
-                    { id: 'crc32', label: 'CRC32' }
-                ];
-
                 if (fileResults) {
-                    fileResults.innerHTML = algos
-                        .map(algo => {
-                            const hex = bytesToHex(digests[algo.id], false);
-                            return `
-                                <div class="hc-digest-row">
-                                    <span class="hc-digest-algo">${algo.label}</span>
-                                    <span class="hc-digest-val">${hex}</span>
-                                    <button type="button" class="btn-action-pill" data-hc-copy="${hex}">Copy</button>
-                                </div>
-                            `;
-                        })
-                        .join('');
-
-                    fileResults.querySelectorAll<HTMLButtonElement>('[data-hc-copy]').forEach(b => {
-                        b.addEventListener('click', () => {
-                            const val = b.getAttribute('data-hc-copy') ?? '';
-                            copyText(val, b);
-                        });
-                    });
+                    fileResults.innerHTML = ALGOS.map(algo =>
+                        digestRow(algo.label, bytesToHex(digests[algo.id], false))
+                    ).join('');
                 }
 
                 if (fileCliBox) {
@@ -474,25 +455,7 @@ export function initHashCalculator(stage: HTMLElement): void {
         const cspToken = `'sha256-${b64256}'`;
         const sriTag = `integrity="sha384-${b64384}" crossorigin="anonymous"`;
 
-        sriOutputBox.innerHTML = `
-            <div class="hc-digest-row">
-                <span class="hc-digest-algo">CSP HASH</span>
-                <span class="hc-digest-val">${cspToken}</span>
-                <button type="button" class="btn-action-pill" data-hc-copy="${escapeHtml(cspToken)}">Copy</button>
-            </div>
-            <div class="hc-digest-row">
-                <span class="hc-digest-algo">SRI ATTR</span>
-                <span class="hc-digest-val">${escapeHtml(sriTag)}</span>
-                <button type="button" class="btn-action-pill" data-hc-copy="${escapeHtml(sriTag)}">Copy</button>
-            </div>
-        `;
-
-        sriOutputBox.querySelectorAll<HTMLButtonElement>('[data-hc-copy]').forEach(b => {
-            b.addEventListener('click', () => {
-                const val = b.getAttribute('data-hc-copy') ?? '';
-                copyText(val, b);
-            });
-        });
+        sriOutputBox.innerHTML = digestRow('CSP HASH', cspToken) + digestRow('SRI ATTR', sriTag);
     }
 
     sriCodeInput?.addEventListener('input', () => void computeSriSnippet());
@@ -520,9 +483,11 @@ export function initHashCalculator(stage: HTMLElement): void {
     const pbkdf2Out = document.getElementById('hc-pbkdf2-out');
 
     let currentHmacHex = '';
+    let hmacRun = 0;
 
     async function runHmac(): Promise<void> {
         if (!hmacKey || !hmacMsg || !hmacResults) return;
+        const run = ++hmacRun;
         try {
             const rawKey = hmacKey.value;
             const keyEnc = (hmacKeyEnc?.value ?? 'utf8') as 'utf8' | 'hex';
@@ -531,33 +496,15 @@ export function initHashCalculator(stage: HTMLElement): void {
             const algo = (hmacAlgo?.value ?? 'SHA-256') as 'SHA-256' | 'SHA-384' | 'SHA-512' | 'SHA-1';
 
             const sig = await computeHmac(algo, keyBytes, msgBytes);
+            if (run !== hmacRun) return;
             currentHmacHex = bytesToHex(sig, false);
-            const b64 = bytesToBase64(sig);
-
-            hmacResults.innerHTML = `
-                <div class="hc-digest-row">
-                    <span class="hc-digest-algo">HEX</span>
-                    <span class="hc-digest-val">${currentHmacHex}</span>
-                    <button type="button" class="btn-action-pill" data-hc-copy="${currentHmacHex}">Copy</button>
-                </div>
-                <div class="hc-digest-row">
-                    <span class="hc-digest-algo">BASE64</span>
-                    <span class="hc-digest-val">${b64}</span>
-                    <button type="button" class="btn-action-pill" data-hc-copy="${b64}">Copy</button>
-                </div>
-            `;
-
-            hmacResults.querySelectorAll<HTMLButtonElement>('[data-hc-copy]').forEach(b => {
-                b.addEventListener('click', () => {
-                    const val = b.getAttribute('data-hc-copy') ?? '';
-                    copyText(val, b);
-                });
-            });
-
-            checkHmacVerify();
-        } catch {
+            hmacResults.innerHTML = digestRow('HEX', currentHmacHex) + digestRow('BASE64', bytesToBase64(sig));
+        } catch (err) {
+            if (run !== hmacRun) return;
             currentHmacHex = '';
+            hmacResults.innerHTML = errorBanner(err, 'Could not compute the HMAC.');
         }
+        checkHmacVerify();
     }
 
     function checkHmacVerify(): void {
@@ -596,28 +543,11 @@ export function initHashCalculator(stage: HTMLElement): void {
                 const algo = (pbkdf2Algo?.value ?? 'SHA-256') as 'SHA-256' | 'SHA-512';
 
                 const derived = await derivePbkdf2(algo, pw, salt, iter, 256);
-                const hex = bytesToHex(derived, false);
-                const b64 = bytesToBase64(derived);
-
-                pbkdf2Out.innerHTML = `
-                    <div class="hc-digest-row">
-                        <span class="hc-digest-algo">KEY (HEX)</span>
-                        <span class="hc-digest-val">${hex}</span>
-                        <button type="button" class="btn-action-pill" data-hc-copy="${hex}">Copy</button>
-                    </div>
-                    <div class="hc-digest-row">
-                        <span class="hc-digest-algo">KEY (B64)</span>
-                        <span class="hc-digest-val">${b64}</span>
-                        <button type="button" class="btn-action-pill" data-hc-copy="${b64}">Copy</button>
-                    </div>
-                `;
-
-                pbkdf2Out.querySelectorAll<HTMLButtonElement>('[data-hc-copy]').forEach(b => {
-                    b.addEventListener('click', () => {
-                        const val = b.getAttribute('data-hc-copy') ?? '';
-                        copyText(val, b);
-                    });
-                });
+                pbkdf2Out.innerHTML =
+                    digestRow('KEY (HEX)', bytesToHex(derived, false)) +
+                    digestRow('KEY (B64)', bytesToBase64(derived));
+            } catch (err) {
+                pbkdf2Out.innerHTML = errorBanner(err, 'Could not derive the key.');
             } finally {
                 pbkdf2RunBtn.textContent = 'Derive Key';
             }
@@ -667,25 +597,7 @@ export function initHashCalculator(stage: HTMLElement): void {
             { kind: 'uuid-v4', label: 'UUID v4' }
         ];
 
-        secretsList.innerHTML = kinds
-            .map(k => {
-                const token = generateSecretToken(k.kind);
-                return `
-                    <div class="hc-digest-row">
-                        <span class="hc-digest-algo">${k.label}</span>
-                        <span class="hc-digest-val">${token}</span>
-                        <button type="button" class="btn-action-pill" data-hc-copy="${token}">Copy</button>
-                    </div>
-                `;
-            })
-            .join('');
-
-        secretsList.querySelectorAll<HTMLButtonElement>('[data-hc-copy]').forEach(b => {
-            b.addEventListener('click', () => {
-                const val = b.getAttribute('data-hc-copy') ?? '';
-                copyText(val, b);
-            });
-        });
+        secretsList.innerHTML = kinds.map(k => digestRow(k.label, generateSecretToken(k.kind))).join('');
     }
 
     genSecretsBtn?.addEventListener('click', refreshSecrets);

@@ -8,3 +8,6 @@ export function bytesToBase64(bytes: Uint8Array): string {
     for (const x of bytes) bin += String.fromCharCode(x);
     return btoa(bin);
 }
+
+export const bytesToBase64Url = (bytes: Uint8Array): string =>
+    bytesToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

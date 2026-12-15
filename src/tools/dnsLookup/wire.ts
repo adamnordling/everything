@@ -99,12 +99,6 @@ export function encodeQuery(name: string, type: number): Uint8Array {
     return Uint8Array.from(out);
 }
 
-export function toBase64Url(bytes: Uint8Array): string {
-    let bin = '';
-    for (const b of bytes) bin += String.fromCharCode(b);
-    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
 const ascii = (dv: DataView, pos: number, len: number): string => {
     let s = '';
     for (let i = 0; i < len; i++) s += String.fromCharCode(dv.getUint8(pos + i));

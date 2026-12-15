@@ -1,5 +1,4 @@
-import { copyText, req } from '../../core/dom';
-import { button, el, wait } from '../randomPicker/ui';
+import { button, copyText, el, req, wait } from '../../core/dom';
 import { dnsTestScript } from '../windowsOptimization/dnsTest';
 import { command } from '../windowsOptimization/ui';
 import { RESOLVERS, ping, type Resolver } from './doh';

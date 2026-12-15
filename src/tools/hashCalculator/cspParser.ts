@@ -23,11 +23,10 @@ export interface CspHeadAnalysis {
     metaTagSnippet: string;
 }
 
+/** Import maps and speculation rules are not listed: the browser acts on them, so script-src applies. */
 const DATA_SCRIPT_TYPES = new Set([
     'application/ld+json',
     'application/json',
-    'importmap',
-    'speculationrules',
     'text/template',
     'text/html',
     'text/plain'
@@ -90,7 +89,7 @@ export async function analyzeHtmlHeadForCsp(
                 index: idx++,
                 kind: 'data-script',
                 label: `<script type="${typeAttr}"> (Data Block)`,
-                detail: 'Not executed by browser — CSP script-src does NOT require a hash for JSON-LD/importmap.',
+                detail: 'Not executed by browser — CSP script-src does NOT require a hash for JSON-LD and other data blocks.',
                 cspToken: null,
                 preview: rawContent.trim().slice(0, 120),
                 warning: null

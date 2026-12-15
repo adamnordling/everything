@@ -1,5 +1,4 @@
-import { copyText } from '../../core/dom';
-import { button, el } from '../randomPicker/ui';
+import { button, copyText, el } from '../../core/dom';
 import { READABLE, resolve, type Resolver } from './doh';
 import {
     RCODES,

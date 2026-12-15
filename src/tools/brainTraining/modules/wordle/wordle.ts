@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../../../core/dom';
 import { readJson, writeJson } from '../../../../core/storage';
-import { getTodayDateKey } from '../../storage';
+import { localDateKey } from '../../../../core/dates';
 import type { ModuleCallbacks, WordleDailyProgress } from '../../types';
 import { EN_ANSWERS, EN_VALID_SET, SV_ANSWERS, SV_VALID_SET, type WordleLang } from './wordleDictionary';
 import { getWordleGuideHtml } from './wordleGuide';
@@ -52,7 +52,7 @@ function evaluateGuess(guess: string, target: string): TileState[] {
 }
 
 function loadLangDailyMap(): Partial<Record<WordleLang, WordleDailyProgress>> {
-    const todayKey = getTodayDateKey();
+    const todayKey = localDateKey();
     const parsed = readJson(DAILY_BY_LANG_KEY);
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
     const obj = parsed as Record<string, unknown>;
@@ -97,7 +97,7 @@ export function mountWordle(
     let isKeyboardActive = false;
 
     const dailyMap = loadLangDailyMap();
-    let targetWord = pickDailyWord(getTodayDateKey(), lang);
+    let targetWord = pickDailyWord(localDateKey(), lang);
     let guesses: string[] = [];
     let currentGuess = '';
     let status: 'playing' | 'won' | 'lost' = 'playing';
@@ -288,7 +288,7 @@ export function mountWordle(
     }
 
     function loadDailyState(): void {
-        const todayKey = getTodayDateKey();
+        const todayKey = localDateKey();
         const saved = dailyMap[lang];
 
         if (saved && saved.date === todayKey) {
@@ -312,11 +312,21 @@ export function mountWordle(
         currentGuess = '';
     }
 
+    /** Left open past midnight: a word not started, or already finished, makes way for today's. */
+    function showTodaysWord(): void {
+        if (mode !== 'daily' || dailyMap[lang]?.date === localDateKey()) return;
+        if (guesses.length > 0 && status === 'playing') return;
+        showMessage('');
+        loadDailyState();
+        renderBoard();
+        syncSettingsUi();
+    }
+
     const playedWords = new Set<string>();
 
     function startUnlimitedGame(): void {
         const bank = lang === 'sv' ? SV_ANSWERS : EN_ANSWERS;
-        playedWords.add(targetWord).add(pickDailyWord(getTodayDateKey(), lang));
+        playedWords.add(targetWord).add(pickDailyWord(localDateKey(), lang));
         let pool = bank.filter(word => !playedWords.has(word));
         if (pool.length === 0) pool = bank.filter(word => word !== targetWord);
         targetWord = pool[Math.floor(Math.random() * pool.length)] as string;
@@ -430,7 +440,8 @@ export function mountWordle(
 
         if (mode === 'daily') {
             const dailyEntry: WordleDailyProgress = {
-                date: getTodayDateKey(),
+                // The day the word belongs to, which midnight may have passed
+                date: dailyMap[lang]?.date ?? localDateKey(),
                 target: targetWord,
                 guesses: [...guesses],
                 status
@@ -469,6 +480,7 @@ export function mountWordle(
     }
 
     function activateWordle(): void {
+        showTodaysWord();
         hasStartedBoard = true;
         if (!isKeyboardActive) {
             isKeyboardActive = true;

@@ -1,3 +1,4 @@
+import { localDateKey } from '../../../core/dates';
 import { readJson, writeJson } from '../../../core/storage';
 
 const WATER_STORAGE_KEY = 'everything:water:v1';
@@ -8,10 +9,6 @@ interface WaterState {
     date: string;
     goalMl: number;
     pours: number[];
-}
-
-export function getLocalDateKey(d = new Date()): string {
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function buildGlassSvg(fillPct: number, glassIdx: number, isGoalDone: boolean): string {
@@ -59,7 +56,7 @@ export function initWater(): () => void {
     const glassesGrid = document.getElementById('water-glasses-grid');
 
     const loadState = (): WaterState => {
-        const today = getLocalDateKey();
+        const today = localDateKey();
         const fallback: WaterState = { date: today, goalMl: 4000, pours: [] };
         const parsed = readJson(WATER_STORAGE_KEY);
         if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return fallback;
@@ -82,7 +79,7 @@ export function initWater(): () => void {
     };
 
     const syncMidnightReset = (): void => {
-        const today = getLocalDateKey();
+        const today = localDateKey();
         if (state.date !== today) {
             state.date = today;
             state.pours = [];

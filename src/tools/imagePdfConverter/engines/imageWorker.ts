@@ -1,5 +1,5 @@
 import type { MediaConversionSettings } from '../types';
-import { encodeIcoBinary, type IcoFrame } from './icoEncoder';
+import { encodeIcoBinary, type IcoFrame } from '../../../core/icoEncoder';
 
 export interface WorkerEncodeRequest {
     jobId: string;

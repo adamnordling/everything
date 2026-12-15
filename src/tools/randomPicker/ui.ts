@@ -1,15 +1,6 @@
-import { el } from '../../core/dom';
+import { button, el, wait } from '../../core/dom';
 
-export { el };
-
-export function button(label: string, className: string, onClick: () => void): HTMLButtonElement {
-    const b = el('button', className, label);
-    b.type = 'button';
-    b.addEventListener('click', onClick);
-    return b;
-}
-
-export const wait = (ms: number): Promise<void> => new Promise(resolve => window.setTimeout(resolve, ms));
+export { button, el, wait };
 
 export const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

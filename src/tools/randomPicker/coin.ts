@@ -1,4 +1,4 @@
-import { randInt } from './rng';
+import { randInt } from '../../core/rng';
 import { button, el, stepper, wait } from './ui';
 
 const face = (side: 'Heads' | 'Tails', art: string): string =>

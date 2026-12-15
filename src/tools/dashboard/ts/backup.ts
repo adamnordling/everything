@@ -1,4 +1,5 @@
-import { readJson, readRecord, readText, writeText } from '../../../core/storage';
+import { localDateKey } from '../../../core/dates';
+import { readList, readRecord, readText, writeText } from '../../../core/storage';
 import { downloadBlob } from '../../../core/dom';
 import { toolName } from '../../../core/tools';
 import type { RoutineHabit } from './tasks';
@@ -8,6 +9,8 @@ import type { RoutineHabit } from './tasks';
 
 // Well above what browser storage holds, so that every file Export writes can be read back
 const MAX_BACKUP_BYTES = 25 * 1024 * 1024;
+const CV_KEY = 'everything:cv:v1';
+const ROUTINES_KEY = 'everything:routines:v1';
 const ARRAY_KEYS = ['everything:deadlines:v1', 'everything:tasks:v1', 'everything:routines:v1'];
 
 interface BackupGroup {
@@ -90,7 +93,12 @@ const GROUPS: BackupGroup[] = [
         keys: ['everything:stock-crypto-prices:v1'],
         importOnly: ['everything:stock-crypto-prices:finnhub-key:v1']
     },
-    { label: toolName('money-check'), desc: 'Salary, municipality and costs', keys: ['everything:salary-budget:v1'] },
+    {
+        label: toolName('money-check'),
+        desc: 'Salary, municipality, costs and benefit answers (including health questions)',
+        keys: ['everything:salary-budget:v1', 'everything:salary-budget:benefits:v1']
+    },
+    { label: toolName('sports-esports'), desc: 'Chosen sport and league', keys: ['everything:sports-esports:v1'] },
     { label: toolName('open-graph-maker'), desc: 'Saved design settings', keys: ['everything:open-graph-maker:v1'] },
     {
         label: toolName('qr-code-generator'),
@@ -107,33 +115,41 @@ const GROUPS: BackupGroup[] = [
 
 type Mode = 'export' | 'import';
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+
 /** Fills in what a hand-written file leaves out: the rest of the CV, and the history of its routines. */
 function keepExisting(key: string, incoming: string): string {
-    if (key !== 'everything:cv:v1' && key !== 'everything:routines:v1') return incoming;
+    if (key !== CV_KEY && key !== ROUTINES_KEY) return incoming;
     let parsed: unknown;
     try {
         parsed = JSON.parse(incoming);
     } catch {
         return incoming;
     }
-    if (key === 'everything:cv:v1') {
+    if (key === CV_KEY) {
         const cv = readRecord(key);
-        const next = parsed as Record<string, unknown>;
+        const next = isRecord(parsed) ? parsed : {};
         // Field by field, so a file that leaves out the phone number does not clear it
-        const fields = { ...(cv['fields'] as object | undefined), ...(next['fields'] as object | undefined) };
+        const fields: Record<string, unknown> = {
+            ...(isRecord(cv['fields']) ? cv['fields'] : {}),
+            ...(isRecord(next['fields']) ? next['fields'] : {})
+        };
         const merged: Record<string, unknown> = { ...cv, ...next, fields };
         // Experience without a finished CV: the CV tab writes the missing skills and projects when it opens
+        const skills = fields['skills'];
         const gaps =
-            !(fields as { skills?: string }).skills?.trim() ||
+            typeof skills !== 'string' ||
+            !skills.trim() ||
             !Array.isArray(merged['projects']) ||
             !merged['projects'].length;
         if (Array.isArray(merged['bank']) && merged['bank'].length && gaps) merged['pendingBuild'] = true;
         return JSON.stringify(merged);
     }
-    const current = readJson(key);
-    const saved = (Array.isArray(current) ? current : []) as Partial<RoutineHabit>[];
+    const saved = readList(key) as Partial<RoutineHabit>[];
+    const incomingHabits = (Array.isArray(parsed) ? (parsed as unknown[]) : []).filter(isRecord);
     return JSON.stringify(
-        (parsed as Partial<RoutineHabit>[]).map(habit => {
+        (incomingHabits as Partial<RoutineHabit>[]).map(habit => {
             if (habit.history) return habit;
             const before = saved.find(h => h.title === habit.title);
             return { ...habit, history: before?.history ?? {}, completedAt: before?.completedAt ?? {} };
@@ -295,7 +311,8 @@ export function initBackup(): void {
         if (e.target === previewModal) closePreview();
     });
     window.addEventListener('keydown', e => {
-        if (e.key !== 'Escape') return;
+        // Already handled by core/focus, which closes the dialog on top
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
         if (previewModal.style.display === 'flex') closePreview();
         else if (modal.style.display === 'flex') close();
     });
@@ -349,9 +366,10 @@ export function initBackup(): void {
             // Hand-written files may hold real JSON where an export holds it as a string
             const val: unknown = typeof raw === 'object' && raw !== null ? JSON.stringify(raw) : raw;
             let usable = known.has(key) && typeof val === 'string';
-            if (usable && ARRAY_KEYS.includes(key)) {
+            if (usable && (key === CV_KEY || ARRAY_KEYS.includes(key))) {
                 try {
-                    usable = Array.isArray(JSON.parse(val as string));
+                    const content: unknown = JSON.parse(val as string);
+                    usable = key === CV_KEY ? isRecord(content) : Array.isArray(content);
                 } catch {
                     usable = false;
                 }
@@ -432,7 +450,7 @@ export function initBackup(): void {
         });
         downloadBlob(
             new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
-            `everything-backup-${new Date().toISOString().split('T')[0]}.json`
+            `everything-backup-${localDateKey()}.json`
         );
         close();
     });

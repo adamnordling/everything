@@ -1,4 +1,5 @@
 import template from './brainTrainingView.html?raw';
+import { localDateKey } from '../../core/dates';
 import { escapeHtml } from '../../core/dom';
 import { mountAimPrecision } from './modules/aimPrecision/aimPrecision';
 import { mountDualNBack } from './modules/dualNBack/dualNBack';
@@ -14,8 +15,8 @@ import { proGuideHtml } from './proGuides';
 import {
     MODULE_ORDER,
     formatDurationMs,
-    getTodayDateKey,
     loadBrainTrainingState,
+    rollOverDay,
     saveBrainTrainingState
 } from './storage';
 import type { BrainTrainingState, ModuleCallbacks, ModuleId } from './types';
@@ -393,10 +394,19 @@ export function initBrainTraining(stage: HTMLElement): void {
         });
     };
 
+    /** Left open past midnight: what is played from now on belongs to the new day. */
+    const checkNewDay = (): void => {
+        if (!rollOverDay(state)) return;
+        runCtrl.circuitAnchorMs = null;
+        persist();
+        syncHud();
+    };
+
     const callbacks: ModuleCallbacks = {
         getState: () => state,
         persist,
         onModuleStart: id => {
+            checkNewDay();
             setActiveHighlight(id);
             window.clearTimeout(runCtrl.advanceTimer);
             if (id !== 'zetamac') zmHandle?.stop();
@@ -416,6 +426,7 @@ export function initBrainTraining(stage: HTMLElement): void {
             syncHud();
         },
         onModuleComplete: (id, score, summary) => {
+            checkNewDay();
             state.today.completed[id] = {
                 score,
                 summary,
@@ -435,7 +446,7 @@ export function initBrainTraining(stage: HTMLElement): void {
                     state.fastestCircuitMs = state.today.circuitElapsedMs;
                 }
 
-                const todayKey = getTodayDateKey();
+                const todayKey = localDateKey();
                 if (state.lastCompletedDate !== todayKey) {
                     state.streakDays += 1;
                     state.lastCompletedDate = todayKey;
@@ -658,6 +669,7 @@ export function initBrainTraining(stage: HTMLElement): void {
 
     window.setInterval(() => {
         if (stage.style.display === 'none') return;
+        if (!isAnyGameRunning()) checkNewDay();
         if (runCtrl.circuitAnchorMs !== null && state.today.circuitFinishedAt === null && timerBadge) {
             const elapsed = Date.now() - runCtrl.circuitAnchorMs;
             state.today.circuitElapsedMs = elapsed;

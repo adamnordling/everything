@@ -1,8 +1,8 @@
+import { isSvgStart, startsWithAscii } from '../../core/imageFile';
+
 export const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50 MB per file
 export const MAX_BATCH_FILES = 40;
 export const MAX_BATCH_TOTAL_BYTES = 200 * 1024 * 1024; // 200 MB total batch
-export const MAX_DIMENSION_PX = 8192;
-export const MAX_TOTAL_PIXELS = 40_000_000; // 40 MP decompression-bomb cap
 export const MAX_PDF_PAGES = 50;
 
 const ALLOWED_EXTS = new Set(['png', 'jpg', 'jpeg', 'webp', 'avif', 'jxl', 'svg', 'ico', 'gif', 'bmp', 'pdf']);
@@ -13,20 +13,6 @@ export function sanitizeFilename(rawName: string): string {
     cleaned = cleaned.replace(/\.\./g, '').replace(/[^a-zA-Z0-9._-]/g, '_');
     cleaned = cleaned.replace(/^\.+/, '');
     return cleaned.length > 0 ? cleaned.slice(0, 140) : 'converted-file';
-}
-
-export function validatePixelBounds(width: number, height: number): void {
-    if (width <= 0 || height <= 0) {
-        throw new Error('Image has invalid zero dimensions');
-    }
-    if (width > MAX_DIMENSION_PX || height > MAX_DIMENSION_PX) {
-        throw new Error(`Dimension ${width}×${height} exceeds ${MAX_DIMENSION_PX}px safety limit`);
-    }
-    if (width * height > MAX_TOTAL_PIXELS) {
-        throw new Error(
-            `Image is ${((width * height) / 1_000_000).toFixed(1)} MP — exceeds 40 MP browser memory limit`
-        );
-    }
 }
 
 export function validateFileBasic(file: File): void {
@@ -42,14 +28,6 @@ export function validateFileBasic(file: File): void {
     if (!validMime && !ALLOWED_EXTS.has(ext)) {
         throw new Error(`Unsupported file type: "${file.name}"`);
     }
-}
-
-export function startsWithAscii(bytes: Uint8Array, offset: number, str: string): boolean {
-    if (bytes.byteLength < offset + str.length) return false;
-    for (let i = 0; i < str.length; i++) {
-        if (bytes[offset + i] !== str.charCodeAt(i)) return false;
-    }
-    return true;
 }
 
 export async function validateMagicBytes(file: File): Promise<void> {
@@ -81,47 +59,7 @@ export async function validateMagicBytes(file: File): Promise<void> {
         .replace(/^\uFEFF/, '')
         .trimStart()
         .toLowerCase();
-    if (headText.startsWith('<svg') || headText.startsWith('<?xml') || headText.startsWith('<!--')) {
-        return;
-    }
+    if (isSvgStart(headText)) return;
 
     throw new Error(`Security check failed: "${file.name}" header does not match an allowed image or PDF format`);
-}
-
-export function sanitizeSvg(rawSvg: string): string {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(rawSvg, 'image/svg+xml');
-    if (doc.querySelector('parsererror')) {
-        throw new Error('Malformed SVG XML rejected');
-    }
-
-    const blockedTags = new Set(['script', 'foreignobject', 'iframe', 'object', 'embed', 'audio', 'video']);
-    const allElements = Array.from(doc.querySelectorAll('*'));
-
-    for (const el of allElements) {
-        if (blockedTags.has(el.tagName.toLowerCase())) {
-            el.remove();
-            continue;
-        }
-
-        for (const attr of Array.from(el.attributes)) {
-            const name = attr.name.toLowerCase();
-            const val = attr.value.trim().toLowerCase();
-
-            if (name.startsWith('on')) {
-                el.removeAttribute(attr.name);
-                continue;
-            }
-
-            if (name === 'href' || name === 'xlink:href' || name === 'src') {
-                const isSafeLocalRef =
-                    val.startsWith('#') || val.startsWith('data:image/png') || val.startsWith('data:image/jpeg');
-                if (!isSafeLocalRef) {
-                    el.removeAttribute(attr.name);
-                }
-            }
-        }
-    }
-
-    return new XMLSerializer().serializeToString(doc.documentElement);
 }

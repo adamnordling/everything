@@ -1,4 +1,4 @@
-import { shuffle } from './rng';
+import { shuffle } from '../../core/rng';
 import { button, el, stepper } from './ui';
 
 const SUITS = ['♠', '♥', '♦', '♣'] as const;

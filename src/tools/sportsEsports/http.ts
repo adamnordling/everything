@@ -36,7 +36,7 @@ async function load(url: string): Promise<string> {
     const at = savedAt(hit);
     if (hit && at > forgottenAt && Date.now() - at < (SCORES.test(url) ? SCORES_MS : KEEP_MS)) return hit.text();
     try {
-        const res = await fetch(url);
+        const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
         if (!res.ok) throw new Error(String(res.status));
         const body = await res.text();
         // Some refusals arrive as a success holding an error, which must not be kept
@@ -64,6 +64,7 @@ export const forget = (): void => {
     forgottenAt = Date.now();
 };
 
+/** In UTC, which is how the sources date their matches. */
 export const day = (daysFromNow: number): string =>
     new Date(Date.now() + daysFromNow * 86_400_000).toISOString().slice(0, 10);
 

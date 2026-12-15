@@ -1,4 +1,4 @@
-import { randFloat, randInt, shuffle } from './rng';
+import { randFloat, randInt, shuffle } from '../../core/rng';
 import { button, confetti, el, reducedMotion } from './ui';
 
 const PRESETS: [string, string[]][] = [

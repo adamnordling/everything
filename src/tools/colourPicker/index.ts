@@ -1,6 +1,5 @@
 import { copyText, req, el, bindDropzone, bindFilePicker } from '../../core/dom';
-import { readDimensions } from '../faviconGenerator/export';
-import { validatePixelBounds } from '../imagePdfConverter/security';
+import { readDimensions, validatePixelBounds } from '../../core/imageFile';
 import {
     contrast,
     dominantColors,

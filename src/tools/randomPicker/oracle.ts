@@ -1,4 +1,4 @@
-import { randInt } from './rng';
+import { randInt } from '../../core/rng';
 import { button, el, wait } from './ui';
 
 const BALL = [

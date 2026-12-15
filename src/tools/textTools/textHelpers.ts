@@ -1,6 +1,6 @@
 /** Pure text helpers: statistics, case conversion, cleanup, lorem ipsum and line diff. */
 
-import { shuffle } from '../randomPicker/rng';
+import { shuffle } from '../../core/rng';
 
 const wordSeg = new Intl.Segmenter(undefined, { granularity: 'word' });
 const graphemeSeg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });

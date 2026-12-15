@@ -1,5 +1,5 @@
 import { readJson, writeJson } from './storage';
-import { $, req } from './dom';
+import { $, el, req } from './dom';
 import type { ToolId } from './tools';
 
 const sidebar = $('#app-sidebar');
@@ -173,6 +173,32 @@ export function openMobileDrawer(): void {
 }
 
 let hasShownView = false;
+/** The view on screen; `activeView` is already the next one while that one loads. */
+let shownView = 'dashboard';
+
+let loadErrorBar: HTMLElement | undefined;
+
+/** Offline, or the site was updated and the tool's old file is gone. Asks instead of reloading, which could lose typed text. */
+function showLoadError(view: string): void {
+    loadErrorBar?.remove();
+    const bar = el('div', 'load-error-bar');
+    bar.setAttribute('role', 'alert');
+    const button = (label: string, onClick: () => void): HTMLButtonElement => {
+        const node = el('button', 'btn-action-pill', label);
+        node.type = 'button';
+        node.addEventListener('click', onClick);
+        return node;
+    };
+    bar.append(
+        el('span', undefined, 'This tool could not be opened. Check your connection, or reload to get the newest version.'),
+        button('Try again', () => void switchView(view)),
+        button('Reload page', () => {
+            location.reload();
+        })
+    );
+    document.body.append(bar);
+    loadErrorBar = bar;
+}
 
 export async function switchView(targetView: string, restoreScroll = false, animate = true): Promise<void> {
     closeMobileDrawer();
@@ -187,9 +213,20 @@ export async function switchView(targetView: string, restoreScroll = false, anim
     activeView = safeView;
 
     // Loaded before anything changes, so the old view stays on screen until the new one is ready
-    const mount = await VIEWS.get(safeView)?.();
+    let mount: Mount | undefined;
+    try {
+        mount = await VIEWS.get(safeView)?.();
+    } catch (err) {
+        if (activeView !== safeView) return;
+        console.error(`Could not load "${safeView}":`, err);
+        activeView = shownView;
+        showLoadError(safeView);
+        return;
+    }
     // Another view was chosen while this one was loading
     if (activeView !== safeView) return;
+    shownView = safeView;
+    loadErrorBar?.remove();
 
     const targetTop = restoreScroll ? (navState.scrollY[safeView] ?? 0) : 0;
     document.querySelectorAll<HTMLAnchorElement>('.sidebar-nav .nav-item').forEach(btn => {
@@ -201,6 +238,7 @@ export async function switchView(targetView: string, restoreScroll = false, anim
     homeButton?.setAttribute('aria-label', mount ? 'Go to dashboard' : 'Dashboard settings');
 
     const panels = getPanels();
+    const dashboardWasHidden = panels['dashboard']?.style.display === 'none';
     Object.values(panels).forEach(panel => {
         panel.style.display = 'none';
     });
@@ -208,12 +246,22 @@ export async function switchView(targetView: string, restoreScroll = false, anim
     if (mount) {
         (panels[safeView] as HTMLElement).style.display = 'flex';
         if (!mounted.has(safeView)) {
-            mounted.add(safeView);
-            mount(panels[safeView] as HTMLElement);
+            const panel = panels[safeView] as HTMLElement;
+            try {
+                mount(panel);
+                mounted.add(safeView);
+            } catch (err) {
+                // Emptied, so that another try starts from scratch
+                panel.replaceChildren();
+                console.error(`"${safeView}" failed to start:`, err);
+                showLoadError(safeView);
+            }
         }
     } else {
         // Cleared, not set: the stylesheet decides (block, or a flex column on phones)
         (panels.dashboard as HTMLElement).style.display = '';
+        // Its clocks and polls pause while another tool is open
+        if (dashboardWasHidden) window.dispatchEvent(new Event('dashboard-shown'));
     }
 
     if (targetTop > 0 || cachedScrollY > 0) {
@@ -230,7 +278,8 @@ function preloadView(targetView: string): void {
     if (targetView === 'dashboard' || prefetchedViews.has(targetView)) return;
     prefetchedViews.add(targetView);
 
-    void VIEWS.get(targetView)?.();
+    // Opening the tool reports a failure; here it only has to be possible to try again
+    VIEWS.get(targetView)?.().catch(() => prefetchedViews.delete(targetView));
 }
 
 /** Puts keyboard users inside the view they just opened, not back at the top of the menu. */

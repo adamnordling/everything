@@ -153,6 +153,7 @@ export function initTimerStopwatch(stage: HTMLElement): void {
     let stopAlarm: (() => void) | null = null;
     let loop: number | undefined;
     let wakeLock: WakeLockSentinel | null = null;
+    let wakePending = false;
 
     // --- elements ---
     const tabs = stage.querySelectorAll<HTMLButtonElement>('#ts-tabs button');
@@ -410,8 +411,11 @@ export function initTimerStopwatch(stage: HTMLElement): void {
             i.disabled = lockPomo;
         });
         setText(todayEl, `Focus sessions today: ${run.today.count}`);
+        renderTitle(t);
+    };
 
-        // Tab title: soonest running countdown, else the running stopwatch.
+    /** Tab title: soonest running countdown, else the running stopwatch. */
+    const renderTitle = (t: number): void => {
         const live = [run.timer, run.pomo].filter(c => c.status === 'running').map(c => remainingOf(c, t));
         if (live.length) document.title = `${fmtCountdown(Math.min(...live))} · ${baseTitle}`;
         else if (run.sw.startAt !== null) document.title = `${fmtStopwatch(swElapsed(t)).slice(0, -3)} · ${baseTitle}`;
@@ -420,16 +424,22 @@ export function initTimerStopwatch(stage: HTMLElement): void {
 
     const syncWake = (): void => {
         const want = prefs.wake && anyRunning() && 'wakeLock' in navigator;
-        if (want && !wakeLock) {
+        if (want && !wakeLock && !wakePending) {
+            wakePending = true;
             navigator.wakeLock
                 .request('screen')
                 .then(lock => {
                     wakeLock = lock;
                     lock.addEventListener('release', () => {
-                        wakeLock = null;
+                        if (wakeLock === lock) wakeLock = null;
                     });
                 })
-                .catch(() => undefined);
+                .catch(() => undefined)
+                .finally(() => {
+                    wakePending = false;
+                    // It may have been paused or switched off while the browser answered
+                    if (wakeLock) syncWake();
+                });
         } else if (!want && wakeLock) {
             void wakeLock.release();
             wakeLock = null;
@@ -438,15 +448,20 @@ export function initTimerStopwatch(stage: HTMLElement): void {
 
     const tick = (): void => {
         const t = Date.now();
+        let finished = false;
         if (run.timer.status === 'running' && run.timer.endAt !== null && run.timer.endAt <= t) {
             finishTimer(true);
             save();
+            finished = true;
         }
         if (run.pomo.status === 'running' && run.pomo.endAt !== null && run.pomo.endAt <= t) {
             completePomo(true, true, t);
             save();
+            finished = true;
         }
-        render();
+        // Out of sight only the tab title counts down
+        if (finished || (stage.offsetParent !== null && !document.hidden)) render();
+        else renderTitle(t);
         if (!anyRunning()) {
             window.clearInterval(loop);
             loop = undefined;
@@ -705,6 +720,10 @@ export function initTimerStopwatch(stage: HTMLElement): void {
         }
     });
     window.addEventListener('pagehide', save);
+    // Runs before the first paint when the tool is opened again, so no old time flashes by
+    new ResizeObserver(() => {
+        if (stage.offsetParent !== null) render();
+    }).observe(stage);
 
     // --- boot: settle anything that finished while the page was closed ---
     const t0 = Date.now();

@@ -8,11 +8,13 @@ function safeUrl(url: string): string | null {
 }
 
 function inline(raw: string): string {
-    const codes: string[] = [];
-    let s = raw.replace(/`+([^`]+?)`+/g, (_m, code: string) => {
-        codes.push(`<code>${esc(code)}</code>`);
-        return `\uE000${codes.length - 1}\uE000`;
-    });
+    // Finished HTML is set aside, so that a * or _ in code or in an address is not read as emphasis
+    const kept: string[] = [];
+    const keep = (html: string): string => {
+        kept.push(html);
+        return `\uE000${kept.length - 1}\uE000`;
+    };
+    let s = raw.replace(/`+([^`]+?)`+/g, (_m, code: string) => keep(`<code>${esc(code)}</code>`));
     s = esc(s);
     s = s.replace(
         /!\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g,
@@ -20,10 +22,12 @@ function inline(raw: string): string {
     );
     s = s.replace(/\[([^\]]+)\]\(([^)\s]+)[^)]*\)/g, (_m, text: string, url: string) => {
         const safe = safeUrl(url.replace(/&amp;/g, '&'));
-        return safe ? `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer nofollow">${text}</a>` : text;
+        return safe
+            ? `${keep(`<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer nofollow">`)}${text}</a>`
+            : text;
     });
     s = s.replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g, (_m, url: string) => {
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer nofollow">${url}</a>`;
+        return keep(`<a href="${url}" target="_blank" rel="noopener noreferrer nofollow">${url}</a>`);
     });
     s = s
         .replace(
@@ -33,7 +37,7 @@ function inline(raw: string): string {
         .replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
         .replace(/(^|[^_\w])_([^_\s][^_]*)_(?!\w)/g, '$1<em>$2</em>')
         .replace(/~~([^~]+)~~/g, '<del>$1</del>');
-    return s.replace(/\uE000(\d+)\uE000/g, (_m, i: string) => codes[Number(i)] ?? '');
+    return s.replace(/\uE000(\d+)\uE000/g, (_m, i: string) => kept[Number(i)] ?? '');
 }
 
 const splitRow = (line: string): string[] =>

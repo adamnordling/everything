@@ -128,3 +128,12 @@ export function downloadBlob(blob: Blob, filename: string): void {
 
 /** Phones and small tablets, where the dashboard is one column. Keep in step with the media query in dashboard/css/grid.css. */
 export const COMPACT_LAYOUT = '(max-width: 899px)';
+
+export function button(label: string, className: string, onClick: () => void): HTMLButtonElement {
+    const b = el('button', className, label);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    return b;
+}
+
+export const wait = (ms: number): Promise<void> => new Promise(resolve => window.setTimeout(resolve, ms));
