@@ -1,5 +1,5 @@
 // =============================================================================
-// NEWS DATA: IN-MEMORY FEEDS AND THREADS, BACKGROUND PRELOAD, MOBILE SESSION CACHE
+// NEWS DATA: IN-MEMORY FEEDS AND THREADS, BACKGROUND PRELOAD, CACHE BETWEEN RELOADS
 // =============================================================================
 
 import { COMPACT_LAYOUT } from '../../../core/dom';
@@ -22,9 +22,10 @@ const threads = new Map<string, Thread>();
 const pendingPages = new Map<string, Promise<Feed>>();
 const pendingThreads = new Map<string, Promise<Thread>>();
 
-// Only phones keep a copy between reloads; desktop always starts from fresh data
+/** Phones return to the same spot after a reload, so they keep the list longer. */
 const mobileMedia = window.matchMedia(COMPACT_LAYOUT);
-const canPersist = (): boolean => mobileMedia.matches && 'caches' in window;
+const keepMs = (): number => (mobileMedia.matches ? SESSION_MS : 10 * 60 * 1000);
+const canPersist = (): boolean => 'caches' in window;
 
 let saveTimer: number | undefined;
 
@@ -41,7 +42,7 @@ function persist(): void {
     }, 1000);
 }
 
-/** Loads the saved session, dropping any feed older than the session length. */
+/** Loads what the last visit saved, dropping any feed that is too old. */
 export async function restoreCache(): Promise<void> {
     if (!canPersist()) return;
     try {
@@ -49,7 +50,7 @@ export async function restoreCache(): Promise<void> {
         if (!response) return;
         const saved = (await response.json()) as { feeds: [string, Feed][]; threads: [string, Thread][] };
         for (const [id, feed] of saved.feeds) {
-            if (Date.now() - feed.fetchedAt < SESSION_MS && !feeds.has(id)) feeds.set(id, feed);
+            if (Date.now() - feed.fetchedAt < keepMs() && !feeds.has(id)) feeds.set(id, feed);
         }
         for (const [key, thread] of saved.threads) {
             if (feeds.has(key.split(':')[0] as string)) threads.set(key, thread);
@@ -89,6 +90,15 @@ export function loadPage(source: Source): Promise<Feed> {
 export function getFeed(source: Source): Promise<Feed> {
     const feed = feeds.get(source.id);
     return feed ? Promise.resolve(feed) : loadPage(source);
+}
+
+/** Swaps a feed for today's headlines; the old one stays until the new one is here. */
+export async function renewFeed(source: Source): Promise<void> {
+    const stories = (await source.list(0)).filter(story => story.title);
+    if (stories.length === 0) throw new Error('Empty feed');
+    forget(source);
+    feeds.set(source.id, { stories, nextPage: 1, done: false, fetchedAt: Date.now() });
+    persist();
 }
 
 export function getThread(source: Source, story: Story): Promise<Thread> {

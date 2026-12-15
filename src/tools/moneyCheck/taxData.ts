@@ -5,6 +5,10 @@ const RATES = `${BASE}/c67b320b-ffee-4876-b073-dd9236cd2a99`;
 const TABLES = `${BASE}/88320397-5c32-4c16-ae79-d36d95b17b95`;
 /** The most rows the service hands out at once. */
 const PAGE = 500;
+/** Rates are set once a year, so answers are kept for a week. */
+const STORE = 'everything-tax-v1';
+const KEEP_MS = 7 * 86_400_000;
+const SAVED = 'x-saved';
 
 export interface Parish {
     name: string;
@@ -21,15 +25,38 @@ interface Row {
     [column: string]: string;
 }
 
+interface Answer {
+    resultCount: number;
+    results: Row[];
+}
+
+async function openStore(): Promise<Cache | undefined> {
+    try {
+        return await caches.open(STORE);
+    } catch {
+        // No storage, as in some private windows: everything is fetched anew
+        return undefined;
+    }
+}
+
+async function getAnswer(url: string): Promise<Answer> {
+    const store = await openStore();
+    const hit = await store?.match(url);
+    if (hit && Date.now() - Number(hit.headers.get(SAVED)) < KEEP_MS) return (await hit.json()) as Answer;
+    const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+    if (!res.ok) throw new Error(String(res.status));
+    const answer = (await res.json()) as Answer;
+    // Empty means not published yet, which must be asked again
+    if (answer.results.length) {
+        const copy = new Response(JSON.stringify(answer), { headers: { [SAVED]: String(Date.now()) } });
+        await store?.put(url, copy).catch(() => undefined);
+    }
+    return answer;
+}
+
 async function allRows(url: string, filter: Record<string, string>): Promise<Row[]> {
     const query = new URLSearchParams({ ...filter, _limit: String(PAGE) });
-    const page = async (offset: number): Promise<{ resultCount: number; results: Row[] }> => {
-        const res = await fetch(`${url}?${query.toString()}&_offset=${offset}`, {
-            signal: AbortSignal.timeout(20_000)
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        return (await res.json()) as { resultCount: number; results: Row[] };
-    };
+    const page = (offset: number): Promise<Answer> => getAnswer(`${url}?${query.toString()}&_offset=${offset}`);
     const first = await page(0);
     const offsets = [];
     for (let offset = PAGE; offset < first.resultCount; offset += PAGE) offsets.push(offset);

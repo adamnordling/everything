@@ -14,9 +14,11 @@ import {
     loadPage,
     peekFeed,
     preload,
+    renewFeed,
     restoreCache,
     type Feed
 } from './newsStore';
+import { isDashboardVisible, onDashboardReturn } from './visible';
 
 const TAB_KEY = 'everything:news:tab:v1';
 const SESSION_KEY = 'everything:news:session:v1';
@@ -25,6 +27,8 @@ const READ_LIMIT = 500;
 const FOLDED_KEY = 'everything:news:folded:v1';
 const FOLDED_LIMIT = 2000;
 const COMMENT_PAGE = 10;
+/** Headlines older than this are swapped for new ones, unless someone is reading. */
+const RENEW_MS = 30 * 60 * 1000;
 const MAX_INDENT = 4;
 
 /** Where a phone user left off, so a reload returns to the same spot. */
@@ -394,6 +398,23 @@ export function initNews(): void {
         forget(active);
         void show(active);
     });
+
+    let renewedAt = 0;
+    const renewIfOld = (): void => {
+        const source = active;
+        const feed = source && peekFeed(source);
+        const isReading = (): boolean => list.scrollTop > 0 || list.querySelector('.news-item.is-open') !== null;
+        if (!source || !feed || !isDashboardVisible() || isReading() || isLoadingPage(source)) return;
+        if (Date.now() - Math.max(feed.fetchedAt, renewedAt) < RENEW_MS) return;
+        renewedAt = Date.now();
+        renewFeed(source)
+            .then(() => {
+                if (active === source && !isReading()) void show(source);
+            })
+            .catch(() => undefined);
+    };
+    window.setInterval(renewIfOld, 60000);
+    onDashboardReturn(renewIfOld);
 
     // Remember the spot after taps and scrolling, and when the page is hidden or reloaded
     const saveSoon = debounce(saveSession, 300);

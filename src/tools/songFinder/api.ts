@@ -1,5 +1,6 @@
 // Public, key-free sources: ListenBrainz labs (matching and "listeners also play"), plus the oEmbed
 // endpoints Spotify and YouTube publish for links.
+import { remember } from '../../core/remember';
 import type { Query } from './parse';
 
 const LABS = 'https://labs.api.listenbrainz.org';
@@ -36,11 +37,12 @@ export interface Recommendation extends Candidate {
     art: string;
 }
 
-async function getJson(url: string): Promise<unknown> {
+/** Songs and what is played beside them do not change within a visit. */
+const getJson = remember(60 * 60_000, async (url): Promise<unknown> => {
     const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new Error(`Request failed (${String(res.status)})`);
     return res.json();
-}
+});
 
 const rows = (data: unknown): Array<Record<string, unknown>> =>
     Array.isArray(data) ? data.filter((r): r is Record<string, unknown> => typeof r === 'object' && r !== null) : [];

@@ -13,7 +13,7 @@ import {
     type Table
 } from './data';
 import { fillLogos } from './more';
-import { SCORES_MS } from './http';
+import { SCORES_LATE_MS, SCORES_MS, setUpdating, whenUpdated } from './http';
 import './sportsEsports.css';
 import template from './sportsEsportsView.html?raw';
 import { WATCH } from './watch';
@@ -296,7 +296,8 @@ export function initSportsEsports(view: HTMLElement): void {
         return league;
     }
 
-    function draw(league: League): void {
+    /** `stay` keeps the match lists where they were scrolled to, for a redraw nobody asked for. */
+    function draw(league: League, stay = false): void {
         const shown = games.filter(g => !team || g.home.name === team || g.away.name === team);
         const coming = shown.filter(g => g.state !== 'post').sort((a, b) => +a.at - +b.at);
         const done = shown.filter(g => g.state === 'post').sort((a, b) => +b.at - +a.at);
@@ -354,12 +355,15 @@ export function initSportsEsports(view: HTMLElement): void {
             );
         // Picking a team redraws, which must not throw the tables back to their top
         const scrolled = new Map(
-            [...out.querySelectorAll('.spe-rows')].map(box => [box.getAttribute('aria-label'), box.scrollTop])
+            [...out.querySelectorAll(stay ? '.spe-scroll' : '.spe-rows')].map(box => [
+                box.getAttribute('aria-label'),
+                box.scrollTop
+            ])
         );
         out.replaceChildren(about, bar, boards, stages, windows);
         // Only a box that is on the page knows its height and whether it overflows
         out.querySelectorAll<HTMLElement>('.spe-scroll').forEach(box => {
-            if (box.matches('.spe-rows')) box.scrollTop = scrolled.get(box.getAttribute('aria-label')) ?? 0;
+            box.scrollTop = scrolled.get(box.getAttribute('aria-label')) ?? 0;
             fade(box);
         });
     }
@@ -380,7 +384,9 @@ export function initSportsEsports(view: HTMLElement): void {
                 return;
             }
             const began = Date.now();
+            setUpdating(false);
             await Promise.allSettled([fetchGames(league), fetchStandings(league)]);
+            setUpdating(true);
             // Saved answers come at once and cost the services nothing
             if (Date.now() - began > 200) await new Promise(resolve => setTimeout(resolve, PRELOAD_GAP_MS));
         }
@@ -389,6 +395,8 @@ export function initSportsEsports(view: HTMLElement): void {
     /** `quiet` refreshes what is on screen without blanking it. */
     async function load(quiet = false): Promise<void> {
         const mine = ++turn;
+        loadedAt = Date.now();
+        setUpdating(true);
         const league = renderMenus();
         if (!quiet) {
             team = '';
@@ -401,7 +409,7 @@ export function initSportsEsports(view: HTMLElement): void {
 
         // Whichever of the two arrives first is shown without waiting for the other
         const show = (): void => {
-            if (mine === turn) draw(league);
+            if (mine === turn) draw(league, true);
         };
         const [matches, table] = await Promise.allSettled([
             fetchGames(league).then(found => {
@@ -430,13 +438,19 @@ export function initSportsEsports(view: HTMLElement): void {
         if (found) show();
     }
 
-    // A match on screen is followed while the tool stays open
-    setInterval(() => {
+    const isOnScreen = (): boolean => !document.hidden && view.offsetParent !== null;
+    /** A match being played is followed while the tool stays open; other pages are looked over less often. */
+    const follow = (): void => {
         const live = games.some(g => g.state === 'in' || (g.state === 'pre' && g.at.getTime() <= Date.now()));
-        // A minute past the cache's age, so that the answer is really asked for again
-        const stale = Date.now() - loadedAt > SCORES_MS + 60_000;
-        if (live && stale && !document.hidden && view.offsetParent) void load(true);
-    }, 60_000);
+        if (isOnScreen() && Date.now() - loadedAt > (live ? SCORES_MS : SCORES_LATE_MS)) void load(true);
+    };
+    setInterval(follow, 60_000);
+    document.addEventListener('visibilitychange', follow);
+    whenUpdated(() => {
+        if (isOnScreen()) void load(true);
+        // Redrawn as soon as someone looks again
+        else loadedAt = 0;
+    });
 
     view.querySelectorAll<HTMLButtonElement>('#spe-section button').forEach(b => {
         b.addEventListener('click', () => {

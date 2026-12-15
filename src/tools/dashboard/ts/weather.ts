@@ -1,4 +1,5 @@
-import { readText, writeText } from '../../../core/storage';
+import { readRecord, readText, writeJson, writeText } from '../../../core/storage';
+import { isDashboardVisible, onDashboardReturn } from './visible';
 
 // =============================================================================
 // WEATHER SUITE WITH ACCURATE WMO CONDITIONS, DAY/NIGHT ICONS & WORLD MAP
@@ -347,8 +348,39 @@ export function initWeather(): void {
         }
     });
 
+    /** The service updates its figures every 15 minutes. */
+    const FORECAST_MS = 15 * 60000;
+    const FORECAST_KEY = 'everything:weather:forecast:v1';
     let latestRequest = 0;
     let lastLoadedAt = 0;
+
+    interface WxResponse {
+        utc_offset_seconds: number;
+        current: {
+            time?: string;
+            temperature_2m: number;
+            relative_humidity_2m: number;
+            weather_code: number;
+            wind_speed_10m: number;
+            pressure_msl?: number;
+            is_day?: number;
+        };
+        daily: {
+            time: string[];
+            weather_code: number[];
+            temperature_2m_max: number[];
+            temperature_2m_min: number[];
+            uv_index_max: number[];
+            sunrise: string[];
+            sunset: string[];
+        };
+        hourly: {
+            time: string[];
+            temperature_2m: number[];
+            weather_code: number[];
+            is_day?: number[];
+        };
+    }
 
     async function fetchForecast(): Promise<void> {
         const request = ++latestRequest;
@@ -359,135 +391,12 @@ export function initWeather(): void {
             );
             if (!res.ok) throw new Error();
 
-            interface WxResponse {
-                utc_offset_seconds: number;
-                current: {
-                    time?: string;
-                    temperature_2m: number;
-                    relative_humidity_2m: number;
-                    weather_code: number;
-                    wind_speed_10m: number;
-                    pressure_msl?: number;
-                    is_day?: number;
-                };
-                daily: {
-                    time: string[];
-                    weather_code: number[];
-                    temperature_2m_max: number[];
-                    temperature_2m_min: number[];
-                    uv_index_max: number[];
-                    sunrise: string[];
-                    sunset: string[];
-                };
-                hourly: {
-                    time: string[];
-                    temperature_2m: number[];
-                    weather_code: number[];
-                    is_day?: number[];
-                };
-            }
-
             const data = (await res.json()) as WxResponse;
             // A slower answer for a previous location must not overwrite a newer one
             if (request !== latestRequest) return;
             lastLoadedAt = Date.now();
-
-            // The API answers in the location's own clock time; store real instants instead
-            const toInstant = (local: string): string =>
-                new Date(Date.parse(`${local}Z`) - data.utc_offset_seconds * 1000).toISOString();
-            const sunrises = data.daily.sunrise.map(toInstant);
-            const sunsets = data.daily.sunset.map(toInstant);
-
-            if (sunsets[0]) {
-                writeText('everything:weather:sunset:v1', sunsets[0]);
-                if (sunrises[0]) writeText('everything:weather:sunrise:v1', sunrises[0]);
-                if (sunrises[1]) writeText('everything:weather:sunrise-next:v1', sunrises[1]);
-                if (sunsets[1]) writeText('everything:weather:sunset-next:v1', sunsets[1]);
-                window.dispatchEvent(new CustomEvent('sunset-updated'));
-            }
-
-            if (tempEl) tempEl.textContent = String(Math.round(data.current.temperature_2m));
-            if (humidityEl) humidityEl.textContent = `${data.current.relative_humidity_2m}%`;
-            if (windEl) windEl.textContent = `${data.current.wind_speed_10m.toFixed(1)} m/s`;
-            if (barometerEl && data.current.pressure_msl !== undefined) {
-                barometerEl.textContent = `${Math.round(data.current.pressure_msl)} hPa`;
-            }
-
-            const uv = data.daily.uv_index_max[0] ?? 1;
-            if (uvEl)
-                uvEl.textContent = `${uv.toFixed(1)} (${uv < 3 ? 'Low' : uv < 6 ? 'Moderate' : uv < 8 ? 'High' : uv < 11 ? 'Very High' : 'Extreme'})`;
-
-            const isDayNow = data.current.is_day !== 0;
-            const condition = getConditionInfo(data.current.weather_code, isDayNow);
-            if (condLabel) condLabel.textContent = condition.name;
-            if (condPill) {
-                condPill.innerHTML = `${condition.svg} <span style="font-weight:600;">${condition.name}</span>`;
-            }
-
-            if (sunDot && sunrises[0] && sunsets[0]) {
-                const sr = Date.parse(sunrises[0]);
-                const ss = Date.parse(sunsets[0]);
-                const now = Date.now();
-                const progress = Math.max(0, Math.min(1, (now - sr) / (ss - sr)));
-
-                const angle = Math.PI * (1 - progress);
-                const cx = 90 + 70 * Math.cos(angle);
-                const cy = 85 - 70 * Math.sin(angle);
-                sunDot.setAttribute('cx', cx.toFixed(1));
-                sunDot.setAttribute('cy', cy.toFixed(1));
-            }
-
-            if (fiveDayStrip) {
-                fiveDayStrip.innerHTML = '';
-                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-                for (let i = 0; i < 5; i++) {
-                    const dateStr = data.daily.time[i];
-                    if (!dateStr) continue;
-                    const [yr = NaN, mo = NaN, da = NaN] = dateStr.split('-').map(Number);
-                    const d = new Date(yr, mo - 1, da);
-                    const info = getConditionInfo(data.daily.weather_code[i] ?? 0, true);
-                    const max = Math.round(data.daily.temperature_2m_max[i] ?? 0);
-                    const min = Math.round(data.daily.temperature_2m_min[i] ?? 0);
-
-                    const col = document.createElement('div');
-                    col.className = 'day-mini-card';
-                    col.title = info.name;
-                    col.innerHTML = `
-                        <span style="font-size:max(0.7rem, var(--fs-min, 0px)); font-family:var(--font-mono); font-weight:700;">${i === 0 ? 'Today' : dayNames[d.getDay()]}</span>
-                        <div>${info.svg}</div>
-                        <span style="font-size:0.75rem; font-family:var(--font-mono); font-weight:700;">${max}° <small style="color:var(--text-muted);">${min}°</small></span>
-                    `;
-                    fiveDayStrip.appendChild(col);
-                }
-            }
-
-            if (hourlyStrip) {
-                hourlyStrip.innerHTML = '';
-                const currentHourPrefix = data.current.time ? data.current.time.slice(0, 13) : '';
-                const matchedIdx = currentHourPrefix
-                    ? data.hourly.time.findIndex(t => t.startsWith(currentHourPrefix))
-                    : -1;
-                const startIdx = matchedIdx >= 0 ? matchedIdx : new Date().getHours();
-
-                for (let i = startIdx; i < startIdx + 24; i++) {
-                    const timeStr = data.hourly.time[i];
-                    if (!timeStr) continue;
-                    const hDate = new Date(timeStr);
-                    const hourIsDay = data.hourly.is_day ? data.hourly.is_day[i] !== 0 : true;
-                    const info = getConditionInfo(data.hourly.weather_code[i] ?? 0, hourIsDay);
-                    const temp = Math.round(data.hourly.temperature_2m[i] ?? 0);
-
-                    const chip = document.createElement('div');
-                    chip.className = 'hour-chip';
-                    chip.title = info.name;
-                    chip.innerHTML = `
-                        <span style="font-size:max(0.65rem, var(--fs-min, 0px)); color:var(--text-muted);">${String(hDate.getHours()).padStart(2, '0')}:00</span>
-                        <div>${info.svg}</div>
-                        <span style="font-size:max(0.72rem, var(--fs-min, 0px)); font-weight:700;">${temp}°</span>
-                    `;
-                    hourlyStrip.appendChild(chip);
-                }
-            }
+            showForecast(data);
+            writeJson(FORECAST_KEY, { at: lastLoadedAt, lat, lon, data });
         } catch {
             if (request !== latestRequest) return;
             lastLoadedAt = 0;
@@ -496,14 +405,129 @@ export function initWeather(): void {
         }
     }
 
-    void fetchForecast();
+    function showForecast(data: WxResponse): void {
+        // The API answers in the location's own clock time; store real instants instead
+        const toInstant = (local: string): string =>
+            new Date(Date.parse(`${local}Z`) - data.utc_offset_seconds * 1000).toISOString();
+        const sunrises = data.daily.sunrise.map(toInstant);
+        const sunsets = data.daily.sunset.map(toInstant);
+
+        if (sunsets[0]) {
+            writeText('everything:weather:sunset:v1', sunsets[0]);
+            if (sunrises[0]) writeText('everything:weather:sunrise:v1', sunrises[0]);
+            if (sunrises[1]) writeText('everything:weather:sunrise-next:v1', sunrises[1]);
+            if (sunsets[1]) writeText('everything:weather:sunset-next:v1', sunsets[1]);
+            window.dispatchEvent(new CustomEvent('sunset-updated'));
+        }
+
+        if (tempEl) tempEl.textContent = String(Math.round(data.current.temperature_2m));
+        if (humidityEl) humidityEl.textContent = `${data.current.relative_humidity_2m}%`;
+        if (windEl) windEl.textContent = `${data.current.wind_speed_10m.toFixed(1)} m/s`;
+        if (barometerEl && data.current.pressure_msl !== undefined) {
+            barometerEl.textContent = `${Math.round(data.current.pressure_msl)} hPa`;
+        }
+
+        const uv = data.daily.uv_index_max[0] ?? 1;
+        if (uvEl)
+            uvEl.textContent = `${uv.toFixed(1)} (${uv < 3 ? 'Low' : uv < 6 ? 'Moderate' : uv < 8 ? 'High' : uv < 11 ? 'Very High' : 'Extreme'})`;
+
+        const isDayNow = data.current.is_day !== 0;
+        const condition = getConditionInfo(data.current.weather_code, isDayNow);
+        if (condLabel) condLabel.textContent = condition.name;
+        if (condPill) {
+            condPill.innerHTML = `${condition.svg} <span style="font-weight:600;">${condition.name}</span>`;
+        }
+
+        if (sunDot && sunrises[0] && sunsets[0]) {
+            const sr = Date.parse(sunrises[0]);
+            const ss = Date.parse(sunsets[0]);
+            const now = Date.now();
+            const progress = Math.max(0, Math.min(1, (now - sr) / (ss - sr)));
+
+            const angle = Math.PI * (1 - progress);
+            const cx = 90 + 70 * Math.cos(angle);
+            const cy = 85 - 70 * Math.sin(angle);
+            sunDot.setAttribute('cx', cx.toFixed(1));
+            sunDot.setAttribute('cy', cy.toFixed(1));
+        }
+
+        if (fiveDayStrip) {
+            fiveDayStrip.innerHTML = '';
+            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            for (let i = 0; i < 5; i++) {
+                const dateStr = data.daily.time[i];
+                if (!dateStr) continue;
+                const [yr = NaN, mo = NaN, da = NaN] = dateStr.split('-').map(Number);
+                const d = new Date(yr, mo - 1, da);
+                const info = getConditionInfo(data.daily.weather_code[i] ?? 0, true);
+                const max = Math.round(data.daily.temperature_2m_max[i] ?? 0);
+                const min = Math.round(data.daily.temperature_2m_min[i] ?? 0);
+
+                const col = document.createElement('div');
+                col.className = 'day-mini-card';
+                col.title = info.name;
+                col.innerHTML = `
+                    <span style="font-size:max(0.7rem, var(--fs-min, 0px)); font-family:var(--font-mono); font-weight:700;">${i === 0 ? 'Today' : dayNames[d.getDay()]}</span>
+                    <div>${info.svg}</div>
+                    <span style="font-size:0.75rem; font-family:var(--font-mono); font-weight:700;">${max}° <small style="color:var(--text-muted);">${min}°</small></span>
+                `;
+                fiveDayStrip.appendChild(col);
+            }
+        }
+
+        if (hourlyStrip) {
+            hourlyStrip.innerHTML = '';
+            const currentHourPrefix = data.current.time ? data.current.time.slice(0, 13) : '';
+            const matchedIdx = currentHourPrefix
+                ? data.hourly.time.findIndex(t => t.startsWith(currentHourPrefix))
+                : -1;
+            const startIdx = matchedIdx >= 0 ? matchedIdx : new Date().getHours();
+
+            for (let i = startIdx; i < startIdx + 24; i++) {
+                const timeStr = data.hourly.time[i];
+                if (!timeStr) continue;
+                const hDate = new Date(timeStr);
+                const hourIsDay = data.hourly.is_day ? data.hourly.is_day[i] !== 0 : true;
+                const info = getConditionInfo(data.hourly.weather_code[i] ?? 0, hourIsDay);
+                const temp = Math.round(data.hourly.temperature_2m[i] ?? 0);
+
+                const chip = document.createElement('div');
+                chip.className = 'hour-chip';
+                chip.title = info.name;
+                chip.innerHTML = `
+                    <span style="font-size:max(0.65rem, var(--fs-min, 0px)); color:var(--text-muted);">${String(hDate.getHours()).padStart(2, '0')}:00</span>
+                    <div>${info.svg}</div>
+                    <span style="font-size:max(0.72rem, var(--fs-min, 0px)); font-weight:700;">${temp}°</span>
+                `;
+                hourlyStrip.appendChild(chip);
+            }
+        }
+    }
+
+    /** Shows the last visit's forecast at once when it is for the same place and at most an hour old. */
+    function showSavedForecast(): void {
+        const saved = readRecord(FORECAST_KEY);
+        const at = Number(saved['at']);
+        const age = Date.now() - at;
+        if (!(age >= 0 && age < 60 * 60000) || saved['lat'] !== lat || saved['lon'] !== lon) return;
+        try {
+            showForecast(saved['data'] as WxResponse);
+            lastLoadedAt = at;
+        } catch {
+            // Damaged: the fetch that follows replaces it
+        }
+    }
 
     // A dashboard left open would otherwise keep showing the forecast from page load
     const refreshIfStale = (): void => {
-        if (document.visibilityState === 'visible' && Date.now() - lastLoadedAt > 15 * 60000) void fetchForecast();
+        if (Date.now() - lastLoadedAt > FORECAST_MS) void fetchForecast();
     };
-    window.setInterval(refreshIfStale, 60000);
-    document.addEventListener('visibilitychange', refreshIfStale);
+    showSavedForecast();
+    refreshIfStale();
+    window.setInterval(() => {
+        if (isDashboardVisible()) refreshIfStale();
+    }, 60000);
+    onDashboardReturn(refreshIfStale);
 }
 
 function getConditionInfo(code: number, isDay = true): { name: string; svg: string } {

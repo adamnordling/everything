@@ -1,7 +1,7 @@
 import { readRecord, writeJson } from '../../core/storage';
 import { FLASHCARD_DECKS } from './flashcardsData';
 import type { CategoryId, FlashcardDeck, FlashcardItem, FlashcardProgressState } from './types';
-import { renderVisual } from './visuals';
+import { renderVisual } from './visuals/index';
 import template from './codingFlashcardsView.html?raw';
 import './codingFlashcards.css';
 import { escapeHtml } from '../../core/dom';

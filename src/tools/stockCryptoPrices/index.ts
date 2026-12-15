@@ -33,6 +33,8 @@ interface Entry {
     assets: Asset[];
     /** Whether the US stock market is trading. */
     open?: boolean | undefined;
+    /** When the prices were fetched, if `at` is only when the market was last seen closed. */
+    pricedAt?: number;
 }
 
 const STORAGE_KEY = 'everything:stock-crypto-prices:v1';
@@ -44,6 +46,8 @@ const SNAPSHOT_KEY = 'everything:stock-crypto-prices:snapshot:v1';
 const SNAPSHOT_MS = 24 * 60 * 60_000;
 const REFRESH_MS = 5 * 60_000;
 const RATES_MS = 60 * 60_000;
+/** Prices stand still while the market is closed. */
+const CLOSED_MS = 60 * 60_000;
 const MAX_STOCKS = 24;
 const SOURCES: Record<Kind, [string, string]> = {
     stock: ['Finnhub', 'https://finnhub.io'],
@@ -64,11 +68,14 @@ function loadSnapshot(): Array<[string, Entry]> {
     });
 }
 
-/** Currencies are left out, and so are the charts, which are most of the size. */
-function saveSnapshot(cache: Map<string, Entry>): void {
+/** Only the chosen currency, with the charts' figures shortened, to stay small. */
+function saveSnapshot(cache: Map<string, Entry>, wanted: Money): void {
     const kept = [...cache]
-        .filter(([id]) => !id.startsWith('fx:'))
-        .map(([id, hit]) => [id, { ...hit, assets: hit.assets.map(a => ({ ...a, series: [] })) }]);
+        .filter(([id]) => id.endsWith(`:${wanted}`))
+        .map(([id, hit]) => [
+            id,
+            { ...hit, assets: hit.assets.map(a => ({ ...a, series: a.series.map(v => Number(v.toPrecision(7))) })) }
+        ]);
     writeJson(SNAPSHOT_KEY, Object.fromEntries(kept));
 }
 
@@ -199,7 +206,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
         for (const id of [...cache.keys()]) if (id.startsWith('stock:')) cache.delete(id);
         for (const id of [...pending.keys()]) if (id.startsWith('stock:')) pending.delete(id);
         failed.delete('stock');
-        saveSnapshot(cache);
+        saveSnapshot(cache, saved.money);
     };
 
     // ---- loading ----
@@ -219,6 +226,14 @@ export function initStockCryptoPrices(root: HTMLElement): void {
                 next = { at: Date.now(), assets: await fetchRates(wanted) };
             } else if (kind === 'crypto') {
                 next = { at: Date.now(), assets: await fetchCoins(wanted) };
+            } else if (
+                !force &&
+                hit?.open === false &&
+                Date.now() - (hit.pricedAt ?? hit.at) < CLOSED_MS &&
+                (await fetchMarketOpen(apiKey).catch(() => undefined)) === false
+            ) {
+                // One question instead of one for each stock
+                next = { ...hit, at: Date.now(), pricedAt: hit.pricedAt ?? hit.at };
             } else {
                 const usd =
                     wanted === 'USD' ? 1 : (await get('fx', wanted, false)).assets.find(a => a.id === 'USD')?.price;
@@ -231,7 +246,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
             }
             if (kind === 'stock' && version !== stockVersion) return next;
             cache.set(id, next);
-            saveSnapshot(cache);
+            saveSnapshot(cache, saved.money);
             return next;
         })().finally(() => {
             if (pending.get(id) === request) pending.delete(id);

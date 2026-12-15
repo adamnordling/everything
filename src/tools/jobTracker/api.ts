@@ -1,4 +1,5 @@
 // Platsbanken's open job-ad API (JobTech): no key, and it answers browsers. Ads are removed once they close.
+import { remember } from '../../core/remember';
 import { extractAd } from './extract';
 import { findSkills } from './skills';
 import { type Job, today } from './types';
@@ -14,7 +15,8 @@ const label = (value: unknown): string => str(obj(value)['label']);
 const labels = (value: unknown): string[] => (Array.isArray(value) ? value.map(label).filter(Boolean) : []);
 const unique = (items: string[]): string[] => [...new Set(items)];
 
-async function getJson(path: string): Promise<unknown> {
+/** Adding one title or place repeats all the other searches, so their answers are used again for five minutes. */
+const getJson = remember(5 * 60_000, async (path): Promise<unknown> => {
     const res = await fetch(`${BASE}${path}`, {
         headers: { accept: 'application/json' },
         signal: AbortSignal.timeout(15000)
@@ -22,7 +24,7 @@ async function getJson(path: string): Promise<unknown> {
     if (res.status === 404) throw new Error('That ad is no longer on Platsbanken. Ads are removed when they close.');
     if (!res.ok) throw new Error(`Platsbanken did not answer (${String(res.status)}).`);
     return res.json();
-}
+});
 
 /** The ad number from a Platsbanken link, or a bare number. */
 export function adId(input: string): string | null {

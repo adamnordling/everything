@@ -372,7 +372,7 @@
                     <p>
                         Everything has no accounts, no analytics, no advertising and no database of its own. Tasks,
                         deadlines, routines, read news, folded comments, water log, game results, preferences, weather
-                        coordinates, cached sunrise times, saved job ads, your CV and letters, your liked songs, workout
+                        coordinates, the last forecast and market prices, cached sunrise times, saved job ads, your CV and letters, your liked songs, workout
                         choices and a Finnhub key if you add one are saved in your browser&apos;s
                         <code>localStorage</code>. Files you convert, preview or hash are processed on your device.
                     </p>
@@ -413,7 +413,8 @@
                         </li>
                         <li>
                             <strong>Skatteverket</strong> (salary calculator): fetches public tax rates and tables. Your
-                            salary and budget stay in your browser and are not sent.
+                            salary and budget stay in your browser and are not sent. The rates are saved in your browser
+                            for a week.
                         </li>
                         <li>
                             <strong>Open-Meteo</strong>: the dashboard sends your saved coordinates (Stockholm by
@@ -424,7 +425,8 @@
                             ranking), <strong>Hugging Face</strong> or <strong>Lemmy</strong> (lemmy.world): the tech
                             news panel fetches headlines from the selected tab (Hacker News by default). Once you start
                             using the page, headlines from all of these are loaded in the background. Comments are
-                            fetched when you open or point at a story; phones keep what was loaded for one hour.
+                            fetched when you open or point at a story. What was loaded is saved in your browser and used
+                            again for one hour on phones and ten minutes on computers.
                         </li>
                     </ul>
                     <p>These happen only <strong>when you use the feature</strong>:</p>
