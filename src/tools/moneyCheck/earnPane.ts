@@ -1,14 +1,27 @@
 import { el, req } from '../../core/dom';
-import { HYPE, METHODS, PROCESS, QUESTIONS, REALITY_LABELS, type Method, type Question } from './earn';
+import { HYPE, METHODS, PROCESS, QUESTIONS, REALITY_LABELS, type Method, type Question, type Step } from './earn';
 
-const points = (tag: 'ol' | 'ul', texts: readonly string[]): HTMLElement => {
+export const points = (tag: 'ol' | 'ul', texts: readonly string[]): HTMLElement => {
     const list = el(tag);
     list.append(...texts.map(text => el('li', undefined, text)));
     return list;
 };
 
+/** Steps in order, each with a number. */
+export function numbered(items: readonly Step[]): HTMLElement {
+    const list = el('ol', 'mc-process');
+    list.append(
+        ...items.map(({ title, text }) => {
+            const item = el('li');
+            item.append(el('strong', undefined, title), el('p', undefined, text));
+            return item;
+        })
+    );
+    return list;
+}
+
 /** A question that opens to its answer. */
-function faq({ question, answer, url }: Question): HTMLElement {
+export function faq({ question, answer, url }: Question): HTMLElement {
     const item = el('details', 'mc-faq');
     item.append(el('summary', undefined, question), el('p', undefined, answer));
     if (url) {
@@ -49,15 +62,7 @@ function method(m: Method): HTMLElement {
 
 export function initEarn(root: HTMLElement): void {
     const pane = req('[data-pane="earn"]', root);
-    const steps = el('ol', 'mc-process');
-    steps.append(
-        ...PROCESS.map(({ title, text }) => {
-            const item = el('li');
-            item.append(el('strong', undefined, title), el('p', undefined, text));
-            return item;
-        })
-    );
-    req('#mc-process', pane).replaceChildren(steps);
+    req('#mc-process', pane).replaceChildren(numbered(PROCESS));
     req('#mc-tax', pane).replaceChildren(...QUESTIONS.map(faq));
     const grid = req('#mc-methods', pane);
     grid.append(...METHODS.map(method));

@@ -230,6 +230,69 @@
         color: var(--text-primary);
     }
 
+    /* A section that opens and closes, so a long guide stays short */
+    .mc-fold {
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--line-layout);
+    }
+
+    .mc-fold > summary {
+        padding: 6px 0 10px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .mc-fold[open] > summary {
+        color: var(--accent-mint);
+    }
+
+    .mc-faqs,
+    .mc-banklist {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: 4px 28px;
+        align-items: start;
+        margin: 0 0 8px;
+        padding: 0;
+        list-style: none;
+    }
+
+    .mc-faq summary {
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .mc-bank {
+        padding: 8px 0 8px 10px;
+        border-left: 3px solid var(--accent-mint);
+        font-size: 0.86rem;
+        color: var(--text-secondary);
+    }
+
+    .mc-bank strong {
+        margin-right: 8px;
+        color: var(--text-primary);
+    }
+
+    .mc-bank p {
+        margin: 3px 0 0;
+        color: var(--text-primary);
+    }
+
+    .mc-bank .mc-bank-watch {
+        color: var(--text-secondary);
+    }
+
+    #mc-careful ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 0.88rem;
+        line-height: 1.7;
+        color: var(--text-primary);
+    }
+
     .mc-benefit > small {
         display: block;
         margin-bottom: 2px;

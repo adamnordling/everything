@@ -4,6 +4,7 @@ import './moneyCheck.css';
 import template from './moneyCheckView.html?raw';
 import { initBenefits } from './benefitsPane';
 import { initEarn } from './earnPane';
+import { initInvest } from './investPane';
 import {
     fetchMunicipalities,
     fetchTaxTable,
@@ -15,6 +16,10 @@ import {
 
 // Named after the tool's earlier name, so that what people typed stays
 const STORAGE_KEY = 'everything:salary-budget:v1';
+const TABS = ['salary', 'budget', 'invest', 'benefits', 'earn'] as const;
+type Tab = (typeof TABS)[number];
+/** Anything stored or clicked that is not a tab opens the first one. */
+const asTab = (value: unknown): Tab => TABS.find(t => t === value) ?? 'salary';
 const TYPES = ['Needs', 'Wants', 'Savings'] as const;
 type Type = (typeof TYPES)[number];
 /** The 50 / 30 / 20 rule of thumb. */
@@ -27,7 +32,7 @@ interface Cost {
 }
 
 interface Saved {
-    tab: 'salary' | 'budget' | 'benefits' | 'earn';
+    tab: Tab;
     gross: string;
     compare: string;
     year: string;
@@ -68,7 +73,7 @@ function loadSaved(): Saved {
         const value = raw[key];
         if (typeof value === 'string') saved[key] = value;
     }
-    if (raw.tab === 'budget' || raw.tab === 'benefits' || raw.tab === 'earn') saved.tab = raw.tab;
+    saved.tab = asTab(raw.tab);
     saved.church = raw.church === true;
     saved.over66 = raw.over66 === true;
     if (Array.isArray(raw.costs)) {
@@ -307,7 +312,7 @@ export function initMoneyCheck(root: HTMLElement): void {
     tabs.forEach(b => {
         b.addEventListener('click', () => {
             const tab = b.dataset['tab'];
-            showTab(tab === 'budget' || tab === 'benefits' || tab === 'earn' ? tab : 'salary');
+            showTab(asTab(tab));
         });
     });
 
@@ -346,6 +351,7 @@ export function initMoneyCheck(root: HTMLElement): void {
     });
 
     initBenefits(root, saved.gross);
+    initInvest(root);
     initEarn(root);
     showTab(saved.tab);
     renderCosts();

@@ -10,6 +10,7 @@
         <div class="tool-tabs" id="mc-tabs" role="tablist">
             <button type="button" data-tab="salary">Salary after tax</button>
             <button type="button" data-tab="budget">Budget</button>
+            <button type="button" data-tab="invest">Banks &amp; investing</button>
             <button type="button" data-tab="benefits">Benefits</button>
             <button type="button" data-tab="earn">Earn online</button>
         </div>
@@ -68,6 +69,42 @@
         <div class="mc-result" id="mc-budget-result"></div>
         <div id="mc-shares"></div>
         <p class="mc-note">The 50 / 30 / 20 rule of thumb: half on needs, 30 % on wants and 20 % saved.</p>
+    </div>
+
+    <div class="mc-pane" data-pane="invest" hidden>
+        <section class="mc-step">
+            <h2>Where to start: the order that works</h2>
+            <div id="mc-order"></div>
+        </section>
+        <div class="mc-together">
+            <strong>Can I have more than one bank? Yes, most people do.</strong>
+            <p>
+                Keep your salary and bills in an everyday bank such as Swedbank, and open an ISK at Avanza for saving.
+                Move money between them with a normal transfer, or set a monthly transfer so it happens by itself.
+            </p>
+        </div>
+        <details class="mc-fold" open>
+            <summary>Which kind of bank is for what</summary>
+            <ul class="mc-banklist" id="mc-banks"></ul>
+            <div class="mc-faqs" id="mc-picks"></div>
+        </details>
+        <details class="mc-fold">
+            <summary>Accounts: ISK, AF and the rest</summary>
+            <div class="mc-faqs" id="mc-accounts"></div>
+        </details>
+        <details class="mc-fold">
+            <summary>How funds work</summary>
+            <div class="mc-faqs" id="mc-funds"></div>
+        </details>
+        <details class="mc-fold">
+            <summary>Be careful with</summary>
+            <div id="mc-careful"></div>
+        </details>
+        <p class="mc-note">
+            General education for Sweden, not personal investment advice. Investments can lose value and you may get
+            back less than you put in. Fees, rates and tax rules change, so check the bank’s price list and
+            Skatteverket. Rules as of December 2026.
+        </p>
     </div>
 
     <div class="mc-pane" data-pane="benefits" hidden>
