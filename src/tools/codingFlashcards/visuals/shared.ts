@@ -92,7 +92,10 @@ export function svgSequence(
     );
 }
 
-export function svgTriad(items: Array<{ title: string; sub: string; color?: string | undefined }>, label: string): string {
+export function svgTriad(
+    items: Array<{ title: string; sub: string; color?: string | undefined }>,
+    label: string
+): string {
     const cards = items.slice(0, 3).map((it, idx) => {
         const x = 14 + idx * 100;
         const col = it.color ?? 'var(--accent-brand)';
@@ -105,7 +108,10 @@ export function svgTriad(items: Array<{ title: string; sub: string; color?: stri
     return wrapSvg(cards.join(''), label);
 }
 
-export function svgGrid4(items: Array<{ title: string; sub: string; color?: string | undefined }>, label: string): string {
+export function svgGrid4(
+    items: Array<{ title: string; sub: string; color?: string | undefined }>,
+    label: string
+): string {
     const cells = items.slice(0, 4).map((it, idx) => {
         const colIdx = idx % 2;
         const rowIdx = Math.floor(idx / 2);

@@ -544,8 +544,7 @@ export function initHashCalculator(stage: HTMLElement): void {
 
                 const derived = await derivePbkdf2(algo, pw, salt, iter, 256);
                 pbkdf2Out.innerHTML =
-                    digestRow('KEY (HEX)', bytesToHex(derived, false)) +
-                    digestRow('KEY (B64)', bytesToBase64(derived));
+                    digestRow('KEY (HEX)', bytesToHex(derived, false)) + digestRow('KEY (B64)', bytesToBase64(derived));
             } catch (err) {
                 pbkdf2Out.innerHTML = errorBanner(err, 'Could not derive the key.');
             } finally {

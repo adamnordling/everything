@@ -190,7 +190,11 @@ function showLoadError(view: string): void {
         return node;
     };
     bar.append(
-        el('span', undefined, 'This tool could not be opened. Check your connection, or reload to get the newest version.'),
+        el(
+            'span',
+            undefined,
+            'This tool could not be opened. Check your connection, or reload to get the newest version.'
+        ),
         button('Try again', () => void switchView(view)),
         button('Reload page', () => {
             location.reload();

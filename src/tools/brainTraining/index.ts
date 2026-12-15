@@ -12,13 +12,7 @@ import { mountTypeRacer } from './modules/typeRacer/typeRacer';
 import { mountWordle } from './modules/wordle/wordle';
 import { mountZetamac } from './modules/zetamac/zetamac';
 import { proGuideHtml } from './proGuides';
-import {
-    MODULE_ORDER,
-    formatDurationMs,
-    loadBrainTrainingState,
-    rollOverDay,
-    saveBrainTrainingState
-} from './storage';
+import { MODULE_ORDER, formatDurationMs, loadBrainTrainingState, rollOverDay, saveBrainTrainingState } from './storage';
 import type { BrainTrainingState, ModuleCallbacks, ModuleId } from './types';
 import './brainTraining.css';
 const MODULE_LABELS: Record<ModuleId, string> = {

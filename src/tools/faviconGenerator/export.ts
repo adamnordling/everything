@@ -66,7 +66,9 @@ function hardenSvg(text: string): string {
         el.remove();
     });
     const scrub = (css: string): string =>
-        css.replace(/@import[^;]*;?/gi, '').replace(/url\((?!\s*["']?\s*(?:#|data:image\/(?:png|jpeg)))[^)]*\)/gi, 'none');
+        css
+            .replace(/@import[^;]*;?/gi, '')
+            .replace(/url\((?!\s*["']?\s*(?:#|data:image\/(?:png|jpeg)))[^)]*\)/gi, 'none');
     doc.querySelectorAll('style').forEach(el => {
         el.textContent = scrub(el.textContent);
     });

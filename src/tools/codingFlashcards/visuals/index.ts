@@ -15,7 +15,16 @@ import { appSecCryptoDiagrams } from './appSecCryptoVisuals';
 import { socBlueTeamDiagrams } from './socBlueTeamVisuals';
 import { devopsCloudDiagrams } from './devopsCloudVisuals';
 import { interviewsDiagrams } from './interviewsVisuals';
-import { renderCursorLine, svgCompare, svgGrid4, svgKeys, svgPipeline, svgTriad, type Diagram, type Scene } from './shared';
+import {
+    renderCursorLine,
+    svgCompare,
+    svgGrid4,
+    svgKeys,
+    svgPipeline,
+    svgTriad,
+    type Diagram,
+    type Scene
+} from './shared';
 
 /** Every scene must be here, or this does not compile. */
 const SCENES: Record<Scene, (kind: Scene) => string> = {
