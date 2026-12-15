@@ -21,9 +21,15 @@ export const BANK_DIALOG = `<dialog class="modal-dialog cv-bank" id="cv-bank" ar
                 inside one. First line is the name ("Java:", a course name with a colon, or "Name | tools"), then what you did, one sentence each
                 with a period. Use the same name in Swedish and English so the two become one entry.
             </p>
+            <p class="cv-note">
+                My details: lines like "Name: …", "Headline:", "Email:", "Phone:", "City:", "Links:", "Languages:" and
+                "Bio:", then "Education:" with one block per school, its first line "Degree | School | Period | City".
+                They go in the CV of the language you choose.
+            </p>
             <select class="handbook-select" id="cv-bank-kind" aria-label="What the pasted text is">
                 <option value="">What are you importing?</option>
                 ${options}
+                <option value="me">My details and schools</option>
             </select>
             <select class="handbook-select" id="cv-bank-lang" aria-label="Language of the pasted text">
                 <option value="sv">The text is in Swedish</option>
@@ -50,6 +56,9 @@ export interface BankHooks {
     /** The document's language, preselected for the next paste. */
     lang: () => CvLang;
     changed: () => void;
+    /** Your details and schools in the chosen language, as text, and the way back. */
+    details: (lang: CvLang) => string;
+    setDetails: (text: string, lang: CvLang) => string;
     /** Puts the imports on the CV and reports what happened. */
     build: () => string;
 }
@@ -171,7 +180,9 @@ export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks):
 
     const copy = req<HTMLButtonElement>('#cv-bank-copy', root);
     copy.addEventListener('click', () => {
-        copyText(asText(bank), copy);
+        const lang = language.value === 'en' ? 'en' : 'sv';
+        const details = hooks.details(lang);
+        copyText([details && `=== My details, ${NAMES[lang]} ===\n\n${details}`, asText(bank)].filter(Boolean).join('\n\n'), copy);
     });
     req('#cv-bank-build', root).addEventListener('click', () => {
         const question =
@@ -199,9 +210,15 @@ export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks):
     });
 
     req('#cv-bank-import', root).addEventListener('click', () => {
-        const kind = req<HTMLSelectElement>('#cv-bank-kind', root).value as BankKind | '';
+        const kind = req<HTMLSelectElement>('#cv-bank-kind', root).value as BankKind | 'me' | '';
         if (!kind) {
-            status.textContent = 'First choose what you are importing: skills, projects or courses.';
+            status.textContent = 'First choose what you are importing: skills, projects, courses or your details.';
+            return;
+        }
+        if (kind === 'me') {
+            status.textContent = paste.value.trim()
+                ? hooks.setDetails(paste.value, language.value === 'en' ? 'en' : 'sv')
+                : 'Paste some text first.';
             return;
         }
         const read = addNotes(bank, paste.value, language.value === 'en' ? 'en' : 'sv', kind);

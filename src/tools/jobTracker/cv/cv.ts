@@ -28,6 +28,7 @@ import { translateLines } from './translate';
 import { readBank } from './bank';
 import { BANK_DIALOG, mountBank } from './bankDialog';
 import { buildFromImports, builtFromImports } from './fromImports';
+import { parseDetails, writeDetails } from './profile';
 import { checkSpelling } from './spelling';
 import {
     ANSWER_KEYS,
@@ -287,8 +288,22 @@ const TEMPLATE = `
 export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
     root.innerHTML = TEMPLATE;
     const data = load();
+    // Set by a backup import that brought experience but not a finished CV
+    if (readRecord(STORAGE_KEY)['pendingBuild'] === true) {
+        const { skills } = data.fields;
+        const projects = data.projects;
+        buildFromImports(data);
+        // What the backup already wrote is kept; only the gaps are filled
+        if (skills.trim()) data.fields.skills = skills;
+        if (projects.some(p => p.title.trim())) data.projects = projects;
+        writeJson(STORAGE_KEY, data);
+    }
     let jobs: Job[] = [];
     const selected = (): Job | undefined => jobs.find(j => j.id === data.jobId);
+
+    /** With imported experience the button fills from it; the example is for an empty start. */
+    const exampleLabel = (): string =>
+        `${data.bank.length ? 'Fill with my information' : 'Fill with an example'}${selected() ? ' (tailored)' : ''}`;
 
     const frame = req<HTMLIFrameElement>('#cv-frame', root);
     const wrap = req('#cv-preview', root);
@@ -630,7 +645,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         renderQuestions();
         req('#cv-jobs', root).classList.toggle('is-more', jobs.length > 2);
         renderMatch();
-        req('#cv-example', root).textContent = selected() ? 'Fill with an example (tailored)' : 'Fill with an example';
+        req('#cv-example', root).textContent = exampleLabel();
         req<HTMLInputElement>('#cv-qr-url', root).value = data.qrUrl;
         req('#cv-photo-row', root).hidden = !data.showPhoto;
         req('#cv-qr-url', root).hidden = !data.showQr;
@@ -863,24 +878,53 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         req<HTMLDialogElement>('#cv-bank', root).showModal();
     });
 
+    /** The text of one language: what is on screen, or its saved version. */
+    const contentFor = (l: CvLang): CvContent => {
+        if (l === data.lang) return data;
+        const saved = (data.versions[l] ??= {
+            content: { fields: Object.fromEntries(TEXT_FIELDS.map(k => [k, ''])) as Record<TextField, string>, experience: [], education: [], projects: [] }
+        });
+        return saved.content;
+    };
+
+    /** Puts the imports on the CV and says what happened. */
+    const buildNow = (): string => {
+        const job = selected();
+        const rebuild = job ? untouched(job) : false;
+        const projects = buildFromImports(data);
+        if (projects === null) return `Nothing is imported in ${data.lang === 'sv' ? 'Swedish' : 'English'} yet.`;
+        if (job && rebuild) stale = job;
+        fillFields();
+        renderSections();
+        redraw();
+        return `Done: the CV has your skills and ${projects} projects. A selected job picks the best ones.`;
+    };
+
     mountBank(root, data.bank, {
         lang: () => data.lang,
-        changed: () => {
-            const job = selected();
-            if (job && data.doc === 'letter' && untouched(job)) stale = job;
-            redraw();
-        },
-        build: () => {
-            const job = selected();
-            const rebuild = job ? untouched(job) : false;
-            const projects = buildFromImports(data);
-            if (projects === null) return `Nothing is imported in ${data.lang === 'sv' ? 'Swedish' : 'English'} yet.`;
-            if (job && rebuild) stale = job;
+        details: l => writeDetails(contentFor(l)),
+        setDetails: (pasted, l) => {
+            const { fields, education } = parseDetails(pasted);
+            if (!Object.keys(fields).length && !education) return 'Found no details. Start lines with “Name:”, “City:”, “Bio:” or “Education:”.';
+            const target = contentFor(l);
+            Object.assign(target.fields, fields);
+            if (education) target.education = education;
+            // Contact details are shared by both languages
+            for (const k of ['name', 'email', 'phone', 'city', 'links'] as const) {
+                if (fields[k]) data.fields[k] = fields[k];
+            }
             fillFields();
             renderSections();
             redraw();
-            return `Done: the CV has your skills and ${projects} projects. A selected job picks the best ones.`;
-        }
+            return `Saved ${Object.keys(fields).length} details${education ? ` and ${education.length} schools` : ''} in the ${l === 'sv' ? 'Swedish' : 'English'} CV.`;
+        },
+        changed: () => {
+            const job = selected();
+            if (job && data.doc === 'letter' && untouched(job)) stale = job;
+            req('#cv-example', root).textContent = exampleLabel();
+            redraw();
+        },
+        build: () => buildNow()
     });
 
     const fillFields = (): void => {
@@ -899,6 +943,11 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
             redraft(job);
             renderSections();
             redraw();
+            return;
+        }
+        // Your own information is never swapped for the example: it is put on the CV, details and schools untouched
+        if (data.bank.length) {
+            say(buildNow());
             return;
         }
         const typed =
