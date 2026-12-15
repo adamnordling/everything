@@ -117,14 +117,17 @@ function pick(pk: Choice, s: Supplement, badges: string[], fitted?: { tier: Tier
 const fact = (label: string, text: string, kind = ''): string =>
     `<div class="ss-box${kind ? ` is-${kind}` : ''}"><dt>${label}</dt><dd>${esc(text)}</dd></div>`;
 
-const tags = (s: Supplement): string => `<span class="ss-tags"><i>${s.solubility}</i><i>${s.evidence} evidence</i></span>`;
+const tags = (s: Supplement): string =>
+    `<span class="ss-tags"><i>${s.solubility}</i><i>${s.evidence} evidence</i></span>`;
 
 /** A small box for choosing a supplement: its name and what its best value pick costs. */
 function tile(s: Supplement, on: boolean): string {
     const best = valueWinner(s);
     const value = best ? valueOf(best, metricOf(s)) : null;
     const cost =
-        value === null ? 'Price not confirmed' : `from ${money.format(value)} ${s.metric ? `per ${s.metric.label}` : 'a day'}`;
+        value === null
+            ? 'Price not confirmed'
+            : `from ${money.format(value)} ${s.metric ? `per ${s.metric.label}` : 'a day'}`;
     return `<button type="button" class="ss-tile${on ? ' is-on' : ''}" data-open="${s.id}" aria-pressed="${String(on)}">
         <strong>${esc(s.name)}</strong>
         <span class="ss-meta">${cost}</span>
@@ -198,7 +201,10 @@ function list(s: Supplement, sort: Sort, taking: Taking): string {
         <div class="ss-sort">${sorts}<small>${note} Prices read ${CHECKED}.</small></div>
         <ul class="ss-picks">${picks
             .map((pk, n) => {
-                const badges = [...(pk === topQuality ? [SORTS.quality] : []), ...(pk === topValue ? [SORTS.value] : [])];
+                const badges = [
+                    ...(pk === topQuality ? [SORTS.quality] : []),
+                    ...(pk === topValue ? [SORTS.value] : [])
+                ];
                 const score = scores.get(pk);
                 return pick(
                     pk,
@@ -249,14 +255,20 @@ export function initSupplementStack(view: HTMLElement): void {
         const keep = grid.scrollTop;
         grid.style.maxHeight = 'none';
         const first = grid.firstElementChild as HTMLElement | null;
-        const thirdRow = [...new Set([...grid.children].map(c => (c as HTMLElement).offsetTop))].sort((x, y) => x - y)[2];
-        if (first && thirdRow !== undefined) grid.style.maxHeight = `${String(thirdRow - first.offsetTop - parseFloat(getComputedStyle(grid).rowGap))}px`;
+        const thirdRow = [...new Set([...grid.children].map(c => (c as HTMLElement).offsetTop))].sort(
+            (x, y) => x - y
+        )[2];
+        if (first && thirdRow !== undefined)
+            grid.style.maxHeight = `${String(thirdRow - first.offsetTop - parseFloat(getComputedStyle(grid).rowGap))}px`;
         grid.scrollTop = keep;
         fadeGrid();
     }
 
     function fadeGrid(): void {
-        grid.dataset['fade'] = [grid.scrollTop > 2 ? 'top' : '', grid.scrollTop + grid.clientHeight < grid.scrollHeight - 2 ? 'bottom' : '']
+        grid.dataset['fade'] = [
+            grid.scrollTop > 2 ? 'top' : '',
+            grid.scrollTop + grid.clientHeight < grid.scrollHeight - 2 ? 'bottom' : ''
+        ]
             .filter(Boolean)
             .join(' ');
     }

@@ -1,7 +1,10 @@
 /** Your details and schools as plain text, so they travel with the imported experience. */
 import type { CvContent, Entry, TextField } from './cvDocument';
 
-type Detail = Extract<TextField, 'name' | 'headline' | 'email' | 'phone' | 'city' | 'links' | 'languages' | 'license' | 'summary'>;
+type Detail = Extract<
+    TextField,
+    'name' | 'headline' | 'email' | 'phone' | 'city' | 'links' | 'languages' | 'license' | 'summary'
+>;
 
 /** Printed in this order, under the English label; the Swedish words are read too. */
 const DETAILS: { field: Detail; label: string; also: string[] }[] = [
@@ -58,10 +61,18 @@ export function parseDetails(pasted: string): Details {
         }
     }
 
+    const filled: Details['fields'] = {};
     for (const d of DETAILS) {
         const value = (fields[d.field] ?? '').trim();
-        if (!value) delete fields[d.field];
-        else fields[d.field] = d.field === 'links' ? value.split(/[,;\n]+/).map(l => l.trim()).filter(Boolean).join('\n') : value;
+        if (value)
+            filled[d.field] =
+                d.field === 'links'
+                    ? value
+                          .split(/[,;\n]+/)
+                          .map(l => l.trim())
+                          .filter(Boolean)
+                          .join('\n')
+                    : value;
     }
 
     const education = blocks
@@ -70,7 +81,7 @@ export function parseDetails(pasted: string): Details {
             const [title = '', org = '', period = '', place = ''] = head.split('|').map(v => v.trim());
             return { title, org, place, period, gpa: '', text: text.join('\n') };
         });
-    return { fields, education: education.length ? education : null };
+    return { fields: filled, education: education.length ? education : null };
 }
 
 /** The same format, ready to paste back in. */
@@ -81,6 +92,8 @@ export function writeDetails(content: CvContent): string {
     });
     const schools = content.education
         .filter(e => e.title || e.org)
-        .map(e => [[e.title, e.org, e.period, e.place].join(' | ').replace(/( \| )+$/, ''), e.text].filter(Boolean).join('\n'));
+        .map(e =>
+            [[e.title, e.org, e.period, e.place].join(' | ').replace(/( \| )+$/, ''), e.text].filter(Boolean).join('\n')
+        );
     return [...lines, ...(schools.length ? ['', 'Education:', schools.join('\n\n')] : [])].join('\n');
 }

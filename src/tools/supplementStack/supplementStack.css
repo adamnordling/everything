@@ -1,7 +1,7 @@
 @layer tools {
     /* The grid, tabs and notes set their own display, which would beat the hidden attribute */
     .ss [hidden] {
-        display: none !important;
+        display: none;
     }
 
     .ss h2,

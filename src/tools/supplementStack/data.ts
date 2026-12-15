@@ -94,7 +94,8 @@ export const SUPPLEMENTS: readonly Supplement[] = [
         skip: 'Iron, unless you menstruate heavily or a blood test found you low: men and older adults get plenty, and extra iron builds up. Skip retinol-based vitamin A above about 1,500 µg, B6 above 12 mg, selenium above 200 µg, and "blends" that hide the amounts. Beta-carotene in high doses is a problem for smokers.',
         with: 'Breakfast or lunch, with food. The fat-soluble vitamins (A, D, E, K) need fat to be absorbed, and many people feel sick taking one on an empty stomach.',
         apart: 'Keep 4 hours from thyroid medicine (levothyroxine). Zinc, calcium and iron compete for absorption, so a high-dose zinc or iron pill is better taken at a different meal. Tetracycline and quinolone antibiotics need a 2 hour gap.',
-        caution: 'Count what the multivitamin already gives before you add separate D3, zinc, selenium, iodine or B6, since they overlap. Any K vitamin works against warfarin, so ask your doctor first. Ask a doctor if you are pregnant: too much retinol harms the baby.',
+        caution:
+            'Count what the multivitamin already gives before you add separate D3, zinc, selenium, iodine or B6, since they overlap. Any K vitamin works against warfarin, so ask your doctor first. Ask a doctor if you are pregnant: too much retinol harms the baby.',
         debate: 'Large trials find little proof that a multivitamin protects well-fed adults. The 2022 US task force called the evidence insufficient for preventing heart disease or cancer, and the COSMOS trial found no clear effect on either. COSMOS did find a small benefit for memory in older adults, which is not yet settled. The case for a multivitamin is therefore a cheap gap-filler for people who eat poorly, avoid food groups or live where the soil is poor, not a way to stay healthy on its own. The common selling point of "methylated" B vitamins is also unproven: most people convert plain folic acid and B12 fine.',
         leftOut: [
             'Swedish Supplements Vitamin & Mineral Complex: 300 µg selenium (above the 255 µg limit), 20 mg B6 (limit 12 mg), 10 mg iron, 1,500 µg retinol and 100 mg vitamin E, plus guarana and ginseng.',
@@ -118,7 +119,8 @@ export const SUPPLEMENTS: readonly Supplement[] = [
         skip: 'D2 (ergocalciferol): weaker and shorter-lived.',
         with: 'The meal with the most fat, because vitamin D dissolves in fat. Magnesium is needed to activate it.',
         apart: 'Orlistat and bile-acid binders cut absorption. Do not add high-dose calcium without a blood test.',
-        caution: 'Very high doses over months can raise blood calcium. A 25(OH)D blood test (target roughly 75–125 nmol/L) tells you your dose.',
+        caution:
+            'Very high doses over months can raise blood calcium. A 25(OH)D blood test (target roughly 75–125 nmol/L) tells you your dose.',
         debate: 'Large trials of healthy adults (VITAL, D-Health) found no drop in fractures, cancer or heart disease from D3, and many doctors read that as proof that supplements are pointless for people who are not low. Others point out that most volunteers already had enough, and that benefits show up in people who start low, in the elderly and in winter. K2 is less settled: one three-year MK-7 trial slowed bone loss in postmenopausal women while others found no effect on fractures, and trials on artery stiffness are small. No strong trial shows that D3 and K2 work better together than D3 alone, so the pairing is a common recommendation but not a proven need.',
         parts: [
             { key: 'd3', unit: 'IE D3' },
@@ -133,7 +135,8 @@ export const SUPPLEMENTS: readonly Supplement[] = [
             skip: 'MK-4 at microgram doses: it is gone within hours and only works in large multi-milligram doses several times a day.',
             with: 'The meal with the most fat, together with your D3.',
             apart: 'Nothing important in the diet.',
-            caution: 'Warfarin and similar blood thinners work against vitamin K, so ask your doctor first. Newer ones (apixaban, rivaroxaban) are not affected.'
+            caution:
+                'Warfarin and similar blood thinners work against vitamin K, so ask your doctor first. Newer ones (apixaban, rivaroxaban) are not affected.'
         }
     },
     {
@@ -167,7 +170,8 @@ export const SUPPLEMENTS: readonly Supplement[] = [
         skip: 'Ethyl-ester oils, which are cheaper and absorbed worse, especially without fat in the meal. Anything that smells rancid.',
         with: 'Your largest meal of the day, since it is a fat.',
         apart: 'Nothing, but heat, light and air spoil it: see how to store it below.',
-        caution: 'High doses (above 3 g) add to blood thinners and may raise heart-rhythm risk. Talk to your doctor if you take them.',
+        caution:
+            'High doses (above 3 g) add to blood thinners and may raise heart-rhythm risk. Talk to your doctor if you take them.',
         debate: 'Results conflict. REDUCE-IT (4 g of a purified EPA drug) cut heart events, but STRENGTH (EPA + DHA) and VITAL did not, and the placebo used in REDUCE-IT is debated. Intake above about 1 g a day has been linked to a higher risk of atrial fibrillation in some analyses. Fatty fish twice a week has the best record. Fish oil is mostly a stand-in for it.',
         extra: [
             {
@@ -199,7 +203,8 @@ export const SUPPLEMENTS: readonly Supplement[] = [
         skip: 'Mixes with sugar, flavouring or extras, and capsules: 10 g is 20 capsules of 500 mg. Never swallow the powder dry.',
         with: 'Stir it into a full glass of water and drink it straight away, before a meal, then drink more water through the day. The powder thickens in under a minute.',
         apart: 'Take it 2 hours apart from medicines (thyroid tablets, diabetes drugs and many others), since fibre can slow how much you absorb, and to be safe from iron, zinc and calcium pills.',
-        caution: 'Psyllium swells, so take it with plenty of water: dry or with too little liquid it can block the throat or gut, especially if you have trouble swallowing or a bowel narrowing. It can lower blood sugar a little, so tell your doctor if you take diabetes drugs. Allergy is rare.',
+        caution:
+            'Psyllium swells, so take it with plenty of water: dry or with too little liquid it can block the throat or gut, especially if you have trouble swallowing or a bowel narrowing. It can lower blood sugar a little, so tell your doctor if you take diabetes drugs. Allergy is rare.',
         debate: 'The cholesterol effect is solid: a 2018 meta-analysis of 28 trials found about 10 g a day lowered LDL by about 0.33 mmol/L (moderate-quality evidence), and a 2024 analysis found a dose-response from 3 to 20 g a day. But none of the trials counted heart attacks or strokes, so the benefit for your heart is inferred. The “prebiotic” story is weaker: psyllium is only slightly fermented by gut bacteria, so its effects are mostly physical (gel and bulk), and the claim that it feeds good bacteria is less proven than the cholesterol and regularity results. Fermentable fibres such as inulin fit the prebiotic idea better but cause more gas.',
         extra: [
             {
@@ -223,7 +228,8 @@ export const SUPPLEMENTS: readonly Supplement[] = [
         skip: 'Creatine HCl, ethyl ester and buffered versions: they cost more and show no benefit over monohydrate.',
         with: 'Water. Timing does not matter, so pick one you will remember. Drink fluids through the day.',
         apart: 'Nothing proven.',
-        caution: 'It can raise creatinine in blood tests without harming your kidneys. Tell your doctor. Check with them first if you have kidney disease.',
+        caution:
+            'It can raise creatinine in blood tests without harming your kidneys. Tell your doctor. Check with them first if you have kidney disease.',
         debate: 'This is the best-studied supplement here and the debate is small. The hair-loss fear comes from one 2009 study of a hormone marker that nobody has repeated. Weight gain is water inside the muscle. Memory benefits show up mostly in vegetarians and in sleep-deprived people, and are modest.',
         metric: { per: 5, label: '5 g of creatine' },
         parts: [{ key: 'creatine', unit: 'g creatine' }]
@@ -277,7 +283,8 @@ export const SUPPLEMENTS: readonly Supplement[] = [
         skip: 'Kelp products that do not state their iodine, since seaweed varies a lot from batch to batch, and doses far above 150 µg.',
         with: 'Breakfast, with food. Selenium helps your thyroid use it.',
         apart: 'Keep 4 hours from thyroid medicine (levothyroxine), and from iron and calcium pills.',
-        caution: 'Too much can harm the thyroid as well as too little. Ask your doctor first if you have thyroid disease, and skip it if you eat fish or dairy daily and use iodised salt.',
+        caution:
+            'Too much can harm the thyroid as well as too little. Ask your doctor first if you have thyroid disease, and skip it if you eat fish or dairy daily and use iodised salt.',
         debate: 'Iodine is among the best-proven needs, since deficiency causes goitre and harms a baby’s brain development. The dispute is whether healthy Swedes who eat dairy and fish need a pill: surveys find most adults get enough, while some groups (teenage girls, vegans, pregnant women) fall short. Kelp is a debated source because its iodine content varies and a capsule can hold several times the stated amount.',
         metric: { per: 100, label: '100 µg of iodine' },
         parts: [{ key: 'iodine', unit: 'µg iodine' }]
@@ -295,7 +302,8 @@ export const SUPPLEMENTS: readonly Supplement[] = [
         skip: 'Doses of 200 µg and above without a reason. The safe range is narrow.',
         with: 'Food.',
         apart: 'Do not double up with a multivitamin that already contains selenium.',
-        caution: 'Long-term excess causes hair and nail loss and a garlic smell on the breath. Count what your multivitamin gives.',
+        caution:
+            'Long-term excess causes hair and nail loss and a garlic smell on the breath. Count what your multivitamin gives.',
         debate: 'Benefit is clearest where intake is low. The large SELECT trial found that 200 µg a day did not prevent prostate cancer, and some analyses hint at higher diabetes risk at high intake. The effect is U-shaped: too little and too much both do harm, which is why the dose here is modest.',
         metric: { per: 100, label: '100 µg of selenium' },
         parts: [{ key: 'selenium', unit: 'µg selenium' }]
@@ -367,7 +375,8 @@ export const SUPPLEMENTS: readonly Supplement[] = [
         skip: 'Energy drinks, which add caffeine and sugar to a small dose of taurine. Capsules of 500 mg need several a day.',
         with: 'Water. Timing does not matter, so pick one you will remember.',
         apart: 'Nothing known.',
-        caution: 'Safe at these doses for healthy adults. Ask your doctor first if you have kidney disease or take blood pressure medicine, since taurine can lower blood pressure a little.',
+        caution:
+            'Safe at these doses for healthy adults. Ask your doctor first if you have kidney disease or take blood pressure medicine, since taurine can lower blood pressure a little.',
         debate: 'A 2023 paper in Science linked falling taurine levels to ageing and reported longer, healthier lives in mice and monkeys, which started the boom. Later work on people has been mixed on whether taurine levels fall with age, and ageing benefits in humans are unproven. Small trials show modest effects on blood pressure and on endurance exercise, and no clear harm at 1–3 g.',
         metric: { per: 1, label: '1 g of taurine' },
         parts: [{ key: 'taurine', unit: 'g taurine' }]
@@ -385,7 +394,8 @@ export const SUPPLEMENTS: readonly Supplement[] = [
         skip: 'Pre-workouts that hide a small dose in a “proprietary blend”, and 1:1 or “DL-malate” products, which hold much less citrulline per scoop.',
         with: 'Water, 30–60 minutes before training. On rest days any time.',
         apart: 'Nothing known.',
-        caution: 'It lowers blood pressure a little, so ask a doctor first if you take blood pressure medicine or nitrates, or drugs for erectile dysfunction. Stomach upset at high doses.',
+        caution:
+            'It lowers blood pressure a little, so ask a doctor first if you take blood pressure medicine or nitrates, or drugs for erectile dysfunction. Stomach upset at high doses.',
         debate: 'The marketing promises big pumps and more endurance, and the meta-analyses are modest. A 2023 meta-analysis of young healthy adults found no endurance benefit, a 2022 one reached the same for aerobic performance, and a 2019 one found a small effect on strength and power (an effect size of 0.20, barely different from zero). Blood pressure trials show small drops in some groups. So it is a cheap, safe extra for people who lift, not a foundation.',
         metric: { per: 3000, label: '3 g of L-citrulline' },
         parts: [{ key: 'citrulline', unit: 'mg L-citrulline' }]

@@ -246,12 +246,18 @@ export function initCodingAgentSetup(stage: HTMLElement): void {
                 const list = el('div', 'cas-options');
                 list.append(
                     ...TOGGLES.filter(t => t.group === group).map(toggle =>
-                        option(toggle.label, toggle.help, state.toggles.includes(toggle.id), checked => {
-                            state.toggles = checked
-                                ? [...state.toggles, toggle.id]
-                                : state.toggles.filter(id => id !== toggle.id);
-                            update();
-                        }, NOTES[toggle.id])
+                        option(
+                            toggle.label,
+                            toggle.help,
+                            state.toggles.includes(toggle.id),
+                            checked => {
+                                state.toggles = checked
+                                    ? [...state.toggles, toggle.id]
+                                    : state.toggles.filter(id => id !== toggle.id);
+                                update();
+                            },
+                            NOTES[toggle.id]
+                        )
                     )
                 );
                 return [el('h3', 'cas-group', group), list];
@@ -296,10 +302,16 @@ export function initCodingAgentSetup(stage: HTMLElement): void {
 
     rules.append(
         ...RULES.map(rule =>
-            option(rule.label, rule.help, state.rules.includes(rule.id), checked => {
-                state.rules = checked ? [...state.rules, rule.id] : state.rules.filter(id => id !== rule.id);
-                update();
-            }, NOTES[rule.id])
+            option(
+                rule.label,
+                rule.help,
+                state.rules.includes(rule.id),
+                checked => {
+                    state.rules = checked ? [...state.rules, rule.id] : state.rules.filter(id => id !== rule.id);
+                    update();
+                },
+                NOTES[rule.id]
+            )
         )
     );
 

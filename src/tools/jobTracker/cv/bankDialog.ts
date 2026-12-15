@@ -182,7 +182,10 @@ export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks):
     copy.addEventListener('click', () => {
         const lang = language.value === 'en' ? 'en' : 'sv';
         const details = hooks.details(lang);
-        copyText([details && `=== My details, ${NAMES[lang]} ===\n\n${details}`, asText(bank)].filter(Boolean).join('\n\n'), copy);
+        copyText(
+            [details && `=== My details, ${NAMES[lang]} ===\n\n${details}`, asText(bank)].filter(Boolean).join('\n\n'),
+            copy
+        );
     });
     req('#cv-bank-build', root).addEventListener('click', () => {
         const question =

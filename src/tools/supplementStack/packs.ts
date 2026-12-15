@@ -48,12 +48,16 @@ const bottle = (p: Pack): string => `
 const tub = (p: Pack): string => `
     <rect x="16" y="8" width="88" height="22" rx="6" fill="${p.cap}" stroke="#0002"/>
     <rect x="18" y="30" width="84" height="102" rx="10" fill="${p.body}" stroke="#0003"/>
-    ${p.solid ? '' : `<g fill="#fff" stroke="#0002" stroke-width=".8">
+    ${
+        p.solid
+            ? ''
+            : `<g fill="#fff" stroke="#0002" stroke-width=".8">
         <ellipse cx="36" cy="116" rx="13" ry="5" transform="rotate(-20 36 116)"/>
         <ellipse cx="62" cy="122" rx="13" ry="5" transform="rotate(12 62 122)"/>
         <ellipse cx="84" cy="114" rx="13" ry="5" transform="rotate(-8 84 114)"/>
         <ellipse cx="50" cy="106" rx="13" ry="5" transform="rotate(25 50 106)"/>
-    </g>`}
+    </g>`
+    }
     ${p.band ? `<rect x="18" y="40" width="84" height="5" fill="${p.band}"/>` : ''}
     ${text(p.name, 60, 56, 70, 8, p.brand)}
     ${titles(p, 74, 74)}`;
@@ -78,6 +82,7 @@ const pouch = (p: Pack): string => `
 
 /** The pack as an inline SVG; nothing is loaded, so it adds no network request. */
 export function packSvg(p: Pack, label: string): string {
-    const body = p.shape === 'bottle' ? bottle(p) : p.shape === 'tub' ? tub(p) : p.shape === 'dropper' ? dropper(p) : pouch(p);
+    const body =
+        p.shape === 'bottle' ? bottle(p) : p.shape === 'tub' ? tub(p) : p.shape === 'dropper' ? dropper(p) : pouch(p);
     return `<svg viewBox="0 0 120 140" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 }

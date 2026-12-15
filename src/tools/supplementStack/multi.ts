@@ -97,14 +97,19 @@ export function reasons(pk: Choice, t: Taking, above?: Choice): string[] {
 
     const fills = open.filter(k => share(pk, k) >= 0.6);
     const thin = open.filter(k => share(pk, k) < 0.6);
-    if (fills.length) out.push(`Covers: ${fills.map(k => `${SHORT[k] ?? k} ${pct(labelTotal(pk, k) / target(k))}`).join(', ')}.`);
-    if (thin.length) out.push(`Thin on: ${thin.map(k => `${SHORT[k] ?? k} ${pct(labelTotal(pk, k) / target(k))}`).join(', ')}.`);
+    if (fills.length)
+        out.push(`Covers: ${fills.map(k => `${SHORT[k] ?? k} ${pct(labelTotal(pk, k) / target(k))}`).join(', ')}.`);
+    if (thin.length)
+        out.push(`Thin on: ${thin.map(k => `${SHORT[k] ?? k} ${pct(labelTotal(pk, k) / target(k))}`).join(', ')}.`);
 
     const doubled = covered.filter(k => k in WEIGHT && share(pk, k) >= 0.25);
     if (doubled.length) {
         out.push(
             `Doubles up on what you take: ${doubled
-                .map(k => `${SHORT[k] ?? k} ${amountOf(pk, k)}${NUTRIENTS[k]?.limit ? ` (${pct(ofLimit(pk, k))} of its limit)` : ''}`)
+                .map(
+                    k =>
+                        `${SHORT[k] ?? k} ${amountOf(pk, k)}${NUTRIENTS[k]?.limit ? ` (${pct(ofLimit(pk, k))} of its limit)` : ''}`
+                )
                 .join(', ')}.`
         );
     } else if (covered.length) out.push('Hardly overlaps with what you already take.');
@@ -118,8 +123,12 @@ export function reasons(pk: Choice, t: Taking, above?: Choice): string[] {
 
     if (above) {
         const gap = (k: string): number => share(pk, k) - share(above, k);
-        const more = open.filter(k => gap(k) >= 0.2).map(k => `${SHORT[k] ?? k} (${pct(share(pk, k))} against ${pct(share(above, k))})`);
-        const less = open.filter(k => gap(k) <= -0.2).map(k => `${SHORT[k] ?? k} (${pct(share(pk, k))} against ${pct(share(above, k))})`);
+        const more = open
+            .filter(k => gap(k) >= 0.2)
+            .map(k => `${SHORT[k] ?? k} (${pct(share(pk, k))} against ${pct(share(above, k))})`);
+        const less = open
+            .filter(k => gap(k) <= -0.2)
+            .map(k => `${SHORT[k] ?? k} (${pct(share(pk, k))} against ${pct(share(above, k))})`);
         const mine = dayCost(pk);
         const theirs = dayCost(above);
         const parts = [
@@ -127,7 +136,9 @@ export function reasons(pk: Choice, t: Taking, above?: Choice): string[] {
             less.length ? `less ${less.join(', ')}` : '',
             mine !== null && theirs !== null ? `${mine.toFixed(2)} kr a day against ${theirs.toFixed(2)} kr` : ''
         ].filter(Boolean);
-        out.push(`Next to ${productOf(above.items[0] ?? { id: '', perDay: 0 }).brand}, the pick above: ${parts.join('; ')}.`);
+        out.push(
+            `Next to ${productOf(above.items[0] ?? { id: '', perDay: 0 }).brand}, the pick above: ${parts.join('; ')}.`
+        );
     }
     return out;
 }

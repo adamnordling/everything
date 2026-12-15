@@ -123,7 +123,10 @@ function keepExisting(key: string, incoming: string): string {
         const fields = { ...(cv['fields'] as object | undefined), ...(next['fields'] as object | undefined) };
         const merged: Record<string, unknown> = { ...cv, ...next, fields };
         // Experience without a finished CV: the CV tab writes the missing skills and projects when it opens
-        const gaps = !(fields as { skills?: string }).skills?.trim() || !Array.isArray(merged['projects']) || !merged['projects'].length;
+        const gaps =
+            !(fields as { skills?: string }).skills?.trim() ||
+            !Array.isArray(merged['projects']) ||
+            !merged['projects'].length;
         if (Array.isArray(merged['bank']) && merged['bank'].length && gaps) merged['pendingBuild'] = true;
         return JSON.stringify(merged);
     }

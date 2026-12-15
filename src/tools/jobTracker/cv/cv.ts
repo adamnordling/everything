@@ -882,7 +882,12 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
     const contentFor = (l: CvLang): CvContent => {
         if (l === data.lang) return data;
         const saved = (data.versions[l] ??= {
-            content: { fields: Object.fromEntries(TEXT_FIELDS.map(k => [k, ''])) as Record<TextField, string>, experience: [], education: [], projects: [] }
+            content: {
+                fields: Object.fromEntries(TEXT_FIELDS.map(k => [k, ''])) as Record<TextField, string>,
+                experience: [],
+                education: [],
+                projects: []
+            }
         });
         return saved.content;
     };
@@ -905,7 +910,8 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         details: l => writeDetails(contentFor(l)),
         setDetails: (pasted, l) => {
             const { fields, education } = parseDetails(pasted);
-            if (!Object.keys(fields).length && !education) return 'Found no details. Start lines with “Name:”, “City:”, “Bio:” or “Education:”.';
+            if (!Object.keys(fields).length && !education)
+                return 'Found no details. Start lines with “Name:”, “City:”, “Bio:” or “Education:”.';
             const target = contentFor(l);
             Object.assign(target.fields, fields);
             if (education) target.education = education;
