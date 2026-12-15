@@ -38,6 +38,29 @@
         color: var(--text-secondary);
     }
 
+    .cas-notes {
+        display: block;
+        margin-top: 2px;
+    }
+
+    .cas-note::before {
+        content: '';
+        display: inline-block;
+        width: 0.5em;
+        height: 0.5em;
+        margin-right: 0.5em;
+        border-radius: 50%;
+        background: var(--note-dot);
+    }
+
+    .cas-note-pro {
+        --note-dot: var(--accent-mint);
+    }
+
+    .cas-note-con {
+        --note-dot: var(--accent-rose);
+    }
+
     .cas-command {
         display: flex;
         flex-direction: column;

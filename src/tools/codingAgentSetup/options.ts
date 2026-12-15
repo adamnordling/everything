@@ -234,15 +234,17 @@ export const TOGGLES: Toggle[] = [
         id: 'no-suggestions',
         group: 'Behaviour',
         label: 'No prompt suggestions',
-        help: 'Hides the greyed-out guess of your next prompt.',
-        set: { promptSuggestionEnabled: false }
+        help: 'Hides the greyed-out guess of your next prompt. CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=false is set too, because it wins over /config.',
+        set: { promptSuggestionEnabled: false },
+        env: { CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION: 'false' }
     },
     {
         id: 'no-recap',
         group: 'Behaviour',
         label: 'No session recap',
-        help: 'No one-line summary when you come back after a few minutes away.',
-        set: { awaySummaryEnabled: false }
+        help: 'No one-line summary when you come back after a few minutes away. CLAUDE_CODE_ENABLE_AWAY_SUMMARY=0 is set too, so /config cannot turn it back on.',
+        set: { awaySummaryEnabled: false },
+        env: { CLAUDE_CODE_ENABLE_AWAY_SUMMARY: '0' }
     },
     {
         id: 'no-duration',
@@ -264,6 +266,13 @@ export const TOGGLES: Toggle[] = [
         label: 'No automatic compaction',
         help: 'The conversation is not summarized when context fills up. You run /compact yourself.',
         set: { autoCompactEnabled: false }
+    },
+    {
+        id: 'no-idle-compact',
+        group: 'Behaviour',
+        label: 'No idle compaction',
+        help: 'A long conversation left idle is not summarised in the background. Needs Claude Code 2.1.290 or later.',
+        set: { idleCompaction: false }
     },
     {
         id: 'no-remote',
@@ -419,10 +428,17 @@ export const TOGGLES: Toggle[] = [
         deny: ['Read(**/.env)', 'Read(**/.env.*)', 'Read(**/*.pem)', 'Read(**/*.key)', 'Read(~/.ssh/**)']
     },
     {
+        id: 'deny-lockfiles',
+        group: 'Permissions',
+        label: 'Skip lock files',
+        help: 'Claude does not read package-lock.json, pnpm-lock.yaml, yarn.lock or any .lock file.',
+        deny: ['Read(**/package-lock.json)', 'Read(**/pnpm-lock.yaml)', 'Read(**/yarn.lock)', 'Read(**/*.lock)']
+    },
+    {
         id: 'deny-noise',
         group: 'Permissions',
         label: 'Skip dependencies and build output',
-        help: 'Claude does not open node_modules, dist, .next or repomix dumps, which saves context.',
+        help: 'Claude does not open node_modules, dist, .next or repomix dumps.',
         deny: ['Read(**/repomix-*.xml)', 'Read(**/node_modules/**/*)', 'Read(**/dist/**/*)', 'Read(**/.next/**/*)']
     },
     {
@@ -462,6 +478,9 @@ export const PROFILES: Profile[] = [
             'no-connectors',
             'no-artifacts',
             'no-tips',
+            'no-suggestions',
+            'no-recap',
+            'no-idle-compact',
             'tool-search',
             'no-fast-mode',
             'no-survey',
@@ -475,6 +494,7 @@ export const PROFILES: Profile[] = [
             'deny-js',
             'deny-unused-tools',
             'deny-secrets',
+            'deny-lockfiles',
             'deny-noise',
             'block-outside-writes'
         ],

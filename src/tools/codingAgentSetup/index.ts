@@ -1,8 +1,9 @@
 import { readRecord, writeJson } from '../../core/storage';
 import { el, req } from '../../core/dom';
-import { button, commandBlocks, option, preview, repoLink, type Preview } from './ui';
+import { button, commandBlocks, notes, option, preview, repoLink, type Preview } from './ui';
 import { initCodexSetup } from './codex';
 import { CHOICES, PROFILES, TOGGLES, buildSettings, npxBlocksCtx7, type Ctx7Mode, type Profile } from './options';
+import { NOTES } from './notes';
 import { PRESETS, RULES, buildFiles, buildScript, claudeMd, type PresetId } from './generate';
 import template from './codingAgentSetupView.html?raw';
 import '../projectScaffolder/projectScaffolder.css';
@@ -233,6 +234,8 @@ export function initCodingAgentSetup(stage: HTMLElement): void {
                 const wrapper = el('div', 'select-wrapper');
                 wrapper.append(select);
                 field.append(label, wrapper, el('span', 'cas-help', choice.help));
+                const note = NOTES[choice.id];
+                if (note) field.append(notes(note));
                 return field;
             })
         );
@@ -248,7 +251,7 @@ export function initCodingAgentSetup(stage: HTMLElement): void {
                                 ? [...state.toggles, toggle.id]
                                 : state.toggles.filter(id => id !== toggle.id);
                             update();
-                        })
+                        }, NOTES[toggle.id])
                     )
                 );
                 return [el('h3', 'cas-group', group), list];
@@ -296,7 +299,7 @@ export function initCodingAgentSetup(stage: HTMLElement): void {
             option(rule.label, rule.help, state.rules.includes(rule.id), checked => {
                 state.rules = checked ? [...state.rules, rule.id] : state.rules.filter(id => id !== rule.id);
                 update();
-            })
+            }, NOTES[rule.id])
         )
     );
 
