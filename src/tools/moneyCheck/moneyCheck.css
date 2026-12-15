@@ -136,7 +136,8 @@
         gap: 10px;
     }
 
-    .mc-benefits summary {
+    .mc-benefits summary,
+    .mc-faq summary {
         padding: 8px 0;
         cursor: pointer;
         font-size: 0.85rem;
@@ -170,6 +171,68 @@
 
     .mc-benefit.is-maybe {
         --tone: var(--accent-amber);
+    }
+
+    .mc-process {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: mc-step;
+        max-width: 720px;
+    }
+
+    .mc-process li {
+        position: relative;
+        padding: 8px 0 8px 40px;
+        border-bottom: 1px solid var(--line-layout);
+        counter-increment: mc-step;
+    }
+
+    .mc-process li::before {
+        content: counter(mc-step);
+        position: absolute;
+        left: 0;
+        top: 8px;
+        width: 26px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--accent-mint);
+        border-radius: 50%;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--accent-mint);
+    }
+
+    .mc-process strong {
+        font-size: 0.9rem;
+        color: var(--text-primary);
+    }
+
+    .mc-process p,
+    .mc-faq p {
+        margin: 3px 0 0;
+        font-size: 0.82rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+
+    .mc-faq {
+        max-width: 720px;
+        padding: 0 0 8px;
+        border-bottom: 1px solid var(--line-layout);
+    }
+
+    .mc-faq a {
+        font-size: 0.8rem;
+        color: var(--text-primary);
+    }
+
+    .mc-benefit > small {
+        display: block;
+        margin-bottom: 2px;
     }
 
     .mc-benefit.is-no {

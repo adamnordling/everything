@@ -3,6 +3,7 @@ import { el, req } from '../../core/dom';
 import './moneyCheck.css';
 import template from './moneyCheckView.html?raw';
 import { initBenefits } from './benefitsPane';
+import { initEarn } from './earnPane';
 import {
     fetchMunicipalities,
     fetchTaxTable,
@@ -26,7 +27,7 @@ interface Cost {
 }
 
 interface Saved {
-    tab: 'salary' | 'budget' | 'benefits';
+    tab: 'salary' | 'budget' | 'benefits' | 'earn';
     gross: string;
     compare: string;
     year: string;
@@ -67,7 +68,7 @@ function loadSaved(): Saved {
         const value = raw[key];
         if (typeof value === 'string') saved[key] = value;
     }
-    if (raw.tab === 'budget' || raw.tab === 'benefits') saved.tab = raw.tab;
+    if (raw.tab === 'budget' || raw.tab === 'benefits' || raw.tab === 'earn') saved.tab = raw.tab;
     saved.church = raw.church === true;
     saved.over66 = raw.over66 === true;
     if (Array.isArray(raw.costs)) {
@@ -306,7 +307,7 @@ export function initMoneyCheck(root: HTMLElement): void {
     tabs.forEach(b => {
         b.addEventListener('click', () => {
             const tab = b.dataset['tab'];
-            showTab(tab === 'budget' || tab === 'benefits' ? tab : 'salary');
+            showTab(tab === 'budget' || tab === 'benefits' || tab === 'earn' ? tab : 'salary');
         });
     });
 
@@ -345,6 +346,7 @@ export function initMoneyCheck(root: HTMLElement): void {
     });
 
     initBenefits(root, saved.gross);
+    initEarn(root);
     showTab(saved.tab);
     renderCosts();
     void renderSalary();

@@ -3,14 +3,15 @@
         <div>
             <h1>Money Check</h1>
             <p class="tool-sub">
-                Check your Swedish salary after tax, plan your monthly budget and see which benefits you may get. Your
-                figures stay in this browser.
+                Check your Swedish salary after tax, plan your monthly budget, see which benefits you may get and learn
+                how online income reaches your bank. Your figures stay in this browser.
             </p>
         </div>
         <div class="tool-tabs" id="mc-tabs" role="tablist">
             <button type="button" data-tab="salary">Salary after tax</button>
             <button type="button" data-tab="budget">Budget</button>
             <button type="button" data-tab="benefits">Benefits</button>
+            <button type="button" data-tab="earn">Earn online</button>
         </div>
     </div>
 
@@ -84,6 +85,29 @@
             A rough guide, not a decision: the agency looks at much more than this. Rules as of December 2026; several
             amounts change on 1 January 2027. Municipal and private support is not listed. Your answers stay in this
             browser.
+        </p>
+    </div>
+
+    <div class="mc-pane" data-pane="earn" hidden>
+        <section class="mc-step">
+            <h2>From click to bank</h2>
+            <div id="mc-process"></div>
+        </section>
+        <section class="mc-step">
+            <h2>Tax questions</h2>
+            <div id="mc-tax"></div>
+        </section>
+        <section class="mc-step mc-benefits">
+            <h2>Ways to earn online</h2>
+            <ul class="mc-grid" id="mc-methods"></ul>
+        </section>
+        <section class="mc-step">
+            <h2>Be careful with</h2>
+            <div id="mc-hype"></div>
+        </section>
+        <p class="mc-note">
+            A general guide for Sweden, not tax advice or a promise of income: most people earn little at first. Rules
+            and limits change, so check Skatteverket and the platform before you start. Rules as of December 2026.
         </p>
     </div>
 </div>
