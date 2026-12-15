@@ -136,8 +136,7 @@
         gap: 10px;
     }
 
-    .mc-benefits summary,
-    .mc-faq summary {
+    .mc-benefits summary {
         padding: 8px 0;
         cursor: pointer;
         font-size: 0.85rem;
@@ -199,11 +198,11 @@
         height: 26px;
         display: grid;
         place-items: center;
-        border: 1px solid var(--accent-mint);
+        border: 1px solid var(--text-secondary);
         border-radius: 50%;
         font-family: var(--font-mono);
         font-size: 0.78rem;
-        color: var(--accent-mint);
+        color: var(--text-primary);
     }
 
     .mc-process strong {
@@ -221,31 +220,13 @@
 
     .mc-faq {
         max-width: 720px;
-        padding: 0 0 8px;
+        padding: 8px 0;
         border-bottom: 1px solid var(--line-layout);
     }
 
     .mc-faq a {
         font-size: 0.8rem;
         color: var(--text-primary);
-    }
-
-    /* A section that opens and closes, so a long guide stays short */
-    .mc-fold {
-        padding-bottom: 6px;
-        border-bottom: 1px solid var(--line-layout);
-    }
-
-    .mc-fold > summary {
-        padding: 6px 0 10px;
-        cursor: pointer;
-        font-size: 1rem;
-        font-weight: 700;
-        color: var(--text-primary);
-    }
-
-    .mc-fold[open] > summary {
-        color: var(--accent-mint);
     }
 
     .mc-faqs,
@@ -259,14 +240,14 @@
         list-style: none;
     }
 
-    .mc-faq summary {
-        font-weight: 700;
+    .mc-faq strong {
+        font-size: 0.92rem;
         color: var(--text-primary);
     }
 
     .mc-bank {
         padding: 8px 0 8px 10px;
-        border-left: 3px solid var(--accent-mint);
+        border-left: 3px solid var(--border-bold);
         font-size: 0.86rem;
         color: var(--text-secondary);
     }
@@ -278,6 +259,17 @@
 
     .mc-bank p {
         margin: 3px 0 0;
+        color: var(--text-primary);
+    }
+
+    .mc-bank .mc-bank-what {
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+
+    .mc-sub {
+        margin: 14px 0 6px;
+        font-size: 0.92rem;
         color: var(--text-primary);
     }
 

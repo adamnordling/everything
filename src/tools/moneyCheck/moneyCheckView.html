@@ -72,34 +72,81 @@
     </div>
 
     <div class="mc-pane" data-pane="invest" hidden>
-        <section class="mc-step">
-            <h2>Where to start: the order that works</h2>
-            <div id="mc-order"></div>
-        </section>
-        <div class="mc-together">
-            <strong>Can I have more than one bank? Yes, most people do.</strong>
-            <p>
-                Keep your salary and bills in an everyday bank such as Swedbank, and open an ISK at Avanza for saving.
-                Move money between them with a normal transfer, or set a monthly transfer so it happens by itself.
-            </p>
+        <div class="tool-tabs" id="mc-subtabs" role="tablist">
+            <button type="button" data-sub="start">Start here</button>
+            <button type="button" data-sub="basics">The basics</button>
+            <button type="button" data-sub="banks">Banks</button>
+            <button type="button" data-sub="accounts">Accounts</button>
+            <button type="button" data-sub="funds">Funds</button>
         </div>
-        <details class="mc-fold" open>
-            <summary>Which kind of bank is for what</summary>
-            <ul class="mc-banklist" id="mc-banks"></ul>
-            <div class="mc-faqs" id="mc-picks"></div>
-        </details>
-        <details class="mc-fold">
-            <summary>Accounts: ISK, AF and the rest</summary>
-            <div class="mc-faqs" id="mc-accounts"></div>
-        </details>
-        <details class="mc-fold">
-            <summary>How funds work</summary>
-            <div class="mc-faqs" id="mc-funds"></div>
-        </details>
-        <details class="mc-fold">
-            <summary>Be careful with</summary>
-            <div id="mc-careful"></div>
-        </details>
+
+        <div class="mc-pane" data-sub="start">
+            <section class="mc-step">
+                <h2>The order that works</h2>
+                <div id="mc-order"></div>
+            </section>
+            <div class="mc-together">
+                <strong>Can I have more than one bank? Yes, most people do.</strong>
+                <p>
+                    Keep your salary and bills in an everyday bank such as Swedbank, and open an ISK at Avanza for
+                    saving. See the Banks page for how the monthly transfer works.
+                </p>
+            </div>
+        </div>
+
+        <div class="mc-pane" data-sub="basics" hidden>
+            <section class="mc-step">
+                <h2>Share, fund, index fund, global index fund</h2>
+                <ul class="mc-banklist" id="mc-terms"></ul>
+            </section>
+            <section class="mc-step">
+                <h2>Common questions</h2>
+                <div class="mc-faqs" id="mc-basics"></div>
+            </section>
+        </div>
+
+        <div class="mc-pane" data-sub="banks" hidden>
+            <section class="mc-step">
+                <h2>Which kind of bank is for what</h2>
+                <ul class="mc-banklist" id="mc-banks"></ul>
+                <div class="mc-faqs" id="mc-picks"></div>
+            </section>
+            <section class="mc-step">
+                <h2>Using two banks</h2>
+                <div class="mc-faqs" id="mc-twobanks"></div>
+            </section>
+            <section class="mc-step">
+                <h2>Set up the monthly saving, step by step</h2>
+                <div id="mc-transfer"></div>
+                <p class="mc-note">
+                    Menu names differ between banks and change from time to time, but the steps stay the same: money
+                    moves to the ISK, then the ISK buys the fund.
+                </p>
+            </section>
+        </div>
+
+        <div class="mc-pane" data-sub="accounts" hidden>
+            <section class="mc-step">
+                <h2>ISK, AF and the rest</h2>
+                <div class="mc-faqs" id="mc-accounts"></div>
+            </section>
+        </div>
+
+        <div class="mc-pane" data-sub="funds" hidden>
+            <section class="mc-step">
+                <h2>How funds work</h2>
+                <div class="mc-faqs" id="mc-funds"></div>
+            </section>
+            <section class="mc-step">
+                <h2>Which fund to pick, one or many, funds or stocks</h2>
+                <div class="mc-faqs" id="mc-fundpick"></div>
+            </section>
+            <section class="mc-step">
+                <h2>Be careful with</h2>
+                <div id="mc-careful"></div>
+            </section>
+        </div>
+
         <p class="mc-note">
             General education for Sweden, not personal investment advice. Investments can lose value and you may get
             back less than you put in. Fees, rates and tax rules change, so check the bank’s price list and
@@ -132,7 +179,7 @@
         </section>
         <section class="mc-step">
             <h2>Tax questions</h2>
-            <div id="mc-tax"></div>
+            <div class="mc-faqs" id="mc-tax"></div>
         </section>
         <section class="mc-step mc-benefits">
             <h2>Ways to earn online</h2>
@@ -140,7 +187,7 @@
         </section>
         <section class="mc-step">
             <h2>Be careful with</h2>
-            <div id="mc-hype"></div>
+            <div class="mc-faqs" id="mc-hype"></div>
         </section>
         <p class="mc-note">
             A general guide for Sweden, not tax advice or a promise of income: most people earn little at first. Rules

@@ -20,10 +20,10 @@ export function numbered(items: readonly Step[]): HTMLElement {
     return list;
 }
 
-/** A question that opens to its answer. */
+/** A question with its answer. */
 export function faq({ question, answer, url }: Question): HTMLElement {
-    const item = el('details', 'mc-faq');
-    item.append(el('summary', undefined, question), el('p', undefined, answer));
+    const item = el('div', 'mc-faq');
+    item.append(el('strong', undefined, question), el('p', undefined, answer));
     if (url) {
         const link = el('a', undefined, 'Read more');
         link.href = url;
