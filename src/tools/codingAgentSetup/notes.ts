@@ -1,4 +1,7 @@
-/** The green and red lines under each option: what turning it on gains and what it costs, without repeating its description. Keyed by option id. */
+/**
+ * The green and red lines under each option: what turning it on gives you in plain terms (speed, tokens, safety) and
+ * what it costs. They add to the description instead of repeating it. Keyed by option id.
+ */
 
 export interface Notes {
     pro: string;
@@ -8,223 +11,223 @@ export interface Notes {
 export const NOTES: Readonly<Record<string, Notes>> = {
     // Behaviour
     'no-attribution': {
-        pro: 'Your history looks like your own work.',
-        con: 'Nothing shows which commits Claude helped with, which some teams and projects require.'
+        pro: 'Commits and pull requests carry only your name, with no “Co-Authored-By: Claude” line to delete by hand.',
+        con: 'Nobody reading the history can tell Claude helped, which some employers and open-source projects require you to disclose.'
     },
     'no-git-instructions': {
-        pro: 'Saves tokens at the start of every session.',
-        con: 'Claude no longer sees your branch or changed files by itself, and follows only your own commit rules.'
+        pro: 'Saves tokens in every session: Claude is not sent a long rulebook for commits and a snapshot of your repository.',
+        con: 'Claude starts without knowing your branch or changed files. It writes commit messages in its own style unless your CLAUDE.md says otherwise. Costs you nothing if you do git yourself.'
     },
     'no-bundled-skills': {
-        pro: 'Fewer skill descriptions in every request, so more room for your code.',
-        con: 'Claude stops suggesting those workflows on its own.'
+        pro: 'Each built-in skill (a ready-made workflow) has a description sent with every request. Removing them frees space, so replies cost a little less and long sessions last longer.',
+        con: 'Claude stops using or suggesting those workflows by itself. You can still type their commands.'
     },
     'no-synced-skills': {
-        pro: 'The setup behaves the same on every machine, and nothing is downloaded behind your back.',
-        con: 'Skills you made on claude.ai are missing in the terminal.'
+        pro: 'Skills from your claude.ai account are no longer downloaded, so their descriptions stop taking space in every request.',
+        con: 'Those skills are missing in Claude Code, and ones already synced are moved to a trash folder.'
     },
     'no-connectors': {
-        pro: 'Saves tokens, since each connector adds its tool descriptions to every request.',
-        con: 'Drive, Gmail and the like cannot be reached from Claude Code.'
+        pro: 'Each connector (Drive, Gmail, Slack and so on) adds its tools to every request. Off saves tokens, and Claude cannot touch those accounts by accident.',
+        con: 'Claude cannot read or act on anything in those services. Leave it unticked if you use them from the terminal.'
     },
     'no-artifacts': {
-        pro: 'One less tool in the context, and nothing is published by accident.',
-        con: 'Claude cannot share a result as a page.'
+        pro: 'Removes one tool from every request, and nothing can be published to a web page by accident.',
+        con: 'Claude cannot turn a result, such as a report, into a shareable page.'
     },
     'no-memory': {
-        pro: 'A stale or wrong note can never steer Claude, and nothing is saved about you.',
-        con: 'You repeat your preferences every session, and it re-learns the project each time.'
+        pro: 'Every session starts clean from your files, so an old or wrong note Claude saved cannot mislead it, and nothing about you is stored.',
+        con: 'Claude forgets what it learned about you and the project, so you explain your preferences again each session. This is the biggest cost of the setting.'
     },
     'no-tips': {
-        pro: 'A calmer terminal while Claude works.',
-        con: 'You stop discovering new commands from the tips.'
+        pro: 'A quieter line while Claude works. Purely cosmetic: no effect on speed or tokens.',
+        con: 'You miss hints about features you may not know.'
     },
     'thinking-summaries': {
-        pro: 'Helps you catch a wrong approach early.',
-        con: 'More text on screen, and it is a short account, not the full thinking.'
+        pro: 'Shows why Claude chose an approach, so you can stop a wrong one early instead of after it finishes.',
+        con: 'More text to read, and it is a short summary, not Claude’s full reasoning.'
     },
     'no-suggestions': {
-        pro: 'Saves tokens and quota: each guess is a background request that re-sends the conversation.',
-        con: 'You lose the one-key shortcut for an obvious next prompt.'
+        pro: 'Each grey guess is a hidden request that re-sends your whole conversation. Off saves tokens and quota, most in long sessions.',
+        con: 'You lose the one-key shortcut for an obvious next prompt like “run the tests”. Typing it yourself takes a few seconds.'
     },
     'no-recap': {
-        pro: 'Saves tokens and quota: the recap is an extra request that re-sends the conversation.',
-        con: 'After a break you must scroll back to remember where you were.'
+        pro: 'Coming back from a break triggers a hidden request that re-sends the conversation just to write a one-line recap. Off saves that each time.',
+        con: 'After a break you read back through the screen yourself to remember where you stopped.'
     },
     'no-idle-compact': {
-        pro: 'No background summary spending your quota while you are away.',
-        con: 'A long conversation stays full size, so your next request costs more until you run /compact.'
+        pro: 'Idle compaction shrinks a long chat into a summary in the background while you are away, which spends quota you did not ask to spend.',
+        con: 'A long chat stays full size, so your next message costs more than after a summary, until you type /compact (it shrinks the chat) yourself. Short chats are unaffected.'
     },
     'no-duration': {
-        pro: 'Less clutter after each reply.',
-        con: 'No way to compare how long tasks take.'
+        pro: 'One line less after each reply. No effect on speed or tokens.',
+        con: 'You cannot see how long a task took.'
     },
     'reduced-motion': {
-        pro: 'Easier on the eyes, and friendlier to screen readers and slow connections.',
-        con: 'Less visual sign that Claude is still working.'
+        pro: 'Calmer on the eyes and better if you are sensitive to motion. No effect on speed or tokens.',
+        con: 'You lose the visual sign that Claude is working, so a slow step can look frozen.'
     },
     'no-auto-compact': {
-        pro: 'You decide when the history is summarised, so nothing is condensed without your say.',
-        con: 'When the context fills up, work stops until you run /compact, which can cut off a long task.'
+        pro: 'Normally, when the chat nears its size limit, Claude shrinks it into a summary by itself (called compacting). Off, nothing is summarised without you, and no summary request is spent.',
+        con: 'When the limit is reached, Claude stops in the middle of the task until you type /compact (shrinks the chat) or /clear (starts over). If you do not know these commands, leave this unticked.'
     },
     'no-remote': {
-        pro: 'Closes a way in: nothing can steer this computer from outside.',
-        con: 'You cannot continue a session from your phone or another browser.'
+        pro: 'No one with your claude.ai login can start or steer sessions on this computer from a browser or the phone app.',
+        con: 'You cannot continue a session from your phone or another device.'
     },
 
     // Environment
     'tool-search': {
-        pro: 'Saves tokens on every request.',
-        con: 'The first use of a tool in a session takes one extra step.'
+        pro: 'Claude loads an MCP tool’s full description only when it needs it. With several MCP servers installed, that saves a lot of tokens in every request.',
+        con: 'The first use of each tool in a session takes one extra step. Recent versions already do this, so ticking it often changes nothing.'
     },
     'no-fast-mode': {
-        pro: 'You never pay its higher price by accident.',
-        con: 'No faster output when you actually want it.'
+        pro: 'Fast mode answers quicker at a higher price. Blocking it means you cannot switch it on by accident and pay more.',
+        con: 'You cannot use fast mode when you are in a hurry.'
     },
     'no-survey': {
-        pro: 'No interruptions while you work.',
-        con: 'Anthropic gets less feedback about what goes wrong for you.'
+        pro: 'No “How is Claude doing?” pop-ups breaking your flow.',
+        con: 'Anthropic gets less feedback on how Claude works for you.'
     },
     'no-cron': {
-        pro: 'Nothing can run in the background and use up your quota.',
-        con: 'Recurring checks, such as watching a deploy, must be done by hand.'
+        pro: 'Claude cannot schedule prompts to run later or on a loop, which could spend your quota while you are away.',
+        con: 'Repeated jobs, such as re-running a check every few minutes, must be done by hand.'
     },
     'no-summaries': {
-        pro: 'Saves tokens and quota.',
-        con: 'You see less of what a running subagent is doing until it finishes.'
+        pro: 'When Claude runs helper agents (subagents), it makes extra requests to write progress updates. Off saves those tokens.',
+        con: 'You see less of what a subagent is doing while it runs, only its final result.'
     },
     'glob-gitignore': {
-        pro: 'Cleaner results, and fewer tokens spent on files you never edit.',
-        con: 'Claude will not find a file you have git-ignored, such as local notes, unless you name it exactly.'
+        pro: 'File searches skip what is in .gitignore, such as node_modules and build output, so results stay relevant and fewer tokens are wasted.',
+        con: 'Claude will not find files you have git-ignored, such as private notes or local config, unless you give the exact path.'
     },
     'no-telemetry': {
-        pro: 'The most private setting: nothing about your use leaves your computer.',
-        con: 'Anthropic cannot see crashes you hit, so bugs may take longer to be fixed.'
+        pro: 'Nothing about how you use Claude Code, and no crash reports, are sent to Anthropic.',
+        con: 'Anthropic cannot see crashes you hit, so your bugs may take longer to be fixed.'
     },
 
     // Permissions
     'allow-git-read': {
-        pro: 'Faster: no stopping to ask, and none of these commands change your files.',
-        con: 'A big diff or log is read into the context and costs tokens.'
+        pro: 'Claude can check what changed without asking every time, so it works faster and you click fewer prompts. None of these commands change your files.',
+        con: 'In a large repository a big diff or log is pulled into Claude’s memory and uses tokens.'
     },
     'ask-delete': {
-        pro: 'A deletion never happens unseen.',
-        con: 'More prompts when Claude cleans up many files.'
+        pro: 'Claude must ask before removing files, so a wrong delete is caught by you first.',
+        con: 'More confirmation prompts when it tidies up many files, which slows those tasks down.'
     },
     'deny-recursive-delete': {
-        pro: 'One wrong path cannot wipe a whole folder.',
-        con: 'Claude cannot clear a build folder itself, so you run those commands.'
+        pro: 'Blocks the commands that erase a whole folder in one go. One wrong path can destroy a project.',
+        con: 'Claude cannot clear out a folder itself, such as rebuilding from scratch. You run those commands.'
     },
     'deny-git-write': {
-        pro: 'You alone decide what goes into history.',
-        con: 'Claude cannot commit or branch for you, even for a tiny fix.'
+        pro: 'You decide exactly what enters your history, and nothing is pushed or reset by accident.',
+        con: 'Claude cannot save work for you, even a tiny fix, and tasks that need git, like opening a branch, are done by hand.'
     },
     'deny-js': {
-        pro: 'Nothing is installed or changed behind your back, and you pick when checks run.',
-        con: 'Claude cannot run your tests or type check to confirm its own change works, so errors reach you later. It also blocks the ctx7 npx mode.'
+        pro: 'Claude cannot install packages or run your build, tests or type checker. Nothing downloads or changes unexpectedly, and replies finish sooner without long test output.',
+        con: 'Claude cannot test its own work, so mistakes reach you first. It also breaks the ctx7 npx mode.'
     },
     'deny-python': {
-        pro: 'The environment stays as you left it.',
-        con: 'Claude cannot test its own Python changes.'
+        pro: 'Only matters in Python projects. Claude cannot install Python packages or run the tests and linter, so it never changes your Python setup on its own. Each task finishes sooner, with less test output to pay for.',
+        con: 'Claude normally runs tests or ruff after an edit to check itself. Blocked, it cannot see its own errors, so bugs a test run would have caught reach you instead. Pointless if you do not use Python.'
     },
     'deny-native': {
-        pro: 'Nothing compiles or downloads without you.',
-        con: 'Claude cannot confirm that its Rust and Go changes build.'
+        pro: 'Only matters in Rust or Go projects. Stops builds and downloads you did not choose, and skips slow compiler output, so tasks finish sooner.',
+        con: 'Claude cannot compile to see if its change builds, so errors reach you first.'
     },
     'deny-unused-tools': {
-        pro: 'Saves tokens: these tool descriptions are left out of every request.',
-        con: 'Anything that needs one of them, such as a notebook or a long-running process, is up to you.'
+        pro: 'Each tool’s description is sent with every request. Removing seven you rarely use saves tokens every time.',
+        con: 'Claude cannot edit notebooks, watch background processes, send notifications or read MCP resources. Irrelevant unless you use those.'
     },
     'deny-secrets': {
-        pro: 'Keys and passwords cannot leak into a prompt or a log.',
-        con: 'Claude cannot debug inside a secret file, and a shell command could still print one.'
+        pro: 'Passwords, keys and certificates cannot be read into the conversation, where they would be sent to Anthropic and could end up in logs.',
+        con: 'Claude cannot help debug a problem inside those files. It only blocks file reading, so a shell command like cat could still show one.'
     },
     'deny-lockfiles': {
-        pro: 'Saves a lot of tokens: lock files are huge and machine-written, and Claude rarely gains from them.',
-        con: 'Claude cannot check an exact dependency version, though it can still read package.json. The *.lock rule also hides Cargo.lock.'
+        pro: 'Lock files (the exact version lists that npm, pnpm and yarn write) are huge and meant for machines. One read can cost thousands of tokens and tells Claude almost nothing.',
+        con: 'Claude cannot check an exact installed version, but package.json still works. The *.lock rule also hides Cargo.lock and similar files.'
     },
     'deny-noise': {
-        pro: 'Saves tokens and time on files that add nothing.',
-        con: 'Claude cannot look inside a library to see how it works. Point it at a copy instead.'
+        pro: 'Skips folders with thousands of generated files, saving many tokens and time on every search.',
+        con: 'Claude cannot read library code to see how it works. Give it the source or the docs instead.'
     },
     'block-outside-writes': {
-        pro: 'An edit cannot land in another project or a system folder by mistake.',
-        con: 'Editing a file elsewhere means changing folder first.'
+        pro: 'Stops Claude editing files outside your project folder, such as another project or system files, by mistake.',
+        con: 'Editing something elsewhere means starting Claude in that folder. Shell commands can still write outside, so it is not a complete wall.'
     },
     'no-bypass': {
-        pro: 'Nobody can skip every check, even in a hurry.',
-        con: 'No fully hands-off session, even inside a container built for one.'
+        pro: 'Nobody can switch on the mode that skips every permission question, so a rushed click cannot remove all your guards.',
+        con: 'You cannot run Claude fully hands-off, even inside a safe container.'
     },
 
     // Choices
     model: {
-        pro: 'Sonnet is cheap and fast for most work. Opus is for hard problems, Haiku for quick jobs.',
-        con: 'Smaller models make more mistakes on large or tricky changes.'
+        pro: 'Sonnet is the cheap, fast all-rounder, so your quota lasts longest. Opus thinks hardest but is slower and uses more quota. Haiku is quickest for tiny jobs.',
+        con: 'Smaller models make more mistakes on big, tricky changes, so you may redo work. “Account default” lets Anthropic choose for you.'
     },
     effortLevel: {
-        pro: 'Medium keeps answers quick and your quota lasting.',
-        con: 'Lower effort can miss a subtle bug.'
+        pro: 'Sets how long Claude thinks before answering. Medium is a good balance: faster answers and less quota than high.',
+        con: 'Lower effort can miss subtle bugs on hard tasks. Higher is slower and uses more quota.'
     },
     'permissions.defaultMode': {
-        pro: 'Plan first lets you read what Claude intends before anything changes.',
-        con: 'One extra step per task. Auto is faster but approves more by itself.'
+        pro: 'With Plan first, Claude writes out what it will do and waits for your OK before changing anything, which prevents wrong turns.',
+        con: 'One extra step per task, which feels slow for small edits. Auto and Accept edits are quicker but approve more by themselves.'
     },
     theme: {
-        pro: 'Colours that are easy to read against your terminal.',
-        con: 'A theme that clashes with the terminal background hides some text.'
+        pro: 'Pick the one that is easy to read on your terminal’s background.',
+        con: 'A mismatch, like a dark theme on a light terminal, makes some text hard to see.'
     },
     autoUpdatesChannel: {
-        pro: 'Stable is calmer for work code.',
-        con: 'Latest gets new features and fixes first, but can ship a bug that stable avoids.'
+        pro: 'Stable is about a week behind and skips releases with big bugs, which is safer for work code.',
+        con: 'Stable gets new features a week late. Latest gets them first but can ship a bug that Stable avoids.'
     },
     cleanupPeriodDays: {
-        pro: 'Longer lets you resume or search old sessions.',
-        con: 'Longer keeps more conversation text on disk, including anything you typed.'
+        pro: 'How long past sessions stay on your disk. Longer lets you resume and search old sessions.',
+        con: 'Longer keeps more of your conversations, including anything you typed or pasted, on disk. Shorter deletes old sessions for good.'
     },
     tui: {
-        pro: 'Steadier with long output.',
-        con: 'Fullscreen takes over the terminal, so normal scrolling and selecting behave differently.'
+        pro: 'Fullscreen redraws without flicker and has its own scrollback, so long output is easier to follow.',
+        con: 'It takes over the terminal window, so mouse selection and scrolling work differently. Classic behaves like a plain terminal.'
     },
     viewMode: {
-        pro: 'Focus shows only what matters, and Verbose shows every detail.',
-        con: 'Focus hides steps you might want to see.'
+        pro: 'Focus shows the result without each step. Verbose shows every step and tool call.',
+        con: 'Focus hides steps you might want to check, and needs the fullscreen renderer. Verbose gets noisy.'
     },
     editorMode: {
-        pro: 'Vim keys are fast if you already know them.',
-        con: 'Confusing if you do not: keys act as commands until you press i.'
+        pro: 'Vim keys let you edit a prompt fast if you already use Vim.',
+        con: 'If you do not know Vim, keys act as commands (press i to type), which is confusing.'
     },
     language: {
-        pro: 'Explanations in the language you think in.',
-        con: 'Code and commit messages may mix languages, and answers can be a little less precise outside English.'
+        pro: 'Claude explains in your language, which helps if English is not your first.',
+        con: 'Code, commit messages and technical terms may mix languages, and answers can be slightly less accurate than in English.'
     },
     timeFormat: {
-        pro: 'Times look the way you expect.',
-        con: 'Only the display changes, nothing else.'
+        pro: 'Times in the terminal show the way you read them.',
+        con: 'Only changes how times look. No effect on speed or cost.'
     },
     'env.EDITOR': {
-        pro: 'Long prompts open with your editor’s spellcheck and shortcuts.',
-        con: 'The editor must be on your PATH and wait for you, or the prompt comes back empty.'
+        pro: 'Long prompts open in your own editor, with its spellcheck and shortcuts.',
+        con: 'The editor must be installed, on your PATH, and wait for you to close it, or the prompt comes back empty.'
     },
 
     // CLAUDE.md rules
     comments: {
-        pro: 'Code stays readable.',
-        con: 'Fewer explanations for a beginner reading the code.'
+        pro: 'Code stays short and readable: comments only where the reason is not obvious.',
+        con: 'A beginner reading the code gets fewer explanations.'
     },
     'no-checks': {
-        pro: 'Saves time and tokens, and nothing starts long processes in your environment.',
-        con: 'Claude cannot catch its own mistakes, so errors reach you first.'
+        pro: 'Claude never starts tests, builds or installs, so replies finish sooner, use fewer tokens (no long test output) and leave your setup untouched.',
+        con: 'Claude cannot check its own work, so mistakes surface only when you run things yourself.'
     },
     'no-localhost': {
-        pro: 'No stray requests or windows on your machine.',
-        con: 'Claude cannot confirm that a page loads or looks right unless you ask.'
+        pro: 'Claude will not send requests to your dev server or open browser scripts on its own: no surprise traffic or windows, and fewer tokens.',
+        con: 'Claude cannot check that a page loads or looks right unless you ask.'
     },
     radar: {
-        pro: 'You hear about risks without Claude quietly changing things.',
-        con: 'Issues pile up until you act on them.'
+        pro: 'Problems Claude notices, like dead code or risky patterns, are mentioned in one line instead of silently changed, so your changes stay small.',
+        con: 'A line is added to replies, and the issues pile up until you act on them.'
     },
     'commit-message': {
-        pro: 'Saves time: a consistent message ready to paste.',
-        con: 'A line on every coding reply, even when you will not commit.'
+        pro: 'Saves you writing a commit message: one is ready to copy at the end of each change.',
+        con: 'An extra line on every reply, even when you will not commit.'
     }
 };

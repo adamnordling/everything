@@ -469,7 +469,7 @@ const SAFE = ['allow-git-read', 'ask-delete', 'deny-recursive-delete', 'deny-sec
 export const PROFILES: Profile[] = [
     {
         label: 'My pick',
-        help: 'My own setup: quiet, lean, and Claude never touches git or runs my JavaScript tools.',
+        help: 'My own setup: quiet, lean, private, and Claude never touches git or runs my JavaScript, Python or Go tools.',
         toggles: [
             'no-attribution',
             'no-git-instructions',
@@ -480,30 +480,38 @@ export const PROFILES: Profile[] = [
             'no-tips',
             'no-suggestions',
             'no-recap',
+            'reduced-motion',
             'no-idle-compact',
+            'no-remote',
             'tool-search',
             'no-fast-mode',
             'no-survey',
             'no-cron',
             'no-summaries',
             'glob-gitignore',
+            'no-telemetry',
             'allow-git-read',
             'ask-delete',
             'deny-recursive-delete',
             'deny-git-write',
             'deny-js',
+            'deny-python',
+            'deny-native',
             'deny-unused-tools',
             'deny-secrets',
             'deny-lockfiles',
             'deny-noise',
-            'block-outside-writes'
+            'block-outside-writes',
+            'no-bypass'
         ],
         choices: {
             model: 'sonnet',
             effortLevel: 'medium',
+            'permissions.defaultMode': 'auto',
             theme: 'dark',
-            autoUpdatesChannel: 'latest',
+            autoUpdatesChannel: 'stable',
             cleanupPeriodDays: '180',
+            timeFormat: '24-hour',
             'env.EDITOR': 'zed --wait'
         }
     },
