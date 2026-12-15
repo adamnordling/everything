@@ -37,12 +37,14 @@ export interface Recommendation extends Candidate {
     art: string;
 }
 
-/** Songs and what is played beside them do not change within a visit. */
-const getJson = remember(60 * 60_000, async (url): Promise<unknown> => {
+const askJson = async (url: string): Promise<unknown> => {
     const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new Error(`Request failed (${String(res.status)})`);
     return res.json();
-});
+};
+
+/** Songs and what is played beside them do not change within a visit. */
+const getJson = remember(60 * 60_000, askJson);
 
 const rows = (data: unknown): Array<Record<string, unknown>> =>
     Array.isArray(data) ? data.filter((r): r is Record<string, unknown> => typeof r === 'object' && r !== null) : [];
@@ -63,14 +65,15 @@ export async function pool<T, R>(items: T[], size: number, fn: (item: T, index: 
     return out;
 }
 
-/** Lowercase, accent-free, letters and digits only, so "Nights (Remastered)" and "nights" can match. */
+/** Lowercase, accent-free, letters and digits of any script only, so "Nights (Remastered)" and "nights" can match. */
 export function normalise(text: string): string {
     return text
         .normalize('NFD')
         .replace(/[̀-ͯ]/g, '')
         .toLowerCase()
         .replace(/\(.*?\)|\[.*?\]/g, '')
-        .replace(/[^a-z0-9]+/g, '');
+        // Marks stay: in Japanese, Hindi and others they tell letters apart
+        .replace(/[^\p{L}\p{M}\p{N}]+/gu, '');
 }
 
 /** The lead artist of "A feat. B", "A & B" or "A, B". */
@@ -265,7 +268,8 @@ async function describe(ids: string[]): Promise<Recommendation[]> {
 /** Random songs tagged with a genre, from the lower `ceiling` percent of the popularity range. */
 export async function genreSongs(tag: string, ceiling: number): Promise<Recommendation[]> {
     const radio = rows(
-        await getJson(
+        // Asked anew each time, since every answer is a different pick
+        await askJson(
             `https://api.listenbrainz.org/1/lb-radio/tags?operator=OR&pop_begin=0&pop_end=${String(ceiling)}&count=30&tag=${encodeURIComponent(tag.toLowerCase())}`
         )
     );
@@ -316,7 +320,10 @@ export async function spotifyId(song: Candidate): Promise<string> {
     return '';
 }
 
-/** A 30-second sample from the iTunes catalogue, only when the match is clearly the same song. */
+/**
+ * A 30-second sample from the iTunes catalogue, only when the match is clearly the same song.
+ * Throws when a catalogue did not answer, since '' means that there is none.
+ */
 export async function previewUrl(song: Candidate): Promise<string> {
     // "Song - 2011 Remaster" is the same song as "Song"
     const core = (t: string): string => normalise(t.replace(/\s+-\s+.*$/, ''));
@@ -329,13 +336,18 @@ export async function previewUrl(song: Candidate): Promise<string> {
             (Math.min(other.length, artist.length) >= 3 && (other.includes(artist) || artist.includes(other)))
         );
     };
+    let hasFailed = false;
     for (const country of new Set([storefront(), 'US'])) {
-        const found = await itunes(`${song.artist} ${song.title}`, country).catch(() => []);
+        const found = await itunes(`${song.artist} ${song.title}`, country).catch(() => {
+            hasFailed = true;
+            return [];
+        });
         const hit = found.find(
             r => str(r['previewUrl']) && core(str(r['trackName'])) === title && sameArtist(str(r['artistName']))
         );
         if (hit) return str(hit['previewUrl']);
     }
+    if (hasFailed) throw new Error('A catalogue did not answer');
     return '';
 }
 

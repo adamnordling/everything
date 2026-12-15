@@ -62,6 +62,26 @@ export function debounce(fn: () => void, ms: number): () => void {
     };
 }
 
+/** Runs `task` when the page has nothing more urgent to do, or after `timeout` ms at the latest. */
+export function whenIdle(task: () => void, timeout = 1500): void {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(task, { timeout });
+    else setTimeout(task, 200); // Safari has no requestIdleCallback
+}
+
+/** Redraws `box`, then puts the keyboard focus back on the same control, found by its `data-key`. */
+export function keepFocus(box: HTMLElement, redraw: () => void): void {
+    const keyed = (): HTMLElement[] => [...box.querySelectorAll<HTMLElement>('[data-key]')];
+    const before = keyed();
+    const at = before.findIndex(node => node === document.activeElement);
+    redraw();
+    if (at < 0) return;
+    const key = before[at]?.dataset['key'];
+    const after = keyed();
+    // Of a removed control, the next one takes over
+    const next = after.find(node => node.dataset['key'] === key) ?? after[Math.min(at, after.length - 1)];
+    next?.focus({ preventScroll: true });
+}
+
 /**
  * Wires drag-and-drop file loading: toggles `activeClass` on `zone` while a drag hovers
  * and hands the dropped files to `onFiles`. Pass `listenOn` when a larger area (e.g. the whole tool) should accept drops.

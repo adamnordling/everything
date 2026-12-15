@@ -2,7 +2,7 @@
 // VERIFIED WORKSTATION HUD ENGINE (CLEAN STRINGS + LINKED AMBER FARBLE STATE)
 // =============================================================================
 
-import { writeClipboard } from '../../../core/dom';
+import { whenIdle, writeClipboard } from '../../../core/dom';
 import { showCopyBadge } from './copyBadge';
 import { fillCard, renderDns } from './dns';
 import { isDashboardVisible, onDashboardReturn } from './visible';
@@ -107,12 +107,7 @@ export function initSystemIntel(): void {
     const probeIPv6 = async (): Promise<void> => {
         if (!ipv6Text) return;
         try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => {
-                controller.abort();
-            }, 2500);
-            const res = await fetch('https://api64.ipify.org?format=json', { signal: controller.signal });
-            clearTimeout(timeoutId);
+            const res = await fetch('https://api64.ipify.org?format=json', { signal: AbortSignal.timeout(2500) });
 
             if (res.ok) {
                 const data = (await res.json()) as { ip: string };
@@ -209,16 +204,11 @@ export function initSystemIntel(): void {
 
         const t0 = performance.now();
         try {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => {
-                controller.abort();
-            }, 2500);
             await fetch(`https://cloudflare.com/cdn-cgi/trace?_t=${Date.now()}`, {
                 method: 'GET',
                 cache: 'no-store',
-                signal: controller.signal
+                signal: AbortSignal.timeout(2500)
             });
-            clearTimeout(timeout);
 
             const rtt = Math.max(1, Math.round(performance.now() - t0));
             if (pingText) pingText.textContent = `${rtt} ms`;
@@ -567,9 +557,21 @@ export function initSystemIntel(): void {
         }
     };
 
+    // Not in the input event itself, which would have to wait for them, and only while they can be seen
+    let probesWanted = false;
+    const probeSoon = (): void => {
+        if (heavyProbesRan) return;
+        probesWanted = true;
+        whenIdle(() => {
+            if (isDashboardVisible()) runHeavyHardwareProbes();
+        });
+    };
+    onDashboardReturn(() => {
+        if (probesWanted) probeSoon();
+    });
     const probeEvents = ['mousemove', 'pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
     probeEvents.forEach(evt => {
-        window.addEventListener(evt, runHeavyHardwareProbes, { once: true, passive: true });
+        window.addEventListener(evt, probeSoon, { once: true, passive: true });
     });
-    window.setTimeout(runHeavyHardwareProbes, 4500);
+    window.setTimeout(probeSoon, 4500);
 }

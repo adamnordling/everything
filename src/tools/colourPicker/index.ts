@@ -1,4 +1,4 @@
-import { copyText, req, el, bindDropzone, bindFilePicker } from '../../core/dom';
+import { button, copyText, req, el, bindDropzone, bindFilePicker } from '../../core/dom';
 import { readDimensions, validatePixelBounds } from '../../core/imageFile';
 import {
     contrast,
@@ -86,8 +86,8 @@ export function initColourPicker(stage: HTMLElement): void {
         setError('');
         try {
             if (file.size > MAX_FILE_BYTES) throw new Error('Image is too large (max 30 MB).');
-            const head = new Uint8Array(await file.slice(0, 64 * 1024).arrayBuffer());
-            const dims = readDimensions(head);
+            // The whole file: photo data and colour profiles can put a JPEG's size far from its start
+            const dims = readDimensions(new Uint8Array(await file.arrayBuffer()));
             if (!dims) throw new Error('Unsupported or unreadable image. Use PNG, JPG or WebP.');
             validatePixelBounds(dims.width, dims.height);
             const bmp = await createImageBitmap(file);
@@ -206,11 +206,12 @@ export function initColourPicker(stage: HTMLElement): void {
         values.replaceChildren(
             ...rows.map(([k, v]) => {
                 const row = el('div', 'cp-value');
-                const dd = el('dd', 'font-mono', v);
-                dd.title = 'Click to copy';
-                dd.addEventListener('click', () => {
+                const dd = el('dd', 'font-mono');
+                const copy = button(v, '', () => {
                     copyText(v);
                 });
+                copy.title = 'Click to copy';
+                dd.append(copy);
                 row.append(el('dt', '', k), dd);
                 return row;
             })

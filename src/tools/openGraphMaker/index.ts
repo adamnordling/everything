@@ -1,6 +1,5 @@
-import { readJson, writeJson } from '../../core/storage';
+import { writeJson } from '../../core/storage';
 import { copyText, escapeHtml, downloadBlob } from '../../core/dom';
-import { safeHex, safeNum } from '../../core/validate';
 import { ensureFontLoaded, getAllFonts } from './fonts';
 import {
     OG_STARTER_PRESETS,
@@ -14,6 +13,7 @@ import './openGraphMaker.css';
 import template from './openGraphMakerView.html?raw';
 import { OG_PALETTES, OG_SIZE_PRESETS, OG_TEMPLATES } from './palettes';
 import { renderOgCanvas } from './renderer';
+import { STORAGE_KEY, loadState } from './state';
 import {
     type OgAlignMode,
     type OgBgImageFit,
@@ -30,123 +30,9 @@ import {
     type OgSubtitleAlign,
     createDefaultOgState
 } from './types';
-import { isSvgStart, sanitizeSvg, startsWithAscii } from '../../core/imageFile';
+import { validateAndNormalizeUpload } from './uploads';
 
-const STORAGE_KEY = 'everything:open-graph-maker:v1';
-const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
-const MAX_UPLOAD_PIXELS = 40_000_000;
-const MAX_STORED_DIM_PX = 2400;
-
-const VALID_BG_KINDS = new Set<string>(['painterly', 'mesh', 'linear', 'solid']);
-const VALID_BG_FITS = new Set<string>(['cover', 'contain', 'inset', 'fill']);
-
-function loadState(): OpenGraphMakerState {
-    const fallback = createDefaultOgState();
-    const parsed = readJson(STORAGE_KEY);
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-        return fallback;
-    }
-    const rec = parsed as Record<string, unknown>;
-    const merged = { ...fallback, ...(parsed as Partial<OpenGraphMakerState>) };
-
-    const rawKind = rec['bgKind'];
-    if (rawKind === 'image' || typeof rawKind !== 'string' || !VALID_BG_KINDS.has(rawKind)) {
-        merged.bgKind = 'painterly';
-    }
-    const rawFit = rec['bgImageFit'];
-    if (typeof rawFit !== 'string' || !VALID_BG_FITS.has(rawFit)) {
-        merged.bgImageFit = fallback.bgImageFit;
-    }
-
-    merged.bgImageOpacity = safeNum(merged.bgImageOpacity, fallback.bgImageOpacity, 0, 100);
-    merged.bgImageScale = safeNum(merged.bgImageScale, fallback.bgImageScale, 50, 150);
-    merged.bgImagePosY = safeNum(merged.bgImagePosY, fallback.bgImagePosY, -50, 50);
-    merged.bgImageBlur = safeNum(merged.bgImageBlur, fallback.bgImageBlur, 0, 24);
-    merged.bgImageDim = safeNum(merged.bgImageDim, fallback.bgImageDim, 0, 85);
-    merged.patternOpacity = safeNum(merged.patternOpacity, fallback.patternOpacity, 0, 45);
-    merged.grainAmount = safeNum(merged.grainAmount, fallback.grainAmount, 0, 40);
-
-    merged.bgColor1 = safeHex(merged.bgColor1, fallback.bgColor1);
-    merged.bgColor2 = safeHex(merged.bgColor2, fallback.bgColor2);
-    merged.bgColor3 = safeHex(merged.bgColor3, fallback.bgColor3);
-    merged.textColor = safeHex(merged.textColor, fallback.textColor);
-    merged.mutedColor = safeHex(merged.mutedColor, fallback.mutedColor);
-    merged.accentColor = safeHex(merged.accentColor, fallback.accentColor);
-    merged.cardColor = safeHex(merged.cardColor, fallback.cardColor);
-    merged.borderColor = safeHex(merged.borderColor, fallback.borderColor);
-    // These are written into the preview and the meta tags as they are
-    const oneOf = <T>(value: T, allowed: readonly T[], otherwise: T): T =>
-        allowed.includes(value) ? value : otherwise;
-    merged.ogType = oneOf(merged.ogType, ['website', 'article', 'profile'], fallback.ogType);
-    merged.twitterCard = oneOf(merged.twitterCard, ['summary', 'summary_large_image'], fallback.twitterCard);
-    merged.exportFormat = oneOf(merged.exportFormat, ['image/png', 'image/jpeg', 'image/webp'], fallback.exportFormat);
-    merged.width = safeNum(merged.width, fallback.width, 200, 4096);
-    merged.height = safeNum(merged.height, fallback.height, 200, 4096);
-    merged.exportScale = oneOf(merged.exportScale, [1, 2], fallback.exportScale);
-    return merged;
-}
-
-async function validateAndNormalizeUpload(file: File): Promise<string> {
-    if (file.size === 0) throw new Error('Uploaded file is empty.');
-    if (file.size > MAX_UPLOAD_BYTES) {
-        throw new Error(`"${file.name}" exceeds the 15 MB upload safety limit.`);
-    }
-
-    const headBuf = await file.slice(0, 96).arrayBuffer();
-    const b = new Uint8Array(headBuf);
-    const isPng = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
-    const isJpeg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
-    const isGif = startsWithAscii(b, 0, 'GIF8');
-    const isBmp = b[0] === 0x42 && b[1] === 0x4d;
-    const isIco = b[0] === 0x00 && b[1] === 0x00 && (b[2] === 0x01 || b[2] === 0x02) && b[3] === 0x00;
-    const isWebp = startsWithAscii(b, 0, 'RIFF') && startsWithAscii(b, 8, 'WEBP');
-    const isAvif = startsWithAscii(b, 4, 'ftyp');
-
-    const headText = new TextDecoder()
-        .decode(b)
-        .replace(/^\uFEFF/, '')
-        .trimStart()
-        .toLowerCase();
-    const isSvg = isSvgStart(headText);
-
-    if (!isPng && !isJpeg && !isGif && !isBmp && !isIco && !isWebp && !isAvif && !isSvg) {
-        throw new Error(`"${file.name}" is not a recognized safe image format.`);
-    }
-
-    let objectUrl: string;
-    if (isSvg) {
-        const cleanSvg = sanitizeSvg(await file.text());
-        objectUrl = URL.createObjectURL(new Blob([cleanSvg], { type: 'image/svg+xml;charset=utf-8' }));
-    } else {
-        objectUrl = URL.createObjectURL(file);
-    }
-
-    try {
-        const img = await loadHtmlImage(objectUrl);
-        if (!img) throw new Error(`Unable to decode "${file.name}".`);
-        const w = img.naturalWidth || 512;
-        const h = img.naturalHeight || 512;
-        if (w * h > MAX_UPLOAD_PIXELS) {
-            throw new Error(`Image is ${((w * h) / 1_000_000).toFixed(1)} MP — exceeds 40 MP browser memory cap.`);
-        }
-
-        const scale = Math.min(1, MAX_STORED_DIM_PX / Math.max(w, h));
-        const targetW = Math.max(1, Math.round(w * scale));
-        const targetH = Math.max(1, Math.round(h * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = targetW;
-        canvas.height = targetH;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('2D canvas unavailable.');
-        ctx.drawImage(img, 0, 0, targetW, targetH);
-
-        // WebP keeps large screenshots compact enough for localStorage while preserving alpha
-        const webpUrl = canvas.toDataURL('image/webp', 0.92);
-        return webpUrl.startsWith('data:image/webp') ? webpUrl : canvas.toDataURL('image/png');
-    } finally {
-        URL.revokeObjectURL(objectUrl);
-    }
-}
+const IMAGES_NOT_SAVED = 'The images are too large to keep in this browser. Add them again after reopening the page.';
 
 export function initOpenGraphMaker(stage: HTMLElement): void {
     stage.innerHTML = template;
@@ -158,10 +44,20 @@ export function initOpenGraphMaker(stage: HTMLElement): void {
     let feedTimer: number | undefined;
 
     const assets: OgLoadedAssets = { logoImg: null, portraitImg: null, bgImg: null };
-    const loadedSrcCache = { logo: '', portrait: '', bg: '' };
+    const assetSlots = {
+        logo: { src: '', ready: Promise.resolve() },
+        portrait: { src: '', ready: Promise.resolve() },
+        bg: { src: '', ready: Promise.resolve() }
+    };
+    let saveTimer: number | undefined;
 
-    const persist = (): void => {
-        if (writeJson(STORAGE_KEY, state)) return;
+    const save = (): void => {
+        window.clearTimeout(saveTimer);
+        saveTimer = undefined;
+        if (writeJson(STORAGE_KEY, state)) {
+            if (uploadErrorEl?.textContent === IMAGES_NOT_SAVED) showUploadError(null);
+            return;
+        }
         // Most likely the quota: try again without the large images
         const lean: OpenGraphMakerState = {
             ...state,
@@ -169,8 +65,17 @@ export function initOpenGraphMaker(stage: HTMLElement): void {
             portraitDataUrl: state.portraitDataUrl.length > 400_000 ? '' : state.portraitDataUrl,
             bgImageDataUrl: state.bgImageDataUrl.length > 400_000 ? '' : state.bgImageDataUrl
         };
-        writeJson(STORAGE_KEY, lean);
+        if (writeJson(STORAGE_KEY, lean) && !uploadErrorEl?.textContent) showUploadError(IMAGES_NOT_SAVED);
     };
+
+    /** Saves shortly after the last change, as the images make every save a large one. */
+    const persist = (): void => {
+        window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(save, 400);
+    };
+    window.addEventListener('pagehide', () => {
+        if (saveTimer !== undefined) save();
+    });
 
     const starterWrap = document.getElementById('og-starter-presets');
     const resetBtn = document.getElementById('og-reset-btn');
@@ -319,36 +224,36 @@ export function initOpenGraphMaker(stage: HTMLElement): void {
         uploadErrorEl.classList.toggle('is-hidden', !msg);
     }
 
+    /** Loads an image once; later calls wait for the same load, and an image replaced meanwhile is dropped. */
+    function loadAsset(
+        slot: { src: string; ready: Promise<void> },
+        src: string,
+        apply: (img: HTMLImageElement | null) => void
+    ): Promise<void> {
+        if (slot.src !== src) {
+            slot.src = src;
+            slot.ready = loadHtmlImage(src).then(img => {
+                if (slot.src === src) apply(img);
+            });
+        }
+        return slot.ready;
+    }
+
     async function syncAssets(): Promise<void> {
-        const jobs: Promise<void>[] = [];
-        if (loadedSrcCache.logo !== state.customLogoDataUrl) {
-            loadedSrcCache.logo = state.customLogoDataUrl;
-            jobs.push(
-                loadHtmlImage(state.customLogoDataUrl).then(img => {
-                    assets.logoImg = img;
-                })
-            );
-        }
-        if (loadedSrcCache.portrait !== state.portraitDataUrl) {
-            loadedSrcCache.portrait = state.portraitDataUrl;
-            jobs.push(
-                loadHtmlImage(state.portraitDataUrl).then(img => {
-                    assets.portraitImg = img;
-                })
-            );
-        }
-        if (loadedSrcCache.bg !== state.bgImageDataUrl) {
-            loadedSrcCache.bg = state.bgImageDataUrl;
-            jobs.push(
-                loadHtmlImage(state.bgImageDataUrl).then(img => {
-                    assets.bgImg = img;
-                    if (bgStatusEl) {
-                        bgStatusEl.textContent = img ? `✓ ${img.naturalWidth}×${img.naturalHeight}` : 'None';
-                    }
-                })
-            );
-        }
-        if (jobs.length > 0) await Promise.all(jobs);
+        await Promise.all([
+            loadAsset(assetSlots.logo, state.customLogoDataUrl, img => {
+                assets.logoImg = img;
+            }),
+            loadAsset(assetSlots.portrait, state.portraitDataUrl, img => {
+                assets.portraitImg = img;
+            }),
+            loadAsset(assetSlots.bg, state.bgImageDataUrl, img => {
+                assets.bgImg = img;
+                if (bgStatusEl) {
+                    bgStatusEl.textContent = img ? `✓ ${img.naturalWidth}×${img.naturalHeight}` : 'None';
+                }
+            })
+        ]);
     }
 
     function updateMetaPreview(): void {
@@ -628,7 +533,7 @@ export function initOpenGraphMaker(stage: HTMLElement): void {
             });
     }
 
-    async function renderExportBlob(): Promise<Blob | null> {
+    async function renderExportBlob(format: OgExportFormat = state.exportFormat): Promise<Blob | null> {
         await Promise.all([
             syncAssets(),
             ensureFontLoaded(state.titleFontId, state.titleWeight, state.headline || 'AaBbGg'),
@@ -641,7 +546,7 @@ export function initOpenGraphMaker(stage: HTMLElement): void {
         if (!oCtx) return null;
 
         renderOgCanvas(oCtx, state, assets, { scale: state.exportScale, showGuides: false });
-        return await canvasToBlob(outCanvas, state.exportFormat, state.exportQuality);
+        return await canvasToBlob(outCanvas, format, state.exportQuality);
     }
 
     if (sizeSelect) {
@@ -1106,10 +1011,7 @@ export function initOpenGraphMaker(stage: HTMLElement): void {
     copyImgBtn?.addEventListener('click', () => {
         void (async (): Promise<void> => {
             try {
-                const savedFmt = state.exportFormat;
-                state.exportFormat = 'image/png';
-                const pngBlob = await renderExportBlob();
-                state.exportFormat = savedFmt;
+                const pngBlob = await renderExportBlob('image/png');
 
                 if (!pngBlob || typeof ClipboardItem === 'undefined') {
                     if (exportStatusEl) exportStatusEl.textContent = 'Clipboard image API unavailable';

@@ -152,12 +152,25 @@ export function initMoneyCheck(root: HTMLElement): void {
         const chosenYear = Number(year.value);
         const result = req('#mc-result', root);
         const difference = req('#mc-difference', root);
+        const sayUnpublished = (what: string): void => {
+            net = null;
+            result.replaceChildren();
+            difference.textContent = '';
+            say(`Skatteverket has not published the ${chosenYear} tax ${what} yet: pick another year.`);
+        };
         try {
             let all = rates.get(chosenYear);
             if (!all) {
                 say('Fetching tax rates from Skatteverket…');
                 all = await fetchMunicipalities(chosenYear);
-                rates.set(chosenYear, all);
+                if (all.size) rates.set(chosenYear, all);
+                // A newer choice was made while this one loaded
+                if (mine !== request) return;
+            }
+            if (!all.size) {
+                sayUnpublished('rates');
+                renderBudget();
+                return;
             }
             if (!all.has(saved.municipality)) saved.municipality = 'Stockholm';
             municipality.replaceChildren(...[...all.keys()].map(name => new Option(name, name)));
@@ -179,17 +192,12 @@ export function initMoneyCheck(root: HTMLElement): void {
                 table = await fetchTaxTable(chosenYear, number);
                 tables.set(id, table);
             }
-            // A newer choice was made while this one loaded
             if (mine !== request) return;
 
             const salary = amount(saved.gross);
             const tax = table.length ? monthlyTax(table, salary, saved.over66) : null;
-            if (tax === null) {
-                net = null;
-                result.replaceChildren();
-                difference.textContent = '';
-                say(`Skatteverket has not published the ${chosenYear} tax table yet: pick another year.`);
-            } else {
+            if (tax === null) sayUnpublished('table');
+            else {
                 net = salary - tax;
                 say('');
                 result.replaceChildren(

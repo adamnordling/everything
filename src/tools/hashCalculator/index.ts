@@ -1,3 +1,4 @@
+import { formatBytes } from '../../core/bytes';
 import { copyText, escapeHtml, bindDropzone, bindFilePicker } from '../../core/dom';
 import { analyzeHtmlHeadForCsp, type CspAlgo } from './cspParser';
 import type { FileHashWorkerMessage, FileHashWorkerRequest } from './fileHashWorker';
@@ -22,13 +23,6 @@ import {
 import template from './hashCalculatorView.html?raw';
 import './hashCalculator.css';
 type StudioMode = 'text' | 'file' | 'csp' | 'hmac' | 'secrets';
-
-function formatBytes(bytes: number): string {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-    return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
-}
 
 const ALGOS: Array<{ id: HashAlgoId; label: string }> = [
     { id: 'sha256', label: 'SHA-256' },
@@ -264,12 +258,21 @@ export function initHashCalculator(stage: HTMLElement): void {
         if (fileCliBox) fileCliBox.classList.add('is-hidden');
         checkFileVerification();
 
-        hashWorker = new Worker(new URL('./fileHashWorker.ts', import.meta.url), { type: 'module' });
+        const started = new Worker(new URL('./fileHashWorker.ts', import.meta.url), { type: 'module' });
+        hashWorker = started;
 
         const jobId = `job-${Date.now()}`;
         const req: FileHashWorkerRequest = { jobId, file };
 
-        hashWorker.addEventListener('message', (ev: MessageEvent<FileHashWorkerMessage>) => {
+        // It crashed or could not be loaded, so no message will follow
+        started.addEventListener('error', () => {
+            if (hashWorker !== started) return;
+            started.terminate();
+            hashWorker = null;
+            fileCancelBtn?.classList.add('is-hidden');
+            if (fileProgLabel) fileProgLabel.textContent = 'Error: the hasher stopped. Open the file again to retry.';
+        });
+        started.addEventListener('message', (ev: MessageEvent<FileHashWorkerMessage>) => {
             const msg = ev.data;
             if (msg.jobId !== jobId) return;
 
@@ -320,7 +323,7 @@ export function initHashCalculator(stage: HTMLElement): void {
             }
         });
 
-        hashWorker.postMessage(req);
+        started.postMessage(req);
     }
 
     fileCancelBtn?.addEventListener('click', () => {
@@ -483,6 +486,7 @@ export function initHashCalculator(stage: HTMLElement): void {
     const pbkdf2Out = document.getElementById('hc-pbkdf2-out');
 
     let currentHmacHex = '';
+    let currentHmacBase64 = '';
     let hmacRun = 0;
 
     async function runHmac(): Promise<void> {
@@ -498,10 +502,12 @@ export function initHashCalculator(stage: HTMLElement): void {
             const sig = await computeHmac(algo, keyBytes, msgBytes);
             if (run !== hmacRun) return;
             currentHmacHex = bytesToHex(sig, false);
-            hmacResults.innerHTML = digestRow('HEX', currentHmacHex) + digestRow('BASE64', bytesToBase64(sig));
+            currentHmacBase64 = bytesToBase64(sig);
+            hmacResults.innerHTML = digestRow('HEX', currentHmacHex) + digestRow('BASE64', currentHmacBase64);
         } catch (err) {
             if (run !== hmacRun) return;
             currentHmacHex = '';
+            currentHmacBase64 = '';
             hmacResults.innerHTML = errorBanner(err, 'Could not compute the HMAC.');
         }
         checkHmacVerify();
@@ -509,14 +515,16 @@ export function initHashCalculator(stage: HTMLElement): void {
 
     function checkHmacVerify(): void {
         if (!hmacVerifyBadge) return;
-        const entered = (hmacVerifyInput?.value ?? '').trim().toLowerCase().replace(/:/g, '');
+        const typed = (hmacVerifyInput?.value ?? '').trim();
+        const entered = typed.toLowerCase().replace(/:/g, '');
         if (!entered || !currentHmacHex) {
             hmacVerifyBadge.textContent = 'Idle';
             hmacVerifyBadge.className = 'pill-badge font-mono';
             return;
         }
 
-        if (entered === currentHmacHex) {
+        // Upper and lower case differ in Base64, but not in hex
+        if (entered === currentHmacHex || typed === currentHmacBase64) {
             hmacVerifyBadge.textContent = '✓ Signature Verified';
             hmacVerifyBadge.className = 'pill-badge font-mono is-complete';
         } else {

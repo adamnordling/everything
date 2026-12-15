@@ -1,4 +1,5 @@
 import { readRecord, writeJson } from '../../core/storage';
+import { localDateKey } from '../../core/dates';
 import { req } from '../../core/dom';
 import { createAlarm, SOUND_LABELS, type SoundId } from './sound';
 import './timerStopwatch.css';
@@ -71,7 +72,6 @@ const num = (v: unknown, fb: number, min: number, max: number): number =>
     typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, Math.round(v))) : fb;
 const rec = (v: unknown): Record<string, unknown> =>
     typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
-const today = (): string => new Date().toLocaleDateString('en-CA');
 
 function loadPrefs(): Prefs {
     const D = DEFAULT_PREFS;
@@ -146,7 +146,12 @@ export function initTimerStopwatch(stage: HTMLElement): void {
             count: num(savedToday['count'], 0, 0, 9999)
         }
     };
-    if (run.today.date !== today()) run.today = { date: today(), count: 0 };
+    /** The page may stay open past midnight, so the count is checked every time it is used. */
+    const sessionsToday = (): Run['today'] => {
+        const date = localDateKey();
+        if (run.today.date !== date) run.today = { date, count: 0 };
+        return run.today;
+    };
 
     const baseTitle = document.title;
     const alarm = createAlarm();
@@ -264,7 +269,7 @@ export function initTimerStopwatch(stage: HTMLElement): void {
         const finished = p.phase;
         if (finished === 'focus') {
             p.cycle++;
-            run.today.count++;
+            sessionsToday().count++;
         }
         const next: Phase = finished === 'focus' ? (p.cycle >= prefs.pomo.every ? 'long' : 'short') : 'focus';
         if (finished === 'long') p.cycle = 0;
@@ -372,13 +377,16 @@ export function initTimerStopwatch(stage: HTMLElement): void {
         );
 
         const running = status === 'sw' ? run.sw.startAt !== null : status === 'running';
-        startBtn.textContent = running
-            ? 'Pause'
-            : status === 'paused' || (status === 'sw' && swElapsed(t) > 0)
-              ? 'Resume'
-              : status === 'done'
-                ? 'Restart'
-                : 'Start';
+        setText(
+            startBtn,
+            running
+                ? 'Pause'
+                : status === 'paused' || (status === 'sw' && swElapsed(t) > 0)
+                  ? 'Resume'
+                  : status === 'done'
+                    ? 'Restart'
+                    : 'Start'
+        );
         startBtn.disabled = mode === 'timer' && run.timer.total <= 0;
         lapBtn.hidden = mode !== 'stopwatch';
         lapBtn.disabled = run.sw.startAt === null;
@@ -410,7 +418,7 @@ export function initTimerStopwatch(stage: HTMLElement): void {
         [pf, ps, pl, pe].forEach(i => {
             i.disabled = lockPomo;
         });
-        setText(todayEl, `Focus sessions today: ${run.today.count}`);
+        setText(todayEl, `Focus sessions today: ${sessionsToday().count}`);
         renderTitle(t);
     };
 
@@ -719,7 +727,6 @@ export function initTimerStopwatch(stage: HTMLElement): void {
             syncWake();
         }
     });
-    window.addEventListener('pagehide', save);
     // Runs before the first paint when the tool is opened again, so no old time flashes by
     new ResizeObserver(() => {
         if (stage.offsetParent !== null) render();

@@ -4,7 +4,9 @@ import type { CategoryId, FlashcardDeck, FlashcardItem, FlashcardProgressState }
 import { renderVisual } from './visuals/index';
 import template from './codingFlashcardsView.html?raw';
 import './codingFlashcards.css';
-import { escapeHtml } from '../../core/dom';
+import { escapeHtml, keepFocus } from '../../core/dom';
+import { isSpaceOnButton } from '../../core/focus';
+import { shuffle } from '../../core/rng';
 const STORAGE_KEY = 'everything:coding-flashcards:v1';
 
 const CATEGORY_ORDER: Array<{ id: CategoryId; label: string }> = [
@@ -166,6 +168,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
                 const isDone = doneCount === deck.cards.length && deck.cards.length > 0;
                 const btn = document.createElement('button');
                 btn.type = 'button';
+                btn.dataset['key'] = deck.id;
                 btn.className = `cf-deck-btn ${deck.id === state.activeDeckId ? 'active' : ''}`;
                 btn.innerHTML = `
                     <span>${escapeHtml(deck.title)}</span>
@@ -179,7 +182,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
                     shuffledOrder = null;
                     setDecksOpen(false);
                     persist();
-                    renderAll();
+                    keepFocus(deckTreeEl, renderAll);
                 });
                 group.appendChild(btn);
             });
@@ -197,6 +200,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         ['all', ...topics].forEach(topic => {
             const btn = document.createElement('button');
             btn.type = 'button';
+            btn.dataset['key'] = topic;
             btn.className = `hotkey-cat-btn ${selectedTopic === topic ? 'active' : ''}`;
             btn.textContent = topic === 'all' ? `All (${deck.cards.length})` : topic;
             btn.addEventListener('click', () => {
@@ -209,7 +213,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
                 selectedTopic = topic;
                 currentCardIdx = 0;
                 isFlipped = false;
-                renderStage();
+                keepFocus(topicStripEl, renderStage);
             });
             topicStripEl.appendChild(btn);
         });
@@ -416,15 +420,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         if (shuffledOrder) {
             shuffledOrder = null;
         } else {
-            const deck = getActiveDeck();
-            const ids = deck.cards.map(c => c.id);
-            for (let i = ids.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                const tmp = ids[i] as string;
-                ids[i] = ids[j] as string;
-                ids[j] = tmp;
-            }
-            shuffledOrder = ids;
+            shuffledOrder = shuffle(getActiveDeck().cards.map(c => c.id));
         }
         currentCardIdx = 0;
         isFlipped = false;
@@ -458,6 +454,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
         if (state.layoutMode !== 'drill') return;
 
+        if (isSpaceOnButton(e)) return;
         if (e.code === 'Space') {
             e.preventDefault();
             flipCurrentCard();

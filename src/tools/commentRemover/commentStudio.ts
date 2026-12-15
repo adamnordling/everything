@@ -55,6 +55,8 @@ export function initCommentStudio(mount: HTMLElement): void {
     let diffChangesOnly = false;
     let lastActionSource: 'strip' | 'translate' = 'strip';
     let translatedCodeCache = '';
+    /** Set while typing has made the output out of date. */
+    let refreshTimer = 0;
 
     mount.innerHTML = `
         <div class="cs-studio-wrap">
@@ -356,7 +358,14 @@ export function initCommentStudio(mount: HTMLElement): void {
             .join('');
     }
 
+    /** Anything that uses the output calls this first, so that it never gets the one from before the last typing. */
+    function flushRefresh(): void {
+        if (refreshTimer) refreshStudio();
+    }
+
     function refreshStudio(): void {
+        window.clearTimeout(refreshTimer);
+        refreshTimer = 0;
         const code = inputArea?.value ?? '';
         const lang = getEffectiveLanguage(code);
         const lineCount = code.length === 0 ? 0 : code.split('\n').length;
@@ -364,9 +373,11 @@ export function initCommentStudio(mount: HTMLElement): void {
 
         const stripRes = stripComments(code, lang, getStripOptions());
         const activeOutputText =
-            activeMode === 'translate' || (activeMode === 'diff' && lastActionSource === 'translate')
+            activeMode === 'translate' || (activeMode !== 'strip' && lastActionSource === 'translate')
                 ? translatedCodeCache || code
                 : stripRes.output;
+        // Also while another view hides it: Copy, Download and Use as Input read it
+        if (outputArea) outputArea.value = activeOutputText;
 
         stripOptionsBar?.classList.toggle('is-hidden', activeMode !== 'strip');
         translateOptionsBar?.classList.toggle('is-hidden', activeMode !== 'translate');
@@ -378,7 +389,6 @@ export function initCommentStudio(mount: HTMLElement): void {
         if (activeMode === 'strip') {
             lastActionSource = 'strip';
             if (outputTitleEl) outputTitleEl.textContent = 'OUTPUT';
-            if (outputArea) outputArea.value = stripRes.output;
             const savedChars = Math.max(0, stripRes.charsBefore - stripRes.charsAfter);
             const pct = stripRes.charsBefore > 0 ? Math.round((savedChars / stripRes.charsBefore) * 100) : 0;
             if (outputStatsEl) {
@@ -387,7 +397,6 @@ export function initCommentStudio(mount: HTMLElement): void {
             }
         } else if (activeMode === 'translate') {
             if (outputTitleEl) outputTitleEl.textContent = 'TRANSLATED';
-            if (outputArea) outputArea.value = translatedCodeCache || code;
             if (outputStatsEl) {
                 outputStatsEl.textContent = `${stripRes.tokens.length} comments detected`;
                 outputStatsEl.classList.remove('is-complete');
@@ -449,6 +458,11 @@ export function initCommentStudio(mount: HTMLElement): void {
                     if (trStatusEl) trStatusEl.textContent = status;
                 }
             );
+
+            if (code !== (inputArea?.value ?? '')) {
+                if (trStatusEl) trStatusEl.textContent = 'The code changed while it was translated. Translate it again.';
+                return;
+            }
 
             const map = new Map<number, string>();
             translatable.forEach((tok, idx) => {
@@ -526,7 +540,8 @@ export function initCommentStudio(mount: HTMLElement): void {
 
     inputArea?.addEventListener('input', () => {
         translatedCodeCache = '';
-        refreshStudio();
+        window.clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(refreshStudio, 150);
     });
 
     if (inputArea)
@@ -562,6 +577,7 @@ export function initCommentStudio(mount: HTMLElement): void {
     });
 
     useAsInputBtn?.addEventListener('click', () => {
+        flushRefresh();
         const out =
             lastActionSource === 'translate' && translatedCodeCache ? translatedCodeCache : (outputArea?.value ?? '');
         if (!out) return;
@@ -571,11 +587,13 @@ export function initCommentStudio(mount: HTMLElement): void {
     });
 
     copyOutputBtn?.addEventListener('click', () => {
+        flushRefresh();
         const text = outputArea?.value ?? '';
         if (text) copyText(text, copyOutputBtn);
     });
 
     downloadBtn?.addEventListener('click', () => {
+        flushRefresh();
         const code = inputArea?.value ?? '';
         const lang = getEffectiveLanguage(code);
         const ext = SUPPORTED_CODE_LANGUAGES.find(l => l.id === lang)?.ext ?? 'txt';

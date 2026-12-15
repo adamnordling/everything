@@ -184,12 +184,21 @@
 
     .cp-value dd {
         margin: 0;
+    }
+
+    .cp-value dd button {
+        width: 100%;
+        padding: 0;
+        border: none;
+        background: none;
+        font: inherit;
+        text-align: left;
         cursor: copy;
         color: var(--text-primary);
         overflow-wrap: anywhere;
     }
 
-    .cp-value dd:hover {
+    .cp-value dd button:hover {
         color: var(--accent-brand);
     }
 

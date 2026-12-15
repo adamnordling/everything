@@ -1,7 +1,9 @@
+import { localDateKey } from '../../core/dates';
+
 export type Status = 'saved' | 'applied' | 'interview' | 'offer' | 'accepted' | 'rejected' | 'declined' | 'noanswer';
 
 /** Today as YYYY-MM-DD in the user's own time zone. */
-export const today = (): string => new Date().toLocaleDateString('sv-SE');
+export const today = (): string => localDateKey();
 
 export const STATUSES: ReadonlyArray<{ id: Status; label: string }> = [
     { id: 'saved', label: 'Saved' },

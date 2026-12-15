@@ -1,5 +1,7 @@
 /** Fetching shared by all the sources. Answers are kept, so a new visit is quick. */
 
+import { openCache, savedAt, stamped } from '../../core/timedCache';
+
 const STORE = 'everything-sports-esports-v1';
 const KEEP_MS = 12 * 3_600_000;
 /** Lists of matches can hold one that is being played, so they are asked for again sooner. */
@@ -12,7 +14,6 @@ const TABLES_MS = 60 * 60_000;
 const TABLES = /getbltable|lookuptable\.php|\/standings\?/;
 /** Older answers are thrown out; until then they stand in when a source is down. */
 const DROP_MS = 7 * 86_400_000;
-const SAVED = 'x-saved';
 
 /** Requests under way, so that two parts asking for the same thing send one. */
 const pending = new Map<string, Promise<string>>();
@@ -41,19 +42,17 @@ function ages(url: string): { fresh: number; late: number } {
     return { fresh: TABLES.test(url) ? TABLES_MS : KEEP_MS, late: KEEP_MS };
 }
 
-const savedAt = (answer: Response | undefined): number => Number(answer?.headers.get(SAVED) ?? 0);
+async function dropOld(store: Cache): Promise<void> {
+    for (const request of await store.keys()) {
+        if (Date.now() - savedAt(await store.match(request)) > DROP_MS) await store.delete(request);
+    }
+}
 
 async function open(): Promise<Cache | undefined> {
-    try {
-        const store = await caches.open(STORE);
-        for (const request of await store.keys()) {
-            if (Date.now() - savedAt(await store.match(request)) > DROP_MS) await store.delete(request);
-        }
-        return store;
-    } catch {
-        // No storage, as in some private windows: everything is fetched anew
-        return undefined;
-    }
+    const store = await openCache(STORE);
+    // Nothing waits for the clean-up: it reads every saved answer
+    if (store) void dropOld(store).catch(() => undefined);
+    return store;
 }
 
 async function download(url: string, store: Cache | undefined): Promise<{ body: string; isSaved: boolean }> {
@@ -65,7 +64,7 @@ async function download(url: string, store: Cache | undefined): Promise<{ body: 
     let isSaved = false;
     try {
         if (store) {
-            await store.put(url, new Response(body, { headers: { [SAVED]: String(Date.now()) } }));
+            await store.put(url, stamped(body));
             isSaved = true;
         }
     } catch {
@@ -108,7 +107,7 @@ async function load(url: string): Promise<string> {
         return (await download(url, store)).body;
     } catch (error) {
         // An old answer beats none
-        if (hit) return hit.text();
+        if (hit && age <= DROP_MS) return hit.text();
         throw error;
     }
 }

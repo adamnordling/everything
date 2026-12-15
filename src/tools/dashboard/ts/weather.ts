@@ -172,6 +172,9 @@ function loadLeafletOnDemand(): Promise<void> {
 
 declare const L: LeafletGlobal | undefined;
 
+/** Stands in the name field while a place is looked up. */
+const LOCATING = 'Locating...';
+
 export function initWeather(): void {
     const tempEl = document.getElementById('wx-temp');
     const condLabel = document.getElementById('wx-condition-label');
@@ -256,7 +259,7 @@ export function initWeather(): void {
             if (leafletMarker) leafletMarker.setLatLng([clickedLat, clickedLon]);
 
             if (nameInput) {
-                nameInput.value = 'Locating...';
+                nameInput.value = LOCATING;
                 const lookup = ++latestPlaceLookup;
                 fetch(
                     `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${clickedLat}&longitude=${clickedLon}&localityLanguage=en`,
@@ -331,7 +334,8 @@ export function initWeather(): void {
         if (!latInput || !lonInput) return;
         const newLat = parseFloat(latInput.value);
         const newLon = parseFloat(lonInput.value);
-        const newCity = nameInput?.value.trim() || `${newLat.toFixed(2)}, ${newLon.toFixed(2)}`;
+        const typed = nameInput?.value.trim();
+        const newCity = typed && typed !== LOCATING ? typed : `${newLat.toFixed(2)}, ${newLon.toFixed(2)}`;
 
         if (Math.abs(newLat) <= 90 && Math.abs(newLon) <= 180) {
             writeText('everything:weather:lat:v1', String(newLat));
@@ -386,7 +390,7 @@ export function initWeather(): void {
         const request = ++latestRequest;
         try {
             const res = await fetch(
-                `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,pressure_msl,is_day&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset&timezone=auto&wind_speed_unit=ms`,
+                `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,pressure_msl,is_day&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,sunrise,sunset&timezone=auto&forecast_days=5&wind_speed_unit=ms`,
                 { signal: AbortSignal.timeout(10000) }
             );
             if (!res.ok) throw new Error();

@@ -1,6 +1,7 @@
 import template from './brainTrainingView.html?raw';
 import { localDateKey } from '../../core/dates';
 import { escapeHtml } from '../../core/dom';
+import { isSpaceOnButton } from '../../core/focus';
 import { mountAimPrecision } from './modules/aimPrecision/aimPrecision';
 import { mountDualNBack } from './modules/dualNBack/dualNBack';
 import { mountFlashFocus } from './modules/flashFocus/flashFocus';
@@ -619,6 +620,7 @@ export function initBrainTraining(stage: HTMLElement): void {
             return;
         }
         if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (!isAnyGameRunning() && isSpaceOnButton(e)) return;
 
         if (e.key === ' ' || e.code === 'Space') {
             e.preventDefault();

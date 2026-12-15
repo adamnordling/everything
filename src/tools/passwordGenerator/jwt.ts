@@ -26,12 +26,11 @@ function claimRows(d: DecodedJwt): HTMLElement {
     };
     for (const k of TIME_CLAIMS) {
         const v = d.payload[k];
-        if (typeof v === 'number')
-            add(
-                k,
-                new Date(v * 1000).toISOString().replace('T', ' ').replace('.000Z', ' UTC'),
-                fmtRelative(v - nowSec())
-            );
+        if (typeof v !== 'number') continue;
+        const date = new Date(v * 1000);
+        // Beyond what a date can hold, such as a time given in microseconds
+        if (Number.isNaN(date.getTime())) add(k, `${v} (not a valid time)`);
+        else add(k, date.toISOString().replace('T', ' ').replace('.000Z', ' UTC'), fmtRelative(v - nowSec()));
     }
     for (const k of ['iss', 'sub', 'aud', 'jti']) {
         const v = d.payload[k];
@@ -230,6 +229,15 @@ export function mountJwt(host: HTMLElement): void {
     // Builder
     const t = nowSec();
     signPayload.value = JSON.stringify({ sub: 'user-123', iat: t, exp: t + 3600 }, null, 2);
+    const showSignError = (e: unknown): void => {
+        signErr.hidden = false;
+        signErr.textContent =
+            e instanceof SyntaxError
+                ? 'Header or payload is not valid JSON.'
+                : e instanceof Error && e.message
+                  ? e.message
+                  : 'Could not sign.';
+    };
     const sActions = req('#pg-sign-actions', host);
     sActions.append(
         button('Sign token', 'btn-action-pill highlight', () => {
@@ -253,18 +261,14 @@ export function mountJwt(host: HTMLElement): void {
                     payload as Record<string, unknown>,
                     signSecret.value,
                     alg
-                ).then(tok => {
-                    signOut.hidden = false;
-                    signOut.value = tok;
-                });
+                )
+                    .then(tok => {
+                        signOut.hidden = false;
+                        signOut.value = tok;
+                    })
+                    .catch(showSignError);
             } catch (e) {
-                signErr.hidden = false;
-                signErr.textContent =
-                    e instanceof SyntaxError
-                        ? 'Header or payload is not valid JSON.'
-                        : e instanceof Error
-                          ? e.message
-                          : 'Could not sign.';
+                showSignError(e);
             }
         }),
         button('Copy token', 'btn-action-pill', () => {

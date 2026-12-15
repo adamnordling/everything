@@ -1,6 +1,6 @@
 /** Pure text helpers: statistics, case conversion, cleanup, lorem ipsum and line diff. */
 
-import { shuffle } from '../../core/rng';
+import { randInt, shuffle } from '../../core/rng';
 
 const wordSeg = new Intl.Segmenter(undefined, { granularity: 'word' });
 const graphemeSeg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
@@ -224,19 +224,13 @@ const LOREM =
     );
 const OPENER = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';
 
-const rnd = (n: number): number => {
-    const b = new Uint32Array(1);
-    crypto.getRandomValues(b);
-    return (b[0] as number) % n;
-};
-
 function sentence(): string {
-    const len = 8 + rnd(10);
+    const len = 8 + randInt(10);
     const out: string[] = [];
     for (let i = 0; i < len; i++) {
-        let w = LOREM[rnd(LOREM.length)] as string;
+        let w = LOREM[randInt(LOREM.length)] as string;
         if (i === 0) w = cap(w);
-        if (i > 2 && i < len - 2 && rnd(9) === 0) w += ',';
+        if (i > 2 && i < len - 2 && randInt(9) === 0) w += ',';
         out.push(w);
     }
     return `${out.join(' ')}.`;
@@ -250,7 +244,7 @@ export function lorem(n: number, unit: LoremUnit, format: LoremFormat, classic: 
     let items: string[];
     if (unit === 'words') {
         const w: string[] = [];
-        while (w.length < count) w.push(LOREM[rnd(LOREM.length)] as string);
+        while (w.length < count) w.push(LOREM[randInt(LOREM.length)] as string);
         if (classic)
             w.splice(
                 0,
@@ -264,7 +258,7 @@ export function lorem(n: number, unit: LoremUnit, format: LoremFormat, classic: 
         items = [s.join(' ')];
     } else {
         items = Array.from({ length: count }, (_, i) => {
-            const s = Array.from({ length: 3 + rnd(4) }, sentence);
+            const s = Array.from({ length: 3 + randInt(4) }, sentence);
             if (classic && i === 0) s[0] = OPENER;
             return s.join(' ');
         });

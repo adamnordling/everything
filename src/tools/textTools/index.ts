@@ -37,6 +37,8 @@ interface Prefs {
 
 const DEFAULTS: Prefs = { tab: 'count', n: 3, unit: 'paragraphs', fmt: 'text', classic: true };
 
+const maxAmount = (unit: LoremUnit): number => (unit === 'words' ? 2000 : 200);
+
 function loadPrefs(): Prefs {
     const o = readRecord(PREFS_KEY);
     const tab = TABS.find(t => t === o['tab']) ?? DEFAULTS.tab;
@@ -44,7 +46,7 @@ function loadPrefs(): Prefs {
     const fmt = o['fmt'] === 'html' || o['fmt'] === 'list' ? o['fmt'] : 'text';
     const n =
         typeof o['n'] === 'number' && Number.isFinite(o['n'])
-            ? Math.max(1, Math.min(200, Math.round(o['n'])))
+            ? Math.max(1, Math.min(maxAmount(unit), Math.round(o['n'])))
             : DEFAULTS.n;
     return { tab, n, unit, fmt, classic: o['classic'] !== false };
 }
@@ -166,6 +168,7 @@ export function initTextTools(stage: HTMLElement): void {
     const loOut = req<HTMLTextAreaElement>('#tt-lo-out', stage);
     const loInfo = req('#tt-lo-info', stage);
     loN.value = String(prefs.n);
+    loN.max = String(maxAmount(prefs.unit));
     loUnit.value = prefs.unit;
     loFmt.value = prefs.fmt;
     loStart.checked = prefs.classic;
@@ -176,8 +179,10 @@ export function initTextTools(stage: HTMLElement): void {
         loInfo.textContent = `${n(s.words)} WORDS · ${n(loOut.value.length)} CHARACTERS`;
     };
     const readLorem = (): void => {
-        prefs.n = Math.max(1, Math.min(prefs.unit === 'words' ? 2000 : 200, Math.floor(Number(loN.value) || 1)));
         prefs.unit = loUnit.value === 'sentences' || loUnit.value === 'words' ? loUnit.value : 'paragraphs';
+        const max = maxAmount(prefs.unit);
+        prefs.n = Math.max(1, Math.min(max, Math.floor(Number(loN.value) || 1)));
+        loN.max = String(max);
         prefs.fmt = loFmt.value === 'html' || loFmt.value === 'list' ? loFmt.value : 'text';
         prefs.classic = loStart.checked;
         save();
@@ -186,9 +191,11 @@ export function initTextTools(stage: HTMLElement): void {
     [loN, loUnit, loFmt, loStart].forEach(i => {
         i.addEventListener('input', readLorem);
     });
-    loN.addEventListener('blur', () => {
+    const showAmount = (): void => {
         loN.value = String(prefs.n);
-    });
+    };
+    loN.addEventListener('blur', showAmount);
+    loUnit.addEventListener('change', showAmount);
     req('#tt-lo-regen', stage).addEventListener('click', renderLorem);
     const loCopy = req('#tt-lo-copy', stage);
     loCopy.addEventListener('click', () => {

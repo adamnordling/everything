@@ -1,5 +1,5 @@
 import { readJson, writeJson } from './storage';
-import { $, el, req } from './dom';
+import { $, button, el, req } from './dom';
 import type { ToolId } from './tools';
 
 const sidebar = $('#app-sidebar');
@@ -79,6 +79,10 @@ interface NavState {
 }
 
 let activeView = 'dashboard';
+
+/** False as soon as a tool is chosen, also while it still loads. */
+export const isDashboardActive = (): boolean => activeView === 'dashboard';
+
 let navState: NavState = {
     view: 'dashboard',
     scrollY: {},
@@ -183,20 +187,14 @@ function showLoadError(view: string): void {
     loadErrorBar?.remove();
     const bar = el('div', 'load-error-bar');
     bar.setAttribute('role', 'alert');
-    const button = (label: string, onClick: () => void): HTMLButtonElement => {
-        const node = el('button', 'btn-action-pill', label);
-        node.type = 'button';
-        node.addEventListener('click', onClick);
-        return node;
-    };
     bar.append(
         el(
             'span',
             undefined,
             'This tool could not be opened. Check your connection, or reload to get the newest version.'
         ),
-        button('Try again', () => void switchView(view)),
-        button('Reload page', () => {
+        button('Try again', 'btn-action-pill', () => void switchView(view)),
+        button('Reload page', 'btn-action-pill', () => {
             location.reload();
         })
     );
@@ -213,6 +211,7 @@ export async function switchView(targetView: string, restoreScroll = false, anim
     }
     // The first view just appears, and so does a click on the view already shown
     const shouldAnimate = animate && hasShownView && activeView !== safeView;
+    const cameFromTool = activeView !== 'dashboard';
     hasShownView = true;
     activeView = safeView;
 
@@ -224,6 +223,8 @@ export async function switchView(targetView: string, restoreScroll = false, anim
         if (activeView !== safeView) return;
         console.error(`Could not load "${safeView}":`, err);
         activeView = shownView;
+        // Opened straight in this tool: the dashboard's blocks were waiting for their turn
+        if (isDashboardActive()) window.dispatchEvent(new Event('dashboard-shown'));
         showLoadError(safeView);
         return;
     }
@@ -265,7 +266,7 @@ export async function switchView(targetView: string, restoreScroll = false, anim
         // Cleared, not set: the stylesheet decides (block, or a flex column on phones)
         (panels.dashboard as HTMLElement).style.display = '';
         // Its clocks and polls pause while another tool is open
-        if (dashboardWasHidden) window.dispatchEvent(new Event('dashboard-shown'));
+        if (dashboardWasHidden || cameFromTool) window.dispatchEvent(new Event('dashboard-shown'));
     }
 
     if (targetTop > 0 || cachedScrollY > 0) {

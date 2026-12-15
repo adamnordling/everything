@@ -1,4 +1,4 @@
-import { escapeHtml as esc, req } from '../../core/dom';
+import { escapeHtml as esc, keepFocus, req } from '../../core/dom';
 import { packSvg } from './packs';
 import { COVERS, labelTotal, rank, reasons, tierOf, type Taking } from './multi';
 import { NUTRIENTS, SLOTS, SUPPLEMENTS, type Facts, type Supplement } from './data';
@@ -128,7 +128,7 @@ function tile(s: Supplement, on: boolean): string {
         value === null
             ? 'Price not confirmed'
             : `from ${money.format(value)} ${s.metric ? `per ${s.metric.label}` : 'a day'}`;
-    return `<button type="button" class="ss-tile${on ? ' is-on' : ''}" data-open="${s.id}" aria-pressed="${String(on)}">
+    return `<button type="button" class="ss-tile${on ? ' is-on' : ''}" data-key="open:${s.id}" data-open="${s.id}" aria-pressed="${String(on)}">
         <strong>${esc(s.name)}</strong>
         <span class="ss-meta">${cost}</span>
     </button>`;
@@ -170,7 +170,7 @@ const TAKE_OPTIONS: ReadonlyArray<readonly [string, string]> = [
 function takeChips(t: Taking): string {
     const chips = TAKE_OPTIONS.map(([id, label]) => {
         const on = id === 'none' ? t.covered.size === 0 : id === 'iron' ? t.iron : t.covered.has(id);
-        return `<button type="button" class="preset-chip-btn${on ? ' active' : ''}" data-take="${id}" aria-pressed="${String(on)}">${esc(label)}</button>`;
+        return `<button type="button" class="preset-chip-btn${on ? ' active' : ''}" data-key="take:${id}" data-take="${id}" aria-pressed="${String(on)}">${esc(label)}</button>`;
     }).join('');
     return `<div class="ss-take"><strong>What do you already take?</strong><div class="ss-sort">${chips}</div><small>The list re-ranks as you choose. Iron suits people who menstruate or have low blood iron.</small></div>`;
 }
@@ -190,7 +190,7 @@ function list(s: Supplement, sort: Sort, taking: Taking): string {
     const sorts = (Object.keys(SORTS) as Sort[])
         .map(
             k =>
-                `<button type="button" class="preset-chip-btn${k === sort ? ' active' : ''}" data-sort="${k}" aria-pressed="${String(k === sort)}">${SORTS[k]}</button>`
+                `<button type="button" class="preset-chip-btn${k === sort ? ' active' : ''}" data-key="sort:${k}" data-sort="${k}" aria-pressed="${String(k === sort)}">${SORTS[k]}</button>`
         )
         .join('');
     const note = s.table
@@ -300,7 +300,7 @@ export function initSupplementStack(view: HTMLElement): void {
             else if (!taking.covered.delete(take)) taking.covered.add(take);
         } else if (order) sort = order.dataset['sort'] === 'value' ? 'value' : 'quality';
         else return;
-        draw();
+        keepFocus(view, draw);
     });
 
     draw();

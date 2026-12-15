@@ -1,4 +1,4 @@
-import { isSvgStart, startsWithAscii } from '../../core/imageFile';
+import { imageSignature, startsWithAscii } from '../../core/imageFile';
 
 export const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50 MB per file
 export const MAX_BATCH_FILES = 40;
@@ -10,9 +10,13 @@ const ALLOWED_EXTS = new Set(['png', 'jpg', 'jpeg', 'webp', 'avif', 'jxl', 'svg'
 export function sanitizeFilename(rawName: string): string {
     let cleaned = rawName.split('/').pop() ?? rawName;
     cleaned = cleaned.split('\\').pop() ?? cleaned;
-    cleaned = cleaned.replace(/\.\./g, '').replace(/[^a-zA-Z0-9._-]/g, '_');
+    cleaned = cleaned
+        .normalize('NFC')
+        .replace(/\.\./g, '')
+        .replace(/[^\p{L}\p{M}\p{N}._-]/gu, '_');
     cleaned = cleaned.replace(/^\.+/, '');
-    return cleaned.length > 0 ? cleaned.slice(0, 140) : 'converted-file';
+    // Cut by character, as some letters take two places
+    return cleaned.length > 0 ? Array.from(cleaned).slice(0, 140).join('') : 'converted-file';
 }
 
 export function validateFileBasic(file: File): void {
@@ -37,29 +41,12 @@ export async function validateMagicBytes(file: File): Promise<void> {
         throw new Error(`"${file.name}" is too small to be a valid media file`);
     }
 
-    const isPng = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
-    const isJpeg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
-    const isGif = startsWithAscii(b, 0, 'GIF8');
-    const isBmp = b[0] === 0x42 && b[1] === 0x4d;
-    const isIco = b[0] === 0x00 && b[1] === 0x00 && (b[2] === 0x01 || b[2] === 0x02) && b[3] === 0x00;
-    const isWebp = startsWithAscii(b, 0, 'RIFF') && startsWithAscii(b, 8, 'WEBP');
-    const isAvifOrHeif = startsWithAscii(b, 4, 'ftyp');
     const isJxl =
         (b[0] === 0xff && b[1] === 0x0a) ||
         (b[0] === 0x00 && b[1] === 0x00 && b[2] === 0x00 && b[3] === 0x0c && startsWithAscii(b, 4, 'JXL '));
     const isPdf = startsWithAscii(b, 0, '%PDF-');
 
-    if (isPng || isJpeg || isGif || isBmp || isIco || isWebp || isAvifOrHeif || isJxl || isPdf) {
-        return;
-    }
-
-    // SVG text signature check (allowing UTF-8 BOM, whitespace, XML header, or comments)
-    const headText = new TextDecoder()
-        .decode(b)
-        .replace(/^\uFEFF/, '')
-        .trimStart()
-        .toLowerCase();
-    if (isSvgStart(headText)) return;
+    if (isJxl || isPdf || imageSignature(b)) return;
 
     throw new Error(`Security check failed: "${file.name}" header does not match an allowed image or PDF format`);
 }

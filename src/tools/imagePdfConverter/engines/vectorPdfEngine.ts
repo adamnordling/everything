@@ -59,49 +59,50 @@ export async function renderPdfPagesToImages(
     pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
 
     const doc = await pdfjs.getDocument({ data: pdfBuffer.slice(0) }).promise;
-    if (doc.numPages > MAX_PDF_PAGES) {
+    try {
+        if (doc.numPages > MAX_PDF_PAGES) {
+            throw new Error(`PDF has ${doc.numPages} pages — max ${MAX_PDF_PAGES} pages allowed`);
+        }
+
+        const scale = dpi / 72;
+        const mime = targetFormat === 'jpeg' ? 'image/jpeg' : targetFormat === 'webp' ? 'image/webp' : 'image/png';
+        const out: Array<{ pageNum: number; blob: Blob; width: number; height: number }> = [];
+
+        for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
+            const page = await doc.getPage(pageNum);
+            const viewport = page.getViewport({ scale });
+            const w = Math.round(viewport.width);
+            const h = Math.round(viewport.height);
+            validatePixelBounds(w, h);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('2D canvas unavailable for PDF rendering');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+
+            const blob = await new Promise<Blob>((resolve, reject) => {
+                canvas.toBlob(
+                    b => {
+                        if (b) resolve(b);
+                        else reject(new Error(`Failed to render PDF page ${pageNum}`));
+                    },
+                    mime,
+                    quality / 100
+                );
+            });
+
+            out.push({ pageNum, blob, width: canvas.width, height: canvas.height });
+        }
+        return out;
+    } finally {
         await closePdfDoc(doc);
-        throw new Error(`PDF has ${doc.numPages} pages — max ${MAX_PDF_PAGES} pages allowed`);
     }
-
-    const scale = dpi / 72;
-    const mime = targetFormat === 'jpeg' ? 'image/jpeg' : targetFormat === 'webp' ? 'image/webp' : 'image/png';
-    const out: Array<{ pageNum: number; blob: Blob; width: number; height: number }> = [];
-
-    for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
-        const page = await doc.getPage(pageNum);
-        const viewport = page.getViewport({ scale });
-        const w = Math.round(viewport.width);
-        const h = Math.round(viewport.height);
-        validatePixelBounds(w, h);
-
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('2D canvas unavailable for PDF rendering');
-
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-
-        const blob = await new Promise<Blob>((resolve, reject) => {
-            canvas.toBlob(
-                b => {
-                    if (b) resolve(b);
-                    else reject(new Error(`Failed to render PDF page ${pageNum}`));
-                },
-                mime,
-                quality / 100
-            );
-        });
-
-        out.push({ pageNum, blob, width: canvas.width, height: canvas.height });
-    }
-
-    await closePdfDoc(doc);
-    return out;
 }
 
 export async function buildPdfFromImageBlobs(

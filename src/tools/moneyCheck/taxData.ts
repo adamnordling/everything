@@ -1,5 +1,7 @@
 /** Skatteverket's open data: municipal tax rates and the monthly tax tables employers deduct by. */
 
+import { openCache, savedAt, stamped } from '../../core/timedCache';
+
 const BASE = 'https://skatteverket.entryscape.net/rowstore/dataset';
 const RATES = `${BASE}/c67b320b-ffee-4876-b073-dd9236cd2a99`;
 const TABLES = `${BASE}/88320397-5c32-4c16-ae79-d36d95b17b95`;
@@ -8,7 +10,6 @@ const PAGE = 500;
 /** Rates are set once a year, so answers are kept for a week. */
 const STORE = 'everything-tax-v1';
 const KEEP_MS = 7 * 86_400_000;
-const SAVED = 'x-saved';
 
 export interface Parish {
     name: string;
@@ -30,27 +31,15 @@ interface Answer {
     results: Row[];
 }
 
-async function openStore(): Promise<Cache | undefined> {
-    try {
-        return await caches.open(STORE);
-    } catch {
-        // No storage, as in some private windows: everything is fetched anew
-        return undefined;
-    }
-}
-
 async function getAnswer(url: string): Promise<Answer> {
-    const store = await openStore();
+    const store = await openCache(STORE);
     const hit = await store?.match(url);
-    if (hit && Date.now() - Number(hit.headers.get(SAVED)) < KEEP_MS) return (await hit.json()) as Answer;
+    if (hit && Date.now() - savedAt(hit) < KEEP_MS) return (await hit.json()) as Answer;
     const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
     if (!res.ok) throw new Error(String(res.status));
     const answer = (await res.json()) as Answer;
     // Empty means not published yet, which must be asked again
-    if (answer.results.length) {
-        const copy = new Response(JSON.stringify(answer), { headers: { [SAVED]: String(Date.now()) } });
-        await store?.put(url, copy).catch(() => undefined);
-    }
+    if (answer.results.length) await store?.put(url, stamped(JSON.stringify(answer))).catch(() => undefined);
     return answer;
 }
 

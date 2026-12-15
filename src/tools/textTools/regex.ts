@@ -74,6 +74,10 @@ export function initRegex(stage: HTMLElement): void {
             stop();
             show(event.data);
         };
+        worker.onerror = (): void => {
+            stop();
+            clear('The pattern checker could not run. Check your connection and try again.');
+        };
         timer = window.setTimeout(() => {
             stop();
             clear('Stopped: this pattern takes too long on this text (often nested repeats such as (a+)+).');

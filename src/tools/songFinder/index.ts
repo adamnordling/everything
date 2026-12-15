@@ -117,6 +117,8 @@ export function initSongFinder(view: HTMLElement): void {
     let ranked: Ranked[] = [];
     let shown = PAGE;
     let busy = false;
+    /** Asked for while busy; starts when the work under way ends. */
+    let queued: (() => void) | null = null;
     let searched = false;
     /** What adding reported, kept on screen after the search that follows it. */
     let note = '';
@@ -124,7 +126,7 @@ export function initSongFinder(view: HTMLElement): void {
     const previews = new Map<string, string>();
     const plays = new Map<string, number>();
     let nicheDown = false;
-    /** Songs that had no data of their own, and what stood in: all-time data, or similar artists. */
+    /** By style and song: those without data of their own, and what stood in: all-time data, or similar artists. */
     const stoodIn = new Map<string, 'all' | 'artists'>();
     /** Set while the results are random picks from a genre rather than matches for your songs. */
     let genre = '';
@@ -144,6 +146,11 @@ export function initSongFinder(view: HTMLElement): void {
     const say = (text: string, isError = false): void => {
         status.textContent = text;
         status.classList.toggle('is-error', isError);
+    };
+    const runNext = (): void => {
+        const run = queued;
+        queued = null;
+        run?.();
     };
     const chosen = (s: Seed): Candidate => s.choices[s.picked] as Candidate;
     const songKey = (c: Candidate): string => `${leadArtist(c.artist)}|${normalise(c.title)}`;
@@ -220,8 +227,9 @@ export function initSongFinder(view: HTMLElement): void {
         if (added) {
             input.value = '';
             quick.value = '';
-            void findAll();
+            queued = (): void => void findAll();
         }
+        runNext();
     }
 
     /** One line of text becomes a lookup: a name, or a link to read first. */
@@ -320,7 +328,7 @@ export function initSongFinder(view: HTMLElement): void {
         const noData = genre ? [] : picks.filter(p => p.recs.length === 0).map(p => p.seed.title);
         const named = (kind: 'all' | 'artists'): string =>
             picks
-                .filter(p => stoodIn.get(p.seed.mbid) === kind && p.recs.length)
+                .filter(p => stoodIn.get(`${prefs.style}:${p.seed.mbid}`) === kind && p.recs.length)
                 .map(p => esc(p.seed.title))
                 .join(', ');
         const warn = [
@@ -366,7 +374,11 @@ export function initSongFinder(view: HTMLElement): void {
     }
 
     async function findAll(): Promise<void> {
-        if (busy || !prefs.seeds.length) return;
+        if (!prefs.seeds.length) return;
+        if (busy) {
+            queued = (): void => void findAll();
+            return;
+        }
         busy = true;
         searched = true;
         genre = '';
@@ -385,14 +397,13 @@ export function initSongFinder(view: HTMLElement): void {
             if (!cache.has(key)) {
                 try {
                     let recs = await similarSongs(song.mbid, style);
-                    stoodIn.delete(song.mbid);
                     if (!recs.length && style !== 'all') {
                         recs = await similarSongs(song.mbid, 'all');
-                        if (recs.length) stoodIn.set(song.mbid, 'all');
+                        if (recs.length) stoodIn.set(key, 'all');
                     }
                     if (!recs.length) {
                         recs = await artistSongs(song);
-                        if (recs.length) stoodIn.set(song.mbid, 'artists');
+                        if (recs.length) stoodIn.set(key, 'artists');
                     }
                     cache.set(key, recs);
                 } catch {
@@ -425,6 +436,11 @@ export function initSongFinder(view: HTMLElement): void {
             }
         }
         busy = false;
+        if (queued) {
+            // The choices changed meanwhile, so these results are already out of date
+            runNext();
+            return;
+        }
         renderSeeds();
         renderResults();
         const failure = failed
@@ -533,7 +549,10 @@ export function initSongFinder(view: HTMLElement): void {
 
     /** Random songs from a genre: somewhere to start without any songs of your own. */
     async function discover(tag: string): Promise<void> {
-        if (busy) return;
+        if (busy) {
+            queued = (): void => void discover(tag);
+            return;
+        }
         busy = true;
         say(`Finding ${tag} songs…`);
         try {
@@ -554,6 +573,7 @@ export function initSongFinder(view: HTMLElement): void {
         }
         busy = false;
         renderSeeds();
+        runNext();
     }
 
     genreBox.innerHTML = `<option value="">Pick a genre…</option>${GENRES.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('')}`;
@@ -565,7 +585,9 @@ export function initSongFinder(view: HTMLElement): void {
     nicheSelect.addEventListener('change', () => {
         prefs.niche = Number(nicheSelect.value);
         save();
-        if (genre) void discover(genre);
+        // While one loads, the box already shows it
+        const tag = busy ? genreBox.value : genre;
+        if (tag) void discover(tag);
         else if (searched) void findAll();
     });
 
@@ -711,7 +733,7 @@ export function initSongFinder(view: HTMLElement): void {
     // Hiding what is on screen makes the next-best songs take its place
     req('#sf-refresh', view).addEventListener('click', () => {
         if (genre) {
-            void discover(genre);
+            if (!busy) void discover(genre);
             return;
         }
         const next = ranked.slice(0, shown).map(r => r.mbid);
@@ -758,6 +780,7 @@ export function initSongFinder(view: HTMLElement): void {
     req('#sf-clear', view).addEventListener('click', () => {
         prefs.seeds = [];
         prefs.hidden = [];
+        queued = null;
         genre = '';
         genreBox.value = '';
         searched = false;

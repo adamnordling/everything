@@ -1,4 +1,4 @@
-import { COMPACT_LAYOUT } from '../../../core/dom';
+import { COMPACT_LAYOUT, button as makeButton, el } from '../../../core/dom';
 import { readJson, writeJson } from '../../../core/storage';
 
 // =============================================================================
@@ -161,19 +161,10 @@ export function initDashboardLayout(loaders: Partial<Record<BlockId | DetailId, 
     /** Sections whose options are unfolded in the dialog */
     const expanded = new Set<BlockId>();
 
-    const create = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string): HTMLElementTagNameMap[K] => {
-        const element = document.createElement(tag);
-        element.className = className;
-        return element;
-    };
-
     /** `key` lets focus return to the same control after the list is rebuilt */
     const createButton = (className: string, key: string, text: string, onClick: () => void): HTMLButtonElement => {
-        const element = create('button', className);
-        element.type = 'button';
-        element.textContent = text;
+        const element = makeButton(text, className, onClick);
         element.dataset['key'] = key;
-        element.addEventListener('click', onClick);
         return element;
     };
 
@@ -183,8 +174,8 @@ export function initDashboardLayout(loaders: Partial<Record<BlockId | DetailId, 
         checked: boolean,
         onChange: (checked: boolean) => void
     ): HTMLLabelElement => {
-        const label = create('label', 'dash-settings-toggle');
-        const check = create('input', 'dash-switch');
+        const label = el('label', 'dash-settings-toggle');
+        const check = el('input', 'dash-switch');
         check.type = 'checkbox';
         check.checked = checked;
         check.dataset['key'] = key;
@@ -197,7 +188,7 @@ export function initDashboardLayout(loaders: Partial<Record<BlockId | DetailId, 
     };
 
     const weatherSizes = (): HTMLDivElement => {
-        const group = create('div', 'dash-segmented');
+        const group = el('div', 'dash-segmented');
         group.setAttribute('role', 'group');
         group.setAttribute('aria-label', 'Weather size');
         for (const size of WEATHER_SIZES) {
@@ -215,8 +206,8 @@ export function initDashboardLayout(loaders: Partial<Record<BlockId | DetailId, 
         const name = BLOCKS.find(block => block.id === id)?.label ?? id;
         const details = DETAILS.filter(detail => detail.block === id);
         const hasOptions = details.length > 0 || id === 'weather';
-        const row = create('li', 'dash-settings-section');
-        const head = create('div', 'dash-settings-row');
+        const row = el('li', 'dash-settings-section');
+        const head = el('div', 'dash-settings-row');
 
         // Rows without options keep an empty slot, so the names stay in one column
         if (hasOptions) {
@@ -229,7 +220,7 @@ export function initDashboardLayout(loaders: Partial<Record<BlockId | DetailId, 
             expand.setAttribute('aria-label', `${name} options`);
             head.append(expand);
         } else {
-            head.append(create('span', 'dash-settings-icon'));
+            head.append(el('span', 'dash-settings-icon'));
         }
 
         for (const step of [-1, 1] as const) {
@@ -249,7 +240,7 @@ export function initDashboardLayout(loaders: Partial<Record<BlockId | DetailId, 
         row.append(head);
 
         if (hasOptions && expanded.has(id)) {
-            const options = create('div', 'dash-settings-options');
+            const options = el('div', 'dash-settings-options');
             if (id === 'weather') options.append(weatherSizes());
             options.append(
                 ...details.map(detail =>

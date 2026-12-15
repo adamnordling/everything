@@ -1,5 +1,5 @@
 import { readRecord, readText, removeKey, writeJson, writeText } from '../../core/storage';
-import { el, req } from '../../core/dom';
+import { button, el, req } from '../../core/dom';
 import {
     CURRENCIES,
     POPULAR_STOCKS,
@@ -152,13 +152,6 @@ const stat = (label: string, ...value: Array<Node | string>): HTMLElement => {
     figure.append(...value);
     box.append(el('span', undefined, label), figure);
     return box;
-};
-
-const button = (className: string, text: string, onClick: () => void): HTMLButtonElement => {
-    const node = el('button', className, text);
-    node.type = 'button';
-    node.addEventListener('click', onClick);
-    return node;
 };
 
 export function initStockCryptoPrices(root: HTMLElement): void {
@@ -392,7 +385,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
         cell.append(facts);
         if (a.kind === 'stock') {
             cell.append(
-                button('btn-text-link scp-remove', 'Remove from the stock list', () => {
+                button('Remove from the stock list', 'btn-text-link scp-remove', () => {
                     saved.stocks = Object.fromEntries(Object.entries(saved.stocks).filter(([s]) => s !== a.symbol));
                     saved.stars = saved.stars.filter(s => s !== a.id);
                     persist();
@@ -564,7 +557,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
                 found.replaceChildren(
                     ...(results.length
                         ? results.map(r =>
-                              button('preset-chip-btn', `+ ${r.symbol} ${r.name}`, () => {
+                              button(`+ ${r.symbol} ${r.name}`, 'preset-chip-btn', () => {
                                   addStock(r.symbol, r.name);
                               })
                           )

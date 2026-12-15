@@ -25,8 +25,26 @@ export function startsWithAscii(bytes: Uint8Array, offset: number, str: string):
     return true;
 }
 
-/** Whether a file that begins with this lowercase text may be an SVG. */
-export const isSvgStart = (head: string): boolean => /^<(svg|\?xml|!--|!doctype svg)/.test(head);
+export type ImageSignature = 'png' | 'jpeg' | 'gif' | 'bmp' | 'ico' | 'webp' | 'avif' | 'svg';
+
+/** The format that a file's first bytes (96 are enough) belong to, or null; 'avif' covers HEIF too. */
+export function imageSignature(b: Uint8Array): ImageSignature | null {
+    if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'png';
+    if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpeg';
+    if (startsWithAscii(b, 0, 'GIF8')) return 'gif';
+    if (b[0] === 0x42 && b[1] === 0x4d) return 'bmp';
+    if (b[0] === 0x00 && b[1] === 0x00 && (b[2] === 0x01 || b[2] === 0x02) && b[3] === 0x00) return 'ico';
+    if (startsWithAscii(b, 0, 'RIFF') && startsWithAscii(b, 8, 'WEBP')) return 'webp';
+    if (startsWithAscii(b, 4, 'ftyp')) return 'avif';
+
+    // SVG is text, which may open with a byte order mark, blank space, an XML header or a comment
+    const text = new TextDecoder()
+        .decode(b)
+        .replace(/^\uFEFF/, '')
+        .trimStart()
+        .toLowerCase();
+    return /^<(svg|\?xml|!--|!doctype svg)/.test(text) ? 'svg' : null;
+}
 
 /** Reads pixel dimensions straight from the file header, before any decoder allocates memory. */
 export function readDimensions(b: Uint8Array): { width: number; height: number } | null {

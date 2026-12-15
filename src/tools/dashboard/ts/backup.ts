@@ -1,5 +1,5 @@
 import { localDateKey } from '../../../core/dates';
-import { readList, readRecord, readText, writeText } from '../../../core/storage';
+import { readList, readRecord, readText, removeKey, writeText } from '../../../core/storage';
 import { downloadBlob } from '../../../core/dom';
 import { toolName } from '../../../core/tools';
 import type { RoutineHabit } from './tasks';
@@ -434,9 +434,22 @@ export function initBackup(): void {
         if (mode === 'import') {
             const data = loaded;
             if (!data) return;
-            const saved = keys.map(k => !(k in data) || writeText(k, keepExisting(k, data[k] as string)));
-            if (saved.includes(false)) {
-                setStatus('This browser could not store all of it: storage is full or blocked.', true);
+            const replaced = new Map<string, string | null>();
+            const isStored = keys.every(k => {
+                if (!(k in data)) return true;
+                const old = readText(k);
+                if (!writeText(k, keepExisting(k, data[k] as string))) return false;
+                replaced.set(k, old);
+                return true;
+            });
+            if (!isStored) {
+                // All taken out first, so that the old values are sure to fit again
+                for (const k of replaced.keys()) removeKey(k);
+                for (const [k, old] of replaced) if (old !== null) writeText(k, old);
+                setStatus(
+                    'This browser could not store all of it: storage is full or blocked. Your data is as it was.',
+                    true
+                );
                 return;
             }
             window.location.reload();

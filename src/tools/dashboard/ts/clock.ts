@@ -130,13 +130,15 @@ export function initClockAndConverter(): () => void {
     /** The calendar day in the chosen zone, as midnight UTC so that days can be subtracted. */
     const zonedDay = (d: Date): Date => new Date(`${getClockFormatters().iso.format(d)}T00:00:00Z`);
 
+    function isTargetToday(): boolean {
+        const now = new Date();
+        return targetYear === now.getFullYear() && targetMonth === now.getMonth() + 1 && targetDay === now.getDate();
+    }
+
     function updateDateBadgeUI(): void {
         if (!dateDisplay) return;
-        const now = new Date();
-        const isToday =
-            targetYear === now.getFullYear() && targetMonth === now.getMonth() + 1 && targetDay === now.getDate();
 
-        if (isToday) {
+        if (isTargetToday()) {
             dateDisplay.textContent = 'Today';
         } else {
             const tempDate = new Date(targetYear, targetMonth - 1, targetDay);
@@ -713,7 +715,9 @@ export function initClockAndConverter(): () => void {
         recalc = (): void => {
             calculateConversion();
         };
-        calculateConversion();
+        // The inputs hold the time it is now, which in the other zone may belong to another date than here
+        targetUtcTimestamp = Date.now();
+        calculateConversion(isTargetToday());
     }
 
     return initUnitConverter;

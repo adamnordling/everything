@@ -62,16 +62,10 @@ export function initInlineSpeedtest(): void {
     // 1. Locate closest physical M-Lab server via geo-DNS
     const locateNearestServer = async (): Promise<MLabServer | null> => {
         try {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => {
-                controller.abort();
-            }, 4000);
-
             const res = await fetch('https://locate.measurementlab.net/v2/nearest/ndt/ndt7', {
-                signal: controller.signal,
+                signal: AbortSignal.timeout(4000),
                 cache: 'no-store'
             });
-            clearTimeout(timeout);
 
             if (res.ok) {
                 const data = (await res.json()) as MLabLocateResponse;
@@ -126,12 +120,24 @@ export function initInlineSpeedtest(): void {
             let initialRtt: number | null = null;
 
             const dlDurationSec = 6; // 6-second TCP BBR saturation window
+            let dlStartTime = 0;
+            let dlLastAt = 0;
+            let dlFrame = 0;
+            const showDownload = (): void => {
+                dlFrame = 0;
+                const elapsedSec = (dlLastAt - dlStartTime) / 1000;
+                if (elapsedSec <= 0.25) return;
+                const currentMbps = ((dlBytes * 8) / (elapsedSec * 1_000_000)).toFixed(2);
+                if (dlVal) dlVal.textContent = currentMbps;
+
+                const pct = Math.min(65, 20 + Math.round((elapsedSec / dlDurationSec) * 45));
+                setProgress(pct, `Download: ${currentMbps} Mbps...`, 'var(--accent-mint)');
+            };
 
             await new Promise<void>((resolve): void => {
                 const ws = new WebSocket(downloadUrl, 'net.measurementlab.ndt.v7');
                 ws.binaryType = 'arraybuffer';
 
-                let dlStartTime = 0;
                 let testTimer: number | undefined = window.setTimeout((): void => {
                     ws.close();
                     resolve();
@@ -174,14 +180,9 @@ export function initInlineSpeedtest(): void {
                         }
                     } else if (event.data instanceof ArrayBuffer) {
                         dlBytes += event.data.byteLength;
-                        const elapsedSec = (performance.now() - dlStartTime) / 1000;
-                        if (elapsedSec > 0.25) {
-                            const currentMbps = ((dlBytes * 8) / (elapsedSec * 1_000_000)).toFixed(2);
-                            if (dlVal) dlVal.textContent = currentMbps;
-
-                            const pct = Math.min(65, 20 + Math.round((elapsedSec / dlDurationSec) * 45));
-                            setProgress(pct, `Download: ${currentMbps} Mbps...`, 'var(--accent-mint)');
-                        }
+                        dlLastAt = performance.now();
+                        // Thousands of messages a second arrive on a fast line
+                        dlFrame ||= requestAnimationFrame(showDownload);
                     }
                 };
 
@@ -196,6 +197,8 @@ export function initInlineSpeedtest(): void {
                 };
             });
 
+            cancelAnimationFrame(dlFrame);
+            showDownload();
             if (dlBytes === 0) throw new Error('No data received from the test server');
 
             // -------------------------------------------------------------

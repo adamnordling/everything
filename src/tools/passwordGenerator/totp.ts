@@ -105,6 +105,8 @@ export function mountTotp(host: HTMLElement): void {
         const p = params();
         live.classList.toggle('pg-dim', !p);
         if (!p) {
+            // The same secret typed again must bring its code back
+            lastKey = '';
             codeEl.textContent = '------';
             fill.style.width = '0%';
             left.textContent = 'Enter a secret';
@@ -123,6 +125,7 @@ export function mountTotp(host: HTMLElement): void {
             lastKey = key;
             void Promise.all([hotp(p.secret, step, p.digits, p.alg), hotp(p.secret, step + 1, p.digits, p.alg)]).then(
                 ([cur, nxt]) => {
+                    if (key !== lastKey || step !== lastStep) return;
                     codeEl.textContent = group(cur);
                     nextEl.textContent = group(nxt);
                 }

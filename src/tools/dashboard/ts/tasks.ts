@@ -1,5 +1,5 @@
 import { localDateKey } from '../../../core/dates';
-import { copyText } from '../../../core/dom';
+import { copyText, keepFocus } from '../../../core/dom';
 import { readList, writeJson } from '../../../core/storage';
 import { isDashboardVisible, onDashboardReturn } from './visible';
 
@@ -28,6 +28,9 @@ export interface RoutineHabit {
 }
 
 type DeadlineUrgency = 'overdue' | 'critical' | 'soon' | 'upcoming' | 'normal';
+
+const DEADLINES_KEY = 'everything:deadlines:v1';
+const TASKS_KEY = 'everything:tasks:v1';
 
 const SVG = {
     grip: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="7 9 12 4 17 9"></polyline><polyline points="7 15 12 20 17 15"></polyline></svg>`,
@@ -272,18 +275,24 @@ export function initTasks(
     const dInsertCancelBtn = document.getElementById('deadline-insert-cancel-btn');
 
     // Stored data can come from an imported file, so entries missing what rendering needs are dropped
-    let deadlines = (readList('everything:deadlines:v1') as Deadline[])
-        .filter(d => typeof d.title === 'string' && typeof d.dueDate === 'string')
-        .map(withId);
+    const readDeadlines = (): Deadline[] =>
+        (readList(DEADLINES_KEY) as Deadline[])
+            .filter(d => typeof d.title === 'string' && typeof d.dueDate === 'string')
+            .map(withId);
+    let deadlines = readDeadlines();
 
     const persistDeadlines = (): void => {
-        writeJson('everything:deadlines:v1', deadlines);
+        writeJson(DEADLINES_KEY, deadlines);
     };
 
     const badgesNow = (): string => deadlines.map(d => JSON.stringify(getDeadlineBadgeInfo(d))).join();
     let shownBadges = '';
 
     function renderDeadlines(): void {
+        if (dStream) keepFocus(dStream, drawDeadlines);
+    }
+
+    function drawDeadlines(): void {
         if (!dStream || !dEmpty) return;
         dStream.querySelectorAll('.deadline-row').forEach(el => {
             el.remove();
@@ -329,6 +338,7 @@ export function initTasks(
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
             delBtn.className = 'icon-action-btn btn-delete';
+            delBtn.dataset['key'] = item.id;
             delBtn.setAttribute('aria-label', `Delete deadline: ${item.title}`);
             delBtn.innerHTML = SVG.delete;
 
@@ -350,7 +360,7 @@ export function initTasks(
 
     dForm?.addEventListener('submit', (e: SubmitEvent): void => {
         e.preventDefault();
-        if (!dTitle?.value || !dDate?.value) return;
+        if (!dTitle?.value.trim() || !dDate?.value) return;
         const timeVal = dTime?.value.trim();
         deadlines.push({
             id: generateId(),
@@ -412,11 +422,15 @@ export function initTasks(
     const tInput = document.getElementById('daily-task-input') as HTMLInputElement | null;
     const tStream = document.getElementById('daily-task-stream');
 
-    let dailyTasks = (readList('everything:tasks:v1') as DailyTask[])
-        .filter(t => typeof t.title === 'string')
-        .map(withId);
+    const readTasks = (): DailyTask[] =>
+        (readList(TASKS_KEY) as DailyTask[]).filter(t => typeof t.title === 'string').map(withId);
+    let dailyTasks = readTasks();
 
     function renderTasks(): void {
+        if (tStream) keepFocus(tStream, drawTasks);
+    }
+
+    function drawTasks(): void {
         if (!tStream) return;
         tStream.innerHTML = '';
 
@@ -436,11 +450,12 @@ export function initTasks(
             check.type = 'checkbox';
             check.className = 'task-check-custom';
             check.checked = task.isDone;
+            check.dataset['key'] = `check:${task.id}`;
             check.setAttribute('aria-label', task.title);
 
             const toggleTask = (): void => {
                 task.isDone = !task.isDone;
-                writeJson('everything:tasks:v1', dailyTasks);
+                writeJson(TASKS_KEY, dailyTasks);
                 renderTasks();
             };
 
@@ -449,7 +464,7 @@ export function initTasks(
             });
             check.addEventListener('change', (): void => {
                 task.isDone = check.checked;
-                writeJson('everything:tasks:v1', dailyTasks);
+                writeJson(TASKS_KEY, dailyTasks);
                 renderTasks();
             });
 
@@ -462,13 +477,14 @@ export function initTasks(
             const del = document.createElement('button');
             del.type = 'button';
             del.className = 'icon-action-btn btn-delete';
+            del.dataset['key'] = `delete:${task.id}`;
             del.innerHTML = SVG.delete;
             del.setAttribute('aria-label', `Delete task: ${task.title}`);
 
             del.addEventListener('click', (e: MouseEvent): void => {
                 e.stopPropagation();
                 dailyTasks = dailyTasks.filter(t => t.id !== task.id);
-                writeJson('everything:tasks:v1', dailyTasks);
+                writeJson(TASKS_KEY, dailyTasks);
                 renderTasks();
             });
 
@@ -485,13 +501,13 @@ export function initTasks(
 
     tForm?.addEventListener('submit', (e: SubmitEvent): void => {
         e.preventDefault();
-        if (!tInput?.value) return;
+        if (!tInput?.value.trim()) return;
         dailyTasks.push({
             id: generateId(),
             title: tInput.value.trim(),
             isDone: false
         });
-        writeJson('everything:tasks:v1', dailyTasks);
+        writeJson(TASKS_KEY, dailyTasks);
         renderTasks();
         tInput.value = '';
     });
@@ -513,9 +529,11 @@ export function initTasks(
     const insertReplaceBtn = document.getElementById('routine-insert-replace-btn');
     const insertCancelBtn = document.getElementById('routine-insert-cancel-btn');
 
-    let habits = (readList(ROUTINE_KEY) as RoutineHabit[])
-        .filter(h => typeof h.title === 'string')
-        .map(h => ({ ...withId(h), history: { ...h.history } }));
+    const readHabits = (): RoutineHabit[] =>
+        (readList(ROUTINE_KEY) as RoutineHabit[])
+            .filter(h => typeof h.title === 'string')
+            .map(h => ({ ...withId(h), history: { ...h.history } }));
+    let habits = readHabits();
 
     const persistHabits = (): void => {
         writeJson(ROUTINE_KEY, habits);
@@ -607,6 +625,10 @@ export function initTasks(
     }
 
     function renderHabits(): void {
+        if (hStream) keepFocus(hStream, drawHabits);
+    }
+
+    function drawHabits(): void {
         if (!hStream) return;
         hStream.innerHTML = '';
 
@@ -654,6 +676,7 @@ export function initTasks(
             grip.title = 'Drag to reorder, or use the arrow keys';
             grip.innerHTML = SVG.grip;
             grip.tabIndex = 0;
+            grip.dataset['key'] = `move:${habit.id}`;
             grip.setAttribute('role', 'button');
             grip.setAttribute('aria-label', `Move ${habit.title}: press arrow up or down`);
             grip.addEventListener('keydown', (e: KeyboardEvent): void => {
@@ -672,6 +695,7 @@ export function initTasks(
             check.type = 'checkbox';
             check.className = 'task-check-custom';
             check.checked = habit.history[todayKey] ?? false;
+            check.dataset['key'] = `check:${habit.id}`;
             check.setAttribute('aria-label', habit.title);
 
             const setHabitChecked = (checked: boolean): void => {
@@ -717,6 +741,7 @@ export function initTasks(
             const editBtn = document.createElement('button');
             editBtn.type = 'button';
             editBtn.className = 'icon-action-btn';
+            editBtn.dataset['key'] = `edit:${habit.id}`;
             editBtn.innerHTML = SVG.edit;
             editBtn.setAttribute('aria-label', `Edit routine: ${habit.title}`);
             editBtn.addEventListener('click', (e: MouseEvent): void => {
@@ -733,6 +758,7 @@ export function initTasks(
             delBtn.type = 'button';
             delBtn.className = 'icon-action-btn btn-delete';
             delBtn.innerHTML = SVG.delete;
+            delBtn.dataset['key'] = `delete:${habit.id}`;
             delBtn.setAttribute('aria-label', `Delete routine: ${habit.title}`);
             delBtn.addEventListener('click', (e: MouseEvent): void => {
                 e.stopPropagation();
@@ -786,7 +812,7 @@ export function initTasks(
 
     habitForm?.addEventListener('submit', (e: SubmitEvent): void => {
         e.preventDefault();
-        if (!habitInput?.value) return;
+        if (!habitInput?.value.trim()) return;
         habits.push({
             id: generateId(),
             title: habitInput.value.trim(),
@@ -856,6 +882,21 @@ export function initTasks(
     });
 
     renderHabits();
+
+    // Saved in another tab: without its changes, the next save here would undo them
+    window.addEventListener('storage', e => {
+        if (e.key === TASKS_KEY) {
+            dailyTasks = readTasks();
+            renderTasks();
+        } else if (e.key === DEADLINES_KEY) {
+            deadlines = readDeadlines();
+            renderDeadlines();
+        } else if (e.key === ROUTINE_KEY) {
+            habits = readHabits();
+            renderHabits();
+        } else return;
+        if (onDataChanged) onDataChanged();
+    });
 
     // Live deadline countdowns + midnight reset at 00:00
     let activeDateKey = localDateKey();

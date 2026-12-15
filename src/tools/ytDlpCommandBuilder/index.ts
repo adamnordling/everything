@@ -207,7 +207,11 @@ export function initYtDlpCommandBuilder(stage: HTMLElement): void {
         });
     }
 
+    /** Counts lookups, so that a slow answer for an earlier link is dropped. */
+    let latestLookup = 0;
+
     async function fetchMetadata(videoId: string): Promise<void> {
+        const lookup = ++latestLookup;
         if (!videoId && !state.playlistId) {
             if (previewTitle) previewTitle.textContent = 'No stream selected';
             if (previewAuthor) previewAuthor.textContent = 'Channel: —';
@@ -225,18 +229,14 @@ export function initYtDlpCommandBuilder(stage: HTMLElement): void {
             : `https://www.youtube.com/playlist?list=${state.playlistId}`;
 
         try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout((): void => {
-                controller.abort();
-            }, 2500);
-
             const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(targetUrl)}&format=json`, {
-                signal: controller.signal
+                signal: AbortSignal.timeout(2500)
             });
-            clearTimeout(timeoutId);
+            if (lookup !== latestLookup) return;
 
             if (res.ok) {
                 const data = (await res.json()) as { title: string; author_name: string; thumbnail_url?: string };
+                if (lookup !== latestLookup) return;
                 if (previewTitle) previewTitle.textContent = data.title;
                 if (previewAuthor) previewAuthor.textContent = `Channel: ${data.author_name}`;
                 if (previewThumb && data.thumbnail_url) previewThumb.src = data.thumbnail_url;
@@ -245,6 +245,7 @@ export function initYtDlpCommandBuilder(stage: HTMLElement): void {
                 if (previewAuthor) previewAuthor.textContent = 'It may be private, removed or mistyped';
             }
         } catch {
+            if (lookup !== latestLookup) return;
             if (previewTitle)
                 previewTitle.textContent = state.isPlaylistMode ? 'Active Playlist Target' : `Video ID: ${videoId}`;
             if (previewAuthor) previewAuthor.textContent = 'Stream Endpoint Ready';

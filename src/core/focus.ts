@@ -7,6 +7,18 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]
 
 const isShown = (node: Element): boolean => node.getClientRects().length > 0;
 
+let isFocusFromKeyboard = false;
+
+/**
+ * Space pressed on a button reached with Tab, which the button itself answers to.
+ * A button that was clicked keeps the focus too, but then Space is meant for the tool.
+ */
+export const isSpaceOnButton = (event: KeyboardEvent): boolean =>
+    event.code === 'Space' &&
+    isFocusFromKeyboard &&
+    event.target instanceof Element &&
+    event.target.closest('button, summary, [role="button"]') !== null;
+
 /** The overlay on top, if any is open. */
 const openOverlay = (): HTMLElement | undefined =>
     [...document.querySelectorAll<HTMLElement>(OVERLAYS)].filter(isShown).at(-1);
@@ -19,6 +31,14 @@ const stops = (root: HTMLElement): HTMLElement[] =>
 /** One set of listeners covers every modal and the mobile drawer, including ones loaded later. */
 export function initOverlayFocus(): void {
     let opener: HTMLElement | null = null;
+
+    document.addEventListener(
+        'pointerdown',
+        () => {
+            isFocusFromKeyboard = false;
+        },
+        true
+    );
 
     // Capture phase: note what was focused before a click opens something
     document.addEventListener(
@@ -46,6 +66,7 @@ export function initOverlayFocus(): void {
     document.addEventListener(
         'keydown',
         event => {
+            if (event.key === 'Tab') isFocusFromKeyboard = true;
             const overlay = openOverlay();
             if (!overlay) return;
             if (event.key === 'Escape') {

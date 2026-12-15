@@ -44,8 +44,9 @@ export function matchOf(job: Job, known: Set<string>): Match {
 
 export function daysLeft(deadline: string): number | null {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) return null;
-    const end = new Date(`${deadline}T23:59:59`);
-    return Math.ceil((end.getTime() - Date.now()) / 86400000);
+    const today = new Date().setHours(0, 0, 0, 0);
+    // Rounded, since a day is an hour off when the clocks change
+    return Math.round((new Date(`${deadline}T00:00:00`).getTime() - today) / 86400000);
 }
 
 function deadlineText(deadline: string): string {

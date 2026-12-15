@@ -1,3 +1,4 @@
+import { localDateKey } from '../../core/dates';
 import { req } from '../../core/dom';
 import { readJson, readRecord, readText, writeJson, writeText } from '../../core/storage';
 import { MAX_TEXT, adId, browse, fetchAd } from './api';
@@ -101,12 +102,24 @@ function revive(raw: unknown): Job | null {
         : [
               {
                   status: isStatus(r['status']) ? r['status'] : 'saved',
-                  date: new Date(job.added).toLocaleDateString('sv-SE')
+                  date: localDateKey(new Date(job.added))
               }
           ];
     job.status = job.history[job.history.length - 1]?.status ?? 'saved';
     return job;
 }
+
+const readJobs = (stored: Record<string, unknown>): Job[] =>
+    (Array.isArray(stored['jobs']) ? (stored['jobs'] as unknown[]) : [])
+        .map(revive)
+        .filter((j): j is Job => j !== null)
+        .slice(0, MAX_JOBS);
+
+/** Older saves kept a single title and place as text. */
+const readProfile = (stored: Record<string, unknown>): { roles: string[]; cities: string[] } => ({
+    roles: stored['roles'] === undefined ? [text(stored['role'])].filter(Boolean) : list(stored['roles']),
+    cities: stored['cities'] === undefined ? [text(stored['place'])].filter(Boolean) : list(stored['cities'])
+});
 
 export function initJobTracker(view: HTMLElement): void {
     view.innerHTML = template;
@@ -115,16 +128,9 @@ export function initJobTracker(view: HTMLElement): void {
     const raw = readText(STORAGE_KEY);
     if (raw && readJson(STORAGE_KEY) === null) writeText(`${STORAGE_KEY}:unreadable`, raw);
     const stored = readRecord(STORAGE_KEY);
-    let jobs: Job[] = (Array.isArray(stored['jobs']) ? (stored['jobs'] as unknown[]) : [])
-        .map(revive)
-        .filter((j): j is Job => j !== null)
-        .slice(0, MAX_JOBS);
+    let jobs = readJobs(stored);
     const known = list(stored['known']);
-    // Older saves kept a single title and place as text
-    const profile = {
-        roles: stored['roles'] === undefined ? [text(stored['role'])].filter(Boolean) : list(stored['roles']),
-        cities: stored['cities'] === undefined ? [text(stored['place'])].filter(Boolean) : list(stored['cities'])
-    };
+    const profile = readProfile(stored);
     const open = new Set<string>();
     let groups: string[][] = [];
     const savedTab = stored['tab'];
@@ -335,13 +341,13 @@ export function initJobTracker(view: HTMLElement): void {
 
     // ---- adding by link or paste --------------------------------------------------------------
 
-    /** Saves a job and shows it in My jobs. */
-    function put(job: Job): void {
+    /** Saves a job and shows it in My jobs. False when there is no room for it. */
+    function put(job: Job): boolean {
         if (saved(job.id)) {
             say('That job is already in My jobs.');
         } else if (jobs.length >= MAX_JOBS) {
             say(`You can keep ${String(MAX_JOBS)} jobs: remove some first.`, true);
-            return;
+            return false;
         } else {
             jobs.unshift(job);
             say('');
@@ -351,6 +357,7 @@ export function initJobTracker(view: HTMLElement): void {
         tab = 'mine';
         refresh();
         view.querySelector(`tr[data-job="${job.id}"]`)?.scrollIntoView({ block: 'nearest' });
+        return true;
     }
 
     async function addAd(id: string): Promise<void> {
@@ -358,8 +365,7 @@ export function initJobTracker(view: HTMLElement): void {
         busy = true;
         say('Fetching the ad…');
         try {
-            put(await fetchAd(id));
-            linkInput.value = '';
+            if (put(await fetchAd(id))) linkInput.value = '';
         } catch (e) {
             say(e instanceof Error ? e.message : 'Could not fetch the ad.', true);
         }
@@ -372,7 +378,7 @@ export function initJobTracker(view: HTMLElement): void {
             return;
         }
         const read = extractAd(body);
-        put({
+        const added = put({
             ...blank(),
             ...read,
             id: crypto.randomUUID(),
@@ -381,7 +387,7 @@ export function initJobTracker(view: HTMLElement): void {
             text: body.trim().slice(0, MAX_TEXT),
             url: /^https?:\/\//i.test(url.trim()) ? url.trim() : ''
         });
-        paste.value = '';
+        if (added) paste.value = '';
     }
 
     function addFromLink(): void {
@@ -639,6 +645,28 @@ export function initJobTracker(view: HTMLElement): void {
     view.addEventListener('pointerleave', hideTip);
     view.addEventListener('click', hideTip);
     window.addEventListener('scroll', hideTip, { passive: true, capture: true });
+
+    // Saved in another tab: without its changes, the next save here would undo them.
+    // Only draws, since two tabs that save in answer to each other would never stop
+    window.addEventListener('storage', e => {
+        if (e.key !== STORAGE_KEY) return;
+        const next = readRecord(STORAGE_KEY);
+        jobs = readJobs(next);
+        known.splice(0, known.length, ...list(next['known']));
+        const picks = readProfile(next);
+        if (JSON.stringify(picks) !== JSON.stringify(profile)) {
+            profile.roles.splice(0, profile.roles.length, ...picks.roles);
+            profile.cities.splice(0, profile.cities.length, ...picks.cities);
+            // The jobs found belong to the old picks
+            run++;
+            feed = [];
+            feedMore = false;
+            feedLoading = false;
+            window.clearTimeout(timer);
+            if (tab === 'find') timer = window.setTimeout(() => void loadFeed(true), 350);
+        }
+        draw();
+    });
 
     setTab(tab);
 }

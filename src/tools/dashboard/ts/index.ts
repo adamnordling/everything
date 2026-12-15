@@ -1,4 +1,6 @@
 // src/tools/dashboard/ts/index.ts
+import { whenIdle } from '../../../core/dom';
+import { isDashboardActive } from '../../../core/router';
 import { initClockAndConverter } from './clock';
 import { initSystemIntel } from './telemetry';
 import { initCalendar, getDayInfo } from './calendar';
@@ -11,7 +13,7 @@ import { initInlineSpeedtest } from './speedtest';
 import { initDashboardLayout } from './layoutSettings';
 
 /** Loaded apart from the dashboard: only the backup dialog needs the full list of tools. */
-function loadBackupWhenNeeded(whenIdle: (task: () => void) => void): void {
+function loadBackupWhenNeeded(): void {
     let isReady = false;
     let loading: Promise<void> | null = null;
     const load = (): Promise<void> =>
@@ -36,6 +38,12 @@ function loadBackupWhenNeeded(whenIdle: (task: () => void) => void): void {
         });
     }
     whenIdle(() => void load());
+}
+
+/** Blocks that fetch something wait for the first look at the dashboard when the page opened on a tool. */
+function whenFirstShown(task: () => void): void {
+    if (isDashboardActive()) task();
+    else window.addEventListener('dashboard-shown', task, { once: true });
 }
 
 export function initDashboard(): void {
@@ -101,23 +109,24 @@ export function initDashboard(): void {
         }
     });
 
-    // Secondary integrations wait for an idle moment so first input is not blocked by their setup
-    const whenIdle = (task: () => void): void => {
-        if ('requestIdleCallback' in window) window.requestIdleCallback(task, { timeout: 1500 });
-        else setTimeout(task, 200); // Safari has no requestIdleCallback
-    };
-
     initDashboardLayout({
         converter: initUnitConverter,
         telemetry: () => {
-            initSystemIntel();
-            initInlineSpeedtest();
+            whenFirstShown(() => {
+                initSystemIntel();
+                initInlineSpeedtest();
+            });
         },
         weather: () => {
-            whenIdle(initWeather);
+            // An idle moment, so first input is not blocked by the setup
+            whenFirstShown(() => {
+                whenIdle(initWeather);
+            });
         },
-        // Not deferred: a restored mobile session must unfold before the router restores the scroll position
-        news: initNews
+        // At once on the dashboard: a restored mobile session must unfold before the router restores the scroll position
+        news: () => {
+            whenFirstShown(initNews);
+        }
     });
-    loadBackupWhenNeeded(whenIdle);
+    loadBackupWhenNeeded();
 }
