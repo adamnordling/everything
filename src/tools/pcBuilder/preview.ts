@@ -37,7 +37,8 @@ function face(side: Side, b: Box, cls: string, inner = '', attrs = ''): string {
     return `<div class="pc-face pc-${side} ${cls}" style="width:${n(w)}px;height:${n(h)}px;transform:translate3d(${n(x)}px,${n(y)}px,${n(depth)}px) ${turn}"${attrs}>${inner}</div>`;
 }
 
-const SIDES: Side[] = ['near', 'far', 'front', 'rear', 'top', 'bottom'];
+/** No far side: it lies against the tray or is never looked at, and every face costs drawing time. */
+const SIDES: Side[] = ['near', 'front', 'rear', 'top', 'bottom'];
 
 /** A whole box; `extra` adds a class and content to single sides. */
 export function box(b: Box, cls: string, extra: Partial<Record<Side, [string, string]>> = {}, attrs = ''): string {

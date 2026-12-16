@@ -18,10 +18,10 @@
 
     <div class="pc-split">
         <div class="pc-main">
-            <div id="pc-summary" aria-live="polite"></div>
             <ul id="pc-parts" class="pc-parts" aria-label="Parts"></ul>
         </div>
         <section class="pc-view" aria-label="Your computer">
+            <div id="pc-chips" class="pc-cables" role="group" aria-label="Cables"></div>
             <div
                 id="pc-stage"
                 class="pc-stage"
@@ -41,17 +41,14 @@
                 <button type="button" class="btn-action-pill highlight" id="pc-power" aria-pressed="false">
                     Power on
                 </button>
+                <button type="button" class="btn-action-pill" data-cables="on">All cables</button>
+                <button type="button" class="btn-action-pill" data-cables="off">No cables</button>
             </div>
             <p id="pc-boot" role="status"></p>
-            <div class="pc-actions">
-                <strong>Cables</strong>
-                <button type="button" class="btn-action-pill" data-cables="in">Plug all</button>
-                <button type="button" class="btn-action-pill" data-cables="off">Unplug all</button>
-            </div>
-            <div id="pc-chips" class="pc-actions"></div>
             <p id="pc-cable-info" class="pc-note" role="status">
-                Click a cable to take it out, and again to plug it in.
+                Choosing a part plugs in its cables. Click a cable above to hide or show it.
             </p>
+            <div id="pc-summary" aria-live="polite"></div>
         </section>
     </div>
 

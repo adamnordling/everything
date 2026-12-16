@@ -110,12 +110,8 @@
     }
 
     .pc-stage {
-        --yaw: -32deg;
-        --pitch: -14deg;
-        --fit: 0.6;
-
         position: relative;
-        height: min(50vh, 460px);
+        height: min(46vh, 430px);
         min-height: 300px;
         overflow: hidden;
         border-radius: 10px;
@@ -146,7 +142,7 @@
         width: var(--case-w);
         height: var(--case-h);
         margin: calc(var(--case-h) / -2) 0 0 calc(var(--case-w) / -2);
-        transform: scale3d(var(--fit), var(--fit), var(--fit)) rotateX(var(--pitch)) rotateY(var(--yaw));
+        will-change: transform;
         transform-style: preserve-3d;
         transition: transform 0.5s ease;
     }
@@ -212,7 +208,7 @@
     }
 
     .pc-near.pc-fins {
-        background: linear-gradient(135deg, #b6bdca, #6b7488);
+        background: linear-gradient(135deg, #7c869c, #454d61);
     }
 
     .pc-near.pc-fins.is-white {
@@ -407,23 +403,17 @@
         animation: pc-spin 0.7s linear infinite;
     }
 
+    /* Still colours: an animated glow would repaint on every frame */
     .pc-stage.is-on .pc-fan.is-rgb {
         border-color: #c084fc;
         box-shadow:
-            0 0 18px 6px rgba(192, 132, 252, 0.7),
-            inset 0 0 18px 4px rgba(56, 189, 248, 0.8);
-        animation: pc-rgb 6s linear infinite;
+            0 0 14px 4px rgba(192, 132, 252, 0.7),
+            inset 0 0 14px 3px rgba(56, 189, 248, 0.8);
     }
 
     @keyframes pc-spin {
         to {
             transform: rotate(360deg);
-        }
-    }
-
-    @keyframes pc-rgb {
-        to {
-            filter: hue-rotate(360deg);
         }
     }
 
@@ -435,8 +425,7 @@
     }
 
     /* Layers let clicks through to what can be clicked in them */
-    .pc-face,
-    .pc-plug i {
+    .pc-face {
         pointer-events: auto;
     }
 
@@ -457,7 +446,6 @@
         top: 0;
         left: 0;
         transform-style: preserve-3d;
-        cursor: pointer;
     }
 
     .pc-plug i {
@@ -479,12 +467,17 @@
         transform: rotateX(90deg);
     }
 
-    .pc-cable.is-loose .pc-plug i {
-        background: var(--wire);
-        box-shadow: 0 0 14px 4px var(--wire);
+    /* One row that scrolls sideways */
+    .pc-cables {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        scrollbar-width: thin;
     }
 
     .pc-chip-btn {
+        flex: none;
         padding: 5px 10px;
         border: 1px solid var(--border-subtle);
         border-left: 5px solid var(--wire);
@@ -493,15 +486,12 @@
         color: var(--text-secondary);
         font: inherit;
         font-size: max(0.76rem, var(--fs-min, 0px));
+        white-space: nowrap;
         cursor: pointer;
     }
 
-    .pc-chip-btn.is-loose {
+    .pc-chip-btn[aria-pressed='true'] {
         border-color: var(--wire);
-        background: var(--bg-hover);
-    }
-
-    .pc-chip-btn.is-in {
         color: var(--text-primary);
         background: var(--bg-elevated);
     }
@@ -534,7 +524,8 @@
         font-weight: 700;
     }
 
-    .pc-fins .pc-brand {
+    /* White on the grey cooler, dark on the white one */
+    .pc-fins.is-white .pc-brand {
         color: #12151d;
     }
 

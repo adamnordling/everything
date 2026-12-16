@@ -12,15 +12,22 @@ const VIEWS: Record<string, { yaw: number; pitch: number }> = {
 
 export function initStage(view: HTMLElement): void {
     const stage = req('#pc-stage', view);
+    const scene = req('#pc-scene', view);
     const buttons = req('#pc-angles', view);
     let { yaw, pitch } = VIEWS['Angle'] ?? { yaw: 0, pitch: 0 };
+    let fit = 0.6;
+
+    // Set on the scene itself: a CSS variable would make the browser restyle every face on each drag step
+    const paint = (): void => {
+        const size = `scale3d(${String(fit)}, ${String(fit)}, ${String(fit)})`;
+        scene.style.transform = `${size} rotateX(${String(pitch)}deg) rotateY(${String(yaw)}deg)`;
+    };
 
     const turn = (nextYaw: number, nextPitch: number): void => {
         yaw = nextYaw;
         // Far enough down to see the graphics card's fans, without flipping over
         pitch = Math.max(-45, Math.min(40, nextPitch));
-        stage.style.setProperty('--yaw', `${String(yaw)}deg`);
-        stage.style.setProperty('--pitch', `${String(pitch)}deg`);
+        paint();
     };
 
     buttons.innerHTML = Object.keys(VIEWS)
@@ -81,8 +88,8 @@ export function initStage(view: HTMLElement): void {
 
     new ResizeObserver(() => {
         // Room for the case seen corner-on, and for the wall socket and loose cables around it
-        const fit = Math.min(stage.clientWidth / (CASE.w * 1.6), stage.clientHeight / (CASE.h * 1.3));
-        stage.style.setProperty('--fit', String(fit));
+        fit = Math.min(stage.clientWidth / (CASE.w * 1.6), stage.clientHeight / (CASE.h * 1.3));
+        paint();
     }).observe(stage);
 
     turn(yaw, pitch);

@@ -4,14 +4,13 @@ import type { Build } from './check';
 import { CASE, box } from './preview';
 
 /**
- * The cables in the 3D drawing. A click takes one step: out of the box and hanging loose, then plugged in where it
- * belongs, then put away again. Each is a curve drawn as short flat pieces, so it turns with the case.
+ * The cables in the 3D drawing. Choosing a part plugs its cables in, and each can be hidden or shown again.
+ * A cable is a still curve drawn as short flat pieces, so it turns with the case.
  */
 
 type Point = [number, number, number];
 /** The three points after the start that shape the curve. */
 type Shape = [Point, Point, Point];
-type State = 'off' | 'loose' | 'in';
 
 interface Cable {
     id: string;
@@ -20,16 +19,16 @@ interface Cable {
     to: Point;
     color: string;
     thick: number;
+    /** The parts that bring the cable into the build. */
     needs: Slot[];
-    /** The computer does not start without it. */
-    required?: boolean;
     /** It comes from outside the case. */
     outside?: boolean;
+    /** Shown only when asked for: not every build uses it. */
+    extra?: boolean;
     info: string;
 }
 
-const PIECES = 16;
-const TIME = 650;
+const PIECES = 10;
 
 function cablesFor(b: Build): Cable[] {
     const psuFront = 8 + (b.psu?.id === 'cx650' ? 125 : 150);
@@ -45,7 +44,6 @@ function cablesFor(b: Build): Cable[] {
             color: '#8b93a7',
             thick: 9,
             needs: ['psu'],
-            required: true,
             outside: true,
             info: 'Wall socket to the back of the power supply. Comes with the power supply.'
         },
@@ -56,8 +54,7 @@ function cablesFor(b: Build): Cable[] {
             to: [262, 130, 18],
             color: '#38bdf8',
             thick: 12,
-            needs: ['psu', 'board'],
-            required: true,
+            needs: ['board'],
             info: 'The widest cable, power supply to the right edge of the motherboard. Comes with the power supply.'
         },
         {
@@ -67,8 +64,7 @@ function cablesFor(b: Build): Cable[] {
             to: [56, 40, 18],
             color: '#fbbf24',
             thick: 8,
-            needs: ['psu', 'board'],
-            required: true,
+            needs: ['board'],
             info: 'Power supply to the top left corner of the board, marked CPU. Comes with the power supply. Do not mix it up with the graphics cable.'
         },
         {
@@ -78,8 +74,7 @@ function cablesFor(b: Build): Cable[] {
             to: [gpu, 240, 126],
             color: '#fb7185',
             thick: 9,
-            needs: ['psu', 'gpu'],
-            required: true,
+            needs: ['gpu'],
             info: 'Power supply to the graphics card: 6+2 pin or 12V-2x6, depending on the card. Comes with the power supply, sometimes as an adapter in the card box.'
         },
         {
@@ -90,7 +85,6 @@ function cablesFor(b: Build): Cable[] {
             color: '#e2e8f0',
             thick: 4,
             needs: ['case', 'board'],
-            required: true,
             info: 'Power button, USB and audio from the case to the bottom and side of the board. Built into the case. The board manual shows which pin is which.'
         },
         {
@@ -101,7 +95,6 @@ function cablesFor(b: Build): Cable[] {
             color: '#34d399',
             thick: 4,
             needs: ['cooler', 'board'],
-            required: true,
             info: 'The fan on the processor cooler, into the pins marked CPU_FAN. Attached to the fan.'
         },
         {
@@ -116,6 +109,7 @@ function cablesFor(b: Build): Cable[] {
         },
         {
             id: 'satadata',
+            extra: true,
             name: 'SATA data',
             from: [260, Math.min(300, boardEnd - 20), 18],
             to: [316, 298, 24],
@@ -126,6 +120,7 @@ function cablesFor(b: Build): Cable[] {
         },
         {
             id: 'satapower',
+            extra: true,
             name: 'SATA power',
             from: psuOut,
             to: [352, 340, 24],
@@ -136,6 +131,7 @@ function cablesFor(b: Build): Cable[] {
         },
         {
             id: 'display',
+            extra: true,
             name: 'Screen cable',
             from: [-92, 190, 70],
             to: [14, 262, 70],
@@ -147,6 +143,7 @@ function cablesFor(b: Build): Cable[] {
         },
         {
             id: 'lan',
+            extra: true,
             name: 'Network cable',
             from: [-92, 50, 50],
             to: [22, 70, 16],
@@ -159,30 +156,13 @@ function cablesFor(b: Build): Cable[] {
     ];
 }
 
-/** Where a cable runs in each state. */
-function shapeOf(c: Cable, state: State, place: number): Shape {
+/** The curve from the start of a cable to its plug. */
+function shapeOf(c: Cable): Shape {
     const [fx, fy, fz] = c.from;
     const [tx, ty, tz] = c.to;
-    if (state === 'off') return [c.from, c.from, c.from];
-    if (state === 'in') {
-        return c.outside
-            ? [[fx + 10, fy + 70, fz], [tx - 70, ty + 40, tz], c.to]
-            : [[fx + 30, fy, fz + 70], [tx, ty, tz + 80], c.to];
-    }
-    // Loose: an outside cable dangles by its port, an inside one is pulled out over the open side
-    if (c.outside)
-        return [
-            [fx + 10, fy + 70, fz],
-            [tx - 80, ty, tz + 60],
-            [tx - 40, ty + 80, tz + 70]
-        ];
-    const x = 60 + place * 46;
-    const y = 250 + (place % 2) * 70;
-    return [
-        [fx, fy, CASE.d + 60],
-        [x, y - 130, CASE.d + 120],
-        [x, y, CASE.d + 70]
-    ];
+    return c.outside
+        ? [[fx + 10, fy + 70, fz], [tx - 70, ty + 40, tz], c.to]
+        : [[fx + 30, fy, fz + 70], [tx, ty, tz + 80], c.to];
 }
 
 function bezier(from: Point, shape: Shape, t: number): Point {
@@ -192,176 +172,109 @@ function bezier(from: Point, shape: Shape, t: number): Point {
     return [at(0), at(1), at(2)];
 }
 
-const move = ([x, y, z]: Point): string => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${(z - CASE.d / 2).toFixed(1)}px)`;
+const move = ([x, y, z]: Point): string =>
+    `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${(z - CASE.d / 2).toFixed(1)}px)`;
 
-interface Live {
-    state: State;
-    shape: Shape;
-    node?: HTMLElement | undefined;
-    frame?: number | undefined;
+function drawCable(c: Cable): string {
+    const shape = shapeOf(c);
+    let start = c.from;
+    let pieces = '';
+    for (let i = 1; i <= PIECES; i++) {
+        const end = bezier(c.from, shape, i / PIECES);
+        const [dx, dy, dz] = [end[0] - start[0], end[1] - start[1], end[2] - start[2]];
+        const turn = `rotateY(${Math.atan2(-dz, dx).toFixed(3)}rad) rotateZ(${Math.atan2(dy, Math.hypot(dx, dz)).toFixed(3)}rad)`;
+        const width = (Math.hypot(dx, dy, dz) + 2).toFixed(1);
+        // Two crossed strips, so that it has some thickness from every side
+        for (const half of ['', ' rotateX(90deg)']) {
+            pieces += `<i class="pc-wire" style="width:${width}px;transform:${move(start)} ${turn}${half}"></i>`;
+        }
+        start = end;
+    }
+    const side = String(c.thick + 8);
+    const plug = `<div class="pc-plug" style="--side:${side}px;transform:${move(c.to)}"><i></i><i></i><i></i></div>`;
+    return `<div class="pc-layer" style="--wire:${c.color};--thick:${String(c.thick)}px">${pieces}${plug}</div>`;
+}
+
+/** What usually comes in the box with a part, or nothing worth saying. */
+export function inTheBox(slot: Slot, b: Build): string {
+    const boxes: Record<Slot, string> = {
+        cpu: b.cpu?.cooler ? 'a cooler' : '',
+        cooler: 'the fan with its cable, mounting brackets and usually thermal paste',
+        board: `usually 2 SATA data cables and M.2 screws${b.board?.wifi ? ', plus Wi-Fi antennas' : ''}`,
+        ram: '',
+        gpu: 'normally no cables; some include a power adapter',
+        ssd: '',
+        psu: 'the wall power cord, 24-pin, CPU, graphics and SATA power cables',
+        case: 'front panel wires and fan cables already attached, and screws',
+    };
+    return boxes[slot];
 }
 
 export interface Cables {
-    step: (id: string) => void;
-    setAll: (state: 'off' | 'in') => void;
+    toggle: (id: string) => void;
+    setAll: (on: boolean) => void;
+    /** A newly chosen part starts with its cables plugged in again; without a slot, everything does. */
+    reset: (slot?: Slot) => void;
     /** Redraws after the parts have changed. */
     sync: (build: Build) => void;
-    /** Names of the cables still needed before it can start. */
-    unplugged: () => string[];
 }
 
 export function createCables(layer: HTMLElement, chips: HTMLElement, info: HTMLElement, changed: () => void): Cables {
     let build: Build = {};
-    const live = new Map<string, Live>();
-    const liveOf = (c: Cable): Live => {
-        let found = live.get(c.id);
-        if (!found) {
-            found = { state: 'off', shape: shapeOf(c, 'off', 0) };
-            live.set(c.id, found);
-        }
-        return found;
-    };
+    /** The cables switched by hand, on or off; the rest follow the parts. */
+    const chosen = new Map<string, boolean>();
     const ready = (c: Cable): boolean => c.needs.every(slot => build[slot]);
+    const on = (c: Cable): boolean => ready(c) && (chosen.get(c.id) ?? !c.extra);
+    const thing = (x: number, y: number, z: number, w: number, h: number, d: number, text: string): string =>
+        box({ x, y, z, w, h, d }, 'pc-black', { near: ['', `<span class="pc-brand">${text}</span>`] });
 
-    // The wall socket, and whatever else a cable needs at its far end
-    const things = document.createElement('div');
-    things.className = 'pc-layer';
-    layer.append(things);
-    function drawThings(): void {
-        const used = (id: string): boolean => (live.get(id)?.state ?? 'off') !== 'off';
-        const thing = (x: number, y: number, z: number, w: number, h: number, d: number, text: string): string =>
-            box({ x, y, z, w, h, d }, 'pc-black', { near: ['', `<span class="pc-brand">${text}</span>`] });
-        things.innerHTML =
+    function draw(): void {
+        const all = cablesFor(build);
+        const used = (id: string): boolean => all.some(c => c.id === id && on(c));
+        // The wall socket, and whatever else a cable needs at its far end
+        layer.innerHTML =
             thing(-132, CASE.h - 70, 85, 42, 62, 50, '⏻<br>Wall') +
             (used('display') ? thing(-140, 160, 40, 48, 60, 60, 'Screen') : '') +
             (used('lan') ? thing(-140, 28, 26, 48, 44, 48, 'Router') : '') +
-            (used('satadata') || used('satapower') ? thing(300, 296, 8, 70, 56, 16, 'SATA<br>drive') : '');
-    }
-
-    function paint(c: Cable, item: Live): void {
-        const { node } = item;
-        if (!node) return;
-        const pieces = node.children;
-        let start = c.from;
-        for (let i = 0; i < PIECES; i++) {
-            const end = bezier(c.from, item.shape, (i + 1) / PIECES);
-            const [dx, dy, dz] = [end[0] - start[0], end[1] - start[1], end[2] - start[2]];
-            const length = Math.hypot(dx, dy, dz);
-            const turn = `rotateY(${Math.atan2(-dz, dx).toFixed(3)}rad) rotateZ(${Math.atan2(dy, Math.hypot(dx, dz)).toFixed(3)}rad)`;
-            // Two crossed strips, so that it has some thickness from every side
-            for (const half of [0, 1]) {
-                const piece = pieces[i * 2 + half] as HTMLElement;
-                piece.style.width = `${(length + 2).toFixed(1)}px`;
-                piece.style.transform = `${move(start)} ${turn}${half ? ' rotateX(90deg)' : ''}`;
-            }
-            start = end;
-        }
-        const plug = pieces[PIECES * 2] as HTMLElement;
-        plug.style.transform = move(start);
-    }
-
-    function mount(c: Cable, item: Live): void {
-        if (item.node) return;
-        const node = document.createElement('div');
-        node.className = 'pc-layer pc-cable';
-        node.style.setProperty('--wire', c.color);
-        node.style.setProperty('--thick', `${String(c.thick)}px`);
-        const side = String(c.thick + 8);
-        node.innerHTML =
-            '<i class="pc-wire"></i>'.repeat(PIECES * 2) +
-            `<div class="pc-plug" data-cable="${c.id}" title="${c.name}" style="--side:${side}px"><i></i><i></i><i></i></div>`;
-        layer.append(node);
-        item.node = node;
-    }
-
-    function go(c: Cable, state: State, place: number, instant = false): void {
-        const item = liveOf(c);
-        if (item.frame !== undefined) cancelAnimationFrame(item.frame);
-        item.frame = undefined;
-        const from = item.shape;
-        const to = shapeOf(c, state, place);
-        item.state = state;
-        if (state !== 'off') mount(c, item);
-        item.node?.classList.toggle('is-loose', state === 'loose');
-        const finish = (): void => {
-            item.shape = to;
-            if (item.state === 'off') {
-                item.node?.remove();
-                item.node = undefined;
-            } else paint(c, item);
-        };
-        if (instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            finish();
-            return;
-        }
-        const began = performance.now();
-        const tick = (now: number): void => {
-            const t = Math.min(1, (now - began) / TIME);
-            const eased = 1 - (1 - t) ** 3;
-            const mix = (i: 0 | 1 | 2): Point => [
-                from[i][0] + (to[i][0] - from[i][0]) * eased,
-                from[i][1] + (to[i][1] - from[i][1]) * eased,
-                from[i][2] + (to[i][2] - from[i][2]) * eased
-            ];
-            item.shape = [mix(0), mix(1), mix(2)];
-            paint(c, item);
-            if (t < 1) item.frame = requestAnimationFrame(tick);
-            else finish();
-        };
-        item.frame = requestAnimationFrame(tick);
-    }
-
-    function drawChips(): void {
-        const marks: Record<State, string> = { off: '○', loose: '◐ plug in', in: '✓' };
+            (used('satadata') || used('satapower') ? thing(300, 296, 8, 70, 56, 16, 'SATA<br>drive') : '') +
+            all.filter(on).map(drawCable).join('');
         keepFocus(chips, () => {
-            chips.innerHTML = cablesFor(build)
+            chips.innerHTML = all
                 .map(c => {
-                    const { state } = liveOf(c);
                     const needs = c.needs.filter(slot => !build[slot]).map(slot => SLOTS[slot].toLowerCase());
                     const why = needs.length ? ` disabled title="Pick the ${needs.join(' and ')} first"` : '';
-                    return `<button type="button" class="pc-chip-btn is-${state}" style="--wire:${c.color}" data-key="cable:${c.id}" data-cable="${c.id}"${why}>${c.name} <b>${marks[state]}</b></button>`;
+                    return `<button type="button" class="pc-chip-btn" style="--wire:${c.color}" aria-pressed="${String(on(c))}" data-key="cable:${c.id}" data-cable="${c.id}"${why}>${c.name}${on(c) ? ' ✓' : ''}</button>`;
                 })
                 .join('');
         });
     }
 
-    const refresh = (): void => {
-        drawThings();
-        drawChips();
-        changed();
-    };
-
     return {
-        step(id) {
-            const all = cablesFor(build);
-            const place = all.findIndex(c => c.id === id);
-            const c = all[place];
+        toggle(id) {
+            const c = cablesFor(build).find(cable => cable.id === id);
             if (!c || !ready(c)) return;
-            const next: Record<State, State> = { off: 'loose', loose: 'in', in: 'off' };
-            const state = next[liveOf(c).state];
-            go(c, state, place);
-            info.textContent = `${c.name}: ${c.info}${state === 'loose' ? ' Click again to plug it in.' : ''}`;
-            refresh();
+            chosen.set(id, !on(c));
+            info.textContent = `${c.name}: ${c.info}`;
+            draw();
+            changed();
         },
-        setAll(state) {
-            cablesFor(build).forEach((c, place) => {
+        setAll(value) {
+            for (const c of cablesFor(build)) {
                 // The SATA pair is for a drive this build does not have
-                if (ready(c) && !(state === 'in' && c.id.startsWith('sata'))) go(c, state, place);
-            });
+                if (!(value && c.id.startsWith('sata'))) chosen.set(c.id, value);
+            }
             info.textContent = '';
-            refresh();
+            draw();
+            changed();
+        },
+        reset(slot) {
+            for (const c of cablesFor(build)) {
+                if (!slot || c.needs.includes(slot)) chosen.delete(c.id);
+            }
         },
         sync(next) {
             build = next;
-            cablesFor(build).forEach((c, place) => {
-                go(c, ready(c) ? liveOf(c).state : 'off', place, true);
-            });
-            drawThings();
-            drawChips();
+            draw();
         },
-        unplugged: () =>
-            cablesFor(build)
-                .filter(c => c.required && c.needs.every(slot => build[slot]) && liveOf(c).state !== 'in')
-                .map(c => c.name.toLowerCase())
     };
 }
