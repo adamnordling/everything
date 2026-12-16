@@ -210,6 +210,19 @@ export function select(programmes: readonly Programme[], choice: Choice, now: nu
     });
 }
 
+export type Sport = 'football' | 'hockey' | 'handball' | 'tennis' | 'motor' | 'other';
+
+/** The listings have no field for the sport, so it is read from the title, then from the channel. */
+export function sportOf(title: string, channel: string): Sport {
+    const text = `${title} ${channel}`.toLowerCase();
+    if (/hockey|\bshl\b|\bnhl\b/.test(text)) return 'hockey';
+    if (/fotboll|premier league|championship highlights|bundesliga|ligue 1|allsvenskan/.test(text)) return 'football';
+    if (text.includes('handboll')) return 'handball';
+    if (text.includes('tennis') && !text.includes('bordtennis')) return 'tennis';
+    if (/motorsport|formel|\bf1\b|rally|speedway|motogp|indycar/.test(text)) return 'motor';
+    return 'other';
+}
+
 /** Keeps the entries of an answer that have a title and real times, earliest first. */
 export function readProgrammes(data: unknown): Programme[] {
     const list = (data as { programs?: unknown } | null)?.programs;

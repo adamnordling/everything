@@ -1,23 +1,64 @@
 @layer tools {
-    .tv-guide section[hidden],
-    .tv-guide .tv-channel[hidden] {
+    .tv-guide [hidden] {
         display: none;
     }
 
     .tv-filters {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 220px));
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
         gap: 12px;
-        padding: 14px 0;
+        padding: 16px 0;
     }
 
     .tv-filters label {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 6px;
         min-width: 0;
         font-size: max(0.74rem, var(--fs-min, 0px));
         color: var(--text-secondary);
+    }
+
+    .tv-filters .select-studio {
+        justify-content: space-between;
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 0.95rem;
+    }
+
+    @media (pointer: fine) {
+        @supports (appearance: base-select) {
+            .tv-filters select::picker(select) {
+                border-radius: 12px;
+                opacity: 0;
+                translate: 0 -6px;
+                transition:
+                    opacity 0.18s ease,
+                    translate 0.18s ease,
+                    overlay 0.18s allow-discrete,
+                    display 0.18s allow-discrete;
+            }
+
+            .tv-filters select::picker(select):popover-open {
+                opacity: 1;
+                translate: 0;
+            }
+
+            @starting-style {
+                .tv-filters select::picker(select):popover-open {
+                    opacity: 0;
+                    translate: 0 -6px;
+                }
+            }
+
+            .tv-filters option {
+                padding-block: 10px;
+                font-size: 0.88rem;
+            }
+        }
     }
 
     .tv-guide h2 {
@@ -136,10 +177,56 @@
         padding: 4px 0 8px;
     }
 
+    #tv-sports,
+    #tv-streaming {
+        padding-top: 6px;
+    }
+
+    #tv-sports > .tv-row,
+    .tv-stream {
+        min-width: 0;
+        padding: 6px 0;
+        border-top: 1px solid var(--line-layout);
+    }
+
+    .tv-stream {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        text-decoration: none;
+    }
+
+    .tv-stream:hover strong {
+        text-decoration: underline;
+    }
+
+    .tv-stream span,
+    .tv-where {
+        font-size: max(0.74rem, var(--fs-min, 0px));
+        font-weight: 400;
+        color: var(--text-muted);
+    }
+
+    .tv-where {
+        flex: none;
+        margin-left: auto;
+    }
+
+    #tv-sports > .tv-empty,
+    #tv-streaming > .tv-empty {
+        grid-column: 1 / -1;
+    }
+
     @media (max-width: 599px) {
         .tv-filters {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 8px;
+        }
+
+        .tv-filters .select-studio {
+            padding: 10px;
+            font-size: 0.85rem;
         }
 
         .tv-grid {

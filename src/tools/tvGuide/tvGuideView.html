@@ -2,13 +2,20 @@
     <div class="card tool-head">
         <div>
             <h1>TV Guide</h1>
-            <p class="tool-sub">What is on Swedish TV now, tonight and tomorrow. Tap a programme to read about it.</p>
+            <p class="tool-sub">What is on Swedish TV now, tonight and tomorrow, and what is new to stream.</p>
+        </div>
+        <div class="tool-tabs" id="tv-tabs" role="tablist">
+            <button type="button" role="tab" class="active" aria-selected="true" data-section="channels">
+                Channels
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-section="sports">Sports</button>
+            <button type="button" role="tab" aria-selected="false" data-section="streaming">Streaming</button>
         </div>
     </div>
 
     <div class="tv-filters">
         <label>Day <select class="select-studio" id="tv-day"></select></label>
-        <label
+        <label data-for="channels"
             >Show
             <select class="select-studio" id="tv-kind">
                 <option value="">Everything</option>
@@ -16,15 +23,33 @@
                 <option value="Serier">Series</option>
             </select></label
         >
+        <label data-for="sports" hidden
+            >Sport
+            <select class="select-studio" id="tv-sport">
+                <option value="">All sports</option>
+                <option value="football">Football</option>
+                <option value="hockey">Ice hockey</option>
+                <option value="handball">Handball</option>
+                <option value="tennis">Tennis</option>
+                <option value="motor">Motorsport</option>
+                <option value="other">Other</option>
+            </select></label
+        >
         <label>Time <select class="select-studio" id="tv-time"></select></label>
     </div>
 
     <p class="tv-note" id="tv-status" role="status"></p>
-    <div id="tv-groups"></div>
+    <div id="tv-groups" data-pane="channels"></div>
+    <div id="tv-sports" class="tv-grid" data-pane="sports" hidden></div>
+    <div id="tv-streaming" class="tv-grid" data-pane="streaming" hidden></div>
 
-    <p class="tv-note">
+    <p class="tv-note" data-pane="channels sports">
         Listings from
         <a href="https://tvprogramidag.se" target="_blank" rel="noopener">tvprogramidag.se</a>. Times are Swedish, and
         schedules can change.
+    </p>
+    <p class="tv-note" data-pane="streaming" hidden>
+        The latest on <a href="https://www.svtplay.se" target="_blank" rel="noopener">SVT Play</a>. TV4 Play and other
+        channels do not offer a list that this page can read.
     </p>
 </div>
