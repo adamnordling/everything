@@ -1,9 +1,9 @@
-import './imageResizerConverter.css';
+import './imageStudio.css';
 import { initConverterView } from './converterView';
 import { warmUpWorker } from './convert';
-import template from './imageResizerConverterView.html?raw';
+import template from './imageStudioView.html?raw';
 
-export function initImageResizerConverter(stage: HTMLElement): void {
+export function initImageStudio(stage: HTMLElement): void {
     stage.innerHTML = template;
     warmUpWorker();
     const view = initConverterView();

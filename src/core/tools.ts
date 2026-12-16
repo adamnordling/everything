@@ -236,10 +236,10 @@ export const TOOLS = [
         icon: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><polyline points="14 3 14 8 19 8"></polyline><circle cx="11.5" cy="14" r="2.5"></circle><line x1="13.5" y1="16" x2="16" y2="18.5"></line>'
     },
     {
-        id: 'image-resizer-converter',
-        name: 'Image Resizer & Converter',
+        id: 'image-studio',
+        name: 'Image Studio',
         group: 'Files & media',
-        keywords: 'image resizer converter compressor resize compress convert photo webp avif png jpg jpeg svg ico',
+        keywords: 'image studio resizer converter compressor resize compress convert photo webp avif png jpg jpeg svg ico',
         summary:
             'Resize, compress and convert PNG, JPG, WebP, AVIF, JPEG XL, SVG and ICO images with WebAssembly. Compare before and after, or process a whole batch and download it as a ZIP.',
         feature: 'WebP, AVIF, JPEG XL, MozJPEG, PNG (OxiPNG), ICO and SVG resizing and conversion via WebAssembly',
