@@ -194,7 +194,6 @@
         margin-top: 6px;
         min-height: 64px;
         contain: layout;
-        scrollbar-width: thin;
     }
 
     .hour-chip {

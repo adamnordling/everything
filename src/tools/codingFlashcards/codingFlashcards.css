@@ -108,7 +108,6 @@
         max-height: 560px;
         overflow-y: auto;
         padding-right: 2px;
-        scrollbar-width: thin;
     }
 
     .cf-cat-group {

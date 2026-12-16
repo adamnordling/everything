@@ -125,7 +125,6 @@
         user-select: none;
         max-height: 180px;
         overflow-y: auto;
-        scrollbar-width: thin;
     }
 
     .tr-ch {

@@ -286,7 +286,6 @@
         padding-right: 6px;
         padding-bottom: 18px;
         overflow-y: auto;
-        scrollbar-width: thin;
         -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
         mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
     }

@@ -135,7 +135,6 @@
         padding-right: 6px;
         overflow-y: auto;
         scrollbar-gutter: stable;
-        scrollbar-width: thin;
     }
 
     .cv-jobs.is-more {

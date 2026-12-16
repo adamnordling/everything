@@ -89,22 +89,56 @@
         outline-offset: 2px;
     }
 
-    /* Slim scrollbars everywhere. Scroll boxes show theirs on hover or keyboard focus; the page always does. */
+    /* Small scrollbars everywhere: a thumb and nothing else. Scroll boxes show theirs on hover or keyboard focus;
+       the page always does. Drawn by hand, as the standard thin one keeps its arrows on Windows. Any
+       scrollbar-width or scrollbar-color besides `none` turns this off in Chrome for that box */
+    ::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+    }
+
+    /* The colour is set on the box and only read by the thumb: Chrome does not reliably redraw a scrollbar when
+       a hover rule targets just the bar. Every box sets its own, so it is not handed down to the ones inside */
     * {
-        scrollbar-width: thin;
-        scrollbar-color: transparent transparent;
+        --scroll-thumb: transparent;
     }
 
     *:hover,
     *:focus-visible {
-        scrollbar-color: rgb(var(--ink) / 0.25) transparent;
+        --scroll-thumb: rgb(var(--ink) / 0.55);
     }
 
-    :root {
-        scrollbar-color: rgb(var(--ink) / 0.16) transparent;
+    ::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: var(--scroll-thumb, transparent);
     }
 
-    :root:hover {
-        scrollbar-color: rgb(var(--ink) / 0.34) transparent;
+    :root::-webkit-scrollbar-thumb {
+        background: rgb(var(--ink) / 0.45);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgb(var(--ink) / 0.85);
+    }
+
+    /* Firefox */
+    @supports not selector(::-webkit-scrollbar) {
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: transparent transparent;
+        }
+
+        *:hover,
+        *:focus-visible {
+            scrollbar-color: rgb(var(--ink) / 0.55) transparent;
+        }
+
+        :root {
+            scrollbar-color: rgb(var(--ink) / 0.45) transparent;
+        }
+
+        :root:hover {
+            scrollbar-color: rgb(var(--ink) / 0.7) transparent;
+        }
     }
 }

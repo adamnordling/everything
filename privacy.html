@@ -158,12 +158,18 @@
                 -webkit-overflow-scrolling: touch;
                 overscroll-behavior: contain;
                 padding: 22px 24px;
-                scrollbar-width: thin;
-                scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+            }
+
+            /* Firefox; the others take the rules below, which these two would turn off */
+            @supports not selector(::-webkit-scrollbar) {
+                .policy-body {
+                    scrollbar-width: thin;
+                    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+                }
             }
 
             .policy-body::-webkit-scrollbar {
-                width: 5px;
+                width: 4px;
             }
 
             .policy-body::-webkit-scrollbar-thumb {

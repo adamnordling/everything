@@ -170,7 +170,6 @@
         display: flex;
         flex-direction: column;
         gap: 2px;
-        scrollbar-width: thin;
     }
 
     .cs-extract-item {

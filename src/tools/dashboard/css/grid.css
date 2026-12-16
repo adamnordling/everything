@@ -355,19 +355,6 @@
                 linear-gradient(#000, #000) right / var(--bar) 100% no-repeat;
         }
 
-        /* Drawn by hand where possible: the standard thin scrollbar keeps its arrows on Windows.
-           Chrome only listens once the site-wide scrollbar rules of reset.css are undone here */
-        @supports selector(::-webkit-scrollbar) {
-            .dash-stage-right {
-                scrollbar-width: auto;
-                scrollbar-color: auto;
-            }
-        }
-
-        .dash-stage-right::-webkit-scrollbar {
-            width: 6px;
-        }
-
         .dash-stage-right::-webkit-scrollbar-thumb {
             border-radius: 999px;
             background: var(--agenda-thumb);
@@ -382,7 +369,7 @@
         }
 
         .dash-stage-right:is(:hover, :focus-within) {
-            --agenda-thumb: rgb(var(--ink) / 0.28);
+            --agenda-thumb: rgb(var(--ink) / 0.55);
         }
 
         .dash-stage-right.has-more-above {

@@ -413,7 +413,6 @@
             flex-wrap: nowrap;
             column-gap: 14px;
             overflow-x: auto;
-            scrollbar-width: none;
         }
 
         .tool-head > .tool-tabs > button {

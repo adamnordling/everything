@@ -61,10 +61,10 @@
             overflow-y: auto;
             padding-bottom: 48px;
             scroll-padding-bottom: 48px;
-            /* The scrollbar takes about 10px of the right padding, so rows stay as wide as the search box */
-            padding-right: 4px;
+            /* The 4px bar sits on the sidebar's own line; with the padding, rows stay as wide as the search box */
+            margin-right: -2px;
+            padding-right: 12px;
             scrollbar-gutter: stable;
-            scrollbar-width: thin;
             -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
             mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
         }
@@ -338,7 +338,6 @@
         .sidebar-nav {
             min-height: 0;
             overflow-y: auto;
-            scrollbar-width: none;
             padding-bottom: 48px;
             scroll-padding-bottom: 48px;
             -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
@@ -348,9 +347,6 @@
         /* A flex column would otherwise squeeze rows instead of scrolling */
         .sidebar-nav > * {
             flex-shrink: 0;
-        }
-        .sidebar-nav::-webkit-scrollbar {
-            display: none;
         }
         .mobile-drawer-close {
             display: flex;

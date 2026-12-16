@@ -25,7 +25,6 @@
         position: relative;
         padding: 2px;
         overflow-y: auto;
-        scrollbar-width: thin;
     }
 
     /* Fade the edge where more boxes are hidden */

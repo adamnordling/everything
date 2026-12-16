@@ -163,7 +163,6 @@
         gap: 2px;
         overflow-y: auto;
         max-height: 380px;
-        scrollbar-width: thin;
     }
 
     .file-tree-btn {

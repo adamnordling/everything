@@ -580,7 +580,6 @@
             min-width: 0;
             flex-wrap: nowrap;
             overflow-x: auto;
-            scrollbar-width: none;
             /* Fades the edge so it reads as scrollable */
             mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
         }

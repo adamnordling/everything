@@ -43,8 +43,6 @@
         overflow-y: auto;
         padding: 0 6px 0 0;
         list-style: none;
-        scrollbar-width: thin;
-        scrollbar-color: var(--border-bold) transparent;
     }
 
     /* Fade the edge where more parts are hidden */
@@ -615,7 +613,6 @@
         gap: 6px;
         overflow-x: auto;
         padding-bottom: 6px;
-        scrollbar-width: thin;
     }
 
     .pc-chip-btn {

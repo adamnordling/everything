@@ -326,7 +326,6 @@
         line-height: 1.45;
         color: var(--text-primary);
         white-space: nowrap;
-        scrollbar-width: thin;
         box-sizing: border-box;
     }
 
