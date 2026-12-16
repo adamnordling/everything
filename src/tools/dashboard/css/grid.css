@@ -326,7 +326,7 @@
     initial-value: transparent;
 }
 
-/* Desktop: calendar and agenda scroll in their own box, as tall as the window */
+/* Desktop: calendar and agenda scroll in their own box, ending where the tech news ends */
 @layer tools {
     @media (min-width: 1025px) and (pointer: fine) {
         .dash-stage-right {
@@ -334,7 +334,11 @@
             --fade-bottom: 0px;
             --bar: 10px;
 
-            max-height: max(420px, 100dvh - 48px);
+            /* As tall as the column beside it, so that both end on the same line: size containment keeps
+               this column's own content from making the grid row any taller */
+            contain: size;
+            align-self: stretch;
+            min-height: 420px;
             overflow-y: auto;
             padding-right: 6px;
             scrollbar-gutter: stable;
