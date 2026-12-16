@@ -22,6 +22,60 @@
         gap: 6px 14px;
     }
 
+    .spe-menu:has(> [hidden]) {
+        display: none;
+    }
+
+    /* Touch: each menu is one line that swipes sideways, on a rule shared with the underline */
+    @media (max-width: 1024px), (pointer: coarse) {
+        .spe-menu {
+            min-width: 0;
+            border-bottom: 1px solid var(--line-layout);
+        }
+
+        .spe-menu .spe-chips {
+            --left: 0px;
+            --right: 0px;
+            flex-wrap: nowrap;
+            margin-bottom: -1px;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+            -webkit-mask-image: linear-gradient(
+                to right,
+                transparent,
+                #000 var(--left),
+                #000 calc(100% - var(--right)),
+                transparent
+            );
+            mask-image: linear-gradient(
+                to right,
+                transparent,
+                #000 var(--left),
+                #000 calc(100% - var(--right)),
+                transparent
+            );
+        }
+
+        .spe-menu .spe-chips.fade-left {
+            --left: 32px;
+        }
+
+        .spe-menu .spe-chips.fade-right {
+            --right: 40px;
+        }
+
+        .spe-menu .preset-chip-btn {
+            flex: none;
+            margin: 0;
+            padding: 9px 0;
+        }
+
+        .spe-menu .preset-chip-btn:focus-visible {
+            outline-offset: -2px;
+        }
+    }
+
     .spe-note {
         margin: 0;
         font-size: max(0.78rem, var(--fs-min, 0px));

@@ -23,8 +23,15 @@ const SECTIONS = ['sports', 'esports'] as const;
 const FRONT = /-latest$|^cs-ranking$|^dota-pro$/;
 /** Football's leagues come from two lists: home first, the big leagues, then the cups. */
 const FOOTBALL = ['allsvenskan', 'pl', 'laliga', 'seriea', 'bl1', 'bl2', 'dfb', 'ucl', 'uel', 'wm'];
-/** Between background requests, so that the free services' limits are left for the visitor. */
-const PRELOAD_GAP_MS = 15_000;
+/** Pause between leagues fetched ahead from one source, so that its free limit is left for the visitor. */
+const PRELOAD_GAP_MS: Record<string, number> = { sdb: 15_000, lol: 3000 };
+
+/** Leagues in the same lane share a source's limit and are fetched ahead one at a time. */
+const laneOf = (league: League): string => {
+    // A front page asks for every league of its sport, and allsvenskan is on TheSportsDB too
+    if (league.sdb || league.id === 'allsvenskan' || /-latest$/.test(league.id)) return 'sdb';
+    return league.sport;
+};
 
 interface Saved {
     section: (typeof SECTIONS)[number];
@@ -248,6 +255,24 @@ function standings(league: League, table: Table, picked: string, pick: (name: st
     return box;
 }
 
+/** Fades the sides of a menu row where more of it is off screen. */
+function edges(row: HTMLElement): void {
+    row.classList.toggle('fade-left', row.scrollLeft > 4);
+    row.classList.toggle('fade-right', row.scrollWidth - row.clientWidth - row.scrollLeft > 4);
+}
+
+/** Centres the chosen entry of a one-line menu when it is off screen. */
+function reveal(row: HTMLElement): void {
+    const active = row.querySelector('.active');
+    if (active) {
+        const item = active.getBoundingClientRect();
+        const frame = row.getBoundingClientRect();
+        if (item.left < frame.left || item.right > frame.right)
+            row.scrollLeft += item.left - frame.left - (frame.width - item.width) / 2;
+    }
+    edges(row);
+}
+
 export function initSportsEsports(view: HTMLElement): void {
     view.innerHTML = template;
     const saved = loadSaved();
@@ -293,6 +318,7 @@ export function initSportsEsports(view: HTMLElement): void {
         const leagues = req('#spe-leagues', view);
         leagues.hidden = inSport.length < 2;
         leagues.replaceChildren(...inSport.map(l => option(l.name, l === league, { league: l.id })));
+        view.querySelectorAll<HTMLElement>('.spe-chips').forEach(reveal);
         return league;
     }
 
@@ -371,26 +397,43 @@ export function initSportsEsports(view: HTMLElement): void {
     }
 
     let loadedAt = 0;
-    /** Sections already fetched ahead during this visit. */
-    const preloaded = new Set<string>();
+    /** What each league last showed, so that going back to it draws at once. */
+    const kept = new Map<string, { games: Game[]; tables: Table[] }>();
+    /** Lanes being fetched ahead right now. */
+    const busy = new Set<string>();
 
-    /** Fetches the section's other leagues one at a time, so that opening them is instant. */
-    async function preload(section: Saved['section']): Promise<void> {
-        const connection = (navigator as { connection?: { saveData?: boolean } }).connection;
-        if (preloaded.has(section) || connection?.saveData) return;
-        preloaded.add(section);
-        for (const league of SPORTS.filter(s => s.section === section).flatMap(s => leaguesOf(s.id))) {
-            // Nobody is looking: stop, and take it up again on the next visit to the section
-            if (document.hidden || !view.offsetParent) {
-                preloaded.delete(section);
-                return;
-            }
+    async function preloadLane(lane: string, leagues: League[]): Promise<void> {
+        busy.add(lane);
+        for (const league of leagues) {
+            // Nobody is looking: stop, and take it up again on the next visit
+            if (document.hidden || !view.offsetParent) break;
+            if (kept.has(league.id)) continue;
             const began = Date.now();
+            // Only around the calls themselves: lanes run side by side with what the visitor opens
             setUpdating(false);
-            await Promise.allSettled([fetchGames(league), fetchStandings(league)]);
+            const answers = Promise.allSettled([fetchGames(league), fetchStandings(league)]);
             setUpdating(true);
+            const [matches, table] = await answers;
+            if (matches.status === 'fulfilled' && table.status === 'fulfilled' && !kept.has(league.id))
+                kept.set(league.id, { games: matches.value, tables: table.value });
             // Saved answers come at once and cost the services nothing
-            if (Date.now() - began > 200) await new Promise(resolve => setTimeout(resolve, PRELOAD_GAP_MS));
+            const gap = PRELOAD_GAP_MS[lane] ?? 0;
+            if (gap && Date.now() - began > 200) await new Promise(resolve => setTimeout(resolve, gap));
+        }
+        busy.delete(lane);
+    }
+
+    /** Fetches every league ahead, the open sport first, so that switching menus is instant. */
+    function preload(open: League): void {
+        const connection = (navigator as { connection?: { saveData?: boolean } }).connection;
+        if (connection?.saveData) return;
+        const all = SPORTS.flatMap(s => leaguesOf(s.id));
+        // Front pages last: by then the leagues they are made of are saved
+        const rank = (l: League): number => (/-latest$/.test(l.id) ? 2 : l.sport === open.sport ? 0 : 1);
+        all.sort((x, y) => rank(x) - rank(y));
+        for (const lane of new Set(all.map(laneOf))) {
+            if (!busy.has(lane))
+                void preloadLane(lane, all.filter(l => laneOf(l) === lane));
         }
     }
 
@@ -401,19 +444,21 @@ export function initSportsEsports(view: HTMLElement): void {
         setUpdating(true);
         const league = renderMenus();
         if (!quiet) {
+            const held = kept.get(league.id);
             team = '';
-            games = [];
-            tables = [];
-            status.hidden = false;
+            games = held?.games ?? [];
+            tables = held?.tables ?? [];
+            status.hidden = !!held;
             status.textContent = 'Loading…';
             out.replaceChildren();
+            if (held) draw(league);
         }
 
         // Whichever of the two arrives first is shown without waiting for the other
         const show = (): void => {
             if (mine === turn) draw(league, true);
         };
-        const [matches, table] = await Promise.allSettled([
+        const answers = Promise.allSettled([
             fetchGames(league).then(found => {
                 if (mine !== turn) return;
                 games = found;
@@ -425,13 +470,16 @@ export function initSportsEsports(view: HTMLElement): void {
                 show();
             })
         ]);
+        // After the open league's own requests, so that those are first in line
+        preload(league);
+        const [matches, table] = await answers;
         if (mine !== turn) return;
         loadedAt = Date.now();
 
         status.hidden = matches.status === 'fulfilled' && table.status === 'fulfilled';
+        if (status.hidden) kept.set(league.id, { games, tables });
         status.textContent = 'The source did not answer. Try Refresh in a minute.';
         show();
-        void preload(saved.section);
 
         // Pictures arrive afterwards, so that they never hold up the matches
         if (league.sport === 'lol' || league.sport === 'dota') return;
@@ -459,8 +507,21 @@ export function initSportsEsports(view: HTMLElement): void {
             choose({ section: SECTIONS.find(s => s === b.dataset['section']) ?? 'sports', sport: '', league: '' });
         });
     });
+    // Also fires when the tool is first shown, which is when the rows get a width
+    const resized = new ResizeObserver(entries => {
+        entries.forEach(entry => {
+            reveal(entry.target as HTMLElement);
+        });
+    });
+    view.querySelectorAll<HTMLElement>('.spe-chips').forEach(row => {
+        resized.observe(row);
+        row.addEventListener('scroll', () => {
+            edges(row);
+        });
+    });
     req('#spe-refresh', view).addEventListener('click', () => {
         forget();
+        kept.clear();
         void load();
     });
     void load();

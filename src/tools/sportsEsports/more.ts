@@ -390,6 +390,7 @@ const roundLeague = (id: string, name: string, sdb: number, page: string, url: s
     sport: 'football',
     columns: ['P', 'W', 'D', 'L', '+/-', 'Pts'],
     watch: link(`${name} official site`, url),
+    sdb: true,
     games: sdbGames(sdb, 'round'),
     tables: wikiStandings(() => `${split()}_${page}`, ['Pld', 'W', 'D', 'L', 'GD', 'Pts'])
 });
@@ -418,6 +419,7 @@ export const MORE_LEAGUES: readonly League[] = [
         sport: 'hockey',
         columns: ['P', 'W', 'OTW', 'OTL', 'L', '+/-', 'Pts'],
         watch: link('SHL', 'https://www.shl.se'),
+        sdb: true,
         games: sdbGames(4419, 'round'),
         tables: wikiStandings(() => `${split()}_SHL_season`, ['Pld', 'W', 'OTW', 'OTL', 'L', 'GD', 'Pts'])
     },
@@ -428,6 +430,7 @@ export const MORE_LEAGUES: readonly League[] = [
         sport: 'hockey',
         columns: ['GP', 'W', 'L', 'OTL', '+/-', 'Pts'],
         watch: link('NHL scores', 'https://www.nhl.com/scores'),
+        sdb: true,
         games: sdbGames(4380, 'day'),
         tables: wikiStandings(() => `${split()}_NHL_season`, ['GP', 'W', 'L', 'OTL', 'GD', 'Pts'], 4)
     },
@@ -438,6 +441,7 @@ export const MORE_LEAGUES: readonly League[] = [
         sport: 'basketball',
         columns: ['W', 'L', 'PCT'],
         watch: link('NBA games', 'https://www.nba.com/games'),
+        sdb: true,
         games: sdbGames(4387, 'day'),
         tables: wikiStandings(() => `${split()}_NBA_season`, ['W', 'L', 'PCT'], 6)
     },
@@ -448,6 +452,7 @@ export const MORE_LEAGUES: readonly League[] = [
         sport: 'american',
         columns: ['W', 'L', 'PCT'],
         watch: link('NFL scores', 'https://www.nfl.com/scores'),
+        sdb: true,
         games: sdbGames(4391, 'round'),
         tables: wikiStandings(() => `${season()}_NFL_season`, ['W', 'L', 'PCT'], 8)
     },

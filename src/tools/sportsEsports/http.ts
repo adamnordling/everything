@@ -6,13 +6,13 @@ const STORE = 'everything-sports-esports-v1';
 const KEEP_MS = 12 * 3_600_000;
 /** Lists of matches can hold one that is being played, so they are asked for again sooner. */
 export const SCORES_MS = 10 * 60_000;
-/** Older than this, a saved score is too old to show while a newer one is on its way. */
+/** How often scores that are not live are looked over while the tool stays open. */
 export const SCORES_LATE_MS = 30 * 60_000;
 const SCORES = /MatchSchedule|getmatchdata|\/events[a-z]*\.php|\/schedule\?|proMatches/;
 /** Tables that change with every finished match. */
 const TABLES_MS = 60 * 60_000;
-const TABLES = /getbltable|lookuptable\.php|\/standings\?/;
-/** Older answers are thrown out; until then they stand in when a source is down. */
+const TABLES = /getbltable|lookuptable\.php|\/standings\?|(driver|constructor)standings/;
+/** Until then a saved answer is shown at once while a newer one is fetched; older ones are thrown out. */
 const DROP_MS = 7 * 86_400_000;
 
 /** Requests under way, so that two parts asking for the same thing send one. */
@@ -35,11 +35,11 @@ export const whenUpdated = (run: () => void): void => {
     onUpdate = run;
 };
 
-/** Up to which age an answer is used as it is, and up to which it is used while a newer one is fetched. */
-function ages(url: string): { fresh: number; late: number } {
+/** Up to which age an answer is used without asking for a newer one. */
+function freshFor(url: string): number {
     // A minute less than the page waits, so that its next look really asks again
-    if (SCORES.test(url)) return { fresh: SCORES_MS - 60_000, late: SCORES_LATE_MS };
-    return { fresh: TABLES.test(url) ? TABLES_MS : KEEP_MS, late: KEEP_MS };
+    if (SCORES.test(url)) return SCORES_MS - 60_000;
+    return TABLES.test(url) ? TABLES_MS : KEEP_MS;
 }
 
 async function dropOld(store: Cache): Promise<void> {
@@ -97,10 +97,9 @@ async function load(url: string): Promise<string> {
     const hit = await store?.match(url);
     const at = savedAt(hit);
     const age = Date.now() - at;
-    const { fresh, late } = ages(url);
-    if (hit && at > forgottenAt && age < late) {
+    if (hit && at > forgottenAt && age < DROP_MS) {
         const saved = await hit.text();
-        if (mayUpdate && age >= fresh) update(url, store, saved);
+        if (mayUpdate && age >= freshFor(url)) update(url, store, saved);
         return saved;
     }
     try {

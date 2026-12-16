@@ -33,6 +33,8 @@ export interface League {
     id: string;
     name: string;
     sport: SportId;
+    /** Its matches come from TheSportsDB, which allows only about 30 requests a minute. */
+    sdb?: boolean;
     /** Column headings of the standings; none when the source has no table. */
     columns: readonly string[];
     /** One or two sentences on what it is. */
