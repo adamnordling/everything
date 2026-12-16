@@ -14,21 +14,16 @@
     }
 
     .fs-filters label {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
         min-width: 0;
-        font-size: max(0.74rem, var(--fs-min, 0px));
-        color: var(--text-secondary);
     }
 
     .fs-filters .select-studio {
         justify-content: space-between;
         width: 100%;
-        min-height: 48px;
-        padding: 12px 16px;
-        border-radius: 12px;
-        font-size: 0.95rem;
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.82rem;
     }
 
     .films-series section {
@@ -120,7 +115,8 @@
 
     .fs-card {
         display: flex;
-        flex: 0 0 150px;
+        /* Sized by the screen's height, so that both rows fit: the rest of the page takes about 450px */
+        flex: 0 0 clamp(96px, calc((100dvh - 450px) / 3), 150px);
         flex-direction: column;
         gap: 4px;
         min-width: 0;
@@ -170,7 +166,9 @@
     .fs-name {
         font-size: 0.82rem;
         line-height: 1.35;
-        overflow-wrap: anywhere;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .fs-card small,
@@ -179,5 +177,43 @@
         font-size: max(0.74rem, var(--fs-min, 0px));
         line-height: 1.5;
         color: var(--text-muted);
+    }
+
+    /* Phones: both rows within one screen */
+    @media (max-width: 599px) {
+        .films-series {
+            gap: 8px;
+        }
+
+        .fs-filters {
+            gap: 8px;
+        }
+
+        .fs-head {
+            margin: 2px 0 6px;
+        }
+
+        .fs-strip {
+            gap: 8px;
+            padding-bottom: 2px;
+        }
+
+        /* Two rows of posters share what the rest of the page (about 450px) leaves of the screen */
+        .fs-card {
+            flex-basis: clamp(64px, calc((100dvh - 450px) / 3), 120px);
+            gap: 2px;
+        }
+
+        .fs-name {
+            font-size: 0.76rem;
+        }
+
+        .fs-strip.is-grid {
+            grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        }
+
+        .fs-deeper {
+            flex-basis: 72px;
+        }
     }
 }

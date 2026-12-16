@@ -4,51 +4,90 @@ import { fetchPopular, fetchRecent, newest, topRated, type Title, type Type } fr
 import './filmsSeries.css';
 import template from './filmsSeriesView.html?raw';
 
-const CACHE_KEY = 'everything:films-series:cache:';
-const FRESH_MS = 60 * 60 * 1000;
+/** Kept between visits: films and series are not released by the hour. */
+const CACHE_KEY = 'everything:films-series:cache:v1:';
+const FRESH_MS = 12 * 60 * 60 * 1000;
+/** This many posters of a row are fetched at once, the rest as they come near. */
+const EAGER = 6;
 
 type Source = 'recent' | 'popular';
 
+interface Cached {
+    at: number;
+    titles: Title[];
+}
+
 const pending = new Map<string, Promise<Title[]>>();
 
-/** One fetch per list, kept for the tab: Popular and Top rated share theirs. */
-function titlesOf(source: Source, type: Type, batch: number): Promise<Title[]> {
-    const key = `${CACHE_KEY}${source}:${type}:${batch}`;
+function readCache(key: string): Cached | null {
     try {
-        const cached = JSON.parse(sessionStorage.getItem(key) ?? 'null') as { at: number; titles: Title[] } | null;
-        if (cached && Date.now() - cached.at < FRESH_MS) return Promise.resolve(cached.titles);
+        const cached = JSON.parse(localStorage.getItem(key) ?? 'null') as Cached | null;
+        return cached && Array.isArray(cached.titles) ? cached : null;
     } catch {
         // A broken or blocked cache only means fetching again
+        return null;
     }
+}
+
+/** One fetch per list in 12 hours: Popular and Top rated share theirs. */
+function titlesOf(source: Source, type: Type, batch: number): Promise<Title[]> {
+    const key = `${CACHE_KEY}${source}:${type}:${batch}`;
+    const cached = readCache(key);
+    if (cached && Date.now() - cached.at < FRESH_MS) return Promise.resolve(cached.titles);
     const waiting = pending.get(key);
     if (waiting) return waiting;
     const fetching = (source === 'recent' ? fetchRecent : fetchPopular)(type, batch)
-        .then(titles => {
-            try {
-                sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), titles }));
-            } catch {
-                // Storage is full or blocked
+        .then(({ titles, complete }) => {
+            if (complete) {
+                try {
+                    localStorage.setItem(key, JSON.stringify({ at: Date.now(), titles }));
+                } catch {
+                    // Storage is full or blocked
+                }
             }
             return titles;
+        })
+        .catch((error: unknown) => {
+            // An old list is better than none
+            if (cached) return cached.titles;
+            throw error;
         })
         .finally(() => pending.delete(key));
     pending.set(key, fetching);
     return fetching;
 }
 
-function card(title: Title): HTMLElement {
+/** Connects early to the hosts of the posters and of the lists behind the catalogue's redirect. */
+function preconnect(): void {
+    for (const [host, cors] of [
+        ['https://images.metahub.space', false],
+        ['https://cinemeta-catalogs.strem.io', true]
+    ] as const) {
+        if (document.head.querySelector(`link[rel="preconnect"][href="${host}"]`)) continue;
+        const link = el('link');
+        link.rel = 'preconnect';
+        link.href = host;
+        if (cors) link.crossOrigin = 'anonymous';
+        document.head.append(link);
+    }
+}
+
+function card(title: Title, index: number): HTMLElement {
     const link = el('a', 'fs-card');
     link.href = `https://www.imdb.com/title/${title.id}/`;
     link.target = '_blank';
     link.rel = 'noopener';
     link.draggable = false;
+    // The name is cut to one line under the poster
+    link.title = title.name;
 
     const poster = el('span', 'fs-poster');
     const image = el('img');
     image.src = `https://images.metahub.space/poster/small/${title.id}/img`;
     // The name under it says the same
     image.alt = '';
-    image.loading = 'lazy';
+    image.loading = index < EAGER ? 'eager' : 'lazy';
+    image.decoding = 'async';
     image.draggable = false;
     image.addEventListener('error', () => {
         image.remove();
@@ -71,10 +110,12 @@ function loadMore(): HTMLElement {
 }
 
 export function initFilmsSeries(stage: HTMLElement): void {
+    preconnect();
     stage.innerHTML = template;
 
     const genre = req<HTMLSelectElement>('#fs-genre', stage);
     const rating = req<HTMLSelectElement>('#fs-rating', stage);
+    const year = req<HTMLSelectElement>('#fs-year', stage);
     const tabs = [...stage.querySelectorAll<HTMLButtonElement>('#fs-tabs > button')];
     const blocks = [...stage.querySelectorAll<HTMLElement>('section[data-type]')];
     let tab = 'new';
@@ -101,11 +142,14 @@ export function initFilmsSeries(stage: HTMLElement): void {
             const titles = [...byId.values()];
             const ordered =
                 asked === 'new' ? newest(titles, Date.now()) : asked === 'top' ? topRated(titles) : titles;
-            const least = Number(rating.value);
+            // The top list is ordered by rating already, so there it is the age that is chosen
+            const least = asked === 'top' ? 0 : Number(rating.value);
+            const since = asked === 'top' ? Number(year.value) : 0;
             const found = ordered.filter(
                 t =>
                     (!genre.value || t.genres.includes(genre.value)) &&
-                    (least < 0 || (t.rating !== null && t.rating >= least))
+                    (least < 0 || (t.rating !== null && t.rating >= least)) &&
+                    (!since || Number.parseInt(t.years, 10) >= since)
             );
             const all = list.classList.contains('is-grid');
             const none = waiting
@@ -178,11 +222,14 @@ export function initFilmsSeries(stage: HTMLElement): void {
             stage.querySelectorAll<HTMLElement>('[data-pane]').forEach(pane => {
                 pane.hidden = pane.dataset['pane'] !== tab;
             });
+            stage.querySelectorAll<HTMLElement>('.fs-filters label[data-for]').forEach(label => {
+                label.hidden = label.dataset['for'] !== (tab === 'top' ? 'year' : 'rating');
+            });
             render();
         });
     }
 
-    for (const control of [genre, rating]) {
+    for (const control of [genre, rating, year]) {
         control.addEventListener('change', () => {
             for (const block of blocks) void fill(block);
         });

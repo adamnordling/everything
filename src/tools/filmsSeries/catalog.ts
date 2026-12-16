@@ -55,7 +55,13 @@ export function topRated(titles: readonly Title[]): Title[] {
     return titles.filter(t => t.rating !== null).sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
 }
 
-async function fetchPages(paths: readonly string[]): Promise<Title[]> {
+export interface List {
+    titles: Title[];
+    /** False when a page failed, so that the gap is not kept. */
+    complete: boolean;
+}
+
+async function fetchPages(paths: readonly string[]): Promise<List> {
     const pages = await Promise.allSettled(
         paths.map(async path => {
             const response = await fetch(API + path, { signal: AbortSignal.timeout(20000) });
@@ -66,7 +72,10 @@ async function fetchPages(paths: readonly string[]): Promise<Title[]> {
     // No titles from an answered page only means the list has ended
     if (pages.every(page => page.status === 'rejected')) throw new Error('unreachable');
     const titles = pages.flatMap(page => (page.status === 'fulfilled' ? page.value : []));
-    return [...new Map(titles.map(t => [t.id, t])).values()];
+    return {
+        titles: [...new Map(titles.map(t => [t.id, t])).values()],
+        complete: pages.every(page => page.status === 'fulfilled')
+    };
 }
 
 const paged = (base: string, batch: number): string[] =>
@@ -75,11 +84,11 @@ const paged = (base: string, batch: number): string[] =>
         return `${base}${skip ? `${base.includes('=') ? '&' : '/'}skip=${skip}` : ''}.json`;
     });
 
-export function fetchPopular(type: Type, batch: number): Promise<Title[]> {
+export function fetchPopular(type: Type, batch: number): Promise<List> {
     return fetchPages(paged(`${type}/top`, batch));
 }
 
-export function fetchRecent(type: Type, batch: number): Promise<Title[]> {
+export function fetchRecent(type: Type, batch: number): Promise<List> {
     const today = new Date();
     const year = today.getFullYear();
     // Early in a year, most of what is new still belongs to the one before

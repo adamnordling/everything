@@ -267,6 +267,8 @@
         }
         .app-main {
             padding-top: 0;
+            /* What the top bar leaves of the visible screen, or every short page would scroll */
+            min-height: calc(100dvh - 56px);
         }
     }
 
