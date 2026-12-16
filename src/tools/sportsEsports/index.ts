@@ -12,6 +12,7 @@ import {
     type Side,
     type Table
 } from './data';
+import { iconSvg, leagueIcon, type Icon } from './icons';
 import { fillLogos } from './more';
 import { SCORES_LATE_MS, SCORES_MS, setUpdating, whenUpdated } from './http';
 import './sportsEsports.css';
@@ -291,9 +292,10 @@ export function initSportsEsports(view: HTMLElement): void {
         void load();
     };
 
-    const option = (label: string, active: boolean, change: Partial<Saved>): HTMLElement => {
+    const option = (label: string, icon: Icon, active: boolean, change: Partial<Saved>): HTMLElement => {
         const button = el('button', `preset-chip-btn${active ? ' active' : ''}`, label);
         button.type = 'button';
+        button.prepend(iconSvg(icon));
         button.setAttribute('aria-pressed', String(active));
         button.addEventListener('click', () => {
             choose(change);
@@ -313,11 +315,13 @@ export function initSportsEsports(view: HTMLElement): void {
             b.classList.toggle('active', b.dataset['section'] === saved.section);
         });
         req('#spe-sports', view).replaceChildren(
-            ...sports.map(s => option(s.name, s === sport, { sport: s.id, league: '' }))
+            ...sports.map(s => option(s.name, s.id, s === sport, { sport: s.id, league: '' }))
         );
         const leagues = req('#spe-leagues', view);
         leagues.hidden = inSport.length < 2;
-        leagues.replaceChildren(...inSport.map(l => option(l.name, l === league, { league: l.id })));
+        leagues.replaceChildren(
+            ...inSport.map(l => option(l.name, leagueIcon(l.id), l === league, { league: l.id }))
+        );
         view.querySelectorAll<HTMLElement>('.spe-chips').forEach(reveal);
         return league;
     }
