@@ -1,7 +1,7 @@
 import { keepFocus } from '../../core/dom';
 import { SLOTS, type Slot } from './data';
 import type { Build } from './check';
-import { CASE, box } from './preview';
+import { CASE, boardHeight, box, psuLength } from './preview';
 
 /**
  * The cables in the 3D drawing. Choosing a part plugs its cables in, and each can be hidden or shown again.
@@ -31,11 +31,11 @@ interface Cable {
 const PIECES = 10;
 
 function cablesFor(b: Build): Cable[] {
-    const psuFront = 8 + (b.psu?.id === 'cx650' ? 125 : 150);
-    const boardEnd = 34 + (b.board?.size === 'mATX' ? 244 : 305);
+    const psuFront = 8 + psuLength(b);
+    const boardEnd = 34 + boardHeight(b);
     const gpu = 14 + (b.gpu?.length ?? 240) * 0.72;
     const psuOut: Point = [psuFront, CASE.h - 60, 110];
-    return [
+    const cables: Cable[] = [
         {
             id: 'mains',
             name: 'Wall power cord',
@@ -109,25 +109,25 @@ function cablesFor(b: Build): Cable[] {
         },
         {
             id: 'satadata',
-            extra: true,
+            extra: !b.ssd?.sata,
             name: 'SATA data',
             from: [260, Math.min(300, boardEnd - 20), 18],
             to: [316, 298, 24],
             color: '#f97316',
             thick: 6,
             needs: ['board'],
-            info: 'Only for an extra 2.5″ or 3.5″ drive, drawn here as an example. M.2 drives like the ones in this list need no cable. Usually comes with the motherboard.'
+            info: 'For a 2.5″ or 3.5″ drive; M.2 drives need no cable. Without such a drive picked, an example one is drawn. Usually comes with the motherboard.'
         },
         {
             id: 'satapower',
-            extra: true,
+            extra: !b.ssd?.sata,
             name: 'SATA power',
             from: psuOut,
             to: [352, 340, 24],
             color: '#c084fc',
             thick: 7,
             needs: ['psu'],
-            info: 'Powers the extra SATA drive. Comes with the power supply.'
+            info: 'Powers the SATA drive. Comes with the power supply.'
         },
         {
             id: 'display',
@@ -154,6 +154,8 @@ function cablesFor(b: Build): Cable[] {
             info: 'Ethernet from your router to the back of the board. Not included; not needed if you use Wi-Fi.'
         }
     ];
+    // A case without fans has no fan cable until some are bought
+    return cables.filter(c => c.id !== 'casefan' || b.case?.fans !== false || b.fans !== undefined);
 }
 
 /** The curve from the start of a cable to its plug. */
@@ -207,7 +209,8 @@ export function inTheBox(slot: Slot, b: Build): string {
         gpu: 'normally no cables; some include a power adapter',
         ssd: '',
         psu: 'the wall power cord, 24-pin, CPU, graphics and SATA power cables',
-        case: b.case?.fans === false ? 'front panel wires and screws' : 'front panel wires, fans and screws',
+        case: b.case?.fans ? 'front panel wires, fans and screws' : 'front panel wires and screws',
+        fans: 'mounting screws; some packs add a splitter or hub'
     };
     return boxes[slot];
 }
@@ -262,8 +265,8 @@ export function createCables(layer: HTMLElement, chips: HTMLElement, info: HTMLE
         },
         setAll(value) {
             for (const c of cablesFor(build)) {
-                // The SATA pair is for a drive this build does not have
-                if (!(value && c.id.startsWith('sata'))) chosen.set(c.id, value);
+                // Without a SATA drive, that pair of cables is only an example
+                if (!(value && c.extra && c.id.startsWith('sata'))) chosen.set(c.id, value);
             }
             info.textContent = '';
             draw();
@@ -277,6 +280,6 @@ export function createCables(layer: HTMLElement, chips: HTMLElement, info: HTMLE
         sync(next) {
             build = next;
             draw();
-        },
+        }
     };
 }

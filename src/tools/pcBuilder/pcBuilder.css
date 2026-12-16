@@ -22,7 +22,7 @@
 
     .pc-split {
         display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
         align-items: start;
         gap: 12px;
     }
@@ -36,10 +36,28 @@
 
     .pc-parts {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+        grid-template-columns: minmax(0, 1fr);
         gap: 8px;
-        padding: 0;
+        align-content: start;
+        max-height: min(78vh, 760px);
+        overflow-y: auto;
+        padding: 0 6px 0 0;
         list-style: none;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-bold) transparent;
+    }
+
+    /* Fade the edge where more parts are hidden */
+    .pc-parts[data-fade='bottom'] {
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+    }
+
+    .pc-parts[data-fade='top'] {
+        mask-image: linear-gradient(to bottom, transparent, #000 48px);
+    }
+
+    .pc-parts[data-fade='top bottom'] {
+        mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 48px), transparent);
     }
 
     .pc-row,
@@ -66,9 +84,85 @@
         color: var(--text-primary);
     }
 
-    .pc select {
-        width: 100%;
-        padding: 7px 8px;
+    /* The field and its list look like the job tracker's search */
+    .pc-combo {
+        position: relative;
+    }
+
+    .pc-combo .handbook-input {
+        padding-right: 36px;
+    }
+
+    .pc-remove {
+        position: absolute;
+        top: 50%;
+        right: 4px;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        transform: translateY(-50%);
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        cursor: pointer;
+    }
+
+    .pc-remove:hover,
+    .pc-remove:focus-visible {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    /* A popover: the script places it under the field */
+    .pc-options {
+        position: fixed;
+        inset: auto;
+        box-sizing: border-box;
+        margin: 0;
+        overflow-y: auto;
+        color: var(--text-secondary);
+        padding: 6px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        background: var(--bg-glass-strong);
+        backdrop-filter: var(--glass-blur);
+        box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+        list-style: none;
+    }
+
+    .pc-options li {
+        padding: 8px 10px;
+        border-radius: 8px;
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        cursor: pointer;
+    }
+
+    .pc-options li[role='option']:hover,
+    .pc-options li[aria-selected='true'] {
+        background: var(--bg-inner-glass);
+        color: var(--text-primary);
+    }
+
+    .pc-options b {
+        color: var(--text-primary);
+    }
+
+    .pc-options .pc-more {
+        color: var(--text-muted);
+        cursor: default;
+    }
+
+    .pc-row > .pc-packs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .pc-packs select {
+        padding: 4px 8px;
         border: 1px solid var(--border-subtle);
         border-radius: 8px;
         background: var(--bg-field);
@@ -76,7 +170,7 @@
         font: inherit;
     }
 
-    .pc option {
+    .pc-packs option {
         background: var(--bg-canvas);
     }
 
@@ -161,6 +255,15 @@
 
     .pc-top.pc-black {
         background: #343b4b;
+    }
+
+    .pc-face.pc-white {
+        border-color: #b9c1d0;
+        background: linear-gradient(135deg, #fff, #cbd2de);
+    }
+
+    .pc-white .pc-brand {
+        color: #12151d;
     }
 
     .pc-pcb {
@@ -267,7 +370,13 @@
 
     .pc-shell.pc-glass {
         border-width: 8px;
-        background: linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0 18%, transparent 18% 60%, rgba(255, 255, 255, 0.07) 60% 72%, transparent 72%);
+        background: linear-gradient(
+            115deg,
+            rgba(255, 255, 255, 0.16) 0 18%,
+            transparent 18% 60%,
+            rgba(255, 255, 255, 0.07) 60% 72%,
+            transparent 72%
+        );
     }
 
     .pc-face.pc-glass {
@@ -289,7 +398,8 @@
     }
 
     .pc-shell.pc-mesh.is-h5 {
-        background: radial-gradient(circle, rgba(40, 48, 66, 0.55) 1.6px, transparent 2px) 0 0 / 8px 8px,
+        background:
+            radial-gradient(circle, rgba(40, 48, 66, 0.55) 1.6px, transparent 2px) 0 0 / 8px 8px,
             rgba(238, 241, 246, 0.6);
     }
 
@@ -317,9 +427,9 @@
         background: #1b1f28;
     }
 
-    /* O11 Mini: glass at the front too, in a white frame */
+    /* O11 Mini: glass at the front too, in a black frame */
     .pc-shell.is-o11 {
-        border-color: #dfe4ee;
+        border-color: #3f4656;
         background-color: #2a303c;
     }
 
@@ -603,6 +713,11 @@
     }
 
     @media (max-width: 899px) {
+        .pc-parts {
+            max-height: none;
+            padding-right: 0;
+        }
+
         .pc-split {
             grid-template-columns: minmax(0, 1fr);
         }

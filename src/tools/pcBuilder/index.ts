@@ -4,6 +4,8 @@ import { CHECKED, PARTS, PRESETS, SLOTS, type Parts, type Picks, type Slot } fro
 import { buildOf, check, drawOf, missing, psuFor, type Build, type Issue } from './check';
 import { CASE, scene } from './preview';
 import { initStage } from './stage';
+import { addPart, storedPart } from './search';
+import { attachPartSearch } from './combo';
 import { createCables, inTheBox } from './cables';
 import template from './pcBuilderView.html?raw';
 import './pcBuilder.css';
@@ -12,15 +14,36 @@ const STORAGE_KEY = 'everything:pc-builder:v1';
 const money = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 0 });
 const slots = Object.keys(SLOTS) as Slot[];
 /** Prices change often, so they are shown rounded, as estimates. */
-const about = (price: number): string => `≈ ${money.format(Math.round(price / 100) * 100)}`;
+const about = (price: number | null): string =>
+    price === null ? 'no estimate' : `≈ ${money.format(Math.round(price / 100) * 100)}`;
 
-function load(): Picks {
-    const stored = readRecord(STORAGE_KEY)['picks'];
+/** A graphics card without a price is told apart by its length. */
+const lengthOf = (part: Parts[Slot]): string => ('chip' in part ? `${String(part.length)} mm` : '');
+
+const MAX_PACKS = 6;
+
+interface State {
+    picks: Picks;
+    /** How many of the chosen fan pack. */
+    packs: number;
+}
+
+function load(): State {
+    const stored = readRecord(STORAGE_KEY);
+    const saved = stored['picks'];
     const picks: Picks = {};
-    for (const [slot, id] of Object.entries(typeof stored === 'object' && stored !== null ? stored : {})) {
+    for (const [slot, id] of Object.entries(typeof saved === 'object' && saved !== null ? saved : {})) {
         if (slots.includes(slot as Slot) && typeof id === 'string') picks[slot as Slot] = id;
     }
-    return picks;
+    // Parts chosen from the search are saved as their rows, so that no catalogue is needed to show them again
+    const rows = stored['found'];
+    for (const slot of slots) {
+        const row = typeof rows === 'object' && rows !== null ? (rows as Record<string, unknown>)[slot] : undefined;
+        const part = storedPart(slot, row);
+        if (part) addPart(slot, part);
+    }
+    const packs = Number(stored['packs']);
+    return { picks, packs: Number.isInteger(packs) && packs >= 1 && packs <= MAX_PACKS ? packs : 1 };
 }
 
 export function initPcBuilder(view: HTMLElement): void {
@@ -32,8 +55,7 @@ export function initPcBuilder(view: HTMLElement): void {
     const panelButton = req('#pc-panel', view);
     const boot = req('#pc-boot', view);
     const summary = req('#pc-summary', view);
-    const state = { picks: load() };
-
+    const state = load();
     const cables = createCables(req('#pc-wires', view), req('#pc-chips', view), req('#pc-cable-info', view), () => {
         // The side comes off to show the cables
         setPanel(false);
@@ -45,29 +67,42 @@ export function initPcBuilder(view: HTMLElement): void {
 
     function row(slot: Slot, build: Build, issues: Issue[]): string {
         const part = build[slot];
-        const options = PARTS[slot].map(
-            p => `<option value="${p.id}"${p === part ? ' selected' : ''}>${esc(`${p.name} · ${about(p.price)}`)}</option>`
-        );
         const level = issues.find(i => i.slots.includes(slot) && i.level === 'error') ? ' is-bad' : '';
         const included = part ? inTheBox(slot, build) : '';
+        const name = SLOTS[slot].toLowerCase();
+        const field = `<div class="pc-combo">
+            <input id="pc-${slot}" type="text" class="handbook-input" data-key="pick:${slot}" value="${esc(part?.name ?? '')}" placeholder="Search" spellcheck="false" autocomplete="off" role="combobox" aria-controls="pc-options-${slot}" aria-autocomplete="list" aria-expanded="false" />
+            ${part ? `<button type="button" class="pc-remove" data-key="clear:${slot}" data-remove="${slot}" aria-label="Remove the ${name}">×</button>` : ''}
+            <ul id="pc-options-${slot}" class="pc-options" role="listbox" popover="manual"></ul>
+        </div>`;
+        // The fans are sold in packs, so the number of packs is chosen too
+        const pack = slot === 'fans' && part ? PARTS.fans.find(p => p.id === part.id)?.count : undefined;
+        const packs = pack
+            ? `<label class="pc-packs">Packs
+                   <select data-key="packs" data-packs>${Array.from({ length: MAX_PACKS }, (_, i) => `<option value="${String(i + 1)}"${i + 1 === state.packs ? ' selected' : ''}>${String(i + 1)} (${String((i + 1) * pack)} fan${(i + 1) * pack > 1 ? 's' : ''})</option>`).join('')}</select>
+               </label>`
+            : '';
         const details = part
             ? `<p>${esc(part.note)}</p>
+               ${packs}
                ${included ? `<p class="pc-note">In the box: ${esc(included)}.</p>` : ''}
                <div class="pc-price">
                    <strong>${about(part.price)}</strong>
-                   <a href="${esc(linkOf(part))}" target="_blank" rel="noopener noreferrer">Check today's price ↗</a>
+                   <a href="${esc(linkOf(part))}" target="_blank" rel="noopener noreferrer">${linkOf(part).includes('amazon.se') ? 'Find on Amazon.se' : "Check today's price"} ↗</a>
                </div>`
             : '';
         return `<li class="pc-row${level}">
             <label for="pc-${slot}">${SLOTS[slot]}</label>
-            <select id="pc-${slot}" data-key="pick:${slot}" data-pick="${slot}">
-                <option value="">Choose…</option>${options.join('')}
-            </select>
+            ${field}
             ${details}
         </li>`;
     }
 
-    const total = (build: Build): number => slots.reduce((sum, slot) => sum + (build[slot]?.price ?? 0), 0);
+    function total(build: Build): string {
+        const sum = slots.reduce((all, slot) => all + (build[slot]?.price ?? 0), 0);
+        const unpriced = slots.filter(slot => build[slot]?.price === null).length;
+        return `${about(sum)}${unpriced ? ` + ${String(unpriced)} without a price` : ''}`;
+    }
 
     function report(build: Build, issues: Issue[]): string {
         const empty = missing(build);
@@ -78,7 +113,7 @@ export function initPcBuilder(view: HTMLElement): void {
               ? `<p class="pc-status">Still missing: ${empty.map(s => SLOTS[s].toLowerCase()).join(', ')}</p>`
               : '<p class="pc-status is-good">Complete, and no conflicts found</p>';
         const draw = drawOf(build);
-        return `<p class="pc-total">${about(total(build))}</p>
+        return `<p class="pc-total">${total(build)}</p>
             ${status}
             ${draw ? `<p>Estimated draw ${String(draw)} W · recommended power supply ${String(psuFor(build))} W or more</p>` : ''}
             <ul class="pc-issues">${issues.map(i => `<li class="is-${i.level}">${esc(i.text)}</li>`).join('')}</ul>`;
@@ -97,7 +132,7 @@ export function initPcBuilder(view: HTMLElement): void {
 
     /** Starts only a complete build without conflicts, and says why when it cannot. */
     function pressPower(): void {
-        const build = buildOf(state.picks);
+        const build = buildOf(state.picks, state.packs);
         const problem = check(build).find(issue => issue.level === 'error');
         const empty = missing(build);
         if (problem) boot.textContent = `It will not start: ${problem.text}`;
@@ -110,12 +145,44 @@ export function initPcBuilder(view: HTMLElement): void {
         }
     }
 
+    function pickPart(slot: Slot, id: string): void {
+        state.picks[slot] = id;
+        if (slot === 'fans') state.packs = 1;
+        cables.reset(slot);
+        save();
+    }
+
+    /** Fades the edge of the parts box where more is hidden. */
+    function fadeParts(): void {
+        list.dataset['fade'] = [
+            list.scrollTop > 2 ? 'top' : '',
+            list.scrollTop + list.clientHeight < list.scrollHeight - 2 ? 'bottom' : ''
+        ]
+            .filter(Boolean)
+            .join(' ');
+    }
+
     function draw(): void {
-        const build = buildOf(state.picks);
+        const build = buildOf(state.picks, state.packs);
         const issues = check(build);
         const bad = new Set(issues.filter(i => i.level === 'error').flatMap(i => i.slots));
+        const scrolled = list.scrollTop;
         list.innerHTML = slots.map(slot => row(slot, build, issues)).join('');
+        list.scrollTop = scrolled;
+        fadeParts();
         model.innerHTML = scene(build, bad);
+        for (const slot of slots) {
+            attachPartSearch(
+                slot,
+                req<HTMLInputElement>(`#pc-${slot}`, view),
+                req(`#pc-options-${slot}`, view),
+                part => (part.price === null ? (part.short ?? lengthOf(part)) : about(part.price)),
+                part => {
+                    addPart(slot, part);
+                    pickPart(slot, part.id);
+                }
+            );
+        }
         cables.sync(build);
         // A complete build without conflicts starts by itself
         setPower(!bad.size && !missing(build).length);
@@ -124,16 +191,16 @@ export function initPcBuilder(view: HTMLElement): void {
     }
 
     const save = (): void => {
-        writeJson(STORAGE_KEY, state);
+        const build = buildOf(state.picks, state.packs);
+        const found = Object.fromEntries(slots.flatMap(slot => (build[slot]?.row ? [[slot, build[slot].row]] : [])));
+        writeJson(STORAGE_KEY, { ...state, found });
         keepFocus(view, draw);
     };
 
     view.addEventListener('change', event => {
         const target = event.target as HTMLSelectElement;
-        const slot = target.dataset['pick'] as Slot | undefined;
-        if (!slot) return;
-        state.picks[slot] = target.value;
-        cables.reset(slot);
+        if (!target.matches('[data-packs]')) return;
+        state.packs = Number(target.value);
         save();
     });
 
@@ -142,40 +209,43 @@ export function initPcBuilder(view: HTMLElement): void {
         const preset = target.closest<HTMLElement>('[data-preset]')?.dataset['preset'];
         const cable = target.closest<HTMLElement>('[data-cable]')?.dataset['cable'];
         const all = target.closest<HTMLElement>('[data-cables]')?.dataset['cables'];
-        if (target.closest('#pc-power, [data-power]')) pressPower();
+        const remove = target.closest<HTMLElement>('[data-remove]')?.dataset['remove'] as Slot | undefined;
+        if (remove) pickPart(remove, '');
+        else if (target.closest('#pc-power, [data-power]')) pressPower();
         else if (target.closest('#pc-panel')) setPanel(stage.classList.contains('is-open'));
         else if (cable) cables.toggle(cable);
         else if (all) cables.setAll(all === 'on');
         else if (preset) {
             state.picks = { ...PRESETS.find(p => p.name === preset)?.picks };
+            state.packs = 1;
             cables.reset();
             save();
         } else if (target.closest('#pc-clear')) {
             state.picks = {};
+            state.packs = 1;
             cables.reset();
             save();
         } else if (target.closest('#pc-copy')) {
-            const build = buildOf(state.picks);
+            const build = buildOf(state.picks, state.packs);
             const lines = slots.flatMap(s => {
                 const part = build[s];
                 if (!part) return [];
-                return [`${SLOTS[s]}: ${part.name} – ${about(part.price)}`];
+                const count = s === 'fans' ? `, ${String(build.fans?.count)} in all` : '';
+                return [`${SLOTS[s]}: ${part.name}${count} – ${about(part.price)}`];
             });
-            if (lines.length)
-                copyText(
-                    [...lines, `Total: ${about(total(build))}`].join('\n'),
-                    req('#pc-copy', view)
-                );
+            if (lines.length) copyText([...lines, `Total: ${total(build)}`].join('\n'), req('#pc-copy', view));
         }
     });
 
     req('#pc-presets', view).innerHTML = PRESETS.map(
-        p => `<button type="button" class="btn-action-pill" data-preset="${p.name}">${p.name}</button>`
+        p => `<button type="button" class="btn-action-pill" data-preset="${esc(p.name)}">${esc(p.name)}</button>`
     ).join('');
     req('#pc-checked', view).textContent = CHECKED;
     stage.style.setProperty('--case-w', `${String(CASE.w)}px`);
     stage.style.setProperty('--case-h', `${String(CASE.h)}px`);
     initStage(view);
+    list.addEventListener('scroll', fadeParts, { passive: true });
+    new ResizeObserver(fadeParts).observe(list);
     // As on the dashboard's weather strip: the wheel scrolls the cable row sideways, and at either end the page
     const strip = req('#pc-chips', view);
     strip.addEventListener(

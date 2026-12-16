@@ -4,34 +4,250 @@
  */
 export const CHECKED = '2026-12-16';
 
-export type Slot = 'cpu' | 'cooler' | 'board' | 'ram' | 'gpu' | 'ssd' | 'psu' | 'case';
-export type Socket = 'AM5' | 'LGA1851';
-export type Size = 'ATX' | 'mATX';
+export type Slot = 'cpu' | 'cooler' | 'board' | 'ram' | 'gpu' | 'ssd' | 'psu' | 'case' | 'fans';
+export type Size = 'ATX' | 'mATX' | 'ITX' | 'EATX';
+
+/** A part as its catalogue file holds it, in the order of the file's columns. */
+export type Row = (string | number)[];
 
 interface Base {
     id: string;
     name: string;
-    /** An estimate in SEK. */
-    price: number;
+    /** An estimate in SEK; null for parts from the search, which have none. */
+    price: number | null;
     /** The product's page; without it the link searches for the name. */
     url?: string;
     note: string;
+    /** A few specs for the search list, and the catalogue row; both only on searched parts and cards. */
+    short?: string;
+    row?: Row;
 }
 
 export interface Parts {
     /** `watts` is the most the chip draws under load, which is above its TDP on AMD. */
-    cpu: Base & { socket: Socket; watts: number; graphics: boolean; cooler: boolean; zen5?: boolean };
+    cpu: Base & { socket: string; watts: number; graphics: boolean; cooler: boolean; zen5?: boolean };
     /** `radiator` is set on liquid coolers, in mm. */
-    cooler: Base & { height: number; sockets: Socket[]; radiator?: number; rgb?: boolean };
-    board: Base & { socket: Socket; size: Size; wifi: boolean; chipset: string };
-    ram: Base & { gb: number; rgb?: boolean };
-    gpu: Base & { watts: number; length: number; vram: number };
-    ssd: Base;
-    psu: Base & { watts: number };
-    case: Base & { sizes: Size[]; maxGpu: number; maxCooler: number; radiator: number; fans: boolean };
+    cooler: Base & { height: number | null; sockets: string[]; radiator?: number; rgb?: boolean; white?: boolean };
+    /** `ram` is the memory type it takes. null stands for unknown, here and on cases. */
+    board: Base & {
+        socket: string;
+        size: Size;
+        wifi: boolean | null;
+        chipset: string;
+        ram: string;
+        slots: number | null;
+        fanHeaders?: number;
+    };
+    ram: Base & { gb: number; type: string; modules: number; rgb?: boolean; height?: number };
+    gpu: Base & {
+        chip: string;
+        watts: number;
+        length: number;
+        vram: number;
+        fans: number;
+        lit: boolean;
+        white: boolean;
+    };
+    /** `count` is how many fans are bought: those in a pack, times the packs. */
+    fans: Base & { size: number; count: number; rgb: boolean };
+    /** `sata` drives need two cables; M.2 drives need none. */
+    ssd: Base & { sata?: boolean };
+    /** `form` is the power supply's shape, such as ATX or SFX. */
+    psu: Base & { watts: number; length?: number; form?: string };
+    case: Base & {
+        sizes: Size[];
+        maxGpu: number | null;
+        maxCooler: number | null;
+        radiator: number | null;
+        fans: boolean | null;
+        white?: boolean;
+        /** The power supply shapes and length it takes; not set when unknown. */
+        psuForms?: string[];
+        maxPsu?: number;
+    };
 }
 
 const page = (slug: string): string => `https://komponentkoll.se/produkt/${slug}`;
+
+/** A graphics card as the catalogue file holds it, in the order of its columns. */
+export type CardRow = [string, string, string, number, number, number, number, number, number, string];
+
+/** Series that are still made. */
+export const CURRENT_CHIP = /GeForce RTX 50\d0|RX 90\d0|Arc B5\d0/;
+
+/**
+ * One estimate per chip and memory size: about the cheapest new card listed on the CHECKED date (the RTX 5050 and
+ * RX 9060 XT 8 GB from less certain listings). Brands differ by thousands.
+ */
+const CHIP_PRICES: Record<string, number> = {
+    'Arc B580 12': 4566,
+    'RTX 5050 8': 2499,
+    'RTX 5060 8': 5087,
+    'RTX 5060 Ti 8': 7890,
+    'RTX 5060 Ti 16': 9990,
+    'RTX 5070 12': 9899,
+    'RTX 5070 Ti 16': 16490,
+    'RTX 5080 16': 24990,
+    'RTX 5090 32': 95990,
+    'RX 9060 XT 8': 4290,
+    'RX 9060 XT 16': 8290,
+    'RX 9070 16': 10101,
+    'RX 9070 XT 16': 13790
+};
+
+export function cardOf(row: CardRow): Parts['gpu'] {
+    const [id, name, chip, vram, length, watts, fans, lit, white, asin] = row;
+    const model = chip.replace(/^(GeForce|Radeon) /, '').replace(/ \d+ GB$/, '');
+    const price = CHIP_PRICES[`${model} ${String(vram)}`] ?? null;
+    const about =
+        price !== null
+            ? 'The price is typical for this chip; brands differ.'
+            : CURRENT_CHIP.test(chip)
+              ? 'No price checked for this chip.'
+              : 'An older card, so no price estimate.';
+    return {
+        id: `od-${id}`,
+        name,
+        chip,
+        price,
+        url: asin
+            ? `https://www.amazon.se/dp/${asin}`
+            : `https://komponentkoll.se/search?t=${encodeURIComponent(model)}`,
+        watts,
+        length,
+        vram,
+        fans,
+        lit: lit === 1,
+        white: white === 1,
+        row,
+        note: `${chip}, ${String(length)} mm, ${String(watts)} W. ${about}`
+    };
+}
+
+/** Offered without searching, and used by the budget builds. Rows copied from the catalogue file. */
+const ROWS: CardRow[] = [
+    [
+        '76327be4-2bd2-4914-ac6b-f6fbdc6ea954',
+        'Intel Limited Edition Arc B580 12 GB GDDR6',
+        'Arc B580',
+        12,
+        272,
+        190,
+        2,
+        1,
+        0,
+        'B0DPM9923G'
+    ],
+    [
+        '6c9f1588-ddd4-4471-89ed-e2856cdb053d',
+        'ZOTAC GAMING GeForce RTX 5060 SOLO 8GB GDDR7',
+        'GeForce RTX 5060',
+        8,
+        164.5,
+        145,
+        1,
+        0,
+        0,
+        'B0F8TJZ4VQ'
+    ],
+    [
+        '8c6489d1-69b1-489a-861f-8e9e681c472f',
+        'ASUS Dual Radeon RX 9060 XT 16GB GDDR6',
+        'Radeon RX 9060 XT 16 GB',
+        16,
+        202,
+        160,
+        2,
+        0,
+        0,
+        'B0FLHBFFX4'
+    ],
+    [
+        'a837f3b1-54b1-41ee-af0d-61318f7a5a47',
+        'GIGABYTE GeForce RTX 5060 Ti WINDFORCE 16G GDDR7',
+        'GeForce RTX 5060 Ti 16 GB',
+        16,
+        208,
+        180,
+        2,
+        0,
+        0,
+        'B0F5BB8P3Q'
+    ],
+    [
+        '9e4f7930-c0cd-4e33-92a8-4227b44cde8d',
+        'ASUS Dual GeForce RTX 5070 12GB GDDR7 OC Edition',
+        'GeForce RTX 5070',
+        12,
+        249,
+        250,
+        2,
+        0,
+        0,
+        'B0FG6164PS'
+    ],
+    [
+        '9815cb78-c1e7-49a8-b006-0635269d73cd',
+        'XFX Swift AMD Radeon RX 9070 OC Triple Fan Gaming Edition 16GB GDDR6',
+        'Radeon RX 9070',
+        16,
+        350,
+        220,
+        3,
+        1,
+        0,
+        'B0DXLBTL4B'
+    ],
+    [
+        'f7a5a4a1-b0cd-4715-a43a-775899d17039',
+        'PowerColor Hellhound OC Radeon RX 9070 XT 16GB GDDR6',
+        'Radeon RX 9070 XT',
+        16,
+        327,
+        304,
+        3,
+        1,
+        0,
+        'B0CVVLV5TV'
+    ],
+    [
+        '3093e821-dab8-41e3-94a4-2504e4399268',
+        'PNY GeForce RTX 5070 Ti 16GB GDDR7 Overclocked Triple Fan VERTO Edition',
+        'GeForce RTX 5070 Ti',
+        16,
+        300,
+        300,
+        3,
+        0,
+        0,
+        'B0DXL7GSYC'
+    ],
+    [
+        '1bb8064e-90a1-4c39-a6a0-e111b8bf0423',
+        'MSI GeForce RTX 5080 16G GAMING TRIO OC',
+        'GeForce RTX 5080',
+        16,
+        338,
+        360,
+        3,
+        1,
+        0,
+        'B0BX6LGM2X'
+    ],
+    [
+        'be8d76ee-f296-4dff-801c-e7c864af4052',
+        'ASUS TUF Gaming GeForce RTX 5090 32GB GDDR7',
+        'GeForce RTX 5090',
+        32,
+        348,
+        575,
+        3,
+        1,
+        0,
+        'B0DS2Z8854'
+    ]
+];
+const RECOMMENDED_CARDS = ROWS.map(cardOf);
 
 export const PARTS: { [S in Slot]: Parts[S][] } = {
     cpu: [
@@ -169,7 +385,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             price: 449,
             url: page('1379099-thermalright-peerless-assasin-120-se-kj-ler-sort'),
             height: 155,
-            sockets: ['AM5', 'LGA1851'],
+            sockets: ['AM5', 'AM4', 'LGA1851', 'LGA1700', 'LGA1200'],
             note: 'Two towers and two fans. Great for the price.'
         },
         {
@@ -178,7 +394,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             price: 458,
             url: page('1379102-thermalright-peerless-assasin-120-se-argb-kylare-svart'),
             height: 155,
-            sockets: ['AM5', 'LGA1851'],
+            sockets: ['AM5', 'AM4', 'LGA1851', 'LGA1700', 'LGA1200'],
             rgb: true,
             note: 'The same cooler with RGB fans.'
         },
@@ -188,7 +404,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             price: 446,
             url: page('1467759-deepcool-ak400-g2-wh'),
             height: 156,
-            sockets: ['AM5', 'LGA1851'],
+            sockets: ['AM5', 'AM4', 'LGA1851', 'LGA1700', 'LGA1200'],
             note: 'One tower. Simpler to fit around the memory.'
         },
         {
@@ -197,7 +413,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             price: 863,
             url: page('1437055-arctic-liquid-freezer-iii-pro-360'),
             height: 55,
-            sockets: ['AM5', 'LGA1851'],
+            sockets: ['AM5', 'AM4', 'LGA1851', 'LGA1700'],
             radiator: 360,
             note: 'Liquid cooling with a 360 mm radiator, for the hottest processors.'
         }
@@ -212,6 +428,8 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             size: 'mATX',
             wifi: false,
             chipset: 'B650',
+            ram: 'DDR5',
+            slots: 2,
             note: 'The cheapest board here. Two memory slots, no Wi-Fi.'
         },
         {
@@ -223,6 +441,8 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             size: 'ATX',
             wifi: true,
             chipset: 'B650E',
+            ram: 'DDR5',
+            slots: 4,
             note: 'Cheap for a full-size board with Wi-Fi and three M.2 slots.'
         },
         {
@@ -234,6 +454,8 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             size: 'mATX',
             wifi: false,
             chipset: 'B850',
+            ram: 'DDR5',
+            slots: 4,
             note: 'Small board, four memory slots, no Wi-Fi.'
         },
         {
@@ -245,6 +467,8 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             size: 'mATX',
             wifi: false,
             chipset: 'B850',
+            ram: 'DDR5',
+            slots: 4,
             note: 'Small board with three M.2 slots, no Wi-Fi.'
         },
         {
@@ -256,6 +480,8 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             size: 'ATX',
             wifi: true,
             chipset: 'B850',
+            ram: 'DDR5',
+            slots: 4,
             note: 'Newer chipset, Wi-Fi 7 and three M.2 slots.'
         },
         {
@@ -267,6 +493,8 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             size: 'ATX',
             wifi: true,
             chipset: 'Z890',
+            ram: 'DDR5',
+            slots: 4,
             note: 'For the Intel processors. Four M.2 slots.'
         }
     ],
@@ -277,6 +505,8 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             price: 4689,
             url: page('1394331-kingston-fury-beast-ddr5-6000'),
             gb: 16,
+            type: 'DDR5',
+            modules: 2,
             note: 'Works, but is getting tight for new games.'
         },
         {
@@ -285,6 +515,8 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             price: 7990,
             url: page('1382033-corsair-vengeance-ddr5-6000-c30-dc'),
             gb: 32,
+            type: 'DDR5',
+            modules: 2,
             note: 'The comfortable amount. Memory is unusually expensive right now.'
         },
         {
@@ -293,6 +525,8 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             price: 9332,
             url: page('1394151-kingston-32gb-2x16gb-ddr5-6000mhz-cl30-fury-beast-rgb-vit-amd-expo-xmp-3-0'),
             gb: 32,
+            type: 'DDR5',
+            modules: 2,
             rgb: true,
             note: 'The same amount, with lights.'
         },
@@ -302,111 +536,35 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             price: 18990,
             url: page('1394150-kingston-64gb-2x32gb-ddr5-6000mhz-cl30-fury-beast-vit-amd-expo-xmp-3-0'),
             gb: 64,
+            type: 'DDR5',
+            modules: 2,
             note: 'For video editing and virtual machines. Not needed for games.'
         }
     ],
-    gpu: [
+    fans: [
         {
-            id: '5060',
-            name: 'Zotac RTX 5060 Solo 8 GB',
-            price: 5087,
-            url: page('1441562-zotac-geforce-rtx-5060-solo'),
-            watts: 145,
-            length: 165,
-            vram: 8,
-            note: 'Short, low-power card for 1080p.'
+            id: 'p12pro5',
+            name: 'Arctic P12 Pro PST (5 × 120 mm)',
+            price: 221,
+            url: page('1443889-arctic-p12-pro-pst-5-pack'),
+            size: 120,
+            count: 5,
+            rgb: false,
+            note: 'Five fans for little money. Enough for any case here.'
         },
         {
-            id: '5060ti',
-            name: 'Gainward RTX 5060 Ti Ghost 8 GB',
-            price: 7890,
-            url: page('1441534-gainward-geforce-rtx-5060-ti-ghost'),
-            watts: 180,
-            length: 262,
-            vram: 8,
-            note: 'Faster, but the 9060 XT has twice the memory for a little more.'
-        },
-        {
-            id: '9060xt',
-            name: 'ASUS Dual RX 9060 XT 16 GB',
-            price: 8290,
-            url: page('1449155-asus-radeon-rx-9060-xt-dual'),
-            watts: 182,
-            length: 202,
-            vram: 16,
-            note: 'Good 1080p and entry 1440p card.'
-        },
-        {
-            id: '5070',
-            name: 'ASUS Dual RTX 5070 OC 12 GB',
-            price: 9899,
-            url: page('1441486-asus-geforce-rtx-5070-12gb-dual-oc'),
-            watts: 250,
-            length: 249,
-            vram: 12,
-            note: 'A solid 1440p card.'
-        },
-        {
-            id: '5060ti16',
-            name: 'Gigabyte RTX 5060 Ti Windforce 16 GB',
-            price: 9990,
-            url: page('1440593-gigabyte-geforce-rtx-5060-ti-windforce-oc'),
-            watts: 180,
-            length: 208,
-            vram: 16,
-            note: 'Plenty of memory, but the 5070 is faster for the same money.'
-        },
-        {
-            id: '9070',
-            name: 'XFX RX 9070 Swift 16 GB',
-            price: 10101,
-            url: page('1443411-xfx-radeon-rx-9070-swift-triple-90mm-fan-black'),
-            watts: 220,
-            length: 290,
-            vram: 16,
-            note: '1440p with memory to spare.'
-        },
-        {
-            id: '9070xt',
-            name: 'PowerColor Hellhound RX 9070 XT 16 GB',
-            price: 13790,
-            url: page('1434570-powercolor-radeon-rx-9070-xt-16gb-hellhound'),
-            watts: 317,
-            length: 327,
-            vram: 16,
-            note: 'Strong 1440p card. Long, so check the case.'
-        },
-        {
-            id: '5070ti',
-            name: 'PNY RTX 5070 Ti OC 16 GB',
-            price: 16490,
-            url: page('1431531-pny-geforce-rtx-5070-ti-16gb-oc'),
-            watts: 300,
-            length: 300,
-            vram: 16,
-            note: 'For 1440p and up, with DLSS and better ray tracing.'
-        },
-        {
-            id: '5080',
-            name: 'MSI RTX 5080 Gaming Trio OC 16 GB',
-            price: 24990,
-            url: page('1428969-msi-geforce-rtx-5080-16gb-gaming-trio-oc-white'),
-            watts: 360,
-            length: 338,
-            vram: 16,
-            note: 'For 4K gaming.'
-        },
-        {
-            id: '5090',
-            name: 'ASUS TUF RTX 5090 OC 32 GB',
-            price: 97990,
-            url: page('1429715-asus-tuf-gaming-geforce-rtx-5090-oc-32gb'),
-            watts: 575,
-            length: 348,
-            vram: 32,
-            note: 'The fastest there is, at an extreme price.'
+            id: 'tlc12c3',
+            name: 'Thermalright TL-C12C-S ARGB (3 × 120 mm)',
+            price: 249,
+            url: page('1379106-thermalright-tl-c12c-s-argb-black-3-pack'),
+            size: 120,
+            count: 3,
+            rgb: true,
+            note: 'Three fans with lights.'
         }
     ],
+    // Chosen cards from the catalogue are added here
+    gpu: [...RECOMMENDED_CARDS],
     ssd: [
         {
             id: 'nv3-1',
@@ -437,6 +595,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             price: 599,
             url: page('1390698-corsair-cx650-650w'),
             watts: 650,
+            length: 125,
             note: 'Cheap and older design. Fine for low and mid-range cards.'
         },
         {
@@ -467,7 +626,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             name: 'Lian Li O11 Dynamic Mini V2',
             price: 1229,
             url: page('1447178-lian-li-o11d-mini-v2-svart'),
-            sizes: ['ATX', 'mATX'],
+            sizes: ['ATX', 'mATX', 'ITX'],
             maxGpu: 400,
             maxCooler: 160,
             radiator: 360,
@@ -479,7 +638,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             name: 'NZXT H5 Flow RGB (white)',
             price: 899,
             url: page('1401436-nzxt-h5-flow-2024-rgb-vit'),
-            sizes: ['ATX', 'mATX'],
+            sizes: ['ATX', 'mATX', 'ITX'],
             maxGpu: 410,
             maxCooler: 170,
             radiator: 360,
@@ -491,7 +650,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             name: 'Fractal Design Pop Silent',
             price: 1099,
             url: page('1324845-fractal-design-pop-silent-black-solid'),
-            sizes: ['ATX', 'mATX'],
+            sizes: ['ATX', 'mATX', 'ITX'],
             maxGpu: 380,
             maxCooler: 170,
             radiator: 280,
@@ -503,7 +662,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             name: 'Fractal Design North XL',
             price: 1880,
             url: page('1393207-fractal-design-north-xl'),
-            sizes: ['ATX', 'mATX'],
+            sizes: ['EATX', 'ATX', 'mATX', 'ITX'],
             maxGpu: 413,
             maxCooler: 185,
             radiator: 420,
@@ -514,69 +673,70 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
 };
 
 export const SLOTS: Record<Slot, string> = {
-    cpu: 'Processor',
-    cooler: 'CPU cooler',
+    case: 'Case',
     board: 'Motherboard',
-    ram: 'Memory',
     gpu: 'Graphics card',
+    cpu: 'Processor',
+    ram: 'Memory',
     ssd: 'Storage',
     psu: 'Power supply',
-    case: 'Case'
+    cooler: 'CPU cooler',
+    fans: 'Case fans'
 };
 
 export type Picks = Partial<Record<Slot, string>>;
 
 export const PRESETS: { name: string; picks: Picks }[] = [
     {
-        name: 'Budget',
+        name: '<17,000 SEK',
+        picks: {
+            cpu: '7500f',
+            cooler: 'pa120se',
+            board: 'b650m-hdv',
+            ram: 'fury16',
+            gpu: 'od-6c9f1588-ddd4-4471-89ed-e2856cdb053d',
+            ssd: 'nv3-1',
+            psu: 'cx650',
+            case: 'h5'
+        }
+    },
+    {
+        name: '<20,000 SEK',
         picks: {
             cpu: '7500f',
             cooler: 'pa120se',
             board: 'b650e-max',
             ram: 'fury16',
-            gpu: '5060',
-            ssd: 'nv3',
+            gpu: 'od-8c6489d1-69b1-489a-861f-8e9e681c472f',
+            ssd: 'nv3-1',
             psu: 'cx650',
             case: 'h5'
         }
     },
     {
-        name: 'Balanced',
+        name: '<25,000 SEK',
         picks: {
-            cpu: '7600x',
+            cpu: '7800x3d',
             cooler: 'pa120se',
             board: 'b650e-max',
-            ram: 'vengeance32',
-            gpu: '9060xt',
-            ssd: 'nv3',
-            psu: 'cx650',
+            ram: 'fury16',
+            gpu: 'od-9815cb78-c1e7-49a8-b006-0635269d73cd',
+            ssd: 'nv3-1',
+            psu: 'a750gl',
             case: 'h5'
         }
     },
     {
-        name: 'High end',
+        name: '<35,000 SEK',
         picks: {
             cpu: '9800x3d',
             cooler: 'pa120se',
             board: 'b850-gaming',
             ram: 'vengeance32',
-            gpu: '9070xt',
-            ssd: 'sn7100',
+            gpu: 'od-f7a5a4a1-b0cd-4715-a43a-775899d17039',
+            ssd: 'nv3',
             psu: 'a850gl',
             case: 'h5'
-        }
-    },
-    {
-        name: 'Extreme',
-        picks: {
-            cpu: '9950x3d',
-            cooler: 'lf360',
-            board: 'b850-gaming',
-            ram: 'fury64',
-            gpu: '5090',
-            ssd: 'sn7100',
-            psu: 'focus1000',
-            case: 'northxl'
         }
     }
 ];

@@ -61,4 +61,6 @@ npm run dev
 
 ## License
 
-[MIT](LICENSE)
+The code is [MIT](LICENSE).
+
+The PC Builder's part data is not: the files in [`src/tools/pcBuilder/catalogue`](src/tools/pcBuilder/catalogue/LICENSE.md) are adapted from [BuildCores OpenDB](https://github.com/buildcores/buildcores-open-db) and shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), so they may not be used commercially.
