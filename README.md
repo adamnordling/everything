@@ -24,13 +24,15 @@ No account, no ads, no tracking.
 | Category | Tools |
 |---|---|
 | **Overview** | Dashboard with clock, weather, calendar, tasks, routines and tech news |
-| **Everyday** | Workout Planner · Job Tracker · Money Check · Stock & Crypto Prices · Sports & Esports · Timer & Stopwatch · Unit Converter · Dice & Random Picker |
-| **Learn** | Brain Training · Coding Flashcards |
-| **Music & video** | Song Finder · yt-dlp Command Builder |
-| **Developer & design** | Project Scaffolder · Coding Agent Setup · Comment Remover · Favicon Generator · Open Graph Image Maker · QR Code Generator · Colour Picker · Contrast Checker |
-| **Files & text** | Image & PDF Converter · File Viewer · Text Tools |
+| **Design** | Colour Picker · Contrast Checker · Favicon Generator · Open Graph Image Maker |
+| **Developer** | Coding Agent Setup · Project Scaffolder · Comment Remover · Coding Flashcards |
+| **Entertainment** | Sports & Esports · Song Finder · Dice & Random Picker |
+| **Everyday tools** | Timer & Stopwatch · Unit Converter · QR Code Generator |
+| **Files & media** | File Viewer · Image & PDF Converter · Text Tools · yt-dlp Command Builder |
+| **Health & mind** | Brain Training · Workout Planner · Supplement Stack |
+| **PC & devices** | PC Builder · Guides for Windows, Linux, apps, phones and TVs |
 | **Security & network** | Password & Token Generator · Hash Calculator · DNS Lookup · Subnet Calculator |
-| **Setup guides** | Windows · Linux · Phone · TV · Apps |
+| **Work & money** | Job Tracker · Money Check · Stock & Crypto Prices |
 
 ## Privacy
 

@@ -3,16 +3,18 @@
  * index.html are generated from this list when the page is built (vite.config.ts), so keep it free of imports.
  */
 
-/** In the order the sidebar and the About page show them. */
+/** In the order the sidebar and the About page show them: Overview first, then by name. */
 export const GROUPS = [
     'Overview',
-    'Learn & reference',
+    'Design',
+    'Developer',
+    'Entertainment',
     'Everyday tools',
-    'Music & video',
-    'Developer & design',
-    'Files & text',
+    'Files & media',
+    'Health & mind',
+    'PC & devices',
     'Security & network',
-    'Setup & optimization'
+    'Work & money'
 ] as const;
 
 /** Line ending of the 16 px icon's strokes; `filled` is a solid 15 px icon. */
@@ -54,7 +56,7 @@ export const TOOLS = [
     {
         id: 'brain-training',
         name: 'Brain Training',
-        group: 'Learn & reference',
+        group: 'Health & mind',
         keywords: 'math wordle typing memory reaction brain gym logic iq test matrigma alva matrices recruitment',
         summary:
             'A daily circuit of ten cognitive and motor drills: Zetamac mental arithmetic, a useful-field-of-view flash test, Dual N-Back, spatial memory, Stroop, reaction time, Wordle, logic test practice (matrices, figure series, rotation and number series), aim and typing. It keeps your streak, best times and personal records.',
@@ -64,7 +66,7 @@ export const TOOLS = [
     {
         id: 'coding-agent-setup',
         name: 'Coding Agent Setup',
-        group: 'Developer & design',
+        group: 'Developer',
         keywords:
             'claude.md settings.json permissions context7 ctx7 karpathy ponytail adhd skills ai agent codex openai agents.md config.toml',
         summary:
@@ -76,7 +78,7 @@ export const TOOLS = [
     {
         id: 'coding-flashcards',
         name: 'Coding Flashcards',
-        group: 'Learn & reference',
+        group: 'Developer',
         keywords: 'cs hotkey',
         summary:
             'Visual cards for editors, browsers, operating system shortcuts, languages, security and DevOps. Drill them one at a time or reveal them in a study grid.',
@@ -86,7 +88,7 @@ export const TOOLS = [
     {
         id: 'project-scaffolder',
         name: 'Project Scaffolder',
-        group: 'Developer & design',
+        group: 'Developer',
         keywords: 'scaffold project docker comments developer handbook scaffolder',
         summary:
             'Scaffolds new projects for web, backend, desktop, CLI and extension work, with your choice of language, linter, tests, Docker and CI.',
@@ -96,7 +98,7 @@ export const TOOLS = [
     {
         id: 'comment-remover',
         name: 'Code Comment Remover',
-        group: 'Developer & design',
+        group: 'Developer',
         keywords:
             'remove strip delete comments code todo fixme extract translate diff minify clean javascript python css html',
         summary:
@@ -107,7 +109,7 @@ export const TOOLS = [
     {
         id: 'song-finder',
         name: 'Song Finder',
-        group: 'Music & video',
+        group: 'Entertainment',
         keywords: 'music songs similar recommendations playlist spotify youtube discover new artists listenbrainz',
         summary:
             'Add songs you like, by name, link or playlist export, and find similar ones from what real listeners play in the same sessions. No AI-made music and no account.',
@@ -117,7 +119,7 @@ export const TOOLS = [
     {
         id: 'job-tracker',
         name: 'Job Tracker',
-        group: 'Everyday tools',
+        group: 'Work & money',
         keywords:
             'jobb jobs job ads annons platsbanken arbetsförmedlingen linkedin application apply career requirements skills salary compare resume cv',
         summary:
@@ -128,7 +130,7 @@ export const TOOLS = [
     {
         id: 'random-picker',
         name: 'Dice & Random Picker',
-        group: 'Everyday tools',
+        group: 'Entertainment',
         keywords: 'dice wheel coin cards randomizer',
         summary:
             "Dice, a spin wheel, coin flips, numbers, list and team shuffling, playing cards and a magic 8-ball, all using your browser's secure random generator.",
@@ -140,7 +142,7 @@ export const TOOLS = [
     {
         id: 'money-check',
         name: 'Money Check',
-        group: 'Everyday tools',
+        group: 'Work & money',
         keywords:
             'salary after tax sweden lön efter skatt budget calculator skatteverket benefits bidrag bostadsbidrag a-kassa eligibility',
         summary: 'Your Swedish salary after tax, a monthly budget and a check of which benefits you may get.',
@@ -151,7 +153,7 @@ export const TOOLS = [
     {
         id: 'stock-crypto-prices',
         name: 'Stock & Crypto Prices',
-        group: 'Everyday tools',
+        group: 'Work & money',
         keywords: 'crypto bitcoin currency exchange rates stocks finance markets',
         summary:
             'Daily ups and downs for the 100 largest cryptocurrencies and the main currencies, a crypto heatmap, US stocks with your own Finnhub key, and your own watchlist.',
@@ -173,7 +175,7 @@ export const TOOLS = [
     {
         id: 'colour-picker',
         name: 'Colour Picker',
-        group: 'Developer & design',
+        group: 'Design',
         keywords: 'image eyedropper palette hex rgb hsl color picker',
         summary:
             "Pick colours from an image or your screen, copy them as hex, rgb, hsl, hsv, CMYK or OKLCH, find an image's dominant colours and export palettes. The image never leaves your device.",
@@ -184,7 +186,7 @@ export const TOOLS = [
     {
         id: 'contrast-checker',
         name: 'Colour Contrast Checker',
-        group: 'Developer & design',
+        group: 'Design',
         keywords: 'colour color contrast wcag accessibility hex rgb hsl picker colour contrast',
         summary:
             'Check that text is readable on its background (WCAG), convert between hex, rgb and hsl, and get a colour that passes.',
@@ -194,7 +196,7 @@ export const TOOLS = [
     {
         id: 'favicon-generator',
         name: 'Favicon Generator',
-        group: 'Developer & design',
+        group: 'Design',
         keywords: 'favicon studio',
         summary:
             'Design an icon or upload one, then download everything a website needs in one ZIP: .ico, .svg, PNG sizes, Apple and Android icons, a web manifest and the matching head snippet.',
@@ -205,7 +207,7 @@ export const TOOLS = [
     {
         id: 'open-graph-maker',
         name: 'Open Graph Image Maker',
-        group: 'Developer & design',
+        group: 'Design',
         keywords: 'social preview meta og social preview',
         summary:
             'Design 1200 × 630 social preview images with crop-safe guides, see how they look on LinkedIn, X, Discord, Slack and WhatsApp, and copy the matching Open Graph tags.',
@@ -215,7 +217,7 @@ export const TOOLS = [
     {
         id: 'qr-code-generator',
         name: 'QR Code Generator',
-        group: 'Developer & design',
+        group: 'Everyday tools',
         summary:
             'QR codes for links, Wi-Fi, contacts, email, phone and locations. Choose colours, dot and corner shapes, add a logo and export as PNG or SVG.',
         feature: 'URL, Wi-Fi, contact, email, SMS and location codes with styling, logo, PNG and SVG export',
@@ -225,7 +227,7 @@ export const TOOLS = [
     {
         id: 'file-viewer',
         name: 'File Viewer',
-        group: 'Files & text',
+        group: 'Files & media',
         keywords: 'csv json xml markdown viewer file previewer csv json',
         summary:
             'Open CSV, TSV, JSON, XML, Markdown, code or images and see the raw file next to a structured view: sortable tables, collapsible trees, rendered Markdown, image metadata and a hex view for binaries.',
@@ -236,7 +238,7 @@ export const TOOLS = [
     {
         id: 'image-pdf-converter',
         name: 'Image & PDF Converter',
-        group: 'Files & text',
+        group: 'Files & media',
         keywords: 'convert compress pdf webp avif png jpg media converter',
         summary:
             'Convert and compress PNG, JPG, WebP, AVIF, JPEG XL, SVG, ICO and PDF files with WebAssembly. Compare before and after, or process a whole batch and download it as a ZIP or a single PDF.',
@@ -246,7 +248,7 @@ export const TOOLS = [
     {
         id: 'text-tools',
         name: 'Text Tools',
-        group: 'Files & text',
+        group: 'Files & media',
         keywords: 'word count case diff lorem regex regular expression text toolkit',
         summary:
             'Count words and keywords against length limits, convert between cases, clean up messy text, compare two versions line by line and generate Lorem Ipsum.',
@@ -311,7 +313,7 @@ export const TOOLS = [
     {
         id: 'sports-esports',
         name: 'Sports & Esports',
-        group: 'Everyday tools',
+        group: 'Entertainment',
         keywords:
             'sports esports scores matches standings results league of legends lec lck lpl lcs dota football bundesliga baseball mlb',
         summary: 'Matches, results and standings for esports, football, hockey, basketball, Formula 1, UFC and more.',
@@ -322,7 +324,7 @@ export const TOOLS = [
     {
         id: 'workout-planner',
         name: 'Workout Planner',
-        group: 'Everyday tools',
+        group: 'Health & mind',
         keywords:
             'gym training exercise muscle strength hypertrophy dumbbell barbell bodyweight split tier list stretching flexibility splits mobility posture warm-up',
         summary:
@@ -334,7 +336,7 @@ export const TOOLS = [
     {
         id: 'supplement-stack',
         name: 'Supplement Stack',
-        group: 'Everyday tools',
+        group: 'Health & mind',
         keywords:
             'vitamin d3 k2 mk7 magnesium omega 3 zinc selenium boron glycine creatine nac b12 iodine jod multivitamin taurine citrulline fibre fiber psyllium husk kosttillskott tillskott apotea price sek',
         summary:
@@ -346,7 +348,7 @@ export const TOOLS = [
     {
         id: 'pc-builder',
         name: 'PC Builder',
-        group: 'Setup & optimization',
+        group: 'PC & devices',
         keywords:
             'computer build parts gaming cpu gpu motherboard ram ssd power supply case compatibility price sek bygga dator',
         summary:
@@ -358,7 +360,7 @@ export const TOOLS = [
     {
         id: 'linux-optimization',
         name: 'Linux Optimization',
-        group: 'Setup & optimization',
+        group: 'PC & devices',
         keywords: 'ubuntu mint fedora arch cachyos debian opensuse bazzite pop distro drivers setup guide',
         summary:
             'A step-by-step Linux guide: picking a distro, BIOS settings, installing, drivers, apps, tweaks and backups, with commands matched to your distro and hardware.',
@@ -368,7 +370,7 @@ export const TOOLS = [
     {
         id: 'phone-optimization',
         name: 'Phone Optimization',
-        group: 'Setup & optimization',
+        group: 'PC & devices',
         keywords: 'android iphone ios samsung pixel xiaomi oneplus debloat adb battery privacy developer options',
         summary:
             'A guide for Android phones and iPhone: removing bloat, battery, speed, privacy, security, developer options and apps, matched to your make and goals.',
@@ -378,7 +380,7 @@ export const TOOLS = [
     {
         id: 'app-optimization',
         name: 'App Optimization',
-        group: 'Setup & optimization',
+        group: 'PC & devices',
         keywords:
             'program settings compare tier list ide editor vs code zed neovim browser spotify discord steam obs vlc password manager game league tft wow poe bdo fps',
         summary:
@@ -389,7 +391,7 @@ export const TOOLS = [
     {
         id: 'tv-optimization',
         name: 'TV Optimization',
-        group: 'Setup & optimization',
+        group: 'PC & devices',
         keywords:
             'smart tv samsung tizen lg webos sony google android fire stick roku apple tv acr picture settings ads adb',
         summary: 'A checklist of the best settings for your smart TV or streaming box, plus apps to remove and add.',
@@ -399,7 +401,7 @@ export const TOOLS = [
     {
         id: 'windows-optimization',
         name: 'Windows Optimization',
-        group: 'Setup & optimization',
+        group: 'PC & devices',
         keywords: 'setup guide tuning playbook',
         summary:
             'A step-by-step guide from a clean Windows install through BIOS settings, graphics drivers, WinUtil and latency tweaks, adjusted to your own hardware.',
@@ -410,7 +412,7 @@ export const TOOLS = [
     {
         id: 'yt-dlp-command-builder',
         name: 'yt-dlp Command Builder',
-        group: 'Music & video',
+        group: 'Files & media',
         keywords: 'yt-dlp download mp3 video youtube extractor download',
         summary:
             'Builds ready-to-run yt-dlp commands for audio, video, playlists and precise time slices, with presets and volume adjustment.',
