@@ -230,7 +230,7 @@ export function buildPlan(
     const days = profile.days === 'auto' ? RECOMMENDED_DAYS[profile.level] : profile.days;
     const chosen: string[] = [];
     if (profile.days === 'auto') {
-        chosen.push(`${String(days)} days, a good fit with ${LEVELS[profile.level].toLowerCase()} of training.`);
+        chosen.push(`${String(days)} days, enough to train every muscle with rest between.`);
     }
     let plan = schedule(
         { ...profile, days, volume: profile.volume === 'auto' ? 'standard' : profile.volume },

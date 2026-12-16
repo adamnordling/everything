@@ -1,16 +1,14 @@
 import { copyText, escapeHtml as esc, req } from '../../core/dom';
+import { initStrip } from '../../core/scrollStrip';
 import { readList, readRecord, writeJson } from '../../core/storage';
-import { ANATOMY, EQUIPMENT, MUSCLES, PRESETS, type Equipment, type Exercise, type Muscle } from './data';
+import { ANATOMY, EQUIPMENT, MUSCLES, type Equipment, type Exercise, type Muscle } from './data';
 import { GUIDE } from './guide';
+import { icon, menu } from './menu';
 import { GROUPS, HINGE_BACK, LOWER_BACK, headRatings, rate, verdict, type Group } from './heads';
 import { TIPS, meter, photos, preloadPhotos, tierMark, videoOf } from './media';
 import {
-    DAYS,
-    GOALS,
-    LEVELS,
     ORDERS,
     STYLES,
-    VOLUMES,
     allRound,
     buildPlan,
     canDo,
@@ -44,55 +42,43 @@ const saveKeys = (key: string, keys: Set<string>): void => {
     );
 };
 
+/** The split decides the days, so there is nothing more to ask. */
+const SPLITS: Record<Profile['style'], { label: string; days: Profile['days'] }> = {
+    auto: { label: 'Choose for me', days: 'auto' },
+    full: { label: 'Full body · 3 days', days: 3 },
+    upperlower: { label: 'Upper / lower · 4 days', days: 4 },
+    ppl: { label: 'Push / pull / legs · 6 days', days: 6 }
+};
+
 function loadProfile(): Profile {
     const saved = readRecord(STORAGE_KEY) as Partial<Profile>;
     // Only accept known options: the value may come from an imported backup
+    const style = saved.style && Object.hasOwn(STYLES, saved.style) ? saved.style : 'auto';
     return {
         equipment: Array.isArray(saved.equipment) ? saved.equipment.filter(e => Object.hasOwn(EQUIPMENT, e)) : [],
-        goal: saved.goal && Object.hasOwn(GOALS, saved.goal) ? saved.goal : 'muscle',
-        level: saved.level && Object.hasOwn(LEVELS, saved.level) ? saved.level : 'beginner',
-        days: DAYS.find(d => d === saved.days) ?? 'auto',
-        style: saved.style && Object.hasOwn(STYLES, saved.style) ? saved.style : 'auto',
+        style,
+        days: SPLITS[style].days,
         order: saved.order && Object.hasOwn(ORDERS, saved.order) ? saved.order : 'az',
-        volume: saved.volume && Object.hasOwn(VOLUMES, saved.volume) ? saved.volume : 'auto',
-        skip: Array.isArray(saved.skip) ? saved.skip.filter(m => Object.hasOwn(MUSCLES, m)) : []
+        // No longer asked, so anything saved earlier is not applied unseen
+        goal: 'muscle',
+        level: 'beginner',
+        volume: 'auto',
+        skip: []
     };
 }
 
 const chip = (action: string, label: string, on: boolean): string =>
     `<button type="button" class="preset-chip-btn${on ? ' active' : ''}" data-wp="${action}" aria-pressed="${String(on)}">${label}</button>`;
 
-const row = (label: string, chips: string): string =>
-    `<div class="wp-row"><span class="wp-label">${label}</span><div class="wp-chips">${chips}</div></div>`;
-
 function renderSetup(p: Profile): string {
-    const same = (items: Equipment[]): boolean =>
-        items.length === p.equipment.length && items.every(e => p.equipment.includes(e));
-    const options = (kind: string, values: Record<string, string>, on: string): string =>
-        Object.entries(values)
-            .map(([id, label]) => chip(`${kind}:${id}`, label, on === id))
-            .join('');
-    return [
-        row('Start from', PRESETS.map((s, i) => chip(`preset:${String(i)}`, s.label, same(s.equipment))).join('')),
-        row(
-            'You have',
-            (Object.keys(EQUIPMENT) as Equipment[])
-                .map(e => chip(`equipment:${e}`, EQUIPMENT[e], p.equipment.includes(e)))
-                .join('')
-        ),
-        row('Goal', options('goal', GOALS, p.goal)),
-        row('Experience', options('level', LEVELS, p.level)),
-        row(
-            'Days a week',
-            [
-                chip('days:auto', 'Choose for me', p.days === 'auto'),
-                ...DAYS.map(d => chip(`days:${String(d)}`, String(d), p.days === d))
-            ].join('')
-        ),
-        row('Split', options('style', STYLES, p.style)),
-        row('Sets', options('volume', { auto: 'Choose for me', ...VOLUMES }, p.volume)),
-        row('Train directly', ALL_MUSCLES.map(m => chip(`skip:${m}`, MUSCLES[m], !p.skip.includes(m))).join(''))
-    ].join('');
+    const equipment = (Object.keys(EQUIPMENT) as Equipment[])
+        .map(e => chip(`equipment:${e}`, `${icon(e)}${EQUIPMENT[e]}`, p.equipment.includes(e)))
+        .join('');
+    const splits = (Object.keys(SPLITS) as Profile['style'][])
+        .map(id => chip(`style:${id}`, `${icon(id)}${SPLITS[id].label}`, p.style === id))
+        .join('');
+    return `<span class="wp-label">Equipment you have (none picked means bodyweight only)</span>${menu('equipment', equipment)}
+        <span class="wp-label">Split</span>${menu('split', splits)}`;
 }
 
 /** What a set of this works, main muscle first. */
@@ -285,7 +271,10 @@ function renderPlan(plan: Plan, p: Profile, picked: number): string {
     const session = plan.days.find(d => d.name === today?.session) ?? plan.days[0];
     const weekdays = single
         ? `<p class="wp-note">Same session ${plan.week.map(w => w.weekday).join(', ')}.</p>`
-        : `<div class="wp-chips">${plan.week.map((w, i) => chip(`weekday:${String(i)}`, `${w.weekday} · ${w.session}`, w === today)).join('')}</div>`;
+        : menu(
+              'weekday',
+              plan.week.map((w, i) => chip(`weekday:${String(i)}`, `${w.weekday} · ${w.session}`, w === today)).join('')
+          );
     const days = session ? planDay(plan, session, p) : '';
     const volume = plan.volume
         .filter(v => v.target)
@@ -305,9 +294,8 @@ function renderPlan(plan: Plan, p: Profile, picked: number): string {
             <p>Your routine is on the left, alternatives on the right. When one exercise is good for every part of a muscle, it stands alone at the top and the rows under it are optional. Otherwise the routine takes what it needs to cover each part. One exercise can be good for several parts, so it may show more than once.</p>
             <p>Bright cards are your workout. Faded cards are optional: press one to add it, or to swap it in where it says so, and press an added one to hide it again.</p>
             <p>Dots show how hard an exercise works each part, five being the most.</p></div>
-        <p class="wp-note">${plan.low ? `Take every set to failure: the last rep you can do with good form.${p.goal === 'strength' ? ' On heavy 3–6 rep lifts, stop one rep short.' : ''} More sets would still build more; this trades some growth for time.` : 'Finish most sets with 1–3 good reps left.'}</p>
-        ${p.style === 'ppl' && plan.week.length < 3 ? '<p class="wp-note">Two days of push / pull / legs never reaches your legs. Pick full body, upper / lower or “Choose for me”.</p>' : ''}
-        ${long ? '<p class="wp-note">Sessions this long are easier with more days, fewer muscles trained directly, or supersets of different muscles.</p>' : ''}
+        <p class="wp-note">${plan.low ? 'Take every set to failure: the last rep you can do with good form. More sets would still build more; this trades some growth for time.' : 'Finish most sets with 1–3 good reps left.'}</p>
+        ${long ? '<p class="wp-note">Sessions this long are easier with supersets of different muscles.</p>' : ''}
         <div class="wp-days">${days}</div>
         <h3>Weekly sets per muscle</h3>
         <p class="wp-note">Done / aimed for. A main set counts 1, a helping set ½. Amber means under target.</p>
@@ -423,6 +411,20 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     const tiers = req('#wp-tiers', view);
     req('#wp-guide', view).innerHTML = GUIDE;
     let plan = buildPlan(profile, extras, swapped);
+    const ready = new WeakSet<HTMLElement>();
+
+    /** Redraws without throwing the one-line menus back to their start. */
+    function redraw(draw: () => void): void {
+        const strips = (): HTMLElement[] => [...view.querySelectorAll<HTMLElement>('[data-strip]')];
+        const scrolled = new Map(strips().map(strip => [strip.dataset['strip'], strip.scrollLeft]));
+        draw();
+        for (const strip of strips()) {
+            strip.scrollLeft = scrolled.get(strip.dataset['strip']) ?? 0;
+            if (ready.has(strip)) continue;
+            ready.add(strip);
+            initStrip(strip);
+        }
+    }
 
     function showMode(): void {
         req('#wp-modes', view).innerHTML = Object.entries(MODES)
@@ -483,7 +485,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
             if (kind === 'mode') mode = value === 'stretching' ? 'stretching' : 'strength';
             else stretchTab = value as StretchTab;
             writeJson(VIEW_KEY, { mode, tab: stretchTab });
-            showMode();
+            redraw(showMode);
             view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;
         }
@@ -497,41 +499,41 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         if (kind === 'swap') {
             if (!swapped.delete(value)) swapped.add(value);
             saveKeys(SWAPS_KEY, swapped);
-            render();
+            redraw(render);
             view.querySelector<HTMLElement>(`button[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;
         }
         if (kind === 'extra') {
             if (!extras.delete(value)) extras.add(value);
             saveKeys(EXTRAS_KEY, extras);
-            render();
+            redraw(render);
             view.querySelector<HTMLElement>(`button[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;
         }
         if (kind === 'weekday') {
             weekday = Number(value);
-            planOut.innerHTML = renderPlan(plan, profile, weekday);
+            redraw(() => {
+                planOut.innerHTML = renderPlan(plan, profile, weekday);
+            });
             view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;
         }
-        if (kind === 'preset') profile.equipment = [...(PRESETS[Number(value)]?.equipment ?? [])];
-        else if (kind === 'equipment') profile.equipment = flip(profile.equipment, value as Equipment);
-        else if (kind === 'skip') profile.skip = flip(profile.skip, value as Muscle);
-        else if (kind === 'goal') profile.goal = value as Profile['goal'];
-        else if (kind === 'level') profile.level = value as Profile['level'];
-        else if (kind === 'style') profile.style = value as Profile['style'];
+        if (kind === 'equipment') profile.equipment = flip(profile.equipment, value as Equipment);
+        else if (kind === 'style' && Object.hasOwn(SPLITS, value)) {
+            profile.style = value as Profile['style'];
+            profile.days = SPLITS[profile.style].days;
+        }
         else if (kind === 'order') profile.order = value as Profile['order'];
-        else if (kind === 'volume') profile.volume = value as Profile['volume'];
-        else if (kind === 'days')
-            profile.days = value === 'auto' ? value : (DAYS.find(d => d === Number(value)) ?? profile.days);
         else return;
         writeJson(STORAGE_KEY, profile);
-        render();
+        redraw(render);
         // The chips were redrawn, so focus goes back to the one that was pressed
         view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
     });
 
-    render();
-    showMode();
+    redraw(() => {
+        render();
+        showMode();
+    });
     preloadPhotos();
 }

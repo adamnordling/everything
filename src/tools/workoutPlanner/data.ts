@@ -16,14 +16,6 @@ export const EQUIPMENT = {
 
 export type Equipment = keyof typeof EQUIPMENT;
 
-export const PRESETS: { label: string; equipment: Equipment[] }[] = [
-    { label: 'No equipment', equipment: [] },
-    { label: 'Dumbbells only', equipment: ['dumbbell'] },
-    { label: 'Home basics', equipment: ['dumbbell', 'bench', 'pullup', 'bands'] },
-    { label: 'Barbell only', equipment: ['barbell'] },
-    { label: 'Full gym', equipment: Object.keys(EQUIPMENT) as Equipment[] }
-];
-
 /** In the order they are trained within a session: big lifts first. */
 export const MUSCLES = {
     quads: 'Quads',

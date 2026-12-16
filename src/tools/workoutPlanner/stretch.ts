@@ -3,6 +3,7 @@
  * the ones that go with the routine. The ranking is judged from anatomy, not measured. Doses follow the 2025 Delphi consensus and Ingram's 2025 dose meta-analysis.
  */
 
+import { menu } from './menu';
 import { escapeHtml as esc } from '../../core/dom';
 import { MUSCLES, type Muscle } from './data';
 import { overall, points } from './heads';
@@ -342,7 +343,7 @@ export function renderStretching(tab: StretchTab, sessions: Session[], open: Set
         )
         .join('');
     return `<section class="card wp-card" aria-label="Your stretches">
-            <div class="wp-chips">${chips}</div>
+            ${menu('stretch', chips)}
             ${tab === 'routine' ? fromRoutine(sessions) : forGoal(tab)}
         </section>
         <section class="card wp-card" aria-label="Stretch tier lists">

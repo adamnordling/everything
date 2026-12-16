@@ -17,13 +17,6 @@
         margin: 0;
     }
 
-    .wp-row {
-        display: grid;
-        grid-template-columns: 7rem 1fr;
-        gap: 6px 12px;
-        align-items: center;
-    }
-
     .wp-label,
     .wp-note,
     .wp-days small,
@@ -38,6 +31,48 @@
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
+    }
+
+    .wp-menu {
+        min-width: 0;
+        border-bottom: 1px solid var(--line-layout);
+    }
+
+    .wp-strip {
+        display: flex;
+        gap: 18px;
+        margin-bottom: -1px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    .wp-strip::-webkit-scrollbar {
+        display: none;
+    }
+
+    .wp-strip .preset-chip-btn {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        padding: 9px 0;
+    }
+
+    .wp-strip .preset-chip-btn:focus-visible {
+        outline-offset: -2px;
+    }
+
+    .wp-icon {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
     }
 
     .wp-days {
@@ -409,7 +444,6 @@
     }
 
     @media (max-width: 599px) {
-        .wp-row,
         .wp-exercise dl {
             grid-template-columns: 1fr;
         }
