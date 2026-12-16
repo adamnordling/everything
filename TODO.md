@@ -36,5 +36,3 @@ Machine learning models stuff? Idk inspiration
 Youtube summary
 
 Bookmark extension create chromium Firefox?
-
-MER dopamin när man klarar rutiner, på button click green stuff

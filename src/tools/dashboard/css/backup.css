@@ -4,14 +4,17 @@
     .backup-modal {
         max-width: 860px;
         gap: 12px;
-        max-height: calc(100dvh - 32px);
+        height: min(660px, calc(100dvh - 32px));
+        max-height: none;
         overscroll-behavior: contain;
     }
 
     .backup-modal-body {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
         gap: 20px;
+        flex: 1;
         min-height: 0;
     }
 
@@ -21,13 +24,18 @@
         flex-direction: column;
         gap: 12px;
         min-width: 0;
+        min-height: 0;
+    }
+
+    /* Only on a very low screen is there more than fits */
+    .backup-controls {
+        overflow-y: auto;
     }
 
     .backup-preview {
         margin: 0;
         flex: 1;
-        min-height: 220px;
-        max-height: 420px;
+        min-height: 0;
         overflow: auto;
         padding: 10px 12px;
         background: var(--bg-inner-glass);
@@ -47,10 +55,6 @@
     .backup-footer {
         gap: 8px;
         align-items: center;
-    }
-
-    .backup-preview-btn {
-        display: none;
     }
 
     .backup-preview-backdrop {
@@ -156,7 +160,8 @@
     .backup-group-list {
         display: flex;
         flex-direction: column;
-        max-height: 260px;
+        flex: 1;
+        min-height: 96px;
         overflow-y: auto;
         border: 1px solid var(--border-subtle);
         border-radius: 8px;
@@ -236,21 +241,29 @@
             display: none;
         }
 
-        .backup-preview-btn {
-            display: inline-flex;
-        }
-
         .backup-footer {
             justify-content: space-between;
-        }
-
-        .backup-group-list {
-            max-height: 38dvh;
+            flex-wrap: wrap;
         }
 
         .backup-modal {
             padding: 16px;
-            max-height: calc(100dvh - 24px);
+            height: calc(100dvh - 24px);
+        }
+    }
+}
+
+/* In the buttons' own layer: from `layout` these would lose to .btn-action-pill */
+@layer components {
+    /* Away from the download and restore button, so it is not pressed by habit */
+    .backup-footer .backup-reset-btn {
+        margin-right: auto;
+        color: var(--accent-red);
+    }
+
+    @media (min-width: 769px) {
+        .backup-footer .backup-preview-btn {
+            display: none;
         }
     }
 }

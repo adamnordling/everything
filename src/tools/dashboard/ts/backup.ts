@@ -160,6 +160,29 @@ function keepExisting(key: string, incoming: string): string {
     );
 }
 
+/** Removes everything the site has saved in this browser: settings, data and cached downloads. */
+async function resetSite(): Promise<void> {
+    const wipe = (): void => {
+        try {
+            Object.keys(localStorage)
+                .filter(key => key.startsWith('everything:'))
+                .forEach(removeKey);
+        } catch {
+            // Storage blocked: nothing was saved
+        }
+    };
+    try {
+        const names = await caches.keys();
+        await Promise.all(names.filter(name => name.startsWith('everything')).map(name => caches.delete(name)));
+    } catch {
+        // No cache storage here, so nothing is cached
+    }
+    wipe();
+    // Some tools save as the page closes; added last, this runs after them
+    window.addEventListener('pagehide', wipe);
+    window.location.reload();
+}
+
 export function initBackup(): void {
     const modal = document.getElementById('modal-backup');
     const list = document.getElementById('backup-group-list');
@@ -423,6 +446,13 @@ export function initBackup(): void {
             return;
         }
         loadText(text, 'Pasted JSON');
+    });
+
+    document.getElementById('btn-backup-reset')?.addEventListener('click', () => {
+        const sure = window.confirm(
+            'Reset everything to default?\n\nThis deletes your tasks, routines, CV, saved jobs, scores and all settings from this browser. It cannot be undone, so export a backup first to keep any of it.'
+        );
+        if (sure) void resetSite();
     });
 
     confirmBtn.addEventListener('click', () => {
