@@ -59,6 +59,12 @@ async function getJson<T>(url: string): Promise<T> {
 /** Feed content is written by strangers: parse it inertly and keep only the text. */
 function htmlToText(html: string): string {
     const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('a[href]').forEach(link => {
+        const href = link.getAttribute('href') ?? '';
+        if (!/^https?:\/\//i.test(href)) return;
+        const label = link.textContent?.trim() ?? '';
+        link.textContent = !label || /^https?:\/\//i.test(label) ? href : `${label} (${href})`;
+    });
     doc.querySelectorAll('p, pre, br, li, blockquote').forEach(node => {
         node.before('\n\n');
     });

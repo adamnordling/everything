@@ -85,6 +85,24 @@ function externalLink(href: string, className: string, text: string): HTMLAnchor
     return link;
 }
 
+/** Plain feed text with its web addresses made into links; everything else stays text. */
+function linkedText(className: string, text: string): HTMLParagraphElement {
+    const body = el('p', className);
+    text.split(/(https?:\/\/[^\s<>"'`]+)/i).forEach((part, index) => {
+        if (index % 2 === 0) {
+            body.append(part);
+            return;
+        }
+        // Punctuation after an address belongs to the sentence; a bracket only if the address did not open it
+        let url = part.replace(/[.,;:!?\]}*_]+$/, '');
+        while (url.endsWith(')') && url.split(')').length > url.split('(').length) {
+            url = url.slice(0, -1).replace(/[.,;:!?]+$/, '');
+        }
+        body.append(externalLink(url, 'news-inline-link', url), part.slice(url.length));
+    });
+    return body;
+}
+
 /** Reddit-style: clicking a comment folds it together with all of its replies. */
 function renderComment(sourceId: string, comment: Comment, depth = 0): HTMLDetailsElement {
     const node = el('details', 'news-comment');
@@ -101,8 +119,9 @@ function renderComment(sourceId: string, comment: Comment, depth = 0): HTMLDetai
     node.append(head);
 
     if (comment.text) {
-        const body = el('p', 'news-text', comment.text);
-        body.addEventListener('click', () => {
+        const body = linkedText('news-text', comment.text);
+        body.addEventListener('click', event => {
+            if (event.target instanceof Element && event.target.closest('a')) return;
             // Selecting text to copy it must not fold the comment
             if (window.getSelection()?.toString()) return;
             node.open = false;
@@ -121,7 +140,7 @@ function renderComment(sourceId: string, comment: Comment, depth = 0): HTMLDetai
 
 function renderThread(sourceId: string, thread: Thread, atLeast: number): HTMLElement[] {
     const nodes: HTMLElement[] = [];
-    if (thread.text) nodes.push(el('p', 'news-text', thread.text));
+    if (thread.text) nodes.push(linkedText('news-text', thread.text));
 
     if (thread.comments.length === 0) {
         nodes.push(el('p', 'news-note', 'No comments yet.'));

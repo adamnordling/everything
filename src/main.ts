@@ -4,6 +4,7 @@ import { initOverlayFocus } from './core/focus';
 import { initTheme } from './core/theme';
 import { initAmbientBackground } from './core/ambientBg';
 import { initDashboard } from './tools/dashboard/ts/index';
+import { initTooltips } from './tools/dashboard/ts/tooltips';
 
 // Before anything is drawn, so that a saved light mode does not start out dark
 initTheme();
@@ -12,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. Core routing and initial UI
     initRouter();
     initOverlayFocus();
+    initTooltips(document.body);
     initDashboard();
 
     // The sidebar's export and import open the same dialog as the footer's buttons

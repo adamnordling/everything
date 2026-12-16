@@ -8,7 +8,6 @@ import { initWeather } from './weather';
 import { initTasks } from './tasks';
 import { initWater } from './water';
 import { initNews } from './news';
-import { initTooltips } from './tooltips';
 import { initInlineSpeedtest } from './speedtest';
 import { initDashboardLayout } from './layoutSettings';
 
@@ -47,8 +46,6 @@ function whenFirstShown(task: () => void): void {
 }
 
 export function initDashboard(): void {
-    const view = document.getElementById('view-dashboard');
-    if (view) initTooltips(view);
     const initUnitConverter = initClockAndConverter();
 
     let calendar: ReturnType<typeof initCalendar> | null = null;

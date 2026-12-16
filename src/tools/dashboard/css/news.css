@@ -216,6 +216,12 @@
         cursor: pointer;
     }
 
+    .news-inline-link {
+        color: var(--accent-sky);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
     .news-replies {
         margin-left: 4px;
         padding-left: 9px;

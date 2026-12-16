@@ -1,4 +1,4 @@
-// Hover cards in the same style as the IP and DNS ones, for anything on the dashboard with a title.
+// Hover cards in the same style as the IP and DNS ones, for anything on the page with a title.
 
 export function initTooltips(root: HTMLElement): void {
     const tip = document.createElement('div');
@@ -15,12 +15,21 @@ export function initTooltips(root: HTMLElement): void {
     };
 
     const show = (target: EventTarget | null): void => {
-        const node = target instanceof Element ? target.closest<HTMLElement>('[title], [data-tip]') : null;
+        // An iframe's title is its name; the job tracker draws its own card for a job's steps
+        const node =
+            target instanceof Element
+                ? target.closest<HTMLElement>('[title]:not(iframe), [data-tip]:not(.jt-path)')
+                : null;
         if (node === owner) return;
         hide();
-        if (!node || !root.contains(node)) return;
+        // A dialog is drawn above everything on the page, so it keeps the browser's own tooltip
+        if (!node || !root.contains(node) || node.closest('dialog')) return;
         // Moved off `title` so the browser's own tooltip does not appear as well; scripts may set it again
         if (node.title) {
+            // An icon button may have no other name than its title
+            if (!node.textContent?.trim() && !node.hasAttribute('aria-label')) {
+                node.setAttribute('aria-label', node.title);
+            }
             node.dataset['tip'] = node.title;
             node.removeAttribute('title');
         }
@@ -28,6 +37,8 @@ export function initTooltips(root: HTMLElement): void {
         node.setAttribute('aria-describedby', tip.id);
         tip.textContent = node.dataset['tip'] ?? '';
 
+        // Measured from the left edge: further right, the card would wrap to fit the space left
+        tip.style.left = '0px';
         const box = node.getBoundingClientRect();
         const left = Math.max(
             8,
