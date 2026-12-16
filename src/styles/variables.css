@@ -95,20 +95,6 @@
         --accent-brand: #2f4a73;
         --accent-brand-hover: #1c3253;
         --accent-brand-glow: rgb(47 74 115 / 20%);
-
-        --accent-indigo: #372eab;
-        --accent-periwinkle: #312c8f;
-        --accent-mint: #02503b;
-        --accent-emerald: #02503b;
-        --accent-amber: #633c00;
-        --accent-sky: #064a6e;
-        --accent-rose: #870f31;
-        --accent-red: #8a1616;
-        --accent-violet: #691aac;
-    }
-
-    :root[data-theme='light'] .text-accessible-green {
-        color: #02503b;
     }
 
     .text-accessible-green {
