@@ -76,6 +76,48 @@
         overflow: visible;
     }
 
+    .fs-deeper {
+        display: flex;
+        flex: 0 0 96px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        aspect-ratio: 2 / 5;
+        padding: 8px;
+        background: none;
+        border: 0;
+        color: var(--text-secondary);
+        font: 600 0.78rem var(--font-sans);
+        cursor: pointer;
+    }
+
+    .fs-deeper b {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--border-bold);
+        border-radius: 50%;
+        font-size: 1.1rem;
+        transition:
+            background-color 0.15s ease,
+            translate 0.15s ease;
+    }
+
+    .fs-deeper:hover:enabled {
+        color: var(--text-primary);
+    }
+
+    .fs-deeper:hover:enabled b {
+        background: rgb(var(--shade) / 0.52);
+        translate: 3px 0;
+    }
+
+    .fs-strip.is-grid .fs-deeper {
+        aspect-ratio: 2 / 3;
+    }
+
     .fs-card {
         display: flex;
         flex: 0 0 150px;

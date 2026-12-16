@@ -14,7 +14,8 @@ export interface Title {
 const API = 'https://v3-cinemeta.strem.io/catalog/';
 /** The catalogue answers 50 titles at a time. */
 const PAGE = 50;
-const POPULAR_PAGES = 4;
+/** How many of those are fetched at a time, and again for each "Load more". */
+const BATCH = 4;
 const NEW_FOR = 365 * 24 * 3600 * 1000;
 
 /** Keeps the entries of an answer that have an IMDb id and a name. */
@@ -62,22 +63,26 @@ async function fetchPages(paths: readonly string[]): Promise<Title[]> {
             return readTitles(await response.json());
         })
     );
+    // No titles from an answered page only means the list has ended
+    if (pages.every(page => page.status === 'rejected')) throw new Error('unreachable');
     const titles = pages.flatMap(page => (page.status === 'fulfilled' ? page.value : []));
-    if (!titles.length) throw new Error('empty');
     return [...new Map(titles.map(t => [t.id, t])).values()];
 }
 
-const skipped = (base: string, pages: number): string[] =>
-    Array.from({ length: pages }, (_, i) => `${base}${i ? `${base.includes('=') ? '&' : '/'}skip=${i * PAGE}` : ''}.json`);
+const paged = (base: string, batch: number): string[] =>
+    Array.from({ length: BATCH }, (_, i) => {
+        const skip = (batch * BATCH + i) * PAGE;
+        return `${base}${skip ? `${base.includes('=') ? '&' : '/'}skip=${skip}` : ''}.json`;
+    });
 
-export function fetchPopular(type: Type): Promise<Title[]> {
-    return fetchPages(skipped(`${type}/top`, POPULAR_PAGES));
+export function fetchPopular(type: Type, batch: number): Promise<Title[]> {
+    return fetchPages(paged(`${type}/top`, batch));
 }
 
-export function fetchRecent(type: Type): Promise<Title[]> {
+export function fetchRecent(type: Type, batch: number): Promise<Title[]> {
     const today = new Date();
     const year = today.getFullYear();
     // Early in a year, most of what is new still belongs to the one before
     const years = today.getMonth() < 3 ? [year, year - 1] : [year];
-    return fetchPages(years.flatMap(y => skipped(`${type}/year/genre=${y}`, 2)));
+    return fetchPages(years.flatMap(y => paged(`${type}/year/genre=${y}`, batch)));
 }

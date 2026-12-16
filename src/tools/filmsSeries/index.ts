@@ -6,16 +6,14 @@ import template from './filmsSeriesView.html?raw';
 
 const CACHE_KEY = 'everything:films-series:cache:';
 const FRESH_MS = 60 * 60 * 1000;
-/** A row holds this many; "Show all" lays out the rest. */
-const IN_ROW = 20;
 
 type Source = 'recent' | 'popular';
 
 const pending = new Map<string, Promise<Title[]>>();
 
 /** One fetch per list, kept for the tab: Popular and Top rated share theirs. */
-function titlesOf(source: Source, type: Type): Promise<Title[]> {
-    const key = `${CACHE_KEY}${source}:${type}`;
+function titlesOf(source: Source, type: Type, batch: number): Promise<Title[]> {
+    const key = `${CACHE_KEY}${source}:${type}:${batch}`;
     try {
         const cached = JSON.parse(sessionStorage.getItem(key) ?? 'null') as { at: number; titles: Title[] } | null;
         if (cached && Date.now() - cached.at < FRESH_MS) return Promise.resolve(cached.titles);
@@ -24,7 +22,7 @@ function titlesOf(source: Source, type: Type): Promise<Title[]> {
     }
     const waiting = pending.get(key);
     if (waiting) return waiting;
-    const fetching = (source === 'recent' ? fetchRecent(type) : fetchPopular(type))
+    const fetching = (source === 'recent' ? fetchRecent : fetchPopular)(type, batch)
         .then(titles => {
             try {
                 sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), titles }));
@@ -63,6 +61,15 @@ function card(title: Title): HTMLElement {
     return link;
 }
 
+function loadMore(): HTMLElement {
+    const button = el('button', 'fs-deeper');
+    button.type = 'button';
+    const arrow = el('b', undefined, '→');
+    arrow.setAttribute('aria-hidden', 'true');
+    button.append(arrow, el('span', undefined, 'Load more'));
+    return button;
+}
+
 export function initFilmsSeries(stage: HTMLElement): void {
     stage.innerHTML = template;
 
@@ -71,16 +78,22 @@ export function initFilmsSeries(stage: HTMLElement): void {
     const tabs = [...stage.querySelectorAll<HTMLButtonElement>('#fs-tabs > button')];
     const blocks = [...stage.querySelectorAll<HTMLElement>('section[data-type]')];
     let tab = 'new';
+    /** How many times each row has been asked for more. */
+    const depths = new Map<HTMLElement, number>();
 
     async function fill(block: HTMLElement): Promise<void> {
         const type: Type = block.dataset['type'] === 'series' ? 'series' : 'movie';
         const list = req('.fs-strip', block);
         const more = req<HTMLButtonElement>('.fs-more', block);
         const asked = tab;
+        const depth = depths.get(block) ?? 0;
         // New releases are also among the popular ones, which more often have a rating already
         const sources: Source[] = asked === 'new' ? ['recent', 'popular'] : ['popular'];
         const got: Title[] = [];
-        let waiting = sources.length;
+        const wanted = sources.flatMap(source => Array.from({ length: depth + 1 }, (_, batch) => ({ source, batch })));
+        let waiting = wanted.length;
+        /** Whether the last step found anything, so that there may be more after it. */
+        let goesOn = false;
 
         const draw = (): void => {
             const byId = new Map<string, Title>();
@@ -100,25 +113,31 @@ export function initFilmsSeries(stage: HTMLElement): void {
                 : got.length
                   ? 'Nothing matches these filters.'
                   : 'Could not be fetched. Try another tab and come back.';
-            list.replaceChildren(
-                ...(found.length ? (all ? found : found.slice(0, IN_ROW)).map(card) : [el('p', 'fs-note', none)])
-            );
+            list.replaceChildren(...(found.length ? found.map(card) : [el('p', 'fs-note', none)]));
+            // At the end of the row, so that it takes no height of its own
+            if (!waiting && goesOn) list.append(loadMore());
             more.hidden = !found.length;
             more.textContent = all ? 'Show less' : `Show all (${found.length})`;
         };
 
-        more.hidden = true;
-        list.replaceChildren(el('p', 'fs-note', 'Loading…'));
+        // What is already shown stays while more is on its way
+        if (!depth) {
+            more.hidden = true;
+            list.replaceChildren(el('p', 'fs-note', 'Loading…'));
+        }
         await Promise.all(
-            sources.map(async source => {
+            wanted.map(async ({ source, batch }) => {
                 try {
-                    got.push(...(await titlesOf(source, type)));
+                    const titles = await titlesOf(source, type, batch);
+                    got.push(...titles);
+                    if (batch === depth && titles.length) goesOn = true;
                 } catch {
-                    // The other list, if there is one, still shows
+                    // The other lists still show, and this one can be asked for again
+                    goesOn = true;
                 }
                 waiting--;
                 // Another tab may have been opened while this was on its way
-                if (asked === tab) draw();
+                if (asked === tab && (!depth || !waiting)) draw();
             })
         );
     }
@@ -126,6 +145,7 @@ export function initFilmsSeries(stage: HTMLElement): void {
     const render = (): void => {
         for (const block of blocks) {
             req('.fs-strip', block).scrollLeft = 0;
+            depths.delete(block);
             void fill(block);
         }
     };
@@ -134,6 +154,14 @@ export function initFilmsSeries(stage: HTMLElement): void {
         const list = req('.fs-strip', block);
         const more = req<HTMLButtonElement>('.fs-more', block);
         initStrip(list);
+        list.addEventListener('click', event => {
+            const button = (event.target as Element).closest<HTMLButtonElement>('.fs-deeper');
+            if (!button) return;
+            button.disabled = true;
+            req('span', button).textContent = 'Loading…';
+            depths.set(block, (depths.get(block) ?? 0) + 1);
+            void fill(block);
+        });
         more.addEventListener('click', () => {
             more.setAttribute('aria-expanded', String(list.classList.toggle('is-grid')));
             void fill(block);
@@ -154,7 +182,11 @@ export function initFilmsSeries(stage: HTMLElement): void {
         });
     }
 
-    for (const control of [genre, rating]) control.addEventListener('change', render);
+    for (const control of [genre, rating]) {
+        control.addEventListener('change', () => {
+            for (const block of blocks) void fill(block);
+        });
+    }
 
     render();
 }
