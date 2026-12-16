@@ -1,12 +1,13 @@
 import { el, req } from '../../core/dom';
 import { initStrip } from '../../core/scrollStrip';
+import { fetchDetails, type Details } from './details';
 import { fetchPopular, fetchRecent, newest, topRated, type Title, type Type } from './catalog';
 import { readSeen, recommend, writeSeen, type Seen } from './seen';
 import './filmsSeries.css';
 import template from './filmsSeriesView.html?raw';
 
 /** Kept between visits: films and series are not released by the hour. */
-const CACHE_KEY = 'everything:films-series:cache:v2:';
+const CACHE_KEY = 'everything:films-series:cache:v3:';
 const FRESH_MS = 12 * 60 * 60 * 1000;
 /** This many posters of a row are fetched at once, the rest as they come near. */
 const EAGER = 6;
@@ -135,12 +136,10 @@ export function initFilmsSeries(stage: HTMLElement): void {
     const rating = req<HTMLSelectElement>('#fs-rating', stage);
     const year = req<HTMLSelectElement>('#fs-year', stage);
     const hideSeen = req<HTMLSelectElement>('#fs-seen', stage);
-    const dialog = req<HTMLDialogElement>('#fs-dialog', stage);
-    const scores = req('#fs-scores', stage);
-    const unseen = req<HTMLButtonElement>('#fs-dialog-unseen', stage);
-    const saveStatus = req('#fs-dialog-status', stage);
+    const split = req('.fs-split', stage);
+    const panel = req('.fs-detail', stage);
     let seen: Seen[] = readSeen();
-    /** What the open dialog is about, and the row it was opened from. */
+    /** What the open panel is about, and the row it belongs to. */
     let picked: { title: Title; type: Type; block: HTMLElement } | undefined;
     /** Every title that has been on screen, to find the one a card stands for. */
     const known = new Map<string, Title>();
@@ -207,7 +206,11 @@ export function initFilmsSeries(stage: HTMLElement): void {
             for (const t of found) known.set(t.id, t);
             list.replaceChildren(
                 ...(found.length
-                    ? found.map((t, i) => card(t, i, mine.get(t.id)))
+                    ? found.map((t, i) => {
+                          const element = card(t, i, mine.get(t.id));
+                          if (picked?.block === block && picked.title.id === t.id) element.classList.add('is-picked');
+                          return element;
+                      })
                     : [el('p', 'fs-note', none)])
             );
             // At the end of the row, so that it takes no height of its own
@@ -242,31 +245,13 @@ export function initFilmsSeries(stage: HTMLElement): void {
         );
     }
 
-    function mark(): void {
-        const mine = seen.find(s => s.id === picked?.title.id)?.mine ?? 0;
-        scores.dataset['score'] = String(mine);
-        [...scores.children].forEach((button, i) => {
-            button.classList.toggle('is-filled', i < mine);
-            button.setAttribute('aria-pressed', String(i + 1 === mine));
-        });
-        unseen.hidden = !mine;
-    }
-
-    function showTitle(title: Title, block: HTMLElement): void {
-        const type: Type = block.dataset['type'] === 'series' ? 'series' : 'movie';
-        picked = { title, type, block };
-        req('#fs-dialog-name', stage).textContent = title.name;
-        req('#fs-dialog-about', stage).textContent = [
-            title.years,
-            title.rating === null ? '' : `IMDb ${title.rating.toFixed(1)}`,
-            title.genres.join(', ')
-        ]
-            .filter(Boolean)
-            .join(' · ');
-        req<HTMLAnchorElement>('#fs-dialog-imdb', stage).href = `https://www.imdb.com/title/${title.id}/`;
-        saveStatus.textContent = '';
-        mark();
-        dialog.showModal();
+    function closeDetail(): void {
+        if (!picked) return;
+        const { block } = picked;
+        picked = undefined;
+        split.classList.remove('is-open');
+        panel.inert = true;
+        block.querySelector('.fs-card.is-picked')?.classList.remove('is-picked');
     }
 
     /** Saves a rating, or with none takes the title off the seen list. */
@@ -277,39 +262,144 @@ export function initFilmsSeries(stage: HTMLElement): void {
         // Read again first, as another tab of the site may have added to it
         seen = readSeen().filter(s => s.id !== title.id);
         if (mine) seen.push({ ...title, type, mine, at: before?.at ?? Date.now() });
-        if (!writeSeen(seen)) {
-            saveStatus.textContent = 'This browser could not save it, so it lasts only until you leave.';
-            mark();
-        } else {
-            dialog.close();
-        }
+        const saved = writeSeen(seen);
+        // What has left the list it was opened from has nothing to stay open beside
+        if (!mine && tab === 'seen') closeDetail();
+        else mark(saved ? '' : 'This browser could not save it, so it lasts only until you leave.');
         await fill(block);
-        // The card that was tapped has been redrawn
-        if (!dialog.open)
-            block.querySelector<HTMLElement>(`[data-id="${title.id}"]`)?.focus({ preventScroll: true });
     }
 
-    for (let i = 1; i <= 5; i++) {
-        const button = el('button', undefined, String(i));
-        button.type = 'button';
-        button.setAttribute('aria-label', `${i} of 5`);
-        button.addEventListener('click', () => {
-            void rate(i);
+    /** Shows in the open panel what the reader has made of its title. */
+    function mark(status: string): void {
+        if (!picked) return;
+        const mine = seen.find(s => s.id === picked?.title.id)?.mine ?? 0;
+        const scores = req('.fs-scores', panel);
+        scores.dataset['score'] = String(mine);
+        [...scores.children].forEach((button, i) => {
+            button.classList.toggle('is-filled', i < mine);
+            button.setAttribute('aria-pressed', String(i + 1 === mine));
         });
-        scores.append(button);
+        req('.fs-unseen', panel).hidden = !mine;
+        req('[role="status"]', panel).textContent = status;
     }
-    unseen.addEventListener('click', () => {
-        void rate(0);
-    });
-    req('#fs-dialog-close', stage).addEventListener('click', () => {
-        dialog.close();
-    });
-    // A click on the dimmed page around it, which only the dialog itself receives
-    dialog.addEventListener('click', event => {
-        if (event.target === dialog) dialog.close();
-    });
+
+    function showDetails(into: HTMLElement, title: Title, details: Details): void {
+        const outside = (name: string, href: string): HTMLAnchorElement => {
+            const link = el('a', undefined, `${name} ↗`);
+            link.href = href;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            return link;
+        };
+        const links = el('p', 'fs-links');
+        links.append(
+            ...details.trailers.map((id, i) =>
+                outside(i ? `Trailer ${i + 1}` : 'Trailer', `https://www.youtube.com/watch?v=${id}`)
+            ),
+            outside('Where to watch', `https://www.justwatch.com/se/search?q=${encodeURIComponent(title.name)}`)
+        );
+        const list = el('dl');
+        for (const [name, value] of details.facts) list.append(el('dt', undefined, name), el('dd', undefined, value));
+        into.replaceChildren(links, list);
+    }
+
+    function showTitle(title: Title, block: HTMLElement): void {
+        closeDetail();
+        picked = { title, type: block.dataset['type'] === 'series' ? 'series' : 'movie', block };
+
+        const close = el('button', 'fs-close', '×');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Close');
+        close.addEventListener('click', closeDetail);
+
+        const about = [
+            title.years,
+            title.rating === null ? '' : `IMDb ${title.rating.toFixed(1)}`,
+            title.runtime,
+            title.genres.join(', ')
+        ];
+        const cast = title.people.filter(p => !title.directors.includes(p));
+
+        const scores = el('div', 'fs-scores');
+        scores.setAttribute('role', 'group');
+        scores.setAttribute('aria-label', 'Seen it? Rate it');
+        for (let i = 1; i <= 5; i++) {
+            const button = el('button', undefined, String(i));
+            button.type = 'button';
+            button.setAttribute('aria-label', `${i} of 5`);
+            button.addEventListener('click', () => {
+                void rate(i);
+            });
+            scores.append(button);
+        }
+        const unseen = el('button', 'fs-unseen', 'Not seen');
+        unseen.type = 'button';
+        unseen.addEventListener('click', () => {
+            void rate(0);
+        });
+
+        const link = el('a', undefined, 'Open on IMDb ↗');
+        link.href = `https://www.imdb.com/title/${title.id}/`;
+        link.target = '_blank';
+        link.rel = 'noopener';
+
+        const status = el('p', 'fs-note');
+        status.setAttribute('role', 'status');
+
+        const image = el('img', 'fs-backdrop');
+        image.src = `https://images.metahub.space/background/medium/${title.id}/img`;
+        image.alt = '';
+        image.addEventListener('error', () => {
+            image.remove();
+        });
+
+        // Until the rest arrives, what the list already said stands in for it
+        const more = el('div', 'fs-more-facts');
+        const facts: Details['facts'] = [
+            ['Director', title.directors.join(', ')],
+            ['Cast', cast.join(', ')]
+        ];
+        showDetails(more, title, { facts: facts.filter(([, value]) => value), trailers: [] });
+        void fetchDetails(picked.type, title.id)
+            .then(details => {
+                showDetails(more, title, details);
+            })
+            .catch(() => {
+                // The panel keeps what it has
+            });
+
+        const body = el('div', 'fs-detail-body');
+        body.append(
+            close,
+            image,
+            el('h3', undefined, title.name),
+            el('p', 'fs-note', about.filter(Boolean).join(' · ')),
+            el('p', 'fs-ask', 'Seen it? Rate it'),
+            scores,
+            status,
+            el('p', undefined, title.plot || 'No description yet.')
+        );
+        const actions = el('div', 'fs-actions');
+        actions.append(link, unseen);
+        body.append(more, actions);
+
+        panel.replaceChildren(body);
+        panel.setAttribute('aria-label', title.name);
+        panel.inert = false;
+        split.classList.add('is-open');
+        mark('');
+
+        const chosen = block.querySelector<HTMLElement>(`[data-id="${title.id}"]`);
+        chosen?.classList.add('is-picked');
+        // Once the row has narrowed, the card that was tapped should still be in it
+        window.setTimeout(() => {
+            if (picked?.title.id === title.id)
+                chosen?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+        }, 280);
+    }
 
     const render = (): void => {
+        closeDetail();
         for (const block of blocks) {
             const list = req('.fs-strip', block);
             list.replaceChildren();
@@ -327,7 +417,8 @@ export function initFilmsSeries(stage: HTMLElement): void {
             const chosen = (event.target as Element).closest<HTMLElement>('.fs-card');
             const title = known.get(chosen?.dataset['id'] ?? '');
             if (title) {
-                showTitle(title, block);
+                if (picked?.block === block && picked.title.id === title.id) closeDetail();
+                else showTitle(title, block);
                 return;
             }
             const button = (event.target as Element).closest<HTMLButtonElement>('.fs-deeper');
@@ -342,6 +433,13 @@ export function initFilmsSeries(stage: HTMLElement): void {
             void fill(block);
         });
     }
+
+    split.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !picked) return;
+        const { block, title } = picked;
+        closeDetail();
+        block.querySelector<HTMLElement>(`[data-id="${title.id}"]`)?.focus();
+    });
 
     for (const button of tabs) {
         button.addEventListener('click', () => {
@@ -362,6 +460,7 @@ export function initFilmsSeries(stage: HTMLElement): void {
 
     for (const control of [genre, rating, year, hideSeen]) {
         control.addEventListener('change', () => {
+            closeDetail();
             for (const block of blocks) void fill(block);
         });
     }

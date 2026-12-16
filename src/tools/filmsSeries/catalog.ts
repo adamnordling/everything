@@ -11,6 +11,9 @@ export interface Title {
     genres: string[];
     /** Directors and leading actors, which recommendations go by. */
     people: string[];
+    directors: string[];
+    plot: string;
+    runtime: string;
 }
 
 const API = 'https://v3-cinemeta.strem.io/catalog/';
@@ -44,7 +47,10 @@ export function readTitles(data: unknown): Title[] {
                 rating: rating > 0 ? rating : null,
                 released: Number.isNaN(released) ? null : released,
                 genres: strings(genres),
-                people: [...new Set(people)]
+                people: [...new Set(people)],
+                directors: strings(m?.['director']),
+                plot: typeof m?.['description'] === 'string' ? m['description'] : '',
+                runtime: typeof m?.['runtime'] === 'string' ? m['runtime'] : ''
             }
         ];
     });

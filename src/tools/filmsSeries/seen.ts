@@ -29,6 +29,9 @@ export function readSeen(list: readonly object[] = readList(SEEN_KEY)): Seen[] {
                 released: typeof s['released'] === 'number' ? s['released'] : null,
                 genres: strings(s['genres']),
                 people: strings(s['people']),
+                directors: strings(s['directors']),
+                plot: typeof s['plot'] === 'string' ? s['plot'] : '',
+                runtime: typeof s['runtime'] === 'string' ? s['runtime'] : '',
                 at: typeof s['at'] === 'number' ? s['at'] : 0
             }
         ];

@@ -9,7 +9,10 @@ const title = (id: string, genre: string, people: string[] = [], rating = 7): Ti
     rating,
     released: null,
     genres: [genre],
-    people
+    people,
+    directors: [],
+    plot: '',
+    runtime: ''
 });
 
 describe('seen and recommended', () => {

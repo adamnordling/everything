@@ -208,45 +208,140 @@
         border-color: var(--score);
     }
 
-    .fs-dialog {
-        width: min(340px, calc(100vw - 32px));
-        /* The reset takes away the margin that centres it */
-        margin: auto;
-        padding: 0;
-        background: var(--bg-pop);
-        border: 1px solid var(--border-bold);
-        border-radius: 12px;
-        color: var(--text-primary);
+    .fs-split {
+        display: flex;
+        min-width: 0;
     }
 
-    .fs-dialog::backdrop {
-        background: rgba(0, 0, 0, 0.6);
+    .fs-rows {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
     }
 
-    .fs-dialog-body {
+    /* As tall as the two rows together: what does not fit scrolls within */
+    .fs-detail {
+        position: relative;
+        flex: 0 0 auto;
+        width: 0;
+        visibility: hidden;
+        transition:
+            width 0.25s ease,
+            margin 0.25s ease,
+            visibility 0.25s;
+    }
+
+    .fs-split.is-open .fs-detail {
+        width: min(460px, 42%);
+        margin-left: 16px;
+        visibility: visible;
+    }
+
+    .fs-detail-body {
+        position: absolute;
+        inset: 0;
         display: flex;
         flex-direction: column;
         gap: 10px;
-        padding: 18px;
+        padding-left: 16px;
+        overflow-y: auto;
+        border-left: 1px solid var(--line-layout);
+        font-size: 0.82rem;
+        line-height: 1.5;
     }
 
-    .fs-dialog h2,
-    .fs-dialog p {
+    .fs-detail-body > * {
+        flex: none;
+    }
+
+    /* Beside a full grid it stays in view while the posters scroll past */
+    .fs-split:has(.is-grid) .fs-detail-body {
+        position: sticky;
+        top: 12px;
+        max-height: calc(100dvh - 24px);
+    }
+
+    .fs-backdrop {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+    .fs-more-facts {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .fs-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+    }
+
+    .fs-links a {
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .fs-detail dl {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 4px 12px;
         margin: 0;
     }
 
-    .fs-dialog h2 {
-        font-size: 1rem;
+    .fs-detail dt {
+        color: var(--text-muted);
+    }
+
+    .fs-detail dd {
+        margin: 0;
+    }
+
+    .fs-detail h3,
+    .fs-detail p {
+        margin: 0;
+    }
+
+    .fs-detail h3 {
+        padding-right: 36px;
+        font-size: 1.15rem;
+    }
+
+    /* On the picture, so dark in both themes */
+    .fs-close {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        z-index: 1;
+        width: 30px;
+        height: 30px;
+        background: rgba(0, 0, 0, 0.7);
+        border: 0;
+        border-radius: 50%;
+        color: #ffffff;
+        font-size: 1.2rem;
+        cursor: pointer;
+    }
+
+    .fs-card.is-picked .fs-poster {
+        border: 2px solid var(--text-primary);
     }
 
     .fs-scores {
         display: flex;
-        justify-content: space-between;
+        gap: 8px;
     }
 
     .fs-scores button {
-        width: 44px;
-        height: 44px;
+        flex: none;
+        width: 34px;
+        height: 34px;
         background: none;
         border: 2px solid var(--border-bold);
         border-radius: 50%;
@@ -265,22 +360,21 @@
         color: #000000;
     }
 
-    .fs-dialog-actions {
+    .fs-actions {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        justify-content: flex-end;
-        gap: 16px;
-        font-size: 0.8rem;
+        justify-content: space-between;
+        gap: 12px;
     }
 
-    .fs-dialog-actions a {
-        margin-right: auto;
+    .fs-actions a {
         color: var(--text-primary);
+        font-weight: 600;
     }
 
-    .fs-dialog-actions button {
-        padding: 6px 0;
+    .fs-unseen {
+        padding: 4px 0;
         background: none;
         border: 0;
         color: var(--text-secondary);
@@ -361,6 +455,36 @@
 
         .fs-deeper {
             flex-basis: 72px;
+        }
+
+        /* No room beside the posters on a phone: the panel comes up from the bottom instead */
+        .fs-detail {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 200;
+            height: 82dvh;
+            background: var(--bg-pop);
+            border-top: 1px solid var(--border-bold);
+            translate: 0 100%;
+            transition:
+                translate 0.25s ease,
+                visibility 0.25s;
+        }
+
+        .fs-split.is-open .fs-detail {
+            width: auto;
+            margin: 0;
+            translate: 0;
+        }
+
+        .fs-split .fs-detail .fs-detail-body {
+            position: absolute;
+            top: 0;
+            max-height: none;
+            padding: 12px 16px 24px;
+            border-left: 0;
         }
     }
 }
