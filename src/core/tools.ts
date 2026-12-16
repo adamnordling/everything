@@ -344,6 +344,18 @@ export const TOOLS = [
         icon: '<path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7z"></path><path d="m8.5 8.5 7 7"></path>'
     },
     {
+        id: 'pc-builder',
+        name: 'PC Builder',
+        group: 'Setup & optimization',
+        keywords:
+            'computer build parts gaming cpu gpu motherboard ram ssd power supply case compatibility price sek bygga dator',
+        summary:
+            'Pick parts for a new computer and see it drawn as you go. It checks that they fit, shows what is missing, estimates the power draw and adds up the price in SEK.',
+        feature: 'PC part picker with compatibility checks and prices in SEK',
+        style: 'round',
+        icon: '<rect x="5" y="2" width="14" height="20" rx="2"></rect><circle cx="12" cy="15" r="3"></circle><line x1="9" y1="6" x2="15" y2="6"></line><line x1="9" y1="9" x2="15" y2="9"></line>'
+    },
+    {
         id: 'linux-optimization',
         name: 'Linux Optimization',
         group: 'Setup & optimization',
