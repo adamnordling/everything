@@ -119,7 +119,7 @@ Byggt ett ramverk som utvärderar fem urvalsstrategier för geospatial dataaugme
 
 Everything | TypeScript, Vite, WebAssembly, Web APIs
 2026
-Byggt och driftsatt en webbsvit med över 25 verktyg som körs helt i webbläsaren, skriven i strikt TypeScript utan ramverk. Löst bild- och PDF-konvertering lokalt med WebAssembly, så att filerna aldrig lämnar datorn. Delat upp koden så att varje verktyg laddas först när det används.
+Byggt och driftsatt en webbsvit med över 25 verktyg som körs helt i webbläsaren, skriven i strikt TypeScript utan ramverk. Löst bildkonvertering och storleksändring lokalt med WebAssembly, så att filerna aldrig lämnar datorn. Delat upp koden så att varje verktyg laddas först när det används.
 
 System för rörelseanalys | Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum
 2024

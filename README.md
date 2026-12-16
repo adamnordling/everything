@@ -28,7 +28,7 @@ No account, no ads, no tracking.
 | **Developer** | Coding Agent Setup · Project Scaffolder · Comment Remover · Coding Flashcards |
 | **Entertainment** | Sports & Esports · Song Finder · Dice & Random Picker |
 | **Everyday tools** | Timer & Stopwatch · Unit Converter · QR Code Generator |
-| **Files & media** | File Viewer · Image & PDF Converter · Text Tools · yt-dlp Command Builder |
+| **Files & media** | File Viewer · Image Resizer & Converter · Text Tools · yt-dlp Command Builder |
 | **Health & mind** | Brain Training · Workout Planner · Supplement Stack |
 | **PC & devices** | PC Builder · Guides for Windows, Linux, apps, phones and TVs |
 | **Security & network** | Password & Token Generator · Hash Calculator · DNS Lookup · Subnet Calculator |

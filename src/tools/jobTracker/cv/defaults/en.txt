@@ -119,7 +119,7 @@ Built a framework evaluating five trajectory selection strategies for geospatial
 
 Everything | TypeScript, Vite, WebAssembly, Web APIs
 2026
-Built and deployed a web suite of more than 25 tools that run entirely in the browser, written in strict TypeScript without a framework. Converted images and PDFs on the device with WebAssembly, so files never leave the computer. Split the code so that each tool loads only when it is used.
+Built and deployed a web suite of more than 25 tools that run entirely in the browser, written in strict TypeScript without a framework. Resized and converted images on the device with WebAssembly, so files never leave the computer. Split the code so that each tool loads only when it is used.
 
 Movement Analysis System | Angular, Flask, TensorFlow.js, Git, GitLab CI/CD, Scrum
 2024

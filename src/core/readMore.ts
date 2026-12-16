@@ -37,7 +37,6 @@ const RULES: Rule[] = [
     { box: '.fv-pane-body' },
     { box: '.fg-files', items: 'li', show: 4 },
     { box: '.hc-csp-entries', items: '.hc-csp-entry', show: 3 },
-    { box: '.ip-batch-queue', items: '.ip-batch-row', show: 4 },
     { box: '.po-models', items: '.po-model', show: 5 },
     { box: '.file-list-stream', items: ':scope > *', show: 6 },
     { box: '.sc-table-wrap', items: 'tr', show: 8 },

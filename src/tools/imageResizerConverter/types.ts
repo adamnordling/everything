@@ -1,6 +1,6 @@
-export type OutputFormat = 'webp' | 'avif' | 'jpeg' | 'png' | 'jxl' | 'ico' | 'svg' | 'pdf';
+export type OutputFormat = 'webp' | 'avif' | 'jpeg' | 'png' | 'jxl' | 'ico' | 'svg';
 export type ResizeMethod = 'lanczos3' | 'mitchell' | 'catrom' | 'triangle' | 'hqx';
-export type SourceKind = 'raster' | 'svg' | 'jxl' | 'pdf';
+export type SourceKind = 'raster' | 'svg' | 'jxl';
 
 export interface MediaConversionSettings {
     format: OutputFormat;
@@ -30,7 +30,7 @@ export interface MediaConversionSettings {
 
     // AVIF
     avifSpeed: number; // 0 (best/slowest) .. 10 (fastest)
-    avifSubsample: 0 | 1 | 2; // 0 = 4:2:0, 1 = 4:2:2, 2 = 4:4:4
+    avifSubsample: 1 | 2 | 3; // libavif's numbers: 1 = 4:2:0, 2 = 4:2:2, 3 = 4:4:4 (0 is greyscale)
     avifAlphaQuality: number; // 1..100
     avifSharpYuv: boolean;
 
@@ -53,10 +53,6 @@ export interface MediaConversionSettings {
     svgTraceColors: number; // 2..32
     svgTraceDetail: number; // 0.1..5 (lower = sharper)
     svgTraceBlur: number; // 0..5
-
-    // PDF
-    pdfDpi: number; // 72 | 150 | 300
-    pdfPageFormat: 'webp' | 'png' | 'jpeg';
 }
 
 export interface BatchItem {
@@ -67,7 +63,6 @@ export interface BatchItem {
     originalSize: number;
     width: number;
     height: number;
-    pageCount?: number;
     previewUrl: string;
     customSettings: MediaConversionSettings | null; // null = inherit global settings
     status: 'idle' | 'processing' | 'done' | 'error';
@@ -76,7 +71,6 @@ export interface BatchItem {
     outputUrl?: string;
     outputFilename?: string;
     outputSize?: number;
-    extraOutputs?: Array<{ name: string; blob: Blob }> | undefined; // e.g. multi-page PDF exports
 }
 
 export function createDefaultSettings(): MediaConversionSettings {
@@ -100,7 +94,7 @@ export function createDefaultSettings(): MediaConversionSettings {
         webpAlphaQuality: 90,
         webpSharpYuv: true,
         avifSpeed: 4,
-        avifSubsample: 0,
+        avifSubsample: 1,
         avifAlphaQuality: 85,
         avifSharpYuv: true,
         jxlLossless: false,
@@ -114,8 +108,13 @@ export function createDefaultSettings(): MediaConversionSettings {
         svgOptimizeMultipass: true,
         svgTraceColors: 8,
         svgTraceDetail: 1,
-        svgTraceBlur: 0,
-        pdfDpi: 150,
-        pdfPageFormat: 'png'
+        svgTraceBlur: 0
     };
 }
+
+/** Whether the quality slider changes anything for these settings. */
+export const usesQuality = (s: MediaConversionSettings): boolean =>
+    s.format === 'jpeg' ||
+    s.format === 'avif' ||
+    (s.format === 'webp' && !s.webpLossless) ||
+    (s.format === 'jxl' && !s.jxlLossless);

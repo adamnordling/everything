@@ -1,12 +1,6 @@
 import type { WorkerEncodeRequest, WorkerEncodeResponse } from './engines/imageWorker';
-import {
-    buildPdfFromImageBlobs,
-    getPdfPageCount,
-    optimizeSvgText,
-    renderPdfPagesToImages,
-    traceImageDataToSvg
-} from './engines/vectorPdfEngine';
-import { sanitizeFilename, validateFileBasic, validateMagicBytes } from './security';
+import { optimizeSvgText, traceImageDataToSvg } from './engines/vectorEngine';
+import { sanitizeFilename, unsupportedMessage, validateFileBasic, validateMagicBytes } from './security';
 import type { BatchItem, MediaConversionSettings, OutputFormat, SourceKind } from './types';
 import { sanitizeSvg, validatePixelBounds } from '../../core/imageFile';
 
@@ -19,7 +13,6 @@ function replaceExt(filename: string, newExt: string): string {
 
 function detectSourceKind(file: File): SourceKind {
     const name = file.name.toLowerCase();
-    if (file.type === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
     if (file.type === 'image/svg+xml' || name.endsWith('.svg')) return 'svg';
     if (file.type === 'image/jxl' || name.endsWith('.jxl')) return 'jxl';
     return 'raster';
@@ -141,24 +134,6 @@ export async function inspectIncomingFile(file: File): Promise<BatchItem> {
     const sourceKind = detectSourceKind(file);
     const id = `item-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-    if (sourceKind === 'pdf') {
-        const buf = await file.arrayBuffer();
-        const pageCount = await getPdfPageCount(buf);
-        return {
-            id,
-            file,
-            name: safeName,
-            sourceKind,
-            originalSize: file.size,
-            width: 0,
-            height: 0,
-            pageCount,
-            previewUrl: '',
-            customSettings: null,
-            status: 'idle'
-        };
-    }
-
     if (sourceKind === 'jxl') {
         const buf = await file.arrayBuffer();
         const res = await runWorkerJob({ action: 'decode-jxl', rawFileBuffer: buf }, [buf]);
@@ -205,7 +180,7 @@ export async function inspectIncomingFile(file: File): Promise<BatchItem> {
             };
             img.onerror = (): void => {
                 URL.revokeObjectURL(previewUrl);
-                reject(new Error(`Invalid SVG: ${safeName}`));
+                reject(new Error(unsupportedMessage(safeName)));
             };
             img.src = previewUrl;
         });
@@ -232,7 +207,7 @@ export async function inspectIncomingFile(file: File): Promise<BatchItem> {
         };
         img.onerror = (): void => {
             URL.revokeObjectURL(previewUrl);
-            reject(new Error(`Unsupported or corrupted image: ${safeName}`));
+            reject(new Error(unsupportedMessage(safeName)));
         };
         img.src = previewUrl;
     });
@@ -255,39 +230,9 @@ export async function inspectIncomingFile(file: File): Promise<BatchItem> {
 export async function convertItem(
     item: BatchItem,
     settings: MediaConversionSettings
-): Promise<{ blob: Blob; filename: string; extraOutputs?: Array<{ name: string; blob: Blob }> }> {
+): Promise<{ blob: Blob; filename: string }> {
     if (settings.resizeEnabled) {
         validatePixelBounds(settings.width || 1, settings.height || 1);
-    }
-
-    if (item.sourceKind === 'pdf') {
-        const buf = await item.file.arrayBuffer();
-        const pages = await renderPdfPagesToImages(buf, settings.pdfDpi, settings.pdfPageFormat, settings.quality);
-        if (pages.length === 0) throw new Error('PDF contains no pages');
-
-        const ext = settings.pdfPageFormat === 'jpeg' ? 'jpg' : settings.pdfPageFormat;
-        if (pages.length === 1) {
-            return {
-                blob: (pages[0] as (typeof pages)[number]).blob,
-                filename: replaceExt(item.name, ext)
-            };
-        }
-
-        const { default: JSZip } = await import('jszip');
-        const zip = new JSZip();
-        const base = sanitizeFilename(item.name.replace(/\.pdf$/i, ''));
-        const extras: Array<{ name: string; blob: Blob }> = [];
-        pages.forEach(p => {
-            const name = `${base}-page-${String(p.pageNum).padStart(2, '0')}.${ext}`;
-            zip.file(name, p.blob);
-            extras.push({ name, blob: p.blob });
-        });
-        const zipBlob = await zip.generateAsync({ type: 'blob' });
-        return {
-            blob: zipBlob,
-            filename: `${base}-pages.zip`,
-            extraOutputs: extras
-        };
     }
 
     if (item.sourceKind === 'svg' && settings.format === 'svg') {
@@ -305,48 +250,6 @@ export async function convertItem(
         return {
             blob: new Blob([svgOut], { type: 'image/svg+xml;charset=utf-8' }),
             filename: replaceExt(item.name, 'svg')
-        };
-    }
-
-    if (settings.format === 'pdf') {
-        const imgData = await decodeSourceToImageData(
-            item,
-            settings.resizeEnabled ? settings.width : undefined,
-            settings.resizeEnabled ? settings.height : undefined
-        );
-        const rgbaCopy = imgData.data.buffer.slice(
-            imgData.data.byteOffset,
-            imgData.data.byteOffset + imgData.data.byteLength
-        );
-        const pngSettings: MediaConversionSettings = {
-            ...settings,
-            format: 'png',
-            resizeEnabled: settings.resizeEnabled && item.sourceKind !== 'svg',
-            pngQuantize: false,
-            pngOxipngLevel: 2
-        };
-        const workerRes = await runWorkerJob(
-            {
-                action: 'encode',
-                rgbaBuffer: rgbaCopy,
-                sourceWidth: imgData.width,
-                sourceHeight: imgData.height,
-                settings: pngSettings
-            },
-            [rgbaCopy]
-        );
-        if (!workerRes.outputBuffer) throw new Error('PNG intermediate encode failed');
-        const pdfBytes = await buildPdfFromImageBlobs([
-            {
-                bytes: workerRes.outputBuffer,
-                type: 'png',
-                width: workerRes.width ?? imgData.width,
-                height: workerRes.height ?? imgData.height
-            }
-        ]);
-        return {
-            blob: new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' }),
-            filename: replaceExt(item.name, 'pdf')
         };
     }
 
@@ -383,8 +286,7 @@ export async function convertItem(
         png: 'png',
         jxl: 'jxl',
         ico: 'ico',
-        svg: 'svg',
-        pdf: 'pdf'
+        svg: 'svg'
     };
 
     return {

@@ -4,25 +4,72 @@
         font-family: var(--font-sans);
     }
 
-    .ip-view-pane {
+    .ip-root {
         display: flex;
         flex-direction: column;
-        gap: 24px;
+        gap: 12px;
     }
 
-    /* WORKBENCHES */
-    .ip-single-workbench,
-    .ip-batch-workbench {
+    .ip-root .is-hidden {
+        display: none;
+    }
+
+    .ip-root .drop-zone.is-compact {
+        flex: none;
+        min-height: 0;
+        padding: 10px 14px;
+    }
+
+    .ip-root .drop-zone.is-compact > :is(span, button) {
+        display: none;
+    }
+
+    .ip-workbench {
         display: grid;
-        grid-template-columns: minmax(0, 1.55fr) minmax(300px, 370px);
-        gap: 24px 32px;
-        align-items: start;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+        gap: 16px 24px;
+    }
+
+    /* One screen: the preview takes what the rest leaves, and only long settings scroll */
+    @media (min-width: 1051px) {
+        .ip-workbench {
+            grid-template-rows: minmax(0, 1fr);
+            height: max(420px, calc(100dvh - var(--ip-top, 220px) - 56px));
+        }
+
+        .ip-workbench > * {
+            min-height: 0;
+        }
+
+        .ip-workbench > .ip-settings-card {
+            padding-top: 0;
+            border-top: 0;
+        }
+
+        .ip-settings-mount {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .ip-batch-preview {
+            flex: 1;
+            min-height: 0;
+        }
+
+        .ip-batch-preview .ip-compare-box {
+            flex: 1;
+            min-height: 160px;
+        }
     }
 
     @media (max-width: 1050px) {
-        .ip-single-workbench,
-        .ip-batch-workbench {
-            grid-template-columns: 1fr;
+        .ip-workbench {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ip-workbench.has-several .ip-compare-box {
+            height: clamp(220px, 38vh, 380px);
         }
     }
 
@@ -67,7 +114,8 @@
     .ip-compare-box {
         position: relative;
         width: 100%;
-        height: clamp(320px, 54vh, 620px);
+        height: clamp(260px, 46vh, 460px);
+        container-type: size;
         border-radius: 6px;
         border: 1px solid rgb(var(--ink) / 0.14);
         overflow: hidden;
@@ -112,7 +160,7 @@
     .ip-compare-img {
         display: block;
         max-width: 100%;
-        max-height: clamp(300px, 52vh, 600px);
+        max-height: 100cqh;
         object-fit: contain;
         pointer-events: none;
     }
@@ -308,14 +356,10 @@
 
     .ip-export-footer {
         display: flex;
+        flex-direction: column;
         gap: 8px;
-        justify-content: space-between;
         padding-top: 10px;
         border-top: 1px solid var(--line-layout);
-    }
-
-    .ip-export-footer .btn-action-primary {
-        flex: 1;
     }
 
     /* BATCH QUEUE */
@@ -348,37 +392,73 @@
         transition: width 0.2s ease;
     }
 
-    .ip-batch-queue {
+    .ip-batch-title {
+        display: flex;
+        flex: 1;
+        align-items: baseline;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .ip-batch-preview-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.82rem;
+    }
+
+    .ip-batch-preview {
         display: flex;
         flex-direction: column;
-        max-height: 560px;
-        overflow-y: auto;
+        gap: 8px;
+    }
+
+    /* The files side by side; core/scrollStrip.ts fades the ends and adds mouse drag and wheel */
+    .ip-batch-queue {
+        display: flex;
+        flex: none;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 3px;
     }
 
     .ip-batch-row {
-        display: grid;
-        grid-template-columns: 46px minmax(0, 1fr) auto;
-        gap: 12px;
+        display: flex;
+        flex: 0 0 190px;
         align-items: center;
-        background: transparent;
-        border: none;
-        border-bottom: 1px solid rgb(var(--ink) / 0.08);
-        border-radius: 0;
-        padding: 9px 4px;
+        gap: 2px;
+        padding: 6px;
+        border: 1px solid rgb(var(--ink) / 0.12);
+        border-radius: 7px;
     }
 
-    .ip-batch-row:last-child {
-        border-bottom: none;
+    .ip-batch-row.is-viewed {
+        border-color: var(--text-primary);
+        background: rgb(var(--ink) / 0.08);
     }
 
     .ip-batch-row.is-custom {
-        border-left: 2px solid var(--accent-amber);
-        padding-left: 10px;
+        border-left: 3px solid var(--accent-amber);
+    }
+
+    .ip-batch-view {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
     }
 
     .ip-batch-thumb {
-        width: 46px;
-        height: 46px;
+        flex: none;
+        width: 42px;
+        height: 42px;
         border-radius: 5px;
         object-fit: cover;
         background: #0d1322;
@@ -399,47 +479,61 @@
         min-width: 0;
     }
 
-    .ip-batch-name {
-        font-family: var(--font-sans);
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: var(--text-primary);
-        white-space: nowrap;
+    .ip-batch-name,
+    .ip-batch-sub {
         overflow: hidden;
         text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .ip-batch-name {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-primary);
     }
 
     .ip-batch-sub {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
         font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 
-    .ip-batch-row-actions {
+    .ip-batch-row.is-error .ip-batch-sub {
+        color: var(--accent-rose);
+    }
+
+    .ip-check-row {
         display: flex;
         align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
+        gap: 8px;
     }
 
-    .ip-override-dialog {
-        max-width: 440px;
+    .ip-tip {
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 18px;
+        height: 18px;
+        margin-right: auto;
+        border: 1px solid var(--border-bold);
+        border-radius: 50%;
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        cursor: help;
     }
 
-    @media (min-width: 1051px) {
-        .ip-single-workbench > .ip-settings-card,
-        .ip-batch-workbench > .ip-settings-card {
-            padding-top: 0;
-            border-top: 0;
-        }
+    .ip-advanced summary {
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .ip-advanced[open] summary {
+        margin-bottom: 4px;
     }
 
     @media (max-width: 599px) {
-        .ip-preview-toolbar,
-        .ip-export-footer {
+        .ip-preview-toolbar {
             flex-direction: column;
             align-items: stretch;
         }
@@ -448,24 +542,5 @@
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
         }
-
-        .ip-batch-actions {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            width: 100%;
-        }
-
-        .ip-batch-row {
-            grid-template-columns: 46px minmax(0, 1fr);
-        }
-
-        .ip-batch-row-actions {
-            grid-column: 1 / -1;
-            justify-content: flex-end;
-        }
-    }
-
-    .ip-single-workbench > .file-bar {
-        grid-column: 1 / -1;
     }
 }

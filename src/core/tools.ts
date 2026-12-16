@@ -236,13 +236,13 @@ export const TOOLS = [
         icon: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><polyline points="14 3 14 8 19 8"></polyline><circle cx="11.5" cy="14" r="2.5"></circle><line x1="13.5" y1="16" x2="16" y2="18.5"></line>'
     },
     {
-        id: 'image-pdf-converter',
-        name: 'Image & PDF Converter',
+        id: 'image-resizer-converter',
+        name: 'Image Resizer & Converter',
         group: 'Files & media',
-        keywords: 'convert compress pdf webp avif png jpg media converter',
+        keywords: 'image resizer converter compressor resize compress convert photo webp avif png jpg jpeg svg ico',
         summary:
-            'Convert and compress PNG, JPG, WebP, AVIF, JPEG XL, SVG, ICO and PDF files with WebAssembly. Compare before and after, or process a whole batch and download it as a ZIP or a single PDF.',
-        feature: 'WebP, AVIF, JPEG XL, MozJPEG, PNG (OxiPNG), ICO, SVG and PDF conversion via WebAssembly',
+            'Resize, compress and convert PNG, JPG, WebP, AVIF, JPEG XL, SVG and ICO images with WebAssembly. Compare before and after, or process a whole batch and download it as a ZIP.',
+        feature: 'WebP, AVIF, JPEG XL, MozJPEG, PNG (OxiPNG), ICO and SVG resizing and conversion via WebAssembly',
         icon: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline>'
     },
     {

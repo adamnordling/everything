@@ -116,7 +116,8 @@ workerScope.addEventListener('message', (event: MessageEvent<WorkerEncodeRequest
             const settings = req.settings;
             const rawPixels = new Uint8ClampedArray(req.rgbaBuffer);
             let workingData = new ImageData(rawPixels, req.sourceWidth, req.sourceHeight);
-            workingData = await maybeResize(workingData, settings);
+            // Icons have their own sizes, and a resize left over from another format would distort them
+            if (settings.format !== 'ico') workingData = await maybeResize(workingData, settings);
 
             let outBuf: ArrayBuffer;
             let mimeType: string;
@@ -130,7 +131,8 @@ workerScope.addEventListener('message', (event: MessageEvent<WorkerEncodeRequest
                         progressive: settings.jpegProgressive,
                         optimize_coding: settings.jpegOptimizeCoding,
                         smoothing: settings.jpegSmoothing,
-                        auto_subsample: settings.jpegChromaSubsample,
+                        // Off, or the encoder picks for itself and the checkbox means nothing
+                        auto_subsample: false,
                         chroma_subsample: settings.jpegChromaSubsample ? 2 : 1,
                         trellis_multipass: settings.jpegTrellis,
                         trellis_opt_zero: settings.jpegTrellis

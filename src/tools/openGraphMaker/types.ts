@@ -136,7 +136,7 @@ export function createDefaultOgState(): OpenGraphMakerState {
 
         eyebrow: 'LOCAL-FIRST · ZERO TELEMETRY',
         headline: 'Everything: *Developer* & Utility Suite',
-        subtitle: 'Image & PDF WASM converter, hash calculator, flashcards, brain training & Windows optimization.',
+        subtitle: 'Image resizer & converter, hash calculator, flashcards, brain training & Windows optimization.',
         subtitleMaxLines: 0,
         subtitleLineHeight: 1.38,
         subtitleWidthPct: 92,
@@ -190,7 +190,7 @@ export function createDefaultOgState(): OpenGraphMakerState {
         ogSiteName: 'Everything · Adam Nordling',
         ogTitle: 'Everything: Developer & Utility Suite',
         ogDescription:
-            'Local-first developer toolbox: Image & PDF converter, hash calculator, flashcards, brain training & Windows optimization.',
+            'Local-first developer toolbox: Image resizer & converter, hash calculator, flashcards, brain training & Windows optimization.',
         ogUrl: 'https://everything.adamnordling.se/',
         ogImageUrl: 'https://everything.adamnordling.se/assets/og-image.png',
         ogImageAlt: 'Everything: Developer and Utility Suite preview card',
