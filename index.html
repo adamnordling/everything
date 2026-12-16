@@ -1203,42 +1203,13 @@
                                     <div class="dash-block-header">
                                         <span class="agenda-section-title">Routine</span>
                                         <div class="routine-toolbar">
-                                            <span class="routine-toolbar is-hidden" id="routine-tools">
-                                                <button
-                                                    type="button"
-                                                    class="btn-text-link"
-                                                    id="routine-copy-btn"
-                                                    title="Copy routine as backup JSON, ready for Import data"
-                                                >
-                                                    Copy
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    class="btn-text-link"
-                                                    id="routine-insert-toggle-btn"
-                                                    title="Insert routine array from clipboard or friend"
-                                                >
-                                                    Insert
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    class="btn-text-link"
-                                                    id="routine-refresh-btn"
-                                                    title="Uncheck all routine items for today"
-                                                >
-                                                    Refresh All
-                                                </button>
-                                            </span>
                                             <button
                                                 type="button"
                                                 class="btn-text-link"
-                                                data-reveal="routine-tools"
-                                                data-open-label="Options ▴"
-                                                aria-controls="routine-tools"
-                                                aria-expanded="false"
-                                                title="Copy, insert and more"
+                                                id="routine-refresh-btn"
+                                                title="Uncheck all routine items for today"
                                             >
-                                                Options ▾
+                                                Refresh All
                                             </button>
                                             <button
                                                 type="button"
@@ -1254,34 +1225,6 @@
                                         </div>
                                     </div>
 
-                                    <div class="routine-insert-box is-hidden" id="routine-insert-box">
-                                        <textarea
-                                            id="routine-insert-input"
-                                            class="input-field routine-insert-area"
-                                            rows="2"
-                                            placeholder='Paste a copied routine, ["Drink water", "Stretch"] or one per line...'
-                                            aria-label="Paste routine array"
-                                        ></textarea>
-                                        <div class="routine-insert-actions">
-                                            <button
-                                                type="button"
-                                                class="btn-action-pill"
-                                                id="routine-insert-append-btn"
-                                            >
-                                                Append
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class="btn-action-pill highlight"
-                                                id="routine-insert-replace-btn"
-                                            >
-                                                Replace All
-                                            </button>
-                                            <button type="button" class="btn-text-link" id="routine-insert-cancel-btn">
-                                                Cancel
-                                            </button>
-                                        </div>
-                                    </div>
 
                                     <form id="habit-add-form" class="habit-input-form is-hidden">
                                         <input

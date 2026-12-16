@@ -288,6 +288,7 @@ export function initDashboardLayout(loaders: Partial<Record<BlockId | DetailId, 
         layout.details = {};
         layout.weather = 'normal';
         save();
+        window.dispatchEvent(new CustomEvent('dashboard-reset'));
     });
     window.addEventListener('keydown', e => {
         if (e.key === 'Escape') close();

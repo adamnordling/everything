@@ -227,21 +227,27 @@ export function initClockAndConverter(): () => void {
     }
 
     /** Sun events as stored by the weather block; read again only when it has new ones. */
-    let sunTimes: Record<'sunrise' | 'sunriseNext' | 'sunset' | 'sunsetNext', string | null> | null = null;
+    let sunTimes: Record<'sunrise' | 'sunriseNext' | 'sunset' | 'sunsetNext' | 'zone', string | null> | null = null;
     const loadSunTimes = (): NonNullable<typeof sunTimes> =>
         (sunTimes ??= {
             sunrise: readText('everything:weather:sunrise:v1'),
             sunriseNext: readText('everything:weather:sunrise-next:v1'),
             sunset: readText('everything:weather:sunset:v1'),
-            sunsetNext: readText('everything:weather:sunset-next:v1')
+            sunsetNext: readText('everything:weather:sunset-next:v1'),
+            zone: readText('everything:weather:timezone:v1')
         });
 
     /** Shows the next occurrence of a sun event: today's if still ahead, otherwise tomorrow's. */
     function updateSunsetDisplay(): void {
         if (!sunsetVal || !sunriseVal) return;
         const now = new Date();
-        const fmt = getClockFormatters().hourMinute;
         const times = loadSunTimes();
+        // The time where the sun rises and sets, whatever zone the clock or the converter is set to
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            ...(times.zone ? { timeZone: times.zone } : {})
+        });
         const render = (target: HTMLElement, label: string, today: string | null, next: string | null): void => {
             if (!today) {
                 target.textContent = 'Awaiting solar data...';

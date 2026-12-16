@@ -199,38 +199,6 @@ function parseInsertedDeadlines(raw: string): Deadline[] {
 
 const ROUTINE_KEY = 'everything:routines:v1';
 
-/** Titles from a plain list, or from the backup-shaped JSON that Copy makes. */
-function parseInsertedRoutine(raw: string): string[] {
-    const trimmed = raw.trim();
-    if (!trimmed) return [];
-    if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
-        try {
-            let parsed: unknown = JSON.parse(trimmed);
-            if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
-                const stored = (parsed as Record<string, unknown>)[ROUTINE_KEY];
-                parsed = typeof stored === 'string' ? (JSON.parse(stored) as unknown) : null;
-            }
-            if (Array.isArray(parsed)) {
-                return (parsed as unknown[])
-                    .map(item => {
-                        const title =
-                            typeof item === 'object' && item !== null
-                                ? (item as Record<string, unknown>)['title']
-                                : item;
-                        return typeof title === 'string' ? title.trim() : '';
-                    })
-                    .filter(Boolean);
-            }
-        } catch {
-            // Fallback to line splitting below
-        }
-    }
-    return trimmed
-        .split(/\r?\n|,/)
-        .map(line => line.replace(/^[-*•\d.)\s]+/, '').trim())
-        .filter(Boolean);
-}
-
 export function initTasks(
     onDataChanged?: () => void,
     onMidnightRollover?: () => void
@@ -520,15 +488,8 @@ export function initTasks(
     const habitInput = document.getElementById('habit-add-input') as HTMLInputElement | null;
     const hStream = document.getElementById('habits-stream');
     const summaryBar = document.getElementById('routine-summary-bar');
-
-    const copyRoutineBtn = document.getElementById('routine-copy-btn');
-    const insertToggleBtn = document.getElementById('routine-insert-toggle-btn');
     const refreshRoutineBtn = document.getElementById('routine-refresh-btn');
-    const insertBox = document.getElementById('routine-insert-box');
-    const insertTextarea = document.getElementById('routine-insert-input') as HTMLTextAreaElement | null;
-    const insertAppendBtn = document.getElementById('routine-insert-append-btn');
-    const insertReplaceBtn = document.getElementById('routine-insert-replace-btn');
-    const insertCancelBtn = document.getElementById('routine-insert-cancel-btn');
+
 
     const readHabits = (): RoutineHabit[] =>
         (readList(ROUTINE_KEY) as RoutineHabit[])
@@ -831,47 +792,6 @@ export function initTasks(
         persistHabits();
         renderHabits();
         habitInput.value = '';
-    });
-
-    copyRoutineBtn?.addEventListener('click', (): void => {
-        if (habits.length === 0) return;
-        // The shape of a backup file, so it restores through Import data with its history
-        copyText(JSON.stringify({ [ROUTINE_KEY]: JSON.stringify(habits) }), copyRoutineBtn);
-    });
-
-    insertToggleBtn?.addEventListener('click', (): void => {
-        if (!insertBox) return;
-        const hidden = insertBox.classList.toggle('is-hidden');
-        if (!hidden) insertTextarea?.focus();
-    });
-
-    insertCancelBtn?.addEventListener('click', (): void => {
-        insertBox?.classList.add('is-hidden');
-    });
-
-    const applyInsertedRoutine = (replaceAll: boolean): void => {
-        if (!insertTextarea) return;
-        const titles = parseInsertedRoutine(insertTextarea.value);
-        if (titles.length === 0) return;
-        const nextItems: RoutineHabit[] = titles.map(t => ({
-            id: generateId(),
-            title: t,
-            history: {},
-            completedAt: {}
-        }));
-        habits = replaceAll ? nextItems : [...habits, ...nextItems];
-        persistHabits();
-        insertTextarea.value = '';
-        insertBox?.classList.add('is-hidden');
-        renderHabits();
-    };
-
-    insertAppendBtn?.addEventListener('click', (): void => {
-        applyInsertedRoutine(false);
-    });
-
-    insertReplaceBtn?.addEventListener('click', (): void => {
-        applyInsertedRoutine(true);
     });
 
     refreshRoutineBtn?.addEventListener('click', (): void => {

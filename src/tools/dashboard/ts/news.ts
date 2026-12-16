@@ -3,10 +3,9 @@
 // =============================================================================
 
 import { readJson, readText, writeJson, writeText } from '../../../core/storage';
-import { COMPACT_LAYOUT, debounce, el } from '../../../core/dom';
+import { COMPACT_LAYOUT, el } from '../../../core/dom';
 import { SOURCES, countReplies, type Comment, type Source, type Story, type Thread } from './newsSources';
 import {
-    SESSION_MS,
     forget,
     getFeed,
     getThread,
@@ -21,7 +20,6 @@ import {
 import { isDashboardVisible, onDashboardReturn } from './visible';
 
 const TAB_KEY = 'everything:news:tab:v1';
-const SESSION_KEY = 'everything:news:session:v1';
 const READ_KEY = 'everything:news:read:v1';
 const READ_LIMIT = 500;
 const FOLDED_KEY = 'everything:news:folded:v1';
@@ -30,19 +28,6 @@ const COMMENT_PAGE = 10;
 /** Headlines older than this are swapped for new ones, unless someone is reading. */
 const RENEW_MS = 30 * 60 * 1000;
 const MAX_INDENT = 4;
-
-/** Where a phone user left off, so a reload returns to the same spot. */
-interface Session {
-    at: number;
-    tab: string | null;
-    story: string | null;
-    comments: number;
-    listScroll: number;
-    panelScroll: number;
-}
-
-/** Opens a rendered story with at least `comments` threads shown; resolves once they are on screen. */
-const openers = new WeakMap<HTMLLIElement, (comments: number) => Promise<void>>();
 
 /** A capped set of ids that survives reloads; the oldest entries drop off first. */
 function createHistory(
@@ -64,11 +49,6 @@ function createHistory(
 
 const readStories = createHistory(READ_KEY, READ_LIMIT);
 const foldedComments = createHistory(FOLDED_KEY, FOLDED_LIMIT);
-
-function readSession(): Session | null {
-    const saved = readJson(SESSION_KEY) as Session | null;
-    return saved && Date.now() - saved.at < SESSION_MS ? saved : null;
-}
 
 function timeAgo(timestamp: number): string {
     const minutes = Math.max(1, Math.round((Date.now() - timestamp) / 60000));
@@ -271,7 +251,6 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
         list.scrollTop = item.offsetTop;
         return loadThread(atLeast);
     };
-    openers.set(item, open);
 
     // A mouse resting on a story usually means a click is coming, so start fetching its comments
     let hover: number | undefined;
@@ -371,30 +350,6 @@ export function initNews(): void {
         }
     };
 
-    const saveSession = (): void => {
-        const open = list.querySelector<HTMLLIElement>('.news-item.is-open');
-        const session: Session = {
-            at: Date.now(),
-            tab: active?.id ?? null,
-            story: open?.dataset['id'] ?? null,
-            comments: open?.querySelectorAll('.news-thread > .news-comment').length ?? 0,
-            listScroll: list.scrollTop,
-            panelScroll: open?.querySelector('.news-panel')?.scrollTop ?? 0
-        };
-        writeJson(SESSION_KEY, session);
-    };
-
-    const resume = async (source: Source, session: Session): Promise<void> => {
-        await show(source);
-        const item = [...list.querySelectorAll<HTMLLIElement>('.news-item')].find(
-            node => node.dataset['id'] === session.story
-        );
-        if (item) await openers.get(item)?.(session.comments);
-        list.scrollTop = session.listScroll;
-        const panel = item?.querySelector('.news-panel');
-        if (panel) panel.scrollTop = session.panelScroll;
-    };
-
     for (const source of SOURCES) {
         const tab = el('button', 'news-tab', source.label);
         tab.type = 'button';
@@ -435,21 +390,9 @@ export function initNews(): void {
     window.setInterval(renewIfOld, 60000);
     onDashboardReturn(renewIfOld);
 
-    // Remember the spot after taps and scrolling, and when the page is hidden or reloaded
-    const saveSoon = debounce(saveSession, 300);
-    block?.addEventListener('click', saveSoon);
-    block?.addEventListener('scroll', saveSoon, { capture: true, passive: true });
-    window.addEventListener('pagehide', saveSession);
-
-    const session = mobileMedia.matches ? readSession() : null;
-    const resumed = session ? findSource(session.tab) : undefined;
-    // Unfold right away so the page keeps its height while the saved copy loads
-    if (resumed) select(resumed);
-
     const ready = restoreCache().then(async () => {
-        if (resumed && session) await resume(resumed, session);
-        // Mobile otherwise starts folded, unless /#news asked for it
-        else if (!mobileMedia.matches || location.hash === '#news') await show(preferred());
+        // Mobile starts folded, unless /#news asked for it
+        if (!mobileMedia.matches || location.hash === '#news') await show(preferred());
     });
 
     // The first sign of use fetches every tab, so switching between them is instant
@@ -459,6 +402,13 @@ export function initNews(): void {
         void ready.then(preload);
     };
     for (const type of intents) window.addEventListener(type, warm, { capture: true, passive: true });
+
+    // "Reset to default" in the dashboard settings folds it again
+    window.addEventListener('dashboard-reset', () => {
+        if (!mobileMedia.matches) return;
+        select(null);
+        list.replaceChildren();
+    });
 
     mobileMedia.addEventListener('change', () => {
         if (!mobileMedia.matches && !active) void show(preferred());

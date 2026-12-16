@@ -123,7 +123,6 @@ export function initDashboard(): void {
                 whenIdle(initWeather);
             });
         },
-        // At once on the dashboard: a restored mobile session must unfold before the router restores the scroll position
         news: () => {
             whenFirstShown(initNews);
         }

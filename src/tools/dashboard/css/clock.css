@@ -221,6 +221,28 @@
         border-bottom-color: var(--text-primary);
     }
 
+    @supports (appearance: base-select) {
+        .select-mini-tz,
+        .select-mini-tz::picker(select) {
+            /* eslint-disable-next-line css/no-invalid-properties -- newer than the rule's data */
+            appearance: base-select;
+        }
+
+        .select-mini-tz {
+            min-height: 0;
+            padding: 0;
+        }
+
+        .select-mini-tz::picker(select) {
+            max-block-size: min(320px, 50dvh);
+            padding: 4px 0;
+            background: var(--bg-pop);
+            border: 1px solid var(--border-bold);
+            border-radius: 8px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+        }
+    }
+
     .converter-result-under {
         font-size: 0.75rem;
         padding: 4px 6px 0;

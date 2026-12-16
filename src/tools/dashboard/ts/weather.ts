@@ -357,6 +357,8 @@ export function initWeather(): void {
 
     interface WxResponse {
         utc_offset_seconds: number;
+        /** The zone of the coordinates, such as Europe/Stockholm */
+        timezone?: string;
         current: {
             time?: string;
             temperature_2m: number;
@@ -415,6 +417,7 @@ export function initWeather(): void {
 
         if (sunsets[0]) {
             writeText('everything:weather:sunset:v1', sunsets[0]);
+            writeText('everything:weather:timezone:v1', data.timezone ?? '');
             if (sunrises[0]) writeText('everything:weather:sunrise:v1', sunrises[0]);
             if (sunrises[1]) writeText('everything:weather:sunrise-next:v1', sunrises[1]);
             if (sunsets[1]) writeText('everything:weather:sunset-next:v1', sunsets[1]);
