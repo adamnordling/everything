@@ -4,28 +4,28 @@
   "description": "Local-first utility suite and dashboard.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0e1d3b",
-  "theme_color": "#0e1d3b",
+  "background_color": "#181818",
+  "theme_color": "#181818",
   "orientation": "any",
   "icons": [
     {
-      "src": "./assets/favicons/android-chrome-192x192.png",
+      "src": "./assets/favicons/android-chrome-192x192.png?v=3",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "./assets/favicons/android-chrome-512x512.png",
+      "src": "./assets/favicons/android-chrome-512x512.png?v=3",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "./assets/favicons/maskable-192x192.png",
+      "src": "./assets/favicons/maskable-192x192.png?v=3",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "./assets/favicons/maskable-512x512.png",
+      "src": "./assets/favicons/maskable-512x512.png?v=3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

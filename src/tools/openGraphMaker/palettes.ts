@@ -133,6 +133,31 @@ export const OG_PALETTES: OgPaletteSpec[] = [
         accentColor: '#e4e4e7',
         cardColor: '#09090d',
         borderColor: '#a1a1aa'
+    },
+    // One colour three times: the renderer draws these flat, with the site's grain
+    {
+        id: 'soft-black',
+        label: 'Soft Black',
+        bgColor1: '#181818',
+        bgColor2: '#181818',
+        bgColor3: '#181818',
+        textColor: '#ffffff',
+        mutedColor: '#bfcbdd',
+        accentColor: '#b4c9e4',
+        cardColor: '#101010',
+        borderColor: '#ffffff'
+    },
+    {
+        id: 'soft-paper',
+        label: 'Soft Paper (Light)',
+        bgColor1: '#d4d4d1',
+        bgColor2: '#d4d4d1',
+        bgColor3: '#d4d4d1',
+        textColor: '#15181e',
+        mutedColor: '#4b525e',
+        accentColor: '#2f4a73',
+        cardColor: '#e6e6e3',
+        borderColor: '#15181e'
     }
 ];
 

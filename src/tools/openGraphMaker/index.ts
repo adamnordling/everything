@@ -741,12 +741,14 @@ export function initOpenGraphMaker(stage: HTMLElement): void {
         commitAndRender();
     });
     glassOpRange?.addEventListener('input', () => {
-        state.glassOpacity = parseInt(glassOpRange.value, 10) || 36;
+        const val = parseInt(glassOpRange.value, 10);
+        state.glassOpacity = Number.isFinite(val) ? val : 36;
         if (glassOpValEl) glassOpValEl.textContent = `${state.glassOpacity}%`;
         commitAndRender();
     });
     glassRadRange?.addEventListener('input', () => {
-        state.glassRadius = parseInt(glassRadRange.value, 10) || 20;
+        const val = parseInt(glassRadRange.value, 10);
+        state.glassRadius = Number.isFinite(val) ? val : 14;
         if (glassRadValEl) glassRadValEl.textContent = `${state.glassRadius}px`;
         commitAndRender();
     });

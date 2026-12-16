@@ -36,6 +36,45 @@ function getGrainTile(): HTMLCanvasElement {
     return tile;
 }
 
+/** One background colour three times over means a flat backdrop, as in the site's own two themes. */
+function isFlatBackdrop(state: OpenGraphMakerState): boolean {
+    return state.bgColor1 === state.bgColor2 && state.bgColor2 === state.bgColor3;
+}
+
+/** The grain is mixed into the colour itself: an overlay blend leaves near-black with almost none. */
+function drawFlatGrain(ctx: CanvasRenderingContext2D, state: OpenGraphMakerState): void {
+    const { width: w, height: h, bgColor1, grainAmount } = state;
+    ctx.fillStyle = bgColor1;
+    ctx.fillRect(0, 0, w, h);
+    if (grainAmount <= 0) return;
+
+    const size = 128;
+    const tile = document.createElement('canvas');
+    tile.width = size;
+    tile.height = size;
+    const tCtx = tile.getContext('2d');
+    if (!tCtx) return;
+
+    const base = [1, 3, 5].map(i => parseInt(bgColor1.slice(i, i + 2), 16));
+    const img = tCtx.createImageData(size, size);
+    const rand = createPrng(90210);
+    // The default amount of 16 strays about as far as the grain behind the site
+    const spread = grainAmount * 1.2;
+    for (let i = 0; i < img.data.length; i += 4) {
+        const d = (rand() - 0.5) * spread;
+        img.data[i] = Math.round((base[0] ?? 0) + d);
+        img.data[i + 1] = Math.round((base[1] ?? 0) + d);
+        img.data[i + 2] = Math.round((base[2] ?? 0) + d);
+        img.data[i + 3] = 255;
+    }
+    tCtx.putImageData(img, 0, 0);
+
+    const pattern = ctx.createPattern(tile, 'repeat');
+    if (!pattern) return;
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, w, h);
+}
+
 function hexToRgba(hex: string, alpha: number): string {
     const clean = hex.replace('#', '');
     if (clean.length !== 6) return `rgba(255,255,255,${alpha})`;
@@ -160,7 +199,9 @@ function drawBackground(
 ): void {
     const { width: w, height: h, bgKind, bgColor1, bgColor2, bgColor3 } = state;
 
-    if (bgKind === 'solid') {
+    if (isFlatBackdrop(state)) {
+        drawFlatGrain(ctx, state);
+    } else if (bgKind === 'solid') {
         ctx.fillStyle = bgColor1;
         ctx.fillRect(0, 0, w, h);
     } else if (bgKind === 'linear') {
@@ -319,7 +360,8 @@ function drawPatternAndGrain(ctx: CanvasRenderingContext2D, state: OpenGraphMake
         ctx.restore();
     }
 
-    if (grainAmount > 0) {
+    // A flat backdrop already carries its grain
+    if (grainAmount > 0 && !isFlatBackdrop(state)) {
         const tile = getGrainTile();
         const pat = ctx.createPattern(tile, 'repeat');
         if (pat) {

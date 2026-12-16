@@ -19,15 +19,17 @@
         <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
         <link rel="stylesheet" href="./src/styles/main.css" />
 
-        <!-- 3. THEME & APP CONFIGURATION (dark only) -->
+        <!-- 3. THEME & APP CONFIGURATION -->
+        <!-- Blocking on purpose: a saved light theme has to be set before the first paint -->
+        <script src="/theme-boot.js" vite-ignore></script>
         <meta name="color-scheme" content="dark" />
         <meta name="theme-color" content="#181818" />
         <meta name="msapplication-TileColor" content="#181818" />
-        <link rel="icon" type="image/x-icon" href="./assets/favicons/favicon.ico?v=2" />
-        <link rel="icon" type="image/svg+xml" href="./assets/favicons/favicon.svg?v=2" />
-        <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png?v=2" />
-        <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png?v=2" />
-        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png?v=2" />
+        <link rel="icon" type="image/x-icon" href="./assets/favicons/favicon.ico?v=3" />
+        <link rel="icon" type="image/svg+xml" href="./assets/favicons/favicon.svg?v=3" />
+        <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png?v=3" />
+        <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png?v=3" />
+        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-touch-icon.png?v=3" />
         <link rel="manifest" href="./manifest.webmanifest" />
 
         <!-- 4. OPEN GRAPH -->
@@ -40,8 +42,8 @@
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://everything.adamnordling.se/" />
         <meta property="og:locale" content="en_US" />
-        <meta property="og:image" content="https://everything.adamnordling.se/assets/og-image.png" />
-        <meta property="og:image:secure_url" content="https://everything.adamnordling.se/assets/og-image.png" />
+        <meta property="og:image" content="https://everything.adamnordling.se/assets/og-image.png?v=2" />
+        <meta property="og:image:secure_url" content="https://everything.adamnordling.se/assets/og-image.png?v=2" />
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -59,7 +61,7 @@
             name="twitter:description"
             content="Free browser-based toolbox: Windows optimization, image and PDF converter, hash and password generators, salary calculator, brain training, a dashboard."
         />
-        <meta name="twitter:image" content="https://everything.adamnordling.se/assets/og-image.png" />
+        <meta name="twitter:image" content="https://everything.adamnordling.se/assets/og-image.png?v=2" />
         <meta name="twitter:image:alt" content="Everything: a local-first developer and utility suite" />
 
         <!-- 6. SCHEMA.ORG -->
@@ -90,11 +92,11 @@
                 "url": "https://everything.adamnordling.se/",
                 "logo": {
                     "@type": "ImageObject",
-                    "url": "https://everything.adamnordling.se/assets/favicons/apple-touch-icon.png",
+                    "url": "https://everything.adamnordling.se/assets/favicons/apple-touch-icon.png?v=3",
                     "width": 180,
                     "height": 180
                 },
-                "image": "https://everything.adamnordling.se/assets/og-image.png",
+                "image": "https://everything.adamnordling.se/assets/og-image.png?v=2",
                 "description": "An independent project building free, privacy-first browser tools.",
                 "founder": { "@id": "https://adamnordling.se/#person" },
                 "sameAs": ["https://github.com/adamnordling/everything", "https://www.linkedin.com/in/adamnordling"],
@@ -133,7 +135,7 @@
                 "isAccessibleForFree": true,
                 "inLanguage": "en",
                 "license": "https://github.com/adamnordling/everything/blob/main/LICENSE",
-                "image": "https://everything.adamnordling.se/assets/og-image.png",
+                "image": "https://everything.adamnordling.se/assets/og-image.png?v=2",
                 "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
                 "isPartOf": { "@id": "https://everything.adamnordling.se/#website" },
                 "publisher": { "@id": "https://everything.adamnordling.se/#organization" },

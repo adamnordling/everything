@@ -40,3 +40,8 @@ Bookmark extension create chromium Firefox?
 MER dopamin när man klarar rutiner, på button click green stuff
 
 testa en darkamode lightmode med grain
+modal och search boxes etc annan design?
+modal, inte kunna scrolla bakom etc och låt dem vara över alla andra, och sen kunna klicka utanför to exit also etc, all nicks and tricks
+hove text grain
+
+hover text på darkmoed
