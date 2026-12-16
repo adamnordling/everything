@@ -25,6 +25,11 @@
         width: 100%;
     }
 
+    /* `hidden` would make the body a scroll box of its own, and nothing inside it could stick to the window */
+    body {
+        overflow-x: clip;
+    }
+
     body {
         font-family: var(--font-sans);
         line-height: 1.5;

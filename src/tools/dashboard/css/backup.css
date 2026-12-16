@@ -1,6 +1,28 @@
 /* Backup and restore dialog, on top of styles/layout/modals.css */
 @layer layout {
     /* BACKUP MODAL */
+    .footer-text-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .footer-text-btn:hover {
+        text-decoration: underline;
+    }
+
+    .footer-hub-label {
+        font-size: max(0.68rem, var(--fs-min, 0px));
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        display: block;
+    }
+
     .backup-modal {
         max-width: 860px;
         gap: 12px;

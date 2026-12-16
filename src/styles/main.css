@@ -9,8 +9,6 @@
 @import './layout/modals.css';
 @import './components.css';
 @import './studio.css';
-/* After components.css, so the footer tags can override .pill-badge */
-@import './layout/footer.css';
 
 /* 3. Dashboard Tool Styles (Needed for initial view) */
 @import '../tools/dashboard/css/clock.css';

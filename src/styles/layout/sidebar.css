@@ -48,9 +48,12 @@
     /* Desktop: the sidebar runs from the top down to the footer, so a long page shows the whole list.
        Only a page too short to hold it gives the list its own scroll, fading out at the end */
     @media (min-width: 1025px) {
+        /* Stays in view, so the links at its foot are always at hand */
         .app-sidebar {
-            align-self: stretch;
-            contain: size; /* the tool list must not make the page taller */
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            height: 100dvh;
         }
 
         .sidebar-nav {
@@ -70,6 +73,75 @@
         .sidebar-nav > * {
             flex-shrink: 0;
         }
+    }
+
+    .sidebar-footer {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        padding: 10px 14px 14px;
+        font-size: max(0.7rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    .sidebar-footer span a {
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .sidebar-footer span a:hover {
+        text-decoration: underline;
+    }
+
+    .sidebar-links {
+        display: flex;
+        gap: 4px;
+    }
+
+    .sidebar-links a {
+        display: flex;
+        padding: 8px;
+        border-radius: 8px;
+        color: var(--text-muted);
+    }
+
+    .sidebar-links a:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .to-top {
+        position: fixed;
+        right: 18px;
+        bottom: max(18px, env(safe-area-inset-bottom));
+        z-index: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--border-bold);
+        border-radius: 50%;
+        background: var(--bg-pop);
+        color: var(--text-primary);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(8px);
+        transition:
+            opacity 0.2s ease,
+            transform 0.2s ease,
+            visibility 0.2s;
+    }
+
+    .to-top.is-shown {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
     }
 
     .side-actions {

@@ -16,12 +16,9 @@ document.addEventListener('DOMContentLoaded', () => {
     initTooltips(document.body);
     initDashboard();
 
-    // The sidebar's export and import open the same dialog as the footer's buttons
+    // The backup dialog these open would otherwise appear behind the drawer
     for (const mode of ['export', 'import']) {
-        document.getElementById(`btn-side-${mode}`)?.addEventListener('click', () => {
-            closeMobileDrawer();
-            document.getElementById(`btn-${mode}-data`)?.click();
-        });
+        document.getElementById(`btn-${mode}-data`)?.addEventListener('click', closeMobileDrawer);
     }
 
     // 2. Background canvas runs in animation frame after initial layout is clean
@@ -30,8 +27,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-document.getElementById('btn-back-to-top')?.addEventListener('click', event => {
-    event.preventDefault(); // keep #top out of the address bar
+const toTop = document.getElementById('btn-back-to-top');
+toTop?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     document.getElementById('main-stage')?.scrollTo({ top: 0, behavior: 'smooth' });
 });
+// Only there once there is somewhere to go back up from
+window.addEventListener(
+    'scroll',
+    () => {
+        toTop?.classList.toggle('is-shown', window.scrollY > 300);
+    },
+    { passive: true }
+);

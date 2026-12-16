@@ -1,8 +1,7 @@
 /* Shared dialog frame */
 @layer layout {
     /* MODALS */
-    html:has(.modal-backdrop[style*='display: flex'], dialog:modal),
-    html:has(.modal-backdrop[style*='display: flex'], dialog:modal) body {
+    html:has(.modal-backdrop[style*='display: flex'], dialog:modal) {
         overflow: hidden;
         scrollbar-gutter: stable;
     }

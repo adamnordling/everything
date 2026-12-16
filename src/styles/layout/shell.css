@@ -14,7 +14,6 @@
     /* LOCK TEXT DRAGGING */
     .app-sidebar,
     .mobile-top-bar,
-    .app-workstation-footer,
     #view-dashboard {
         -webkit-user-select: none;
         user-select: none;
