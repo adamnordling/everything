@@ -283,21 +283,13 @@
             font-size: max(0.7rem, var(--fs-min, 0px));
         }
 
-        /* One line each, so no dot is left hanging at the start or end of a wrapped line */
+        /* Only the copyright line: the privacy link above leads to the terms and the rest */
         .footer-copy-left {
-            flex-direction: column;
             justify-content: center;
-            gap: 4px;
         }
 
-        .footer-copy-left > .footer-dot {
+        .footer-copy-left > :not(:first-child) {
             display: none;
-        }
-
-        .footer-legal {
-            flex-wrap: wrap;
-            justify-content: center;
-            white-space: normal;
         }
     }
 }
