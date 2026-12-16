@@ -4,6 +4,7 @@ import { CHECKED, PARTS, PRESETS, SLOTS, type Parts, type Picks, type Slot } fro
 import { buildOf, check, drawOf, missing, psuFor, type Build, type Issue } from './check';
 import { CASE, scene } from './preview';
 import { initStage } from './stage';
+import { createCables } from './cables';
 import template from './pcBuilderView.html?raw';
 import './pcBuilder.css';
 
@@ -36,12 +37,19 @@ export function initPcBuilder(view: HTMLElement): void {
     view.innerHTML = template;
     const list = req('#pc-parts', view);
     const stage = req('#pc-stage', view);
-    const model = req('#pc-scene', view);
+    const model = req('#pc-model', view);
     const powerButton = req('#pc-power', view);
     const panelButton = req('#pc-panel', view);
     const boot = req('#pc-boot', view);
     const summary = req('#pc-summary', view);
     const state = load();
+
+    const cables = createCables(req('#pc-wires', view), req('#pc-chips', view), req('#pc-cable-info', view), () => {
+        // Taking out a needed cable turns it off; the side comes off while cabling
+        if (cables.unplugged().length) setPower(false);
+        setPanel(false);
+        boot.textContent = '';
+    });
 
     const priceOf = (part: Parts[Slot]): number | null => state.prices[part.id] ?? part.price;
     const linkOf = (part: Parts[Slot]): string =>
@@ -106,6 +114,11 @@ export function initPcBuilder(view: HTMLElement): void {
         powerButton.setAttribute('aria-pressed', String(on));
     }
 
+    function setPanel(on: boolean): void {
+        stage.classList.toggle('is-open', !on);
+        panelButton.setAttribute('aria-pressed', String(on));
+    }
+
     /** Starts only a complete build without conflicts, and says why when it cannot. */
     function pressPower(): void {
         const build = buildOf(state.picks);
@@ -114,6 +127,8 @@ export function initPcBuilder(view: HTMLElement): void {
         if (problem) boot.textContent = `It will not start: ${problem.text}`;
         else if (empty.length)
             boot.textContent = `It will not start without: ${empty.map(s => SLOTS[s].toLowerCase()).join(', ')}.`;
+        else if (cables.unplugged().length)
+            boot.textContent = `It will not start. Plug in: ${cables.unplugged().join(', ')}.`;
         else {
             const on = !stage.classList.contains('is-on');
             setPower(on);
@@ -127,8 +142,9 @@ export function initPcBuilder(view: HTMLElement): void {
         const bad = new Set(issues.filter(i => i.level === 'error').flatMap(i => i.slots));
         list.innerHTML = slots.map(slot => row(slot, build, issues)).join('');
         model.innerHTML = scene(build, bad);
+        cables.sync(build);
         // A change that breaks the build turns it off
-        if (bad.size || missing(build).length) setPower(false);
+        if (bad.size || missing(build).length || cables.unplugged().length) setPower(false);
         boot.textContent = '';
         summary.innerHTML = report(build, issues);
     }
@@ -154,12 +170,13 @@ export function initPcBuilder(view: HTMLElement): void {
     view.addEventListener('click', event => {
         const target = event.target as Element;
         const preset = target.closest<HTMLElement>('[data-preset]')?.dataset['preset'];
-        const slot = target.closest<HTMLElement>('[data-slot]')?.dataset['slot'];
+        const cable = target.closest<HTMLElement>('[data-cable]')?.dataset['cable'];
+        const all = target.closest<HTMLElement>('[data-cables]')?.dataset['cables'];
         if (target.closest('#pc-power, [data-power]')) pressPower();
-        else if (target.closest('#pc-panel')) {
-            const off = stage.classList.toggle('is-open');
-            panelButton.setAttribute('aria-pressed', String(!off));
-        } else if (preset) {
+        else if (target.closest('#pc-panel')) setPanel(stage.classList.contains('is-open'));
+        else if (cable) cables.step(cable);
+        else if (all) cables.setAll(all === 'in' ? 'in' : 'off');
+        else if (preset) {
             state.picks = { ...PRESETS.find(p => p.name === preset)?.picks };
             save();
         } else if (target.closest('#pc-clear')) {
@@ -178,9 +195,6 @@ export function initPcBuilder(view: HTMLElement): void {
                     [...lines, `Total: ${money.format(totals(build).sum)}`].join('\n'),
                     req('#pc-copy', view)
                 );
-        } else if (slot) {
-            // A click on a part in the drawing goes to its list
-            req(`#pc-${slot}`, view).focus();
         }
     });
 

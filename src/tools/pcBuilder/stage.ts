@@ -80,8 +80,8 @@ export function initStage(view: HTMLElement): void {
     });
 
     new ResizeObserver(() => {
-        // Room for the case seen corner-on, which is wider than its side
-        const fit = Math.min(stage.clientWidth / (CASE.w * 1.3), stage.clientHeight / (CASE.h * 1.25));
+        // Room for the case seen corner-on, and for the wall socket and loose cables around it
+        const fit = Math.min(stage.clientWidth / (CASE.w * 1.6), stage.clientHeight / (CASE.h * 1.3));
         stage.style.setProperty('--fit', String(fit));
     }).observe(stage);
 

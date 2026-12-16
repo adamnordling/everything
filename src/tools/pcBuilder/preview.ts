@@ -40,7 +40,7 @@ function face(side: Side, b: Box, cls: string, inner = '', attrs = ''): string {
 const SIDES: Side[] = ['near', 'far', 'front', 'rear', 'top', 'bottom'];
 
 /** A whole box; `extra` adds a class and content to single sides. */
-function box(b: Box, cls: string, extra: Partial<Record<Side, [string, string]>> = {}, attrs = ''): string {
+export function box(b: Box, cls: string, extra: Partial<Record<Side, [string, string]>> = {}, attrs = ''): string {
     return SIDES.map(side => face(side, b, `${cls} ${extra[side]?.[0] ?? ''}`, extra[side]?.[1], attrs)).join('');
 }
 

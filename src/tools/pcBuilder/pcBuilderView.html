@@ -17,7 +17,10 @@
     </div>
 
     <div class="pc-split">
-        <ul id="pc-parts" class="pc-parts" aria-label="Parts"></ul>
+        <div class="pc-main">
+            <div id="pc-summary" aria-live="polite"></div>
+            <ul id="pc-parts" class="pc-parts" aria-label="Parts"></ul>
+        </div>
         <section class="pc-view" aria-label="Your computer">
             <div
                 id="pc-stage"
@@ -26,7 +29,10 @@
                 role="group"
                 aria-label="3D drawing of the computer. Drag or use the arrow keys to turn it."
             >
-                <div id="pc-scene" class="pc-scene"></div>
+                <div id="pc-scene" class="pc-scene">
+                    <div id="pc-model" class="pc-layer"></div>
+                    <div id="pc-wires" class="pc-layer"></div>
+                </div>
                 <span class="pc-hint">Drag to turn</span>
             </div>
             <div class="pc-actions">
@@ -37,7 +43,15 @@
                 </button>
             </div>
             <p id="pc-boot" role="status"></p>
-            <div id="pc-summary" aria-live="polite"></div>
+            <div class="pc-actions">
+                <strong>Cables</strong>
+                <button type="button" class="btn-action-pill" data-cables="in">Plug all</button>
+                <button type="button" class="btn-action-pill" data-cables="off">Unplug all</button>
+            </div>
+            <div id="pc-chips" class="pc-actions"></div>
+            <p id="pc-cable-info" class="pc-note" role="status">
+                Click a cable to take it out, and again to plug it in.
+            </p>
         </section>
     </div>
 

@@ -22,14 +22,21 @@
 
     .pc-split {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
         align-items: start;
         gap: 12px;
     }
 
-    .pc-parts {
+    .pc-main {
         display: flex;
         flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .pc-parts {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
         gap: 8px;
         padding: 0;
         list-style: none;
@@ -159,10 +166,6 @@
         transform-origin: 0 0;
     }
 
-    .pc-face[data-slot] {
-        cursor: pointer;
-    }
-
     /* The sides of the parts, lit from above and the front */
     .pc-black {
         border: 1px solid #454d5e;
@@ -278,6 +281,9 @@
     .pc-shell.pc-glass {
         border-width: 8px;
         background: linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0 18%, transparent 18% 60%, rgba(255, 255, 255, 0.07) 60% 72%, transparent 72%);
+    }
+
+    .pc-face.pc-glass {
         pointer-events: none;
     }
 
@@ -393,7 +399,7 @@
         background: #2c3240;
     }
 
-    .pc-casefan {
+    .pc-face.pc-casefan {
         pointer-events: none;
     }
 
@@ -419,6 +425,90 @@
         to {
             filter: hue-rotate(360deg);
         }
+    }
+
+    .pc-layer {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        pointer-events: none;
+    }
+
+    /* Layers let clicks through to what can be clicked in them */
+    .pc-face,
+    .pc-plug i {
+        pointer-events: auto;
+    }
+
+    .pc-wire {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: var(--thick);
+        margin-top: calc(var(--thick) / -2);
+        border-radius: 3px;
+        background: var(--wire);
+        transform-origin: 0 50%;
+        pointer-events: none;
+    }
+
+    .pc-plug {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-style: preserve-3d;
+        cursor: pointer;
+    }
+
+    .pc-plug i {
+        position: absolute;
+        width: var(--side);
+        height: var(--side);
+        margin: calc(var(--side) / -2) 0 0 calc(var(--side) / -2);
+        box-sizing: border-box;
+        border: 2px solid var(--wire);
+        border-radius: 3px;
+        background: #12151d;
+    }
+
+    .pc-plug i:nth-child(2) {
+        transform: rotateY(90deg);
+    }
+
+    .pc-plug i:nth-child(3) {
+        transform: rotateX(90deg);
+    }
+
+    .pc-cable.is-loose .pc-plug i {
+        background: var(--wire);
+        box-shadow: 0 0 14px 4px var(--wire);
+    }
+
+    .pc-chip-btn {
+        padding: 5px 10px;
+        border: 1px solid var(--border-subtle);
+        border-left: 5px solid var(--wire);
+        border-radius: 8px;
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+        font: inherit;
+        font-size: max(0.76rem, var(--fs-min, 0px));
+        cursor: pointer;
+    }
+
+    .pc-chip-btn.is-loose {
+        border-color: var(--wire);
+        background: var(--bg-hover);
+    }
+
+    .pc-chip-btn.is-in {
+        color: var(--text-primary);
+        background: var(--bg-elevated);
+    }
+
+    .pc-chip-btn:disabled {
+        opacity: 0.4;
+        cursor: default;
     }
 
     .pc-ghost {
