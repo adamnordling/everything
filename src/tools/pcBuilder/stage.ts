@@ -31,7 +31,7 @@ export function initStage(view: HTMLElement): void {
     };
 
     buttons.innerHTML = Object.keys(VIEWS)
-        .map(name => `<button type="button" class="btn-action-pill" data-angle="${name}">${name}</button>`)
+        .map(name => `<button type="button" class="btn-action-pill" data-angle="${name}"><svg class="pc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9" /></svg>${name}</button>`)
         .join('');
     buttons.addEventListener('click', event => {
         const name = (event.target as Element).closest<HTMLElement>('[data-angle]')?.dataset['angle'];

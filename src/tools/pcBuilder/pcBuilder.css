@@ -607,36 +607,93 @@
         transform: rotateX(90deg);
     }
 
-    /* One row that scrolls sideways */
-    .pc-cables {
+    /* One row that scrolls sideways: cables, view and power, and on phones "Start from" */
+    .pc-cables,
+    .pc-tools {
         display: flex;
         gap: 6px;
         overflow-x: auto;
         overscroll-behavior-x: contain;
-        padding-bottom: 6px;
+        padding: 2px 2px 6px;
         user-select: none;
     }
 
-    /* Fade the end that hides more cables */
-    .pc-cables.fade-left {
+    /* The angle buttons sit in the row itself */
+    .pc-angles {
+        display: contents;
+    }
+
+    .pc-tools .btn-action-pill {
+        flex: none;
+        min-height: 36px;
+        border-radius: 8px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .pc-tools .btn-action-pill[aria-pressed='true'] {
+        border-color: rgb(var(--ink) / 0.55);
+        background: var(--bg-elevated);
+    }
+
+    .pc-tools #pc-power[aria-pressed='true'] {
+        border-color: var(--accent-mint);
+    }
+
+    .pc-tools #pc-power[aria-pressed='true'] .pc-icon {
+        stroke: var(--accent-mint);
+    }
+
+    .pc-icon {
+        flex: none;
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    @media (max-width: 899px) {
+        .pc-start {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            padding: 2px;
+        }
+
+        .pc-start > span:first-child,
+        .pc-start .btn-action-pill {
+            flex: none;
+            white-space: nowrap;
+        }
+
+        .pc-start #pc-presets {
+            display: contents;
+        }
+    }
+
+    /* Fade the end that hides more */
+    .pc-strip.fade-left {
         mask-image: linear-gradient(to right, transparent, #000 32px);
     }
 
-    .pc-cables.fade-right {
+    .pc-strip.fade-right {
         mask-image: linear-gradient(to left, transparent, #000 40px);
     }
 
-    .pc-cables.fade-left.fade-right {
+    .pc-strip.fade-left.fade-right {
         mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 40px), transparent);
     }
 
-    .pc-cables:is(.fade-left, .fade-right),
-    .pc-cables:is(.fade-left, .fade-right) .pc-chip-btn:enabled {
+    .pc-strip:is(.fade-left, .fade-right),
+    .pc-strip:is(.fade-left, .fade-right) button:enabled {
         cursor: grab;
     }
 
-    .pc-cables.is-dragging,
-    .pc-cables.is-dragging .pc-chip-btn:enabled {
+    .pc-strip.is-dragging,
+    .pc-strip.is-dragging button:enabled {
         cursor: grabbing;
     }
 

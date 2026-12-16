@@ -46,8 +46,22 @@ function load(): State {
     return { picks, packs: Number.isInteger(packs) && packs >= 1 && packs <= MAX_PACKS ? packs : 1 };
 }
 
-/** Lets the mouse drag a one-line strip (touch already swipes it) and fades the ends that hide more. */
-function dragStrip(strip: HTMLElement): void {
+/** A one-line strip: the mouse can drag or wheel it (touch already swipes), and the ends that hide more fade. */
+function initStrip(strip: HTMLElement): void {
+    // As on the dashboard's weather strip: the wheel scrolls sideways, and at either end the page
+    strip.addEventListener(
+        'wheel',
+        event => {
+            const move = event.deltaY + event.deltaX;
+            const room = move < 0 ? strip.scrollLeft : strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
+            if (move !== 0 && room > 1) {
+                event.preventDefault();
+                strip.scrollLeft += move;
+            }
+        },
+        { passive: false }
+    );
+
     const edges = (): void => {
         strip.classList.toggle('fade-left', strip.scrollLeft > 4);
         strip.classList.toggle('fade-right', strip.scrollWidth - strip.clientWidth - strip.scrollLeft > 4);
@@ -170,7 +184,7 @@ export function initPcBuilder(view: HTMLElement): void {
 
     function setPower(on: boolean): void {
         stage.classList.toggle('is-on', on);
-        powerButton.textContent = on ? 'Power off' : 'Power on';
+        req('#pc-power-label', view).textContent = on ? 'Power off' : 'Power on';
         powerButton.setAttribute('aria-pressed', String(on));
     }
 
@@ -295,20 +309,6 @@ export function initPcBuilder(view: HTMLElement): void {
     initStage(view);
     list.addEventListener('scroll', fadeParts, { passive: true });
     new ResizeObserver(fadeParts).observe(list);
-    // As on the dashboard's weather strip: the wheel scrolls the cable row sideways, and at either end the page
-    const strip = req('#pc-chips', view);
-    strip.addEventListener(
-        'wheel',
-        event => {
-            const move = event.deltaY + event.deltaX;
-            const room = move < 0 ? strip.scrollLeft : strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
-            if (move !== 0 && room > 1) {
-                event.preventDefault();
-                strip.scrollLeft += move;
-            }
-        },
-        { passive: false }
-    );
-    dragStrip(strip);
+    view.querySelectorAll<HTMLElement>('.pc-strip').forEach(initStrip);
     draw();
 }

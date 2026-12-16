@@ -9,7 +9,7 @@
         </div>
     </div>
 
-    <div class="pc-actions">
+    <div class="pc-actions pc-start pc-strip">
         <span>Start from:</span>
         <span id="pc-presets" class="pc-actions"></span>
         <button type="button" class="btn-action-pill" id="pc-copy">Copy list</button>
@@ -21,7 +21,7 @@
             <ul id="pc-parts" class="pc-parts" aria-label="Parts"></ul>
         </div>
         <section class="pc-view" aria-label="Your computer">
-            <div id="pc-chips" class="pc-cables" role="group" aria-label="Cables"></div>
+            <div id="pc-chips" class="pc-cables pc-strip" role="group" aria-label="Cables"></div>
             <div
                 id="pc-stage"
                 class="pc-stage"
@@ -35,14 +35,24 @@
                 </div>
                 <span class="pc-hint">Drag to turn</span>
             </div>
-            <div class="pc-actions">
-                <span id="pc-angles" class="pc-actions"></span>
-                <button type="button" class="btn-action-pill" id="pc-panel" aria-pressed="true">Side panel</button>
+            <div class="pc-tools pc-strip" role="group" aria-label="View and power">
                 <button type="button" class="btn-action-pill highlight" id="pc-power" aria-pressed="false">
-                    Power on
+                    <svg class="pc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6.5a8 8 0 1 0 10 0" /></svg>
+                    <span id="pc-power-label">Power on</span>
                 </button>
-                <button type="button" class="btn-action-pill" data-cables="on">All cables</button>
-                <button type="button" class="btn-action-pill" data-cables="off">No cables</button>
+                <span id="pc-angles" class="pc-angles"></span>
+                <button type="button" class="btn-action-pill" id="pc-panel" aria-pressed="true">
+                    <svg class="pc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM15 4v16" /></svg>
+                    Side panel
+                </button>
+                <button type="button" class="btn-action-pill" data-cables="on">
+                    <svg class="pc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" /></svg>
+                    All cables
+                </button>
+                <button type="button" class="btn-action-pill" data-cables="off">
+                    <svg class="pc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4M4 4l16 16" /></svg>
+                    No cables
+                </button>
             </div>
             <p id="pc-boot" role="status"></p>
             <p id="pc-cable-info" class="pc-note" role="status">
