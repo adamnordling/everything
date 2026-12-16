@@ -358,7 +358,6 @@
 
     /* THE SPEED TEST CARD */
     .speedtest-embedded-box {
-        border-left: 1px solid var(--border-subtle);
         padding: 4px 0 4px 14px;
         display: flex;
         flex-direction: column;

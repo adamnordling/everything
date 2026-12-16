@@ -108,6 +108,8 @@
         max-width: 250px;
         height: 85px;
         overflow: visible;
+        /* Brings the sun's horizon down onto the line under the arc, which then serves as both */
+        transform: translateY(5px);
     }
 
     .sun-arc-curve {
@@ -115,7 +117,7 @@
     }
 
     .sun-horizon-line {
-        stroke: var(--border-subtle);
+        display: none;
     }
 
     #solar-sun-dot {
@@ -128,7 +130,6 @@
         gap: 12px;
         padding: 12px 0;
         border-top: 1px solid var(--border-subtle);
-        border-bottom: 1px solid var(--border-subtle);
     }
 
     .metric-box {
@@ -204,6 +205,12 @@
         align-items: center;
         gap: 4px;
         flex-shrink: 0;
+    }
+
+    /* The line above the 24-hour strip */
+    .weather-block > div:last-child {
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 12px;
     }
 
     .real-map-container {
@@ -298,6 +305,8 @@
             grid-area: trajectory;
             min-width: 0;
             width: 100%;
+            border-top: 0;
+            padding-top: 0;
         }
     }
 
