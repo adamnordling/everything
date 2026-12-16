@@ -266,7 +266,7 @@ function fromRoutine(sessions: Session[]): string {
         });
         return `<div class="wp-blocks"><h3>${session.name}</h3>${rows.join('')}</div>`;
     });
-    return `<p class="wp-note">Matched to the muscles in your routine, 2 × 30 s each. Only for flexibility: it does not noticeably reduce soreness or injuries.</p>${days.join('')}`;
+    return `<p class="wp-note">Matched to your routine, 2 × 30 s each.</p>${days.join('')}`;
 }
 
 /** The goal's answer and doses, then its stretches ranked, the most useful first. */
@@ -321,18 +321,11 @@ function tierList(open: Set<string>): string {
 const fact = (title: string, text: string): string => `<div><h3>${title}</h3><p>${text}</p></div>`;
 
 const FACTS = [
-    fact('Good for', 'More range of motion, and less stiffness with long, regular holds.'),
-    fact(
-        'Not good for',
-        'Soreness, posture and recovery. It is no all-round injury protection either; strength training does more there.'
-    ),
-    fact('How hard', 'A clear but easy pull. Harder does not work better. Breathe, and never bounce into pain.'),
-    fact('Before lifting', 'Keep holds short. Long holds can lower strength for a while.'),
-    fact(
-        'Muscle and strength',
-        'It takes very long daily holds for small gains, so lifting is the better use of the time.'
-    ),
-    fact('Stop if', 'You feel sharp pain, numbness or tingling, or it hurts in a joint. See a physio if it stays.')
+    fact('Good for', 'Range of motion and less stiffness, with regular holds.'),
+    fact('Not for', 'Soreness, posture, recovery or preventing injuries.'),
+    fact('How hard', 'A clear but easy pull. Breathe, don’t bounce.'),
+    fact('Before lifting', 'Keep holds short.'),
+    fact('Stop if', 'Sharp pain, numbness or joint pain. See a physio if it stays.')
 ].join('');
 
 export function renderStretching(tab: StretchTab, sessions: Session[], open: Set<string>): string {
@@ -348,7 +341,7 @@ export function renderStretching(tab: StretchTab, sessions: Session[], open: Set
         </section>
         <section class="card wp-card" aria-label="Stretch tier lists">
             <h2>Best stretches per muscle</h2>
-            <p class="wp-note">Five dots reaches that part fully. Ranked from anatomy, not measured in studies.</p>
+            <p class="wp-note">Five dots is a full stretch. Ranked from anatomy.</p>
             <div>${tierList(open)}</div>
         </section>
         <section class="card wp-guide" aria-label="Stretching basics">${FACTS}</section>`;

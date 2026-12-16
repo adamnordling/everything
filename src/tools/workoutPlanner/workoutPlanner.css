@@ -75,6 +75,42 @@
         stroke-linejoin: round;
     }
 
+    .wp-skip summary {
+        cursor: pointer;
+        padding: 6px 0;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .wp-skip summary span {
+        margin-left: 8px;
+        font-weight: 500;
+        color: var(--text-muted);
+    }
+
+    .wp-skip .wp-note {
+        margin-bottom: 8px;
+    }
+
+    .wp-skip-chip {
+        min-height: 36px;
+        padding: 0 12px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+        font: inherit;
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        cursor: pointer;
+    }
+
+    .wp-skip-chip[aria-pressed='true'] {
+        border-style: dashed;
+        border-color: var(--accent-rose);
+        color: var(--text-muted);
+        text-decoration: line-through;
+    }
+
     .wp-days {
         display: flex;
         flex-direction: column;
@@ -100,24 +136,6 @@
         border-bottom: 1px solid var(--border-bold);
         padding-bottom: 4px;
         font-size: 0.86rem;
-    }
-
-    .wp-how {
-        padding: 12px 14px;
-        border: 1px solid var(--border-subtle);
-        border-left: 3px solid var(--accent-sky);
-        border-radius: 8px;
-        font-size: 0.82rem;
-        line-height: 1.5;
-        color: var(--text-secondary);
-    }
-
-    .wp-how strong {
-        color: var(--text-primary);
-    }
-
-    .wp .wp-how p {
-        margin-top: 4px;
     }
 
     .wp-blocks h5 {
@@ -440,6 +458,17 @@
     @media (max-width: 699px) {
         .wp-pair {
             grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    /* The narrowest phones: the names beside the dots take less room */
+    @media (max-width: 359px) {
+        .wp-meter span {
+            min-width: 7.5em;
+        }
+
+        .wp-pick {
+            padding: 10px;
         }
     }
 

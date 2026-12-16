@@ -63,22 +63,37 @@ function loadProfile(): Profile {
         goal: 'muscle',
         level: 'beginner',
         volume: 'auto',
-        skip: []
+        skip: Array.isArray(saved.skip) ? saved.skip.filter(m => Object.hasOwn(MUSCLES, m)) : []
     };
 }
 
 const chip = (action: string, label: string, on: boolean): string =>
     `<button type="button" class="preset-chip-btn${on ? ' active' : ''}" data-wp="${action}" aria-pressed="${String(on)}">${label}</button>`;
 
-function renderSetup(p: Profile): string {
+function renderSetup(p: Profile, open: Set<string>): string {
     const equipment = (Object.keys(EQUIPMENT) as Equipment[])
+        .sort((a, b) => EQUIPMENT[a].localeCompare(EQUIPMENT[b]))
         .map(e => chip(`equipment:${e}`, `${icon(e)}${EQUIPMENT[e]}`, p.equipment.includes(e)))
         .join('');
     const splits = (Object.keys(SPLITS) as Profile['style'][])
         .map(id => chip(`style:${id}`, `${icon(id)}${SPLITS[id].label}`, p.style === id))
         .join('');
-    return `<span class="wp-label">Equipment you have (none picked means bodyweight only)</span>${menu('equipment', equipment)}
-        <span class="wp-label">Split</span>${menu('split', splits)}`;
+    const byName = [...ALL_MUSCLES].sort((a, b) => MUSCLES[a].localeCompare(MUSCLES[b]));
+    const skipped = byName.filter(m => p.skip.includes(m));
+    // Folded, since most train everything or leave out only one or two
+    const skips = byName
+        .map(
+            m =>
+                `<button type="button" class="wp-skip-chip" data-wp="skip:${m}" aria-pressed="${String(p.skip.includes(m))}">${shortName(m)}</button>`
+        )
+        .join('');
+    return `<span class="wp-label">Equipment (none means bodyweight)</span>${menu('equipment', equipment)}
+        <span class="wp-label">Split</span>${menu('split', splits)}
+        <details class="wp-skip" ${attrs('skip', open)}>
+            <summary>Skip muscles <span>${skipped.length ? skipped.map(shortName).join(', ') : 'none'}</span></summary>
+            <p class="wp-note">Tap the ones you don’t want to train.</p>
+            <div class="wp-chips">${skips}</div>
+        </details>`;
 }
 
 /** What a set of this works, main muscle first. */
@@ -264,7 +279,6 @@ function planDay(plan: Plan, d: Day, p: Profile): string {
 }
 
 function renderPlan(plan: Plan, p: Profile, picked: number): string {
-    const long = plan.days.some(d => d.minutes > 80);
     // One repeated session needs no weekday picker
     const single = plan.days.length === 1;
     const today = plan.week[picked] ?? plan.week[0];
@@ -284,21 +298,14 @@ function renderPlan(plan: Plan, p: Profile, picked: number): string {
         )
         .join('');
     return `<h2>${plan.title}</h2>
-        ${plan.chosen.length ? `<p class="wp-note">Chosen for you: ${plan.chosen.join(' ')}</p>` : ''}
-        <p class="wp-note">Order: put what you most want to grow first, and big lifts before small ones. Keep abs, calves and forearms last: a tired grip or midsection limits the heavy lifts.</p>
         <div class="wp-chips">${Object.entries(ORDERS)
             .map(([id, label]) => chip(`order:${id}`, label, p.order === id))
             .join('')}</div>
         ${weekdays}
-        <div class="wp-how"><strong>How to read the routine</strong>
-            <p>Your routine is on the left, alternatives on the right. When one exercise is good for every part of a muscle, it stands alone at the top and the rows under it are optional. Otherwise the routine takes what it needs to cover each part. One exercise can be good for several parts, so it may show more than once.</p>
-            <p>Bright cards are your workout. Faded cards are optional: press one to add it, or to swap it in where it says so, and press an added one to hide it again.</p>
-            <p>Dots show how hard an exercise works each part, five being the most.</p></div>
-        <p class="wp-note">${plan.low ? 'Take every set to failure: the last rep you can do with good form. More sets would still build more; this trades some growth for time.' : 'Finish most sets with 1–3 good reps left.'}</p>
-        ${long ? '<p class="wp-note">Sessions this long are easier with supersets of different muscles.</p>' : ''}
+        <p class="wp-note">${plan.low ? 'Take every set to failure, with good form.' : 'Finish most sets with 1–3 good reps left.'}</p>
         <div class="wp-days">${days}</div>
         <h3>Weekly sets per muscle</h3>
-        <p class="wp-note">Done / aimed for. A main set counts 1, a helping set ½. Amber means under target.</p>
+        <p class="wp-note">Done / aimed for. Amber is under target.</p>
         <ul class="wp-volume">${volume}</ul>`;
 }
 
@@ -451,7 +458,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
 
     function render(): void {
         plan = buildPlan(profile, extras, swapped);
-        setup.innerHTML = renderSetup(profile);
+        setup.innerHTML = renderSetup(profile, open);
         planOut.innerHTML = renderPlan(plan, profile, weekday);
         tiers.innerHTML = renderTiers(profile, open, tabs);
     }
@@ -523,6 +530,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
             profile.style = value as Profile['style'];
             profile.days = SPLITS[profile.style].days;
         }
+        else if (kind === 'skip') profile.skip = flip(profile.skip, value as Muscle);
         else if (kind === 'order') profile.order = value as Profile['order'];
         else return;
         writeJson(STORAGE_KEY, profile);
