@@ -26,8 +26,6 @@ const LONG_MINUTES = 90;
 /** The profile with every "choose for me" answered. */
 type Settled = Profile & { days: (typeof DAYS)[number]; volume: keyof typeof VOLUMES };
 
-export const ORDERS = { az: 'A–Z', training: 'Best training order' } as const;
-
 export interface Profile {
     equipment: Equipment[];
     goal: keyof typeof GOALS;
@@ -35,7 +33,6 @@ export interface Profile {
     days: (typeof DAYS)[number] | 'auto';
     style: keyof typeof STYLES;
     volume: keyof typeof VOLUMES | 'auto';
-    order: keyof typeof ORDERS;
     /** Muscles with no direct exercises; they still get what compound lifts give them. */
     skip: Muscle[];
 }

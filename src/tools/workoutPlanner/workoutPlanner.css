@@ -130,11 +130,17 @@
         margin-top: 10px;
     }
 
-    .wp-blocks h4 {
-        margin: 0 0 4px;
+    .wp-block > summary {
         border-bottom: 1px solid var(--border-bold);
-        padding-bottom: 4px;
+        padding: 6px 0;
         font-size: 0.86rem;
+        cursor: pointer;
+    }
+
+    .wp-blocks h4 {
+        display: inline;
+        margin: 0 0 0 4px;
+        font-size: inherit;
     }
 
     .wp-how {

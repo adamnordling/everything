@@ -2,6 +2,7 @@
 
 const SHAPES: Partial<Record<string, string>> = {
     // Equipment
+    all: 'M3 12l4 4 7-8M13 16l1 0 7-8',
     pullup: 'M3 21V4h18v17M3 7h18M9 7v4M15 7v4',
     bands: 'M7 4c-6 4-6 12 0 16M17 4c6 4 6 12 0 16M7 4h10M7 20h10',
     dumbbell: 'M4 8v8M7 6v12M17 6v12M20 8v8M7 12h10',
