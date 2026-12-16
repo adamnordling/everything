@@ -612,7 +612,32 @@
         display: flex;
         gap: 6px;
         overflow-x: auto;
+        overscroll-behavior-x: contain;
         padding-bottom: 6px;
+        user-select: none;
+    }
+
+    /* Fade the end that hides more cables */
+    .pc-cables.fade-left {
+        mask-image: linear-gradient(to right, transparent, #000 32px);
+    }
+
+    .pc-cables.fade-right {
+        mask-image: linear-gradient(to left, transparent, #000 40px);
+    }
+
+    .pc-cables.fade-left.fade-right {
+        mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 40px), transparent);
+    }
+
+    .pc-cables:is(.fade-left, .fade-right),
+    .pc-cables:is(.fade-left, .fade-right) .pc-chip-btn:enabled {
+        cursor: grab;
+    }
+
+    .pc-cables.is-dragging,
+    .pc-cables.is-dragging .pc-chip-btn:enabled {
+        cursor: grabbing;
     }
 
     .pc-chip-btn {
