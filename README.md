@@ -27,7 +27,7 @@ No account, no ads, no tracking.
 | **Design** | Colour Picker · Contrast Checker · Favicon Generator · Open Graph Image Maker |
 | **Developer** | Coding Agent Setup · Project Scaffolder · Comment Remover · Coding Flashcards |
 | **Entertainment** | Sports & Esports · Song Finder · Dice & Random Picker |
-| **Everyday tools** | Timer & Stopwatch · Unit Converter · QR Code Generator |
+| **Everyday tools** | Timer & Stopwatch · Unit Converter · QR Code Generator · APK Calculator |
 | **Files & media** | File Viewer · Image Studio · Text Tools · yt-dlp Command Builder |
 | **Health & mind** | Brain Training · Workout Planner · Supplement Stack |
 | **PC & devices** | PC Builder · Guides for Windows, Linux, apps, phones and TVs |

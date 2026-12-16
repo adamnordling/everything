@@ -5,6 +5,7 @@ import template from './moneyCheckView.html?raw';
 import { initBenefits } from './benefitsPane';
 import { initEarn } from './earnPane';
 import { initInvest } from './investPane';
+import { initSafety } from './safetyPane';
 import {
     fetchMunicipalities,
     fetchTaxTable,
@@ -16,7 +17,7 @@ import {
 
 // Named after the tool's earlier name, so that what people typed stays
 const STORAGE_KEY = 'everything:salary-budget:v1';
-const TABS = ['salary', 'budget', 'invest', 'benefits', 'earn'] as const;
+const TABS = ['salary', 'budget', 'invest', 'benefits', 'safety', 'earn'] as const;
 type Tab = (typeof TABS)[number];
 /** Anything stored or clicked that is not a tab opens the first one. */
 const asTab = (value: unknown): Tab => TABS.find(t => t === value) ?? 'salary';
@@ -360,6 +361,7 @@ export function initMoneyCheck(root: HTMLElement): void {
 
     initBenefits(root, saved.gross);
     initInvest(root);
+    initSafety(root);
     initEarn(root);
     showTab(saved.tab);
     renderCosts();

@@ -70,7 +70,8 @@ const GROUPS: BackupGroup[] = [
             'everything:workout-planner:v1',
             'everything:workout-planner:swaps:v1',
             'everything:workout-planner:extras:v1',
-            'everything:workout-planner:view:v1'
+            'everything:workout-planner:view:v1',
+            'everything:workout-planner:folded:v1'
         ]
     },
     { label: toolName('song-finder'), desc: 'Liked songs and filters', keys: ['everything:song-finder:v1'] },
@@ -98,6 +99,7 @@ const GROUPS: BackupGroup[] = [
         desc: 'Salary, municipality, costs and benefit answers (including health questions)',
         keys: ['everything:salary-budget:v1', 'everything:salary-budget:benefits:v1']
     },
+    { label: toolName('apk-calculator'), desc: 'Drinks you compared', keys: ['everything:apk:v1'] },
     { label: toolName('sports-esports'), desc: 'Chosen sport and league', keys: ['everything:sports-esports:v1'] },
     { label: toolName('open-graph-maker'), desc: 'Saved design settings', keys: ['everything:open-graph-maker:v1'] },
     {

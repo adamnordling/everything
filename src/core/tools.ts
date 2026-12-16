@@ -146,7 +146,7 @@ export const TOOLS = [
         keywords:
             'salary after tax sweden lön efter skatt budget calculator skatteverket benefits bidrag bostadsbidrag a-kassa eligibility',
         summary: 'Your Swedish salary after tax, a monthly budget and a check of which benefits you may get.',
-        feature: 'Swedish salary after tax, budget and benefit check',
+        feature: 'Swedish salary after tax, budget, benefit check, a-kassa and safety net guide',
         style: 'cap',
         icon: '<rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M3 10h18"></path><path d="M16 14.5h2"></path>'
     },
@@ -256,6 +256,16 @@ export const TOOLS = [
             'word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff, and a regex tester',
         style: 'round',
         icon: '<polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line>'
+    },
+    {
+        id: 'apk-calculator',
+        name: 'APK Calculator',
+        group: 'Everyday tools',
+        keywords: 'apk alcohol per krona systembolaget alkohol beer wine price compare',
+        summary:
+            'Alcohol per krona. Compare drinks by price, size and strength, or browse the highest APK at Systembolaget by type and price.',
+        feature: 'APK comparison and a Systembolaget top list',
+        icon: '<path d="M6 3h12l-1.5 9a4.5 4.5 0 0 1-9 0z"></path><path d="M12 16.5V21M8 21h8M7 9h10"></path>'
     },
     {
         id: 'unit-converter',
