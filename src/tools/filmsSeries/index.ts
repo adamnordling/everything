@@ -77,31 +77,50 @@ export function initFilmsSeries(stage: HTMLElement): void {
         const list = req('.fs-strip', block);
         const more = req<HTMLButtonElement>('.fs-more', block);
         const asked = tab;
+        // New releases are also among the popular ones, which more often have a rating already
+        const sources: Source[] = asked === 'new' ? ['recent', 'popular'] : ['popular'];
+        const got: Title[] = [];
+        let waiting = sources.length;
+
+        const draw = (): void => {
+            const byId = new Map<string, Title>();
+            for (const t of got) if (!byId.get(t.id)?.rating) byId.set(t.id, t);
+            const titles = [...byId.values()];
+            const ordered =
+                asked === 'new' ? newest(titles, Date.now()) : asked === 'top' ? topRated(titles) : titles;
+            const least = Number(rating.value);
+            const found = ordered.filter(
+                t =>
+                    (!genre.value || t.genres.includes(genre.value)) &&
+                    (least < 0 || (t.rating !== null && t.rating >= least))
+            );
+            const all = list.classList.contains('is-grid');
+            const none = waiting
+                ? 'Loading…'
+                : got.length
+                  ? 'Nothing matches these filters.'
+                  : 'Could not be fetched. Try another tab and come back.';
+            list.replaceChildren(
+                ...(found.length ? (all ? found : found.slice(0, IN_ROW)).map(card) : [el('p', 'fs-note', none)])
+            );
+            more.hidden = !found.length;
+            more.textContent = all ? 'Show less' : `Show all (${found.length})`;
+        };
+
         more.hidden = true;
         list.replaceChildren(el('p', 'fs-note', 'Loading…'));
-        let titles: Title[];
-        try {
-            titles = await titlesOf(asked === 'new' ? 'recent' : 'popular', type);
-        } catch {
-            if (asked === tab)
-                list.replaceChildren(el('p', 'fs-note', 'Could not be fetched. Try another tab and come back.'));
-            return;
-        }
-        // Another tab was opened while this was on its way
-        if (asked !== tab) return;
-        const ordered = asked === 'new' ? newest(titles, Date.now()) : asked === 'top' ? topRated(titles) : titles;
-        const least = Number(rating.value);
-        const found = ordered.filter(
-            t => (!genre.value || t.genres.includes(genre.value)) && (!least || (t.rating ?? 0) >= least)
+        await Promise.all(
+            sources.map(async source => {
+                try {
+                    got.push(...(await titlesOf(source, type)));
+                } catch {
+                    // The other list, if there is one, still shows
+                }
+                waiting--;
+                // Another tab may have been opened while this was on its way
+                if (asked === tab) draw();
+            })
         );
-        const all = list.classList.contains('is-grid');
-        list.replaceChildren(
-            ...(found.length
-                ? (all ? found : found.slice(0, IN_ROW)).map(card)
-                : [el('p', 'fs-note', 'Nothing matches these filters.')])
-        );
-        more.hidden = !found.length;
-        more.textContent = all ? 'Show less' : `Show all (${found.length})`;
     }
 
     const render = (): void => {
