@@ -23,6 +23,42 @@
         color: var(--text-primary);
     }
 
+    #wx-open-loc-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        margin-left: auto;
+        color: var(--text-secondary);
+        text-decoration: none;
+    }
+
+    #wx-open-loc-btn:hover {
+        color: var(--text-primary);
+    }
+
+    #wx-location-pill {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #wx-open-loc-btn svg {
+        flex-shrink: 0;
+    }
+
+    .trajectory-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    /* The compact phone layout has this instead of the UV box */
+    #wx-uv-inline {
+        display: none;
+    }
+
     .weather-top-split {
         display: grid;
         grid-template-columns: auto 1fr;
@@ -198,13 +234,12 @@
         /* Convert weather reading to a clean two-column grid on mobile */
         .weather-block:not(.wx-big) {
             display: grid;
-            grid-template-columns: 1fr auto;
+            grid-template-columns: minmax(0, 1fr);
             grid-template-areas:
-                'header header'
-                'temp-row uv-box'
-                'trajectory trajectory';
+                'header'
+                'temp-row'
+                'trajectory';
             row-gap: 8px;
-            column-gap: 12px;
         }
 
         .weather-block:not(.wx-big) .weather-card-header {
@@ -246,42 +281,14 @@
             height: 15px;
         }
 
-        /* Right: UV Index on the EXACT same row */
+        /* UV moves beside the trajectory title */
         .weather-block:not(.wx-big) .metrics-quad {
-            grid-area: uv-box;
-            display: flex;
-            align-items: center;
-            padding: 0;
-            border: none;
-            margin: 0;
-            align-self: center;
-        }
-
-        .weather-block:not(.wx-big) .metrics-quad .metric-box:nth-child(n + 2) {
             display: none;
         }
 
-        .weather-block:not(.wx-big) .metrics-quad .metric-box:first-child {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            gap: 5px;
-            background: var(--bg-elevated);
-            padding: 4px 8px;
-            border-radius: 6px;
-            border: 1px solid var(--border-subtle);
-        }
-
-        .weather-block:not(.wx-big) .metric-sub-label {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin: 0;
-        }
-
-        .weather-block:not(.wx-big) .metric-main-val {
-            font-size: 0.75rem;
+        .weather-block:not(.wx-big) #wx-uv-inline {
+            display: inline;
             color: var(--accent-amber);
-            font-weight: 700;
         }
 
         /* A loaded row of chips is ~84px tall; reserve it so the calendar below does not jump when the forecast arrives */
@@ -309,28 +316,9 @@
             flex-wrap: nowrap;
         }
 
-        .weather-title-group {
-            min-width: 0;
-        }
-
         .weather-header-label {
             font-size: 0.86rem;
             white-space: nowrap;
-        }
-
-        #wx-location-pill {
-            display: block;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        #wx-open-loc-btn {
-            flex-shrink: 0;
-        }
-
-        #wx-open-loc-btn span {
-            display: none;
         }
     }
 }

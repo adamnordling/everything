@@ -180,6 +180,7 @@ export function initWeather(): void {
     const condLabel = document.getElementById('wx-condition-label');
     const condPill = document.getElementById('wx-condition-pill');
     const uvEl = document.getElementById('wx-uv');
+    const uvInline = document.getElementById('wx-uv-inline');
     const humidityEl = document.getElementById('wx-humidity');
     const windEl = document.getElementById('wx-wind');
     const barometerEl = document.getElementById('wx-barometer');
@@ -428,6 +429,7 @@ export function initWeather(): void {
         }
 
         const uv = data.daily.uv_index_max[0] ?? 1;
+        if (uvInline) uvInline.textContent = `UV: ${uv.toFixed(1)}`;
         if (uvEl)
             uvEl.textContent = `${uv.toFixed(1)} (${uv < 3 ? 'Low' : uv < 6 ? 'Moderate' : uv < 8 ? 'High' : uv < 11 ? 'Very High' : 'Extreme'})`;
 

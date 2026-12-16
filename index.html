@@ -763,15 +763,15 @@
                                         <div class="weather-card-header">
                                             <div class="weather-title-group">
                                                 <span class="weather-header-label">Live Atmosphere</span>
-                                                <span class="pill-badge" id="wx-location-pill">Stockholm, SE</span>
                                             </div>
                                             <button
                                                 type="button"
                                                 class="btn-text-link"
                                                 id="wx-open-loc-btn"
-                                                aria-label="Coordinates"
-                                                title="Click anywhere on Earth to set coordinates"
+                                                title="Change location"
                                             >
+                                                <span class="visually-hidden">Change location:</span>
+                                                <span id="wx-location-pill">Stockholm, SE</span>
                                                 <svg
                                                     width="12"
                                                     height="12"
@@ -786,7 +786,6 @@
                                                         d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"
                                                     ></path>
                                                 </svg>
-                                                <span>Coordinates</span>
                                             </button>
                                         </div>
 
@@ -860,7 +859,10 @@
                                         <div class="five-day-strip" id="five-day-strip"></div>
 
                                         <div>
-                                            <span class="strip-section-title">24-Hour Trajectory</span>
+                                            <div class="trajectory-head">
+                                                <span class="strip-section-title">24-Hour Trajectory</span>
+                                                <span class="strip-section-title" id="wx-uv-inline" title="UV index"></span>
+                                            </div>
                                             <div class="hourly-strip" id="hourly-strip"></div>
                                         </div>
                                     </div>
