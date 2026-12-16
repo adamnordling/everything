@@ -1,6 +1,12 @@
 @layer tools {
-    .tv-guide [hidden] {
+    .tv-guide [hidden],
+    .tv-note:empty {
         display: none;
+    }
+
+    /* Tighter than the other tools: the filters belong to the list right under them */
+    .tv-guide {
+        gap: 12px;
     }
 
     .tv-filters {
@@ -8,7 +14,7 @@
         grid-auto-flow: column;
         grid-auto-columns: minmax(0, 1fr);
         gap: 12px;
-        padding: 16px 0;
+        padding: 0;
     }
 
     .tv-filters label {
@@ -59,6 +65,10 @@
                 font-size: 0.88rem;
             }
         }
+    }
+
+    #tv-groups > section:first-child h2 {
+        margin-top: 0;
     }
 
     .tv-guide h2 {
@@ -212,6 +222,10 @@
     .tv-where {
         flex: none;
         margin-left: auto;
+        padding: 1px 7px;
+        border: 1px solid var(--border-bold);
+        border-radius: 4px;
+        color: var(--text-secondary);
     }
 
     #tv-sports > .tv-empty,

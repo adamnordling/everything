@@ -8,8 +8,8 @@
             <button type="button" role="tab" class="active" aria-selected="true" data-section="channels">
                 Channels
             </button>
-            <button type="button" role="tab" aria-selected="false" data-section="sports">Sports</button>
-            <button type="button" role="tab" aria-selected="false" data-section="streaming">Streaming</button>
+            <button type="button" role="tab" aria-selected="false" data-section="sports">Sport on TV</button>
+            <button type="button" role="tab" aria-selected="false" data-section="streaming">SVT Play</button>
         </div>
     </div>
 
@@ -18,7 +18,7 @@
         <label data-for="channels"
             >Show
             <select class="select-studio" id="tv-kind">
-                <option value="">Everything</option>
+                <option value="">All programmes</option>
                 <option value="Filmer">Films</option>
                 <option value="Serier">Series</option>
             </select></label
@@ -40,16 +40,20 @@
 
     <p class="tv-note" id="tv-status" role="status"></p>
     <div id="tv-groups" data-pane="channels"></div>
+    <p class="tv-note" data-pane="sports" hidden>
+        Live and recorded sport on ordinary TV channels, not a streaming service. To watch, turn to the channel
+        shown on the line.
+    </p>
     <div id="tv-sports" class="tv-grid" data-pane="sports" hidden></div>
+    <p class="tv-note" data-pane="streaming" hidden>
+        The latest added to SVT Play, SVT's free streaming service. Each one opens on svtplay.se in a new tab. TV4 Play
+        and other services offer no list that this page can read.
+    </p>
     <div id="tv-streaming" class="tv-grid" data-pane="streaming" hidden></div>
 
     <p class="tv-note" data-pane="channels sports">
         Listings from
         <a href="https://tvprogramidag.se" target="_blank" rel="noopener">tvprogramidag.se</a>. Times are Swedish, and
         schedules can change.
-    </p>
-    <p class="tv-note" data-pane="streaming" hidden>
-        The latest on <a href="https://www.svtplay.se" target="_blank" rel="noopener">SVT Play</a>. TV4 Play and other
-        channels do not offer a list that this page can read.
     </p>
 </div>

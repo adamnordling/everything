@@ -80,7 +80,9 @@ export function initTvGuide(stage: HTMLElement): void {
     let follows = true;
     const setDays = (): void => {
         const picked = day.selectedIndex;
-        day.replaceChildren(new Option('Today', today()), new Option('Tomorrow', tomorrow()));
+        const option = (name: string, value: string): HTMLOptionElement =>
+            new Option(`${name} ${date.format(Date.parse(`${value}T12:00:00Z`))}`, value);
+        day.replaceChildren(option('Today', today()), option('Tomorrow', tomorrow()));
         day.selectedIndex = Math.max(0, picked);
     };
     setDays();
@@ -185,7 +187,8 @@ export function initTvGuide(stage: HTMLElement): void {
                     link.href = r.url;
                     link.target = '_blank';
                     link.rel = 'noopener';
-                    const about = [r.added === null ? '' : date.format(r.added), r.episode].filter(Boolean);
+                    const added = r.added === null ? '' : date.format(r.added);
+                    const about = [added, r.episode, 'svtplay.se ↗'].filter(Boolean);
                     link.append(el('strong', undefined, r.title), el('span', undefined, about.join(' · ')));
                     return link;
                 })
