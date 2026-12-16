@@ -1,6 +1,7 @@
 import { localDateKey } from '../../../core/dates';
 import { copyText, keepFocus } from '../../../core/dom';
 import { readList, writeJson } from '../../../core/storage';
+import { burstConfetti, routineStreak } from './routineReward';
 import { isDashboardVisible, onDashboardReturn } from './visible';
 
 // =============================================================================
@@ -534,6 +535,8 @@ export function initTasks(
             .filter(h => typeof h.title === 'string')
             .map(h => ({ ...withId(h), history: { ...h.history } }));
     let habits = readHabits();
+    /** The routine ticked just now, which gets a pop when it is drawn. */
+    let justDoneId = '';
 
     const persistHabits = (): void => {
         writeJson(ROUTINE_KEY, habits);
@@ -666,7 +669,7 @@ export function initTasks(
 
         habits.forEach((habit, index) => {
             const card = document.createElement('div');
-            card.className = 'habit-item-card';
+            card.className = habit.id === justDoneId ? 'habit-item-card is-just-done' : 'habit-item-card';
 
             const topRow = document.createElement('div');
             topRow.className = 'habit-top-row';
@@ -712,7 +715,10 @@ export function initTasks(
                     habit.completedAt = remaining;
                 }
                 persistHabits();
+                justDoneId = checked ? habit.id : '';
                 renderHabits();
+                justDoneId = '';
+                if (checked && summaryBar && habits.every(h => h.history[todayKey])) burstConfetti(summaryBar);
             };
 
             check.addEventListener('click', (e: MouseEvent): void => {
@@ -796,13 +802,16 @@ export function initTasks(
 
                 summaryBar.classList.remove('is-hidden');
                 summaryBar.classList.toggle('is-complete', allDone);
+                summaryBar.style.setProperty('--done', `${(doneCount / habits.length) * 100}%`);
 
                 if (allDone) {
                     const slowestNote =
                         slowestTitle && slowestDeltaMs >= 60000
                             ? ` · Longest: ${slowestTitle} (${formatElapsedSpan(slowestDeltaMs)})`
                             : '';
-                    summaryBar.textContent = `✓ Routine complete · ${formatClockTime(firstTs)} → ${formatClockTime(lastTs)} · Total: ${totalDuration}${slowestNote}`;
+                    const streak = routineStreak(habits, now);
+                    const streakNote = streak > 1 ? `🔥 ${streak} days in a row · ` : '🎉 ';
+                    summaryBar.textContent = `${streakNote}Routine complete · ${formatClockTime(firstTs)} → ${formatClockTime(lastTs)} · Total: ${totalDuration}${slowestNote}`;
                 } else {
                     summaryBar.textContent = `${doneCount}/${habits.length} done · Started ${formatClockTime(firstTs)}${timedEntries.length > 1 ? ` · Elapsed: ${totalDuration}` : ''}`;
                 }

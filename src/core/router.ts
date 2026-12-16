@@ -141,34 +141,7 @@ export function closeMobileDrawer(): void {
     document.documentElement.classList.remove('drawer-scroll-lock');
 }
 
-let drawerBgUrl = '';
-let drawerBgSize = '';
-
-/** The drawer sits over page content, so it paints a snapshot of the ambient canvas instead of being transparent. */
-function paintDrawerBackground(): void {
-    const canvas = document.getElementById('ambient-bg-canvas');
-    if (!sidebar || !(canvas instanceof HTMLCanvasElement)) return;
-    // A new picture after a resize or a change of theme
-    const size = `${canvas.width}x${canvas.height} ${document.documentElement.dataset['theme'] ?? ''}`;
-    if (drawerBgUrl && size === drawerBgSize) return;
-    canvas.toBlob(
-        blob => {
-            if (!blob) return;
-            if (drawerBgUrl) URL.revokeObjectURL(drawerBgUrl);
-            drawerBgUrl = URL.createObjectURL(blob);
-            drawerBgSize = size;
-            sidebar.style.setProperty(
-                '--drawer-bg',
-                `linear-gradient(rgb(var(--shade) / 0.4), rgb(var(--shade) / 0.4)), url(${drawerBgUrl})`
-            );
-        },
-        'image/jpeg',
-        0.92
-    );
-}
-
 export function openMobileDrawer(): void {
-    paintDrawerBackground();
     if (BackWatcherCtor && !drawerWatcher) {
         drawerWatcher = new BackWatcherCtor();
         drawerWatcher.onclose = closeMobileDrawer;

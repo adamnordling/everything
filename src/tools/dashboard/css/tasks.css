@@ -311,8 +311,91 @@
         line-height: 1.4;
     }
 
+    /* A bar under the text that fills as routines are ticked */
+    .routine-summary-bar::after {
+        content: '';
+        display: block;
+        height: 4px;
+        margin-top: 6px;
+        border-radius: 999px;
+        background:
+            linear-gradient(90deg, var(--accent-sky), var(--accent-mint)) 0 / var(--done, 0%) 100% no-repeat,
+            var(--bg-hover);
+        transition: background-size 0.35s ease;
+    }
+
     .routine-summary-bar.is-complete {
         color: var(--accent-mint);
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        font-weight: 800;
+    }
+
+    .routine-summary-bar.is-complete::after {
+        background: linear-gradient(
+                90deg,
+                var(--accent-mint),
+                var(--accent-sky),
+                var(--accent-violet),
+                var(--accent-rose),
+                var(--accent-amber),
+                var(--accent-mint)
+            )
+            0 / 200% 100%;
+        animation: routine-shimmer 3s linear infinite;
+    }
+
+    .habit-item-card.is-just-done {
+        animation: routine-pop 0.45s ease;
+    }
+
+    .routine-confetti {
+        position: fixed;
+        z-index: 10003;
+        pointer-events: none;
+    }
+
+    .routine-confetti i {
+        position: absolute;
+        width: 7px;
+        height: 11px;
+        border-radius: 2px;
+        opacity: 0;
+        animation: routine-confetti 1.5s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+    }
+
+    @keyframes routine-shimmer {
+        to {
+            background-position: 200% 0;
+        }
+    }
+
+    @keyframes routine-pop {
+        35% {
+            transform: scale(1.04);
+            background: var(--bg-hover);
+        }
+    }
+
+    @keyframes routine-confetti {
+        0% {
+            opacity: 1;
+            transform: translate(0, 0) rotate(0);
+        }
+        45% {
+            opacity: 1;
+            transform: translate(calc(var(--x) * 0.7), var(--up)) rotate(calc(var(--turn) * 0.5));
+        }
+        100% {
+            opacity: 0;
+            transform: translate(var(--x), 90px) rotate(var(--turn));
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .habit-item-card.is-just-done,
+        .routine-summary-bar.is-complete::after {
+            animation: none;
+        }
     }
 
     /* DEADLINE 2-ROW FORM & URGENCY WARNINGS */

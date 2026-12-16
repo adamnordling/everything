@@ -252,14 +252,9 @@
                 transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
                 visibility 0s 0.28s;
             background-color: var(--bg-canvas);
-            background-image: var(--drawer-bg, none);
-            background-repeat: no-repeat;
-            background-position:
-                0 0,
-                0 0;
-            background-size:
-                100% 100%,
-                100vw 100vh; /* tint + snapshot of the ambient canvas, set on open */
+            /* The page's grain under a tint; the drawer sits over content, so it cannot be transparent */
+            background-image:
+                linear-gradient(rgb(var(--shade) / 0.4), rgb(var(--shade) / 0.4)), var(--grain, none);
             border-right: none;
         }
         .app-sidebar.drawer-open {
