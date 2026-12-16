@@ -178,7 +178,7 @@ const picked = (l: Line, removeKey: string | undefined): string => {
 /** An exercise on offer: faded, and the whole of it takes it into the routine. */
 const offered = (l: Parameters<typeof facts>[0], action: string, hint: string): string =>
     `<button type="button" class="wp-pick is-off" data-wp="${esc(action)}">${photos(l.exercise.name)}<span class="wp-info">${facts(l)}
-        <span class="wp-hint">${hint}</span></span></button>`;
+        <span class="visually-hidden">${hint}</span></span></button>`;
 
 /**
  * A muscle with its routine on the left and alternatives on the right. An all-round exercise gets a row for the whole

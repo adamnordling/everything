@@ -70,7 +70,7 @@ const shellOf = (b: Build): { look: string; box: Box } =>
 function part(slot: Slot, b: Build, bad: Set<Slot>, size: Box, draw: (attrs: string) => string): string {
     const state = bad.has(slot) ? ' is-bad' : '';
     const chosen = b[slot];
-    const attrs = ` data-slot="${slot}" title="${SLOTS[slot]}: ${escapeHtml(chosen?.name ?? 'empty')}"`;
+    const attrs = ` data-slot="${slot}"`;
     if (!chosen) return box(size, 'pc-ghost', { near: ['', label(SLOTS[slot])] }, attrs);
     return draw(`${attrs} data-state="${state.trim()}"`);
 }
@@ -105,7 +105,7 @@ function cooler(b: Build, bad: Set<Slot>): string {
     const size: Box = { x: 84, y: 66, z: 14, w: 100, h: 120, d: tall };
     if (!b.cooler && b.cpu?.cooler) {
         const stock: Box = { x: 90, y: 90, z: 14, w: 86, h: 86, d: 60 };
-        return box(stock, 'pc-black', { near: ['', fan(74)] }, ' data-slot="cooler" title="Included cooler"');
+        return box(stock, 'pc-black', { near: ['', fan(74)] }, ' data-slot="cooler"');
     }
     return part('cooler', b, bad, size, attrs => {
         const white = b.cooler?.white === true || b.cooler?.id === 'ak400g2';
@@ -222,7 +222,7 @@ function caseFans(b: Build, whole: Box, included: boolean | null): string {
 function shell(b: Build, bad: Set<Slot>): string {
     const { look, box: whole } = shellOf(b);
     const state = bad.has('case') ? ' data-state="is-bad"' : '';
-    const attrs = ` data-slot="case" title="Case: ${escapeHtml(b.case?.name ?? 'empty')}"${state}`;
+    const attrs = ` data-slot="case"${state}`;
     // The database does not say whether a case has fans; one sold as RGB comes with them
     const soldRgb = b.case?.row !== undefined && /\bA?RGB\b/i.test(b.case.name);
     const rgb = b.case?.id === 'h5' || soldRgb;

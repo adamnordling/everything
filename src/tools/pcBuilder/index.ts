@@ -61,7 +61,14 @@ export function initPcBuilder(view: HTMLElement): void {
         // The side comes off to show the cables
         setPanel(false);
         boot.textContent = '';
+        labelCables();
     });
+
+    const anyCable = (): boolean => view.querySelector('#pc-chips [aria-pressed="true"]') !== null;
+    /** The one button says what pressing it does. */
+    function labelCables(): void {
+        req('#pc-cables-label', view).textContent = anyCable() ? 'Cables off' : 'Cables on';
+    }
 
     const linkOf = (part: Parts[Slot]): string =>
         part.url ?? `https://komponentkoll.se/search?t=${encodeURIComponent(part.name)}`;
@@ -185,6 +192,7 @@ export function initPcBuilder(view: HTMLElement): void {
             );
         }
         cables.sync(build);
+        labelCables();
         // A complete build without conflicts starts by itself
         setPower(!bad.size && !missing(build).length);
         boot.textContent = '';
@@ -209,13 +217,12 @@ export function initPcBuilder(view: HTMLElement): void {
         const target = event.target as Element;
         const preset = target.closest<HTMLElement>('[data-preset]')?.dataset['preset'];
         const cable = target.closest<HTMLElement>('[data-cable]')?.dataset['cable'];
-        const all = target.closest<HTMLElement>('[data-cables]')?.dataset['cables'];
         const remove = target.closest<HTMLElement>('[data-remove]')?.dataset['remove'] as Slot | undefined;
         if (remove) pickPart(remove, '');
         else if (target.closest('#pc-power, [data-power]')) pressPower();
         else if (target.closest('#pc-panel')) setPanel(stage.classList.contains('is-open'));
         else if (cable) cables.toggle(cable);
-        else if (all) cables.setAll(all === 'on');
+        else if (target.closest('#pc-cables')) cables.setAll(!anyCable());
         else if (preset) {
             state.picks = { ...PRESETS.find(p => p.name === preset)?.picks };
             state.packs = 1;

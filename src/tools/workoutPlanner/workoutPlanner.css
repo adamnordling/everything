@@ -484,11 +484,29 @@
         }
     }
 
-    .wp-more {
+    /* The optional cards wait behind a button; the ranked stretches only need one on phones */
+    .wp-pair:not(.is-ranked, .is-alts) > button.wp-pick.is-off {
         display: none;
     }
 
-    /* Phones: cards are centred, and the optional ones wait behind a button */
+    .wp-more {
+        display: block;
+        min-height: 36px;
+        border: 0;
+        border-bottom: 1px solid var(--border-subtle);
+        background: none;
+        color: var(--text-muted);
+        font: inherit;
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .wp-pair.is-ranked > .wp-more {
+        display: none;
+    }
+
+    /* Phones: cards are centred */
     @media (max-width: 699px) {
         .wp-pick,
         button.wp-pick {
@@ -526,23 +544,100 @@
             min-width: 0;
         }
 
-        .wp-pair:not(.is-ranked, .is-alts) > button.wp-pick.is-off,
         .wp-pair.is-ranked:not(.is-alts) > .wp-pick:nth-child(n + 4) {
             display: none;
         }
 
-        .wp-more {
+        .wp-pair.is-ranked > .wp-more {
             display: block;
-            min-height: 36px;
-            border: 0;
-            border-bottom: 1px solid var(--border-subtle);
-            background: none;
-            color: var(--text-muted);
-            font: inherit;
-            font-size: max(0.78rem, var(--fs-min, 0px));
-            font-weight: 700;
-            cursor: pointer;
         }
+    }
+
+    /* In the week, the exercise to do gets the whole row */
+    .wp-block .wp-pair {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Room to spare on wide screens: the exercise to do is centred under a large photo */
+    @media (min-width: 700px) {
+        .wp-block div.wp-pick {
+            flex-direction: column;
+            flex-wrap: nowrap;
+            align-items: center;
+            text-align: center;
+        }
+
+        .wp-block div.wp-pick .wp-media {
+            flex: none;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .wp-block div.wp-pick .wp-media.is-plain {
+            text-align: center;
+        }
+
+        .wp-block div.wp-pick .wp-media .wp-photos {
+            max-width: none;
+        }
+
+        .wp-block div.wp-pick .wp-info {
+            flex: none;
+        }
+
+        .wp-block div.wp-pick .wp-hint {
+            text-align: center;
+        }
+
+        .wp-block div.wp-pick .wp-meter {
+            justify-content: center;
+        }
+
+        .wp-block div.wp-pick .wp-meter span {
+            min-width: 0;
+        }
+    }
+
+    /* An alternative is a small strip: little photo beside the text, at every width */
+    .wp-block button.wp-pick.is-off {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 10px;
+        width: 100%;
+        max-width: 560px;
+        padding: 8px;
+        font-size: 0.75rem;
+        text-align: left;
+    }
+
+    .wp-block button.wp-pick.is-off {
+        opacity: 1;
+    }
+
+    .wp-block button.wp-pick.is-off:hover {
+        border-color: var(--border-bold);
+    }
+
+    .wp-block button.wp-pick.is-off .wp-photos {
+        flex: 0 0 84px;
+        margin: 0;
+    }
+
+    .wp-block button.wp-pick.is-off .wp-info {
+        flex: 1 1 0;
+    }
+
+    .wp-block button.wp-pick.is-off .wp-hint {
+        text-align: left;
+    }
+
+    .wp-block button.wp-pick.is-off .wp-meter {
+        justify-content: flex-start;
+    }
+
+    .wp-block button.wp-pick.is-off .wp-meter span {
+        min-width: 0;
     }
 
     @media (max-width: 359px) {

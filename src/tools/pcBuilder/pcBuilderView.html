@@ -40,19 +40,15 @@
                     <svg class="pc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6.5a8 8 0 1 0 10 0" /></svg>
                     <span id="pc-power-label">Power on</span>
                 </button>
-                <span id="pc-angles" class="pc-angles"></span>
+                <button type="button" class="btn-action-pill" id="pc-cables">
+                    <svg class="pc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" /></svg>
+                    <span id="pc-cables-label">Cables off</span>
+                </button>
                 <button type="button" class="btn-action-pill" id="pc-panel" aria-pressed="true">
                     <svg class="pc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM15 4v16" /></svg>
                     Side panel
                 </button>
-                <button type="button" class="btn-action-pill" data-cables="on">
-                    <svg class="pc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" /></svg>
-                    All cables
-                </button>
-                <button type="button" class="btn-action-pill" data-cables="off">
-                    <svg class="pc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4M4 4l16 16" /></svg>
-                    No cables
-                </button>
+                <span id="pc-angles" class="pc-angles"></span>
             </div>
             <p id="pc-boot" role="status"></p>
             <p id="pc-cable-info" class="pc-note" role="status">

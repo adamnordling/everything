@@ -636,6 +636,12 @@
         background: var(--bg-elevated);
     }
 
+    .pc-tools .pc-arrow {
+        justify-content: center;
+        width: 40px;
+        padding: 0;
+    }
+
     .pc-tools #pc-power[aria-pressed='true'] {
         border-color: var(--accent-mint);
     }

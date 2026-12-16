@@ -1,20 +1,23 @@
 import { req } from '../../core/dom';
 import { CASE } from './preview';
 
-/** Turning the computer: by dragging, with the arrow keys or with the view buttons. */
+/** Turning the computer: by dragging, with the arrow keys or with the arrow buttons. */
 
-const VIEWS: Record<string, { yaw: number; pitch: number }> = {
-    Angle: { yaw: -32, pitch: -14 },
-    Side: { yaw: 0, pitch: 0 },
-    Front: { yaw: -90, pitch: -6 },
-    Back: { yaw: 90, pitch: -6 }
-};
+/** Where it first stands: seen from a corner, slightly from above. */
+const START = { yaw: -32, pitch: -14 };
+/** Which way each button turns it: across, then up or down. */
+const ARROWS: ReadonlyArray<readonly [string, string, number, number]> = [
+    ['Turn left', 'M14 6l-6 6 6 6', -1, 0],
+    ['Turn right', 'M10 6l6 6-6 6', 1, 0],
+    ['Look from higher', 'M6 14l6-6 6 6', 0, -1],
+    ['Look from lower', 'M6 10l6 6 6-6', 0, 1]
+];
 
 export function initStage(view: HTMLElement): void {
     const stage = req('#pc-stage', view);
     const scene = req('#pc-scene', view);
     const buttons = req('#pc-angles', view);
-    let { yaw, pitch } = VIEWS['Angle'] ?? { yaw: 0, pitch: 0 };
+    let { yaw, pitch } = START;
     let fit = 0.6;
 
     // Set on the scene itself: a CSS variable would make the browser restyle every face on each drag step
@@ -30,14 +33,18 @@ export function initStage(view: HTMLElement): void {
         paint();
     };
 
-    buttons.innerHTML = Object.keys(VIEWS)
-        .map(name => `<button type="button" class="btn-action-pill" data-angle="${name}"><svg class="pc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9" /></svg>${name}</button>`)
-        .join('');
+    buttons.innerHTML = ARROWS.map(
+        ([label, path], i) =>
+            `<button type="button" class="btn-action-pill pc-arrow" data-turn="${String(i)}" aria-label="${label}"><svg class="pc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}" /></svg></button>`
+    ).join('');
     buttons.addEventListener('click', event => {
-        const name = (event.target as Element).closest<HTMLElement>('[data-angle]')?.dataset['angle'];
-        const to = name ? VIEWS[name] : undefined;
-        // The shortest way round from where it is now
-        if (to) turn(yaw + ((((to.yaw - yaw) % 360) + 540) % 360) - 180, to.pitch);
+        const at = (event.target as Element).closest<HTMLElement>('[data-turn]')?.dataset['turn'];
+        const arrow = at === undefined ? undefined : ARROWS[Number(at)];
+        if (!arrow) return;
+        const [, , across, down] = arrow;
+        // Across stops at every eighth of a turn, so the side, front and back are all met head on
+        const eighth = across > 0 ? Math.floor(yaw / 45) + 1 : Math.ceil(yaw / 45) - 1;
+        turn(across ? eighth * 45 : yaw, pitch + down * 15);
     });
 
     let from: { x: number; y: number; yaw: number; pitch: number } | undefined;
