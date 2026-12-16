@@ -57,8 +57,23 @@ const CARDS: Record<string, { fans: number; lit?: boolean }> = {
     '5060ti': { fans: 2 },
     '9060xt': { fans: 2 },
     '9070xt': { fans: 3, lit: true },
-    '5070ti': { fans: 3 }
+    '5070ti': { fans: 3 },
+    '5070': { fans: 2 },
+    '5060ti16': { fans: 2 },
+    '9070': { fans: 3 },
+    '5080': { fans: 3, lit: true },
+    '5090': { fans: 3, lit: true }
 };
+
+/** How each case is drawn; North XL is bigger and the O11 Mini smaller than the rest. */
+const SHELLS: Record<string, { look: string; box: Box }> = {
+    h5: { look: 'is-h5', box: { x: 0, y: 0, z: 0, ...CASE } },
+    popsilent: { look: 'is-pop', box: { x: 0, y: 0, z: 0, ...CASE } },
+    northxl: { look: 'is-north', box: { x: 0, y: -34, z: 0, w: 476, h: CASE.h + 34, d: CASE.d } },
+    o11mini: { look: 'is-o11', box: { x: 0, y: 14, z: 0, w: 424, h: CASE.h - 14, d: CASE.d } }
+};
+const shellOf = (b: Build): { look: string; box: Box } =>
+    SHELLS[b.case?.id ?? ''] ?? { look: 'is-empty', box: { x: 0, y: 0, z: 0, ...CASE } };
 
 /** A part's place: its faces when chosen, else a dashed outline. Red when it does not fit. */
 function part(slot: Slot, b: Build, bad: Set<Slot>, size: Box, draw: (attrs: string) => string): string {
@@ -87,6 +102,7 @@ function motherboard(b: Build, bad: Set<Slot>): string {
 }
 
 function cooler(b: Build, bad: Set<Slot>): string {
+    if (b.cooler?.radiator) return liquid(b, bad);
     const tall = b.cooler?.height ?? 150;
     const size: Box = { x: 84, y: 66, z: 14, w: 100, h: 120, d: tall };
     if (!b.cooler && b.cpu?.cooler) {
@@ -97,7 +113,7 @@ function cooler(b: Build, bad: Set<Slot>): string {
         const white = b.cooler?.id === 'ak400g2';
         const fins = white ? 'pc-fins is-white' : 'pc-fins';
         const cap = `<span class="pc-brand is-centre">${white ? 'DeepCool' : 'Thermalright'}</span>`;
-        const side = fan(Math.min(tall, 120) - 6);
+        const side = fan(Math.min(tall, 120) - 6, b.cooler?.rgb);
         if (white) return box(size, fins, { near: ['', cap], front: ['pc-fanside', side] }, attrs);
         // Two finned towers with a fan between them
         const tower = { ...size, w: 36 };
@@ -110,11 +126,29 @@ function cooler(b: Build, bad: Set<Slot>): string {
     });
 }
 
+/** A pump on the processor, hoses, and a radiator with three fans under the roof. */
+function liquid(b: Build, bad: Set<Slot>): string {
+    const pump: Box = { x: 100, y: 90, z: 14, w: 70, h: 70, d: 55 };
+    const top = shellOf(b).box.y + 8;
+    const radiator: Box = { x: 30, y: top, z: 50, w: 366, h: 30, d: 124 };
+    return part('cooler', b, bad, pump, attrs => {
+        const fans = Array.from({ length: 3 }, () => fan(112)).join('');
+        const hose = (x: number): string =>
+            box({ x, y: top + 30, z: 58, w: 10, h: pump.y - top - 30, d: 10 }, 'pc-black', {}, attrs);
+        return (
+            box(pump, 'pc-black', { near: ['', '<i class="pc-pump"></i>'] }, attrs) +
+            box(radiator, 'pc-black', { bottom: ['pc-fanrow', fans] }, attrs) +
+            hose(118) +
+            hose(142)
+        );
+    });
+}
+
 function memory(b: Build, bad: Set<Slot>): string {
     const size: Box = { x: 196, y: 52, z: 14, w: 30, h: 134, d: 36 };
     return part('ram', b, bad, size, attrs =>
         [196, 212]
-            .map(x => box({ ...size, x, w: 8 }, 'pc-black', { near: ['pc-ramcap', ''] }, attrs))
+            .map(x => box({ ...size, x, w: 8 }, 'pc-black', { near: [b.ram?.rgb ? 'pc-ramrgb' : 'pc-ramcap', ''] }, attrs))
             .join('')
     );
 }
@@ -154,36 +188,36 @@ function power(b: Build, bad: Set<Slot>): string {
     });
 }
 
-/** Stylised after the two cases in the list: not exact, but recognisable. */
+/** Stylised after the cases in the list: not exact, but recognisable. */
 function shell(b: Build, bad: Set<Slot>): string {
-    const whole: Box = { x: 0, y: 0, z: 0, ...CASE };
-    const id = b.case?.id;
-    const look = id === 'h5' ? 'is-h5' : id === 'popsilent' ? 'is-pop' : 'is-empty';
+    const { look, box: whole } = shellOf(b);
     const state = bad.has('case') ? ' data-state="is-bad"' : '';
     const attrs = ` data-slot="case" title="Case: ${b.case?.name ?? 'empty'}"${state}`;
-    const rgb = id === 'h5';
+    const rgb = look === 'is-h5';
     const cls = `pc-shell ${look}`;
 
     const io = '<i class="pc-io"></i><i class="pc-brackets"></i>';
     const top = `<i class="pc-vents"></i><button type="button" class="pc-button" data-power aria-label="Power button"></button>`;
-    const frontText =
-        id === 'h5'
-            ? '<span class="pc-logo">NZXT</span>'
-            : id === 'popsilent'
-              ? '<i class="pc-drawer"></i><span class="pc-logo">fractal</span>'
-              : label('Case');
+    const fronts: Record<string, string> = {
+        'is-h5': '<span class="pc-logo">NZXT</span>',
+        'is-pop': '<i class="pc-drawer"></i><span class="pc-logo">fractal</span>',
+        'is-north': '<span class="pc-logo">fractal</span>',
+        'is-o11': '<span class="pc-logo">LIAN LI</span>'
+    };
 
-    const fans = b.case
-        ? [50, 196]
-              .map(y => face('front', { x: CASE.w - 40, y, z: 40, w: 26, h: 140, d: 140 }, 'pc-casefan', fan(136, rgb)))
-              .join('') + face('front', { x: 0, y: 50, z: 46, w: 8, h: 120, d: 120 }, 'pc-casefan', fan(116, rgb))
+    const front = (y: number): string =>
+        face('front', { x: whole.w - 40, y, z: 40, w: 26, h: 140, d: 140 }, 'pc-casefan', fan(136, rgb));
+    const fans = b.case?.fans
+        ? [50, 196].map(front).join('') +
+          face('front', { x: 0, y: 50, z: 46, w: 8, h: 120, d: 120 }, 'pc-casefan', fan(116, rgb))
         : '';
     // The cover over the power supply at the bottom
+    const floor = CASE.h - 100;
     const shroud = b.case
-        ? face('top', { ...whole, y: CASE.h - 100, h: 100 }, `${cls} pc-shroud`) +
-          face('near', { x: 190, y: CASE.h - 100, z: 0, w: CASE.w - 190, h: 100, d: CASE.d - 4 }, `${cls} pc-shroud`)
+        ? face('top', { ...whole, y: floor, h: 100 }, `${cls} pc-shroud`) +
+          face('near', { x: 190, y: floor, z: 0, w: whole.w - 190, h: 100, d: CASE.d - 4 }, `${cls} pc-shroud`)
         : '';
-    const feet = [30, CASE.w - 80]
+    const feet = [30, whole.w - 80]
         .map(x => box({ x, y: CASE.h, z: 20, w: 50, h: 12, d: CASE.d - 40 }, 'pc-black'))
         .join('');
 
@@ -192,7 +226,7 @@ function shell(b: Build, bad: Set<Slot>): string {
         face('rear', whole, `${cls} pc-back`, io, attrs) +
         face('bottom', whole, cls, '', attrs) +
         face('top', whole, `${cls} pc-roof`, top, attrs) +
-        face('front', whole, `${cls} pc-mesh`, frontText, attrs) +
+        face('front', whole, `${cls} pc-mesh`, fronts[look] ?? label('Case'), attrs) +
         face('near', whole, `${cls} pc-glass`) +
         fans +
         shroud +

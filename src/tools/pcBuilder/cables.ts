@@ -199,13 +199,15 @@ function drawCable(c: Cable): string {
 export function inTheBox(slot: Slot, b: Build): string {
     const boxes: Record<Slot, string> = {
         cpu: b.cpu?.cooler ? 'a cooler' : '',
-        cooler: 'the fan with its cable, mounting brackets and usually thermal paste',
+        cooler: b.cooler?.radiator
+            ? 'the pump, radiator fans, mounting brackets and usually thermal paste'
+            : 'the fan with its cable, mounting brackets and usually thermal paste',
         board: `usually 2 SATA data cables and M.2 screws${b.board?.wifi ? ', plus Wi-Fi antennas' : ''}`,
         ram: '',
         gpu: 'normally no cables; some include a power adapter',
         ssd: '',
         psu: 'the wall power cord, 24-pin, CPU, graphics and SATA power cables',
-        case: 'front panel wires and fan cables already attached, and screws',
+        case: b.case?.fans === false ? 'front panel wires and screws' : 'front panel wires, fans and screws',
     };
     return boxes[slot];
 }

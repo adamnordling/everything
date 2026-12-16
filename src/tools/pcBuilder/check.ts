@@ -83,7 +83,12 @@ export function check(b: Build): Issue[] {
     else if (psu && psu.watts < psuFor(b))
         add('warn', `Little headroom. Pick at least ${String(psuFor(b))} W.`, 'psu');
 
-    if (cpu?.id === '9800x3d' && board?.chipset.startsWith('B650'))
+    if (cooler?.radiator && box && cooler.radiator > box.radiator)
+        add('warn', `Check that the case takes a ${String(cooler.radiator)} mm radiator.`, 'cooler', 'case');
+    if (cpu && cooler && cpu.watts >= 200 && !cooler.radiator)
+        add('warn', 'This processor runs very hot. A liquid cooler is recommended.', 'cooler');
+    if (box && !box.fans) add('tip', 'This case is sold without fans. Add at least three.', 'case');
+    if (cpu?.zen5 && board?.chipset.startsWith('B650'))
         add('warn', 'A B650 board may need a BIOS update before it starts with a Ryzen 9000 processor.', 'board');
     if (cpu && !cpu.graphics && gpu) add('tip', 'No built-in graphics: a faulty card leaves you without a picture.');
     if (board && !board.wifi) add('tip', 'No Wi-Fi on this board. Plan for a network cable or an adapter.');

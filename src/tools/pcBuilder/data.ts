@@ -1,6 +1,6 @@
 /**
- * Parts and prices, read from komponentkoll.se on the CHECKED date: the lowest store price on each product page.
- * A null price means no current one could be confirmed.
+ * Parts and price estimates, mostly the lowest store price on komponentkoll.se on the CHECKED date. A few power
+ * supplies are from older listings, as their notes say. Radiator sizes are not from those pages.
  */
 export const CHECKED = '2026-12-16';
 
@@ -11,7 +11,8 @@ export type Size = 'ATX' | 'mATX';
 interface Base {
     id: string;
     name: string;
-    price: number | null;
+    /** An estimate in SEK. */
+    price: number;
     /** The product's page; without it the link searches for the name. */
     url?: string;
     note: string;
@@ -19,14 +20,15 @@ interface Base {
 
 export interface Parts {
     /** `watts` is the most the chip draws under load, which is above its TDP on AMD. */
-    cpu: Base & { socket: Socket; watts: number; graphics: boolean; cooler: boolean };
-    cooler: Base & { height: number; sockets: Socket[] };
+    cpu: Base & { socket: Socket; watts: number; graphics: boolean; cooler: boolean; zen5?: boolean };
+    /** `radiator` is set on liquid coolers, in mm. */
+    cooler: Base & { height: number; sockets: Socket[]; radiator?: number; rgb?: boolean };
     board: Base & { socket: Socket; size: Size; wifi: boolean; chipset: string };
-    ram: Base & { gb: number };
+    ram: Base & { gb: number; rgb?: boolean };
     gpu: Base & { watts: number; length: number; vram: number };
     ssd: Base;
     psu: Base & { watts: number };
-    case: Base & { sizes: Size[]; maxGpu: number; maxCooler: number };
+    case: Base & { sizes: Size[]; maxGpu: number; maxCooler: number; radiator: number; fans: boolean };
 }
 
 const page = (slug: string): string => `https://komponentkoll.se/produkt/${slug}`;
@@ -35,7 +37,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
     cpu: [
         {
             id: '7500f',
-            name: 'AMD Ryzen 5 7500F (tray)',
+            name: 'AMD Ryzen 5 7500F (6 cores, tray)',
             price: 1649,
             url: page('1382622-amd-ryzen-5-7500f'),
             socket: 'AM5',
@@ -46,7 +48,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
         },
         {
             id: '7600x',
-            name: 'AMD Ryzen 5 7600X (tray)',
+            name: 'AMD Ryzen 5 7600X (6 cores, tray)',
             price: 1899,
             url: page('1350218-amd-ryzen-5-7600x'),
             socket: 'AM5',
@@ -56,19 +58,32 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             note: 'A little faster than the 7500F, with simple built-in graphics.'
         },
         {
-            id: '225',
-            name: 'Intel Core Ultra 5 225',
-            price: 2176,
-            url: page('1428442-intel-core-ultra-5-225-3-3-ghz-42mb'),
-            socket: 'LGA1851',
-            watts: 121,
+            id: '9600x',
+            name: 'AMD Ryzen 5 9600X (6 cores)',
+            price: 1989,
+            url: page('1400635'),
+            socket: 'AM5',
+            watts: 88,
             graphics: true,
-            cooler: true,
-            note: 'Comes with a cooler. Suits everyday work more than gaming.'
+            cooler: false,
+            zen5: true,
+            note: 'Newer 6-core that runs cool.'
+        },
+        {
+            id: '9700x',
+            name: 'AMD Ryzen 7 9700X (8 cores)',
+            price: 2916,
+            url: page('1400638-amd-ryzen-7-9700x'),
+            socket: 'AM5',
+            watts: 88,
+            graphics: true,
+            cooler: false,
+            zen5: true,
+            note: '8 cores for gaming and everyday work, with low power use.'
         },
         {
             id: '7800x3d',
-            name: 'AMD Ryzen 7 7800X3D',
+            name: 'AMD Ryzen 7 7800X3D (8 cores)',
             price: 3367,
             url: page('1373601-amd-ryxen-7-7800x3d'),
             socket: 'AM5',
@@ -78,15 +93,73 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             note: 'Very strong for games, thanks to its large cache.'
         },
         {
+            id: '9900x',
+            name: 'AMD Ryzen 9 9900X (12 cores)',
+            price: 4000,
+            url: page('1400641-amd-ryzen-9-9900x'),
+            socket: 'AM5',
+            watts: 162,
+            graphics: true,
+            cooler: false,
+            zen5: true,
+            note: 'For editing, rendering and compiling.'
+        },
+        {
             id: '9800x3d',
-            name: 'AMD Ryzen 7 9800X3D',
+            name: 'AMD Ryzen 7 9800X3D (8 cores)',
             price: 4099,
             url: page('1404445-amd-ryzen-7-9800x3d'),
             socket: 'AM5',
             watts: 162,
             graphics: true,
             cooler: false,
-            note: 'The fastest gaming processor in this list.'
+            zen5: true,
+            note: 'One of the fastest gaming processors.'
+        },
+        {
+            id: '9950x3d',
+            name: 'AMD Ryzen 9 9950X3D (16 cores)',
+            price: 6525,
+            url: page('1435622-amd-ryzen-9-9950x3d'),
+            socket: 'AM5',
+            watts: 230,
+            graphics: true,
+            cooler: false,
+            zen5: true,
+            note: 'Top gaming and heavy work in one.'
+        },
+        {
+            id: '225',
+            name: 'Intel Core Ultra 5 225 (10 cores)',
+            price: 2176,
+            url: page('1428442-intel-core-ultra-5-225-3-3-ghz-42mb'),
+            socket: 'LGA1851',
+            watts: 121,
+            graphics: true,
+            cooler: true,
+            note: 'Comes with a cooler. Suits everyday work more than gaming.'
+        },
+        {
+            id: '250kplus',
+            name: 'Intel Core Ultra 5 250K Plus',
+            price: 2449,
+            url: page('1468355-intel-core-ultra-7-250k-plus'),
+            socket: 'LGA1851',
+            watts: 159,
+            graphics: true,
+            cooler: false,
+            note: 'Newer Intel mid-range with many cores.'
+        },
+        {
+            id: '265k',
+            name: 'Intel Core Ultra 7 265K (20 cores)',
+            price: 3790,
+            url: page('1403553-intel-core-ultra-7-265k'),
+            socket: 'LGA1851',
+            watts: 250,
+            graphics: true,
+            cooler: false,
+            note: 'Many cores for heavy work. Draws a lot of power.'
         }
     ],
     cooler: [
@@ -97,7 +170,17 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             url: page('1379099-thermalright-peerless-assasin-120-se-kj-ler-sort'),
             height: 155,
             sockets: ['AM5', 'LGA1851'],
-            note: 'Two towers and two fans. Enough for every processor here.'
+            note: 'Two towers and two fans. Great for the price.'
+        },
+        {
+            id: 'pa120argb',
+            name: 'Thermalright Peerless Assassin 120 ARGB',
+            price: 458,
+            url: page('1379102-thermalright-peerless-assasin-120-se-argb-kylare-svart'),
+            height: 155,
+            sockets: ['AM5', 'LGA1851'],
+            rgb: true,
+            note: 'The same cooler with RGB fans.'
         },
         {
             id: 'ak400g2',
@@ -107,9 +190,30 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             height: 156,
             sockets: ['AM5', 'LGA1851'],
             note: 'One tower. Simpler to fit around the memory.'
+        },
+        {
+            id: 'lf360',
+            name: 'Arctic Liquid Freezer III Pro 360 (liquid)',
+            price: 863,
+            url: page('1437055-arctic-liquid-freezer-iii-pro-360'),
+            height: 55,
+            sockets: ['AM5', 'LGA1851'],
+            radiator: 360,
+            note: 'Liquid cooling with a 360 mm radiator, for the hottest processors.'
         }
     ],
     board: [
+        {
+            id: 'b650m-hdv',
+            name: 'ASRock B650M-HDV/M.2',
+            price: 1099,
+            url: page('1371138-asrock-b650m-hdv-m-2'),
+            socket: 'AM5',
+            size: 'mATX',
+            wifi: false,
+            chipset: 'B650',
+            note: 'The cheapest board here. Two memory slots, no Wi-Fi.'
+        },
         {
             id: 'b650e-max',
             name: 'ASUS B650E Max Gaming WiFi',
@@ -163,7 +267,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             size: 'ATX',
             wifi: true,
             chipset: 'Z890',
-            note: 'For the Intel processor. Four M.2 slots.'
+            note: 'For the Intel processors. Four M.2 slots.'
         }
     ],
     ram: [
@@ -182,6 +286,23 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             url: page('1382033-corsair-vengeance-ddr5-6000-c30-dc'),
             gb: 32,
             note: 'The comfortable amount. Memory is unusually expensive right now.'
+        },
+        {
+            id: 'furyrgb32',
+            name: 'Kingston Fury Beast RGB 32 GB (2×16) DDR5-6000 CL30',
+            price: 9332,
+            url: page('1394151-kingston-32gb-2x16gb-ddr5-6000mhz-cl30-fury-beast-rgb-vit-amd-expo-xmp-3-0'),
+            gb: 32,
+            rgb: true,
+            note: 'The same amount, with lights.'
+        },
+        {
+            id: 'fury64',
+            name: 'Kingston Fury Beast 64 GB (2×32) DDR5-6000 CL30',
+            price: 18990,
+            url: page('1394150-kingston-64gb-2x32gb-ddr5-6000mhz-cl30-fury-beast-vit-amd-expo-xmp-3-0'),
+            gb: 64,
+            note: 'For video editing and virtual machines. Not needed for games.'
         }
     ],
     gpu: [
@@ -203,7 +324,7 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             watts: 180,
             length: 262,
             vram: 8,
-            note: 'Faster, but check the 9060 XT: it has twice the memory for a little more.'
+            note: 'Faster, but the 9060 XT has twice the memory for a little more.'
         },
         {
             id: '9060xt',
@@ -214,6 +335,36 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             length: 202,
             vram: 16,
             note: 'Good 1080p and entry 1440p card.'
+        },
+        {
+            id: '5070',
+            name: 'ASUS Dual RTX 5070 OC 12 GB',
+            price: 9899,
+            url: page('1441486-asus-geforce-rtx-5070-12gb-dual-oc'),
+            watts: 250,
+            length: 249,
+            vram: 12,
+            note: 'A solid 1440p card.'
+        },
+        {
+            id: '5060ti16',
+            name: 'Gigabyte RTX 5060 Ti Windforce 16 GB',
+            price: 9990,
+            url: page('1440593-gigabyte-geforce-rtx-5060-ti-windforce-oc'),
+            watts: 180,
+            length: 208,
+            vram: 16,
+            note: 'Plenty of memory, but the 5070 is faster for the same money.'
+        },
+        {
+            id: '9070',
+            name: 'XFX RX 9070 Swift 16 GB',
+            price: 10101,
+            url: page('1443411-xfx-radeon-rx-9070-swift-triple-90mm-fan-black'),
+            watts: 220,
+            length: 290,
+            vram: 16,
+            note: '1440p with memory to spare.'
         },
         {
             id: '9070xt',
@@ -234,9 +385,36 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             length: 300,
             vram: 16,
             note: 'For 1440p and up, with DLSS and better ray tracing.'
+        },
+        {
+            id: '5080',
+            name: 'MSI RTX 5080 Gaming Trio OC 16 GB',
+            price: 24990,
+            url: page('1428969-msi-geforce-rtx-5080-16gb-gaming-trio-oc-white'),
+            watts: 360,
+            length: 338,
+            vram: 16,
+            note: 'For 4K gaming.'
+        },
+        {
+            id: '5090',
+            name: 'ASUS TUF RTX 5090 OC 32 GB',
+            price: 97990,
+            url: page('1429715-asus-tuf-gaming-geforce-rtx-5090-oc-32gb'),
+            watts: 575,
+            length: 348,
+            vram: 32,
+            note: 'The fastest there is, at an extreme price.'
         }
     ],
     ssd: [
+        {
+            id: 'nv3-1',
+            name: 'Kingston NV3 1 TB',
+            price: 1699,
+            url: page('1400662-kingston-nv3-m-2-nvme-gen-4-1tb'),
+            note: 'Enough to start with.'
+        },
         {
             id: 'nv3',
             name: 'Kingston NV3 2 TB',
@@ -264,19 +442,38 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
         {
             id: 'a750gl',
             name: 'MSI MAG A750GL (750 W, Gold)',
-            price: null,
+            price: 1400,
             watts: 750,
-            note: 'No current price confirmed. Type the one you find.'
+            note: 'Rough estimate from an older price.'
         },
         {
             id: 'a850gl',
             name: 'MSI MAG A850GL (850 W, Gold)',
-            price: null,
+            price: 1500,
             watts: 850,
-            note: 'No current price confirmed. Type the one you find.'
+            note: 'Rough estimate from an older price.'
+        },
+        {
+            id: 'focus1000',
+            name: 'Seasonic Focus GX 1000 (1000 W, Gold)',
+            price: 1850,
+            watts: 1000,
+            note: 'Rough estimate from an older price. For the biggest graphics cards.'
         }
     ],
     case: [
+        {
+            id: 'o11mini',
+            name: 'Lian Li O11 Dynamic Mini V2',
+            price: 1229,
+            url: page('1447178-lian-li-o11d-mini-v2-svart'),
+            sizes: ['ATX', 'mATX'],
+            maxGpu: 400,
+            maxCooler: 160,
+            radiator: 360,
+            fans: false,
+            note: 'Compact showcase with glass front and side. Buy fans separately.'
+        },
         {
             id: 'h5',
             name: 'NZXT H5 Flow RGB (white)',
@@ -285,6 +482,8 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             sizes: ['ATX', 'mATX'],
             maxGpu: 410,
             maxCooler: 170,
+            radiator: 360,
+            fans: true,
             note: 'Airy front, room for long cards.'
         },
         {
@@ -295,7 +494,21 @@ export const PARTS: { [S in Slot]: Parts[S][] } = {
             sizes: ['ATX', 'mATX'],
             maxGpu: 380,
             maxCooler: 170,
-            note: 'Closed, sound-damped front.'
+            radiator: 280,
+            fans: true,
+            note: 'Closed, sound-damped front, for a quiet computer.'
+        },
+        {
+            id: 'northxl',
+            name: 'Fractal Design North XL',
+            price: 1880,
+            url: page('1393207-fractal-design-north-xl'),
+            sizes: ['ATX', 'mATX'],
+            maxGpu: 413,
+            maxCooler: 185,
+            radiator: 420,
+            fans: true,
+            note: 'Big, with a wood front. The most room for large cards and radiators.'
         }
     ]
 };
@@ -351,6 +564,19 @@ export const PRESETS: { name: string; picks: Picks }[] = [
             ssd: 'sn7100',
             psu: 'a850gl',
             case: 'h5'
+        }
+    },
+    {
+        name: 'Extreme',
+        picks: {
+            cpu: '9950x3d',
+            cooler: 'lf360',
+            board: 'b850-gaming',
+            ram: 'fury64',
+            gpu: '5090',
+            ssd: 'sn7100',
+            psu: 'focus1000',
+            case: 'northxl'
         }
     }
 ];

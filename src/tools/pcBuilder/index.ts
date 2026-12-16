@@ -11,26 +11,16 @@ import './pcBuilder.css';
 const STORAGE_KEY = 'everything:pc-builder:v1';
 const money = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 0 });
 const slots = Object.keys(SLOTS) as Slot[];
+/** Prices change often, so they are shown rounded, as estimates. */
+const about = (price: number): string => `≈ ${money.format(Math.round(price / 100) * 100)}`;
 
-interface State {
-    picks: Picks;
-    /** Prices the user typed, by part id; they replace the listed ones. */
-    prices: Record<string, number>;
-}
-
-function load(): State {
-    const stored = readRecord(STORAGE_KEY);
-    const entries = (value: unknown): [string, unknown][] =>
-        typeof value === 'object' && value !== null ? Object.entries(value) : [];
+function load(): Picks {
+    const stored = readRecord(STORAGE_KEY)['picks'];
     const picks: Picks = {};
-    for (const [slot, id] of entries(stored['picks'])) {
+    for (const [slot, id] of Object.entries(typeof stored === 'object' && stored !== null ? stored : {})) {
         if (slots.includes(slot as Slot) && typeof id === 'string') picks[slot as Slot] = id;
     }
-    const prices: Record<string, number> = {};
-    for (const [id, price] of entries(stored['prices'])) {
-        if (typeof price === 'number' && Number.isFinite(price) && price >= 0) prices[id] = price;
-    }
-    return { picks, prices };
+    return picks;
 }
 
 export function initPcBuilder(view: HTMLElement): void {
@@ -42,7 +32,7 @@ export function initPcBuilder(view: HTMLElement): void {
     const panelButton = req('#pc-panel', view);
     const boot = req('#pc-boot', view);
     const summary = req('#pc-summary', view);
-    const state = load();
+    const state = { picks: load() };
 
     const cables = createCables(req('#pc-wires', view), req('#pc-chips', view), req('#pc-cable-info', view), () => {
         // The side comes off to show the cables
@@ -50,25 +40,22 @@ export function initPcBuilder(view: HTMLElement): void {
         boot.textContent = '';
     });
 
-    const priceOf = (part: Parts[Slot]): number | null => state.prices[part.id] ?? part.price;
     const linkOf = (part: Parts[Slot]): string =>
         part.url ?? `https://komponentkoll.se/search?t=${encodeURIComponent(part.name)}`;
 
     function row(slot: Slot, build: Build, issues: Issue[]): string {
         const part = build[slot];
-        const options = PARTS[slot].map(p => {
-            const price = priceOf(p);
-            const text = `${p.name} · ${price === null ? 'no price' : money.format(price)}`;
-            return `<option value="${p.id}"${p === part ? ' selected' : ''}>${esc(text)}</option>`;
-        });
+        const options = PARTS[slot].map(
+            p => `<option value="${p.id}"${p === part ? ' selected' : ''}>${esc(`${p.name} · ${about(p.price)}`)}</option>`
+        );
         const level = issues.find(i => i.slots.includes(slot) && i.level === 'error') ? ' is-bad' : '';
         const included = part ? inTheBox(slot, build) : '';
         const details = part
             ? `<p>${esc(part.note)}</p>
                ${included ? `<p class="pc-note">In the box: ${esc(included)}.</p>` : ''}
                <div class="pc-price">
-                   <label>Your price, SEK <input type="number" min="0" step="1" inputmode="numeric" data-key="price:${slot}" data-price="${part.id}" value="${String(state.prices[part.id] ?? '')}" placeholder="${String(part.price ?? '')}" /></label>
-                   <a href="${esc(linkOf(part))}" target="_blank" rel="noopener noreferrer">Check price ↗</a>
+                   <strong>${about(part.price)}</strong>
+                   <a href="${esc(linkOf(part))}" target="_blank" rel="noopener noreferrer">Check today's price ↗</a>
                </div>`
             : '';
         return `<li class="pc-row${level}">
@@ -80,21 +67,9 @@ export function initPcBuilder(view: HTMLElement): void {
         </li>`;
     }
 
-    function totals(build: Build): { sum: number; unpriced: number } {
-        let sum = 0;
-        let unpriced = 0;
-        for (const slot of slots) {
-            const part = build[slot];
-            if (!part) continue;
-            const price = priceOf(part);
-            if (price === null) unpriced++;
-            else sum += price;
-        }
-        return { sum, unpriced };
-    }
+    const total = (build: Build): number => slots.reduce((sum, slot) => sum + (build[slot]?.price ?? 0), 0);
 
     function report(build: Build, issues: Issue[]): string {
-        const { sum, unpriced } = totals(build);
         const empty = missing(build);
         const errors = issues.filter(i => i.level === 'error').length;
         const status = errors
@@ -103,7 +78,7 @@ export function initPcBuilder(view: HTMLElement): void {
               ? `<p class="pc-status">Still missing: ${empty.map(s => SLOTS[s].toLowerCase()).join(', ')}</p>`
               : '<p class="pc-status is-good">Complete, and no conflicts found</p>';
         const draw = drawOf(build);
-        return `<p class="pc-total">${money.format(sum)}${unpriced ? ` <small>+ ${String(unpriced)} without a price</small>` : ''}</p>
+        return `<p class="pc-total">${about(total(build))}</p>
             ${status}
             ${draw ? `<p>Estimated draw ${String(draw)} W · recommended power supply ${String(psuFor(build))} W or more</p>` : ''}
             <ul class="pc-issues">${issues.map(i => `<li class="is-${i.level}">${esc(i.text)}</li>`).join('')}</ul>`;
@@ -135,9 +110,6 @@ export function initPcBuilder(view: HTMLElement): void {
         }
     }
 
-    /** The picks last drawn, so that typing a price does not undo a press on the power button. */
-    let drawn = '';
-
     function draw(): void {
         const build = buildOf(state.picks);
         const issues = check(build);
@@ -146,9 +118,7 @@ export function initPcBuilder(view: HTMLElement): void {
         model.innerHTML = scene(build, bad);
         cables.sync(build);
         // A complete build without conflicts starts by itself
-        const picked = JSON.stringify(build);
-        if (picked !== drawn) setPower(!bad.size && !missing(build).length);
-        drawn = picked;
+        setPower(!bad.size && !missing(build).length);
         boot.textContent = '';
         summary.innerHTML = report(build, issues);
     }
@@ -159,18 +129,11 @@ export function initPcBuilder(view: HTMLElement): void {
     };
 
     view.addEventListener('change', event => {
-        const target = event.target as HTMLInputElement | HTMLSelectElement;
+        const target = event.target as HTMLSelectElement;
         const slot = target.dataset['pick'] as Slot | undefined;
-        const id = target.dataset['price'];
-        if (slot) {
-            state.picks[slot] = target.value;
-            cables.reset(slot);
-        }
-        else if (id) {
-            const price = Number(target.value);
-            if (target.value && Number.isFinite(price) && price >= 0) state.prices[id] = price;
-            else Reflect.deleteProperty(state.prices, id);
-        } else return;
+        if (!slot) return;
+        state.picks[slot] = target.value;
+        cables.reset(slot);
         save();
     });
 
@@ -196,12 +159,11 @@ export function initPcBuilder(view: HTMLElement): void {
             const lines = slots.flatMap(s => {
                 const part = build[s];
                 if (!part) return [];
-                const price = priceOf(part);
-                return [`${SLOTS[s]}: ${part.name} – ${price === null ? 'no price' : money.format(price)}`];
+                return [`${SLOTS[s]}: ${part.name} – ${about(part.price)}`];
             });
             if (lines.length)
                 copyText(
-                    [...lines, `Total: ${money.format(totals(build).sum)}`].join('\n'),
+                    [...lines, `Total: ${about(total(build))}`].join('\n'),
                     req('#pc-copy', view)
                 );
         }
