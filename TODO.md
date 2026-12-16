@@ -15,3 +15,6 @@ Brain training speech? Tongue twisters?
 Machine learning models stuff? Idk inspiration
 
 Youtube summary - too hard?
+
+find new movies series, show info, ratings imdb and other
+imdb top lists

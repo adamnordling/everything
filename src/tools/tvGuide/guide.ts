@@ -11,49 +11,156 @@ export interface Programme {
 export interface Channel {
     slug: string;
     name: string;
+    /** Where its logo is on Wikimedia Commons; without one the name stands alone. */
+    logo?: string;
 }
 
 export type Kind = '' | 'Filmer' | 'Serier';
 
-/** Only channels whose listings are in Swedish: several names in the source are the Danish editions. */
+export const LOGOS = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/';
+
+/** Only channels whose listings are in Swedish: for several, the plain name in the source is the Danish one. */
 export const GROUPS: ReadonlyArray<{ name: string; channels: readonly Channel[] }> = [
     {
         name: 'Main channels',
         channels: [
-            { slug: 'svt1', name: 'SVT1' },
-            { slug: 'svt2', name: 'SVT2' },
-            { slug: 'tv4', name: 'TV4' },
-            { slug: 'kanal-5', name: 'Kanal 5' },
-            { slug: 'tv6', name: 'TV6' },
-            { slug: 'sjuan', name: 'Sjuan' },
-            { slug: 'tv8', name: 'TV8' },
-            { slug: 'tv10-hd', name: 'TV10' },
-            { slug: 'tv12', name: 'TV12' },
-            { slug: 'kanal-9', name: 'Kanal 9' },
-            { slug: 'kanal-11', name: 'Kanal 11' }
+            { slug: 'svt1', name: 'SVT1', logo: '1/1b/SVT1_logo_2016.svg/120px-SVT1_logo_2016.svg.png' },
+            { slug: 'svt2', name: 'SVT2', logo: 'a/a6/SVT2_logo_2016.svg/120px-SVT2_logo_2016.svg.png' },
+            { slug: 'tv3-hd', name: 'TV3', logo: '4/40/TV3_logo.svg/120px-TV3_logo.svg.png' },
+            { slug: 'tv4', name: 'TV4', logo: 'c/cf/TV4sweden_logo.svg/120px-TV4sweden_logo.svg.png' },
+            {
+                slug: 'kanal-5',
+                name: 'Kanal 5',
+                logo: 'd/d3/Kanal_5_%26_TV5_Logo_2024.svg/120px-Kanal_5_%26_TV5_Logo_2024.svg.png'
+            },
+            { slug: 'tv6', name: 'TV6', logo: '3/30/Tv_6_logga.png/120px-Tv_6_logga.png' },
+            { slug: 'sjuan', name: 'Sjuan', logo: '1/1f/Sjuan_2018.svg/120px-Sjuan_2018.svg.png' },
+            {
+                slug: 'tv8',
+                name: 'TV8',
+                logo: '9/9c/TV8_logo_for_Sweden_and_Lithuania.png/120px-TV8_logo_for_Sweden_and_Lithuania.png'
+            },
+            { slug: 'tv10-hd', name: 'TV10', logo: '2/2b/TV10_logo.svg/120px-TV10_logo.svg.png' },
+            { slug: 'tv12', name: 'TV12', logo: '4/48/TV12_2018_logo.svg/120px-TV12_2018_logo.svg.png' },
+            { slug: 'kanal-9', name: 'Kanal 9', logo: 'd/df/Kanal_9_Logo_2024.svg/120px-Kanal_9_Logo_2024.svg.png' },
+            {
+                slug: 'kanal-11',
+                name: 'Kanal 11',
+                logo: 'e/e7/Kanal_11_Logo_2024.svg/120px-Kanal_11_Logo_2024.svg.png'
+            }
         ]
     },
     {
-        name: 'Film',
+        name: 'Film and series',
         channels: [
-            { slug: 'tv4-film', name: 'TV4 Film' },
-            { slug: 'tv4-guld', name: 'TV4 Guld' },
-            { slug: 'tv4-hits', name: 'TV4 Hits' },
+            {
+                slug: 'tv4-film',
+                name: 'TV4 Film',
+                logo: 'a/ac/TV4_Film_Logo_2023.svg/120px-TV4_Film_Logo_2023.svg.png'
+            },
+            {
+                slug: 'tv4-guld',
+                name: 'TV4 Guld',
+                logo: 'c/c1/TV4_Guld_Logo_2023.svg/120px-TV4_Guld_Logo_2023.svg.png'
+            },
+            {
+                slug: 'tv4-hits',
+                name: 'TV4 Hits',
+                logo: '4/45/TV4_Hits_Logo_2023.svg/120px-TV4_Hits_Logo_2023.svg.png'
+            },
             { slug: 'tv4-stars', name: 'TV4 Stars' },
-            { slug: 'v-film-premiere-hd', name: 'V Film Premiere' },
+            {
+                slug: 'v-film-premiere-hd',
+                name: 'V Film Premiere',
+                logo: '0/07/V_Film_logo_2020.svg/120px-V_Film_logo_2020.svg.png'
+            },
+            {
+                slug: 'v-film-action-hd',
+                name: 'V Film Action',
+                logo: '0/07/V_Film_logo_2020.svg/120px-V_Film_logo_2020.svg.png'
+            },
+            {
+                slug: 'v-film-hits-hd',
+                name: 'V Film Hits',
+                logo: '0/07/V_Film_logo_2020.svg/120px-V_Film_logo_2020.svg.png'
+            },
+            { slug: 'v-series-hd', name: 'V Series' },
             { slug: 'sf-kanalen', name: 'SF-kanalen' }
         ]
     },
     {
-        name: 'Music, facts and more',
+        name: 'Music, lifestyle and facts',
         channels: [
-            { slug: 'mtv-hd', name: 'MTV' },
-            { slug: 'discovery-channel-hd', name: 'Discovery' },
-            { slug: 'tlc-hd', name: 'TLC' },
-            { slug: 'national-geographic', name: 'National Geographic' },
-            { slug: 'tv4-fakta', name: 'TV4 Fakta' },
-            { slug: 'kunskapskanalen', name: 'Kunskapskanalen' },
-            { slug: 'svt-barn', name: 'SVT Barn' }
+            {
+                slug: 'mtv-hd',
+                name: 'MTV',
+                logo: '6/68/MTV_2021_%28brand_version%29.svg/120px-MTV_2021_%28brand_version%29.svg.png'
+            },
+            { slug: 'tlc-hd', name: 'TLC', logo: '7/74/TLC_Logo.svg/120px-TLC_Logo.svg.png' },
+            {
+                slug: 'discovery-channel-hd',
+                name: 'Discovery',
+                logo: '2/27/Discovery_Channel_-_Logo_2019.svg/120px-Discovery_Channel_-_Logo_2019.svg.png'
+            },
+            {
+                slug: 'national-geographic',
+                name: 'National Geographic',
+                logo: '1/13/National_Geographic_Channel.svg/120px-National_Geographic_Channel.svg.png'
+            },
+            {
+                slug: 'h2-hd',
+                name: 'H2',
+                logo: 'c/c9/History2_logo_%282022%29.svg/120px-History2_logo_%282022%29.svg.png'
+            },
+            { slug: 'id', name: 'ID', logo: '1/18/Logo_id.png/120px-Logo_id.png' },
+            {
+                slug: 'animal-planet-hd',
+                name: 'Animal Planet',
+                logo: '2/20/2018_Animal_Planet_logo.svg/120px-2018_Animal_Planet_logo.svg.png'
+            },
+            {
+                slug: 'tv4-fakta',
+                name: 'TV4 Fakta',
+                logo: 'e/ef/TV4_Fakta_Logo_2023.svg/120px-TV4_Fakta_Logo_2023.svg.png'
+            },
+            {
+                slug: 'kunskapskanalen',
+                name: 'Kunskapskanalen',
+                logo: '3/37/Kunskapskanalen_2017.svg/120px-Kunskapskanalen_2017.svg.png'
+            },
+            { slug: 'axess-tv', name: 'Axess TV', logo: '3/31/Axess_Television.svg/120px-Axess_Television.svg.png' },
+            { slug: 'kanal-10', name: 'Kanal 10' }
+        ]
+    },
+    {
+        name: 'Children',
+        channels: [
+            { slug: 'svt-barn', name: 'SVT Barn' },
+            {
+                slug: 'nickelodeon-hd',
+                name: 'Nickelodeon',
+                logo: 'e/e5/Nickelodeon_2023_logo_%28outline%29.svg/120px-Nickelodeon_2023_logo_%28outline%29.svg.png'
+            },
+            {
+                slug: 'nick-jr-hd',
+                name: 'Nick Jr.',
+                logo: 'c/c5/Nick_Jr._logo_2023_%28outline%29.svg/120px-Nick_Jr._logo_2023_%28outline%29.svg.png'
+            }
+        ]
+    },
+    {
+        name: 'Sport',
+        channels: [
+            { slug: 'v-sport-1', name: 'V Sport 1' },
+            { slug: 'v-sport-fotboll-hd', name: 'V Sport Fotboll' },
+            {
+                slug: 'eurosport-1-hd',
+                name: 'Eurosport 1',
+                logo: 'd/d0/Eurosport_1_Logo_2015.svg/120px-Eurosport_1_Logo_2015.svg.png'
+            },
+            { slug: 'tv4-fotboll', name: 'TV4 Fotboll' },
+            { slug: 'tv4-hockey', name: 'TV4 Hockey' },
+            { slug: 'atg-live', name: 'ATG Live' }
         ]
     }
 ];

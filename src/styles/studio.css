@@ -36,6 +36,7 @@
         .ss,
         .pc,
         .spe,
+        .tv-guide,
         .winopt-container,
         .youtube-studio-container
     ) {
@@ -80,6 +81,7 @@
         .ss,
         .pc,
         .spe,
+        .tv-guide,
         .winopt-container,
         .youtube-studio-container
     )::before {
@@ -128,6 +130,7 @@
             .ss,
             .pc,
             .spe,
+            .tv-guide,
             .winopt-container,
             .youtube-studio-container
         ) {

@@ -1,7 +1,6 @@
 @layer tools {
     .tv-guide section[hidden],
-    .tv-guide .tv-channel[hidden],
-    .tv-guide .tv-more[hidden] {
+    .tv-guide .tv-channel[hidden] {
         display: none;
     }
 
@@ -42,8 +41,23 @@
     }
 
     .tv-channel h3 {
-        margin: 0 0 6px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 8px;
         font-size: 0.88rem;
+    }
+
+    /* On white in both themes, as most logos are drawn for it */
+    .tv-logo {
+        box-sizing: border-box;
+        width: 60px;
+        height: 32px;
+        padding: 4px 6px;
+        object-fit: contain;
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: 6px;
     }
 
     .tv-list {
@@ -53,8 +67,9 @@
     .tv-row summary {
         position: relative;
         display: flex;
+        align-items: center;
         gap: 10px;
-        padding: 5px 0;
+        height: 30px;
         list-style: none;
         cursor: pointer;
         font-size: 0.82rem;
@@ -72,6 +87,18 @@
 
     .tv-title {
         min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .tv-row[open] summary {
+        height: auto;
+        min-height: 30px;
+    }
+
+    .tv-row[open] .tv-title {
+        white-space: normal;
         overflow-wrap: anywhere;
     }
 
@@ -107,10 +134,6 @@
 
     .tv-row p {
         padding: 4px 0 8px;
-    }
-
-    .tv-more {
-        margin-top: 6px;
     }
 
     @media (max-width: 599px) {
