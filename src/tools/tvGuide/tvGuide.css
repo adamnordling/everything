@@ -1,0 +1,126 @@
+@layer tools {
+    .tv-guide section[hidden],
+    .tv-guide .tv-channel[hidden],
+    .tv-guide .tv-more[hidden] {
+        display: none;
+    }
+
+    .tv-filters {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 220px));
+        gap: 12px;
+        padding: 14px 0;
+    }
+
+    .tv-filters label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        font-size: max(0.74rem, var(--fs-min, 0px));
+        color: var(--text-secondary);
+    }
+
+    .tv-guide h2 {
+        margin: 18px 0 10px;
+        font-size: 0.95rem;
+    }
+
+    .tv-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 0 28px;
+    }
+
+    .tv-channel {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-width: 0;
+        padding: 12px 0;
+        border-top: 1px solid var(--line-layout);
+    }
+
+    .tv-channel h3 {
+        margin: 0 0 6px;
+        font-size: 0.88rem;
+    }
+
+    .tv-list {
+        width: 100%;
+    }
+
+    .tv-row summary {
+        position: relative;
+        display: flex;
+        gap: 10px;
+        padding: 5px 0;
+        list-style: none;
+        cursor: pointer;
+        font-size: 0.82rem;
+    }
+
+    .tv-row summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .tv-row time {
+        flex: none;
+        font-family: var(--font-mono);
+        color: var(--text-muted);
+    }
+
+    .tv-title {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .tv-title small {
+        margin-left: 6px;
+        padding: 1px 5px;
+        border: 1px solid var(--border-bold);
+        border-radius: 4px;
+        font-size: max(0.64rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    .tv-row.is-on summary {
+        font-weight: 700;
+    }
+
+    .tv-progress {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        height: 2px;
+        background: var(--accent-mint);
+    }
+
+    .tv-row p,
+    .tv-empty,
+    .tv-note {
+        margin: 0;
+        font-size: 0.78rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+
+    .tv-row p {
+        padding: 4px 0 8px;
+    }
+
+    .tv-more {
+        margin-top: 6px;
+    }
+
+    @media (max-width: 599px) {
+        .tv-filters {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .tv-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}

@@ -99,7 +99,6 @@ const GROUPS: BackupGroup[] = [
         desc: 'Salary, municipality, costs and benefit answers (including health questions)',
         keys: ['everything:salary-budget:v1', 'everything:salary-budget:benefits:v1']
     },
-    { label: toolName('apk-calculator'), desc: 'Drinks you compared', keys: ['everything:apk:v1'] },
     { label: toolName('sports-esports'), desc: 'Chosen sport and league', keys: ['everything:sports-esports:v1'] },
     { label: toolName('open-graph-maker'), desc: 'Saved design settings', keys: ['everything:open-graph-maker:v1'] },
     {

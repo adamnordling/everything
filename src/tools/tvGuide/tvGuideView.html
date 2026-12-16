@@ -1,0 +1,30 @@
+<div class="tv-guide">
+    <div class="card tool-head">
+        <div>
+            <h1>TV Guide</h1>
+            <p class="tool-sub">What is on Swedish TV now, tonight and tomorrow. Tap a programme to read about it.</p>
+        </div>
+    </div>
+
+    <div class="tv-filters">
+        <label>Day <select class="select-studio" id="tv-day"></select></label>
+        <label
+            >Show
+            <select class="select-studio" id="tv-kind">
+                <option value="">Everything</option>
+                <option value="Filmer">Films</option>
+                <option value="Serier">Series</option>
+            </select></label
+        >
+        <label>Time <select class="select-studio" id="tv-time"></select></label>
+    </div>
+
+    <p class="tv-note" id="tv-status" role="status"></p>
+    <div id="tv-groups"></div>
+
+    <p class="tv-note">
+        Listings from
+        <a href="https://tvprogramidag.se" target="_blank" rel="noopener">tvprogramidag.se</a>. Times are Swedish, and
+        schedules can change.
+    </p>
+</div>

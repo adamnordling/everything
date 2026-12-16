@@ -128,6 +128,16 @@ export const TOOLS = [
         icon: '<rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>'
     },
     {
+        id: 'tv-guide',
+        name: 'TV Guide',
+        group: 'Entertainment',
+        keywords: 'tv guide tablå på tv ikväll idag svt tv4 kanal 5 film serier mtv discovery',
+        summary:
+            'What is on Swedish TV now, tonight and tomorrow, channel by channel, with a filter for films and series.',
+        feature: 'Swedish TV listings with filters for films, series and time',
+        icon: '<rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 3l4 4 4-4"></path>'
+    },
+    {
         id: 'random-picker',
         name: 'Dice & Random Picker',
         group: 'Entertainment',
@@ -256,16 +266,6 @@ export const TOOLS = [
             'word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff, and a regex tester',
         style: 'round',
         icon: '<polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line>'
-    },
-    {
-        id: 'apk-calculator',
-        name: 'APK Calculator',
-        group: 'Everyday tools',
-        keywords: 'apk alcohol per krona systembolaget alkohol beer wine price compare',
-        summary:
-            'Alcohol per krona. Compare drinks by price, size and strength, or browse the highest APK at Systembolaget by type and price.',
-        feature: 'APK comparison and a Systembolaget top list',
-        icon: '<path d="M6 3h12l-1.5 9a4.5 4.5 0 0 1-9 0z"></path><path d="M12 16.5V21M8 21h8M7 9h10"></path>'
     },
     {
         id: 'unit-converter',

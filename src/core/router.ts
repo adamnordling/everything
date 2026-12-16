@@ -39,7 +39,7 @@ const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<Mount>> = {
     'file-viewer': () => import('../tools/fileViewer/index').then(m => m.initFileViewer),
     'timer-stopwatch': () => import('../tools/timerStopwatch/index').then(m => m.initTimerStopwatch),
     'text-tools': () => import('../tools/textTools/index').then(m => m.initTextTools),
-    'apk-calculator': () => import('../tools/apkCalculator/index').then(m => m.initApkCalculator),
+    'tv-guide': () => import('../tools/tvGuide/index').then(m => m.initTvGuide),
     'unit-converter': () => import('../tools/unitConverter/index').then(m => m.initUnitConverter),
     'money-check': () => import('../tools/moneyCheck/index').then(m => m.initMoneyCheck),
     'contrast-checker': () => import('../tools/contrastChecker/index').then(m => m.initContrastChecker),
