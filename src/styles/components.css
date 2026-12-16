@@ -469,7 +469,7 @@
     }
 
     .dash-header-title svg {
-        color: var(--accent-brand);
+        color: var(--text-secondary);
     }
 
     .agenda-section-title {
@@ -481,7 +481,7 @@
     .btn-text-link {
         background: transparent;
         border: none;
-        color: var(--accent-brand);
+        color: var(--text-primary);
         font-size: 0.76rem;
         font-weight: 600;
         padding: 3px 8px;
@@ -499,7 +499,7 @@
     }
 
     .btn-text-link.highlight {
-        color: var(--accent-brand);
+        color: var(--text-primary);
         font-weight: 700;
     }
 

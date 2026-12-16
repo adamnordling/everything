@@ -48,12 +48,6 @@
         flex-shrink: 0;
     }
 
-    .trajectory-head {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-    }
-
     /* The compact phone layout has this instead of the UV box */
     #wx-uv-inline {
         display: none;
@@ -234,11 +228,12 @@
         /* Convert weather reading to a clean two-column grid on mobile */
         .weather-block:not(.wx-big) {
             display: grid;
-            grid-template-columns: minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr) auto;
             grid-template-areas:
-                'header'
-                'temp-row'
-                'trajectory';
+                'header header'
+                'temp-row uv'
+                'trajectory trajectory';
+            column-gap: 12px;
             row-gap: 8px;
         }
 
@@ -281,13 +276,15 @@
             height: 15px;
         }
 
-        /* UV moves beside the trajectory title */
+        /* UV is plain text at the right of the temperature, in place of the box */
         .weather-block:not(.wx-big) .metrics-quad {
             display: none;
         }
 
         .weather-block:not(.wx-big) #wx-uv-inline {
             display: inline;
+            grid-area: uv;
+            align-self: center;
             color: var(--accent-amber);
         }
 
@@ -306,6 +303,7 @@
 
     /* "Small" keeps just the temperature and condition */
     .weather-block.wx-small :is(.metrics-quad, .five-day-strip, .sun-arc-box),
+    .weather-block.wx-small #wx-uv-inline,
     .weather-block.wx-small > div:last-child {
         display: none;
     }

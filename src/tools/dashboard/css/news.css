@@ -217,7 +217,7 @@
     }
 
     .news-inline-link {
-        color: var(--accent-sky);
+        color: var(--text-primary);
         text-decoration: underline;
         text-underline-offset: 2px;
     }
@@ -251,7 +251,7 @@
         border: none;
         border-radius: 6px;
         background: var(--bg-elevated);
-        color: var(--accent-brand);
+        color: var(--text-primary);
         font-family: inherit;
         font-size: max(0.72rem, var(--fs-min, 0px));
         font-weight: 700;
