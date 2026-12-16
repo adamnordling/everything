@@ -336,8 +336,18 @@
             box-shadow: 10px 0 36px rgba(0, 0, 0, 0.45); /* soft falloff instead of a hard edge */
         }
         .sidebar-nav {
+            min-height: 0;
             overflow-y: auto;
             scrollbar-width: none;
+            padding-bottom: 48px;
+            scroll-padding-bottom: 48px;
+            -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+        }
+
+        /* A flex column would otherwise squeeze rows instead of scrolling */
+        .sidebar-nav > * {
+            flex-shrink: 0;
         }
         .sidebar-nav::-webkit-scrollbar {
             display: none;

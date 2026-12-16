@@ -399,3 +399,24 @@
         }
     }
 }
+
+/* Desktop: the room the footer left goes to the hardware list, the news and the space between the rows */
+@layer tools {
+    @media (min-width: 1025px) and (pointer: fine) {
+        .dash-stage-left {
+            gap: 34px;
+        }
+
+        .telemetry-vertical-hud {
+            max-height: 260px;
+        }
+
+        .news-block {
+            min-height: 400px;
+        }
+
+        .year-progress-module {
+            padding-top: 18px;
+        }
+    }
+}
