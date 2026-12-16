@@ -288,12 +288,10 @@ export function initBackup(): void {
         boxes.forEach(b => (b.checked = true));
         refresh();
         modal.style.display = 'flex';
-        document.documentElement.classList.add('drawer-scroll-lock');
     };
     const close = (): void => {
         modal.style.display = 'none';
         previewModal.style.display = 'none';
-        document.documentElement.classList.remove('drawer-scroll-lock');
     };
 
     document.getElementById('btn-export-data')?.addEventListener('click', () => {
@@ -310,9 +308,6 @@ export function initBackup(): void {
         previewModal.style.display = 'none';
     };
     document.getElementById('modal-backup-preview-close')?.addEventListener('click', closePreview);
-    previewModal.addEventListener('click', e => {
-        if (e.target === previewModal) closePreview();
-    });
     window.addEventListener('keydown', e => {
         // Already handled by core/focus, which closes the dialog on top
         if (e.key !== 'Escape' || e.defaultPrevented) return;

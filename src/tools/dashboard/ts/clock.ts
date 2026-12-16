@@ -292,9 +292,6 @@ export function initClockAndConverter(): () => void {
     });
 
     tzCloseBtn?.addEventListener('click', closeTzModal);
-    window.addEventListener('click', (e: MouseEvent): void => {
-        if (e.target === tzModal) closeTzModal();
-    });
 
     tzSaveBtn?.addEventListener('click', (): void => {
         if (tzSelect?.value) {

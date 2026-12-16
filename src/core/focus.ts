@@ -1,5 +1,5 @@
 // =============================================================================
-// KEYBOARD SUPPORT FOR OVERLAYS: FOCUS MOVES IN, STAYS IN, AND COMES BACK
+// OVERLAYS: FOCUS MOVES IN, STAYS IN, AND COMES BACK; A CLICK OUTSIDE CLOSES
 // =============================================================================
 
 const OVERLAYS = '.modal-backdrop, .app-sidebar.drawer-open';
@@ -28,14 +28,27 @@ const stops = (root: HTMLElement): HTMLElement[] =>
         node => isShown(node) && !node.matches(':disabled, .visually-hidden')
     );
 
+/** A <dialog> is the target both for its backdrop and for its own padding, so its box decides. */
+const isBesideModal = (event: MouseEvent): boolean => {
+    const { target, clientX: x, clientY: y } = event;
+    if (target instanceof HTMLDialogElement) {
+        const box = target.getBoundingClientRect();
+        return x < box.left || x > box.right || y < box.top || y > box.bottom;
+    }
+    return target instanceof Element && target.matches('.modal-backdrop');
+};
+
 /** One set of listeners covers every modal and the mobile drawer, including ones loaded later. */
 export function initOverlayFocus(): void {
     let opener: HTMLElement | null = null;
+    // Where a press began: selecting text or dragging a map can end outside the modal
+    let pressedBeside: EventTarget | null = null;
 
     document.addEventListener(
         'pointerdown',
-        () => {
+        event => {
             isFocusFromKeyboard = false;
+            pressedBeside = isBesideModal(event) ? event.target : null;
         },
         true
     );
@@ -59,6 +72,12 @@ export function initOverlayFocus(): void {
                     opener = null;
                 }
             });
+
+            const { target } = event;
+            if (target !== pressedBeside || !isBesideModal(event)) return;
+            pressedBeside = null;
+            if (target instanceof HTMLDialogElement) target.close();
+            else if (target instanceof Element) target.querySelector<HTMLElement>('[id*="close"]')?.click();
         },
         true
     );

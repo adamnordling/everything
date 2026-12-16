@@ -289,9 +289,6 @@ export function initDashboardLayout(loaders: Partial<Record<BlockId | DetailId, 
         layout.weather = 'normal';
         save();
     });
-    modal?.addEventListener('click', e => {
-        if (e.target === modal) close();
-    });
     window.addEventListener('keydown', e => {
         if (e.key === 'Escape') close();
     });

@@ -14,7 +14,7 @@ export function initTheme(): void {
         button?.setAttribute('title', next);
         document
             .querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', light ? '#d4d4d1' : '#181818');
+            ?.setAttribute('content', light ? '#bebebb' : '#181818');
     };
 
     apply(readText(KEY) === 'light');

@@ -83,32 +83,32 @@
     :root[data-theme='light'] {
         color-scheme: light;
         --ink: 20 24 32;
-        --shade: 234 234 230;
+        --shade: 208 208 204;
 
-        --bg-canvas: #d4d4d1;
+        --bg-canvas: #bebebb;
         --op-inner-glass: 0.045;
 
         --text-primary: #15181e;
         --text-secondary: #2c313a;
-        --text-muted: #4b525e;
+        --text-muted: #3f4651;
 
         --accent-brand: #2f4a73;
         --accent-brand-hover: #1c3253;
         --accent-brand-glow: rgb(47 74 115 / 20%);
 
-        --accent-indigo: #4338ca;
-        --accent-periwinkle: #3730a3;
-        --accent-mint: #036249;
-        --accent-emerald: #036249;
-        --accent-amber: #7a4a00;
-        --accent-sky: #075985;
-        --accent-rose: #9f1239;
-        --accent-red: #a51b1b;
-        --accent-violet: #7e22ce;
+        --accent-indigo: #372eab;
+        --accent-periwinkle: #312c8f;
+        --accent-mint: #02503b;
+        --accent-emerald: #02503b;
+        --accent-amber: #633c00;
+        --accent-sky: #064a6e;
+        --accent-rose: #870f31;
+        --accent-red: #8a1616;
+        --accent-violet: #691aac;
     }
 
     :root[data-theme='light'] .text-accessible-green {
-        color: #036249;
+        color: #02503b;
     }
 
     .text-accessible-green {

@@ -5,7 +5,7 @@ import { createPrng } from './prng';
 
 /** The grey behind the grain in each theme, and how far a grain pixel strays from it, all 0 to 255. */
 const DARK = 24;
-const LIGHT = 212;
+const LIGHT = 190;
 const GRAIN = 9;
 
 /** The grain is mixed into the tile itself: an overlay blend leaves black without any. */

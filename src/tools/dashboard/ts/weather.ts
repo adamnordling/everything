@@ -320,10 +320,6 @@ export function initWeather(): void {
 
     closeLocBtn?.addEventListener('click', closeWeatherModal);
 
-    window.addEventListener('click', (e: MouseEvent) => {
-        if (e.target === modalLoc) closeWeatherModal();
-    });
-
     window.addEventListener('keydown', (e: KeyboardEvent) => {
         if (e.key === 'Escape' && modalLoc && modalLoc.style.display === 'flex') {
             closeWeatherModal();

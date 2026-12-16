@@ -1,6 +1,12 @@
 /* Shared dialog frame */
 @layer layout {
     /* MODALS */
+    html:has(.modal-backdrop[style*='display: flex'], dialog:modal),
+    html:has(.modal-backdrop[style*='display: flex'], dialog:modal) body {
+        overflow: hidden;
+        scrollbar-gutter: stable;
+    }
+
     .modal-backdrop {
         position: fixed;
         inset: 0;
@@ -32,6 +38,7 @@
         max-width: 480px;
         max-height: 90vh;
         overflow-y: auto;
+        overscroll-behavior: contain;
         padding: 22px;
         box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
         display: flex;
