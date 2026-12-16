@@ -34,11 +34,12 @@ toTop?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     document.getElementById('main-stage')?.scrollTo({ top: 0, behavior: 'smooth' });
 });
-// Only there once there is somewhere to go back up from
+// Pops up at the end of a long page
 window.addEventListener(
     'scroll',
     () => {
-        toTop?.classList.toggle('is-shown', window.scrollY > 300);
+        const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+        toTop?.classList.toggle('is-shown', atEnd && window.scrollY > 300);
     },
     { passive: true }
 );

@@ -1,0 +1,42 @@
+/* One-line rows that scroll sideways; the fade and drag classes come from core/scrollStrip.ts */
+@layer overrides {
+    .scroll-strip {
+        user-select: none;
+    }
+
+    .scroll-strip.fade-left {
+        mask-image: linear-gradient(to right, transparent, #000 32px);
+    }
+
+    .scroll-strip.fade-right {
+        mask-image: linear-gradient(to left, transparent, #000 40px);
+    }
+
+    .scroll-strip.fade-left.fade-right {
+        mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 40px), transparent);
+    }
+
+    .scroll-strip:is(.fade-left, .fade-right),
+    .scroll-strip:is(.fade-left, .fade-right) button:enabled {
+        cursor: grab;
+    }
+
+    .scroll-strip.is-dragging,
+    .scroll-strip.is-dragging button:enabled {
+        cursor: grabbing;
+    }
+
+    /* Touch: the fade already says there is more, so no bar. The second rule is for older Safari */
+    @media (max-width: 1024px), (pointer: coarse) {
+        :is(.scroll-strip, .tool-head > .tool-tabs, .spe-menu .spe-chips, .og-preset-strip .og-chip-row) {
+            scrollbar-width: none;
+        }
+
+        .scroll-strip::-webkit-scrollbar,
+        .tool-head > .tool-tabs::-webkit-scrollbar,
+        .spe-menu .spe-chips::-webkit-scrollbar,
+        .og-preset-strip .og-chip-row::-webkit-scrollbar {
+            display: none;
+        }
+    }
+}

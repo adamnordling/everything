@@ -364,6 +364,22 @@
         font-weight: 700;
     }
 
+    /* Phones: four columns only fit when the values may wrap */
+    @media (max-width: 599px) {
+        .ss-label {
+            overflow-x: auto;
+        }
+
+        .ss-label th,
+        .ss-label td {
+            padding-right: 5px;
+        }
+
+        .ss-label td {
+            white-space: normal;
+        }
+    }
+
     .ss-box ul {
         margin: 0;
         padding-left: 18px;

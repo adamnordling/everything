@@ -1,4 +1,5 @@
 import { randFloat, randInt, shuffle } from '../../core/rng';
+import { initStrip } from '../../core/scrollStrip';
 import { button, confetti, el, reducedMotion } from './ui';
 
 const PRESETS: [string, string[]][] = [
@@ -32,7 +33,7 @@ export function mountWheel(host: HTMLElement): void {
     area.setAttribute('aria-label', 'Wheel options, one per line');
     area.value = 'Pizza\nSushi\nBurgers\nTacos';
     const info = el('p', 'rp-muted');
-    const presetRow = el('div', 'rp-chips');
+    const presetRow = el('div', 'rp-chips rp-row-strip scroll-strip');
     for (const [name, items] of PRESETS) {
         presetRow.appendChild(
             button(name, 'rp-chip', () => {
@@ -67,6 +68,7 @@ export function mountWheel(host: HTMLElement): void {
         el('span', 'rp-label-top', 'PAST RESULTS'),
         winners
     );
+    initStrip(presetRow);
     host.append(stageCard, side);
 
     let rotation = 0;

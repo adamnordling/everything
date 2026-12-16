@@ -1,5 +1,6 @@
 import { copyText } from '../../core/dom';
 import { randRange, sample } from '../../core/rng';
+import { initStrip } from '../../core/scrollStrip';
 import { button, el } from './ui';
 
 interface Preset {
@@ -89,7 +90,7 @@ export function mountNumbers(host: HTMLElement): void {
         show(list);
     };
 
-    const lotto = el('div', 'rp-chips');
+    const lotto = el('div', 'rp-chips rp-row-strip scroll-strip');
     for (const p of PRESETS) {
         lotto.appendChild(
             button(p.name, 'rp-chip', () => {
@@ -111,5 +112,6 @@ export function mountNumbers(host: HTMLElement): void {
     );
     out.append(big, note, copyBtn);
     host.append(card, out);
+    initStrip(lotto);
     big.appendChild(el('span', 'rp-muted', 'Your numbers appear here.'));
 }

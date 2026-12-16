@@ -674,29 +674,6 @@
         }
     }
 
-    /* Fade the end that hides more */
-    .pc-strip.fade-left {
-        mask-image: linear-gradient(to right, transparent, #000 32px);
-    }
-
-    .pc-strip.fade-right {
-        mask-image: linear-gradient(to left, transparent, #000 40px);
-    }
-
-    .pc-strip.fade-left.fade-right {
-        mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 40px), transparent);
-    }
-
-    .pc-strip:is(.fade-left, .fade-right),
-    .pc-strip:is(.fade-left, .fade-right) button:enabled {
-        cursor: grab;
-    }
-
-    .pc-strip.is-dragging,
-    .pc-strip.is-dragging button:enabled {
-        cursor: grabbing;
-    }
-
     .pc-chip-btn {
         flex: none;
         padding: 5px 10px;

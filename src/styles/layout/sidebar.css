@@ -121,10 +121,15 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 44px;
-        height: 44px;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 16px;
         border: 1px solid var(--border-bold);
-        border-radius: 50%;
+        /* A chat bubble, with its tail toward the corner */
+        border-radius: 18px 18px 4px 18px;
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
         background: var(--bg-pop);
         color: var(--text-primary);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);

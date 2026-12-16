@@ -7,6 +7,7 @@ import { mountLists } from './lists';
 import { mountNumbers } from './numbers';
 import { mountOracle } from './oracle';
 import './randomPicker.css';
+import { initStrip } from '../../core/scrollStrip';
 import template from './randomPickerView.html?raw';
 import { mountWheel } from './wheel';
 
@@ -51,6 +52,7 @@ export function initRandomPicker(stage: HTMLElement): void {
             mounted.add(tab);
             MOUNTS[tab](req(`[data-pane="${tab}"]`, stage));
         }
+        stage.querySelector('#rp-tabs .active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         save();
     };
 
@@ -59,5 +61,6 @@ export function initRandomPicker(stage: HTMLElement): void {
             showTab(TABS.find(t => t === b.dataset['tab']) ?? 'dice');
         });
     });
+    initStrip(req('#rp-tabs', stage));
     showTab(prefs.tab);
 }

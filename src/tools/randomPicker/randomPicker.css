@@ -766,22 +766,17 @@
         }
     }
 
-    @media (min-width: 400px) and (max-width: 599px) {
-        .rp-studio #rp-tabs.tool-tabs {
-            grid-template-columns: repeat(7, minmax(0, 1fr));
-            column-gap: 2px;
-        }
-
-        .rp-studio #rp-tabs.tool-tabs button {
-            font-size: max(0.62rem, var(--fs-min, 0px));
-        }
-    }
-
     @media (max-width: 599px) {
-        .rp-studio #rp-tabs {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            column-gap: 4px;
+        /* Preset rows: one line each, swiped sideways */
+        .rp-studio .rp-row-strip {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+        }
+
+        .rp-studio .rp-row-strip .rp-chip {
+            flex: none;
+            white-space: nowrap;
         }
 
         .rp-studio #rp-tabs button {
