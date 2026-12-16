@@ -1,6 +1,7 @@
 // src/tools/dashboard/ts/index.ts
 import { whenIdle } from '../../../core/dom';
 import { isDashboardActive } from '../../../core/router';
+import { initAgendaScroll } from './agendaScroll';
 import { initClockAndConverter } from './clock';
 import { initSystemIntel } from './telemetry';
 import { initCalendar, getDayInfo } from './calendar';
@@ -46,6 +47,8 @@ function whenFirstShown(task: () => void): void {
 }
 
 export function initDashboard(): void {
+    const agenda = document.querySelector<HTMLElement>('.dash-stage-right');
+    if (agenda) initAgendaScroll(agenda);
     const initUnitConverter = initClockAndConverter();
 
     let calendar: ReturnType<typeof initCalendar> | null = null;

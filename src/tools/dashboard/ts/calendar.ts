@@ -6,7 +6,6 @@ import { localDateKey, monthDayKey } from '../../../core/dates';
 import { readJson, readList } from '../../../core/storage';
 import { internationalDays } from './internationalDays';
 import { SWEDISH_NAMNSDAGAR, SWEDISH_NAMNSDAGAR_2027_ADDITIONS } from './nameDays';
-import { COMPACT_LAYOUT } from '../../../core/dom';
 
 const dayLabel = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -267,7 +266,7 @@ export function getDayInfo(d: Date): SwedishDayIntel {
 }
 
 // -----------------------------------------------------------------------------
-// 4. CALENDAR COMPONENT (WHEEL MONTH SCROLL + KEYBOARD ARROWS + TODAY RING)
+// 4. CALENDAR COMPONENT (SWIPE + KEYBOARD ARROWS + TODAY RING)
 // -----------------------------------------------------------------------------
 interface CalendarHandle {
     /** Redraws after tasks, deadlines or routines changed. */
@@ -513,25 +512,6 @@ export function initCalendar(
         shiftMonth(1);
         grid?.focus({ preventScroll: true });
     });
-
-    // Mouse wheel while hovering Calendar flips months smoothly (with trackpad throttle)
-    let lastWheelAt = 0;
-    calendarBox?.addEventListener(
-        'wheel',
-        (e: WheelEvent): void => {
-            if (window.matchMedia(COMPACT_LAYOUT).matches) return;
-            const primaryDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-            if (Math.abs(primaryDelta) < 4) return;
-            e.preventDefault();
-
-            const now = performance.now();
-            if (now - lastWheelAt < 160) return;
-            lastWheelAt = now;
-
-            shiftMonth(primaryDelta > 0 ? 1 : -1);
-        },
-        { passive: false }
-    );
 
     // Touch: horizontal swipe flips months (like the weather strip); vertical drags keep scrolling the page.
     let touchX = 0;

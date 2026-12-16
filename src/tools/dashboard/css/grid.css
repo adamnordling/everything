@@ -318,3 +318,80 @@
         }
     }
 }
+
+/* Registered, so that the scrollbar's colour can fade in and out */
+@property --agenda-thumb {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+/* Desktop: calendar and agenda scroll in their own box, as tall as the window */
+@layer tools {
+    @media (min-width: 1025px) and (pointer: fine) {
+        .dash-stage-right {
+            --fade-top: 0px;
+            --fade-bottom: 0px;
+            --bar: 10px;
+
+            max-height: max(420px, 100dvh - 48px);
+            overflow-y: auto;
+            padding-right: 6px;
+            scrollbar-gutter: stable;
+            transition: --agenda-thumb 0.35s ease;
+            /* The content fades out at an edge with more behind it; the strip with the scrollbar does not */
+            mask:
+                linear-gradient(
+                        transparent,
+                        #000 var(--fade-top),
+                        #000 calc(100% - var(--fade-bottom)),
+                        transparent
+                    )
+                    left / calc(100% - var(--bar)) 100% no-repeat,
+                linear-gradient(#000, #000) right / var(--bar) 100% no-repeat;
+        }
+
+        /* Drawn by hand where possible: the standard thin scrollbar keeps its arrows on Windows.
+           Chrome only listens once the site-wide scrollbar rules of reset.css are undone here */
+        @supports selector(::-webkit-scrollbar) {
+            .dash-stage-right {
+                scrollbar-width: auto;
+                scrollbar-color: auto;
+            }
+        }
+
+        .dash-stage-right::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .dash-stage-right::-webkit-scrollbar-thumb {
+            border-radius: 999px;
+            background: var(--agenda-thumb);
+        }
+
+        /* Firefox */
+        @supports not selector(::-webkit-scrollbar) {
+            .dash-stage-right {
+                scrollbar-width: thin;
+                scrollbar-color: var(--agenda-thumb) transparent;
+            }
+        }
+
+        .dash-stage-right:is(:hover, :focus-within) {
+            --agenda-thumb: rgb(var(--ink) / 0.28);
+        }
+
+        .dash-stage-right.has-more-above {
+            --fade-top: 40px;
+        }
+
+        .dash-stage-right.has-more-below {
+            --fade-bottom: 64px;
+        }
+
+        /* Scrolled, not squeezed */
+        .dash-stage-right > * {
+            flex-shrink: 0;
+        }
+    }
+}
