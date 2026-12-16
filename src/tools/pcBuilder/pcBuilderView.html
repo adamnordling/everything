@@ -19,7 +19,24 @@
     <div class="pc-split">
         <ul id="pc-parts" class="pc-parts" aria-label="Parts"></ul>
         <section class="pc-view" aria-label="Your computer">
-            <div id="pc-art" class="pc-art"></div>
+            <div
+                id="pc-stage"
+                class="pc-stage"
+                tabindex="0"
+                role="group"
+                aria-label="3D drawing of the computer. Drag or use the arrow keys to turn it."
+            >
+                <div id="pc-scene" class="pc-scene"></div>
+                <span class="pc-hint">Drag to turn</span>
+            </div>
+            <div class="pc-actions">
+                <span id="pc-angles" class="pc-actions"></span>
+                <button type="button" class="btn-action-pill" id="pc-panel" aria-pressed="true">Side panel</button>
+                <button type="button" class="btn-action-pill highlight" id="pc-power" aria-pressed="false">
+                    Power on
+                </button>
+            </div>
+            <p id="pc-boot" role="status"></p>
             <div id="pc-summary" aria-live="polite"></div>
         </section>
     </div>

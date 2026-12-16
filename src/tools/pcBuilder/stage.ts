@@ -1,0 +1,89 @@
+import { req } from '../../core/dom';
+import { CASE } from './preview';
+
+/** Turning the computer: by dragging, with the arrow keys or with the view buttons. */
+
+const VIEWS: Record<string, { yaw: number; pitch: number }> = {
+    Angle: { yaw: -32, pitch: -14 },
+    Side: { yaw: 0, pitch: 0 },
+    Front: { yaw: -90, pitch: -6 },
+    Back: { yaw: 90, pitch: -6 }
+};
+
+export function initStage(view: HTMLElement): void {
+    const stage = req('#pc-stage', view);
+    const buttons = req('#pc-angles', view);
+    let { yaw, pitch } = VIEWS['Angle'] ?? { yaw: 0, pitch: 0 };
+
+    const turn = (nextYaw: number, nextPitch: number): void => {
+        yaw = nextYaw;
+        // Far enough down to see the graphics card's fans, without flipping over
+        pitch = Math.max(-45, Math.min(40, nextPitch));
+        stage.style.setProperty('--yaw', `${String(yaw)}deg`);
+        stage.style.setProperty('--pitch', `${String(pitch)}deg`);
+    };
+
+    buttons.innerHTML = Object.keys(VIEWS)
+        .map(name => `<button type="button" class="btn-action-pill" data-angle="${name}">${name}</button>`)
+        .join('');
+    buttons.addEventListener('click', event => {
+        const name = (event.target as Element).closest<HTMLElement>('[data-angle]')?.dataset['angle'];
+        const to = name ? VIEWS[name] : undefined;
+        // The shortest way round from where it is now
+        if (to) turn(yaw + ((((to.yaw - yaw) % 360) + 540) % 360) - 180, to.pitch);
+    });
+
+    let from: { x: number; y: number; yaw: number; pitch: number } | undefined;
+    let dragged = false;
+
+    stage.addEventListener('pointerdown', event => {
+        from = { x: event.clientX, y: event.clientY, yaw, pitch };
+        dragged = false;
+    });
+    stage.addEventListener('pointermove', event => {
+        if (!from) return;
+        const dx = event.clientX - from.x;
+        const dy = event.clientY - from.y;
+        if (!dragged) {
+            if (Math.hypot(dx, dy) < 5) return;
+            // Captured only once it is a drag, so that a plain click still reaches the part under it
+            dragged = true;
+            stage.setPointerCapture(event.pointerId);
+            stage.classList.add('is-dragging');
+        }
+        turn(from.yaw + dx * 0.5, from.pitch - dy * 0.3);
+    });
+    const end = (): void => {
+        from = undefined;
+        stage.classList.remove('is-dragging');
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+    stage.addEventListener(
+        'click',
+        event => {
+            if (dragged) event.stopPropagation();
+        },
+        true
+    );
+    stage.addEventListener('keydown', event => {
+        const step: Record<string, [number, number]> = {
+            ArrowLeft: [-15, 0],
+            ArrowRight: [15, 0],
+            ArrowUp: [0, -8],
+            ArrowDown: [0, 8]
+        };
+        const by = step[event.key];
+        if (!by) return;
+        event.preventDefault();
+        turn(yaw + by[0], pitch + by[1]);
+    });
+
+    new ResizeObserver(() => {
+        // Room for the case seen corner-on, which is wider than its side
+        const fit = Math.min(stage.clientWidth / (CASE.w * 1.3), stage.clientHeight / (CASE.h * 1.25));
+        stage.style.setProperty('--fit', String(fit));
+    }).observe(stage);
+
+    turn(yaw, pitch);
+}

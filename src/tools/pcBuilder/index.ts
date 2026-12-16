@@ -2,7 +2,8 @@ import { copyText, escapeHtml as esc, keepFocus, req } from '../../core/dom';
 import { readRecord, writeJson } from '../../core/storage';
 import { CHECKED, PARTS, PRESETS, SLOTS, type Parts, type Picks, type Slot } from './data';
 import { buildOf, check, drawOf, missing, psuFor, type Build, type Issue } from './check';
-import { drawing } from './preview';
+import { CASE, scene } from './preview';
+import { initStage } from './stage';
 import template from './pcBuilderView.html?raw';
 import './pcBuilder.css';
 
@@ -34,7 +35,11 @@ function load(): State {
 export function initPcBuilder(view: HTMLElement): void {
     view.innerHTML = template;
     const list = req('#pc-parts', view);
-    const art = req('#pc-art', view);
+    const stage = req('#pc-stage', view);
+    const model = req('#pc-scene', view);
+    const powerButton = req('#pc-power', view);
+    const panelButton = req('#pc-panel', view);
+    const boot = req('#pc-boot', view);
     const summary = req('#pc-summary', view);
     const state = load();
 
@@ -95,12 +100,36 @@ export function initPcBuilder(view: HTMLElement): void {
             <ul class="pc-issues">${issues.map(i => `<li class="is-${i.level}">${esc(i.text)}</li>`).join('')}</ul>`;
     }
 
+    function setPower(on: boolean): void {
+        stage.classList.toggle('is-on', on);
+        powerButton.textContent = on ? 'Power off' : 'Power on';
+        powerButton.setAttribute('aria-pressed', String(on));
+    }
+
+    /** Starts only a complete build without conflicts, and says why when it cannot. */
+    function pressPower(): void {
+        const build = buildOf(state.picks);
+        const problem = check(build).find(issue => issue.level === 'error');
+        const empty = missing(build);
+        if (problem) boot.textContent = `It will not start: ${problem.text}`;
+        else if (empty.length)
+            boot.textContent = `It will not start without: ${empty.map(s => SLOTS[s].toLowerCase()).join(', ')}.`;
+        else {
+            const on = !stage.classList.contains('is-on');
+            setPower(on);
+            boot.textContent = on ? 'It starts.' : '';
+        }
+    }
+
     function draw(): void {
         const build = buildOf(state.picks);
         const issues = check(build);
         const bad = new Set(issues.filter(i => i.level === 'error').flatMap(i => i.slots));
         list.innerHTML = slots.map(slot => row(slot, build, issues)).join('');
-        art.innerHTML = drawing(build, bad);
+        model.innerHTML = scene(build, bad);
+        // A change that breaks the build turns it off
+        if (bad.size || missing(build).length) setPower(false);
+        boot.textContent = '';
         summary.innerHTML = report(build, issues);
     }
 
@@ -125,8 +154,12 @@ export function initPcBuilder(view: HTMLElement): void {
     view.addEventListener('click', event => {
         const target = event.target as Element;
         const preset = target.closest<HTMLElement>('[data-preset]')?.dataset['preset'];
-        const slot = target.closest<SVGElement>('[data-slot]')?.dataset['slot'];
-        if (preset) {
+        const slot = target.closest<HTMLElement>('[data-slot]')?.dataset['slot'];
+        if (target.closest('#pc-power, [data-power]')) pressPower();
+        else if (target.closest('#pc-panel')) {
+            const off = stage.classList.toggle('is-open');
+            panelButton.setAttribute('aria-pressed', String(!off));
+        } else if (preset) {
             state.picks = { ...PRESETS.find(p => p.name === preset)?.picks };
             save();
         } else if (target.closest('#pc-clear')) {
@@ -155,5 +188,8 @@ export function initPcBuilder(view: HTMLElement): void {
         p => `<button type="button" class="btn-action-pill" data-preset="${p.name}">${p.name}</button>`
     ).join('');
     req('#pc-checked', view).textContent = CHECKED;
+    stage.style.setProperty('--case-w', `${String(CASE.w)}px`);
+    stage.style.setProperty('--case-h', `${String(CASE.h)}px`);
+    initStage(view);
     draw();
 }

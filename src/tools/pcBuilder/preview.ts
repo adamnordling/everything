@@ -1,48 +1,212 @@
 import { SLOTS, type Slot } from './data';
 import type { Build } from './check';
 
-interface Rect {
+/**
+ * The computer as boxes placed with CSS 3D transforms, about one unit to the millimetre. x runs from the rear of the
+ * case to its front, y from the top down and z from the motherboard tray towards the side panel.
+ */
+
+/** The size of the case, which the stage scales to fit. */
+export const CASE = { w: 440, h: 460, d: 220 };
+
+type Side = 'near' | 'far' | 'front' | 'rear' | 'top' | 'bottom';
+
+interface Box {
     x: number;
     y: number;
+    z: number;
     w: number;
     h: number;
+    d: number;
 }
 
-/**
- * The open case seen from the side, about one unit to the millimetre. Chosen parts are solid, empty places dashed,
- * and parts that do not fit are red.
- */
-export function drawing(b: Build, bad: Set<Slot>): string {
-    const small = b.board?.size === 'mATX';
-    const part = (slot: Slot, r: Rect, label: string, inner = ''): string => {
-        const state = bad.has(slot) ? ' is-bad' : b[slot] ? ' is-on' : '';
-        const name = b[slot]?.name ?? (slot === 'cooler' && b.cpu?.cooler ? 'Included cooler' : 'empty');
-        return `<g class="pc-part pc-${slot}${state}" data-slot="${slot}"><title>${SLOTS[slot]}: ${name}</title><rect x="${String(r.x)}" y="${String(r.y)}" width="${String(r.w)}" height="${String(r.h)}" rx="4"/>${inner}<text x="${String(r.x + r.w / 2)}" y="${String(r.y + r.h / 2 + 4)}">${label}</text></g>`;
+const n = (value: number): string => String(Math.round(value * 10) / 10);
+
+/** One flat side of a box; `near` faces the viewer at the start and `front` is the front of the computer. */
+function face(side: Side, b: Box, cls: string, inner = '', attrs = ''): string {
+    const z = b.z - CASE.d / 2;
+    const at: Record<Side, [number, number, number, number, number, string]> = {
+        near: [b.x, b.y, z + b.d, b.w, b.h, ''],
+        far: [b.x + b.w, b.y, z, b.w, b.h, 'rotateY(180deg)'],
+        front: [b.x + b.w, b.y, z + b.d, b.d, b.h, 'rotateY(90deg)'],
+        rear: [b.x, b.y, z, b.d, b.h, 'rotateY(-90deg)'],
+        top: [b.x, b.y, z, b.w, b.d, 'rotateX(90deg)'],
+        bottom: [b.x, b.y + b.h, z + b.d, b.w, b.d, 'rotateX(-90deg)']
     };
-    const fan = (x: number, y: number, r: number): string =>
-        `<circle class="pc-fan" cx="${String(x)}" cy="${String(y)}" r="${String(r)}"/>`;
+    const [x, y, depth, w, h, turn] = at[side];
+    return `<div class="pc-face pc-${side} ${cls}" style="width:${n(w)}px;height:${n(h)}px;transform:translate3d(${n(x)}px,${n(y)}px,${n(depth)}px) ${turn}"${attrs}>${inner}</div>`;
+}
 
-    // The card is drawn at its real length, so a long one visibly reaches further
-    const length = b.gpu?.length ?? 240;
-    const fans = b.gpu && length > 200 ? 3 : 2;
-    const gpuFans = Array.from({ length: fans }, (_, i) =>
-        fan(50 + (length / fans) * (i + 0.5), 270, Math.min(22, length / fans / 2 - 6))
-    ).join('');
+const SIDES: Side[] = ['near', 'far', 'front', 'rear', 'top', 'bottom'];
 
-    const ramSticks = b.ram
-        ? [262, 280].map(x => `<rect class="pc-detail" x="${String(x)}" y="56" width="8" height="128" rx="2"/>`).join('')
+/** A whole box; `extra` adds a class and content to single sides. */
+function box(b: Box, cls: string, extra: Partial<Record<Side, [string, string]>> = {}, attrs = ''): string {
+    return SIDES.map(side => face(side, b, `${cls} ${extra[side]?.[0] ?? ''}`, extra[side]?.[1], attrs)).join('');
+}
+
+const label = (text: string): string => `<span class="pc-label">${text}</span>`;
+
+/** A round fan; its blades turn when the computer is on. */
+const fan = (size: number, rgb = false): string =>
+    `<i class="pc-fan${rgb ? ' is-rgb' : ''}" style="width:${n(size)}px;height:${n(size)}px"><i></i></i>`;
+
+/** How many fans each graphics card has, and whether it lights up. */
+const CARDS: Record<string, { fans: number; lit?: boolean }> = {
+    '5060': { fans: 1 },
+    '5060ti': { fans: 2 },
+    '9060xt': { fans: 2 },
+    '9070xt': { fans: 3, lit: true },
+    '5070ti': { fans: 3 }
+};
+
+/** A part's place: its faces when chosen, else a dashed outline. Red when it does not fit. */
+function part(slot: Slot, b: Build, bad: Set<Slot>, size: Box, draw: (attrs: string) => string): string {
+    const state = bad.has(slot) ? ' is-bad' : '';
+    const chosen = b[slot];
+    const attrs = ` data-slot="${slot}" title="${SLOTS[slot]}: ${chosen?.name ?? 'empty'}"`;
+    if (!chosen) return box(size, 'pc-ghost', { near: ['', label(SLOTS[slot])] }, attrs);
+    return draw(`${attrs} data-state="${state.trim()}"`);
+}
+
+function motherboard(b: Build, bad: Set<Slot>): string {
+    const small = b.board?.size === 'mATX';
+    const board: Box = { x: 22, y: 34, z: 8, w: 244, h: small ? 244 : 305, d: 6 };
+    return part('board', b, bad, board, attrs => {
+        // The heat sinks, sockets and slots printed on and standing off the board
+        const chips = `
+            <i class="pc-socket" style="left:62px;top:50px;width:66px;height:66px"></i>
+            <i class="pc-slotline" style="left:22px;top:196px;width:178px"></i>
+            ${small ? '' : '<i class="pc-slotline" style="left:22px;top:250px;width:178px"></i>'}
+            <i class="pc-sink" style="left:4px;top:8px;width:36px;height:120px"></i>
+            <i class="pc-sink" style="left:46px;top:6px;width:108px;height:26px"></i>
+            <i class="pc-sink" style="left:150px;top:${small ? '176' : '210'}px;width:74px;height:56px"></i>
+            <span class="pc-brand" style="left:14px;bottom:8px">${b.board?.chipset ?? ''}</span>`;
+        return box(board, 'pc-pcb', { near: ['', chips] }, attrs);
+    });
+}
+
+function cooler(b: Build, bad: Set<Slot>): string {
+    const tall = b.cooler?.height ?? 150;
+    const size: Box = { x: 84, y: 66, z: 14, w: 100, h: 120, d: tall };
+    if (!b.cooler && b.cpu?.cooler) {
+        const stock: Box = { x: 90, y: 90, z: 14, w: 86, h: 86, d: 60 };
+        return box(stock, 'pc-black', { near: ['', fan(74)] }, ' data-slot="cooler" title="Included cooler"');
+    }
+    return part('cooler', b, bad, size, attrs => {
+        const white = b.cooler?.id === 'ak400g2';
+        const fins = white ? 'pc-fins is-white' : 'pc-fins';
+        const cap = `<span class="pc-brand is-centre">${white ? 'DeepCool' : 'Thermalright'}</span>`;
+        const side = fan(Math.min(tall, 120) - 6);
+        if (white) return box(size, fins, { near: ['', cap], front: ['pc-fanside', side] }, attrs);
+        // Two finned towers with a fan between them
+        const tower = { ...size, w: 36 };
+        const middle: Box = { ...size, x: size.x + 38, w: 24 };
+        return (
+            box(tower, fins, {}, attrs) +
+            box(middle, 'pc-black', { front: ['pc-fanside', side] }, attrs) +
+            box({ ...tower, x: size.x + 64 }, fins, { near: ['', cap], front: ['pc-fanside', side] }, attrs)
+        );
+    });
+}
+
+function memory(b: Build, bad: Set<Slot>): string {
+    const size: Box = { x: 196, y: 52, z: 14, w: 30, h: 134, d: 36 };
+    return part('ram', b, bad, size, attrs =>
+        [196, 212]
+            .map(x => box({ ...size, x, w: 8 }, 'pc-black', { near: ['pc-ramcap', ''] }, attrs))
+            .join('')
+    );
+}
+
+function storage(b: Build, bad: Set<Slot>): string {
+    const size: Box = { x: 76, y: 196, z: 14, w: 90, h: 22, d: 6 };
+    const brand = b.ssd?.id === 'nv3' ? 'Kingston NV3' : 'WD_BLACK';
+    return part('ssd', b, bad, size, attrs =>
+        box(size, 'pc-chip', { near: ['', `<span class="pc-brand is-centre">${brand}</span>`] }, attrs)
+    );
+}
+
+function graphics(b: Build, bad: Set<Slot>): string {
+    // Drawn at its real length, so a long card visibly reaches further into the case
+    const size: Box = { x: 14, y: 240, z: 14, w: b.gpu?.length ?? 240, h: 46, d: 118 };
+    return part('gpu', b, bad, size, attrs => {
+        const look = CARDS[b.gpu?.id ?? ''] ?? { fans: 2 };
+        const span = size.w / look.fans;
+        const fans = Array.from({ length: look.fans }, () => fan(Math.min(span - 6, size.d - 14))).join('');
+        const name = `<span class="pc-brand is-centre">${b.gpu?.name.split(' ').slice(0, 3).join(' ') ?? ''}</span>`;
+        const light = look.lit ? '<i class="pc-led"></i>' : '';
+        return box(
+            size,
+            'pc-black',
+            { near: ['', `${name}${light}`], bottom: ['pc-fanrow', fans], top: ['pc-backplate', name] },
+            attrs
+        );
+    });
+}
+
+function power(b: Build, bad: Set<Slot>): string {
+    const long = b.psu?.id === 'cx650' ? 125 : 150;
+    const size: Box = { x: 8, y: CASE.h - 92, z: 30, w: long, h: 84, d: 150 };
+    return part('psu', b, bad, size, attrs => {
+        const text = `<span class="pc-brand is-centre">${b.psu?.name.split(' (')[0] ?? ''}<br>${String(b.psu?.watts ?? '')} W</span>`;
+        return box(size, 'pc-black', { near: ['', text], top: ['pc-fanside', fan(Math.min(long, 120) - 10)] }, attrs);
+    });
+}
+
+/** Stylised after the two cases in the list: not exact, but recognisable. */
+function shell(b: Build, bad: Set<Slot>): string {
+    const whole: Box = { x: 0, y: 0, z: 0, ...CASE };
+    const id = b.case?.id;
+    const look = id === 'h5' ? 'is-h5' : id === 'popsilent' ? 'is-pop' : 'is-empty';
+    const state = bad.has('case') ? ' data-state="is-bad"' : '';
+    const attrs = ` data-slot="case" title="Case: ${b.case?.name ?? 'empty'}"${state}`;
+    const rgb = id === 'h5';
+    const cls = `pc-shell ${look}`;
+
+    const io = '<i class="pc-io"></i><i class="pc-brackets"></i>';
+    const top = `<i class="pc-vents"></i><button type="button" class="pc-button" data-power aria-label="Power button"></button>`;
+    const frontText =
+        id === 'h5'
+            ? '<span class="pc-logo">NZXT</span>'
+            : id === 'popsilent'
+              ? '<i class="pc-drawer"></i><span class="pc-logo">fractal</span>'
+              : label('Case');
+
+    const fans = b.case
+        ? [50, 196]
+              .map(y => face('front', { x: CASE.w - 40, y, z: 40, w: 26, h: 140, d: 140 }, 'pc-casefan', fan(136, rgb)))
+              .join('') + face('front', { x: 0, y: 50, z: 46, w: 8, h: 120, d: 120 }, 'pc-casefan', fan(116, rgb))
         : '';
+    // The cover over the power supply at the bottom
+    const shroud = b.case
+        ? face('top', { ...whole, y: CASE.h - 100, h: 100 }, `${cls} pc-shroud`) +
+          face('near', { x: 190, y: CASE.h - 100, z: 0, w: CASE.w - 190, h: 100, d: CASE.d - 4 }, `${cls} pc-shroud`)
+        : '';
+    const feet = [30, CASE.w - 80]
+        .map(x => box({ x, y: CASE.h, z: 20, w: 50, h: 12, d: CASE.d - 40 }, 'pc-black'))
+        .join('');
 
-    return `<svg viewBox="0 0 480 470" role="img" aria-label="Drawing of the computer with the chosen parts">
-        ${part('case', { x: 8, y: 8, w: 464, h: 454 }, '')}
-        ${part('board', { x: 40, y: 32, w: 290, h: small ? 290 : 330 }, '')}
-        ${part('cooler', { x: 100, y: 52, w: 140, h: 140 }, '', b.cooler || b.cpu?.cooler ? fan(170, 122, 56) : '')}
-        ${part('cpu', { x: 140, y: 92, w: 60, h: 60 }, 'CPU')}
-        ${part('ram', { x: 256, y: 50, w: 38, h: 140 }, 'RAM', ramSticks)}
-        ${part('ssd', { x: 100, y: 204, w: 140, h: 24 }, 'SSD')}
-        ${part('gpu', { x: 50, y: 242, w: length, h: 56 }, 'GPU', gpuFans)}
-        ${part('psu', { x: 30, y: 376, w: 170, h: 72 }, b.psu ? `${String(b.psu.watts)} W` : 'PSU')}
-        <g class="pc-front">${[90, 210, 330].map(y => fan(428, y, 34)).join('')}</g>
-        <text class="pc-caption" x="340" y="438">${b.case ? 'Front →' : 'Case: empty'}</text>
-    </svg>`;
+    return (
+        face('near', { ...whole, d: 0 }, `${cls} pc-tray`, '', attrs) +
+        face('rear', whole, `${cls} pc-back`, io, attrs) +
+        face('bottom', whole, cls, '', attrs) +
+        face('top', whole, `${cls} pc-roof`, top, attrs) +
+        face('front', whole, `${cls} pc-mesh`, frontText, attrs) +
+        face('near', whole, `${cls} pc-glass`) +
+        fans +
+        shroud +
+        feet
+    );
+}
+
+export function scene(b: Build, bad: Set<Slot>): string {
+    return (
+        shell(b, bad) +
+        motherboard(b, bad) +
+        cooler(b, bad) +
+        memory(b, bad) +
+        storage(b, bad) +
+        graphics(b, bad) +
+        power(b, bad)
+    );
 }

@@ -102,54 +102,361 @@
         gap: 10px;
     }
 
-    .pc-art svg {
-        display: block;
-        width: 100%;
-        max-height: 55vh;
+    .pc-stage {
+        --yaw: -32deg;
+        --pitch: -14deg;
+        --fit: 0.6;
+
+        position: relative;
+        height: min(50vh, 460px);
+        min-height: 300px;
+        overflow: hidden;
+        border-radius: 10px;
+        background: radial-gradient(ellipse at 50% 55%, rgba(180, 201, 228, 0.18), rgba(6, 10, 22, 0.55) 75%);
+        perspective: 1600px;
+        cursor: grab;
+        touch-action: pan-y;
+        user-select: none;
     }
 
-    .pc-part {
-        cursor: pointer;
+    .pc-stage.is-dragging {
+        cursor: grabbing;
     }
 
-    .pc-part rect {
-        fill: transparent;
-        stroke: var(--border-bold);
-        stroke-width: 2;
-        stroke-dasharray: 6 5;
-    }
-
-    .pc-part.is-on rect {
-        fill: var(--bg-elevated);
-        stroke: var(--accent-brand);
-        stroke-dasharray: none;
-    }
-
-    .pc-part.is-bad rect {
-        fill: rgba(251, 113, 133, 0.22);
-        stroke: var(--accent-rose);
-        stroke-dasharray: none;
-    }
-
-    .pc-part .pc-detail {
-        fill: var(--accent-brand-glow);
-    }
-
-    .pc-fan {
-        fill: none;
-        stroke: var(--border-bold);
-        stroke-width: 2;
-    }
-
-    .pc-art text {
-        fill: var(--text-primary);
-        font-size: 13px;
-        text-anchor: middle;
+    .pc-hint {
+        position: absolute;
+        right: 10px;
+        bottom: 6px;
+        font-size: max(0.72rem, var(--fs-min, 0px));
+        color: var(--text-muted);
         pointer-events: none;
     }
 
-    .pc-art .pc-caption {
-        fill: var(--text-muted);
+    .pc-scene {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: var(--case-w);
+        height: var(--case-h);
+        margin: calc(var(--case-h) / -2) 0 0 calc(var(--case-w) / -2);
+        transform: scale3d(var(--fit), var(--fit), var(--fit)) rotateX(var(--pitch)) rotateY(var(--yaw));
+        transform-style: preserve-3d;
+        transition: transform 0.5s ease;
+    }
+
+    .pc-stage.is-dragging .pc-scene {
+        transition: none;
+    }
+
+    .pc-face {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        transform-origin: 0 0;
+    }
+
+    .pc-face[data-slot] {
+        cursor: pointer;
+    }
+
+    /* The sides of the parts, lit from above and the front */
+    .pc-black {
+        border: 1px solid #454d5e;
+        background: linear-gradient(135deg, #2c3240, #12151d);
+    }
+
+    .pc-top.pc-black {
+        background: #343b4b;
+    }
+
+    .pc-pcb {
+        border: 1px solid #3b4a66;
+        background: repeating-linear-gradient(90deg, #131a2b 0 11px, #172036 11px 12px);
+    }
+
+    .pc-pcb i,
+    .pc-pcb .pc-brand {
+        position: absolute;
+    }
+
+    .pc-socket {
+        border: 4px solid #8a93a6;
+        background: #2a3146;
+    }
+
+    .pc-slotline {
+        height: 10px;
+        background: #05070d;
+        border: 1px solid #7c869c;
+    }
+
+    .pc-sink {
+        border-radius: 4px;
+        background: repeating-linear-gradient(135deg, #6b7488 0 5px, #454d61 5px 10px);
+    }
+
+    .pc-fins {
+        border: 1px solid #5d6678;
+        background: repeating-linear-gradient(180deg, #c3cad6 0 3px, #5d6678 3px 6px);
+    }
+
+    .pc-fins.is-white {
+        background: repeating-linear-gradient(180deg, #fff 0 3px, #b9c1d0 3px 6px);
+    }
+
+    .pc-near.pc-fins {
+        background: linear-gradient(135deg, #b6bdca, #6b7488);
+    }
+
+    .pc-near.pc-fins.is-white {
+        background: linear-gradient(135deg, #fff, #cbd2de);
+    }
+
+    .pc-near.pc-ramcap {
+        background: linear-gradient(90deg, #4a5266, #1a1e29);
+    }
+
+    .pc-chip {
+        border: 1px solid #38507a;
+        background: #0b1020;
+    }
+
+    .pc-backplate {
+        background: linear-gradient(120deg, #3a4152 0 55%, #262c3a 55%);
+    }
+
+    .pc-fanrow {
+        justify-content: space-around;
+    }
+
+    .pc-led {
+        position: absolute;
+        bottom: 5px;
+        left: 8%;
+        width: 84%;
+        height: 4px;
+        border-radius: 2px;
+        background: #3a4257;
+    }
+
+    .pc-stage.is-on .pc-led {
+        background: #60a5fa;
+        box-shadow: 0 0 12px 3px #3b82f6;
+    }
+
+    /* The case: white for the H5 Flow, black for the Pop Silent, an outline before one is chosen */
+    .pc-shell {
+        border: 3px solid #7c869c;
+    }
+
+    .pc-shell.is-h5 {
+        border-color: #eef1f6;
+        background-color: #d5dbe6;
+    }
+
+    .pc-shell.is-pop {
+        border-color: #2b303c;
+        background-color: #161920;
+    }
+
+    .pc-shell.is-empty {
+        border: 2px dashed var(--border-bold);
+    }
+
+    .pc-shell.pc-tray.is-h5 {
+        background-color: #9aa3b5;
+    }
+
+    .pc-shell.pc-tray.is-pop {
+        background-color: #252a36;
+    }
+
+    .pc-shell.pc-glass {
+        border-width: 8px;
+        background: linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0 18%, transparent 18% 60%, rgba(255, 255, 255, 0.07) 60% 72%, transparent 72%);
+        pointer-events: none;
+    }
+
+    .pc-shell.pc-glass.is-empty {
+        border-width: 2px;
+        background: none;
+    }
+
+    /* The Pop Silent's panel is solid; a little shows through, so that picking parts is still visible */
+    .pc-shell.pc-glass.is-pop {
+        background: linear-gradient(135deg, rgba(37, 42, 54, 0.82), rgba(18, 21, 28, 0.82));
+    }
+
+    .pc-stage.is-open .pc-glass {
+        display: none;
+    }
+
+    .pc-shell.pc-mesh.is-h5 {
+        background: radial-gradient(circle, rgba(40, 48, 66, 0.55) 1.6px, transparent 2px) 0 0 / 8px 8px,
+            rgba(238, 241, 246, 0.6);
+    }
+
+    .pc-shell.pc-mesh.is-pop {
+        border-inline: 22px double #39404f;
+        background: linear-gradient(100deg, #262b37, #14171f);
+    }
+
+    .pc-shell.pc-shroud {
+        border-width: 1px;
+    }
+
+    .pc-logo {
+        position: absolute;
+        bottom: 14px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        color: #7c869c;
+    }
+
+    .pc-drawer {
+        position: absolute;
+        bottom: 44px;
+        width: 80%;
+        height: 70px;
+        border: 2px solid #39404f;
+        border-radius: 4px;
+    }
+
+    .pc-vents {
+        position: absolute;
+        inset: 24px 90px 24px 30px;
+        background: repeating-linear-gradient(90deg, rgba(10, 14, 24, 0.55) 0 6px, transparent 6px 14px);
+    }
+
+    .pc-button {
+        position: absolute;
+        top: 50%;
+        right: 26px;
+        width: 34px;
+        height: 34px;
+        margin-top: -17px;
+        padding: 0;
+        border: 4px solid #6b7488;
+        border-radius: 50%;
+        background: #12151d;
+        cursor: pointer;
+    }
+
+    .pc-stage.is-on .pc-button {
+        border-color: #fff;
+        box-shadow: 0 0 14px 4px #60a5fa;
+    }
+
+    .pc-io {
+        position: absolute;
+        top: 30px;
+        left: 20px;
+        width: 46px;
+        height: 150px;
+        border: 3px solid #5d6678;
+        background: repeating-linear-gradient(180deg, #0b1020 0 14px, #6b7488 14px 18px);
+    }
+
+    .pc-brackets {
+        position: absolute;
+        top: 220px;
+        left: 20px;
+        width: 120px;
+        height: 130px;
+        background: repeating-linear-gradient(180deg, #4a5266 0 14px, #0b1020 14px 20px);
+    }
+
+    .pc-fan {
+        position: relative;
+        flex: none;
+        border: 4px solid #3a4152;
+        border-radius: 50%;
+        background: #0b0e16;
+    }
+
+    .pc-fan i {
+        position: absolute;
+        inset: 3px;
+        border-radius: 50%;
+        background: repeating-conic-gradient(#4a5266 0 24deg, transparent 24deg 51.43deg);
+    }
+
+    .pc-fan::after {
+        content: '';
+        position: absolute;
+        inset: 36%;
+        border-radius: 50%;
+        background: #2c3240;
+    }
+
+    .pc-casefan {
+        pointer-events: none;
+    }
+
+    .pc-stage.is-on .pc-fan i {
+        animation: pc-spin 0.7s linear infinite;
+    }
+
+    .pc-stage.is-on .pc-fan.is-rgb {
+        border-color: #c084fc;
+        box-shadow:
+            0 0 18px 6px rgba(192, 132, 252, 0.7),
+            inset 0 0 18px 4px rgba(56, 189, 248, 0.8);
+        animation: pc-rgb 6s linear infinite;
+    }
+
+    @keyframes pc-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes pc-rgb {
+        to {
+            filter: hue-rotate(360deg);
+        }
+    }
+
+    .pc-ghost {
+        border: 2px dashed var(--border-bold);
+    }
+
+    .pc-face[data-state='is-bad'] {
+        border: 3px solid var(--accent-rose);
+        box-shadow: inset 0 0 0 100px rgba(251, 113, 133, 0.35);
+    }
+
+    .pc-label,
+    .pc-brand {
+        font-size: 15px;
+        line-height: 1.2;
+        text-align: center;
+        color: var(--text-primary);
+        pointer-events: none;
+    }
+
+    .pc-brand {
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .pc-fins .pc-brand {
+        color: #12151d;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pc-scene {
+            transition: none;
+        }
+
+        .pc-stage.is-on .pc-fan,
+        .pc-stage.is-on .pc-fan i {
+            animation: none;
+        }
     }
 
     .pc-total {
