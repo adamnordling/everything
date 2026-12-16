@@ -3,7 +3,7 @@
  * the ones that go with the routine. The ranking is judged from anatomy, not measured. Doses follow the 2025 Delphi consensus and Ingram's 2025 dose meta-analysis.
  */
 
-import { menu } from './menu';
+import { menu, moreButton } from './menu';
 import { escapeHtml as esc } from '../../core/dom';
 import { MUSCLES, type Muscle } from './data';
 import { overall, points } from './heads';
@@ -153,9 +153,9 @@ interface Goal {
 
 const PLANS: Record<Exclude<StretchTab, 'routine'>, Goal> = {
     general: {
-        answer: 'Yes. Stretching reliably gives more range of motion. Lifting through a full range does so about as well.',
+        answer: 'Yes, for range of motion. Full-range lifting works about as well.',
         minimum: '2 × 30 s per muscle, 3 days a week.',
-        best: 'About 10 minutes per muscle a week. Beyond that there is little more to gain.',
+        best: 'About 10 minutes per muscle a week.',
         moves: [
             'Kneeling hip flexor stretch',
             'Lying hamstring stretch',
@@ -170,9 +170,9 @@ const PLANS: Record<Exclude<StretchTab, 'routine'>, Goal> = {
         ]
     },
     front: {
-        answer: 'Stretching is the main tool. No good study says how long it takes: expect months, and it differs a lot between people.',
+        answer: 'Stretching is the main tool. Expect months.',
         minimum: '3 × 45 s per stretch and side, 3 days a week.',
-        best: '4 × 60 s per stretch and side, 3 days a week. Finish with a few gentle tries at the split, hands on blocks or chairs.',
+        best: '4 × 60 s per stretch and side, 3 days a week, then a few gentle tries at the split.',
         moves: [
             'Kneeling hip flexor stretch',
             'Lying hamstring stretch',
@@ -183,27 +183,27 @@ const PLANS: Record<Exclude<StretchTab, 'routine'>, Goal> = {
         also: 'Strength at long lengths helps you use the range: Romanian deadlifts and Bulgarian split squats.'
     },
     middle: {
-        answer: 'Stretching helps, but the shape of your hips sets a limit, so not everyone gets flat. A pinch on the outside of the hip is a reason to stop, not to push.',
+        answer: 'It helps, but your hips set the limit. Stop if the outside of the hip pinches.',
         minimum: '3 × 45 s per stretch, 3 days a week.',
         best: '4 × 60 s per stretch, 3 days a week, going a little wider over weeks, never by force.',
         moves: ['Straddle stretch', 'Butterfly stretch', 'Kneeling hip flexor stretch', 'Seated hamstring stretch'],
         also: 'Wide-stance squats and Romanian deadlifts build strength in the same range. Ease off if the inner knee hurts.'
     },
     posture: {
-        answer: 'Not by stretching: studies find no change. Strengthening does help the upper back and neck, though not the lower back.',
+        answer: 'Not by stretching. Strengthening helps the upper back and neck.',
         minimum: 'Two or three strength exercises for the upper back, twice a week.',
         best: 'Progress them like any lift: more reps or weight over time. Change position often during long sitting.',
         moves: [],
         also: 'Do these: Prone Y and T raise, Reverse pec deck or Band pull-apart, and an inverted row.'
     },
     soreness: {
-        answer: 'No. Stretching before or after changes soreness by so little that you will not notice.',
+        answer: 'No, not enough to notice.',
         minimum: 'Nothing to do here. Stretch if it feels good.',
         best: 'What helps: raise training volume gradually, sleep enough, and keep moving lightly on sore days.',
         moves: []
     },
     warmup: {
-        answer: 'Move rather than hold. Short holds under 60 s per muscle do no real harm before lifting.',
+        answer: 'Move rather than hold.',
         minimum: '5 minutes of easy moving, then lighter sets of your first lift.',
         best: 'One round of these, then 2–3 warm-up sets.',
         moves: ['World’s greatest stretch', 'Front leg swings', 'Inchworm', 'Side leg swings', 'Arm circles']
@@ -270,7 +270,7 @@ function fromRoutine(sessions: Session[]): string {
 }
 
 /** The goal's answer and doses, then its stretches ranked, the most useful first. */
-function forGoal(id: Exclude<StretchTab, 'routine'>): string {
+function forGoal(id: Exclude<StretchTab, 'routine'>, open: Set<string>): string {
     const plan = PLANS[id];
     const moves = plan.moves.flatMap(name => {
         const s = STRETCHES.find(x => x.name === name);
@@ -289,7 +289,7 @@ function forGoal(id: Exclude<StretchTab, 'routine'>): string {
             <p><strong>Best:</strong> ${plan.best}</p>
             ${plan.also ? `<p>${plan.also}</p>` : ''}
         </div>
-        ${cards.length ? `<h3>Ranked, most useful first</h3><div class="wp-pair">${cards.join('')}</div>` : ''}`;
+        ${cards.length ? `<h3>Ranked, most useful first</h3><div class="wp-pair is-ranked${open.has(`alt:stretch/${id}`) ? ' is-alts' : ''}">${cards.join('')}${cards.length > 3 ? moreButton(`stretch/${id}`, `Show all ${String(cards.length)}`, open) : ''}</div>` : ''}`;
 }
 
 function tierList(open: Set<string>): string {
@@ -337,7 +337,7 @@ export function renderStretching(tab: StretchTab, sessions: Session[], open: Set
         .join('');
     return `<section class="card wp-card" aria-label="Your stretches">
             ${menu('stretch', chips)}
-            ${tab === 'routine' ? fromRoutine(sessions) : forGoal(tab)}
+            ${tab === 'routine' ? fromRoutine(sessions) : forGoal(tab, open)}
         </section>
         <section class="card wp-card" aria-label="Stretch tier lists">
             <h2>Best stretches per muscle</h2>

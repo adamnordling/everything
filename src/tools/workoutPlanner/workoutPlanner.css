@@ -19,7 +19,6 @@
 
     .wp-label,
     .wp-note,
-    .wp-days small,
     .wp-muscle > summary span,
     .wp-exercise summary span,
     .wp-exercise dt {
@@ -136,6 +135,24 @@
         border-bottom: 1px solid var(--border-bold);
         padding-bottom: 4px;
         font-size: 0.86rem;
+    }
+
+    .wp-how {
+        padding: 12px 14px;
+        border: 1px solid var(--border-subtle);
+        border-left: 3px solid var(--accent-sky);
+        border-radius: 8px;
+        font-size: 0.82rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+    }
+
+    .wp-how strong {
+        color: var(--text-primary);
+    }
+
+    .wp .wp-how p {
+        margin-top: 4px;
     }
 
     .wp-blocks h5 {
@@ -461,12 +478,68 @@
         }
     }
 
-    /* The narrowest phones: the names beside the dots take less room */
-    @media (max-width: 359px) {
-        .wp-meter span {
-            min-width: 7.5em;
+    .wp-more {
+        display: none;
+    }
+
+    /* Phones: cards are centred, and the optional ones wait behind a button */
+    @media (max-width: 699px) {
+        .wp-pick,
+        button.wp-pick {
+            justify-content: center;
+            text-align: center;
         }
 
+        .wp-pick .wp-media,
+        .wp-pick .wp-photos {
+            flex: 0 1 240px;
+            margin-inline: auto;
+        }
+
+        .wp-pick .wp-media .wp-photos {
+            flex: none;
+        }
+
+        .wp-pick .wp-media.is-plain {
+            flex-basis: 100%;
+        }
+
+        .wp-info {
+            flex-basis: 100%;
+        }
+
+        .wp-pick .wp-hint {
+            text-align: center;
+        }
+
+        .wp-meters .wp-meter {
+            justify-content: center;
+        }
+
+        .wp-meter span {
+            min-width: 0;
+        }
+
+        .wp-pair:not(.is-ranked, .is-alts) > button.wp-pick.is-off,
+        .wp-pair.is-ranked:not(.is-alts) > .wp-pick:nth-child(n + 4) {
+            display: none;
+        }
+
+        .wp-more {
+            display: block;
+            min-height: 36px;
+            border: 0;
+            border-bottom: 1px solid var(--border-subtle);
+            background: none;
+            color: var(--text-muted);
+            font: inherit;
+            font-size: max(0.78rem, var(--fs-min, 0px));
+            font-weight: 700;
+            cursor: pointer;
+        }
+    }
+
+    @media (max-width: 359px) {
         .wp-pick {
             padding: 10px;
         }

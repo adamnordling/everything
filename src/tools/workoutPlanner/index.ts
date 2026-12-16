@@ -3,7 +3,7 @@ import { initStrip } from '../../core/scrollStrip';
 import { readList, readRecord, writeJson } from '../../core/storage';
 import { ANATOMY, EQUIPMENT, MUSCLES, type Equipment, type Exercise, type Muscle } from './data';
 import { GUIDE } from './guide';
-import { icon, menu } from './menu';
+import { icon, menu, moreButton } from './menu';
 import { GROUPS, HINGE_BACK, LOWER_BACK, headRatings, rate, verdict, type Group } from './heads';
 import { TIPS, meter, photos, preloadPhotos, tierMark, videoOf } from './media';
 import {
@@ -183,7 +183,7 @@ const offered = (l: Parameters<typeof facts>[0], action: string, hint: string): 
  * A muscle with its routine on the left and alternatives on the right. An all-round exercise gets a row for the whole
  * muscle and its parts are optional; otherwise each part's row starts with what the routine does for it.
  */
-function muscleRows(plan: Plan, day: Day, line: Line, p: Profile): string {
+function muscleRows(plan: Plan, day: Day, line: Line, p: Profile, open: Set<string>): string {
     const { muscle } = line;
     const pool = ranked(muscle, p.equipment).filter(e => canDo(e, p.equipment));
     const lines = day.lines.filter(l => l.muscle === muscle);
@@ -242,7 +242,14 @@ function muscleRows(plan: Plan, day: Day, line: Line, p: Profile): string {
     }
     return rows
         .filter(row => row.cards.length)
-        .map(row => `<h5>${row.title}</h5><div class="wp-pair">${row.cards.map(e => card(e, row.head)).join('')}</div>`)
+        .map((row, i) => {
+            const optional = row.cards.filter(e => !lines.some(l => l.exercise === e)).length;
+            const key = `${day.name}/${muscle}/${String(i)}`;
+            const more = optional
+                ? moreButton(key, optional > 1 ? `Show ${String(optional)} alternatives` : 'Show alternative', open)
+                : '';
+            return `<h5>${row.title}</h5><div class="wp-pair${open.has(`alt:${key}`) ? ' is-alts' : ''}">${row.cards.map(e => card(e, row.head)).join('')}${more}</div>`;
+        })
         .join('');
 }
 
@@ -260,7 +267,7 @@ function coveredNote(plan: Plan, day: Day, muscle: Muscle, p: Profile): string {
     return `<p class="wp-note">Enough ${MUSCLES[muscle].toLowerCase()} from ${esc(from)}.${add}</p>`;
 }
 
-function planDay(plan: Plan, d: Day, p: Profile): string {
+function planDay(plan: Plan, d: Day, p: Profile, open: Set<string>): string {
     const blocks = blocksIn(p.order)
         .map(([name, muscles]) => {
             const lines = d.lines.filter(l => muscles.includes(l.muscle));
@@ -269,16 +276,15 @@ function planDay(plan: Plan, d: Day, p: Profile): string {
             return `<section><h4>${name}</h4>
             ${lines
                 .filter(l => !l.helper && !l.extra?.includes('+'))
-                .map(l => muscleRows(plan, d, l, p))
+                .map(l => muscleRows(plan, d, l, p, open))
                 .join('')}
             ${covered.map(m => coveredNote(plan, d, m, p)).join('')}</section>`;
         })
         .join('');
-    const times = d.times > 1 ? `do this ${String(d.times)}× a week · ` : '';
-    return `<div><h3>${d.name} <small>${times}about ${String(d.minutes)} min</small></h3><div class="wp-blocks">${blocks}</div></div>`;
+    return `<div><h3>${d.name}</h3><div class="wp-blocks">${blocks}</div></div>`;
 }
 
-function renderPlan(plan: Plan, p: Profile, picked: number): string {
+function renderPlan(plan: Plan, p: Profile, picked: number, open: Set<string>): string {
     // One repeated session needs no weekday picker
     const single = plan.days.length === 1;
     const today = plan.week[picked] ?? plan.week[0];
@@ -289,7 +295,7 @@ function renderPlan(plan: Plan, p: Profile, picked: number): string {
               'weekday',
               plan.week.map((w, i) => chip(`weekday:${String(i)}`, `${w.weekday} · ${w.session}`, w === today)).join('')
           );
-    const days = session ? planDay(plan, session, p) : '';
+    const days = session ? planDay(plan, session, p, open) : '';
     const volume = plan.volume
         .filter(v => v.target)
         .map(
@@ -459,7 +465,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     function render(): void {
         plan = buildPlan(profile, extras, swapped);
         setup.innerHTML = renderSetup(profile, open);
-        planOut.innerHTML = renderPlan(plan, profile, weekday);
+        planOut.innerHTML = renderPlan(plan, profile, weekday, open);
         tiers.innerHTML = renderTiers(profile, open, tabs);
     }
 
@@ -488,6 +494,16 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         const [kind, value = ''] = (target.dataset['wp'] ?? '').split(':');
         const flip = <T>(list: T[], item: T): T[] =>
             list.includes(item) ? list.filter(x => x !== item) : [...list, item];
+        if (kind === 'alt') {
+            const key = `alt:${value}`;
+            const shown = !open.delete(key);
+            if (shown) open.add(key);
+            // Only a class changes, so nothing is redrawn and the page stays put
+            target.parentElement?.classList.toggle('is-alts', shown);
+            target.setAttribute('aria-expanded', String(shown));
+            target.textContent = shown ? 'Hide' : (target.dataset['more'] ?? '');
+            return;
+        }
         if (kind === 'mode' || kind === 'stretchtab') {
             if (kind === 'mode') mode = value === 'stretching' ? 'stretching' : 'strength';
             else stretchTab = value as StretchTab;
@@ -520,7 +536,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         if (kind === 'weekday') {
             weekday = Number(value);
             redraw(() => {
-                planOut.innerHTML = renderPlan(plan, profile, weekday);
+                planOut.innerHTML = renderPlan(plan, profile, weekday, open);
             });
             view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;

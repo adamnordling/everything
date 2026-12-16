@@ -24,3 +24,7 @@ export const icon = (name: string): string =>
 /** A row that scrolls sideways, on a line shared with the underline of what is chosen. */
 export const menu = (id: string, chips: string): string =>
     `<div class="wp-menu"><div class="wp-strip scroll-strip" data-strip="${id}">${chips}</div></div>`;
+
+/** On phones, folds away the optional cards of the list it ends; hidden elsewhere. */
+export const moreButton = (key: string, label: string, open: Set<string>): string =>
+    `<button type="button" class="wp-more" data-wp="alt:${key}" data-more="${label}" aria-expanded="${String(open.has(`alt:${key}`))}">${open.has(`alt:${key}`) ? 'Hide' : label}</button>`;
