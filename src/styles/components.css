@@ -146,7 +146,7 @@
                 max-block-size: 320px;
                 margin-block: 4px;
                 padding: 4px 0;
-                background: var(--bg-canvas);
+                background: var(--bg-pop);
                 border: 1px solid var(--border-bold);
                 border-radius: 6px;
                 box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);

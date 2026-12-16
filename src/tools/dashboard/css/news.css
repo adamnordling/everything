@@ -256,7 +256,7 @@
     .news-collapse {
         position: sticky;
         bottom: 0;
-        background: rgba(9, 14, 28, 0.95);
+        background: var(--bg-pop);
     }
 
     .news-note,

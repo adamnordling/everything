@@ -1115,7 +1115,7 @@
         padding: 8px 12px;
         border: 1px solid var(--border-bold);
         border-radius: 8px;
-        background: rgba(9, 14, 28, 0.97);
+        background: var(--bg-pop);
         box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
         color: var(--text-primary);
         font-family: var(--font-sans);

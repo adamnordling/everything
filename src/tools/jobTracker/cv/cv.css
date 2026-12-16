@@ -250,7 +250,7 @@
     }
 
     .cv-bank::backdrop {
-        background: rgba(10, 14, 24, 0.55);
+        background: rgba(0, 0, 0, 0.55);
     }
 
     .cv-bank > * {

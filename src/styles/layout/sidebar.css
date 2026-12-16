@@ -5,7 +5,7 @@
         display: none;
         position: fixed;
         inset: 0;
-        background: rgba(6, 11, 24, 0.4);
+        background: rgba(0, 0, 0, 0.4);
         z-index: 998;
         pointer-events: none;
     }
@@ -266,7 +266,7 @@
             visibility: visible;
             transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
             transform: translateX(0);
-            box-shadow: 10px 0 36px rgba(2, 6, 18, 0.45); /* soft falloff instead of a hard edge */
+            box-shadow: 10px 0 36px rgba(0, 0, 0, 0.45); /* soft falloff instead of a hard edge */
         }
         .sidebar-nav {
             overflow-y: auto;

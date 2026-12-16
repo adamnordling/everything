@@ -154,7 +154,7 @@
         padding: 10px 12px 10px 20px;
         border: 1px solid var(--border-bold);
         border-radius: 999px;
-        background: rgba(14, 29, 59, 0.72);
+        background: rgb(var(--shade) / 0.72);
         -webkit-backdrop-filter: var(--glass-blur);
         backdrop-filter: var(--glass-blur);
         box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);

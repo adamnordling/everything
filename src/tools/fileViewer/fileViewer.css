@@ -232,7 +232,7 @@
     .fv-table th {
         position: sticky;
         top: 0;
-        background: rgba(14, 24, 48, 0.96);
+        background: var(--bg-pop);
         padding: 0;
     }
 

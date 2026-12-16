@@ -9,7 +9,7 @@
     :root {
         /* What lines, fills and text are tinted with, and what shades behind them */
         --ink: 255 255 255;
-        --shade: 6 10 22;
+        --shade: 10 10 10;
 
         /* =========================================================
            OPACITY & LINE KNOBS (0.0 -> 1.0)
@@ -27,6 +27,8 @@
         --bg-mobile-bar: rgb(var(--shade) / var(--op-mobile-bar));
 
         --bg-canvas: #181818;
+        /* Opaque popups: the page's colour and grain. ambientBg.ts sets --grain */
+        --bg-pop: var(--grain, none) var(--bg-canvas);
         --glass-blur: blur(14px);
 
         --bg-sidebar: rgb(var(--shade) / var(--op-sidebar));

@@ -97,7 +97,7 @@
         align-items: center;
         gap: 4px;
         padding: 6px;
-        background: rgba(9, 14, 28, 0.95);
+        background: var(--bg-pop);
         border: 1px solid var(--border-bold);
         border-radius: 10px;
         pointer-events: none;

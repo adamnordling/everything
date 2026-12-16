@@ -31,6 +31,8 @@ function buildGrainTile(): HTMLCanvasElement {
     }
 
     ctx.putImageData(img, 0, 0);
+    // Popups lay the same grain behind their content
+    document.documentElement.style.setProperty('--grain', `url(${tile.toDataURL()})`);
     return tile;
 }
 
