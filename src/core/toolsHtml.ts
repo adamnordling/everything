@@ -29,7 +29,12 @@ function navItem(tool: Listed): string {
 
 const nav = (): string =>
     GROUPS.map(group => {
-        const title = `<div class="nav-section-title">${escape(group.toUpperCase())}</div>`;
+        const name = escape(group.toUpperCase());
+        // Every category can be closed but the first, which holds the dashboard
+        const title =
+            group === 'Overview'
+                ? `<div class="nav-section-title">${name}</div>`
+                : `<button type="button" class="nav-section-title" data-group="${escape(group)}" data-count="${String(toolsIn(group).length)}" aria-expanded="true">${name}</button>`;
         return `${title}\n${toolsIn(group).map(navItem).join('\n')}`;
     }).join('\n');
 

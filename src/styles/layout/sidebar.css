@@ -103,7 +103,14 @@
         }
     }
 
+    /* Mostly a button: pressing it closes or opens its category */
     .nav-section-title {
+        width: 100%;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        font-family: inherit;
+        text-align: left;
         font-size: max(0.7rem, var(--fs-min, 0px));
         color: var(--text-muted);
         padding: 14px 12px 5px;
@@ -113,6 +120,28 @@
 
     .nav-section-title:first-child {
         padding-top: 4px;
+    }
+
+    button.nav-section-title {
+        cursor: pointer;
+    }
+
+    button.nav-section-title:hover {
+        color: var(--text-primary);
+    }
+
+    /* A closed category says how many tools are folded away */
+    .nav-section-title[aria-expanded='false']::after {
+        content: attr(data-count);
+        float: right;
+        letter-spacing: 0;
+        font-weight: 500;
+        opacity: 0.7;
+    }
+
+    /* The open tool stays in sight even in a closed category */
+    .nav-item.is-collapsed:not(.active) {
+        display: none;
     }
 
     .nav-item {

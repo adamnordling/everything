@@ -1,4 +1,4 @@
-import { readJson, writeJson } from './storage';
+import { readJson, readRecord, writeJson } from './storage';
 import { $, button, el, req } from './dom';
 import type { ToolId } from './tools';
 
@@ -350,24 +350,36 @@ function navigate(view: string): Promise<void> {
     return switchView(view, false);
 }
 
+const SIDEBAR_KEY = 'everything:sidebar:v1';
+
 /** Filters the sidebar as you type; Enter opens the first match, Ctrl/Cmd+K jumps to the field. */
 function initNavSearch(): void {
     const input = document.getElementById('nav-search') as HTMLInputElement | null;
     const nav = document.querySelector('.sidebar-nav');
     if (!input || !nav) return;
 
+    // The categories the user has closed, by name
+    const saved = readRecord(SIDEBAR_KEY)['collapsed'];
+    const collapsed = new Set<unknown>(Array.isArray(saved) ? saved : []);
+
     const filter = (): void => {
         const query = input.value.trim().toLowerCase();
         let title: Element | null = null;
+        let closed = false;
         for (const child of nav.children) {
             if (child.classList.contains('nav-section-title')) {
                 title = child;
                 title.classList.add('is-hidden');
+                // A search looks in the closed categories too
+                const group = child.getAttribute('data-group');
+                closed = !query && group !== null && collapsed.has(group);
+                if (group !== null) child.setAttribute('aria-expanded', String(!closed));
                 continue;
             }
             const words = `${child.textContent} ${child.getAttribute('data-keywords') ?? ''}`.toLowerCase();
             const match = words.includes(query);
             child.classList.toggle('is-hidden', !match);
+            child.classList.toggle('is-collapsed', closed);
             if (match) title?.classList.remove('is-hidden');
         }
     };
@@ -386,8 +398,16 @@ function initNavSearch(): void {
         }
     });
     nav.addEventListener('click', event => {
-        if (event.target instanceof Element && event.target.closest('.nav-item')) reset();
+        if (!(event.target instanceof Element)) return;
+        if (event.target.closest('.nav-item')) reset();
+        const group = event.target.closest('.nav-section-title')?.getAttribute('data-group');
+        // While searching everything is open, so there is nothing to close
+        if (!group || input.value.trim()) return;
+        if (!collapsed.delete(group)) collapsed.add(group);
+        writeJson(SIDEBAR_KEY, { collapsed: [...collapsed] });
+        filter();
     });
+    filter();
     window.addEventListener('keydown', event => {
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
             event.preventDefault();
