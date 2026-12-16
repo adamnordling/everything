@@ -9,7 +9,8 @@
 
     .fs-filters {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
         gap: 12px;
     }
 
@@ -139,6 +140,152 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+    }
+
+    button.fs-card {
+        padding: 0;
+        background: none;
+        border: 0;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .fs-card.is-seen :is(img, .fs-name, small) {
+        opacity: 0.5;
+    }
+
+    .fs-check {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        background: #22c55e;
+        border-radius: 50%;
+        color: #000000;
+        font-size: 0.85rem;
+        font-weight: 800;
+    }
+
+    /* One colour per rating, from red for 1 to green for 5 */
+    [data-score='1'] {
+        --score: #ef4444;
+    }
+
+    [data-score='2'] {
+        --score: #f97316;
+    }
+
+    [data-score='3'] {
+        --score: #eab308;
+    }
+
+    [data-score='4'] {
+        --score: #84cc16;
+    }
+
+    [data-score='5'] {
+        --score: #22c55e;
+    }
+
+    .fs-dots {
+        display: flex;
+        gap: 4px;
+    }
+
+    .fs-dots i {
+        width: 8px;
+        height: 8px;
+        border: 1px solid var(--border-bold);
+        border-radius: 50%;
+    }
+
+    .fs-dots i.is-filled {
+        background: var(--score);
+        border-color: var(--score);
+    }
+
+    .fs-dialog {
+        width: min(340px, calc(100vw - 32px));
+        /* The reset takes away the margin that centres it */
+        margin: auto;
+        padding: 0;
+        background: var(--bg-pop);
+        border: 1px solid var(--border-bold);
+        border-radius: 12px;
+        color: var(--text-primary);
+    }
+
+    .fs-dialog::backdrop {
+        background: rgba(0, 0, 0, 0.6);
+    }
+
+    .fs-dialog-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 18px;
+    }
+
+    .fs-dialog h2,
+    .fs-dialog p {
+        margin: 0;
+    }
+
+    .fs-dialog h2 {
+        font-size: 1rem;
+    }
+
+    .fs-scores {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .fs-scores button {
+        width: 44px;
+        height: 44px;
+        background: none;
+        border: 2px solid var(--border-bold);
+        border-radius: 50%;
+        color: var(--text-primary);
+        font: 700 0.9rem var(--font-sans);
+        cursor: pointer;
+    }
+
+    .fs-scores button:hover {
+        border-color: var(--text-primary);
+    }
+
+    .fs-scores button.is-filled {
+        background: var(--score);
+        border-color: var(--score);
+        color: #000000;
+    }
+
+    .fs-dialog-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 16px;
+        font-size: 0.8rem;
+    }
+
+    .fs-dialog-actions a {
+        margin-right: auto;
+        color: var(--text-primary);
+    }
+
+    .fs-dialog-actions button {
+        padding: 6px 0;
+        background: none;
+        border: 0;
+        color: var(--text-secondary);
+        font: 600 0.8rem var(--font-sans);
+        cursor: pointer;
     }
 
     .fs-card:hover .fs-poster {

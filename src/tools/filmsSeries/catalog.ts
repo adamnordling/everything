@@ -9,6 +9,8 @@ export interface Title {
     rating: number | null;
     released: number | null;
     genres: string[];
+    /** Directors and leading actors, which recommendations go by. */
+    people: string[];
 }
 
 const API = 'https://v3-cinemeta.strem.io/catalog/';
@@ -17,6 +19,9 @@ const PAGE = 50;
 /** How many of those are fetched at a time, and again for each "Load more". */
 const BATCH = 4;
 const NEW_FOR = 365 * 24 * 3600 * 1000;
+
+export const strings = (value: unknown): string[] =>
+    Array.isArray(value) ? value.filter(v => typeof v === 'string') : [];
 
 /** Keeps the entries of an answer that have an IMDb id and a name. */
 export function readTitles(data: unknown): Title[] {
@@ -30,6 +35,7 @@ export function readTitles(data: unknown): Title[] {
         const rating = Number(m?.['imdbRating']);
         const released = Date.parse(String(m?.['released']));
         const genres = m?.['genres'] ?? m?.['genre'];
+        const people = [...strings(m?.['director']), ...strings(m?.['cast']).slice(0, 4)];
         return [
             {
                 id,
@@ -37,7 +43,8 @@ export function readTitles(data: unknown): Title[] {
                 years: typeof m?.['releaseInfo'] === 'string' ? m['releaseInfo'].replace(/–$/, '') : '',
                 rating: rating > 0 ? rating : null,
                 released: Number.isNaN(released) ? null : released,
-                genres: Array.isArray(genres) ? genres.filter(g => typeof g === 'string') : []
+                genres: strings(genres),
+                people: [...new Set(people)]
             }
         ];
     });

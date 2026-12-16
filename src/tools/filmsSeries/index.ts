@@ -1,11 +1,12 @@
 import { el, req } from '../../core/dom';
 import { initStrip } from '../../core/scrollStrip';
 import { fetchPopular, fetchRecent, newest, topRated, type Title, type Type } from './catalog';
+import { readSeen, recommend, writeSeen, type Seen } from './seen';
 import './filmsSeries.css';
 import template from './filmsSeriesView.html?raw';
 
 /** Kept between visits: films and series are not released by the hour. */
-const CACHE_KEY = 'everything:films-series:cache:v1:';
+const CACHE_KEY = 'everything:films-series:cache:v2:';
 const FRESH_MS = 12 * 60 * 60 * 1000;
 /** This many posters of a row are fetched at once, the rest as they come near. */
 const EAGER = 6;
@@ -72,14 +73,23 @@ function preconnect(): void {
     }
 }
 
-function card(title: Title, index: number): HTMLElement {
-    const link = el('a', 'fs-card');
-    link.href = `https://www.imdb.com/title/${title.id}/`;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    link.draggable = false;
+/** Five dots, as many filled as the rating and in its colour. */
+function dots(mine: number): HTMLElement {
+    const row = el('span', 'fs-dots');
+    row.dataset['score'] = String(mine);
+    row.setAttribute('role', 'img');
+    row.setAttribute('aria-label', `My rating: ${mine} of 5`);
+    for (let i = 1; i <= 5; i++) row.append(el('i', i <= mine ? 'is-filled' : undefined));
+    return row;
+}
+
+function card(title: Title, index: number, mine: number | undefined): HTMLElement {
+    const button = el('button', 'fs-card');
+    button.type = 'button';
+    button.dataset['id'] = title.id;
+    button.draggable = false;
     // The name is cut to one line under the poster
-    link.title = title.name;
+    button.title = title.name;
 
     const poster = el('span', 'fs-poster');
     const image = el('img');
@@ -95,9 +105,17 @@ function card(title: Title, index: number): HTMLElement {
     const rating = el('span', 'fs-rating');
     rating.append(el('b', undefined, title.rating?.toFixed(1) ?? '–'), ' IMDb');
     poster.append(image, rating);
+    button.append(poster, el('span', 'fs-name', title.name), el('small', undefined, title.years));
 
-    link.append(poster, el('span', 'fs-name', title.name), el('small', undefined, title.years));
-    return link;
+    if (mine) {
+        button.classList.add('is-seen');
+        const check = el('span', 'fs-check', '✓');
+        check.setAttribute('role', 'img');
+        check.setAttribute('aria-label', 'Seen');
+        poster.append(check);
+        button.append(dots(mine));
+    }
+    return button;
 }
 
 function loadMore(): HTMLElement {
@@ -116,6 +134,16 @@ export function initFilmsSeries(stage: HTMLElement): void {
     const genre = req<HTMLSelectElement>('#fs-genre', stage);
     const rating = req<HTMLSelectElement>('#fs-rating', stage);
     const year = req<HTMLSelectElement>('#fs-year', stage);
+    const hideSeen = req<HTMLSelectElement>('#fs-seen', stage);
+    const dialog = req<HTMLDialogElement>('#fs-dialog', stage);
+    const scores = req('#fs-scores', stage);
+    const unseen = req<HTMLButtonElement>('#fs-dialog-unseen', stage);
+    const saveStatus = req('#fs-dialog-status', stage);
+    let seen: Seen[] = readSeen();
+    /** What the open dialog is about, and the row it was opened from. */
+    let picked: { title: Title; type: Type; block: HTMLElement } | undefined;
+    /** Every title that has been on screen, to find the one a card stands for. */
+    const known = new Map<string, Title>();
     const tabs = [...stage.querySelectorAll<HTMLButtonElement>('#fs-tabs > button')];
     const blocks = [...stage.querySelectorAll<HTMLElement>('section[data-type]')];
     let tab = 'new';
@@ -127,48 +155,76 @@ export function initFilmsSeries(stage: HTMLElement): void {
         const list = req('.fs-strip', block);
         const more = req<HTMLButtonElement>('.fs-more', block);
         const asked = tab;
-        const depth = depths.get(block) ?? 0;
         // New releases are also among the popular ones, which more often have a rating already
-        const sources: Source[] = asked === 'new' ? ['recent', 'popular'] : ['popular'];
+        const sources: Source[] =
+            asked === 'seen' ? [] : asked === 'new' || asked === 'you' ? ['recent', 'popular'] : ['popular'];
         const got: Title[] = [];
-        const wanted = sources.flatMap(source => Array.from({ length: depth + 1 }, (_, batch) => ({ source, batch })));
+        const wanted = sources.flatMap(source =>
+            Array.from({ length: (depths.get(block) ?? 0) + 1 }, (_, batch) => ({ source, batch }))
+        );
         let waiting = wanted.length;
         /** Whether the last step found anything, so that there may be more after it. */
         let goesOn = false;
+        // What is already shown stays until everything is in, so that the row does not jump
+        const shown = !!list.querySelector('.fs-card');
 
         const draw = (): void => {
             const byId = new Map<string, Title>();
             for (const t of got) if (!byId.get(t.id)?.rating) byId.set(t.id, t);
             const titles = [...byId.values()];
+            const mine = new Map(seen.map(s => [s.id, s.mine]));
             const ordered =
-                asked === 'new' ? newest(titles, Date.now()) : asked === 'top' ? topRated(titles) : titles;
+                asked === 'seen'
+                    ? seen.filter(s => s.type === type).sort((a, b) => b.at - a.at)
+                    : asked === 'new'
+                      ? newest(titles, Date.now())
+                      : asked === 'top'
+                        ? topRated(titles)
+                        : asked === 'you'
+                          ? recommend(titles, seen)
+                          : titles;
             // The top list is ordered by rating already, so there it is the age that is chosen
-            const least = asked === 'top' ? 0 : Number(rating.value);
+            const least = asked === 'top' || asked === 'seen' ? 0 : Number(rating.value);
             const since = asked === 'top' ? Number(year.value) : 0;
+            const hiding = hideSeen.value !== '' && asked !== 'seen';
             const found = ordered.filter(
                 t =>
                     (!genre.value || t.genres.includes(genre.value)) &&
-                    (least < 0 || (t.rating !== null && t.rating >= least)) &&
-                    (!since || Number.parseInt(t.years, 10) >= since)
+                    (least < 0 || !least || (t.rating !== null && t.rating >= least)) &&
+                    (!since || Number.parseInt(t.years, 10) >= since) &&
+                    !(hiding && mine.has(t.id))
             );
             const all = list.classList.contains('is-grid');
             const none = waiting
                 ? 'Loading…'
-                : got.length
-                  ? 'Nothing matches these filters.'
-                  : 'Could not be fetched. Try another tab and come back.';
-            list.replaceChildren(...(found.length ? found.map(card) : [el('p', 'fs-note', none)]));
+                : asked === 'seen' && !ordered.length
+                  ? 'Nothing marked yet. Tap a poster and rate it.'
+                  : asked !== 'seen' && !got.length
+                    ? 'Could not be fetched. Try another tab and come back.'
+                    : asked === 'you' && !seen.some(s => s.mine > 3)
+                      ? 'Rate a few you liked 4 or 5, and picks will show up here.'
+                      : 'Nothing matches these filters.';
+            for (const t of found) known.set(t.id, t);
+            list.replaceChildren(
+                ...(found.length
+                    ? found.map((t, i) => card(t, i, mine.get(t.id)))
+                    : [el('p', 'fs-note', none)])
+            );
             // At the end of the row, so that it takes no height of its own
             if (!waiting && goesOn) list.append(loadMore());
             more.hidden = !found.length;
             more.textContent = all ? 'Show less' : `Show all (${found.length})`;
         };
 
-        // What is already shown stays while more is on its way
-        if (!depth) {
+        if (!wanted.length) {
+            draw();
+            return;
+        }
+        if (!shown) {
             more.hidden = true;
             list.replaceChildren(el('p', 'fs-note', 'Loading…'));
         }
+        const depth = depths.get(block) ?? 0;
         await Promise.all(
             wanted.map(async ({ source, batch }) => {
                 try {
@@ -181,14 +237,83 @@ export function initFilmsSeries(stage: HTMLElement): void {
                 }
                 waiting--;
                 // Another tab may have been opened while this was on its way
-                if (asked === tab && (!depth || !waiting)) draw();
+                if (asked === tab && (!shown || !waiting)) draw();
             })
         );
     }
 
+    function mark(): void {
+        const mine = seen.find(s => s.id === picked?.title.id)?.mine ?? 0;
+        scores.dataset['score'] = String(mine);
+        [...scores.children].forEach((button, i) => {
+            button.classList.toggle('is-filled', i < mine);
+            button.setAttribute('aria-pressed', String(i + 1 === mine));
+        });
+        unseen.hidden = !mine;
+    }
+
+    function showTitle(title: Title, block: HTMLElement): void {
+        const type: Type = block.dataset['type'] === 'series' ? 'series' : 'movie';
+        picked = { title, type, block };
+        req('#fs-dialog-name', stage).textContent = title.name;
+        req('#fs-dialog-about', stage).textContent = [
+            title.years,
+            title.rating === null ? '' : `IMDb ${title.rating.toFixed(1)}`,
+            title.genres.join(', ')
+        ]
+            .filter(Boolean)
+            .join(' · ');
+        req<HTMLAnchorElement>('#fs-dialog-imdb', stage).href = `https://www.imdb.com/title/${title.id}/`;
+        saveStatus.textContent = '';
+        mark();
+        dialog.showModal();
+    }
+
+    /** Saves a rating, or with none takes the title off the seen list. */
+    async function rate(mine: number): Promise<void> {
+        if (!picked) return;
+        const { title, type, block } = picked;
+        const before = seen.find(s => s.id === title.id);
+        // Read again first, as another tab of the site may have added to it
+        seen = readSeen().filter(s => s.id !== title.id);
+        if (mine) seen.push({ ...title, type, mine, at: before?.at ?? Date.now() });
+        if (!writeSeen(seen)) {
+            saveStatus.textContent = 'This browser could not save it, so it lasts only until you leave.';
+            mark();
+        } else {
+            dialog.close();
+        }
+        await fill(block);
+        // The card that was tapped has been redrawn
+        if (!dialog.open)
+            block.querySelector<HTMLElement>(`[data-id="${title.id}"]`)?.focus({ preventScroll: true });
+    }
+
+    for (let i = 1; i <= 5; i++) {
+        const button = el('button', undefined, String(i));
+        button.type = 'button';
+        button.setAttribute('aria-label', `${i} of 5`);
+        button.addEventListener('click', () => {
+            void rate(i);
+        });
+        scores.append(button);
+    }
+    unseen.addEventListener('click', () => {
+        void rate(0);
+    });
+    req('#fs-dialog-close', stage).addEventListener('click', () => {
+        dialog.close();
+    });
+    // A click on the dimmed page around it, which only the dialog itself receives
+    dialog.addEventListener('click', event => {
+        if (event.target === dialog) dialog.close();
+    });
+
     const render = (): void => {
         for (const block of blocks) {
-            req('.fs-strip', block).scrollLeft = 0;
+            const list = req('.fs-strip', block);
+            list.replaceChildren();
+            list.scrollLeft = 0;
             depths.delete(block);
             void fill(block);
         }
@@ -199,6 +324,12 @@ export function initFilmsSeries(stage: HTMLElement): void {
         const more = req<HTMLButtonElement>('.fs-more', block);
         initStrip(list);
         list.addEventListener('click', event => {
+            const chosen = (event.target as Element).closest<HTMLElement>('.fs-card');
+            const title = known.get(chosen?.dataset['id'] ?? '');
+            if (title) {
+                showTitle(title, block);
+                return;
+            }
             const button = (event.target as Element).closest<HTMLButtonElement>('.fs-deeper');
             if (!button) return;
             button.disabled = true;
@@ -223,13 +354,13 @@ export function initFilmsSeries(stage: HTMLElement): void {
                 pane.hidden = pane.dataset['pane'] !== tab;
             });
             stage.querySelectorAll<HTMLElement>('.fs-filters label[data-for]').forEach(label => {
-                label.hidden = label.dataset['for'] !== (tab === 'top' ? 'year' : 'rating');
+                label.hidden = !label.dataset['for']?.split(' ').includes(tab);
             });
             render();
         });
     }
 
-    for (const control of [genre, rating, year]) {
+    for (const control of [genre, rating, year, hideSeen]) {
         control.addEventListener('change', () => {
             for (const block of blocks) void fill(block);
         });

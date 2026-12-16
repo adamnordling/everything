@@ -11,7 +11,12 @@ import type { RoutineHabit } from './tasks';
 const MAX_BACKUP_BYTES = 25 * 1024 * 1024;
 const CV_KEY = 'everything:cv:v1';
 const ROUTINES_KEY = 'everything:routines:v1';
-const ARRAY_KEYS = ['everything:deadlines:v1', 'everything:tasks:v1', 'everything:routines:v1'];
+const ARRAY_KEYS = [
+    'everything:deadlines:v1',
+    'everything:tasks:v1',
+    'everything:routines:v1',
+    'everything:films-series:seen:v1'
+];
 
 interface BackupGroup {
     label: string;
@@ -73,6 +78,11 @@ const GROUPS: BackupGroup[] = [
             'everything:workout-planner:view:v1',
             'everything:workout-planner:folded:v1'
         ]
+    },
+    {
+        label: toolName('films-series'),
+        desc: 'Seen films and series with your ratings',
+        keys: ['everything:films-series:seen:v1']
     },
     { label: toolName('song-finder'), desc: 'Liked songs and filters', keys: ['everything:song-finder:v1'] },
     { label: toolName('app-optimization'), desc: 'PC and program choices', keys: ['everything:app-optimization:v1'] },

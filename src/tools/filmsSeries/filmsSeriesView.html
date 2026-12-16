@@ -3,7 +3,7 @@
         <div>
             <h1>Films &amp; Series</h1>
             <p class="tool-sub">
-                What is new and popular, with IMDb ratings, from
+                Tap a poster to mark it seen. IMDb ratings from
                 <a href="https://www.stremio.com" target="_blank" rel="noopener">Stremio's</a> catalogue Cinemeta.
             </p>
         </div>
@@ -11,6 +11,8 @@
             <button type="button" role="tab" class="active" aria-selected="true" data-section="new">New</button>
             <button type="button" role="tab" aria-selected="false" data-section="popular">Popular</button>
             <button type="button" role="tab" aria-selected="false" data-section="top">Top rated</button>
+            <button type="button" role="tab" aria-selected="false" data-section="you">For you</button>
+            <button type="button" role="tab" aria-selected="false" data-section="seen">Seen</button>
         </div>
     </div>
 
@@ -34,7 +36,7 @@
                 <option>Thriller</option>
             </select>
         </label>
-        <label data-for="rating">
+        <label data-for="new popular you">
             <select class="select-studio" id="fs-rating" aria-label="IMDb rating">
                 <option value="0">Any IMDb rating</option>
                 <option value="6">IMDb 6 and up</option>
@@ -43,7 +45,7 @@
                 <option value="-1">Include not yet rated</option>
             </select>
         </label>
-        <label data-for="year" hidden>
+        <label data-for="top" hidden>
             <select class="select-studio" id="fs-year" aria-label="Released since">
                 <option value="0">Any year</option>
                 <option value="2025">2025 to now</option>
@@ -55,6 +57,12 @@
                 <option value="1980">1980 to now</option>
             </select>
         </label>
+        <label data-for="new popular top">
+            <select class="select-studio" id="fs-seen" aria-label="Seen titles">
+                <option value="">Show seen</option>
+                <option value="hide">Hide seen</option>
+            </select>
+        </label>
     </div>
 
     <p class="fs-note" data-pane="top" hidden>
@@ -62,6 +70,8 @@
         <a href="https://www.imdb.com/chart/top/" target="_blank" rel="noopener">Top 250 films</a> and
         <a href="https://www.imdb.com/chart/toptv/" target="_blank" rel="noopener">Top 250 series</a>.
     </p>
+
+    <p class="fs-note" data-pane="you" hidden>Picked from genres, directors and actors you have rated highly.</p>
 
     <section data-type="movie">
         <div class="fs-head">
@@ -77,4 +87,19 @@
         </div>
         <div class="fs-strip scroll-strip"></div>
     </section>
+
+    <dialog class="fs-dialog" id="fs-dialog" aria-labelledby="fs-dialog-name">
+        <div class="fs-dialog-body">
+            <h2 id="fs-dialog-name"></h2>
+            <p class="fs-note" id="fs-dialog-about"></p>
+            <p id="fs-dialog-ask">Seen it? Rate it</p>
+            <div class="fs-scores" id="fs-scores" role="group" aria-labelledby="fs-dialog-ask"></div>
+            <p class="fs-note" id="fs-dialog-status" role="status"></p>
+            <div class="fs-dialog-actions">
+                <a id="fs-dialog-imdb" target="_blank" rel="noopener">Open on IMDb ↗</a>
+                <button type="button" id="fs-dialog-unseen">Not seen</button>
+                <button type="button" id="fs-dialog-close">Close</button>
+            </div>
+        </div>
+    </dialog>
 </div>
