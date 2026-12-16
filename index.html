@@ -573,17 +573,10 @@
                                                             id="sys-shield-tag"
                                                             tabindex="0"
                                                             aria-label="Brave Shield telemetry status"
+                                                            title="Brave Shields may randomise some hardware values to protect your privacy. Highlighted items are the masked ones."
+                                                            data-tip-tap
                                                             >Shield: Checking</span
                                                         >
-                                                        <div
-                                                            class="shield-popover"
-                                                            role="tooltip"
-                                                            id="shield-popover-text"
-                                                        >
-                                                            Brave Shields anti-fingerprinting may farble or randomize
-                                                            some hardware values to protect your privacy. Highlighted
-                                                            items reflect browser-masked values.
-                                                        </div>
                                                     </div>
                                                     <span class="sys-chip-tag" id="sys-os">Windows</span>
                                                 </div>
@@ -613,7 +606,12 @@
                                                         </div>
                                                         <span class="pill-badge pill-edge-sm">M-Lab</span>
                                                     </div>
-                                                    <button type="button" class="btn-st-start" id="btn-start-speedtest">
+                                                    <button
+                                                        type="button"
+                                                        class="btn-st-start"
+                                                        id="btn-start-speedtest"
+                                                        title="Measures download, upload and jitter. M-Lab publishes results, including your IP address."
+                                                    >
                                                         <svg
                                                             width="12"
                                                             height="12"
@@ -638,7 +636,7 @@
                                                             type="button"
                                                             class="btn-st-retest"
                                                             id="btn-retest-speedtest"
-                                                            title="Restart Benchmark"
+                                                            title="Run the speed test again"
                                                         >
                                                             ↻ Retest
                                                         </button>

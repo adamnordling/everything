@@ -1,4 +1,4 @@
-/* Light mode: the bright accent colours are faint on the grey page, so text in them gets a hairline dark edge.
+/* Light mode: the bright accent colours are faint on the grey page, so text in them gets a shadow below.
    A new rule that colours text with an accent belongs in this list too. */
 @layer overrides {
     :root[data-theme='light'] .icon-action-btn.btn-delete:hover,
@@ -157,9 +157,6 @@
     :root[data-theme='light'] [style^='color: var(--accent-'],
     :root[data-theme='light'] [style^='color:var(--accent-'],
     :root[data-theme='light'] [style*='; color: var(--accent-'] {
-        /* Blurred and unshifted, since shifted copies looked blocky. Twice, so that it is just dense enough */
-        text-shadow:
-            0 0 1px rgb(0 0 0 / 80%),
-            0 0 1px rgb(0 0 0 / 80%);
+        text-shadow: 0 1px 2px rgb(0 0 0 / 85%);
     }
 }

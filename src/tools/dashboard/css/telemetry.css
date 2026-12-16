@@ -162,13 +162,6 @@
         z-index: 1;
     }
 
-    .shield-tooltip-wrapper:hover .shield-popover,
-    .shield-tooltip-wrapper:focus-within .shield-popover {
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0);
-    }
-
     /* FARBLED VALUES STYLING */
     .hud-v.is-farbled {
         color: var(--accent-amber);
@@ -182,6 +175,12 @@
         box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
         border-radius: 4px;
         padding: 0 4px;
+    }
+
+    /* The amber tint alone does not read as a box on the light page */
+    :root[data-theme='light'] .shield-tooltip-wrapper .sys-chip-tag.active-shield,
+    :root[data-theme='light'] .telemetry-vertical-hud.pulse-farbled .hud-v.is-farbled {
+        box-shadow: 0 0 0 1px rgb(var(--ink) / 0.65);
     }
 
     /* HUD GRID SPEC LIST */

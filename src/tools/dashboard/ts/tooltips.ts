@@ -61,6 +61,10 @@ export function initTooltips(root: HTMLElement): void {
         if (e.target instanceof Element && e.target.matches(':focus-visible')) show(e.target);
     });
     root.addEventListener('focusout', hide);
-    root.addEventListener('click', hide);
+    // A tap shows the card of an item that has nothing else to do when pressed
+    root.addEventListener('click', e => {
+        if (e.target instanceof Element && e.target.closest('[data-tip-tap]')) show(e.target);
+        else hide();
+    });
     window.addEventListener('scroll', hide, { passive: true, capture: true });
 }
