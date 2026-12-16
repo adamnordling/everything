@@ -87,7 +87,7 @@
     }
 
     .backup-tab.active {
-        background: rgba(255, 255, 255, 0.1);
+        background: rgb(var(--ink) / 0.1);
         color: var(--text-primary);
     }
 
@@ -223,7 +223,7 @@
     }
 
     .backup-status.is-error {
-        color: #f87171;
+        color: var(--accent-red);
     }
 
     @media (max-width: 768px) {

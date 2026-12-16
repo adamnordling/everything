@@ -43,7 +43,7 @@
     }
 
     .mc-select option {
-        background: var(--bg-main, #0e1d3b);
+        background: var(--bg-canvas);
     }
 
     .mc-input {

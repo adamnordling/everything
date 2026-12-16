@@ -437,8 +437,8 @@
         text-align: center;
         font-size: 0.76rem;
         color: var(--text-muted);
-        background: rgba(6, 10, 22, 0.28);
-        border: 1.5px dashed rgba(255, 255, 255, 0.22);
+        background: rgb(var(--shade) / 0.28);
+        border: 1.5px dashed rgb(var(--ink) / 0.22);
         border-radius: 6px;
         cursor: pointer;
         transition:
@@ -530,7 +530,7 @@
     }
 
     :is(.bt-side-rail, .ps-side-rail, .wo-side-rail) {
-        background: rgba(6, 10, 22, 0.4);
+        background: rgb(var(--shade) / 0.4);
         border: 0;
         border-left: 2px solid var(--border-bold);
         border-radius: 0;

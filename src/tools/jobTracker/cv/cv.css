@@ -109,7 +109,7 @@
         padding: 8px 11px;
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
-        background: rgba(6, 10, 22, 0.36);
+        background: rgb(var(--shade) / 0.36);
         color: var(--text-primary);
         font: 500 0.8rem/1.5 var(--font-sans);
         resize: vertical;

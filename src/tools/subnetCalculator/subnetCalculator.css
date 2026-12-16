@@ -117,7 +117,7 @@
     .sc-error {
         margin: 0;
         font-size: 0.8rem;
-        color: #f87171;
+        color: var(--accent-red);
     }
 
     .sc-error:empty {
@@ -160,7 +160,7 @@
 
     .sc-bitbar {
         height: 6px;
-        background: rgba(255, 255, 255, 0.1);
+        background: rgb(var(--ink) / 0.1);
         border-radius: 99px;
         overflow: hidden;
     }
@@ -262,7 +262,7 @@
     }
 
     .sc-verdict.is-no {
-        color: #f87171;
+        color: var(--accent-red);
     }
 
     .sc-table-wrap {
@@ -300,7 +300,7 @@
     }
 
     .sc-table tbody tr:hover td {
-        background: rgba(255, 255, 255, 0.04);
+        background: rgb(var(--ink) / 0.04);
         color: var(--text-primary);
     }
 
@@ -317,7 +317,7 @@
     }
 
     .sc-note.is-bad {
-        color: #fbbf24;
+        color: var(--accent-amber);
     }
 
     @media (max-width: 900px) {

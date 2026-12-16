@@ -91,9 +91,9 @@
     }
 
     .dnb-match-btn.active {
-        background: rgba(255, 255, 255, 0.22);
-        border-color: #ffffff;
-        color: #ffffff;
+        background: rgb(var(--ink) / 0.22);
+        border-color: rgb(var(--ink));
+        color: rgb(var(--ink));
     }
 
     .dnb-match-btn:disabled {

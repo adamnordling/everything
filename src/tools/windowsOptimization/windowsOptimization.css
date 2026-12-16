@@ -105,7 +105,7 @@
         width: 100%;
         max-width: 100%;
         height: 36px;
-        background-color: rgba(6, 10, 22, 0.36);
+        background-color: rgb(var(--shade) / 0.36);
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
         color: var(--text-primary);
@@ -130,7 +130,7 @@
     .winopt-select:hover,
     .winopt-select:focus {
         border-color: var(--border-bold);
-        background-color: rgba(6, 10, 22, 0.52);
+        background-color: rgb(var(--shade) / 0.52);
     }
 
     /* CHRONOLOGICAL PHASES STREAM */
@@ -242,8 +242,8 @@
     .step-desc code {
         font-family: var(--font-mono);
         font-size: max(0.71rem, var(--fs-min, 0px));
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgb(var(--ink) / 0.06);
+        border: 1px solid rgb(var(--ink) / 0.1);
         padding: 1px 4px;
         border-radius: 3px;
         word-break: break-all;
@@ -262,7 +262,7 @@
     .latency-item {
         background: transparent;
         border: none;
-        border-left: 1.5px solid rgba(255, 255, 255, 0.12);
+        border-left: 1.5px solid rgb(var(--ink) / 0.12);
         border-radius: 0;
         padding: 4px 0 4px 12px;
         font-size: 0.78rem;
@@ -296,7 +296,7 @@
         flex: 1 1 200px;
         width: 100%;
         min-width: 0;
-        background: rgba(6, 10, 22, 0.36);
+        background: rgb(var(--shade) / 0.36);
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
         padding: 8px 10px;
@@ -308,7 +308,7 @@
 
     .spec-paste-field:focus {
         border-color: var(--border-bold);
-        background: rgba(6, 10, 22, 0.5);
+        background: rgb(var(--shade) / 0.5);
         outline: none;
     }
 
@@ -330,12 +330,12 @@
     }
 
     .advisory-pill.warn {
-        color: #fbbf24;
+        color: var(--accent-amber);
         border-left: 2px solid rgba(251, 191, 36, 0.6);
     }
 
     .advisory-pill.danger {
-        color: #fb7185;
+        color: var(--accent-rose);
         border-left: 2px solid rgba(251, 113, 133, 0.6);
     }
 
@@ -375,7 +375,7 @@
         font-size: 0.8rem;
         font-weight: 700;
         padding-bottom: 8px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgb(var(--ink) / 0.08);
         margin-bottom: 8px;
         color: var(--text-primary);
         flex-wrap: wrap;
@@ -410,7 +410,7 @@
     }
 
     .ctt-accordion-header:hover {
-        background: rgba(255, 255, 255, 0.03);
+        background: rgb(var(--ink) / 0.03);
     }
 
     .ctt-accordion-header .pill-badge {
@@ -441,7 +441,7 @@
     .ctt-row-card {
         background: transparent;
         border: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        border-bottom: 1px solid rgb(var(--ink) / 0.07);
         border-radius: 0;
         padding: 9px 4px;
         display: flex;
@@ -518,7 +518,7 @@
     .bios-setting-tree-item {
         background: transparent;
         border: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgb(var(--ink) / 0.08);
         border-radius: 0;
         padding: 10px 2px;
         margin-bottom: 0;
@@ -589,7 +589,7 @@
         background: rgba(11, 20, 38, 0.56);
         -webkit-backdrop-filter: blur(16px);
         backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgb(var(--ink) / 0.1);
     }
 
     .wo-rail-title {
@@ -628,7 +628,7 @@
     }
 
     .wo-rail-btn.is-in-view {
-        background: rgba(255, 255, 255, 0.06);
+        background: rgb(var(--ink) / 0.06);
         border-left-color: var(--accent-brand);
         color: var(--text-primary);
         font-weight: 600;
@@ -679,7 +679,7 @@
     }
 
     .wo-rail-btn.is-in-view {
-        background: rgba(255, 255, 255, 0.16);
+        background: rgb(var(--ink) / 0.16);
     }
 
     .wo-head h2 {
@@ -813,7 +813,7 @@
     .winopt-container code {
         color: var(--text-primary);
         background: rgba(0, 0, 0, 0.35);
-        border: 1px solid rgba(255, 255, 255, 0.2);
+        border: 1px solid rgb(var(--ink) / 0.2);
     }
 
     .winopt-container .wo-subhead {
@@ -836,7 +836,7 @@
     }
 
     .wo-set.is-changed {
-        border-left-color: #ffffff;
+        border-left-color: rgb(var(--ink));
         background: rgba(0, 0, 0, 0.18);
     }
 
@@ -880,7 +880,7 @@
     .wo-visual {
         margin: 8px 0;
         padding: 12px 14px;
-        border-left: 3px solid #ffffff;
+        border-left: 3px solid rgb(var(--ink));
         background: rgba(0, 0, 0, 0.18);
         font-size: 0.8rem;
         line-height: 1.5;

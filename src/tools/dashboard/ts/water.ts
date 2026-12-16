@@ -27,7 +27,7 @@ function buildGlassSvg(fillPct: number, glassIdx: number, isGoalDone: boolean): 
                 </clipPath>
             </defs>
             <g clip-path="url(#${clipId})">
-                <rect x="0" y="0" width="28" height="36" fill="rgba(255, 255, 255, 0.04)" />
+                <rect x="0" y="0" width="28" height="36" fill="currentColor" fill-opacity="0.04" />
                 ${
                     clamped > 0
                         ? `<rect x="3" y="${liquidY.toFixed(1)}" width="22" height="${(liquidHeight + 1).toFixed(1)}" fill="${fillColor}" />
@@ -38,11 +38,12 @@ function buildGlassSvg(fillPct: number, glassIdx: number, isGoalDone: boolean): 
             <path
                 d="M4 3.5 L24 3.5 L21.5 32.8 Q21.3 34.5 19.5 34.5 L8.5 34.5 Q6.7 34.5 6.5 32.8 Z"
                 fill="none"
-                stroke="${clamped >= 100 ? 'rgba(255, 255, 255, 0.7)' : 'rgba(255, 255, 255, 0.34)'}"
+                stroke="currentColor"
+                stroke-opacity="${clamped >= 100 ? '0.7' : '0.34'}"
                 stroke-width="1.3"
                 stroke-linejoin="round"
             />
-            <line x1="7.5" y1="7" x2="8.8" y2="29" stroke="rgba(255, 255, 255, 0.28)" stroke-width="1" stroke-linecap="round" />
+            <line x1="7.5" y1="7" x2="8.8" y2="29" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" stroke-linecap="round" />
         </svg>
     `;
 }

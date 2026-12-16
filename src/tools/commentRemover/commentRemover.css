@@ -122,8 +122,8 @@
         width: 100%;
         min-height: 340px;
         flex: 1;
-        background: rgba(6, 10, 22, 0.34);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgb(var(--shade) / 0.34);
+        border: 1px solid rgb(var(--ink) / 0.1);
         border-radius: 6px;
         padding: 12px;
         color: var(--text-primary);
@@ -139,7 +139,7 @@
     .cs-code-area:focus,
     .cs-code-area.is-dragover {
         border-color: var(--border-bold);
-        background: rgba(6, 10, 22, 0.48);
+        background: rgb(var(--shade) / 0.48);
     }
 
     .cs-extract-view,
@@ -163,8 +163,8 @@
     .cs-diff-lines {
         flex: 1;
         overflow: auto;
-        background: rgba(6, 10, 22, 0.34);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgb(var(--shade) / 0.34);
+        border: 1px solid rgb(var(--ink) / 0.1);
         border-radius: 6px;
         padding: 8px 10px;
         display: flex;
@@ -176,7 +176,7 @@
     .cs-extract-item {
         background: transparent;
         border: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        border-bottom: 1px solid rgb(var(--ink) / 0.07);
         border-radius: 0;
         padding: 8px 2px;
         display: flex;

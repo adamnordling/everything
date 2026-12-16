@@ -148,7 +148,8 @@ let drawerBgSize = '';
 function paintDrawerBackground(): void {
     const canvas = document.getElementById('ambient-bg-canvas');
     if (!sidebar || !(canvas instanceof HTMLCanvasElement)) return;
-    const size = `${canvas.width}x${canvas.height}`;
+    // A new picture after a resize or a change of theme
+    const size = `${canvas.width}x${canvas.height} ${document.documentElement.dataset['theme'] ?? ''}`;
     if (drawerBgUrl && size === drawerBgSize) return;
     canvas.toBlob(
         blob => {
@@ -158,7 +159,7 @@ function paintDrawerBackground(): void {
             drawerBgSize = size;
             sidebar.style.setProperty(
                 '--drawer-bg',
-                `linear-gradient(rgba(8, 16, 36, 0.4), rgba(8, 16, 36, 0.4)), url(${drawerBgUrl})`
+                `linear-gradient(rgb(var(--shade) / 0.4), rgb(var(--shade) / 0.4)), url(${drawerBgUrl})`
             );
         },
         'image/jpeg',

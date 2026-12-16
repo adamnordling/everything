@@ -743,7 +743,7 @@
     }
 
     .rp-yn.is-no {
-        color: #f87171;
+        color: var(--accent-red);
     }
 
     @media (prefers-reduced-motion: reduce) {

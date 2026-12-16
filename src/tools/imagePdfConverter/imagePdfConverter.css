@@ -69,7 +69,7 @@
         width: 100%;
         height: clamp(320px, 54vh, 620px);
         border-radius: 6px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        border: 1px solid rgb(var(--ink) / 0.14);
         overflow: hidden;
         background-color: #141923;
         background-image:
@@ -204,7 +204,7 @@
         gap: 10px;
         padding: 20px;
         text-align: center;
-        background: rgba(8, 13, 25, 0.88);
+        background: rgb(var(--shade) / 0.88);
         z-index: 8;
     }
 
@@ -236,7 +236,7 @@
     .ip-setting-block {
         background: transparent;
         border: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgb(var(--ink) / 0.08);
         border-radius: 0;
         padding: 10px 0;
         display: flex;
@@ -280,7 +280,7 @@
     .ip-num-input {
         width: 72px;
         height: 30px;
-        background: rgba(6, 10, 22, 0.36);
+        background: rgb(var(--shade) / 0.36);
         border: 1px solid var(--border-subtle);
         border-radius: 5px;
         color: var(--text-primary);
@@ -363,7 +363,7 @@
         align-items: center;
         background: transparent;
         border: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgb(var(--ink) / 0.08);
         border-radius: 0;
         padding: 9px 4px;
     }
@@ -383,7 +383,7 @@
         border-radius: 5px;
         object-fit: cover;
         background: #0d1322;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgb(var(--ink) / 0.1);
         display: flex;
         align-items: center;
         justify-content: center;

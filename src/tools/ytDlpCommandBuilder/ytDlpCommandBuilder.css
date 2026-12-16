@@ -56,7 +56,7 @@
 
     .url-input-field {
         flex: 1;
-        background: rgba(6, 10, 22, 0.36);
+        background: rgb(var(--shade) / 0.36);
         border: 1px solid var(--border-subtle);
         color: var(--text-primary);
         font-family: var(--font-mono);
@@ -71,7 +71,7 @@
 
     .url-input-field:focus {
         border-color: var(--border-bold);
-        background: rgba(6, 10, 22, 0.5);
+        background: rgb(var(--shade) / 0.5);
     }
 
     .mode-switch-card {
@@ -80,7 +80,7 @@
         gap: 14px;
         background: transparent;
         border: none;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        border-top: 1px solid rgb(var(--ink) / 0.08);
         padding: 9px 0 0 0;
         border-radius: 0;
         font-size: 0.78rem;
@@ -184,7 +184,7 @@
 
     .volume-input-number {
         width: 54px;
-        background: rgba(6, 10, 22, 0.36);
+        background: rgb(var(--shade) / 0.36);
         border: 1px solid var(--border-subtle);
         color: var(--text-primary);
         font-family: var(--font-mono);
@@ -303,8 +303,8 @@
     }
 
     .setup-code-container {
-        background: rgba(6, 10, 22, 0.42);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgb(var(--shade) / 0.42);
+        border: 1px solid rgb(var(--ink) / 0.1);
         border-radius: 6px;
         padding: 8px 10px;
     }

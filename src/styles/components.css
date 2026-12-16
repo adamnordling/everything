@@ -4,7 +4,7 @@
        ========================================================================= */
     .btn-action-pill {
         text-decoration: none;
-        background: rgba(255, 255, 255, 0.055);
+        background: rgb(var(--ink) / 0.055);
         border: 1px solid var(--border-subtle);
         color: var(--text-primary);
         font-family: var(--font-sans);
@@ -32,16 +32,16 @@
     }
 
     .btn-action-pill.highlight {
-        background: rgba(255, 255, 255, 0.12);
+        background: rgb(var(--ink) / 0.12);
         border-color: var(--border-bold);
-        color: #ffffff;
+        color: rgb(var(--ink));
         font-weight: 600;
     }
 
     .btn-action-pill.highlight:hover {
-        background: rgba(255, 255, 255, 0.2);
-        border-color: rgba(255, 255, 255, 0.55);
-        color: #ffffff;
+        background: rgb(var(--ink) / 0.2);
+        border-color: rgb(var(--ink) / 0.55);
+        color: rgb(var(--ink));
     }
 
     .btn-action-pill:disabled,
@@ -102,7 +102,7 @@
     }
 
     .select-studio {
-        background: rgba(6, 10, 22, 0.36);
+        background: rgb(var(--shade) / 0.36);
         border: 1px solid var(--border-subtle);
         color: var(--text-primary);
         font-family: var(--font-sans);
@@ -120,7 +120,7 @@
     .select-studio:hover,
     .select-studio:focus {
         border-color: var(--border-bold);
-        background: rgba(6, 10, 22, 0.52);
+        background: rgb(var(--shade) / 0.52);
     }
 
     /* Own dropdown list on mouse devices; phones and older browsers keep their native picker */
@@ -200,7 +200,7 @@
     .handbook-select {
         width: 100%;
         height: 36px;
-        background-color: rgba(6, 10, 22, 0.36);
+        background-color: rgb(var(--shade) / 0.36);
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
         color: var(--text-primary);
@@ -226,7 +226,7 @@
     .handbook-input:focus,
     .handbook-select:focus {
         border-color: var(--border-bold);
-        background-color: rgba(6, 10, 22, 0.52);
+        background-color: rgb(var(--shade) / 0.52);
     }
 
     .feature-toggle-label {
@@ -261,7 +261,7 @@
     }
 
     .input-field:focus {
-        background: rgba(6, 10, 22, 0.45);
+        background: rgb(var(--shade) / 0.45);
         border-color: var(--border-bold);
         outline: none;
     }
@@ -270,7 +270,7 @@
        TERMINAL WINDOWS, CONTENT BOXES & TYPOGRAPHY HELPERS
        ========================================================================= */
     .terminal-code-window {
-        background: rgba(6, 10, 22, 0.42);
+        background: rgb(var(--shade) / 0.42);
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
         overflow: hidden;
@@ -283,7 +283,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: rgba(255, 255, 255, 0.04);
+        background: rgb(var(--ink) / 0.04);
         border-bottom: 1px solid var(--border-subtle);
         padding: 6px 10px;
         gap: 8px;
@@ -430,7 +430,7 @@
     }
 
     kbd {
-        background: rgba(255, 255, 255, 0.06);
+        background: rgb(var(--ink) / 0.06);
         border: 1px solid var(--border-subtle);
         border-radius: 4px;
         padding: 1px 5px;
@@ -504,9 +504,9 @@
     }
 
     .btn-action-primary {
-        background: rgba(255, 255, 255, 0.14);
+        background: rgb(var(--ink) / 0.14);
         border: 1px solid var(--border-bold);
-        color: #ffffff;
+        color: rgb(var(--ink));
         font-weight: 600;
         font-size: 0.78rem;
         padding: 6px 14px;
@@ -519,14 +519,14 @@
     }
 
     .btn-action-primary:hover {
-        background: rgba(255, 255, 255, 0.22);
-        border-color: rgba(255, 255, 255, 0.6);
+        background: rgb(var(--ink) / 0.22);
+        border-color: rgb(var(--ink) / 0.6);
     }
 
     /* Clean architectural tag (no more 999px rounded bubble clutter) */
     .pill-badge {
-        background: rgba(255, 255, 255, 0.055);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgb(var(--ink) / 0.055);
+        border: 1px solid rgb(var(--ink) / 0.1);
         padding: 2px 8px;
         border-radius: 5px;
         font-size: max(0.72rem, var(--fs-min, 0px));

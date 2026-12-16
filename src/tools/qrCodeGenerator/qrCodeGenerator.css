@@ -145,7 +145,7 @@
     .qr-error {
         margin: 0;
         font-size: 0.76rem;
-        color: #f87171;
+        color: var(--accent-red);
     }
 
     .qr-error:empty {
@@ -161,9 +161,9 @@
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
         background: conic-gradient(
-                rgba(255, 255, 255, 0.07) 25%,
+                rgb(var(--ink) / 0.07) 25%,
                 transparent 0 50%,
-                rgba(255, 255, 255, 0.07) 0 75%,
+                rgb(var(--ink) / 0.07) 0 75%,
                 transparent 0
             )
             0 0 / 16px 16px;
@@ -215,7 +215,7 @@
         padding: 4px 0 4px 12px;
         font-size: max(0.72rem, var(--fs-min, 0px));
         line-height: 1.4;
-        color: #fbbf24;
+        color: var(--accent-amber);
         background: none;
         border: 0;
         border-radius: 0;

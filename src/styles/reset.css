@@ -9,7 +9,7 @@
 
     ::selection {
         background: rgba(180, 201, 228, 0.28);
-        color: #ffffff;
+        color: rgb(var(--ink));
     }
 
     html.drawer-scroll-lock,
@@ -92,14 +92,14 @@
 
     *:hover,
     *:focus-visible {
-        scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+        scrollbar-color: rgb(var(--ink) / 0.25) transparent;
     }
 
     :root {
-        scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+        scrollbar-color: rgb(var(--ink) / 0.16) transparent;
     }
 
     :root:hover {
-        scrollbar-color: rgba(255, 255, 255, 0.34) transparent;
+        scrollbar-color: rgb(var(--ink) / 0.34) transparent;
     }
 }

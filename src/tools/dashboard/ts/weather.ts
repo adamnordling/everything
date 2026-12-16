@@ -103,7 +103,7 @@ const SVG_WX = {
             <line x1="13.9" y1="17.1" x2="17.7" y2="19.3"/>
             <line x1="17.7" y1="17.1" x2="13.9" y2="19.3"/>
         </g>
-        <circle cx="12" cy="20.5" r="1.1" fill="#ffffff"/>
+        <circle cx="12" cy="20.5" r="1.1" fill="currentColor"/>
     </svg>`,
 
     thunder: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">

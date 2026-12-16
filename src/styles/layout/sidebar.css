@@ -72,6 +72,39 @@
         }
     }
 
+    .side-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin: 6px 14px 0;
+    }
+
+    .side-actions button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 34px;
+        border: 1px solid var(--line-layout);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition:
+            background-color 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .side-actions button:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    /* The sun in dark mode, the moon in light */
+    :root:not([data-theme='light']) .icon-moon,
+    :root[data-theme='light'] .icon-sun {
+        display: none;
+    }
+
     .nav-search {
         margin: 6px 14px 0;
         height: 38px; /* same box as a tool row */

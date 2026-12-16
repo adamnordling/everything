@@ -92,8 +92,8 @@
         width: 100%;
         min-height: 250px;
         flex: 1;
-        background: rgba(6, 10, 22, 0.34);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgb(var(--shade) / 0.34);
+        border: 1px solid rgb(var(--ink) / 0.1);
         border-radius: 6px;
         padding: 12px;
         color: var(--text-primary);
@@ -107,14 +107,14 @@
     .hc-textarea:focus,
     .hc-mini-output:focus {
         border-color: var(--border-bold);
-        background: rgba(6, 10, 22, 0.48);
+        background: rgb(var(--shade) / 0.48);
     }
 
     .hc-mini-output {
         width: 100%;
         min-height: 92px;
-        background: rgba(6, 10, 22, 0.34);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgb(var(--shade) / 0.34);
+        border: 1px solid rgb(var(--ink) / 0.1);
         border-radius: 6px;
         padding: 10px 12px;
         color: var(--text-primary);
@@ -138,14 +138,14 @@
         align-items: center;
         background: transparent;
         border: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgb(var(--ink) / 0.08);
         border-radius: 0;
         padding: 8px 4px;
         transition: background-color 0.12s ease;
     }
 
     .hc-digest-row:hover {
-        background: rgba(255, 255, 255, 0.025);
+        background: rgb(var(--ink) / 0.025);
     }
 
     .hc-digest-row:last-child {
@@ -259,7 +259,7 @@
     .hc-csp-entry {
         background: transparent;
         border: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgb(var(--ink) / 0.08);
         border-radius: 0;
         padding: 8px 2px;
         display: flex;

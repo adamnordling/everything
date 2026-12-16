@@ -82,7 +82,7 @@
         flex-shrink: 0;
         margin: 0;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.16);
+        background: rgb(var(--ink) / 0.16);
         cursor: pointer;
         transition: background 0.15s ease;
     }
@@ -95,7 +95,7 @@
         width: 14px;
         height: 14px;
         border-radius: 50%;
-        background: #ffffff;
+        background: rgb(var(--ink));
         transition: transform 0.15s ease;
     }
 
@@ -129,7 +129,7 @@
     }
 
     .dash-segmented button[aria-pressed='true'] {
-        background: rgba(255, 255, 255, 0.16);
+        background: rgb(var(--ink) / 0.16);
         color: var(--text-primary);
     }
 }

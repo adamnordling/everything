@@ -7,6 +7,10 @@
     }
 
     :root {
+        /* What lines, fills and text are tinted with, and what shades behind them */
+        --ink: 255 255 255;
+        --shade: 6 10 22;
+
         /* =========================================================
            OPACITY & LINE KNOBS (0.0 -> 1.0)
            ========================================================= */
@@ -19,40 +23,40 @@
         --op-edge-ticks: 0; /* 0 = hide short white ticks | 0.90 = show */
         --op-mobile-bar: 0;
         --op-mobile-drawer: 0; /* Controls open mobile hamburger menu opacity (0.0 -> 1.0) */
-        --bg-mobile-drawer: rgba(8, 16, 36, var(--op-mobile-drawer));
-        --bg-mobile-bar: rgba(6, 10, 22, var(--op-mobile-bar));
+        --bg-mobile-drawer: rgb(var(--shade) / var(--op-mobile-drawer));
+        --bg-mobile-bar: rgb(var(--shade) / var(--op-mobile-bar));
 
-        --bg-canvas: #0e1d3b;
+        --bg-canvas: #181818;
         --glass-blur: blur(14px);
 
-        --bg-sidebar: rgba(6, 10, 22, var(--op-sidebar));
-        --bg-main-scrim: rgba(6, 10, 22, var(--op-main-scrim));
-        --bg-footer: rgba(6, 10, 22, var(--op-footer));
-        --bg-surface: rgba(8, 13, 25, var(--op-tool-card));
-        --bg-glass-strong: rgba(8, 13, 25, 0.86);
-        --bg-inner-glass: rgba(255, 255, 255, var(--op-inner-glass));
+        --bg-sidebar: rgb(var(--shade) / var(--op-sidebar));
+        --bg-main-scrim: rgb(var(--shade) / var(--op-main-scrim));
+        --bg-footer: rgb(var(--shade) / var(--op-footer));
+        --bg-surface: rgb(var(--shade) / var(--op-tool-card));
+        --bg-glass-strong: rgb(var(--shade) / 0.86);
+        --bg-inner-glass: rgb(var(--ink) / var(--op-inner-glass));
 
-        --bg-card: rgba(255, 255, 255, 0.05);
-        --bg-base: rgba(255, 255, 255, 0.055);
-        --bg-elevated: rgba(255, 255, 255, 0.085);
-        --bg-subtle: rgba(255, 255, 255, 0.04);
+        --bg-card: rgb(var(--ink) / 0.05);
+        --bg-base: rgb(var(--ink) / 0.055);
+        --bg-elevated: rgb(var(--ink) / 0.085);
+        --bg-subtle: rgb(var(--ink) / 0.04);
         /* Dark fill behind anything typed into, so text stays readable over light patches */
-        --bg-field: rgba(6, 10, 22, 0.34);
-        --bg-hover: rgba(255, 255, 255, 0.13);
+        --bg-field: rgb(var(--shade) / 0.34);
+        --bg-hover: rgb(var(--ink) / 0.13);
 
-        --border-subtle: rgba(255, 255, 255, 0.15);
-        --border-bold: rgba(255, 255, 255, 0.28);
-        --line-layout: rgba(255, 255, 255, var(--op-layout-lines));
-        --edge-tick: rgba(255, 255, 255, var(--op-edge-ticks));
+        --border-subtle: rgb(var(--ink) / 0.15);
+        --border-bold: rgb(var(--ink) / 0.28);
+        --line-layout: rgb(var(--ink) / var(--op-layout-lines));
+        --edge-tick: rgb(var(--ink) / var(--op-edge-ticks));
 
-        --text-primary: #ffffff;
+        --text-primary: rgb(var(--ink));
         --text-secondary: #e2e8f0;
         --text-muted: #bfcbdd;
 
         --accent-brand: #b4c9e4;
         --accent-brand-hover: #d3e1f2;
         --accent-brand-glow: rgba(180, 201, 228, 0.2);
-        --accent-brand-subtle: rgba(255, 255, 255, 0.12);
+        --accent-brand-subtle: rgb(var(--ink) / 0.12);
 
         --accent-indigo: #a5b4fc;
         --accent-periwinkle: #c7d2fe;
@@ -61,6 +65,7 @@
         --accent-amber: #fbbf24;
         --accent-sky: #38bdf8;
         --accent-rose: #fb7185;
+        --accent-red: #f87171;
         --accent-violet: #c084fc;
 
         --font-sans:
@@ -70,6 +75,38 @@
         --card-radius: 8px;
         --card-shadow: none;
         --card-shadow-hover: none;
+    }
+
+    /* Light mode: a soft off-white, never pure white behind the page */
+    :root[data-theme='light'] {
+        color-scheme: light;
+        --ink: 20 24 32;
+        --shade: 234 234 230;
+
+        --bg-canvas: #d4d4d1;
+        --op-inner-glass: 0.045;
+
+        --text-primary: #15181e;
+        --text-secondary: #2c313a;
+        --text-muted: #4b525e;
+
+        --accent-brand: #2f4a73;
+        --accent-brand-hover: #1c3253;
+        --accent-brand-glow: rgb(47 74 115 / 20%);
+
+        --accent-indigo: #4338ca;
+        --accent-periwinkle: #3730a3;
+        --accent-mint: #036249;
+        --accent-emerald: #036249;
+        --accent-amber: #7a4a00;
+        --accent-sky: #075985;
+        --accent-rose: #9f1239;
+        --accent-red: #a51b1b;
+        --accent-violet: #7e22ce;
+    }
+
+    :root[data-theme='light'] .text-accessible-green {
+        color: #036249;
     }
 
     .text-accessible-green {

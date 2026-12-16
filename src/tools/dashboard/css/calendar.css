@@ -138,10 +138,10 @@
 
     /* Aktiv vald dag */
     .cal-cell.active-day {
-        background-color: rgba(255, 255, 255, 0.2);
+        background-color: rgb(var(--ink) / 0.2);
         /* Keeps the clicked day clear while preserving any green routine wash inside */
-        border: 1.5px solid rgba(255, 255, 255, 0.88);
-        color: #ffffff;
+        border: 1.5px solid rgb(var(--ink) / 0.88);
+        color: rgb(var(--ink));
         font-weight: 700;
     }
 
@@ -204,7 +204,7 @@
     }
 
     .cal-cell.is-today:not(.active-day) {
-        border: 1px solid rgba(255, 255, 255, 0.38);
+        border: 1px solid rgb(var(--ink) / 0.38);
     }
 
     #cal-days-grid:focus:not(:focus-visible) {

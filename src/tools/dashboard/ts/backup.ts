@@ -111,6 +111,7 @@ const GROUPS: BackupGroup[] = [
         keys: ['everything:favicon-generator:v1']
     },
     { label: toolName('pc-builder'), desc: 'Chosen parts', keys: ['everything:pc-builder:v1'] },
+    { label: 'Theme', desc: 'Dark or light mode', keys: ['everything:theme:v1'] },
     { label: 'Sidebar', desc: 'Closed categories', keys: ['everything:sidebar:v1'] },
     { label: 'Dashboard layout', desc: 'Shown blocks and their order', keys: ['everything:dashboard:v1'] }
 ];

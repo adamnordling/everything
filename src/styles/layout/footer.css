@@ -298,7 +298,7 @@
     /* Footer tags are also .pill-badge: this file loads after components.css, so these win */
     .pill-tech {
         background: transparent;
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        border: 1px solid rgb(var(--ink) / 0.14);
         color: var(--text-secondary);
         font-size: max(0.68rem, var(--fs-min, 0px));
         padding: 3px 10px;

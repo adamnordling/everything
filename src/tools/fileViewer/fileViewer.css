@@ -44,13 +44,13 @@
     }
 
     .fv-chip.is-warn {
-        color: #fbbf24;
+        color: var(--accent-amber);
     }
 
     .fv-error {
         margin: 0;
         font-size: 0.8rem;
-        color: #f87171;
+        color: var(--accent-red);
     }
 
     .fv-error:empty {
@@ -93,7 +93,7 @@
         overflow: auto;
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
-        background: rgba(6, 10, 22, 0.28);
+        background: rgb(var(--shade) / 0.28);
     }
 
     .fv-seg {
@@ -118,7 +118,7 @@
     }
 
     .fv-seg button.active {
-        background: rgba(255, 255, 255, 0.1);
+        background: rgb(var(--ink) / 0.1);
         color: var(--text-primary);
     }
 
@@ -147,7 +147,7 @@
         border-right: 1px solid var(--border-subtle);
         position: sticky;
         left: 0;
-        background: rgba(8, 13, 25, 0.9);
+        background: rgb(var(--shade) / 0.9);
         -webkit-user-select: none;
         user-select: none;
     }
@@ -170,7 +170,7 @@
         margin: 0;
         padding: 8px 12px;
         font-size: max(0.72rem, var(--fs-min, 0px));
-        color: #fbbf24;
+        color: var(--accent-amber);
         border-top: 1px solid var(--border-subtle);
     }
 
@@ -184,7 +184,7 @@
         align-items: center;
         gap: 10px;
         padding: 8px 10px;
-        background: rgba(8, 13, 25, 0.92);
+        background: rgb(var(--shade) / 0.92);
         border-bottom: 1px solid var(--border-subtle);
     }
 
@@ -282,7 +282,7 @@
     }
 
     .fv-table tr.fv-bad .fv-idx {
-        color: #f87171;
+        color: var(--accent-red);
     }
 
     /* TREE */
@@ -427,7 +427,7 @@
 
     .fv-md .fv-md-code {
         padding: 12px 14px;
-        background: rgba(6, 10, 22, 0.6);
+        background: rgb(var(--shade) / 0.6);
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
         overflow-x: auto;
@@ -489,9 +489,9 @@
         padding: 14px;
         min-height: 240px;
         background: conic-gradient(
-                rgba(255, 255, 255, 0.07) 25%,
+                rgb(var(--ink) / 0.07) 25%,
                 transparent 0 50%,
-                rgba(255, 255, 255, 0.07) 0 75%,
+                rgb(var(--ink) / 0.07) 0 75%,
                 transparent 0
             )
             0 0 / 16px 16px;
@@ -552,7 +552,7 @@
         padding: 4px 0 4px 12px;
         font-size: 0.76rem;
         line-height: 1.45;
-        color: #fbbf24;
+        color: var(--accent-amber);
         background: none;
         border: 0;
         border-radius: 0;

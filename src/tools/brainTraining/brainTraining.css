@@ -234,7 +234,7 @@
     .bt-summary-card {
         background: transparent;
         border: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        border-bottom: 1px solid rgb(var(--ink) / 0.07);
         border-radius: 0;
         padding: 9px 2px;
         display: flex;
@@ -244,7 +244,7 @@
     }
 
     .bt-summary-card:hover {
-        background: rgba(255, 255, 255, 0.025);
+        background: rgb(var(--ink) / 0.025);
     }
 
     .bt-summary-name {
@@ -453,7 +453,7 @@
     }
 
     .bt-container .ap-idle-overlay {
-        background: rgba(6, 10, 22, 0.72);
+        background: rgb(var(--shade) / 0.72);
     }
 
     /* Post-run diagnostics panel */
@@ -487,7 +487,7 @@
     .bt-container .zm-slow-pill {
         background: transparent;
         border: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid rgb(var(--ink) / 0.08);
         border-radius: 0;
         padding: 6px 2px;
     }
@@ -646,7 +646,7 @@
     }
 
     .bt-guide-example {
-        background: rgba(255, 255, 255, 0.04);
+        background: rgb(var(--ink) / 0.04);
         border-radius: 5px;
         padding: 6px 9px;
         font-size: max(0.73rem, var(--fs-min, 0px));
@@ -671,7 +671,7 @@
         background: rgba(11, 20, 38, 0.56);
         -webkit-backdrop-filter: blur(16px);
         backdrop-filter: blur(16px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgb(var(--ink) / 0.1);
     }
 
     .bt-rail-title {
@@ -708,7 +708,7 @@
     }
 
     .bt-rail-btn.is-in-view {
-        background: rgba(255, 255, 255, 0.06);
+        background: rgb(var(--ink) / 0.06);
         border-left-color: var(--accent-brand);
         color: var(--text-primary);
         font-weight: 600;
@@ -889,6 +889,6 @@
     }
 
     .bt-rail-btn.is-in-view {
-        background: rgba(255, 255, 255, 0.16);
+        background: rgb(var(--ink) / 0.16);
     }
 }

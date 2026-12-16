@@ -55,7 +55,7 @@
     }
 
     .dl-select option {
-        background: #0e1d3b;
+        background: var(--bg-canvas);
     }
 
     .dl-row {
@@ -103,7 +103,7 @@
     .dl-type-chip.active {
         color: var(--text-primary);
         border-color: var(--accent-brand);
-        background: rgba(255, 255, 255, 0.12);
+        background: rgb(var(--ink) / 0.12);
     }
 
     .dl-result-head,
@@ -145,12 +145,12 @@
     }
 
     .dl-warn {
-        color: #fbbf24;
+        color: var(--accent-amber);
         border-color: rgba(251, 191, 36, 0.5);
     }
 
     .dl-bad {
-        color: #f87171;
+        color: var(--accent-red);
         border-color: rgba(248, 113, 113, 0.5);
     }
 
@@ -160,7 +160,7 @@
     }
 
     .dl-bad-text {
-        color: #f87171;
+        color: var(--accent-red);
     }
 
     .dl-empty {

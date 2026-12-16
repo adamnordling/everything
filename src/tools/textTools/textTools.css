@@ -108,14 +108,14 @@
     }
 
     .tt-limit-head .is-over {
-        color: #f87171;
+        color: var(--accent-red);
     }
 
     .tt-bar-track,
     .tt-kw {
         position: relative;
         height: 6px;
-        background: rgba(255, 255, 255, 0.08);
+        background: rgb(var(--ink) / 0.08);
         border-radius: 99px;
         overflow: hidden;
     }

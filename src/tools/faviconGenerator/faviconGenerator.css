@@ -56,7 +56,7 @@
     }
 
     .fg-seg button.active {
-        background: rgba(255, 255, 255, 0.1);
+        background: rgb(var(--ink) / 0.1);
         color: var(--text-primary);
     }
 
@@ -199,7 +199,7 @@
     .fg-error {
         margin: 0;
         font-size: 0.76rem;
-        color: #f87171;
+        color: var(--accent-red);
     }
 
     .fg-error:empty {
@@ -239,7 +239,7 @@
         gap: 7px;
         max-width: 200px;
         padding: 5px 12px;
-        background: rgba(255, 255, 255, 0.1);
+        background: rgb(var(--ink) / 0.1);
         border-radius: 8px 8px 0 0;
         font-size: max(0.72rem, var(--fs-min, 0px));
         color: var(--text-secondary);
@@ -274,9 +274,9 @@
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
         background: conic-gradient(
-                rgba(255, 255, 255, 0.08) 25%,
+                rgb(var(--ink) / 0.08) 25%,
                 transparent 0 50%,
-                rgba(255, 255, 255, 0.08) 0 75%,
+                rgb(var(--ink) / 0.08) 0 75%,
                 transparent 0
             )
             0 0 / 12px 12px;

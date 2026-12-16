@@ -101,7 +101,7 @@
     .brand-mark {
         flex-shrink: 0;
         color: var(--text-primary);
-        filter: drop-shadow(0 1px 6px rgba(255, 255, 255, 0.16));
+        filter: drop-shadow(0 1px 6px rgb(var(--ink) / 0.16));
     }
 
     .brand-divider {

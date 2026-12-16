@@ -75,7 +75,7 @@
         padding: 6px;
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
-        background: rgba(6, 10, 22, 0.36);
+        background: rgb(var(--shade) / 0.36);
     }
 
     .lg-missing {

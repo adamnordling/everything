@@ -88,7 +88,7 @@
     .og-num-input {
         width: 72px;
         height: 30px;
-        background: rgba(6, 10, 22, 0.36);
+        background: rgb(var(--shade) / 0.36);
         border: 1px solid var(--border-subtle);
         border-radius: 5px;
         color: var(--text-primary);
@@ -101,7 +101,7 @@
     .og-canvas-frame {
         width: 100%;
         border-radius: 6px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        border: 1px solid rgb(var(--ink) / 0.14);
         padding: 10px;
         display: flex;
         align-items: center;
@@ -191,7 +191,7 @@
 
     .og-input-textarea {
         width: 100%;
-        background: rgba(6, 10, 22, 0.36);
+        background: rgb(var(--shade) / 0.36);
         border: 1px solid var(--border-subtle);
         border-radius: 6px;
         color: var(--text-primary);
@@ -206,7 +206,7 @@
 
     .og-input-textarea:focus {
         border-color: var(--border-bold);
-        background: rgba(6, 10, 22, 0.5);
+        background: rgb(var(--shade) / 0.5);
     }
 
     .og-range-field {
@@ -240,8 +240,8 @@
     }
 
     .og-tpl-btn {
-        background: rgba(6, 10, 22, 0.24);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgb(var(--shade) / 0.24);
+        border: 1px solid rgb(var(--ink) / 0.08);
         border-radius: 6px;
         padding: 7px 9px;
         text-align: left;
@@ -256,7 +256,7 @@
     }
 
     .og-tpl-btn:hover {
-        border-color: rgba(255, 255, 255, 0.22);
+        border-color: rgb(var(--ink) / 0.22);
         background: var(--bg-hover);
     }
 
@@ -300,8 +300,8 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        background: rgba(6, 10, 22, 0.24);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgb(var(--shade) / 0.24);
+        border: 1px solid rgb(var(--ink) / 0.08);
         border-radius: 6px;
         padding: 6px 8px;
         cursor: pointer;
@@ -322,7 +322,7 @@
     }
 
     .og-pal-btn:hover {
-        border-color: rgba(255, 255, 255, 0.22);
+        border-color: rgb(var(--ink) / 0.22);
     }
 
     .og-pal-btn.active {
@@ -340,7 +340,7 @@
         width: 11px;
         height: 11px;
         border-radius: 50%;
-        border: 1px solid rgba(255, 255, 255, 0.35);
+        border: 1px solid rgb(var(--ink) / 0.35);
         margin-left: -3px;
     }
 
@@ -358,8 +358,8 @@
         display: flex;
         align-items: center;
         gap: 5px;
-        background: rgba(6, 10, 22, 0.24);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgb(var(--shade) / 0.24);
+        border: 1px solid rgb(var(--ink) / 0.08);
         border-radius: 5px;
         padding: 4px 5px;
         font-family: var(--font-sans);

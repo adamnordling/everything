@@ -100,16 +100,16 @@
     }
 
     .task-check-custom:checked {
-        background: rgba(255, 255, 255, 0.22);
-        border-color: rgba(255, 255, 255, 0.8);
+        background: rgb(var(--ink) / 0.22);
+        border-color: rgb(var(--ink) / 0.8);
     }
 
     .task-check-custom:checked::after {
         content: '';
         width: 5px;
         height: 3px;
-        border-left: 2px solid #ffffff;
-        border-bottom: 2px solid #ffffff;
+        border-left: 2px solid rgb(var(--ink));
+        border-bottom: 2px solid rgb(var(--ink));
         transform: rotate(-45deg) translate(1px, -1px);
     }
 
@@ -447,7 +447,7 @@
     .habit-item-card.is-dragging {
         position: relative;
         z-index: 20;
-        background: rgba(255, 255, 255, 0.12);
+        background: rgb(var(--ink) / 0.12);
         border: 1px solid var(--border-bold);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
         transition: none;
