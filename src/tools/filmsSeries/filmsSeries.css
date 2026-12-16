@@ -211,6 +211,8 @@
     .fs-split {
         display: flex;
         min-width: 0;
+        /* The script keeps the tapped card in place; the browser's own anchoring would move it again */
+        overflow-anchor: none;
     }
 
     .fs-rows {
@@ -261,6 +263,16 @@
         position: sticky;
         top: 12px;
         max-height: calc(100dvh - 24px);
+    }
+
+    /* Sliding would rearrange a full grid over and over, so there it opens at once */
+    .fs-split:has(.is-grid) .fs-detail {
+        transition: none;
+    }
+
+    .fs-detail h4 {
+        margin: 0;
+        font-size: 0.85rem;
     }
 
     .fs-backdrop {

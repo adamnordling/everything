@@ -245,6 +245,14 @@ export function initFilmsSeries(stage: HTMLElement): void {
         );
     }
 
+    /** A full grid rearranges when the panel opens or shuts: this keeps the tapped card where it was on screen. */
+    function holding(card: Element | null, change: () => void): void {
+        const before = card?.getBoundingClientRect().top;
+        change();
+        if (before === undefined || !card || !split.querySelector('.is-grid')) return;
+        window.scrollBy({ top: card.getBoundingClientRect().top - before, behavior: 'instant' });
+    }
+
     function closeDetail(): void {
         if (!picked) return;
         const { block } = picked;
@@ -298,9 +306,16 @@ export function initFilmsSeries(stage: HTMLElement): void {
             ),
             outside('Where to watch', `https://www.justwatch.com/se/search?q=${encodeURIComponent(title.name)}`)
         );
-        const list = el('dl');
-        for (const [name, value] of details.facts) list.append(el('dt', undefined, name), el('dd', undefined, value));
-        into.replaceChildren(links, list);
+        const table = (rows: Details['facts']): HTMLElement => {
+            const list = el('dl');
+            for (const [name, value] of rows) list.append(el('dt', undefined, name), el('dd', undefined, value));
+            return list;
+        };
+        into.replaceChildren(
+            links,
+            ...(details.seasons.length ? [el('h4', undefined, 'Seasons'), table(details.seasons)] : []),
+            table(details.facts)
+        );
     }
 
     function showTitle(title: Title, block: HTMLElement): void {
@@ -310,7 +325,9 @@ export function initFilmsSeries(stage: HTMLElement): void {
         const close = el('button', 'fs-close', '×');
         close.type = 'button';
         close.setAttribute('aria-label', 'Close');
-        close.addEventListener('click', closeDetail);
+        close.addEventListener('click', () => {
+            holding(picked?.block.querySelector('.fs-card.is-picked') ?? null, closeDetail);
+        });
 
         const about = [
             title.years,
@@ -359,7 +376,7 @@ export function initFilmsSeries(stage: HTMLElement): void {
             ['Director', title.directors.join(', ')],
             ['Cast', cast.join(', ')]
         ];
-        showDetails(more, title, { facts: facts.filter(([, value]) => value), trailers: [] });
+        showDetails(more, title, { facts: facts.filter(([, value]) => value), seasons: [], trailers: [] });
         void fetchDetails(picked.type, title.id)
             .then(details => {
                 showDetails(more, title, details);
@@ -393,7 +410,7 @@ export function initFilmsSeries(stage: HTMLElement): void {
         chosen?.classList.add('is-picked');
         // Once the row has narrowed, the card that was tapped should still be in it
         window.setTimeout(() => {
-            if (picked?.title.id === title.id)
+            if (picked?.title.id === title.id && !split.querySelector('.is-grid'))
                 chosen?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
         }, 280);
     }
@@ -417,8 +434,10 @@ export function initFilmsSeries(stage: HTMLElement): void {
             const chosen = (event.target as Element).closest<HTMLElement>('.fs-card');
             const title = known.get(chosen?.dataset['id'] ?? '');
             if (title) {
-                if (picked?.block === block && picked.title.id === title.id) closeDetail();
-                else showTitle(title, block);
+                holding(chosen, () => {
+                    if (picked?.block === block && picked.title.id === title.id) closeDetail();
+                    else showTitle(title, block);
+                });
                 return;
             }
             const button = (event.target as Element).closest<HTMLButtonElement>('.fs-deeper');
@@ -437,8 +456,15 @@ export function initFilmsSeries(stage: HTMLElement): void {
     split.addEventListener('keydown', event => {
         if (event.key !== 'Escape' || !picked) return;
         const { block, title } = picked;
-        closeDetail();
-        block.querySelector<HTMLElement>(`[data-id="${title.id}"]`)?.focus();
+        const card = block.querySelector<HTMLElement>(`[data-id="${title.id}"]`);
+        holding(card, closeDetail);
+        card?.focus({ preventScroll: true });
+    });
+
+    // Anywhere but a poster or the panel itself shuts the panel, the gaps and the page around the tool included
+    document.addEventListener('click', event => {
+        if (!picked || (event.target as Element).closest('.fs-card, .fs-detail')) return;
+        holding(picked.block.querySelector('.fs-card.is-picked'), closeDetail);
     });
 
     for (const button of tabs) {
