@@ -2,6 +2,7 @@
 import { closeMobileDrawer, initRouter } from './core/router';
 import { initOverlayFocus } from './core/focus';
 import { initTheme } from './core/theme';
+import { initReadMore } from './core/readMore';
 import { initAmbientBackground } from './core/ambientBg';
 import { initDashboard } from './tools/dashboard/ts/index';
 import { initTooltips } from './tools/dashboard/ts/tooltips';
@@ -15,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initOverlayFocus();
     initTooltips(document.body);
     initDashboard();
+    initReadMore();
 
     // The backup dialog these open would otherwise appear behind the drawer
     for (const mode of ['export', 'import']) {

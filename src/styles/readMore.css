@@ -1,0 +1,69 @@
+@layer overrides {
+    /* Set by core/readMore.ts. !important beats heights that scripts put inline */
+    .rm-box {
+        height: auto;
+        max-height: none !important;
+        overflow-y: visible;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .rm-box.is-clamped {
+        max-height: var(--rm-max) !important;
+        overflow-y: hidden;
+    }
+
+    .rm-box.is-clamped,
+    textarea.is-clamped {
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+    }
+
+    .rm-btn {
+        align-self: stretch;
+        width: 100%;
+        min-height: 40px;
+        margin-top: 4px;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--border-subtle);
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+
+    .rm-btn[hidden] {
+        display: none;
+    }
+
+    /* Keep in step with TOUCH in core/readMore.ts */
+    @media (max-width: 1024px), (pointer: coarse) {
+        /* These take their height from a fixed parent, which would leave nothing to unfold into */
+        .news-block {
+            height: auto;
+        }
+
+        #news-list {
+            flex: none;
+            container-type: normal;
+            overflow-anchor: auto;
+        }
+
+        #news-list .news-panel {
+            max-height: none;
+            overflow: visible;
+        }
+
+        .cs-extract-view,
+        .cs-diff-view {
+            max-height: none;
+        }
+
+        .cs-extract-list,
+        .cs-diff-lines {
+            flex: none;
+        }
+    }
+}

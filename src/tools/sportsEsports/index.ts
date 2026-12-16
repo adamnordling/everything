@@ -363,6 +363,8 @@ export function initSportsEsports(view: HTMLElement): void {
         out.replaceChildren(about, bar, boards, stages, windows);
         // Only a box that is on the page knows its height and whether it overflows
         out.querySelectorAll<HTMLElement>('.spe-scroll').forEach(box => {
+            // Leagues share headings, so an unfolded box is remembered per league
+            box.dataset['rmKey'] = `${league.id} ${box.getAttribute('aria-label') ?? ''}`;
             box.scrollTop = scrolled.get(box.getAttribute('aria-label')) ?? 0;
             fade(box);
         });
