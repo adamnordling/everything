@@ -69,18 +69,19 @@
         flex-wrap: wrap;
     }
 
-    .footer-app-title {
-        font-size: 0.98rem;
-        font-weight: 800;
-        color: var(--text-primary);
-        letter-spacing: -0.01em;
-    }
-
     .footer-tagline {
         font-size: 0.76rem;
         color: var(--text-secondary);
         line-height: 1.5;
         max-width: 520px;
+    }
+
+    /* The title and badges set the column's width, and the text wraps to it */
+    @media (min-width: 769px) {
+        .footer-tagline {
+            width: 0;
+            min-width: 100%;
+        }
     }
 
     .footer-data-hub {
