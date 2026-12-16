@@ -1,0 +1,71 @@
+<div class="films-series">
+    <div class="card tool-head">
+        <div>
+            <h1>Films &amp; Series</h1>
+            <p class="tool-sub">What is new and popular, with IMDb ratings. Tap a poster to open it on IMDb.</p>
+        </div>
+        <div class="tool-tabs" id="fs-tabs" role="tablist">
+            <button type="button" role="tab" class="active" aria-selected="true" data-section="new">New</button>
+            <button type="button" role="tab" aria-selected="false" data-section="popular">Popular</button>
+            <button type="button" role="tab" aria-selected="false" data-section="top">Top rated</button>
+        </div>
+    </div>
+
+    <div class="fs-filters">
+        <label
+            >Genre
+            <select class="select-studio" id="fs-genre">
+                <option value="">All genres</option>
+                <option>Action</option>
+                <option>Adventure</option>
+                <option>Animation</option>
+                <option>Comedy</option>
+                <option>Crime</option>
+                <option>Documentary</option>
+                <option>Drama</option>
+                <option>Family</option>
+                <option>Fantasy</option>
+                <option>Horror</option>
+                <option>Mystery</option>
+                <option>Romance</option>
+                <option>Sci-Fi</option>
+                <option>Thriller</option>
+            </select></label
+        >
+        <label
+            >IMDb rating
+            <select class="select-studio" id="fs-rating">
+                <option value="0">Any rating</option>
+                <option value="6">6 and up</option>
+                <option value="7">7 and up</option>
+                <option value="8">8 and up</option>
+            </select></label
+        >
+    </div>
+
+    <p class="fs-note" data-pane="top" hidden>
+        The highest rated of the 200 most popular right now. IMDb's own all-time lists:
+        <a href="https://www.imdb.com/chart/top/" target="_blank" rel="noopener">Top 250 films</a> and
+        <a href="https://www.imdb.com/chart/toptv/" target="_blank" rel="noopener">Top 250 series</a>.
+    </p>
+
+    <section data-type="movie">
+        <div class="fs-head">
+            <h2>Films</h2>
+            <button type="button" class="fs-more" aria-expanded="false">Show all</button>
+        </div>
+        <div class="fs-strip scroll-strip"></div>
+    </section>
+    <section data-type="series">
+        <div class="fs-head">
+            <h2>Series</h2>
+            <button type="button" class="fs-more" aria-expanded="false">Show all</button>
+        </div>
+        <div class="fs-strip scroll-strip"></div>
+    </section>
+
+    <p class="fs-note">
+        Titles, posters and ratings come from
+        <a href="https://www.stremio.com" target="_blank" rel="noopener">Stremio's</a> free catalogue, Cinemeta.
+    </p>
+</div>

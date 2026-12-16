@@ -1,0 +1,141 @@
+@layer tools {
+    .films-series [hidden] {
+        display: none;
+    }
+
+    .films-series {
+        gap: 12px;
+    }
+
+    .fs-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .fs-filters label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        font-size: max(0.74rem, var(--fs-min, 0px));
+        color: var(--text-secondary);
+    }
+
+    .fs-filters .select-studio {
+        justify-content: space-between;
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 0.95rem;
+    }
+
+    .films-series section {
+        min-width: 0;
+    }
+
+    .fs-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 8px 0 10px;
+    }
+
+    .fs-head h2 {
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    .fs-more {
+        padding: 4px 0;
+        background: none;
+        border: 0;
+        color: var(--text-secondary);
+        font: 600 0.78rem var(--font-sans);
+        cursor: pointer;
+    }
+
+    .fs-more:hover {
+        color: var(--text-primary);
+    }
+
+    .fs-strip {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        overflow-x: auto;
+        padding-bottom: 8px;
+    }
+
+    .fs-strip.is-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 18px 12px;
+        overflow: visible;
+    }
+
+    .fs-card {
+        display: flex;
+        flex: 0 0 150px;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        color: var(--text-primary);
+        text-decoration: none;
+    }
+
+    .fs-poster {
+        position: relative;
+        display: block;
+        aspect-ratio: 2 / 3;
+        overflow: hidden;
+        background: rgb(var(--shade) / 0.5);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+    }
+
+    .fs-poster img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .fs-card:hover .fs-poster {
+        border-color: var(--text-primary);
+    }
+
+    /* Dark in both themes, as it sits on the poster */
+    .fs-rating {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        padding: 4px 8px;
+        background: rgba(0, 0, 0, 0.82);
+        border-radius: 0 8px 0 0;
+        color: #ffffff;
+        font-size: max(0.7rem, var(--fs-min, 0px));
+        font-weight: 700;
+    }
+
+    .fs-rating b {
+        color: #f5c518;
+        font-size: 0.85rem;
+    }
+
+    .fs-name {
+        font-size: 0.82rem;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .fs-card small,
+    .fs-note {
+        margin: 0;
+        font-size: max(0.74rem, var(--fs-min, 0px));
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+}

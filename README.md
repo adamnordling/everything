@@ -26,7 +26,7 @@ No account, no ads, no tracking.
 | **Overview** | Dashboard with clock, weather, calendar, tasks, routines and tech news |
 | **Design** | Colour Picker · Contrast Checker · Favicon Generator · Open Graph Image Maker |
 | **Developer** | Coding Agent Setup · Project Scaffolder · Comment Remover · Coding Flashcards |
-| **Entertainment** | Sports & Esports · TV Guide · Song Finder · Dice & Random Picker |
+| **Entertainment** | Sports & Esports · TV Guide · Films & Series · Song Finder · Dice & Random Picker |
 | **Everyday tools** | Timer & Stopwatch · Unit Converter · QR Code Generator |
 | **Files & media** | File Viewer · Image Studio · Text Tools · yt-dlp Command Builder |
 | **Health & mind** | Brain Training · Workout Planner · Supplement Stack |

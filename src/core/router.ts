@@ -40,6 +40,7 @@ const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<Mount>> = {
     'timer-stopwatch': () => import('../tools/timerStopwatch/index').then(m => m.initTimerStopwatch),
     'text-tools': () => import('../tools/textTools/index').then(m => m.initTextTools),
     'tv-guide': () => import('../tools/tvGuide/index').then(m => m.initTvGuide),
+    'films-series': () => import('../tools/filmsSeries/index').then(m => m.initFilmsSeries),
     'unit-converter': () => import('../tools/unitConverter/index').then(m => m.initUnitConverter),
     'money-check': () => import('../tools/moneyCheck/index').then(m => m.initMoneyCheck),
     'contrast-checker': () => import('../tools/contrastChecker/index').then(m => m.initContrastChecker),

@@ -138,6 +138,15 @@ export const TOOLS = [
         icon: '<rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 3l4 4 4-4"></path>'
     },
     {
+        id: 'films-series',
+        name: 'Films & Series',
+        group: 'Entertainment',
+        keywords: 'films movies series tv shows new releases imdb rating top list filmer serier nya',
+        summary: 'New and popular films and series with their IMDb ratings, filtered by genre and rating.',
+        feature: 'new films and series with IMDb ratings',
+        icon: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M7 12h10"></path>'
+    },
+    {
         id: 'random-picker',
         name: 'Dice & Random Picker',
         group: 'Entertainment',
