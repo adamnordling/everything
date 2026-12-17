@@ -58,7 +58,7 @@
 
             <section data-pane="new" hidden>
                 <p class="sf-help" id="sf-new-status" role="status"></p>
-                <div class="sf-grid" id="sf-releases"></div>
+                <div id="sf-releases"></div>
             </section>
 
             <section data-pane="liked" hidden>
@@ -76,18 +76,16 @@
             </section>
 
             <section data-pane="music" hidden>
-                <details class="sf-history" id="sf-how">
-                    <summary>How to get your playlists</summary>
-                    <ol class="sf-guide">
-                        <li>
-                            Open
-                            <a href="https://exportify.net" target="_blank" rel="noopener">Exportify</a>, a free site
-                            that is not part of this one, and log in with Spotify.
-                        </li>
-                        <li>Press “Export All” for a zip of every playlist, or “Export” on the ones you want.</li>
-                        <li>Drop the zip or the CSV files here. Import again later to update them.</li>
-                    </ol>
-                </details>
+                <h2>How to get your playlists</h2>
+                <ol class="sf-guide">
+                    <li>
+                        Open
+                        <a href="https://exportify.net" target="_blank" rel="noopener">Exportify</a>, a free site
+                        that is not part of this one, and log in with Spotify.
+                    </li>
+                    <li>Press “Export All” for a zip of every playlist, or “Export” on the ones you want.</li>
+                    <li>Drop the zip or the CSV files here. Import again later to update them.</li>
+                </ol>
                 <div class="sf-drop" id="sf-drop">
                     <button type="button" class="btn-action-primary" id="sf-pick">Import playlists</button>
                     <input type="file" id="sf-file" accept=".zip,.csv" multiple hidden />

@@ -455,16 +455,6 @@
         text-decoration: underline;
     }
 
-    .sf-history summary {
-        cursor: pointer;
-        font-size: 0.84rem;
-        font-weight: 600;
-    }
-
-    .sf-history .sf-guide {
-        margin-top: 8px;
-    }
-
     .sf-seed-main {
         display: flex;
         flex: 1;

@@ -457,6 +457,7 @@ export function initSongFinder(view: HTMLElement): void {
         ]);
         try {
             const found = await releaseTracks(release.id);
+            const songs: Song[] = [];
             tracks.replaceChildren(
                 ...found.map(track => {
                     const song: Song = {
@@ -468,6 +469,7 @@ export function initSongFinder(view: HTMLElement): void {
                         ...forPlaylist()
                     };
                     previews.set(song.mbid, track.preview);
+                    songs.push(song);
                     const item = el('li');
                     item.append(
                         el('span', undefined, track.title),
@@ -479,6 +481,9 @@ export function initSongFinder(view: HTMLElement): void {
                 })
             );
             syncPlay();
+            // Another cover may have been opened while the songs were on their way
+            const first = songs.find(song => previews.get(song.mbid));
+            if (first && openKey === key) void play(first);
         } catch {
             tracks.replaceChildren(el('li', 'sf-help', 'The songs could not be fetched.'));
         }
@@ -537,7 +542,10 @@ export function initSongFinder(view: HTMLElement): void {
         let failed = 0;
         await pool(picked, 3, async track => {
             // Something else was chosen: the rest are not needed
-            if (key !== sampleKey()) return;
+            if (key !== sampleKey()) {
+                failed++;
+                return;
+            }
             say(`Reading your songs… ${String(done)} of ${String(picked.length)}`);
             try {
                 const id = `${track.artist}\n${track.title}`;
@@ -645,7 +653,7 @@ export function initSongFinder(view: HTMLElement): void {
         // Another source was chosen while its songs were being read
         if (source !== sampleKey()) {
             busy = false;
-            void findAll();
+            if (tab === 'you') void findAll();
             return;
         }
         if (signature === workedOut) {
@@ -661,8 +669,12 @@ export function initSongFinder(view: HTMLElement): void {
         refresh.hidden = true;
         let failed = 0;
         let done = 0;
+        let cut = false;
         await pool(wanted, 3, async song => {
-            if (source !== sampleKey() || style !== prefs.style) return;
+            if (source !== sampleKey() || style !== prefs.style) {
+                cut = true;
+                return;
+            }
             say(`Reading what listeners play next… ${String(done)} of ${String(wanted.length)}`);
             const key = `${style}:${song.mbid}`;
             if (!cache.has(key)) {
@@ -707,7 +719,7 @@ export function initSongFinder(view: HTMLElement): void {
         }
         busy = false;
         // A failed lookup is tried again next time
-        const stale = source !== sampleKey() || style !== prefs.style;
+        const stale = cut || source !== sampleKey() || style !== prefs.style;
         workedOut = failed || stale ? '' : signature;
         picks = next;
         // What is already in the source, or liked for it, is not a find
@@ -718,8 +730,9 @@ export function initSongFinder(view: HTMLElement): void {
         // A genre was picked while this was on its way
         if (genre) return;
         // The choices changed meanwhile
-        if (source !== sampleKey() || style !== prefs.style || niche !== prefs.niche) {
-            void findAll();
+        if (stale || niche !== prefs.niche) {
+            workedOut = '';
+            if (tab === 'you') void findAll();
             return;
         }
         say(
@@ -783,20 +796,31 @@ export function initSongFinder(view: HTMLElement): void {
             return;
         }
         note.textContent = `${releases.length ? 'Released' : 'Nothing released'} in the past year by ${artists.join(', ')}.`;
+        const releaseCard = (release: Release): HTMLButtonElement =>
+            opens(
+                tile(
+                    release.title,
+                    `${release.artist} · ${date.format(release.at)}`,
+                    release.art,
+                    `it:${String(release.id)}`
+                ),
+                () => {
+                    void showRelease(release);
+                }
+            );
+        const isSingle = (r: Release): boolean => r.tracks === 1 || / - Single$/i.test(r.title);
         releaseGrid.replaceChildren(
-            ...releases.map(release =>
-                opens(
-                    tile(
-                        release.title,
-                        `${release.artist} · ${date.format(release.at)}`,
-                        release.art,
-                        `it:${String(release.id)}`
-                    ),
-                    () => {
-                        void showRelease(release);
-                    }
-                )
-            )
+            ...(
+                [
+                    ['Singles', releases.filter(isSingle)],
+                    ['Albums and EPs', releases.filter(r => !isSingle(r))]
+                ] as const
+            ).flatMap(([heading, group]) => {
+                if (!group.length) return [];
+                const covers = el('div', 'sf-grid');
+                covers.append(...group.map(releaseCard));
+                return [el('h2', undefined, heading), covers];
+            })
         );
         markCards();
     }
@@ -904,7 +928,6 @@ export function initSongFinder(view: HTMLElement): void {
                 button.setAttribute('aria-pressed', String(row.source === prefs.source));
                 button.append(el('strong', undefined, row.name), el('span', undefined, row.about));
                 button.addEventListener('click', () => {
-                    showTab('you');
                     applySource(row.source);
                 });
                 const item = el('li');
@@ -925,8 +948,19 @@ export function initSongFinder(view: HTMLElement): void {
         notes.replaceChildren();
         refresh.hidden = true;
         renderSide();
-        if (genre) void discover(genre);
+        // For you is only worked out once it is on screen
+        if (tab === 'liked') showLikes();
+        else if (tab !== 'you') return;
+        else if (genre) void discover(genre);
         else void findAll();
+    }
+
+    /** The Liked tab on the chosen playlist, or on everything when none is. */
+    function showLikes(): void {
+        const name = playlist()?.name;
+        fillWhen();
+        when.value = name ? `from:${name}` : 'all';
+        renderLiked();
     }
 
     const library = initLibrary(view, {
@@ -959,13 +993,7 @@ export function initSongFinder(view: HTMLElement): void {
         });
         if (next === 'you') void findAll();
         else if (next === 'new') void loadReleases();
-        else if (next === 'liked') {
-            // What was just being gone through comes up first
-            const name = playlist()?.name;
-            fillWhen();
-            if (name) when.value = `from:${name}`;
-            renderLiked();
-        }
+        else if (next === 'liked') showLikes();
     }
     for (const button of tabs) {
         button.addEventListener('click', () => {

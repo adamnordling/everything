@@ -21,7 +21,6 @@ export function initLibrary(
     const list = req('#sf-playlists', view);
     const status = req('#sf-import-status', view);
     const fileInput = req<HTMLInputElement>('#sf-file', view);
-    const guide = req<HTMLDetailsElement>('#sf-how', view);
     let playlists = readPlaylists();
 
     const save = (next: Playlist[]): boolean => {
@@ -56,7 +55,6 @@ export function initLibrary(
         const wanted = search.value.trim().toLowerCase();
         const order = sort.value as Order;
         const found = ordered(playlists, order).filter(p => p.name.toLowerCase().includes(wanted));
-        guide.open = !playlists.length;
         list.replaceChildren(
             ...found.map(playlist => {
                 const item = el('li', 'sf-seed');
