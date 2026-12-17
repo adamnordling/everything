@@ -195,6 +195,8 @@ export function initSongFinder(view: HTMLElement): void {
 
     async function play(song: Candidate): Promise<void> {
         const id = song.mbid;
+        // The last song stops at once, also when this one turns out to have no preview
+        audio.pause();
         if (!previews.has(id)) {
             try {
                 previews.set(id, await previewUrl(song));
@@ -306,6 +308,7 @@ export function initSongFinder(view: HTMLElement): void {
 
     function openPanel(key: string, label: string, nodes: HTMLElement[]): void {
         openKey = key;
+        audio.pause();
         // Only shown on phones, where the panel covers the page
         const close = el('button', 'sf-close', '×');
         close.type = 'button';
