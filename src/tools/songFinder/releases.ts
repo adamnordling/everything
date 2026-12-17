@@ -2,13 +2,13 @@
 
 import { remember } from '../../core/remember';
 import { readRecord, writeJson } from '../../core/storage';
-import { leadArtist, pool } from './api';
+import { leadArtist } from './api';
 
-const CACHE_KEY = 'everything:song-finder:cache:releases:v1';
+const CACHE_KEY = 'everything:song-finder:cache:releases:v2';
 const FRESH_MS = 12 * 60 * 60 * 1000;
 const NEW_FOR = 365 * 24 * 60 * 60 * 1000;
-/** Apple allows about twenty requests a minute. */
-export const MAX_ARTISTS = 12;
+/** Apple allows about twenty requests a minute, and previews need some of them. */
+const PER_MINUTE = 15;
 
 export interface Release {
     id: number;
@@ -57,27 +57,82 @@ export function readReleases(results: Array<Record<string, unknown>>, artist: st
     });
 }
 
-/** Newest first. Kept for half a day, and only when every artist was answered for. */
-export async function newReleases(artists: readonly string[]): Promise<Release[]> {
-    const wanted = artists.slice(0, MAX_ARTISTS);
-    const key = wanted.join('\n');
-    const cached = readRecord(CACHE_KEY);
-    if (cached['key'] === key && Date.now() - Number(cached['at']) < FRESH_MS && Array.isArray(cached['releases']))
-        return cached['releases'] as Release[];
-    let failed = 0;
-    const found = await pool([...wanted], 2, async artist => {
-        const url = `https://itunes.apple.com/search?media=music&entity=album&attribute=artistTerm&limit=50&country=${country()}&term=${encodeURIComponent(artist)}`;
-        try {
-            return readReleases(await getResults(url), artist, Date.now());
-        } catch {
-            failed++;
-            return [];
+/** When the latest requests were made. */
+const asked: number[] = [];
+
+/** Waits for room under Apple's limit. False when the answer is no longer wanted. */
+async function turn(wanted: () => boolean): Promise<boolean> {
+    while (wanted()) {
+        const now = Date.now();
+        while (asked.length && now - (asked[0] ?? 0) >= 60_000) asked.shift();
+        if (asked.length < PER_MINUTE) {
+            asked.push(now);
+            return true;
         }
-    });
-    if (failed && failed === wanted.length) throw new Error('unreachable');
-    const releases = [...new Map(found.flat().map(r => [r.id, r])).values()].sort((a, b) => b.at - a.at);
-    if (!failed) writeJson(CACHE_KEY, { key, at: Date.now(), releases });
-    return releases;
+        await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    return false;
+}
+
+interface Kept {
+    at: number;
+    releases: Release[];
+}
+
+/**
+ * Asks about every artist, reporting all that is found so far, newest first. Each artist's answer is kept for half a
+ * day. False when it stopped early: no longer wanted, or Apple stopped answering.
+ */
+export async function newReleases(
+    artists: readonly string[],
+    wanted: () => boolean,
+    report: (releases: Release[], checked: number) => void
+): Promise<boolean> {
+    const kept = new Map(
+        Object.entries(readRecord(CACHE_KEY) as Record<string, Partial<Kept> | null>).flatMap(
+            ([artist, entry]): Array<[string, Kept]> =>
+                entry && Date.now() - Number(entry.at) < FRESH_MS && Array.isArray(entry.releases)
+                    ? [[artist, entry as Kept]]
+                    : []
+        )
+    );
+    const found = new Map<number, Release>();
+    let checked = 0;
+    const add = (releases: readonly Release[]): void => {
+        for (const release of releases) found.set(release.id, release);
+        checked++;
+    };
+    const tell = (): void => {
+        report(
+            [...found.values()].sort((a, b) => b.at - a.at),
+            checked
+        );
+    };
+
+    const unknown = artists.filter(artist => !kept.has(artist));
+    for (const artist of artists) add(kept.get(artist)?.releases ?? []);
+    checked -= unknown.length;
+    tell();
+
+    let misses = 0;
+    for (const artist of unknown) {
+        if (!(await turn(wanted))) return false;
+        const url = `https://itunes.apple.com/search?media=music&entity=album&attribute=artistTerm&limit=200&country=${country()}&term=${encodeURIComponent(artist)}`;
+        try {
+            const releases = readReleases(await getResults(url), artist, Date.now());
+            kept.set(artist, { at: Date.now(), releases });
+            writeJson(CACHE_KEY, Object.fromEntries(kept));
+            add(releases);
+            misses = 0;
+        } catch {
+            // Several in a row means offline or over the limit
+            if (++misses >= 3) return false;
+            checked++;
+        }
+        if (!wanted()) return false;
+        tell();
+    }
+    return true;
 }
 
 export async function releaseTracks(id: number): Promise<Track[]> {

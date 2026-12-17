@@ -203,8 +203,59 @@
         gap: 12px;
     }
 
-    .sf-head button {
+    .sf-head > button {
         margin-left: auto;
+    }
+
+    #sf-releases,
+    .sf-shelf {
+        min-width: 0;
+    }
+
+    .sf-arrows {
+        margin-left: auto;
+    }
+
+    .sf-row {
+        --fade-left: 0px;
+        --fade-right: 0px;
+        display: flex;
+        gap: 12px;
+        padding-bottom: 8px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        -webkit-mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 var(--fade-left),
+            #000 calc(100% - var(--fade-right)),
+            transparent
+        );
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 var(--fade-left),
+            #000 calc(100% - var(--fade-right)),
+            transparent
+        );
+    }
+
+    .sf-row.fade-left {
+        --fade-left: 40px;
+    }
+
+    .sf-row.fade-right {
+        --fade-right: 40px;
+    }
+
+    .sf-row > .sf-card {
+        flex: 0 0 130px;
+        scroll-snap-align: start;
+    }
+
+    .sf-heart {
+        color: #22c55e;
     }
 
     .sf-actions {

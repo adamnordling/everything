@@ -20,7 +20,7 @@ import {
 import { initLibrary } from './music';
 import { merge, readPlaylists, sample, writePlaylists } from './playlists';
 import { type Pick, type Ranked, rank } from './rank';
-import { MAX_ARTISTS, newReleases, releaseTracks, type Release } from './releases';
+import { newReleases, releaseTracks, type Release } from './releases';
 import { chosen, loadPrefs, readFound, saveFound, savePrefs, type Liked } from './store';
 import './songFinder.css';
 import template from './songFinderView.html?raw';
@@ -132,8 +132,11 @@ export function initSongFinder(view: HTMLElement): void {
     const sideList = req('#sf-side-list', view);
     const more = req<HTMLButtonElement>('#sf-more', view);
     const refresh = req<HTMLButtonElement>('#sf-refresh', view);
+    const undo = req<HTMLButtonElement>('#sf-undo', view);
     const tabs = [...view.querySelectorAll<HTMLButtonElement>('#sf-tabs > button')];
     let tab = 'you';
+    /** Counts the looks for releases, so that an outdated one stops. */
+    let releaseRun = 0;
     let shown = PAGE;
     /** Where in the ranking the grid begins: Refresh moves it on. */
     let start = 0;
@@ -771,31 +774,64 @@ export function initSongFinder(view: HTMLElement): void {
 
     // ---- new and liked ---------------------------------------------------------------
 
-    /** Artists, the most often on your lists first. */
+    /** The artists of the chosen playlist or the likes, otherwise of everything; the most frequent first. */
     function favourites(): string[] {
-        const counts = new Map<string, number>();
-        for (const song of [...library.playlists().flatMap(p => p.tracks), ...prefs.liked])
-            counts.set(song.artist, (counts.get(song.artist) ?? 0) + 1);
-        return [...counts].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+        const songs =
+            prefs.source === 'liked'
+                ? prefs.liked
+                : playlist()
+                  ? sourceSongs()
+                  : [...library.playlists().flatMap(p => p.tracks), ...prefs.liked];
+        const counts = new Map<string, { name: string; count: number }>();
+        for (const { artist } of songs) {
+            const name = artist.split(/\s+(?:feat\.?|ft\.?|featuring)\s+|,\s*/i)[0] ?? artist;
+            const known = counts.get(leadArtist(name));
+            if (known) known.count++;
+            else counts.set(leadArtist(name), { name, count: 1 });
+        }
+        return [...counts.values()].sort((a, b) => b.count - a.count).map(a => a.name);
+    }
+
+    /** One row of covers that scrolls sideways, fading where there is more. */
+    function shelf(title: string): { box: HTMLElement; row: HTMLElement; sync: () => void } {
+        const box = el('div', 'sf-shelf');
+        const row = el('div', 'sf-row');
+        const sync = (): void => {
+            row.classList.toggle('fade-left', row.scrollLeft > 2);
+            row.classList.toggle('fade-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
+        };
+        row.addEventListener('scroll', sync, { passive: true });
+        new ResizeObserver(sync).observe(row);
+        const head = el('div', 'sf-head');
+        const arrows = el('div', 'sf-arrows');
+        for (const [text, label, way] of [
+            ['‹', 'back', -1],
+            ['›', 'forward', 1]
+        ] as const) {
+            const button = el('button', 'sf-x', text);
+            button.type = 'button';
+            button.setAttribute('aria-label', `Scroll ${title} ${label}`);
+            button.addEventListener('click', () => {
+                row.scrollBy({ left: way * row.clientWidth * 0.8, behavior: 'smooth' });
+            });
+            arrows.append(button);
+        }
+        head.append(el('h2', undefined, title), arrows);
+        box.append(head, row);
+        return { box, row, sync };
     }
 
     async function loadReleases(): Promise<void> {
+        const run = ++releaseRun;
         const note = req('#sf-new-status', view);
-        const artists = favourites().slice(0, MAX_ARTISTS);
+        const artists = favourites();
+        releaseGrid.replaceChildren();
         if (!artists.length) {
-            note.textContent = 'Add your music first: this shows what your favourite artists have released.';
-            releaseGrid.replaceChildren();
+            note.textContent = 'Add your music first: this shows what your artists have released.';
             return;
         }
-        note.textContent = 'Looking for releases…';
-        let releases: Release[];
-        try {
-            releases = await newReleases(artists);
-        } catch {
-            note.textContent = 'The releases could not be fetched. Try again in a minute.';
-            return;
-        }
-        note.textContent = `${releases.length ? 'Released' : 'Nothing released'} in the past year by ${artists.join(', ')}.`;
+        const name = playlist()?.name;
+        const whose = `the ${String(artists.length)} artists in ${name ? `“${name}”` : 'your music'}`;
         const releaseCard = (release: Release): HTMLButtonElement =>
             opens(
                 tile(
@@ -809,20 +845,38 @@ export function initSongFinder(view: HTMLElement): void {
                 }
             );
         const isSingle = (r: Release): boolean => r.tracks === 1 || / - Single$/i.test(r.title);
-        releaseGrid.replaceChildren(
-            ...(
-                [
-                    ['Singles', releases.filter(isSingle)],
-                    ['Albums and EPs', releases.filter(r => !isSingle(r))]
-                ] as const
-            ).flatMap(([heading, group]) => {
-                if (!group.length) return [];
-                const covers = el('div', 'sf-grid');
-                covers.append(...group.map(releaseCard));
-                return [el('h2', undefined, heading), covers];
-            })
-        );
-        markCards();
+        const singles = shelf('Singles');
+        const albums = shelf('Albums and EPs');
+        releaseGrid.append(singles.box, albums.box);
+        singles.box.hidden = albums.box.hidden = true;
+        let shownCount = 0;
+        let found = 0;
+        const wanted = (): boolean => run === releaseRun && tab === 'new';
+        const complete = await newReleases(artists, wanted, (releases, checked) => {
+            if (run !== releaseRun) return;
+            found = releases.length;
+            note.textContent = `Checked ${String(checked)} of ${String(artists.length)} artists. Apple answers only a few a minute.`;
+            // Redrawn only when there is something new, so the rows stay put
+            if (releases.length === shownCount) return;
+            shownCount = releases.length;
+            for (const [part, group] of [
+                [singles, releases.filter(isSingle)],
+                [albums, releases.filter(r => !isSingle(r))]
+            ] as const) {
+                const at = part.row.scrollLeft;
+                part.box.hidden = !group.length;
+                part.row.replaceChildren(...group.map(releaseCard));
+                part.row.scrollLeft = at;
+                part.sync();
+            }
+            markCards();
+        });
+        if (!wanted()) return;
+        if (!complete) note.textContent = 'Apple stopped answering. Open this tab again in a minute for the rest.';
+        else
+            note.textContent = found
+                ? `Released in the past year by ${whose}.`
+                : `Nothing released in the past year by ${whose}.`;
     }
 
     const listed = (): Liked[] =>
@@ -863,6 +917,9 @@ export function initSongFinder(view: HTMLElement): void {
         fillWhen();
         const songs = listed();
         const target = targetOf(songs);
+        undo.hidden = !prefs.moved;
+        if (prefs.moved)
+            undo.textContent = `Undo adding ${String(prefs.moved.liked.length)} to “${prefs.moved.playlist}”`;
         likedStatus.textContent = target
             ? `Copy the links and paste them into “${target}” in the Spotify desktop app (Ctrl+V). They are added to it here too, and leave Liked.`
             : 'Copy the links and paste them into a playlist in the Spotify desktop app (Ctrl+V). Show one playlist’s likes to add them to it here too.';
@@ -926,7 +983,10 @@ export function initSongFinder(view: HTMLElement): void {
                 const button = el('button', 'sf-playlist');
                 button.type = 'button';
                 button.setAttribute('aria-pressed', String(row.source === prefs.source));
-                button.append(el('strong', undefined, row.name), el('span', undefined, row.about));
+                const about = el('span', undefined, row.about);
+                const likes = row.source.startsWith('pl:') ? prefs.liked.filter(l => l.from === row.name).length : 0;
+                if (likes) about.prepend(`${String(likes)} `, el('b', 'sf-heart', '♥'), ' · ');
+                button.append(el('strong', undefined, row.name), about);
                 button.addEventListener('click', () => {
                     applySource(row.source);
                 });
@@ -950,6 +1010,7 @@ export function initSongFinder(view: HTMLElement): void {
         renderSide();
         // For you is only worked out once it is on screen
         if (tab === 'liked') showLikes();
+        else if (tab === 'new') void loadReleases();
         else if (tab !== 'you') return;
         else if (genre) void discover(genre);
         else void findAll();
@@ -1080,16 +1141,35 @@ export function initSongFinder(view: HTMLElement): void {
                 album: s.release,
                 spotify: s.spotify ?? ''
             }));
-            if (!target || !library.add(target, tracks)) {
+            const added = target ? library.add(target, tracks) : null;
+            if (!target || !added) {
                 likedStatus.textContent = `Copied ${String(found.length)} Spotify links.${missing ? ` ${String(missing)} not found on Spotify.` : ''}`;
                 return;
             }
             prefs.liked = prefs.liked.filter(l => !found.includes(l));
+            prefs.moved = { playlist: target, liked: found, added };
             savePrefs(prefs);
             renderLiked();
             renderSide();
             likedStatus.textContent = `Copied ${String(found.length)} links and added them to “${target}”. Paste them in Spotify with Ctrl+V.${rest}`;
         });
+    });
+    undo.addEventListener('click', () => {
+        const moved = prefs.moved;
+        if (!moved) return;
+        // A playlist removed since then only gets its likes back
+        const there = library.playlists().some(p => p.name === moved.playlist);
+        if (there && !library.remove(moved.playlist, moved.added)) {
+            likedStatus.textContent = 'This browser could not save the playlist: nothing was changed.';
+            return;
+        }
+        const back = moved.liked.filter(m => !prefs.liked.some(l => songKey(l) === songKey(m) && l.from === m.from));
+        prefs.liked.push(...back);
+        prefs.moved = null;
+        savePrefs(prefs);
+        renderLiked();
+        renderSide();
+        likedStatus.textContent = `Back in Liked. If you already pasted them into Spotify, remove them there too.`;
     });
     req('#sf-copy', view).addEventListener('click', event => {
         copyText(

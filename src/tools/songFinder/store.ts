@@ -33,6 +33,15 @@ export interface Prefs {
     hidden: string[];
     /** What For you goes by: "all", "liked", "pl:<playlist id>" or "genre:<name>". */
     source: string;
+    /** The latest likes moved into a playlist, so that it can be undone. */
+    moved: Moved | null;
+}
+
+export interface Moved {
+    playlist: string;
+    liked: Liked[];
+    /** Spotify ids of the songs the playlist did not hold before. */
+    added: string[];
 }
 
 const isCandidate = (v: unknown): v is Candidate => {
@@ -53,6 +62,13 @@ const isLiked = (v: unknown): v is Liked => {
 };
 
 const DEPTHS = [25, 50, 100, 100_000];
+
+const readMoved = (value: unknown): Moved | null => {
+    const m = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
+    const { playlist, liked, added } = m;
+    if (typeof playlist !== 'string' || !Array.isArray(liked) || !Array.isArray(added)) return null;
+    return { playlist, liked: liked.filter(isLiked), added: added.filter(id => typeof id === 'string') };
+};
 
 /** A restored backup can hold anything, so each part is checked. */
 export function loadPrefs(saved: Record<string, unknown> = readRecord(STORAGE_KEY)): Prefs {
@@ -82,7 +98,8 @@ export function loadPrefs(saved: Record<string, unknown> = readRecord(STORAGE_KE
         niche,
         depth: DEPTHS.find(d => d === saved['depth']) ?? 50,
         hidden,
-        source: typeof saved['source'] === 'string' ? saved['source'] : 'all'
+        source: typeof saved['source'] === 'string' ? saved['source'] : 'all',
+        moved: readMoved(saved['moved'])
     };
 }
 

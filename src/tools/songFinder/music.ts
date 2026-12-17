@@ -8,8 +8,10 @@ const MAX_FILE_BYTES = 30 * 1024 * 1024;
 export interface Library {
     /** In the order chosen on the Playlists tab. */
     playlists: () => readonly Playlist[];
-    /** Adds songs a playlist does not already hold. False when it is gone or could not be saved. */
-    add: (name: string, tracks: readonly Track[]) => boolean;
+    /** Adds songs a playlist does not hold, giving their ids. Null when it is gone or could not be saved. */
+    add: (name: string, tracks: readonly Track[]) => string[] | null;
+    /** Takes songs out again, by Spotify id. False when that could not be saved. */
+    remove: (name: string, ids: readonly string[]) => boolean;
 }
 
 export function initLibrary(
@@ -141,18 +143,21 @@ export function initLibrary(
         hooks.sorted();
     });
 
-    function add(name: string, tracks: readonly Track[]): boolean {
-        if (!playlists.some(p => p.name === name)) return false;
-        return save(
-            playlists.map(p => {
-                if (p.name !== name) return p;
-                const held = new Set(p.tracks.map(t => t.spotify));
-                const added = tracks.filter(t => !held.has(t.spotify));
-                return { ...p, updated: Date.now(), tracks: [...p.tracks, ...added] };
-            })
-        );
+    function change(name: string, tracks: (held: Track[]) => Track[]): boolean {
+        return save(playlists.map(p => (p.name === name ? { ...p, updated: Date.now(), tracks: tracks(p.tracks) } : p)));
     }
 
+    function add(name: string, tracks: readonly Track[]): string[] | null {
+        const playlist = playlists.find(p => p.name === name);
+        if (!playlist) return null;
+        const held = new Set(playlist.tracks.map(t => t.spotify));
+        const added = tracks.filter(t => !held.has(t.spotify));
+        return change(name, old => [...old, ...added]) ? added.map(t => t.spotify) : null;
+    }
+
+    const remove = (name: string, ids: readonly string[]): boolean =>
+        change(name, old => old.filter(t => !ids.includes(t.spotify)));
+
     render();
-    return { playlists: () => ordered(playlists, sort.value as Order), add };
+    return { playlists: () => ordered(playlists, sort.value as Order), add, remove };
 }
