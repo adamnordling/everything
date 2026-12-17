@@ -87,7 +87,7 @@ interface History {
 }
 
 /** Spotify's data download: its streaming history, as a list of plays. */
-function fromHistory(plays: unknown[]): Query[] {
+export function fromHistory(plays: unknown[]): Query[] {
     const counts = new Map<string, History>();
     for (const play of plays) {
         if (typeof play !== 'object' || play === null) continue;

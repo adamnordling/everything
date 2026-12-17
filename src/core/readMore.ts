@@ -28,7 +28,6 @@ const RULES: Rule[] = [
     { box: '.pc-parts', items: '.pc-row', show: 5, media: '(min-width: 900px)' },
     { box: '.ss-grid', items: ':scope > *', show: 4 },
     { box: '.sf-seeds', items: ':scope > *', show: 4 },
-    { box: '#sf-results', items: '.sf-songs > *', show: 5 },
     { box: '.cf-deck-tree', items: ':scope > *', show: 4 },
     { box: '.cs-extract-list', items: '.cs-extract-item', show: 3 },
     { box: '.cs-diff-lines' },

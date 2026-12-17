@@ -18,3 +18,6 @@ Youtube summary - too hard?
 
 find new movies series, show info, ratings imdb and other
 imdb top lists
+
+scaffolder > docker generation
+scaffolder > click on specific file, download only this file, or download zip, or use script to generate > moves you to the script and copies it. (tells you also, jsut run this script and all ur files will be created proeprly)

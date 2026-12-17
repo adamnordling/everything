@@ -3,110 +3,142 @@
         <div>
             <h1>Song Finder</h1>
             <p class="tool-sub">
-                Add songs you like and find more like them, from what real listeners play in the same sessions. No
-                AI-made music, no account.
+                Listen, like what you like, and take it to Spotify. Picked from your own songs, no AI-made music and no
+                account.
             </p>
+        </div>
+        <div class="tool-tabs" id="sf-tabs" role="tablist">
+            <button type="button" role="tab" class="active" aria-selected="true" data-section="you">For you</button>
+            <button type="button" role="tab" aria-selected="false" data-section="new">New</button>
+            <button type="button" role="tab" aria-selected="false" data-section="liked">Liked</button>
+            <button type="button" role="tab" aria-selected="false" data-section="stats">Stats</button>
+            <button type="button" role="tab" aria-selected="false" data-section="music">My music</button>
         </div>
     </div>
 
-    <div class="sf-layout">
-        <section class="card sf-panel" aria-labelledby="sf-h-input">
-            <h2 id="sf-h-input">Songs you like</h2>
-            <label class="sf-field">
-                <span>No songs in mind? Start from a genre</span>
-                <select id="sf-genres" class="select-studio"></select>
-            </label>
-            <div class="sf-quick">
-                <input
-                    type="text"
-                    id="sf-quick"
-                    class="handbook-input"
-                    spellcheck="false"
-                    autocomplete="off"
-                    aria-label="Add a song"
-                    placeholder="Add a song and press Enter: Artist - Song, or a link"
-                />
-                <button type="button" class="btn-action-primary" id="sf-quick-add">Add</button>
-            </div>
-            <details class="sf-many">
-                <summary>Add many at once</summary>
-                <div class="sf-input-wrap" id="sf-input-wrap">
-                    <textarea
-                        id="sf-input"
-                        rows="5"
-                        spellcheck="false"
-                        aria-label="Songs you like"
-                        placeholder="One per line, for example:&#10;Frank Ocean - Nights&#10;Blinding Lights by The Weeknd&#10;https://www.youtube.com/watch?v=…"
-                    ></textarea>
-                </div>
+    <div class="sf-filters" data-pane="you">
+        <select id="sf-genres" class="select-studio" aria-label="Start from"></select>
+        <select id="sf-niche" class="select-studio" aria-label="How well known"></select>
+        <select id="sf-discovery" class="select-studio" aria-label="Artists">
+            <option value="new">Only new artists</option>
+            <option value="any">Any artist</option>
+        </select>
+        <select id="sf-per-artist" class="select-studio" aria-label="Songs per artist">
+            <option value="1">1 per artist</option>
+            <option value="2">2 per artist</option>
+            <option value="3">3 per artist</option>
+            <option value="5">5 per artist</option>
+        </select>
+        <select id="sf-style" class="select-studio" aria-label="Listening data"></select>
+    </div>
+    <div class="sf-filters" data-pane="liked" hidden>
+        <select id="sf-when" class="select-studio" aria-label="Liked when">
+            <option value="today">Liked today</option>
+            <option value="all">All liked</option>
+        </select>
+    </div>
+    <div class="sf-filters" data-pane="stats" hidden>
+        <select id="sf-year" class="select-studio" aria-label="Year"></select>
+    </div>
+
+    <div class="sf-split">
+        <div class="sf-main">
+            <section data-pane="you">
+                <p class="sf-status" id="sf-status" role="status"></p>
+                <div id="sf-notes"></div>
+                <div class="sf-grid" id="sf-grid"></div>
                 <div class="sf-actions">
-                    <button type="button" class="btn-action-pill" id="sf-add">Add all</button>
-                    <button type="button" class="btn-action-pill" id="sf-pick">Import file</button>
-                    <input type="file" id="sf-file" accept=".csv,.json,.txt" hidden />
+                    <button type="button" class="btn-action-pill" id="sf-more" hidden>Show more</button>
+                    <button type="button" class="btn-action-pill" id="sf-refresh" hidden>Show others</button>
+                    <button type="button" class="btn-text-link" id="sf-unhide" hidden></button>
                 </div>
-                <p class="sf-help">
-                    One per line. Names, YouTube song links and Spotify song links work. For a whole playlist, import
-                    its CSV export or your Spotify streaming-history file. Ctrl+Enter adds.
-                </p>
-            </details>
-            <p class="sf-status" id="sf-status" role="status"></p>
-            <ul class="sf-seeds" id="sf-seeds"></ul>
-            <div class="sf-actions">
-                <button type="button" class="btn-action-primary" id="sf-find" disabled>Find similar songs</button>
-                <button type="button" class="btn-text-link" id="sf-clear">Clear list</button>
-            </div>
-            <div class="sf-playlist" id="sf-playlist-box" hidden>
-                <h3>Your playlist</h3>
-                <ul class="sf-seeds sf-plist" id="sf-playlist"></ul>
+            </section>
+
+            <section data-pane="new" hidden>
+                <p class="sf-help" id="sf-new-status" role="status"></p>
+                <div class="sf-grid" id="sf-releases"></div>
+            </section>
+
+            <section data-pane="liked" hidden>
                 <div class="sf-actions">
                     <button type="button" class="btn-action-primary" id="sf-spotify">Copy Spotify links</button>
                     <button type="button" class="btn-text-link" id="sf-copy">Copy list</button>
                     <button type="button" class="btn-text-link" id="sf-csv">Download CSV</button>
-                    <button type="button" class="btn-text-link" id="sf-playlist-clear">Empty</button>
+                    <button type="button" class="btn-text-link" id="sf-empty">Empty</button>
                 </div>
-                <p class="sf-help">
-                    Paste the copied links into a Spotify playlist (open one in the app, then Ctrl+V). The list is
-                    temporary and clears when you leave.
+                <p class="sf-help" id="sf-liked-status" role="status">
+                    To make the playlist: copy the links, open an empty playlist in the Spotify desktop app, and press
+                    Ctrl+V.
                 </p>
-            </div>
-            <p class="sf-help">
-                Song names are sent to ListenBrainz (a public music database) to find matches. Nothing else leaves your
-                browser.
-            </p>
-        </section>
+                <div class="sf-grid" id="sf-liked"></div>
+            </section>
 
-        <section class="card sf-panel" aria-labelledby="sf-h-results">
-            <div class="sf-results-head">
-                <h2 id="sf-h-results">Songs you might like</h2>
-                <div class="sf-result-tools" id="sf-result-tools" hidden>
-                    <button type="button" class="btn-action-pill" id="sf-refresh">Refresh</button>
-                    <button type="button" class="btn-text-link" id="sf-unhide" hidden></button>
+            <section data-pane="stats" hidden>
+                <div id="sf-stats"></div>
+            </section>
+
+            <section data-pane="music" class="sf-music" hidden>
+                <div>
+                    <h2>Bring your Spotify history</h2>
+                    <ol class="sf-guide">
+                        <li>
+                            Open
+                            <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener"
+                                >Spotify’s privacy page</a
+                            >
+                            and go to “Download your data”.
+                        </li>
+                        <li>
+                            Tick “Account data” (a few days, the past year) or “Extended streaming history” (up to 30
+                            days, everything).
+                        </li>
+                        <li>Spotify emails you a zip file. Unzip it.</li>
+                        <li>Drop all the files with “StreamingHistory” or “Streaming_History” in their names here.</li>
+                    </ol>
+                    <div class="sf-drop" id="sf-drop">
+                        <button type="button" class="btn-action-primary" id="sf-pick">Choose files</button>
+                        <input type="file" id="sf-file" accept=".csv,.json,.txt" multiple hidden />
+                        <span>or drop them here. Playlist CSVs work too.</span>
+                    </div>
+                    <p class="sf-help">
+                        The files are read in your browser and not uploaded. Only the names of songs and artists are
+                        sent, to look them up.
+                    </p>
                 </div>
-            </div>
-            <div class="sf-controls">
-                <label class="sf-field">
-                    <span>Listening data</span>
-                    <select id="sf-style" class="select-studio"></select>
-                </label>
-                <label class="sf-field">
-                    <span>Songs per artist</span>
-                    <select id="sf-per-artist" class="select-studio">
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="5">5</option>
-                    </select>
-                </label>
-                <label class="sf-field">
-                    <span>How well known</span>
-                    <select id="sf-niche" class="select-studio"></select>
-                </label>
-                <label class="feature-toggle-label">
-                    <input type="checkbox" id="sf-discovery" class="task-check-custom" />
-                    <span>Only new artists</span>
-                </label>
-            </div>
-            <div id="sf-results"></div>
-        </section>
+                <div>
+                    <h2>Or add songs yourself</h2>
+                    <div class="sf-quick">
+                        <input
+                            type="text"
+                            id="sf-quick"
+                            class="handbook-input"
+                            spellcheck="false"
+                            autocomplete="off"
+                            aria-label="Add a song"
+                            placeholder="Artist - Song, or a link"
+                        />
+                        <button type="button" class="btn-action-primary" id="sf-quick-add">Add</button>
+                    </div>
+                    <details>
+                        <summary>Add many at once</summary>
+                        <textarea
+                            id="sf-input"
+                            rows="5"
+                            spellcheck="false"
+                            aria-label="Songs you like"
+                            placeholder="One per line, for example:&#10;Frank Ocean - Nights&#10;Blinding Lights by The Weeknd"
+                        ></textarea>
+                        <button type="button" class="btn-action-pill" id="sf-add">Add all</button>
+                    </details>
+                    <p class="sf-status" id="sf-add-status" role="status"></p>
+                    <div class="sf-actions">
+                        <h3>Songs For you goes by (<span id="sf-seed-count"></span>)</h3>
+                        <button type="button" class="btn-text-link" id="sf-clear">Clear list</button>
+                    </div>
+                    <ul class="sf-seeds" id="sf-seeds"></ul>
+                </div>
+            </section>
+        </div>
+        <aside class="sf-detail" inert></aside>
     </div>
 </div>

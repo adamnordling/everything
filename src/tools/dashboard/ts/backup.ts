@@ -84,7 +84,11 @@ const GROUPS: BackupGroup[] = [
         desc: 'Seen films and series with your ratings',
         keys: ['everything:films-series:seen:v1']
     },
-    { label: toolName('song-finder'), desc: 'Liked songs and filters', keys: ['everything:song-finder:v1'] },
+    {
+        label: toolName('song-finder'),
+        desc: 'Your songs, liked songs, filters and listening stats',
+        keys: ['everything:song-finder:v1', 'everything:song-finder:stats:v1']
+    },
     { label: toolName('app-optimization'), desc: 'PC and program choices', keys: ['everything:app-optimization:v1'] },
     { label: toolName('tv-optimization'), desc: 'TV choices', keys: ['everything:tv-optimization:v1'] },
     { label: toolName('windows-optimization'), desc: 'Hardware profile', keys: ['everything:windows-optimization:v1'] },
