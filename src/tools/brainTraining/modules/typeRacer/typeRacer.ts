@@ -686,6 +686,9 @@ export function mountTypeRacer(
 ): { focusInput: (startGauntlet?: boolean) => void; isActive: () => boolean; stop: () => void } {
     guideMount.innerHTML = getTypeRacerGuideHtml();
 
+    // Typing on a touch keyboard is slow going, so there it is the one English race, also in the daily run
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+
     const run = {
         mode: 'english' as RaceMode,
         gauntletActive: false,
@@ -708,7 +711,7 @@ export function mountTypeRacer(
     container.innerHTML = `
         <div class="tr-shell">
             <div class="zm-toolbar">
-                <div class="tr-controls-left">
+                <div class="tr-controls-left${isTouch ? ' is-hidden' : ''}">
                     <div class="tr-mode-pills" id="tr-modes">
                         <button type="button" class="preset-chip-btn active" data-tr-mode="english">1. English (30s)</button>
                         <button type="button" class="preset-chip-btn" data-tr-mode="code">2. Code Syntax (30s)</button>
@@ -801,7 +804,7 @@ export function mountTypeRacer(
     function refreshPb(): void {
         const pbs = callbacks.getState().pbs;
         const m = pbs.typeRacerBestByMode;
-        const segs = GAUNTLET_ORDER.map(modeKey => {
+        const segs = (isTouch ? GAUNTLET_ORDER.slice(0, 1) : GAUNTLET_ORDER).map(modeKey => {
             const val = m[modeKey] ?? 0;
             return `${MODE_SHORT[modeKey]}: ${val > 0 ? `${val}` : '--'}`;
         });
@@ -1201,7 +1204,7 @@ export function mountTypeRacer(
         const inputEl = hiddenInput;
 
         // The email layout turns off autocorrect, which otherwise rewrites earlier text mid-race
-        if (window.matchMedia('(pointer: coarse)').matches) inputEl.inputMode = 'email';
+        if (isTouch) inputEl.inputMode = 'email';
 
         inputEl.addEventListener('focus', () => {
             if (run.finished || run.stageWaiting) {
@@ -1294,7 +1297,7 @@ export function mountTypeRacer(
 
     return {
         focusInput: (startGauntlet = false): void => {
-            if (startGauntlet && !run.gauntletActive && !run.active) {
+            if (startGauntlet && !isTouch && !run.gauntletActive && !run.active) {
                 run.gauntletActive = true;
                 resetRace(true, false);
             }

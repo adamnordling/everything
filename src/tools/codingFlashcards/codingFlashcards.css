@@ -624,9 +624,16 @@
             margin: 0 0 4px 10px;
         }
 
+        /* Short enough for the drill to fit the screen without scrolling */
         .cf-hero-flashcard {
+            min-height: 260px;
             padding: 12px 14px;
             gap: 10px;
+        }
+
+        /* Speaks of keys a phone does not have; the card itself is the button */
+        .cf-card-footer-hint {
+            display: none;
         }
     }
 }

@@ -576,7 +576,6 @@ export function initBrainTraining(stage: HTMLElement): void {
     const scrollTopHandler = (): void => {
         stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-    document.getElementById('bt-back-top-btn')?.addEventListener('click', scrollTopHandler);
     document.getElementById('bt-rail-top-btn')?.addEventListener('click', scrollTopHandler);
 
     stage.querySelectorAll<HTMLButtonElement>('[data-guide-target]').forEach(btn => {
