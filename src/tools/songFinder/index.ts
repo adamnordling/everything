@@ -28,8 +28,6 @@ import './songFinder.css';
 import template from './songFinderView.html?raw';
 
 const PAGE = 30;
-/** How many songs of a source For you goes by: each costs two requests. */
-const SEEDS = 25;
 
 interface Song extends Candidate {
     art: string;
@@ -121,6 +119,7 @@ export function initSongFinder(view: HTMLElement): void {
     const sourceBox = select('#sf-source');
     const nicheBox = select('#sf-niche');
     const styleBox = select('#sf-style');
+    const depthBox = select('#sf-depth');
     const discovery = select('#sf-discovery');
     const perArtist = select('#sf-per-artist');
     const when = select('#sf-when');
@@ -447,20 +446,24 @@ export function initSongFinder(view: HTMLElement): void {
         return lists.find(p => `pl:${p.id}` === prefs.source)?.tracks ?? [];
     }
 
+    /** What a pick of songs is kept under. */
+    const sampleKey = (): string => `${prefs.source}:${String(prefs.depth)}`;
+
     /** Some of the source's songs, pinned to the ids the listening data goes by. */
     async function seeds(): Promise<Candidate[]> {
-        const source = prefs.source;
-        const known = sampled.get(source);
+        const { source, depth } = prefs;
+        const key = sampleKey();
+        const known = sampled.get(key);
         if (known) return [...known, ...steer];
         const likes = prefs.liked.filter(l => !l.mbid.startsWith('it:'));
-        if (source === 'liked') return [...likes.slice(-SEEDS), ...steer];
+        if (source === 'liked') return [...likes.slice(-depth), ...steer];
 
         const lists = library.playlists().filter(p => source === 'all' || `pl:${p.id}` === source);
         // With everything chosen, each playlist has its say
-        const share = Math.ceil(SEEDS / Math.max(1, lists.length));
+        const share = Math.ceil(depth / Math.max(1, lists.length));
         const picked = sample(
             lists.flatMap(p => sample(p.tracks, share)),
-            SEEDS
+            depth
         );
         const found = new Map<string, Candidate>(
             source === 'all' ? likes.slice(-5).map((l): [string, Candidate] => [l.mbid, l]) : []
@@ -468,6 +471,8 @@ export function initSongFinder(view: HTMLElement): void {
         let done = 0;
         let failed = 0;
         await pool(picked, 3, async track => {
+            // Something else was chosen: the rest are not needed
+            if (key !== sampleKey()) return;
             say(`Reading your songs… ${String(done)} of ${String(picked.length)}`);
             try {
                 const match = await matchSong(track);
@@ -478,12 +483,12 @@ export function initSongFinder(view: HTMLElement): void {
             done++;
         });
         const matched = [...found.values()];
-        if (!failed && matched.length) sampled.set(source, matched);
+        if (!failed && matched.length && key === sampleKey()) sampled.set(key, matched);
         return [...matched, ...steer];
     }
 
     const signatureOf = (wanted: readonly Candidate[]): string =>
-        [prefs.source, prefs.style, prefs.niche, ...wanted.map(s => s.mbid)].join();
+        [sampleKey(), prefs.style, prefs.niche, ...wanted.map(s => s.mbid)].join();
 
     function renderResults(): void {
         const hidden = new Set(prefs.hidden);
@@ -566,13 +571,13 @@ export function initSongFinder(view: HTMLElement): void {
     async function findAll(): Promise<void> {
         if (genre || busy) return;
         busy = true;
-        const source = prefs.source;
+        const source = sampleKey();
         const wanted = await seeds();
         const style = prefs.style;
         const niche = prefs.niche;
         const signature = signatureOf(wanted);
         // Another source was chosen while its songs were being read
-        if (source !== prefs.source) {
+        if (source !== sampleKey()) {
             busy = false;
             void findAll();
             return;
@@ -592,6 +597,7 @@ export function initSongFinder(view: HTMLElement): void {
         let done = 0;
         let fetched = false;
         await pool(wanted, 3, async song => {
+            if (source !== sampleKey() || style !== prefs.style) return;
             say(`Reading what listeners play next… ${String(done)} of ${String(wanted.length)}`);
             const key = `${style}:${song.mbid}`;
             if (!cache.has(key)) {
@@ -614,8 +620,9 @@ export function initSongFinder(view: HTMLElement): void {
             done++;
         });
         const next = wanted.map(seed => ({ seed, recs: cache.get(`${style}:${seed.mbid}`) ?? [] }));
-        if (fetched && !failed) {
-            const keys = wanted.map(seed => `${style}:${seed.mbid}`);
+        // What did load is kept, so that only the rest is asked for next time
+        if (fetched) {
+            const keys = wanted.map(seed => `${style}:${seed.mbid}`).filter(key => cache.has(key));
             saveFound({
                 source,
                 seeds: sampled.get(source) ?? [],
@@ -644,7 +651,8 @@ export function initSongFinder(view: HTMLElement): void {
         }
         busy = false;
         // A failed lookup is tried again next time
-        workedOut = failed ? '' : signature;
+        const stale = source !== sampleKey() || style !== prefs.style;
+        workedOut = failed || stale ? '' : signature;
         picks = next;
         // What is already in the source, or liked, is not a find
         likedThen = new Set([...sourceSongs(), ...prefs.liked].map(s => songKey({ ...s, mbid: '', release: '' })));
@@ -652,7 +660,7 @@ export function initSongFinder(view: HTMLElement): void {
         // A genre was picked while this was on its way
         if (genre) return;
         // The choices changed meanwhile
-        if (source !== prefs.source || style !== prefs.style || niche !== prefs.niche) {
+        if (source !== sampleKey() || style !== prefs.style || niche !== prefs.niche) {
             void findAll();
             return;
         }
@@ -972,10 +980,12 @@ export function initSongFinder(view: HTMLElement): void {
     styleBox.append(...Object.entries(STYLES).map(([id, s]) => new Option(s.label, id)));
     styleBox.value = prefs.style;
     perArtist.value = String(prefs.perArtist);
+    depthBox.value = String(prefs.depth);
     discovery.value = prefs.discovery ? 'new' : 'any';
 
-    for (const box of [nicheBox, styleBox, perArtist, discovery]) {
+    for (const box of [depthBox, nicheBox, styleBox, perArtist, discovery]) {
         box.addEventListener('change', () => {
+            prefs.depth = Number(depthBox.value);
             prefs.niche = Number(nicheBox.value);
             prefs.style = styleBox.value as Style;
             prefs.perArtist = Number(perArtist.value);

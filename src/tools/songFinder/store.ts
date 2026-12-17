@@ -1,6 +1,6 @@
 /** What Song Finder remembers: your songs, the ones you liked, and your choices. */
 
-import { readRecord, removeKey, writeJson } from '../../core/storage';
+import { readRecord, removeKey, writeJson, writeText } from '../../core/storage';
 import { type Candidate, type Recommendation, type Style, NICHE, STYLES } from './api';
 
 export const STORAGE_KEY = 'everything:song-finder:v1';
@@ -27,6 +27,8 @@ export interface Prefs {
     perArtist: number;
     discovery: boolean;
     niche: number;
+    /** How many songs of a source For you goes by; the largest stands for all. */
+    depth: number;
     hidden: string[];
     /** What For you goes by: "all", "liked", "pl:<playlist id>" or "genre:<name>". */
     source: string;
@@ -48,6 +50,8 @@ const isLiked = (v: unknown): v is Liked => {
         ['string', 'undefined'].includes(typeof l.from)
     );
 };
+
+const DEPTHS = [25, 50, 100, 100_000];
 
 /** A restored backup can hold anything, so each part is checked. */
 export function loadPrefs(saved: Record<string, unknown> = readRecord(STORAGE_KEY)): Prefs {
@@ -75,6 +79,7 @@ export function loadPrefs(saved: Record<string, unknown> = readRecord(STORAGE_KE
         perArtist,
         discovery: saved['discovery'] !== false,
         niche,
+        depth: DEPTHS.find(d => d === saved['depth']) ?? 50,
         hidden,
         source: typeof saved['source'] === 'string' ? saved['source'] : 'all'
     };
@@ -84,9 +89,12 @@ export const savePrefs = (prefs: Prefs): boolean => writeJson(STORAGE_KEY, prefs
 
 const FOUND_KEY = 'everything:song-finder:cache:for-you:v1';
 const FOUND_FRESH_MS = 24 * 60 * 60 * 1000;
+/** localStorage is shared with every other tool, and holds only about 5 MB. */
+const FOUND_MAX_CHARS = 2_000_000;
 
 /** What For you last read, so that the next visit need not ask for it all again. */
 export interface Found {
+    /** The source and how many of its songs were picked. */
     source: string;
     /** The songs picked to go by. */
     seeds: Candidate[];
@@ -124,7 +132,12 @@ export function readFound(): Found | null {
     };
 }
 
-export const saveFound = (found: Found): boolean => writeJson(FOUND_KEY, { ...found, at: Date.now() });
+/** Too much to keep is read again on the next visit. */
+export function saveFound(found: Found): void {
+    const text = JSON.stringify({ ...found, at: Date.now() });
+    if (text.length > FOUND_MAX_CHARS) removeKey(FOUND_KEY);
+    else writeText(FOUND_KEY, text);
+}
 export const forgetFound = (): void => {
     removeKey(FOUND_KEY);
 };
