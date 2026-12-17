@@ -1,7 +1,14 @@
-// Dark unless light was chosen. The button and the rest of the theme are in src/core/theme.ts
-try {
-    const light = localStorage.getItem('everything:theme:v1') === 'light';
+// The saved choice, or else the system's. The button and live system changes are in src/core/theme.ts
+{
+    let saved = null;
+    try {
+        saved = localStorage.getItem('everything:theme:v1');
+    } catch {
+        // Storage is blocked: the system's setting decides
+    }
+    const light =
+        saved === 'light' || (saved !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches);
     document.documentElement.dataset.theme = light ? 'light' : 'dark';
-} catch {
-    // Storage is blocked: the styles are dark without the attribute
+    // Only found on pages that load this after the tag; on the main page theme.ts sets it
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#bebebb' : '#181818');
 }

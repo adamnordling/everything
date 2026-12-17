@@ -13,20 +13,38 @@
         <link rel="canonical" href="https://everything.adamnordling.se/privacy" />
         <meta name="color-scheme" content="dark" />
         <meta name="theme-color" content="#181818" />
+        <!-- Blocking on purpose: the theme has to be set before the first paint -->
+        <script src="/theme-boot.js" vite-ignore></script>
         <link rel="icon" type="image/x-icon" href="/assets/favicons/favicon.ico?v=3" />
         <link rel="icon" type="image/svg+xml" href="/assets/favicons/favicon.svg?v=3" />
 
         <style>
             :root {
+                /* What lines and fills are tinted with, and what shades behind them */
+                --ink: 255 255 255;
+                --shade: 24 24 24;
+                --canvas: #181818;
                 --text: #ffffff;
                 --text-sec: #dbe4f0;
                 --muted: #a8b7cc;
                 --accent: #b4c9e4;
-                --border: rgba(255, 255, 255, 0.16);
-                --border-bold: rgba(255, 255, 255, 0.28);
-                --glass: rgba(24, 24, 24, 0.52);
+                --border: rgb(var(--ink) / 0.16);
+                --border-bold: rgb(var(--ink) / 0.28);
+                --glass: rgb(var(--shade) / 0.52);
                 --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                 --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+            }
+
+            /* The same light colours as src/styles/variables.css */
+            :root[data-theme='light'] {
+                color-scheme: light;
+                --ink: 20 24 32;
+                --shade: 208 208 204;
+                --canvas: #bebebb;
+                --text: #15181e;
+                --text-sec: #2c313a;
+                --muted: #3f4651;
+                --accent: #2f4a73;
             }
 
             *,
@@ -40,7 +58,7 @@
             html,
             body {
                 height: 100%;
-                background-color: #181818;
+                background-color: var(--canvas);
                 color: var(--text);
                 font-family: var(--font-sans);
                 line-height: 1.6;
@@ -136,7 +154,7 @@
                 justify-content: center;
                 width: 34px;
                 height: 34px;
-                background: rgba(255, 255, 255, 0.08);
+                background: rgb(var(--ink) / 0.08);
                 border: 1px solid var(--border);
                 border-radius: 6px;
                 color: var(--text-sec);
@@ -148,8 +166,8 @@
 
             .header-close-btn:hover {
                 color: var(--text);
-                border-color: #ffffff;
-                background: rgba(255, 255, 255, 0.18);
+                border-color: var(--text);
+                background: rgb(var(--ink) / 0.18);
             }
 
             .policy-body {
@@ -164,7 +182,7 @@
             @supports not selector(::-webkit-scrollbar) {
                 .policy-body {
                     scrollbar-width: thin;
-                    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+                    scrollbar-color: rgb(var(--ink) / 0.25) transparent;
                 }
             }
 
@@ -173,14 +191,14 @@
             }
 
             .policy-body::-webkit-scrollbar-thumb {
-                background: rgba(255, 255, 255, 0.25);
+                background: rgb(var(--ink) / 0.25);
                 border-radius: 999px;
             }
 
             .policy-section {
                 margin-bottom: 20px;
                 padding-bottom: 16px;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                border-bottom: 1px solid rgb(var(--ink) / 0.1);
             }
 
             .policy-section:last-child {
@@ -220,8 +238,8 @@
             code {
                 font-family: var(--font-mono);
                 font-size: 0.78rem;
-                background: rgba(255, 255, 255, 0.08);
-                border: 1px solid rgba(255, 255, 255, 0.14);
+                background: rgb(var(--ink) / 0.08);
+                border: 1px solid rgb(var(--ink) / 0.14);
                 padding: 1px 5px;
                 border-radius: 4px;
             }
@@ -241,9 +259,9 @@
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
-                background: rgba(255, 255, 255, 0.14);
+                background: rgb(var(--ink) / 0.14);
                 border: 1px solid var(--border-bold);
-                color: #ffffff;
+                color: var(--text);
                 font-family: var(--font-sans);
                 font-size: 0.8rem;
                 font-weight: 600;
@@ -254,8 +272,8 @@
             }
 
             .back-btn:hover {
-                background: rgba(255, 255, 255, 0.24);
-                border-color: #ffffff;
+                background: rgb(var(--ink) / 0.24);
+                border-color: var(--text);
             }
 
             .footer-meta {

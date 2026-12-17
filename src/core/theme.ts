@@ -1,4 +1,4 @@
-/** Dark is the default; light is the choice that gets saved. The colours of each are in variables.css. */
+/** Follows the system until the button is pressed; that choice is then saved. The colours are in variables.css. */
 import { readText, writeText } from './storage';
 
 const KEY = 'everything:theme:v1';
@@ -15,10 +15,20 @@ export function initTheme(): void {
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#bebebb' : '#181818');
     };
 
-    apply(readText(KEY) === 'light');
+    const system = window.matchMedia('(prefers-color-scheme: light)');
+    // Kept here too, so that a choice holds for this visit when it cannot be saved
+    let chosen = readText(KEY);
+    const followSystem = (): void => {
+        if (chosen !== 'light' && chosen !== 'dark') apply(system.matches);
+        else apply(chosen === 'light');
+    };
+
+    followSystem();
+    system.addEventListener('change', followSystem);
     button?.addEventListener('click', () => {
         const light = document.documentElement.dataset['theme'] !== 'light';
-        writeText(KEY, light ? 'light' : 'dark');
+        chosen = light ? 'light' : 'dark';
+        writeText(KEY, chosen);
         apply(light);
     });
 }
