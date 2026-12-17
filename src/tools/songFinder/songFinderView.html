@@ -45,11 +45,13 @@
         <div class="sf-main">
             <section data-pane="you">
                 <p class="sf-status" id="sf-status" role="status"></p>
-                <div id="sf-notes"></div>
+                <div class="sf-head">
+                    <div id="sf-notes"></div>
+                    <button type="button" class="btn-action-pill" id="sf-refresh" hidden>↻ Refresh</button>
+                </div>
                 <div class="sf-grid" id="sf-grid"></div>
                 <div class="sf-actions">
                     <button type="button" class="btn-action-pill" id="sf-more" hidden>Show more</button>
-                    <button type="button" class="btn-action-pill" id="sf-refresh" hidden>↻ Refresh</button>
                 </div>
             </section>
 
@@ -137,7 +139,6 @@
                     </select>
                 </div>
                 <ul class="sf-seeds" id="sf-playlists"></ul>
-                <button type="button" class="btn-text-link" id="sf-unhide" hidden></button>
             </section>
         </div>
         <aside class="sf-side">

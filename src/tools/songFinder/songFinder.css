@@ -142,6 +142,17 @@
         color: var(--accent-brand);
     }
 
+    .sf-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .sf-head button {
+        margin-left: auto;
+    }
+
     .sf-actions {
         display: flex;
         flex-wrap: wrap;

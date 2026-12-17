@@ -1,7 +1,7 @@
 /** What Song Finder remembers: your songs, the ones you liked, and your choices. */
 
-import { readRecord, writeJson } from '../../core/storage';
-import { type Candidate, type Style, NICHE, STYLES } from './api';
+import { readRecord, removeKey, writeJson } from '../../core/storage';
+import { type Candidate, type Recommendation, type Style, NICHE, STYLES } from './api';
 
 export const STORAGE_KEY = 'everything:song-finder:v1';
 
@@ -81,5 +81,52 @@ export function loadPrefs(saved: Record<string, unknown> = readRecord(STORAGE_KE
 }
 
 export const savePrefs = (prefs: Prefs): boolean => writeJson(STORAGE_KEY, prefs);
+
+const FOUND_KEY = 'everything:song-finder:cache:for-you:v1';
+const FOUND_FRESH_MS = 24 * 60 * 60 * 1000;
+
+/** What For you last read, so that the next visit need not ask for it all again. */
+export interface Found {
+    source: string;
+    /** The songs picked to go by. */
+    seeds: Candidate[];
+    /** Similar songs, by style and song. */
+    recs: Array<[string, Recommendation[]]>;
+    stoodIn: Array<[string, 'all' | 'artists']>;
+}
+
+const isRecommendation = (v: unknown): v is Recommendation => {
+    if (!isCandidate(v)) return false;
+    const r = v as Partial<Recommendation>;
+    return typeof r.score === 'number' && typeof r.art === 'string';
+};
+
+/** Null when nothing was saved, or it is more than a day old. */
+export function readFound(): Found | null {
+    const { at, source, seeds, recs, stoodIn } = readRecord(FOUND_KEY);
+    if (typeof at !== 'number' || Date.now() - at > FOUND_FRESH_MS || typeof source !== 'string') return null;
+    if (!Array.isArray(seeds) || !Array.isArray(recs) || !Array.isArray(stoodIn)) return null;
+    return {
+        source,
+        seeds: seeds.filter(isCandidate),
+        recs: (recs as unknown[]).flatMap(entry => {
+            const [key, list] = Array.isArray(entry) ? (entry as unknown[]) : [];
+            return typeof key === 'string' && Array.isArray(list)
+                ? [[key, list.filter(isRecommendation)] as [string, Recommendation[]]]
+                : [];
+        }),
+        stoodIn: (stoodIn as unknown[]).flatMap(entry => {
+            const [key, kind] = Array.isArray(entry) ? (entry as unknown[]) : [];
+            return typeof key === 'string' && (kind === 'all' || kind === 'artists')
+                ? [[key, kind] as [string, 'all' | 'artists']]
+                : [];
+        })
+    };
+}
+
+export const saveFound = (found: Found): boolean => writeJson(FOUND_KEY, { ...found, at: Date.now() });
+export const forgetFound = (): void => {
+    removeKey(FOUND_KEY);
+};
 
 export const chosen = (seed: Seed): Candidate => seed.choices[seed.picked] as Candidate;
