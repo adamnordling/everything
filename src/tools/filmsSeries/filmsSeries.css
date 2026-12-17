@@ -438,8 +438,15 @@
             gap: 8px;
         }
 
+        /* Two to a row so the chosen values can be read; an odd one out takes the whole row */
         .fs-filters {
+            display: flex;
+            flex-wrap: wrap;
             gap: 8px;
+        }
+
+        .fs-filters label {
+            flex: 1 1 calc(50% - 4px);
         }
 
         .fs-head {
@@ -451,9 +458,9 @@
             padding-bottom: 2px;
         }
 
-        /* Two rows of posters share what the rest of the page (about 450px) leaves of the screen */
+        /* Two rows of posters share what the rest of the page (about 490px) leaves of the screen */
         .fs-card {
-            flex-basis: clamp(64px, calc((100dvh - 450px) / 3), 120px);
+            flex-basis: clamp(64px, calc((100dvh - 490px) / 3), 120px);
             gap: 2px;
         }
 

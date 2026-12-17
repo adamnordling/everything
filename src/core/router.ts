@@ -179,6 +179,15 @@ function showLoadError(view: string): void {
     loadErrorBar = bar;
 }
 
+/** Puts the tool's sidebar icon beside its page title. */
+function showTitleIcon(panel: HTMLElement, view: string): void {
+    const icon = $(`.sidebar-nav .nav-item[data-view="${view}"] svg`)?.cloneNode(true);
+    if (!(icon instanceof SVGElement)) return;
+    icon.setAttribute('class', 'tool-title-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    panel.querySelector('h1')?.prepend(icon);
+}
+
 export async function switchView(targetView: string, restoreScroll = false, animate = true): Promise<void> {
     closeMobileDrawer();
 
@@ -232,6 +241,7 @@ export async function switchView(targetView: string, restoreScroll = false, anim
             try {
                 mount(panel);
                 mounted.add(safeView);
+                showTitleIcon(panel, safeView);
             } catch (err) {
                 // Emptied, so that another try starts from scratch
                 panel.replaceChildren();
