@@ -1,6 +1,6 @@
 // The "Playlists" tab: importing Spotify playlists, finding them and putting them in order.
 import { bindDropzone, el, req } from '../../core/dom';
-import { parsePlaylist, unzipCsv, type Playlist } from './parse';
+import { parsePlaylist, unzipCsv, type Playlist, type Track } from './parse';
 import { merge, ordered, readPlaylists, writePlaylists, type Order } from './playlists';
 
 const MAX_FILE_BYTES = 30 * 1024 * 1024;
@@ -8,6 +8,8 @@ const MAX_FILE_BYTES = 30 * 1024 * 1024;
 export interface Library {
     /** In the order chosen on the Playlists tab. */
     playlists: () => readonly Playlist[];
+    /** Adds songs a playlist does not already hold. False when it is gone or could not be saved. */
+    add: (name: string, tracks: readonly Track[]) => boolean;
 }
 
 export function initLibrary(
@@ -141,6 +143,18 @@ export function initLibrary(
         hooks.sorted();
     });
 
+    function add(name: string, tracks: readonly Track[]): boolean {
+        if (!playlists.some(p => p.name === name)) return false;
+        return save(
+            playlists.map(p => {
+                if (p.name !== name) return p;
+                const held = new Set(p.tracks.map(t => t.spotify));
+                const added = tracks.filter(t => !held.has(t.spotify));
+                return { ...p, updated: Date.now(), tracks: [...p.tracks, ...added] };
+            })
+        );
+    }
+
     render();
-    return { playlists: () => ordered(playlists, sort.value as Order) };
+    return { playlists: () => ordered(playlists, sort.value as Order), add };
 }

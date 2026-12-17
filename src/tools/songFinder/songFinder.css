@@ -359,30 +359,6 @@
         min-width: 0;
     }
 
-    .sf-tiles {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-        gap: 12px;
-    }
-
-    .sf-tiles div {
-        display: flex;
-        flex-direction: column;
-        padding: 12px;
-        border: 1px solid var(--border-subtle);
-        border-radius: 8px;
-    }
-
-    .sf-tiles strong {
-        font-size: 1.4rem;
-    }
-
-    .sf-tiles span {
-        font-size: max(0.74rem, var(--fs-min, 0px));
-        color: var(--text-muted);
-    }
-
-    .sf-columns,
     .sf-main .sf-music {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -394,60 +370,6 @@
     .sf-main h3 {
         margin: 8px 0;
         font-size: 0.95rem;
-    }
-
-    .sf-top {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .sf-top li {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 2px 10px;
-        padding: 5px 0;
-        font-size: 0.82rem;
-    }
-
-    .sf-top span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .sf-top i {
-        grid-column: 1 / -1;
-        height: 3px;
-        background: #22c55e;
-        border-radius: 2px;
-    }
-
-    .sf-clock {
-        display: flex;
-        gap: 2px;
-        height: 120px;
-    }
-
-    .sf-clock span {
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        justify-content: flex-end;
-        align-items: center;
-        min-width: 0;
-    }
-
-    .sf-clock i {
-        width: 100%;
-        background: #22c55e;
-        border-radius: 2px 2px 0 0;
-    }
-
-    .sf-clock small {
-        height: 16px;
-        font-size: max(0.65rem, var(--fs-min, 0px));
-        color: var(--text-muted);
     }
 
     .sf-guide {

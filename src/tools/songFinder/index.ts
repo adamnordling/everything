@@ -1,4 +1,4 @@
-import { copyText, downloadBlob, el, req } from '../../core/dom';
+import { copyText, downloadBlob, el, req, writeClipboard } from '../../core/dom';
 import {
     type Candidate,
     type Recommendation,
@@ -18,11 +18,9 @@ import {
     spotifyId
 } from './api';
 import { initLibrary } from './music';
-import { fromSpotifyHistory } from './history';
 import { merge, readPlaylists, sample, writePlaylists } from './playlists';
 import { type Pick, type Ranked, rank } from './rank';
 import { MAX_ARTISTS, newReleases, releaseTracks, type Release } from './releases';
-import { readStats, type Stats } from './stats';
 import { chosen, loadPrefs, readFound, saveFound, savePrefs, type Liked } from './store';
 import './songFinder.css';
 import template from './songFinderView.html?raw';
@@ -113,7 +111,6 @@ export function initSongFinder(view: HTMLElement): void {
             savePrefs(prefs);
         }
     }
-    let stats: Stats | null = readStats();
 
     const select = (id: string): HTMLSelectElement => req<HTMLSelectElement>(id, view);
     const sourceBox = select('#sf-source');
@@ -123,7 +120,6 @@ export function initSongFinder(view: HTMLElement): void {
     const discovery = select('#sf-discovery');
     const perArtist = select('#sf-per-artist');
     const when = select('#sf-when');
-    const year = select('#sf-year');
     const status = req('#sf-status', view);
     const notes = req('#sf-notes', view);
     const grid = req('#sf-grid', view);
@@ -194,7 +190,9 @@ export function initSongFinder(view: HTMLElement): void {
     const say = (text: string): void => {
         status.textContent = text;
     };
-    const likedSong = (song: Candidate): Liked | undefined => prefs.liked.find(l => songKey(l) === songKey(song));
+    /** A like counts only for the playlist it was made for. */
+    const likedSong = (song: Song): Liked | undefined =>
+        prefs.liked.find(l => songKey(l) === songKey(song) && l.from === song.from);
 
     // ---- previews ---------------------------------------------------------------------------
 
@@ -252,9 +250,21 @@ export function initSongFinder(view: HTMLElement): void {
     const playlist = (): { id: string; name: string } | undefined =>
         library.playlists().find(p => `pl:${p.id}` === prefs.source);
 
+    function lookUp(liked: Liked): void {
+        resolving.add(liked.mbid);
+        void spotifyId(liked)
+            .then(id => {
+                liked.spotify = id;
+                savePrefs(prefs);
+            })
+            .catch(() => undefined)
+            .finally(() => resolving.delete(liked.mbid));
+    }
+
     function like(song: Song): void {
-        if (likedSong(song)) {
-            prefs.liked = prefs.liked.filter(l => songKey(l) !== songKey(song));
+        const known = likedSong(song);
+        if (known) {
+            prefs.liked = prefs.liked.filter(l => l !== known);
         } else {
             const liked: Liked = {
                 mbid: song.mbid,
@@ -268,14 +278,7 @@ export function initSongFinder(view: HTMLElement): void {
             };
             prefs.liked.push(liked);
             // Looked up now, so that copying later is instant
-            resolving.add(liked.mbid);
-            void spotifyId(song)
-                .then(id => {
-                    liked.spotify = id;
-                    savePrefs(prefs);
-                })
-                .catch(() => undefined)
-                .finally(() => resolving.delete(liked.mbid));
+            lookUp(liked);
         }
         renderSide();
         if (!savePrefs(prefs)) say('This browser could not save it, so it lasts only until you leave.');
@@ -302,8 +305,12 @@ export function initSongFinder(view: HTMLElement): void {
 
     /** Puts a heart on the covers of liked songs. */
     function markCards(): void {
-        const liked = new Set(prefs.liked.map(l => l.mbid));
+        const name = playlist()?.name;
+        const all = new Set(prefs.liked.map(l => l.mbid));
+        const here = new Set(prefs.liked.filter(l => l.from === name).map(l => l.mbid));
         for (const card of view.querySelectorAll<HTMLElement>('.sf-card')) {
+            // The Liked tab shows every list's likes
+            const liked = card.closest('#sf-liked') ? all : here;
             card.classList.toggle('is-liked', liked.has(card.dataset['key'] ?? ''));
             card.classList.toggle('is-picked', card.dataset['key'] === openKey);
         }
@@ -360,9 +367,15 @@ export function initSongFinder(view: HTMLElement): void {
         syncPlay();
     }
 
+    /** Marks a song as found for the playlist For you is on. */
+    const forPlaylist = (): { from?: string } => {
+        const name = playlist()?.name;
+        return name ? { from: name } : {};
+    };
+
     const asSong = (r: Ranked): Song => ({
         ...r,
-        ...(playlist() ? { from: playlist()?.name ?? '' } : {}),
+        ...forPlaylist(),
         because:
             r.hits === 0
                 ? `Random ${genre} pick`
@@ -371,12 +384,12 @@ export function initSongFinder(view: HTMLElement): void {
 
     /** The next song in For you that has not been decided on. */
     const after = (id: string): Ranked | undefined =>
-        ranked.slice(ranked.findIndex(r => r.mbid === id) + 1).find(r => !likedSong(r));
+        ranked.slice(ranked.findIndex(r => r.mbid === id) + 1).find(r => !likedSong(asSong(r)));
 
     function showSong(song: Song): void {
         const today = el('p', 'sf-help sf-today');
         const count = (): void => {
-            today.textContent = `${String(prefs.liked.filter(l => isToday(l.at)).length)} liked today`;
+            today.textContent = `${String(prefs.liked.filter(l => isToday(l.at) && l.from === song.from).length)} liked today`;
         };
         count();
         today.addEventListener('sf-sync', count);
@@ -451,7 +464,8 @@ export function initSongFinder(view: HTMLElement): void {
                         title: track.title,
                         artist: track.artist,
                         release: release.title,
-                        art: release.art
+                        art: release.art,
+                        ...forPlaylist()
                     };
                     previews.set(song.mbid, track.preview);
                     const item = el('li');
@@ -696,8 +710,10 @@ export function initSongFinder(view: HTMLElement): void {
         const stale = source !== sampleKey() || style !== prefs.style;
         workedOut = failed || stale ? '' : signature;
         picks = next;
-        // What is already in the source, or liked, is not a find
-        likedThen = new Set([...sourceSongs(), ...prefs.liked].map(s => songKey({ ...s, mbid: '', release: '' })));
+        // What is already in the source, or liked for it, is not a find
+        const name = playlist()?.name;
+        const taken = name ? prefs.liked.filter(l => l.from === name) : prefs.liked;
+        likedThen = new Set([...sourceSongs(), ...taken].map(s => songKey({ ...s, mbid: '', release: '' })));
         ownArtists = new Set(sourceSongs().map(s => leadArtist(s.artist)));
         // A genre was picked while this was on its way
         if (genre) return;
@@ -740,11 +756,10 @@ export function initSongFinder(view: HTMLElement): void {
         renderResults();
     }
 
-    // ---- new, liked and stats ---------------------------------------------------------------
+    // ---- new and liked ---------------------------------------------------------------
 
-    /** Most played by the history, otherwise most often on your lists. */
+    /** Artists, the most often on your lists first. */
     function favourites(): string[] {
-        if (stats?.['all']) return stats['all'].topArtists.map(([name]) => name);
         const counts = new Map<string, number>();
         for (const song of [...library.playlists().flatMap(p => p.tracks), ...prefs.liked])
             counts.set(song.artist, (counts.get(song.artist) ?? 0) + 1);
@@ -800,7 +815,10 @@ export function initSongFinder(view: HTMLElement): void {
     /** A choice for every playlist that songs have been liked for. */
     function fillWhen(): void {
         const picked = when.value;
-        const names = [...new Set(prefs.liked.flatMap(l => (l.from ? [l.from] : [])))].sort();
+        const current = playlist()?.name;
+        const names = [
+            ...new Set([...(current ? [current] : []), ...prefs.liked.flatMap(l => (l.from ? [l.from] : []))])
+        ].sort();
         when.replaceChildren(
             new Option('Liked today', 'today'),
             new Option('All liked', 'all'),
@@ -810,80 +828,26 @@ export function initSongFinder(view: HTMLElement): void {
         if (!when.value) when.value = 'today';
     }
 
+    /** The playlist all these songs were liked for, when it is one and still here. */
+    function targetOf(songs: readonly Liked[]): string | undefined {
+        const names = new Set(songs.map(s => s.from));
+        const [name] = names;
+        return names.size === 1 && library.playlists().some(p => p.name === name) ? name : undefined;
+    }
+
     function renderLiked(): void {
         fillWhen();
         const songs = listed();
+        const target = targetOf(songs);
+        likedStatus.textContent = target
+            ? `Copy the links and paste them into “${target}” in the Spotify desktop app (Ctrl+V). They are added to it here too, and leave Liked.`
+            : 'Copy the links and paste them into a playlist in the Spotify desktop app (Ctrl+V). Show one playlist’s likes to add them to it here too.';
         likedGrid.replaceChildren(
             ...(songs.length
                 ? songs.map(song => songCard(song, () => song))
                 : [el('p', 'sf-help', when.value === 'today' ? 'Nothing liked today yet.' : 'Nothing liked here yet.')])
         );
         markCards();
-    }
-
-    function renderStats(): void {
-        const box = req('#sf-stats', view);
-        const summary = stats?.[year.value];
-        year.hidden = !stats;
-        if (!summary) {
-            box.replaceChildren(el('p', 'sf-help', 'Import your Spotify history below to see your numbers.'));
-            return;
-        }
-        const tiles = el('div', 'sf-tiles');
-        const started = summary.plays + summary.skips;
-        for (const [label, value] of [
-            ['Hours', Math.round(summary.hours).toLocaleString('en-GB')],
-            ['Plays', summary.plays.toLocaleString('en-GB')],
-            ['Artists', summary.artists.toLocaleString('en-GB')],
-            ['Songs', summary.songs.toLocaleString('en-GB')],
-            ['Skipped', `${String(started ? Math.round((summary.skips / started) * 100) : 0)}%`]
-        ] as const) {
-            const item = el('div');
-            item.append(el('strong', undefined, value), el('span', undefined, label));
-            tiles.append(item);
-        }
-        const chart = (title: string, rows: Array<[string, number]>): HTMLElement => {
-            const section = el('div');
-            const list = el('ol', 'sf-top');
-            const most = rows[0]?.[1] ?? 1;
-            for (const [name, count] of rows) {
-                const item = el('li');
-                const bar = el('i');
-                bar.style.width = `${String(Math.round((count / most) * 100))}%`;
-                item.append(el('span', undefined, name), el('b', undefined, String(count)), bar);
-                list.append(item);
-            }
-            section.append(el('h2', undefined, title), list);
-            return section;
-        };
-        const columns = el('div', 'sf-columns');
-        columns.append(
-            chart('Top artists', summary.topArtists),
-            chart(
-                'Top songs',
-                summary.topSongs.map(([title, artist, count]): [string, number] => [`${title} · ${artist}`, count])
-            )
-        );
-        const clock = el('div', 'sf-clock');
-        const busiest = Math.max(...summary.clock, 1);
-        summary.clock.forEach((hours, hour) => {
-            const label = String(hour).padStart(2, '0');
-            const column = el('span');
-            column.title = `${label}:00, ${String(hours)} hours`;
-            const bar = el('i');
-            bar.style.height = `${String(Math.round((hours / busiest) * 100))}%`;
-            column.append(bar, el('small', undefined, hour % 6 ? '' : label));
-            clock.append(column);
-        });
-        box.replaceChildren(tiles, columns, el('h2', undefined, 'When you listen'), clock);
-    }
-
-    function fillYears(): void {
-        const years = Object.keys(stats ?? {})
-            .filter(y => y !== 'all')
-            .sort()
-            .reverse();
-        year.replaceChildren(new Option('All time', 'all'), ...years.map(y => new Option(y, y)));
     }
 
     // ---- tabs and filters -------------------------------------------------------------------
@@ -983,12 +947,6 @@ export function initSongFinder(view: HTMLElement): void {
         }
     });
 
-    fromSpotifyHistory(view, next => {
-        stats = next;
-        fillYears();
-        renderStats();
-    });
-
     function showTab(next: string): void {
         tab = next;
         for (const button of tabs) {
@@ -1001,8 +959,13 @@ export function initSongFinder(view: HTMLElement): void {
         });
         if (next === 'you') void findAll();
         else if (next === 'new') void loadReleases();
-        else if (next === 'liked') renderLiked();
-        else if (next === 'stats') renderStats();
+        else if (next === 'liked') {
+            // What was just being gone through comes up first
+            const name = playlist()?.name;
+            fillWhen();
+            if (name) when.value = `from:${name}`;
+            renderLiked();
+        }
     }
     for (const button of tabs) {
         button.addEventListener('click', () => {
@@ -1060,23 +1023,45 @@ export function initSongFinder(view: HTMLElement): void {
     });
 
     when.addEventListener('change', renderLiked);
-    year.addEventListener('change', renderStats);
 
-    const spotifyButton = req<HTMLButtonElement>('#sf-spotify', view);
-    spotifyButton.addEventListener('click', () => {
+    req('#sf-spotify', view).addEventListener('click', () => {
         const songs = listed();
+        // Not looked up yet, when the page was closed before the answer came
+        for (const song of songs) if (song.spotify === undefined && !resolving.has(song.mbid)) lookUp(song);
         if (songs.some(s => resolving.has(s.mbid))) {
             likedStatus.textContent = 'Still finding your songs on Spotify: try again in a moment.';
             return;
         }
-        const links = songs.flatMap(s => (s.spotify ? [`https://open.spotify.com/track/${s.spotify}`] : []));
-        if (!links.length) {
+        const found = songs.filter(s => s.spotify);
+        if (!found.length) {
             likedStatus.textContent = 'No Spotify links for these songs.';
             return;
         }
-        copyText(links.join('\n'), spotifyButton);
-        const skipped = songs.length - links.length;
-        likedStatus.textContent = `Copied ${String(links.length)} Spotify links${skipped ? ` (${String(skipped)} not found on Spotify)` : ''}. In the Spotify desktop app, open a playlist and press Ctrl+V.`;
+        const target = targetOf(songs);
+        const links = found.map(s => `https://open.spotify.com/track/${s.spotify ?? ''}`);
+        void writeClipboard(links.join('\n')).then(copied => {
+            if (!copied) {
+                likedStatus.textContent = 'Copy failed: nothing was changed.';
+                return;
+            }
+            const missing = songs.length - found.length;
+            const rest = missing ? ` ${String(missing)} not found on Spotify stayed in Liked.` : '';
+            const tracks = found.map(s => ({
+                title: s.title,
+                artist: s.artist,
+                album: s.release,
+                spotify: s.spotify ?? ''
+            }));
+            if (!target || !library.add(target, tracks)) {
+                likedStatus.textContent = `Copied ${String(found.length)} Spotify links.${missing ? ` ${String(missing)} not found on Spotify.` : ''}`;
+                return;
+            }
+            prefs.liked = prefs.liked.filter(l => !found.includes(l));
+            savePrefs(prefs);
+            renderLiked();
+            renderSide();
+            likedStatus.textContent = `Copied ${String(found.length)} links and added them to “${target}”. Paste them in Spotify with Ctrl+V.${rest}`;
+        });
     });
     req('#sf-copy', view).addEventListener('click', event => {
         copyText(
@@ -1100,7 +1085,6 @@ export function initSongFinder(view: HTMLElement): void {
         renderSide();
     });
 
-    fillYears();
     fillSources();
     renderSide();
     emptyPanel();

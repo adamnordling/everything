@@ -12,7 +12,6 @@
             <button type="button" role="tab" aria-selected="false" data-section="music">Playlists</button>
             <button type="button" role="tab" aria-selected="false" data-section="new">New</button>
             <button type="button" role="tab" aria-selected="false" data-section="liked">Liked</button>
-            <button type="button" role="tab" aria-selected="false" data-section="stats">Stats</button>
         </div>
     </div>
 
@@ -43,10 +42,6 @@
             <option value="all">All liked</option>
         </select>
     </div>
-    <div class="sf-filters" data-pane="stats" hidden>
-        <select id="sf-year" class="select-studio" aria-label="Year"></select>
-    </div>
-
     <div class="sf-split">
         <div class="sf-main">
             <section data-pane="you">
@@ -78,34 +73,6 @@
                     Ctrl+V.
                 </p>
                 <div class="sf-grid" id="sf-liked"></div>
-            </section>
-
-            <section data-pane="stats" hidden>
-                <div id="sf-stats"></div>
-                <details class="sf-history">
-                    <summary>Import your Spotify history</summary>
-                    <ol class="sf-guide">
-                        <li>
-                            Open
-                            <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener"
-                                >Spotify’s privacy page</a
-                            >
-                            and go to “Download your data”.
-                        </li>
-                        <li>
-                            Tick “Account data” (a few days, the past year) or “Extended streaming history” (up to 30
-                            days, everything).
-                        </li>
-                        <li>Unzip the file Spotify emails you.</li>
-                        <li>Drop all the files with “StreamingHistory” or “Streaming_History” in their names here.</li>
-                    </ol>
-                    <div class="sf-drop" id="sf-history-drop">
-                        <button type="button" class="btn-action-primary" id="sf-history-pick">Choose files</button>
-                        <input type="file" id="sf-history-file" accept=".json" multiple hidden />
-                        <span>or drop them here. They are read in your browser and not uploaded.</span>
-                    </div>
-                    <p class="sf-status" id="sf-history-status" role="status"></p>
-                </details>
             </section>
 
             <section data-pane="music" hidden>

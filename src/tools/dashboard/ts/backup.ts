@@ -86,8 +86,8 @@ const GROUPS: BackupGroup[] = [
     },
     {
         label: toolName('song-finder'),
-        desc: 'Playlists, liked songs, filters and listening stats',
-        keys: ['everything:song-finder:v1', 'everything:song-finder:playlists:v1', 'everything:song-finder:stats:v1']
+        desc: 'Playlists, liked songs and filters',
+        keys: ['everything:song-finder:v1', 'everything:song-finder:playlists:v1']
     },
     { label: toolName('app-optimization'), desc: 'PC and program choices', keys: ['everything:app-optimization:v1'] },
     { label: toolName('tv-optimization'), desc: 'TV choices', keys: ['everything:tv-optimization:v1'] },
