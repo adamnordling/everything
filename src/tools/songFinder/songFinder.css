@@ -109,6 +109,60 @@
         font-size: 0.9rem;
     }
 
+    /* Double click and double tap like a song: neither should select text or zoom */
+    .sf-card,
+    .sf-big,
+    .sf-tracks li {
+        -webkit-user-select: none;
+        user-select: none;
+        touch-action: manipulation;
+    }
+
+    .sf-tracks li {
+        position: relative;
+    }
+
+    .sf-burst {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        color: #ffffff;
+        font-size: 3rem;
+        filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.6));
+        pointer-events: none;
+        animation: sf-burst 0.8s ease-out forwards;
+    }
+
+    .sf-big .sf-burst {
+        font-size: 6rem;
+    }
+
+    .sf-tracks .sf-burst {
+        font-size: 1.6rem;
+    }
+
+    @keyframes sf-burst {
+        0% {
+            opacity: 0;
+            transform: scale(0.3);
+        }
+        30% {
+            opacity: 1;
+            transform: scale(1.15);
+        }
+        50%,
+        75% {
+            opacity: 1;
+            transform: scale(1);
+        }
+        100% {
+            opacity: 0;
+            transform: scale(1);
+        }
+    }
+
     .sf-card strong,
     .sf-card small {
         overflow: hidden;

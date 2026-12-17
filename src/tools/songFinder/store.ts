@@ -1,6 +1,7 @@
 /** What Song Finder remembers: your songs, the ones you liked, and your choices. */
 
-import { readRecord, removeKey, writeJson, writeText } from '../../core/storage';
+import { readRecord, writeJson } from '../../core/storage';
+import { openCache } from '../../core/timedCache';
 import { type Candidate, type Recommendation, type Style, NICHE, STYLES } from './api';
 
 export const STORAGE_KEY = 'everything:song-finder:v1';
@@ -87,17 +88,18 @@ export function loadPrefs(saved: Record<string, unknown> = readRecord(STORAGE_KE
 
 export const savePrefs = (prefs: Prefs): boolean => writeJson(STORAGE_KEY, prefs);
 
-const FOUND_KEY = 'everything:song-finder:cache:for-you:v1';
+const FOUND_CACHE = 'everything:song-finder:for-you:v1';
+const FOUND_URL = '/song-finder/for-you';
 const FOUND_FRESH_MS = 24 * 60 * 60 * 1000;
-/** localStorage is shared with every other tool, and holds only about 5 MB. */
-const FOUND_MAX_CHARS = 2_000_000;
 
-/** What For you last read, so that the next visit need not ask for it all again. */
+/** What For you has read, so that the next visit need not ask for it all again. */
 export interface Found {
-    /** The source and how many of its songs were picked. */
-    source: string;
-    /** The songs picked to go by. */
-    seeds: Candidate[];
+    /** When the oldest of it was read. */
+    at: number;
+    /** The songs picked to go by, by source and how many. */
+    samples: Array<[string, Candidate[]]>;
+    /** Each song's match by artist and title; null when it has none. */
+    matches: Array<[string, Candidate | null]>;
     /** Similar songs, by style and song. */
     recs: Array<[string, Recommendation[]]>;
     stoodIn: Array<[string, 'all' | 'artists']>;
@@ -109,37 +111,36 @@ const isRecommendation = (v: unknown): v is Recommendation => {
     return typeof r.score === 'number' && typeof r.art === 'string';
 };
 
+/** The [key, value] pairs of a saved list whose value can be read; anything else is dropped. */
+function pairs<T>(list: unknown, read: (value: unknown) => T | undefined): Array<[string, T]> {
+    if (!Array.isArray(list)) return [];
+    return (list as unknown[]).flatMap(entry => {
+        const [key, value] = Array.isArray(entry) ? (entry as unknown[]) : [];
+        const found = read(value);
+        return typeof key === 'string' && found !== undefined ? [[key, found] as [string, T]] : [];
+    });
+}
+
 /** Null when nothing was saved, or it is more than a day old. */
-export function readFound(): Found | null {
-    const { at, source, seeds, recs, stoodIn } = readRecord(FOUND_KEY);
-    if (typeof at !== 'number' || Date.now() - at > FOUND_FRESH_MS || typeof source !== 'string') return null;
-    if (!Array.isArray(seeds) || !Array.isArray(recs) || !Array.isArray(stoodIn)) return null;
+export async function readFound(): Promise<Found | null> {
+    const answer = await (await openCache(FOUND_CACHE))?.match(FOUND_URL);
+    const saved = (await answer?.json().catch(() => null)) as Record<string, unknown> | null | undefined;
+    const at = saved?.['at'];
+    if (!saved || typeof at !== 'number' || Date.now() - at > FOUND_FRESH_MS) return null;
     return {
-        source,
-        seeds: seeds.filter(isCandidate),
-        recs: (recs as unknown[]).flatMap(entry => {
-            const [key, list] = Array.isArray(entry) ? (entry as unknown[]) : [];
-            return typeof key === 'string' && Array.isArray(list)
-                ? [[key, list.filter(isRecommendation)] as [string, Recommendation[]]]
-                : [];
-        }),
-        stoodIn: (stoodIn as unknown[]).flatMap(entry => {
-            const [key, kind] = Array.isArray(entry) ? (entry as unknown[]) : [];
-            return typeof key === 'string' && (kind === 'all' || kind === 'artists')
-                ? [[key, kind] as [string, 'all' | 'artists']]
-                : [];
-        })
+        at,
+        samples: pairs(saved['samples'], v => (Array.isArray(v) ? v.filter(isCandidate) : undefined)),
+        matches: pairs(saved['matches'], v => (v === null || isCandidate(v) ? v : undefined)),
+        recs: pairs(saved['recs'], v => (Array.isArray(v) ? v.filter(isRecommendation) : undefined)),
+        stoodIn: pairs(saved['stoodIn'], v => (v === 'all' || v === 'artists' ? v : undefined))
     };
 }
 
-/** Too much to keep is read again on the next visit. */
-export function saveFound(found: Found): void {
-    const text = JSON.stringify({ ...found, at: Date.now() });
-    if (text.length > FOUND_MAX_CHARS) removeKey(FOUND_KEY);
-    else writeText(FOUND_KEY, text);
+/** Cache Storage, since a few hundred songs are too much for localStorage. */
+export async function saveFound(found: Found): Promise<void> {
+    const cache = await openCache(FOUND_CACHE);
+    // Without room it is read again on the next visit
+    await cache?.put(FOUND_URL, new Response(JSON.stringify(found))).catch(() => undefined);
 }
-export const forgetFound = (): void => {
-    removeKey(FOUND_KEY);
-};
 
 export const chosen = (seed: Seed): Candidate => seed.choices[seed.picked] as Candidate;

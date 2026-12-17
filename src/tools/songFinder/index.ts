@@ -23,7 +23,7 @@ import { merge, readPlaylists, sample, writePlaylists } from './playlists';
 import { type Pick, type Ranked, rank } from './rank';
 import { MAX_ARTISTS, newReleases, releaseTracks, type Release } from './releases';
 import { readStats, type Stats } from './stats';
-import { chosen, forgetFound, loadPrefs, readFound, saveFound, savePrefs, type Liked } from './store';
+import { chosen, loadPrefs, readFound, saveFound, savePrefs, type Liked } from './store';
 import './songFinder.css';
 import template from './songFinderView.html?raw';
 
@@ -156,12 +156,27 @@ export function initSongFinder(view: HTMLElement): void {
     const sampled = new Map<string, Candidate[]>();
     /** Songs asked for "more like this", until another source is chosen. */
     let steer: Candidate[] = [];
-    const saved = readFound();
-    if (saved) {
-        if (saved.seeds.length) sampled.set(saved.source, saved.seeds);
-        for (const [key, recs] of saved.recs) cache.set(key, recs);
-        for (const [key, kind] of saved.stoodIn) stoodIn.set(key, kind);
-    }
+    /** Each song's match, by artist and title. */
+    const matches = new Map<string, Candidate | null>();
+    /** When the oldest of what is kept was read: it all expires together. */
+    let readAt = Date.now();
+    const restored = readFound().then(found => {
+        if (!found) return;
+        readAt = found.at;
+        for (const [key, songs] of found.samples) if (songs.length) sampled.set(key, songs);
+        for (const [key, match] of found.matches) matches.set(key, match);
+        for (const [key, recs] of found.recs) cache.set(key, recs);
+        for (const [key, kind] of found.stoodIn) stoodIn.set(key, kind);
+    }, () => undefined);
+    const keep = (): void => {
+        void saveFound({
+            at: readAt,
+            samples: [...sampled],
+            matches: [...matches],
+            recs: [...cache],
+            stoodIn: [...stoodIn]
+        });
+    };
     let ranked: Ranked[] = [];
     let genre = '';
     let genreList: Recommendation[] = [];
@@ -275,6 +290,7 @@ export function initSongFinder(view: HTMLElement): void {
             button.setAttribute('aria-pressed', String(on));
         };
         sync();
+        button.addEventListener('sf-sync', sync);
         button.addEventListener('click', () => {
             like(song);
             sync();
@@ -291,6 +307,28 @@ export function initSongFinder(view: HTMLElement): void {
             card.classList.toggle('is-liked', liked.has(card.dataset['key'] ?? ''));
             card.classList.toggle('is-picked', card.dataset['key'] === openKey);
         }
+    }
+
+    /** As on Instagram: a double click likes and never unlikes. */
+    function likesOnDoubleClick(target: HTMLElement, heartOn: Element | null, song: () => Song): void {
+        target.addEventListener('dblclick', event => {
+            const pressed = event.target instanceof Element ? event.target.closest('button') : null;
+            // A double click on a button inside is meant for that button
+            if (pressed && pressed !== target) return;
+            const liked = song();
+            if (!likedSong(liked)) {
+                like(liked);
+                markCards();
+                for (const part of panel.querySelectorAll('.sf-like, .sf-today'))
+                    part.dispatchEvent(new Event('sf-sync'));
+            }
+            const heart = el('span', 'sf-burst', '♥');
+            heart.setAttribute('aria-hidden', 'true');
+            heartOn?.append(heart);
+            setTimeout(() => {
+                heart.remove();
+            }, 800);
+        });
     }
 
     // ---- the panel --------------------------------------------------------------------------
@@ -336,11 +374,12 @@ export function initSongFinder(view: HTMLElement): void {
         ranked.slice(ranked.findIndex(r => r.mbid === id) + 1).find(r => !likedSong(r));
 
     function showSong(song: Song): void {
-        const today = el('p', 'sf-help');
+        const today = el('p', 'sf-help sf-today');
         const count = (): void => {
             today.textContent = `${String(prefs.liked.filter(l => isToday(l.at)).length)} liked today`;
         };
         count();
+        today.addEventListener('sf-sync', count);
         const choose = el('div', 'sf-actions');
         choose.append(
             playButton(song),
@@ -373,8 +412,10 @@ export function initSongFinder(view: HTMLElement): void {
             });
             choose.append(no, similar);
         }
+        const cover = coverOf(song.art, song.title, 'sf-cover sf-big');
+        likesOnDoubleClick(cover, cover, () => song);
         openPanel(song.mbid, song.title, [
-            coverOf(song.art, song.title, 'sf-cover sf-big'),
+            cover,
             el('h3', undefined, song.title),
             el('p', undefined, [song.artist, song.release].filter(Boolean).join(' · ')),
             el('p', 'sf-help', song.because ?? ''),
@@ -419,6 +460,7 @@ export function initSongFinder(view: HTMLElement): void {
                         playButton(song),
                         likeButton(song, () => undefined)
                     );
+                    likesOnDoubleClick(item, item, () => song);
                     return item;
                 })
             );
@@ -434,6 +476,15 @@ export function initSongFinder(view: HTMLElement): void {
             if (openKey !== card.dataset['key']) show();
         });
         return card;
+    }
+
+    /** A song's cover in a grid: a click shows it, a double click likes it. */
+    function songCard(song: Candidate & { art: string }, asLiked: () => Song): HTMLButtonElement {
+        const card = tile(song.title, song.artist, song.art, song.mbid);
+        likesOnDoubleClick(card, card.querySelector('.sf-cover'), asLiked);
+        return opens(card, () => {
+            showSong(asLiked());
+        });
     }
 
     // ---- for you ----------------------------------------------------------------------------
@@ -475,7 +526,12 @@ export function initSongFinder(view: HTMLElement): void {
             if (key !== sampleKey()) return;
             say(`Reading your songs… ${String(done)} of ${String(picked.length)}`);
             try {
-                const match = await matchSong(track);
+                const id = `${track.artist}\n${track.title}`;
+                let match = matches.get(id);
+                if (match === undefined) {
+                    match = await matchSong(track);
+                    matches.set(id, match);
+                }
                 if (match) found.set(match.mbid, match);
             } catch {
                 failed++;
@@ -526,11 +582,7 @@ export function initSongFinder(view: HTMLElement): void {
             return;
         }
         grid.replaceChildren(
-            ...ranked.slice(start, start + shown).map(r =>
-                opens(tile(r.title, r.artist, r.art, r.mbid), () => {
-                    showSong(asSong(r));
-                })
-            )
+            ...ranked.slice(start, start + shown).map(r => songCard(r, () => asSong(r)))
         );
         markCards();
         preloadCovers(ranked.slice(start + shown, start + shown + PAGE));
@@ -595,7 +647,6 @@ export function initSongFinder(view: HTMLElement): void {
         refresh.hidden = true;
         let failed = 0;
         let done = 0;
-        let fetched = false;
         await pool(wanted, 3, async song => {
             if (source !== sampleKey() || style !== prefs.style) return;
             say(`Reading what listeners play next… ${String(done)} of ${String(wanted.length)}`);
@@ -612,7 +663,6 @@ export function initSongFinder(view: HTMLElement): void {
                         if (recs.length) stoodIn.set(key, 'artists');
                     }
                     cache.set(key, recs);
-                    fetched = true;
                 } catch {
                     failed++;
                 }
@@ -621,15 +671,7 @@ export function initSongFinder(view: HTMLElement): void {
         });
         const next = wanted.map(seed => ({ seed, recs: cache.get(`${style}:${seed.mbid}`) ?? [] }));
         // What did load is kept, so that only the rest is asked for next time
-        if (fetched) {
-            const keys = wanted.map(seed => `${style}:${seed.mbid}`).filter(key => cache.has(key));
-            saveFound({
-                source,
-                seeds: sampled.get(source) ?? [],
-                recs: keys.map(key => [key, cache.get(key) ?? []]),
-                stoodIn: [...stoodIn].filter(([key]) => keys.includes(key))
-            });
-        }
+        keep();
         // Lesser-known filtering needs play counts for the strongest candidates only
         nicheDown = false;
         if ((NICHE[prefs.niche]?.exponent ?? 0) > 0) {
@@ -773,11 +815,7 @@ export function initSongFinder(view: HTMLElement): void {
         const songs = listed();
         likedGrid.replaceChildren(
             ...(songs.length
-                ? songs.map(song =>
-                      opens(tile(song.title, song.artist, song.art, song.mbid), () => {
-                          showSong(song);
-                      })
-                  )
+                ? songs.map(song => songCard(song, () => song))
                 : [el('p', 'sf-help', when.value === 'today' ? 'Nothing liked today yet.' : 'Nothing liked here yet.')])
         );
         markCards();
@@ -938,7 +976,7 @@ export function initSongFinder(view: HTMLElement): void {
         },
         changed: () => {
             sampled.clear();
-            forgetFound();
+            keep();
             workedOut = '';
             fillSources();
             renderSide();
@@ -1067,5 +1105,5 @@ export function initSongFinder(view: HTMLElement): void {
     renderSide();
     emptyPanel();
     if (genre) void discover(genre);
-    else void findAll();
+    else void restored.then(findAll);
 }
