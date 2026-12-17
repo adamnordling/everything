@@ -34,6 +34,8 @@ const SEEDS = 25;
 interface Song extends Candidate {
     art: string;
     because?: string;
+    /** The playlist it was found for. */
+    from?: string;
 }
 
 const songKey = (c: Candidate): string => `${leadArtist(c.artist)}|${normalise(c.title)}`;
@@ -131,6 +133,8 @@ export function initSongFinder(view: HTMLElement): void {
     const likedStatus = req('#sf-liked-status', view);
     const split = req('.sf-split', view);
     const panel = req('.sf-detail', view);
+    const sideSearch = req<HTMLInputElement>('#sf-side-search', view);
+    const sideList = req('#sf-side-list', view);
     const more = req<HTMLButtonElement>('#sf-more', view);
     const refresh = req<HTMLButtonElement>('#sf-refresh', view);
     const unhide = req<HTMLButtonElement>('#sf-unhide', view);
@@ -238,7 +242,7 @@ export function initSongFinder(view: HTMLElement): void {
                 release: song.release,
                 art: song.art,
                 at: Date.now(),
-                ...(tab === 'you' && playlist() ? { from: playlist()?.name ?? '' } : {}),
+                ...(song.from ? { from: song.from } : {}),
                 ...(song.spotify ? { spotify: song.spotify } : {})
             };
             prefs.liked.push(liked);
@@ -252,6 +256,7 @@ export function initSongFinder(view: HTMLElement): void {
                 .catch(() => undefined)
                 .finally(() => resolving.delete(liked.mbid));
         }
+        renderSide();
         if (!savePrefs(prefs)) say('This browser could not save it, so it lasts only until you leave.');
     }
 
@@ -284,26 +289,29 @@ export function initSongFinder(view: HTMLElement): void {
 
     // ---- the panel --------------------------------------------------------------------------
 
-    function closePanel(): void {
-        if (!openKey) return;
+    /** The panel is always there; this is how it looks before a song is chosen. */
+    function emptyPanel(): void {
         openKey = '';
         audio.pause();
         split.classList.remove('is-open');
-        panel.inert = true;
+        const body = el('div', 'sf-detail-body');
+        body.append(el('div', 'sf-cover sf-big'), el('h3', undefined, 'No song'));
+        panel.replaceChildren(body);
+        panel.setAttribute('aria-label', 'No song');
         markCards();
     }
 
     function openPanel(key: string, label: string, nodes: HTMLElement[]): void {
         openKey = key;
+        // Only shown on phones, where the panel covers the page
         const close = el('button', 'sf-close', '×');
         close.type = 'button';
         close.setAttribute('aria-label', 'Close');
-        close.addEventListener('click', closePanel);
+        close.addEventListener('click', emptyPanel);
         const body = el('div', 'sf-detail-body');
         body.append(close, ...nodes);
         panel.replaceChildren(body);
         panel.setAttribute('aria-label', label);
-        panel.inert = false;
         split.classList.add('is-open');
         markCards();
         syncPlay();
@@ -311,6 +319,7 @@ export function initSongFinder(view: HTMLElement): void {
 
     const asSong = (r: Ranked): Song => ({
         ...r,
+        ...(playlist() ? { from: playlist()?.name ?? '' } : {}),
         because:
             r.hits === 0
                 ? `Random ${genre} pick`
@@ -344,16 +353,15 @@ export function initSongFinder(view: HTMLElement): void {
                 const next = after(song.mbid);
                 prefs.hidden = [...new Set([...prefs.hidden, song.mbid])].slice(-1000);
                 savePrefs(prefs);
-                closePanel();
                 renderResults();
                 if (next) showSong(asSong(next));
+                else emptyPanel();
             });
             const similar = el('button', 'btn-text-link', 'More like this');
             similar.type = 'button';
             similar.addEventListener('click', () => {
                 // Liking it is what makes For you go by it
                 if (!likedSong(song)) like(song);
-                closePanel();
                 if (genre) applySource('all');
                 steer.push(song);
                 void findAll();
@@ -415,11 +423,10 @@ export function initSongFinder(view: HTMLElement): void {
         }
     }
 
-    /** A cover opens its panel, and a second tap shuts it. */
+    /** A cover shows its song or release in the panel. */
     function opens(card: HTMLButtonElement, show: () => void): HTMLButtonElement {
         card.addEventListener('click', () => {
-            if (openKey === card.dataset['key']) closePanel();
-            else show();
+            if (openKey !== card.dataset['key']) show();
         });
         return card;
     }
@@ -630,7 +637,6 @@ export function initSongFinder(view: HTMLElement): void {
         genre = tag;
         shown = PAGE;
         start = 0;
-        closePanel();
         say(`Finding ${tag} songs…`);
         let found: Recommendation[] = [];
         let text = '';
@@ -830,19 +836,53 @@ export function initSongFinder(view: HTMLElement): void {
         genre = prefs.source.startsWith('genre:') ? prefs.source.slice(6) : '';
     }
 
+    /** The playlists beside every tab: the chosen one is what For you goes by. */
+    function renderSide(): void {
+        const wanted = sideSearch.value.trim().toLowerCase();
+        const rows = [
+            { source: 'all', name: 'All my music', about: '' },
+            { source: 'liked', name: 'My liked songs', about: `${String(prefs.liked.length)} songs` },
+            ...library.playlists().map(p => ({
+                source: `pl:${p.id}`,
+                name: p.name,
+                about: `${String(p.tracks.length)} songs`
+            }))
+        ].filter(row => row.name.toLowerCase().includes(wanted));
+        sideList.replaceChildren(
+            ...rows.map(row => {
+                const button = el('button', 'sf-playlist');
+                button.type = 'button';
+                button.setAttribute('aria-pressed', String(row.source === prefs.source));
+                button.append(el('strong', undefined, row.name), el('span', undefined, row.about));
+                button.addEventListener('click', () => {
+                    showTab('you');
+                    applySource(row.source);
+                });
+                const item = el('li');
+                item.append(button);
+                return item;
+            })
+        );
+    }
+    sideSearch.addEventListener('input', renderSide);
+
     function applySource(source: string): void {
         prefs.source = source;
         savePrefs(prefs);
         steer = [];
         fillSources();
-        closePanel();
         say('');
         grid.replaceChildren();
+        renderSide();
         if (genre) void discover(genre);
         else void findAll();
     }
 
     const library = initLibrary(view, {
+        sorted: () => {
+            renderSide();
+            fillSources();
+        },
         open: id => {
             showTab('you');
             applySource(`pl:${id}`);
@@ -851,6 +891,7 @@ export function initSongFinder(view: HTMLElement): void {
             sampled.clear();
             workedOut = '';
             fillSources();
+            renderSide();
         }
     });
 
@@ -861,7 +902,6 @@ export function initSongFinder(view: HTMLElement): void {
     });
 
     function showTab(next: string): void {
-        closePanel();
         tab = next;
         for (const button of tabs) {
             const active = button.dataset['section'] === next;
@@ -900,7 +940,6 @@ export function initSongFinder(view: HTMLElement): void {
             prefs.perArtist = Number(perArtist.value);
             prefs.discovery = discovery.value === 'new';
             savePrefs(prefs);
-            closePanel();
             shown = PAGE;
             start = 0;
             if (genre && box === nicheBox) void discover(genre);
@@ -915,7 +954,6 @@ export function initSongFinder(view: HTMLElement): void {
     });
     // The next songs in the ranking, round to the top again after the last. Nothing is hidden
     refresh.addEventListener('click', () => {
-        closePanel();
         if (genre) {
             void discover(genre);
             return;
@@ -937,10 +975,7 @@ export function initSongFinder(view: HTMLElement): void {
         syncUnhide();
     });
 
-    when.addEventListener('change', () => {
-        closePanel();
-        renderLiked();
-    });
+    when.addEventListener('change', renderLiked);
     year.addEventListener('change', renderStats);
 
     const spotifyButton = req<HTMLButtonElement>('#sf-spotify', view);
@@ -975,25 +1010,16 @@ export function initSongFinder(view: HTMLElement): void {
     req('#sf-empty', view).addEventListener('click', () => {
         const songs = new Set(listed());
         if (!songs.size || !window.confirm(`Remove ${String(songs.size)} liked songs from this list?`)) return;
-        closePanel();
         prefs.liked = prefs.liked.filter(l => !songs.has(l));
         savePrefs(prefs);
         renderLiked();
-    });
-
-    split.addEventListener('keydown', event => {
-        if (event.key === 'Escape') closePanel();
-    });
-    // Anywhere but a cover or the panel shuts it. The path is read, as a clicked button may be gone by now
-    document.addEventListener('click', event => {
-        const inside = event
-            .composedPath()
-            .some(node => node instanceof HTMLElement && node.matches('.sf-card, .sf-detail'));
-        if (!inside) closePanel();
+        renderSide();
     });
 
     fillYears();
     fillSources();
+    renderSide();
+    emptyPanel();
     if (genre) void discover(genre);
     else void findAll();
 }

@@ -6,12 +6,13 @@ import { merge, ordered, readPlaylists, writePlaylists, type Order } from './pla
 const MAX_FILE_BYTES = 30 * 1024 * 1024;
 
 export interface Library {
+    /** In the order chosen on the Playlists tab. */
     playlists: () => readonly Playlist[];
 }
 
 export function initLibrary(
     view: HTMLElement,
-    hooks: { open: (id: string) => void; changed: () => void }
+    hooks: { open: (id: string) => void; changed: () => void; sorted: () => void }
 ): Library {
     const search = req<HTMLInputElement>('#sf-search', view);
     const sort = req<HTMLSelectElement>('#sf-order', view);
@@ -135,8 +136,11 @@ export function initLibrary(
         void addFiles([...files]);
     });
     search.addEventListener('input', render);
-    sort.addEventListener('change', render);
+    sort.addEventListener('change', () => {
+        render();
+        hooks.sorted();
+    });
 
     render();
-    return { playlists: () => playlists };
+    return { playlists: () => ordered(playlists, sort.value as Order) };
 }

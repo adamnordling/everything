@@ -149,29 +149,76 @@
         gap: 12px;
     }
 
-    .sf-detail {
-        flex: 0 0 auto;
-        width: 0;
-        visibility: hidden;
-    }
-
-    .sf-split.is-open .sf-detail {
-        width: min(380px, 40%);
-        margin-left: 16px;
-        visibility: visible;
-    }
-
-    /* Stays in view while the covers scroll past */
-    .sf-detail-body {
+    /* Stays in view while the covers scroll past: playlists on top, the chosen song under them */
+    .sf-side {
         position: sticky;
         top: 12px;
         display: flex;
+        flex: 0 0 min(340px, 36%);
+        flex-direction: column;
+        align-self: flex-start;
+        gap: 12px;
+        min-width: 0;
+        max-height: calc(100dvh - 24px);
+        margin-left: 16px;
+        padding-left: 16px;
+        border-left: 1px solid var(--line-layout);
+    }
+
+    .sf-picker {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    /* Five rows, then it scrolls */
+    .sf-picker ul {
+        max-height: 215px;
+        margin: 0;
+        padding: 0;
+        overflow-y: auto;
+        list-style: none;
+        border-bottom: 1px solid var(--line-layout);
+    }
+
+    .sf-picker .sf-playlist {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+        width: 100%;
+        height: 43px;
+        padding: 0 8px;
+        border-radius: 6px;
+    }
+
+    .sf-picker strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sf-picker span {
+        flex: none;
+    }
+
+    .sf-picker .sf-playlist[aria-pressed='true'] {
+        background: rgb(var(--shade) / 0.52);
+        box-shadow: inset 2px 0 0 var(--text-primary);
+    }
+
+    .sf-detail {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .sf-detail-body {
+        display: flex;
         flex-direction: column;
         gap: 10px;
-        max-height: calc(100dvh - 24px);
-        padding-left: 16px;
-        overflow-y: auto;
-        border-left: 1px solid var(--line-layout);
         font-size: 0.84rem;
     }
 
@@ -185,11 +232,12 @@
     }
 
     .sf-big {
-        max-width: 300px;
+        max-width: 230px;
         font-size: 4rem;
     }
 
     .sf-close {
+        display: none;
         align-self: flex-end;
         padding: 0 4px;
         background: none;
@@ -466,7 +514,25 @@
             gap: 14px 8px;
         }
 
-        /* The panel comes up from the bottom instead */
+        /* One column: playlists above the page, and the song comes up from the bottom */
+        .sf-split {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .sf-side {
+            position: static;
+            display: contents;
+        }
+
+        .sf-picker {
+            order: -1;
+        }
+
+        .sf-picker ul {
+            max-height: 129px;
+        }
+
         .sf-detail {
             position: fixed;
             right: 0;
@@ -474,22 +540,21 @@
             left: 0;
             z-index: 200;
             display: none;
-        }
-
-        .sf-split.is-open .sf-detail {
-            display: block;
-            width: auto;
-            margin: 0;
+            max-height: 75dvh;
             background: var(--bg-pop);
             border-top: 1px solid var(--border-bold);
         }
 
+        .sf-split.is-open .sf-detail {
+            display: block;
+        }
+
         .sf-detail-body {
-            position: static;
-            box-sizing: border-box;
-            max-height: 75dvh;
             padding: 8px 16px 20px;
-            border-left: 0;
+        }
+
+        .sf-close {
+            display: block;
         }
 
         .sf-big {
