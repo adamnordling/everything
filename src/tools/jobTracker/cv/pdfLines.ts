@@ -54,21 +54,25 @@ export async function readPdfLines(file: File): Promise<string> {
     const pdfjs = await import('pdfjs-dist');
     pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
     const task = pdfjs.getDocument({ data: await file.arrayBuffer() });
-    const doc = await task.promise;
-    const out: string[] = [];
+    // A damaged or locked file throws, and its worker has to be stopped then too
+    try {
+        const doc = await task.promise;
+        const out: string[] = [];
 
-    for (let n = 1; n <= doc.numPages; n++) {
-        const { items } = await (await doc.getPage(n)).getTextContent();
-        const parts: Part[] = [];
-        for (const item of items) {
-            if (!('str' in item) || !item.str.trim()) continue;
-            const x = item.transform[4] as number;
-            // PDF coordinates start at the bottom of the page
-            parts.push({ x, y: -(item.transform[5] as number), width: item.width, str: item.str });
+        for (let n = 1; n <= doc.numPages; n++) {
+            const { items } = await (await doc.getPage(n)).getTextContent();
+            const parts: Part[] = [];
+            for (const item of items) {
+                if (!('str' in item) || !item.str.trim()) continue;
+                const x = item.transform[4] as number;
+                // PDF coordinates start at the bottom of the page
+                parts.push({ x, y: -(item.transform[5] as number), width: item.width, str: item.str });
+            }
+            out.push(...toLines(parts, 10));
         }
-        out.push(...toLines(parts, 10));
-    }
 
-    await task.destroy();
-    return out.join('\n');
+        return out.join('\n');
+    } finally {
+        await task.destroy();
+    }
 }

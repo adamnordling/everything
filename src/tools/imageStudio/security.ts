@@ -8,7 +8,7 @@ const ALLOWED_EXTS = new Set(['png', 'jpg', 'jpeg', 'webp', 'avif', 'jxl', 'svg'
 
 /** Said whenever a file turns out not to be a picture this tool can read. */
 export const unsupportedMessage = (name: string): string =>
-    `"${name}" is not a supported image. Use PNG, JPG, WebP, AVIF, JPEG XL, SVG, GIF, BMP or ICO.`;
+    `"${name}" is not a supported image. Use PNG, JPG, WebP, AVIF, JPEG XL, SVG, BMP or ICO.`;
 
 export function sanitizeFilename(rawName: string): string {
     let cleaned = rawName.split('/').pop() ?? rawName;

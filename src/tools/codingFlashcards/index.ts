@@ -451,7 +451,15 @@ export function initCodingFlashcards(stage: HTMLElement): void {
     // Keyboard shortcuts when Flashcards view is active
     window.addEventListener('keydown', (e: KeyboardEvent) => {
         if (stage.style.display === 'none') return;
-        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+        if (
+            e.target instanceof HTMLInputElement ||
+            e.target instanceof HTMLTextAreaElement ||
+            e.target instanceof HTMLSelectElement
+        ) {
+            return;
+        }
+        // Alt+Left is the browser's Back
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (state.layoutMode !== 'drill') return;
 
         if (isSpaceOnButton(e)) return;
