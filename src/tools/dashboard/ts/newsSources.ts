@@ -62,7 +62,7 @@ function htmlToText(html: string): string {
     doc.querySelectorAll('a[href]').forEach(link => {
         const href = link.getAttribute('href') ?? '';
         if (!/^https?:\/\//i.test(href)) return;
-        const label = link.textContent?.trim() ?? '';
+        const label = link.textContent.trim();
         link.textContent = !label || /^https?:\/\//i.test(label) ? href : `${label} (${href})`;
     });
     doc.querySelectorAll('p, pre, br, li, blockquote').forEach(node => {

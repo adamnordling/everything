@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { listingTime, readProgrammes, select } from './guide';
+import { listingTime, readProgrammes, select, type Programme } from './guide';
 
 // December, so Stockholm is one hour ahead of UTC
 const at = (iso: string): number => Date.parse(iso);
-const show = (title: string, start: string, end: string, category = 'Serier') => ({
+const show = (title: string, start: string, end: string, category = 'Serier'): Programme => ({
     title,
     description: '',
     category,
@@ -23,7 +23,7 @@ describe('select', () => {
         show('Long film', '2026-12-16T18:00:00Z', '2026-12-16T20:00:00Z', 'Filmer'),
         show('Late', '2026-12-16T23:30:00Z', '2026-12-17T00:00:00Z')
     ];
-    const titles = (fromHour: number | null, kind: '' | 'Filmer' = '') =>
+    const titles = (fromHour: number | null, kind: '' | 'Filmer' = ''): string[] =>
         select(list, { day: '2026-12-16', kind, fromHour }, at('2026-12-16T19:30:00Z')).map(p => p.title);
 
     it('shows what is on now and later', () => {

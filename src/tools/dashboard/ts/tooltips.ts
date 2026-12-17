@@ -27,7 +27,7 @@ export function initTooltips(root: HTMLElement): void {
         // Moved off `title` so the browser's own tooltip does not appear as well; scripts may set it again
         if (node.title) {
             // An icon button may have no other name than its title
-            if (!node.textContent?.trim() && !node.hasAttribute('aria-label')) {
+            if (!node.textContent.trim() && !node.hasAttribute('aria-label')) {
                 node.setAttribute('aria-label', node.title);
             }
             node.dataset['tip'] = node.title;

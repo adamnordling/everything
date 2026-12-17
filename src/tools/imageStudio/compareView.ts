@@ -9,6 +9,7 @@ export interface CompareView {
 }
 
 export function initCompareView(card: HTMLElement, sourceWidth: () => number): CompareView {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- lets callers name the element type
     const find = <T extends Element = HTMLElement>(selector: string): T => {
         const el = card.querySelector<T>(selector);
         if (!el) throw new Error(`Compare preview is missing ${selector}`);

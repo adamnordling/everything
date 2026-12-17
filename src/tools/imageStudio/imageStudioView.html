@@ -10,13 +10,7 @@
     </div>
 
     <div id="ip-root" class="ip-root">
-        <input
-            type="file"
-            id="ip-file-input"
-            class="visually-hidden"
-            multiple
-            accept="image/*,.svg,.ico,.jxl"
-        />
+        <input type="file" id="ip-file-input" class="visually-hidden" multiple accept="image/*,.svg,.ico,.jxl" />
         <div class="drop-zone" id="ip-dropzone" tabindex="0" role="button" aria-label="Choose files to convert">
             <strong
                 ><span class="on-pointer">Drop images here, click to browse, or paste with Ctrl+V</span
@@ -34,7 +28,12 @@
                         <strong class="ip-batch-preview-name font-mono" id="ip-name"></strong>
                         <span class="muted-note font-mono" id="ip-progress-text" aria-live="polite"></span>
                     </div>
-                    <button type="button" class="icon-action-btn btn-delete" id="ip-remove-btn" aria-label="Remove file">
+                    <button
+                        type="button"
+                        class="icon-action-btn btn-delete"
+                        id="ip-remove-btn"
+                        aria-label="Remove file"
+                    >
                         &times;
                     </button>
                 </div>
@@ -44,57 +43,55 @@
                 </div>
 
                 <div class="ip-batch-preview ip-preview-card" id="ip-preview">
-                <div class="ip-preview-toolbar">
-                    <div class="ip-file-meta">
-                        <span class="pill-badge" data-ip-stat="orig">--</span>
-                        <span class="ip-arrow font-mono">➔</span>
-                        <span class="pill-badge" data-ip-stat="new"></span>
-                        <span class="pill-badge is-hidden" data-ip-stat="saved"></span>
-                        <span class="muted-note font-mono" data-ip-stat="time"></span>
+                    <div class="ip-preview-toolbar">
+                        <div class="ip-file-meta">
+                            <span class="pill-badge" data-ip-stat="orig">--</span>
+                            <span class="ip-arrow font-mono">➔</span>
+                            <span class="pill-badge" data-ip-stat="new"></span>
+                            <span class="pill-badge is-hidden" data-ip-stat="saved"></span>
+                            <span class="muted-note font-mono" data-ip-stat="time"></span>
+                        </div>
+
+                        <div class="ip-zoom-group">
+                            <button type="button" class="preset-chip-btn active" data-zoom="fit">Fit</button>
+                            <button type="button" class="preset-chip-btn" data-zoom="1">100%</button>
+                            <button type="button" class="preset-chip-btn" data-zoom="2">200%</button>
+                            <button type="button" class="preset-chip-btn" data-zoom="4">400%</button>
+                        </div>
                     </div>
 
-                    <div class="ip-zoom-group">
-                        <button type="button" class="preset-chip-btn active" data-zoom="fit">
-                            Fit
-                        </button>
-                        <button type="button" class="preset-chip-btn" data-zoom="1">100%</button>
-                        <button type="button" class="preset-chip-btn" data-zoom="2">200%</button>
-                        <button type="button" class="preset-chip-btn" data-zoom="4">400%</button>
-                    </div>
-                </div>
-
-                <!-- SPLIT SLIDER STAGE -->
-                <div class="ip-compare-box">
-                    <div class="ip-compare-viewport">
-                        <div class="ip-compare-canvas-wrap">
-                            <img class="ip-compare-img" alt="Original preview" />
-                            <div class="ip-compare-after-wrap">
-                                <img class="ip-compare-img" alt="Converted preview" />
+                    <!-- SPLIT SLIDER STAGE -->
+                    <div class="ip-compare-box">
+                        <div class="ip-compare-viewport">
+                            <div class="ip-compare-canvas-wrap">
+                                <img class="ip-compare-img" alt="Original preview" />
+                                <div class="ip-compare-after-wrap">
+                                    <img class="ip-compare-img" alt="Converted preview" />
+                                </div>
                             </div>
+
+                            <div class="ip-compare-handle">
+                                <div class="ip-handle-line"></div>
+                                <div class="ip-handle-knob">⇄</div>
+                            </div>
+
+                            <span class="ip-corner-tag left font-mono">ORIGINAL</span>
+                            <span class="ip-corner-tag right font-mono">CONVERTED</span>
                         </div>
 
-                        <div class="ip-compare-handle">
-                            <div class="ip-handle-line"></div>
-                            <div class="ip-handle-knob">⇄</div>
-                        </div>
-
-                        <span class="ip-corner-tag left font-mono">ORIGINAL</span>
-                        <span class="ip-corner-tag right font-mono">CONVERTED</span>
+                        <div class="ip-nonimage-preview is-hidden"></div>
                     </div>
 
-                    <div class="ip-nonimage-preview is-hidden"></div>
-                </div>
-
-                <div class="ip-slider-bar">
-                    <input
-                        type="range"
-                        class="volume-slider-custom"
-                        min="0"
-                        max="100"
-                        value="50"
-                        aria-label="Before and after split position"
-                    />
-                </div>
+                    <div class="ip-slider-bar">
+                        <input
+                            type="range"
+                            class="volume-slider-custom"
+                            min="0"
+                            max="100"
+                            value="50"
+                            aria-label="Before and after split position"
+                        />
+                    </div>
                 </div>
 
                 <div class="ip-batch-queue scroll-strip" id="ip-queue"></div>

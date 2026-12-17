@@ -490,7 +490,6 @@ export function initTasks(
     const summaryBar = document.getElementById('routine-summary-bar');
     const refreshRoutineBtn = document.getElementById('routine-refresh-btn');
 
-
     const readHabits = (): RoutineHabit[] =>
         (readList(ROUTINE_KEY) as RoutineHabit[])
             .filter(h => typeof h.title === 'string')

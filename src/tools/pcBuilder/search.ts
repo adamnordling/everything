@@ -35,7 +35,11 @@ const num = (row: Row, i: number): number => Number(row[i]);
 const capacity = (gb: number): string => (gb >= 1000 ? `${String(Math.round(gb / 100) / 10)} TB` : `${String(gb)} GB`);
 
 /** What all parts but graphics cards share; `specs` is shown in the list and on the chosen part. */
-function baseOf(row: Row, specs: (string | false)[], price: number | null = null) {
+function baseOf(
+    row: Row,
+    specs: (string | false)[],
+    price: number | null = null
+): { id: string; name: string; price: number | null; url?: string; short: string; note: string; row: Row } {
     const asin = text(row, 2);
     const short = specs.filter(Boolean).join(', ');
     const estimate = price === null ? 'No price checked for this part.' : 'The price is typical for this model.';

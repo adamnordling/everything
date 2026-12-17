@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { computeStats } from './stats';
 
-const play = (endTime: string, trackName: string, msPlayed: number) => ({
+const play = (endTime: string, trackName: string, msPlayed: number): Record<string, string | number> => ({
     endTime,
     artistName: 'Kent',
     trackName,

@@ -255,7 +255,7 @@ export function createCables(layer: HTMLElement, chips: HTMLElement, info: HTMLE
     }
 
     return {
-        toggle(id) {
+        toggle(id): void {
             const c = cablesFor(build).find(cable => cable.id === id);
             if (!c || !ready(c)) return;
             chosen.set(id, !on(c));
@@ -263,7 +263,7 @@ export function createCables(layer: HTMLElement, chips: HTMLElement, info: HTMLE
             draw();
             changed();
         },
-        setAll(value) {
+        setAll(value): void {
             for (const c of cablesFor(build)) {
                 // Without a SATA drive, that pair of cables is only an example
                 if (!(value && c.extra && c.id.startsWith('sata'))) chosen.set(c.id, value);
@@ -272,12 +272,12 @@ export function createCables(layer: HTMLElement, chips: HTMLElement, info: HTMLE
             draw();
             changed();
         },
-        reset(slot) {
+        reset(slot): void {
             for (const c of cablesFor(build)) {
                 if (!slot || c.needs.includes(slot)) chosen.delete(c.id);
             }
         },
-        sync(next) {
+        sync(next): void {
             build = next;
             draw();
         }

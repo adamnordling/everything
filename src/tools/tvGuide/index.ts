@@ -271,8 +271,7 @@ export function initTvGuide(stage: HTMLElement): void {
         await Promise.all(Array.from({ length: AT_A_TIME }, work));
         loading = false;
         const failed = [...listings.values()].filter(l => l === null).length;
-        status.textContent =
-            failed === cards.size ? 'The listings could not be fetched. Try again in a minute.' : '';
+        status.textContent = failed === cards.size ? 'The listings could not be fetched. Try again in a minute.' : '';
     }
 
     for (const control of [day, kind, sport]) control.addEventListener('change', render);

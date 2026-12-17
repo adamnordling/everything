@@ -258,7 +258,8 @@ export const TOOLS = [
         id: 'image-studio',
         name: 'Image Studio',
         group: 'Files & media',
-        keywords: 'image studio resizer converter compressor resize compress convert photo webp avif png jpg jpeg svg ico',
+        keywords:
+            'image studio resizer converter compressor resize compress convert photo webp avif png jpg jpeg svg ico',
         summary:
             'Resize, compress and convert PNG, JPG, WebP, AVIF, JPEG XL, SVG and ICO images with WebAssembly. Compare before and after, or process a whole batch and download it as a ZIP.',
         feature: 'WebP, AVIF, JPEG XL, MozJPEG, PNG (OxiPNG), ICO and SVG resizing and conversion via WebAssembly',

@@ -331,6 +331,7 @@
             background-color: var(--bg-canvas);
             /* The page's grain under a tint; the drawer sits over content, so it cannot be transparent */
             background-image:
+                /* eslint-disable-next-line css/no-invalid-properties -- the rule misreads var() here */
                 linear-gradient(rgb(var(--shade) / 0.4), rgb(var(--shade) / 0.4)), var(--grain, none);
             border-right: none;
         }

@@ -319,9 +319,7 @@ export function initSportsEsports(view: HTMLElement): void {
         );
         const leagues = req('#spe-leagues', view);
         leagues.hidden = inSport.length < 2;
-        leagues.replaceChildren(
-            ...inSport.map(l => option(l.name, leagueIcon(l.id), l === league, { league: l.id }))
-        );
+        leagues.replaceChildren(...inSport.map(l => option(l.name, leagueIcon(l.id), l === league, { league: l.id })));
         view.querySelectorAll<HTMLElement>('.spe-chips').forEach(reveal);
         return league;
     }
@@ -437,7 +435,10 @@ export function initSportsEsports(view: HTMLElement): void {
         all.sort((x, y) => rank(x) - rank(y));
         for (const lane of new Set(all.map(laneOf))) {
             if (!busy.has(lane))
-                void preloadLane(lane, all.filter(l => laneOf(l) === lane));
+                void preloadLane(
+                    lane,
+                    all.filter(l => laneOf(l) === lane)
+                );
         }
     }
 

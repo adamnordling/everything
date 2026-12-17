@@ -28,8 +28,7 @@ export function initStrip(strip: HTMLElement): void {
     let dragged = false;
     strip.addEventListener('pointerdown', event => {
         dragged = false;
-        if (event.pointerType === 'mouse' && event.button === 0)
-            from = { x: event.clientX, left: strip.scrollLeft };
+        if (event.pointerType === 'mouse' && event.button === 0) from = { x: event.clientX, left: strip.scrollLeft };
     });
     strip.addEventListener('pointermove', event => {
         if (!from) return;

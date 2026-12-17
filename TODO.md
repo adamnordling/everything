@@ -24,6 +24,11 @@ scaffolder > click on specific file, download only this file, or download zip, o
 
 fortsätt song finder, last prompt:
 
+
+
+
+
+
 - Big songs work, but give obvious picks. Mötley Crüe, AC/DC and Europe led to "Livin' on a Prayer", "Crazy Train" and "Paranoid". Those fit the genre, but you surely know them.
 - Smaller bands get nothing. H.E.A.T, Crashdïet and Treat had zero similar songs in ListenBrainz. The tool then falls back to loosely similar artists, which is probably where your odd picks come from.
 - Previews: 14 of 14 recommended songs had one in that test, so I couldn't reproduce the gap. Tell me a song or two that says No preview.

@@ -46,12 +46,14 @@ export default defineConfig(
             'css/use-baseline': [
                 'error',
                 {
+                    allowAtRules: ['property', 'starting-style'],
                     allowProperties: [
                         'accent-color',
                         'backdrop-filter',
                         'overflow-anchor',
                         'overflow-clip-margin',
                         'overscroll-behavior',
+                        'overscroll-behavior-x',
                         'resize',
                         'scrollbar-color',
                         'scrollbar-gutter',
@@ -60,7 +62,7 @@ export default defineConfig(
                         'user-select',
                         'zoom'
                     ],
-                    allowSelectors: ['checkmark', 'fullscreen', 'picker', 'picker-icon', 'selection']
+                    allowSelectors: ['checkmark', 'fullscreen', 'picker', 'open', 'picker-icon', 'selection']
                 }
             ],
             // Files wrap themselves in a layer, so their @imports need none

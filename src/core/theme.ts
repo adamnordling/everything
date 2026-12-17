@@ -12,9 +12,7 @@ export function initTheme(): void {
         const next = light ? 'Dark mode' : 'Light mode';
         button?.setAttribute('aria-label', next);
         button?.setAttribute('title', next);
-        document
-            .querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', light ? '#bebebb' : '#181818');
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#bebebb' : '#181818');
     };
 
     apply(readText(KEY) === 'light');

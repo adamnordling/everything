@@ -15,6 +15,7 @@ export interface ConverterView {
 
 type Converted = Awaited<ReturnType<typeof convertItem>>;
 
+// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters -- lets callers name the element type
 const byId = <T extends HTMLElement = HTMLElement>(id: string): T => {
     const el = document.getElementById(id);
     if (!el) throw new Error(`Converter view is missing #${id}`);

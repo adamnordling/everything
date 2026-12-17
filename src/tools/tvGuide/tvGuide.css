@@ -36,7 +36,7 @@
     }
 
     @media (pointer: fine) {
-        @supports (appearance: base-select) {
+        @supports (appearance: base-select) and selector(:open) {
             .tv-filters select::picker(select) {
                 border-radius: 12px;
                 opacity: 0;
@@ -48,13 +48,13 @@
                     display 0.18s allow-discrete;
             }
 
-            .tv-filters select::picker(select):popover-open {
+            .tv-filters select:open::picker(select) {
                 opacity: 1;
                 translate: 0;
             }
 
             @starting-style {
-                .tv-filters select::picker(select):popover-open {
+                .tv-filters select:open::picker(select) {
                     opacity: 0;
                     translate: 0 -6px;
                 }

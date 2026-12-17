@@ -26,9 +26,7 @@ export function initImageStudio(stage: HTMLElement): void {
             }
             view.add(extracted);
         } catch {
-            view.showError(
-                'Clipboard read permission blocked — click inside the page and press Ctrl+V instead.'
-            );
+            view.showError('Clipboard read permission blocked — click inside the page and press Ctrl+V instead.');
         }
     }
 

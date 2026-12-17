@@ -270,17 +270,16 @@ function coveredNote(plan: Plan, day: Day, muscle: Muscle, p: Profile): string {
 
 function planDay(plan: Plan, d: Day, p: Profile, open: Set<string>, folded: Set<string>): string {
     const blocks = BLOCKS.map(([name, muscles]) => {
-            const lines = d.lines.filter(l => muscles.includes(l.muscle));
-            const covered = d.covered.filter(m => muscles.includes(m));
-            if (!lines.length && !covered.length) return '';
-            return `<details class="wp-block" data-block="${name}"${folded.has(name) ? '' : ' open'}><summary><h4>${name}</h4></summary>
+        const lines = d.lines.filter(l => muscles.includes(l.muscle));
+        const covered = d.covered.filter(m => muscles.includes(m));
+        if (!lines.length && !covered.length) return '';
+        return `<details class="wp-block" data-block="${name}"${folded.has(name) ? '' : ' open'}><summary><h4>${name}</h4></summary>
             ${lines
                 .filter(l => !l.helper && !l.extra?.includes('+'))
                 .map(l => muscleRows(plan, d, l, p, open))
                 .join('')}
             ${covered.map(m => coveredNote(plan, d, m, p)).join('')}</details>`;
-        })
-        .join('');
+    }).join('');
     return `<div><h3>${d.name}</h3><div class="wp-blocks">${blocks}</div></div>`;
 }
 
@@ -554,8 +553,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         else if (kind === 'style' && Object.hasOwn(SPLITS, value)) {
             profile.style = value as Profile['style'];
             profile.days = SPLITS[profile.style].days;
-        }
-        else if (kind === 'skip') profile.skip = flip(profile.skip, value as Muscle);
+        } else if (kind === 'skip') profile.skip = flip(profile.skip, value as Muscle);
         else return;
         writeJson(STORAGE_KEY, profile);
         redraw(render);

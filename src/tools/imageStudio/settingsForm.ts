@@ -58,8 +58,15 @@ export function renderSettingsForm(
         advanced = slider('webpMethod', settings.webpMethod, 0, 6, 'Effort', EFFORT);
         if (!settings.webpLossless)
             advanced +=
-                slider('webpAlphaQuality', settings.webpAlphaQuality, 0, 100, 'Transparency quality', TRANSPARENCY, '%') +
-                check('webpSharpYuv', settings.webpSharpYuv, 'Sharper colour edges', SHARP_COLOUR);
+                slider(
+                    'webpAlphaQuality',
+                    settings.webpAlphaQuality,
+                    0,
+                    100,
+                    'Transparency quality',
+                    TRANSPARENCY,
+                    '%'
+                ) + check('webpSharpYuv', settings.webpSharpYuv, 'Sharper colour edges', SHARP_COLOUR);
     } else if (fmt === 'avif') {
         advanced =
             slider('avifSpeed', settings.avifSpeed, 0, 10, 'Speed', 'Higher is faster but gives a bigger file.') +
@@ -84,19 +91,46 @@ export function renderSettingsForm(
             <input type="color" value="${settings.jpegBackground}" data-ip-bind="jpegBackground" />
         </div>`;
         advanced =
-            check('jpegProgressive', settings.jpegProgressive, 'Progressive', 'On a slow connection the whole picture shows blurry first, then sharpens.') +
+            check(
+                'jpegProgressive',
+                settings.jpegProgressive,
+                'Progressive',
+                'On a slow connection the whole picture shows blurry first, then sharpens.'
+            ) +
             check('jpegTrellis', settings.jpegTrellis, 'Extra compression', 'A smaller file for a little more time.') +
-            check('jpegChromaSubsample', settings.jpegChromaSubsample, 'Half colour detail', 'Smaller file. Turn off for screenshots and coloured text.') +
-            slider('jpegSmoothing', settings.jpegSmoothing, 0, 100, 'Smoothing', 'Blurs away grain so the file gets smaller. Leave at 0 for sharp images.');
+            check(
+                'jpegChromaSubsample',
+                settings.jpegChromaSubsample,
+                'Half colour detail',
+                'Smaller file. Turn off for screenshots and coloured text.'
+            ) +
+            slider(
+                'jpegSmoothing',
+                settings.jpegSmoothing,
+                0,
+                100,
+                'Smoothing',
+                'Blurs away grain so the file gets smaller. Leave at 0 for sharp images.'
+            );
     } else if (fmt === 'png') {
         main =
-            check('pngQuantize', settings.pngQuantize, 'Shrink by using fewer colours', 'Often far smaller. Fine for graphics; smooth photos can show bands.') +
+            check(
+                'pngQuantize',
+                settings.pngQuantize,
+                'Shrink by using fewer colours',
+                'Often far smaller. Fine for graphics; smooth photos can show bands.'
+            ) +
             (settings.pngQuantize
                 ? slider('pngColors', settings.pngColors, 4, 256, 'Colours', 'Fewer colours, smaller file.')
                 : '');
         advanced =
             slider('pngOxipngLevel', settings.pngOxipngLevel, 1, 6, 'Effort', EFFORT) +
-            check('pngOptimizeAlpha', settings.pngOptimizeAlpha, 'Tidy invisible pixels', 'Drops colour data hidden in fully see-through pixels.');
+            check(
+                'pngOptimizeAlpha',
+                settings.pngOptimizeAlpha,
+                'Tidy invisible pixels',
+                'Drops colour data hidden in fully see-through pixels.'
+            );
     } else if (fmt === 'jxl') {
         main = check(
             'jxlLossless',
@@ -118,16 +152,38 @@ export function renderSettingsForm(
                     )
                     .join('')}
             </div>`;
-    } else if (fmt === 'svg') {
+    } else {
+        // svg
         if (sourceKind !== 'svg') {
             main =
                 `<div class="ip-warn-note">Best for flat logos and icons. Photos become huge files.</div>` +
-                slider('svgTraceColors', settings.svgTraceColors, 2, 32, 'Colours', 'How many flat colours the drawing is made of.');
+                slider(
+                    'svgTraceColors',
+                    settings.svgTraceColors,
+                    2,
+                    32,
+                    'Colours',
+                    'How many flat colours the drawing is made of.'
+                );
             advanced =
-                slider('svgTraceDetail', settings.svgTraceDetail, 0.2, 5, 'Simplify', 'Higher gives smoother shapes and a smaller file, with less detail.', '', 0.2) +
+                slider(
+                    'svgTraceDetail',
+                    settings.svgTraceDetail,
+                    0.2,
+                    5,
+                    'Simplify',
+                    'Higher gives smoother shapes and a smaller file, with less detail.',
+                    '',
+                    0.2
+                ) +
                 slider('svgTraceBlur', settings.svgTraceBlur, 0, 5, 'Blur first', 'Evens out noise before tracing.');
         }
-        advanced += check('svgOptimizeMultipass', settings.svgOptimizeMultipass, 'Minify', 'Removes what the file does not need.');
+        advanced += check(
+            'svgOptimizeMultipass',
+            settings.svgOptimizeMultipass,
+            'Minify',
+            'Removes what the file does not need.'
+        );
     }
 
     const formatSpecificHtml =
@@ -158,7 +214,15 @@ export function renderSettingsForm(
             </div>
             ${
                 usesQuality(settings)
-                    ? slider('quality', settings.quality, 1, 100, 'Quality', 'Lower means a smaller file. 75–85 looks much like the original.', '%')
+                    ? slider(
+                          'quality',
+                          settings.quality,
+                          1,
+                          100,
+                          'Quality',
+                          'Lower means a smaller file. 75–85 looks much like the original.',
+                          '%'
+                      )
                     : ''
             }
         </div>

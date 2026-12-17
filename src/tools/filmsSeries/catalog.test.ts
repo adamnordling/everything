@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { newest, readTitles, topRated } from './catalog';
 
-const meta = (id: string, imdbRating: string, released: string) => ({ id, name: id, imdbRating, released });
+const meta = (id: string, imdbRating: string, released: string): Record<string, string> => ({
+    id,
+    name: id,
+    imdbRating,
+    released
+});
 
 describe('films and series catalogue', () => {
     const titles = readTitles({

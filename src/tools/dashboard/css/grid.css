@@ -345,12 +345,7 @@
             transition: --agenda-thumb 0.35s ease;
             /* The content fades out at an edge with more behind it; the strip with the scrollbar does not */
             mask:
-                linear-gradient(
-                        transparent,
-                        #000 var(--fade-top),
-                        #000 calc(100% - var(--fade-bottom)),
-                        transparent
-                    )
+                linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent)
                     left / calc(100% - var(--bar)) 100% no-repeat,
                 linear-gradient(#000, #000) right / var(--bar) 100% no-repeat;
         }

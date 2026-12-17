@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { readDetails } from './details';
 
-const episode = (season: number, firstAired?: string) => ({ season, firstAired });
+const episode = (season: number, firstAired?: string): { season: number; firstAired: string | undefined } => ({
+    season,
+    firstAired
+});
 
 describe('title details', () => {
     const { seasons } = readDetails(

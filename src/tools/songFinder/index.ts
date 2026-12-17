@@ -456,7 +456,9 @@ export function initSongFinder(view: HTMLElement): void {
             lists.flatMap(p => sample(p.tracks, share)),
             SEEDS
         );
-        const found = new Map<string, Candidate>(source === 'all' ? likes.slice(-5).map((l): [string, Candidate] => [l.mbid, l]) : []);
+        const found = new Map<string, Candidate>(
+            source === 'all' ? likes.slice(-5).map((l): [string, Candidate] => [l.mbid, l]) : []
+        );
         let done = 0;
         let failed = 0;
         await pool(picked, 3, async track => {
@@ -487,9 +489,7 @@ export function initSongFinder(view: HTMLElement): void {
                   hidden,
                   popularity: plays,
                   exponent: nicheDown ? 0 : (NICHE[prefs.niche]?.exponent ?? 0)
-              }).filter(
-                  r => !likedThen.has(songKey(r)) && !(prefs.discovery && ownArtists.has(leadArtist(r.artist)))
-              );
+              }).filter(r => !likedThen.has(songKey(r)) && !(prefs.discovery && ownArtists.has(leadArtist(r.artist))));
 
         syncUnhide();
         if (start >= ranked.length) start = 0;
@@ -702,7 +702,11 @@ export function initSongFinder(view: HTMLElement): void {
     const listed = (): Liked[] =>
         prefs.liked
             .filter(l =>
-                when.value === 'all' ? true : when.value === 'today' ? isToday(l.at) : `from:${l.from ?? ''}` === when.value
+                when.value === 'all'
+                    ? true
+                    : when.value === 'today'
+                      ? isToday(l.at)
+                      : `from:${l.from ?? ''}` === when.value
             )
             .sort((a, b) => b.at - a.at);
 
@@ -739,9 +743,7 @@ export function initSongFinder(view: HTMLElement): void {
         const summary = stats?.[year.value];
         year.hidden = !stats;
         if (!summary) {
-            box.replaceChildren(
-                el('p', 'sf-help', 'Import your Spotify history below to see your numbers.')
-            );
+            box.replaceChildren(el('p', 'sf-help', 'Import your Spotify history below to see your numbers.'));
             return;
         }
         const tiles = el('div', 'sf-tiles');

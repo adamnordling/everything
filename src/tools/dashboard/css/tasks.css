@@ -319,6 +319,7 @@
         margin-top: 6px;
         border-radius: 999px;
         background:
+            /* eslint-disable-next-line css/no-invalid-properties -- the rule misreads var() here */
             linear-gradient(90deg, var(--accent-sky), var(--accent-mint)) 0 / var(--done, 0%) 100% no-repeat,
             var(--bg-hover);
         transition: background-size 0.35s ease;

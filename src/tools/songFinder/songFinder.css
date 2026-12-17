@@ -381,7 +381,7 @@
 
     .sf-clock small {
         height: 16px;
-        font-size: 0.65rem;
+        font-size: max(0.65rem, var(--fs-min, 0px));
         color: var(--text-muted);
     }
 

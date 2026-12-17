@@ -18,7 +18,11 @@ export function readReleases(data: unknown): Release[] {
     const items = (data as { data?: { selectionById?: { items?: unknown } | null } } | null)?.data?.selectionById
         ?.items;
     if (!Array.isArray(items)) return [];
-    type Entry = { heading?: unknown; subHeading?: unknown; item?: { validFrom?: unknown; urls?: { svtplay?: unknown } } };
+    type Entry = {
+        heading?: unknown;
+        subHeading?: unknown;
+        item?: { validFrom?: unknown; urls?: { svtplay?: unknown } };
+    };
     return (items as Array<Entry | null>).flatMap(entry => {
         const title = entry?.heading;
         const path = entry?.item?.urls?.svtplay;

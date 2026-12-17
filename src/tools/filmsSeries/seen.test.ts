@@ -27,7 +27,12 @@ describe('seen and recommended', () => {
     });
 
     it('ranks by shared people and genres, leaving out the seen and the disliked', () => {
-        const pool = [title('tt1', 'Crime'), title('tt4', 'Horror'), title('tt5', 'Crime'), title('tt6', 'Crime', ['Ann'])];
+        const pool = [
+            title('tt1', 'Crime'),
+            title('tt4', 'Horror'),
+            title('tt5', 'Crime'),
+            title('tt6', 'Crime', ['Ann'])
+        ];
         expect(recommend(pool, seen).map(t => t.id)).toEqual(['tt6', 'tt5']);
     });
 });

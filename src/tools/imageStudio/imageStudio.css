@@ -516,7 +516,7 @@
         margin-right: auto;
         border: 1px solid var(--border-bold);
         border-radius: 50%;
-        font-size: 0.68rem;
+        font-size: max(0.68rem, var(--fs-min, 0px));
         font-weight: 700;
         color: var(--text-muted);
         cursor: help;

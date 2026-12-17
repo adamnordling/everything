@@ -2,6 +2,7 @@
     /* Set by core/readMore.ts. !important beats heights that scripts put inline */
     .rm-box {
         height: auto;
+        /* eslint-disable-next-line css/no-important -- must beat inline styles */
         max-height: none !important;
         overflow-y: visible;
         -webkit-mask-image: none;
@@ -9,6 +10,7 @@
     }
 
     .rm-box.is-clamped {
+        /* eslint-disable-next-line css/no-important -- must beat inline styles */
         max-height: var(--rm-max) !important;
         overflow-y: hidden;
     }
