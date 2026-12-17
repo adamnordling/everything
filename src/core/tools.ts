@@ -3,18 +3,16 @@
  * index.html are generated from this list when the page is built (vite.config.ts), so keep it free of imports.
  */
 
-/** In the order the sidebar and the About page show them: Overview first, then by name. */
+/** In the order the sidebar and the About page show them: Overview and the daily tools first, then by name. */
 export const GROUPS = [
     'Overview',
+    'Everyday tools',
     'Design',
     'Developer',
-    'Entertainment',
-    'Everyday tools',
     'Files & media',
-    'Health & mind',
+    'Home & life',
     'PC & devices',
-    'Security & network',
-    'Work & money'
+    'Security & network'
 ] as const;
 
 /** Line ending of the 16 px icon's strokes; `filled` is a solid 15 px icon. */
@@ -56,7 +54,7 @@ export const TOOLS = [
     {
         id: 'brain-training',
         name: 'Brain Training',
-        group: 'Health & mind',
+        group: 'Everyday tools',
         keywords: 'math wordle typing memory reaction brain gym logic iq test matrigma alva matrices recruitment',
         summary:
             'A daily circuit of ten cognitive and motor drills: Zetamac mental arithmetic, a useful-field-of-view flash test, Dual N-Back, spatial memory, Stroop, reaction time, Wordle, logic test practice (matrices, figure series, rotation and number series), aim and typing. It keeps your streak, best times and personal records.',
@@ -78,7 +76,7 @@ export const TOOLS = [
     {
         id: 'coding-flashcards',
         name: 'Coding Flashcards',
-        group: 'Developer',
+        group: 'Everyday tools',
         keywords: 'cs hotkey',
         summary:
             'Visual cards for editors, browsers, operating system shortcuts, languages, security and DevOps. Drill them one at a time or reveal them in a study grid.',
@@ -109,7 +107,7 @@ export const TOOLS = [
     {
         id: 'song-finder',
         name: 'Song Finder',
-        group: 'Entertainment',
+        group: 'Everyday tools',
         keywords: 'music songs similar recommendations playlist spotify youtube discover new artists listenbrainz',
         summary:
             'Import your Spotify playlists and find new songs for each of them: listen, like and copy them back. New releases from your artists. No account here.',
@@ -119,7 +117,7 @@ export const TOOLS = [
     {
         id: 'job-tracker',
         name: 'Job Tracker',
-        group: 'Work & money',
+        group: 'Everyday tools',
         keywords:
             'jobb jobs job ads annons platsbanken arbetsförmedlingen linkedin application apply career requirements skills salary compare resume cv',
         summary:
@@ -130,7 +128,7 @@ export const TOOLS = [
     {
         id: 'tv-guide',
         name: 'TV Guide',
-        group: 'Entertainment',
+        group: 'Home & life',
         keywords: 'tv guide tablå på tv ikväll idag svt tv4 kanal 5 film serier mtv discovery',
         summary:
             'What is on Swedish TV now, tonight and tomorrow, channel by channel, with a filter for films and series.',
@@ -140,7 +138,7 @@ export const TOOLS = [
     {
         id: 'films-series',
         name: 'Films & Series',
-        group: 'Entertainment',
+        group: 'Everyday tools',
         keywords: 'films movies series tv shows new releases imdb rating top list filmer serier nya',
         summary: 'New and popular films and series with their IMDb ratings, filtered by genre and rating.',
         feature: 'new films and series with IMDb ratings',
@@ -149,7 +147,7 @@ export const TOOLS = [
     {
         id: 'random-picker',
         name: 'Dice & Random Picker',
-        group: 'Entertainment',
+        group: 'Home & life',
         keywords: 'dice wheel coin cards randomizer',
         summary:
             "Dice, a spin wheel, coin flips, numbers, list and team shuffling, playing cards and a magic 8-ball, all using your browser's secure random generator.",
@@ -161,7 +159,7 @@ export const TOOLS = [
     {
         id: 'money-check',
         name: 'Money Check',
-        group: 'Work & money',
+        group: 'Home & life',
         keywords:
             'salary after tax sweden lön efter skatt budget calculator skatteverket benefits bidrag bostadsbidrag a-kassa eligibility',
         summary: 'Your Swedish salary after tax, a monthly budget and a check of which benefits you may get.',
@@ -172,7 +170,7 @@ export const TOOLS = [
     {
         id: 'stock-crypto-prices',
         name: 'Stock & Crypto Prices',
-        group: 'Work & money',
+        group: 'Everyday tools',
         keywords: 'crypto bitcoin currency exchange rates stocks finance markets',
         summary:
             'Daily ups and downs for the 100 largest cryptocurrencies and the main currencies, a crypto heatmap, US stocks with your own Finnhub key, and your own watchlist.',
@@ -236,7 +234,7 @@ export const TOOLS = [
     {
         id: 'qr-code-generator',
         name: 'QR Code Generator',
-        group: 'Everyday tools',
+        group: 'Home & life',
         summary:
             'QR codes for links, Wi-Fi, contacts, email, phone and locations. Choose colours, dot and corner shapes, add a logo and export as PNG or SVG.',
         feature: 'URL, Wi-Fi, contact, email, SMS and location codes with styling, logo, PNG and SVG export',
@@ -280,7 +278,7 @@ export const TOOLS = [
     {
         id: 'unit-converter',
         name: 'Unit Converter & Calculator',
-        group: 'Everyday tools',
+        group: 'Home & life',
         keywords: 'unit calculator percent rem px aspect ratio rule of three km miles units',
         summary:
             'Convert length, weight, temperature, volume, data and time, and work out percentages, proportions, aspect ratios and CSS sizes.',
@@ -333,7 +331,7 @@ export const TOOLS = [
     {
         id: 'sports-esports',
         name: 'Sports & Esports',
-        group: 'Entertainment',
+        group: 'Everyday tools',
         keywords:
             'sports esports scores matches standings results league of legends lec lck lpl lcs dota football bundesliga baseball mlb',
         summary: 'Matches, results and standings for esports, football, hockey, basketball, Formula 1, UFC and more.',
@@ -344,7 +342,7 @@ export const TOOLS = [
     {
         id: 'workout-planner',
         name: 'Workout Planner',
-        group: 'Health & mind',
+        group: 'Everyday tools',
         keywords:
             'gym training exercise muscle strength hypertrophy dumbbell barbell bodyweight split tier list stretching flexibility splits mobility posture warm-up',
         summary:
@@ -356,7 +354,7 @@ export const TOOLS = [
     {
         id: 'supplement-stack',
         name: 'Supplement Stack',
-        group: 'Health & mind',
+        group: 'Home & life',
         keywords:
             'vitamin d3 k2 mk7 magnesium omega 3 zinc selenium boron glycine creatine nac b12 iodine jod multivitamin taurine citrulline fibre fiber psyllium husk kosttillskott tillskott apotea price sek',
         summary:

@@ -539,6 +539,8 @@ export function initCalendar(
     // Arrow key navigation when Calendar has focus (auto-rolls into next/prev month!)
     calendarBox?.addEventListener('keydown', (e: KeyboardEvent): void => {
         if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+        // Alt+Left is the browser's Back
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
 
         if (e.key.toLowerCase() === 't' || e.key === 'Home') {
             e.preventDefault();
