@@ -224,7 +224,6 @@
         padding-bottom: 8px;
         overflow-x: auto;
         overscroll-behavior-x: contain;
-        scroll-snap-type: x proximity;
         -webkit-mask-image: linear-gradient(
             to right,
             transparent,
@@ -251,7 +250,6 @@
 
     .sf-row > .sf-card {
         flex: 0 0 130px;
-        scroll-snap-align: start;
     }
 
     .sf-heart {

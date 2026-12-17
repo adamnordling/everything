@@ -284,6 +284,7 @@ export function initSongFinder(view: HTMLElement): void {
             lookUp(liked);
         }
         renderSide();
+        if (tab === 'liked') renderLiked();
         if (!savePrefs(prefs)) say('This browser could not save it, so it lasts only until you leave.');
     }
 
@@ -801,6 +802,19 @@ export function initSongFinder(view: HTMLElement): void {
             row.classList.toggle('fade-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
         };
         row.addEventListener('scroll', sync, { passive: true });
+        // A mouse wheel only goes up and down: it moves the row until the end, then the page again
+        row.addEventListener(
+            'wheel',
+            event => {
+                if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+                const end = row.scrollWidth - row.clientWidth - 1;
+                if (event.deltaY > 0 ? row.scrollLeft >= end : row.scrollLeft <= 0) return;
+                event.preventDefault();
+                // Some browsers count the wheel in lines, not pixels
+                row.scrollLeft += event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 40 : 1);
+            },
+            { passive: false }
+        );
         new ResizeObserver(sync).observe(row);
         const head = el('div', 'sf-head');
         const arrows = el('div', 'sf-arrows');
@@ -850,6 +864,8 @@ export function initSongFinder(view: HTMLElement): void {
         releaseGrid.append(singles.box, albums.box);
         singles.box.hidden = albums.box.hidden = true;
         let shownCount = 0;
+        /** Covers are kept and new ones slotted in, so that a row being scrolled is not rebuilt. */
+        const cards = new Map<number, HTMLButtonElement>();
         let found = 0;
         const wanted = (): boolean => run === releaseRun && tab === 'new';
         const complete = await newReleases(artists, wanted, (releases, checked) => {
@@ -863,10 +879,13 @@ export function initSongFinder(view: HTMLElement): void {
                 [singles, releases.filter(isSingle)],
                 [albums, releases.filter(r => !isSingle(r))]
             ] as const) {
-                const at = part.row.scrollLeft;
                 part.box.hidden = !group.length;
-                part.row.replaceChildren(...group.map(releaseCard));
-                part.row.scrollLeft = at;
+                group.forEach((release, i) => {
+                    const card = cards.get(release.id) ?? releaseCard(release);
+                    cards.set(release.id, card);
+                    const there = part.row.children[i] ?? null;
+                    if (there !== card) part.row.insertBefore(card, there);
+                });
                 part.sync();
             }
             markCards();
