@@ -144,7 +144,9 @@ export function initLibrary(
     });
 
     function change(name: string, tracks: (held: Track[]) => Track[]): boolean {
-        return save(playlists.map(p => (p.name === name ? { ...p, updated: Date.now(), tracks: tracks(p.tracks) } : p)));
+        return save(
+            playlists.map(p => (p.name === name ? { ...p, updated: Date.now(), tracks: tracks(p.tracks) } : p))
+        );
     }
 
     function add(name: string, tracks: readonly Track[]): string[] | null {

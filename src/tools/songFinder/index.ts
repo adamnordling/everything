@@ -159,14 +159,17 @@ export function initSongFinder(view: HTMLElement): void {
     const matches = new Map<string, Candidate | null>();
     /** When the oldest of what is kept was read: it all expires together. */
     let readAt = Date.now();
-    const restored = readFound().then(found => {
-        if (!found) return;
-        readAt = found.at;
-        for (const [key, songs] of found.samples) if (songs.length) sampled.set(key, songs);
-        for (const [key, match] of found.matches) matches.set(key, match);
-        for (const [key, recs] of found.recs) cache.set(key, recs);
-        for (const [key, kind] of found.stoodIn) stoodIn.set(key, kind);
-    }, () => undefined);
+    const restored = readFound().then(
+        found => {
+            if (!found) return;
+            readAt = found.at;
+            for (const [key, songs] of found.samples) if (songs.length) sampled.set(key, songs);
+            for (const [key, match] of found.matches) matches.set(key, match);
+            for (const [key, recs] of found.recs) cache.set(key, recs);
+            for (const [key, kind] of found.stoodIn) stoodIn.set(key, kind);
+        },
+        () => undefined
+    );
     const keep = (): void => {
         void saveFound({
             at: readAt,
@@ -607,9 +610,7 @@ export function initSongFinder(view: HTMLElement): void {
             );
             return;
         }
-        grid.replaceChildren(
-            ...ranked.slice(start, start + shown).map(r => songCard(r, () => asSong(r)))
-        );
+        grid.replaceChildren(...ranked.slice(start, start + shown).map(r => songCard(r, () => asSong(r))));
         markCards();
         preloadCovers(ranked.slice(start + shown, start + shown + PAGE));
     }
@@ -673,7 +674,8 @@ export function initSongFinder(view: HTMLElement): void {
         refresh.hidden = true;
         let failed = 0;
         let done = 0;
-        let cut = false;
+        // Asserted, because the lint does not see the assignment inside the callback below
+        let cut = false as boolean;
         await pool(wanted, 3, async song => {
             if (source !== sampleKey() || style !== prefs.style) {
                 cut = true;
