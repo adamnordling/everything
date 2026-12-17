@@ -1,51 +1,30 @@
-// Turns whatever the user pastes or drops (names, links, exports) into songs to look up.
+// Turns Spotify playlist exports (Exportify's CSV files, one or a zip of all) into playlists.
 
 export interface Query {
     artist: string;
     title: string;
 }
 
-/** Each seed costs three requests, so the list stays small. */
-export const MAX_SEEDS = 30;
-
-const NOISE =
-    /\s*[([][^)\]]*\b(official|video|audio|lyrics?|lyric video|visuali[sz]er|hd|hq|4k|remaster(?:ed)?|music video)\b[^)\]]*[)\]]/gi;
-
-const cleanTitle = (text: string): string => text.replace(NOISE, '').replace(/\s+/g, ' ').trim();
-
-/** "Artist - Title", "Title by Artist", or just a title. */
-export function parseLine(line: string): Query | null {
-    const text = cleanTitle(line.replace(/^\s*(?:\d+[.)]|[-*•])\s+/, ''));
-    if (!text) return null;
-    const dash = /^(.+?)\s+[-–—]\s+(.+)$/.exec(text);
-    if (dash?.[1] && dash[2]) return { artist: dash[1].trim(), title: dash[2].trim() };
-    const by = /^(.+?)\s+by\s+(.+)$/i.exec(text);
-    if (by?.[1] && by[2]) return { artist: by[2].trim(), title: by[1].trim() };
-    return { artist: '', title: text };
+export interface Track {
+    title: string;
+    artist: string;
+    album: string;
+    /** Spotify track id, or '' for a local file. */
+    spotify: string;
 }
 
-export type LinkKind = 'youtube' | 'spotify' | 'collection' | 'other';
-
-/** Which kind of link a line is, or null when it is not a link. */
-export function linkKind(line: string): LinkKind | null {
-    const text = line.trim();
-    if (!/^https?:\/\//i.test(text)) return null;
-    if (/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|watch\?(?:[^#]*&)?v=))/i.test(text)) return 'youtube';
-    if (/open\.spotify\.com\/(?:intl-[\w-]+\/)?track\//i.test(text)) return 'spotify';
-    if (
-        /(?:open\.spotify\.com\/|[?&]list=|youtube\.com\/playlist|music\.youtube\.com\/(?:playlist|browse))/i.test(text)
-    )
-        return 'collection';
-    return 'other';
+export interface Playlist {
+    id: string;
+    name: string;
+    /** When its first and latest songs were added, which is as near to its age as an export tells. */
+    created: number;
+    updated: number;
+    tracks: Track[];
 }
 
-/** A YouTube title is usually "Artist - Song"; auto-generated "- Topic" channels name the artist exactly. */
-export function fromYouTube(title: string, channel: string): Query {
-    const parsed = parseLine(title);
-    if (parsed?.artist) return parsed;
-    const artist = channel.replace(/\s*-\s*Topic$|VEVO$|\s*Official$/i, '').trim();
-    return { artist, title: parsed?.title ?? title };
-}
+/** What one zip may hold, so that a crafted one cannot fill the memory. */
+const MAX_ENTRY_BYTES = 20 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 100 * 1024 * 1024;
 
 /** Quote-aware CSV into rows; enough for playlist exports. */
 function parseCsv(text: string): string[][] {
@@ -80,59 +59,71 @@ function parseCsv(text: string): string[][] {
 
 const firstArtist = (names: string): string => names.split(/;|,\s(?=[A-Z])/)[0]?.trim() ?? '';
 
-interface History {
-    track: string;
-    artist: string;
-    played: number;
+/** Null when the file is not a playlist export or holds no songs. */
+export function parsePlaylist(fileName: string, text: string, now = Date.now()): Playlist | null {
+    const [header = [], ...rows] = parseCsv(text.replace(/^\uFEFF/, ''));
+    const column = (pattern: RegExp): number => header.findIndex(h => pattern.test(h.trim()));
+    const title = column(/^(track name|track|song|title|name)$/i);
+    const artist = column(/^artist( name(\(s\))?)?$/i);
+    if (title < 0 || artist < 0) return null;
+    const album = column(/^album( name)?$/i);
+    const uri = column(/^(track uri|spotify uri|uri)$/i);
+    const added = column(/^added at$/i);
+
+    const dates: number[] = [];
+    const tracks = rows.flatMap(row => {
+        const name = row[title]?.trim() ?? '';
+        const by = firstArtist(row[artist] ?? '');
+        if (!name || !by) return [];
+        const at = Date.parse(row[added] ?? '');
+        // Spotify dates songs added before 2013 to 1970
+        if (at > Date.parse('2006-01-01')) dates.push(at);
+        const spotify = /^spotify:track:(\w+)$/.exec(row[uri] ?? '')?.[1] ?? '';
+        return [{ title: name, artist: by, album: row[album]?.trim() ?? '', spotify }];
+    });
+    if (!tracks.length) return null;
+
+    const base = fileName.replace(/^.*\//, '').replace(/\.csv$/i, '');
+    const name = base.replace(/_/g, ' ').trim() || 'Playlist';
+    dates.sort((a, b) => a - b);
+    return {
+        id: name.toLowerCase(),
+        name,
+        created: dates[0] ?? now,
+        updated: dates[dates.length - 1] ?? now,
+        tracks
+    };
 }
 
-/** Spotify's data download: its streaming history, as a list of plays. */
-export function fromHistory(plays: unknown[]): Query[] {
-    const counts = new Map<string, History>();
-    for (const play of plays) {
-        if (typeof play !== 'object' || play === null) continue;
-        const p = play as Record<string, unknown>;
-        const track = p['master_metadata_track_name'] ?? p['trackName'];
-        const artist = p['master_metadata_album_artist_name'] ?? p['artistName'];
-        const ms = p['ms_played'] ?? p['msPlayed'];
-        // A skipped song says nothing about taste
-        if (typeof track !== 'string' || typeof artist !== 'string' || (typeof ms === 'number' && ms < 30000)) continue;
-        const key = `${artist}\u0000${track}`;
-        const seen = counts.get(key);
-        if (seen) seen.played++;
-        else counts.set(key, { track, artist, played: 1 });
-    }
-    return [...counts.values()]
-        .sort((a, b) => b.played - a.played)
-        .slice(0, MAX_SEEDS)
-        .map(h => ({ artist: h.artist, title: h.track }));
-}
+/** The CSV files inside a zip, as Exportify's "Export All" makes. */
+export async function unzipCsv(buffer: ArrayBuffer): Promise<Array<{ name: string; text: string }>> {
+    const view = new DataView(buffer);
+    // The list of files is found from the record at the very end
+    let end = buffer.byteLength - 22;
+    while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+    if (end < 0) throw new Error('Not a zip file');
 
-/** A file's songs: a Spotify history download (JSON), a playlist export (CSV), or plain lines. */
-export function parseFile(text: string): Query[] {
-    const body = text.replace(/^\uFEFF/, '').trim();
-    if (body.startsWith('[') || body.startsWith('{')) {
-        try {
-            const data: unknown = JSON.parse(body);
-            return Array.isArray(data) ? fromHistory(data) : [];
-        } catch {
-            return [];
-        }
+    const files: Array<{ name: string; text: string }> = [];
+    let at = view.getUint32(end + 16, true);
+    let total = 0;
+    for (let i = view.getUint16(end + 10, true); i > 0; i--) {
+        if (view.getUint32(at, true) !== 0x02014b50) throw new Error('Damaged zip file');
+        const method = view.getUint16(at + 10, true);
+        const packed = view.getUint32(at + 20, true);
+        const size = view.getUint32(at + 24, true);
+        const nameLength = view.getUint16(at + 28, true);
+        const local = view.getUint32(at + 42, true);
+        const name = new TextDecoder().decode(new Uint8Array(buffer, at + 46, nameLength));
+        at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+
+        if (!/\.csv$/i.test(name) || (method !== 0 && method !== 8)) continue;
+        total += size;
+        if (size > MAX_ENTRY_BYTES || total > MAX_TOTAL_BYTES) throw new Error('The zip is too large');
+        const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+        const bytes = new Uint8Array(buffer, start, packed);
+        const stream = new Blob([bytes]).stream();
+        const plain = method === 8 ? stream.pipeThrough(new DecompressionStream('deflate-raw')) : stream;
+        files.push({ name, text: await new Response(plain).text() });
     }
-    const first = body.split(/\r?\n/, 1)[0] ?? '';
-    if (first.includes(',') && /(track|song|title|name)/i.test(first) && /artist/i.test(first)) {
-        const [header = [], ...rows] = parseCsv(body);
-        const track = header.findIndex(h => /^(track name|track|song|title|name)$/i.test(h.trim()));
-        const artist = header.findIndex(h => /artist/i.test(h));
-        if (track < 0 || artist < 0) return [];
-        return rows
-            .map(r => ({ artist: firstArtist(r[artist] ?? ''), title: (r[track] ?? '').trim() }))
-            .filter(q => q.title && q.artist)
-            .slice(0, MAX_SEEDS);
-    }
-    return body
-        .split(/\r?\n/)
-        .map(parseLine)
-        .filter((q): q is Query => q !== null)
-        .slice(0, MAX_SEEDS);
+    return files;
 }

@@ -112,7 +112,7 @@ export const TOOLS = [
         group: 'Entertainment',
         keywords: 'music songs similar recommendations playlist spotify youtube discover new artists listenbrainz',
         summary:
-            'Songs picked for you from your own music or Spotify history: listen, like and copy them into a playlist. New releases from your artists and your listening stats. No account.',
+            'Import your Spotify playlists and find new songs for each of them: listen, like and copy them back. New releases from your artists and your listening stats. No account here.',
         feature: 'Similar-song finder with Spotify and YouTube imports',
         icon: '<path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle>'
     },

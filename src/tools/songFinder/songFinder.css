@@ -397,6 +397,39 @@
         border-top: 1px solid var(--line-layout);
     }
 
+    .sf-playlist {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        padding: 4px 0;
+        background: none;
+        border: 0;
+        color: var(--text-primary);
+        font: 0.85rem var(--font-sans);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .sf-playlist span {
+        font-size: max(0.74rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    .sf-playlist:hover strong {
+        text-decoration: underline;
+    }
+
+    .sf-history summary {
+        cursor: pointer;
+        font-size: 0.84rem;
+        font-weight: 600;
+    }
+
+    .sf-history .sf-guide {
+        margin-top: 8px;
+    }
+
     .sf-seed-main {
         display: flex;
         flex: 1;

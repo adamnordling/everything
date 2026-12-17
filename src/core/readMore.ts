@@ -27,7 +27,6 @@ const RULES: Rule[] = [
     { box: '.cv-parser ul', items: ':scope > li', show: 4 },
     { box: '.pc-parts', items: '.pc-row', show: 5, media: '(min-width: 900px)' },
     { box: '.ss-grid', items: ':scope > *', show: 4 },
-    { box: '.sf-seeds', items: ':scope > *', show: 4 },
     { box: '.cf-deck-tree', items: ':scope > *', show: 4 },
     { box: '.cs-extract-list', items: '.cs-extract-item', show: 3 },
     { box: '.cs-diff-lines' },

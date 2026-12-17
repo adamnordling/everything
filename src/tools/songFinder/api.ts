@@ -1,5 +1,5 @@
-// Public, key-free sources: ListenBrainz labs (matching and "listeners also play"), plus the oEmbed
-// endpoints Spotify and YouTube publish for links.
+// Public, key-free sources: ListenBrainz labs (matching and "listeners also play"), Apple's catalogue for
+// previews, and Spotify's oEmbed endpoint to check that a link still works.
 import { remember } from '../../core/remember';
 import type { Query } from './parse';
 
@@ -90,72 +90,18 @@ async function itunes(term: string, country: string): Promise<Array<Record<strin
     return rows(record(await getJson(url))['results']);
 }
 
-/** Pins an iTunes hit to a MusicBrainz recording, which is what the listening data is keyed on. */
-async function toCandidate(hit: Record<string, unknown>): Promise<Candidate | null> {
-    const params = new URLSearchParams({
-        artist_credit_name: str(hit['artistName']),
-        recording_name: str(hit['trackName'])
-    });
+/** Pins a song by name to a MusicBrainz recording, which is what the listening data is keyed on. */
+export async function matchSong(query: Query): Promise<Candidate | null> {
+    const params = new URLSearchParams({ artist_credit_name: query.artist, recording_name: query.title });
     const match = rows(await getJson(`${LABS}/acr-lookup/json?${params.toString()}`))[0];
     const mbid = str(match?.['recording_mbid']);
     if (!mbid) return null;
     return {
         mbid,
-        title: str(match?.['recording_name']) || str(hit['trackName']),
-        artist: str(match?.['artist_credit_name']) || str(hit['artistName']),
-        release: str(match?.['release_name']) || str(hit['collectionName'])
+        title: str(match?.['recording_name']) || query.title,
+        artist: str(match?.['artist_credit_name']) || query.artist,
+        release: str(match?.['release_name'])
     };
-}
-
-/** Best matches for a name, closest first. A title alone is ambiguous, so several come back. */
-export async function findSongs(query: Query): Promise<Candidate[]> {
-    const text = `${query.artist} ${query.title}`.trim();
-    const wantTitle = normalise(query.title);
-    const wantArtist = leadArtist(query.artist);
-    // With no artist given, the text may be an artist's name ("kent")
-    const closeness = (c: Candidate): number =>
-        (normalise(c.title) === wantTitle ? 2 : 0) +
-        (wantArtist ? (leadArtist(c.artist) === wantArtist ? 2 : 0) : leadArtist(c.artist) === wantTitle ? 2 : 0);
-
-    const found: Candidate[] = rows(
-        await getJson(`${LABS}/recording-search/json?query=${encodeURIComponent(text)}`)
-    ).map(r => ({
-        mbid: str(r['recording_mbid']),
-        title: str(r['recording_name']),
-        artist: str(r['artist_credit_name']),
-        release: str(r['release_name'])
-    }));
-    // Exact name and artist already: no need to ask a second source. Otherwise a catalogue
-    // search, which ranks by popularity, settles what a short or ambiguous name means.
-    const sure = wantArtist && found.some(c => closeness(c) === 4);
-    if (!sure) {
-        const hits = await itunes(text, storefront()).catch(() => []);
-        const seenHit = new Set<string>();
-        const top = hits
-            .filter(h => {
-                const key = `${leadArtist(str(h['artistName']))}|${normalise(str(h['trackName']))}`;
-                if (seenHit.has(key)) return false;
-                seenHit.add(key);
-                return true;
-            })
-            .slice(0, 5);
-        const resolved = await Promise.all(top.map(h => toCandidate(h).catch(() => null)));
-        found.unshift(...resolved.filter((c): c is Candidate => c !== null));
-    }
-
-    const seen = new Set<string>();
-    return found
-        .filter(c => c.mbid && c.title)
-        .map((c, i) => ({ c, i }))
-        .sort((a, b) => closeness(b.c) - closeness(a.c) || a.i - b.i)
-        .map(({ c }) => c)
-        .filter(c => {
-            const key = `${leadArtist(c.artist)}|${normalise(c.title)}`;
-            if (seen.has(key)) return false;
-            seen.add(key);
-            return true;
-        })
-        .slice(0, 6);
 }
 
 const artUrl = (release: string, id: number): string =>
@@ -351,15 +297,4 @@ export async function previewUrl(song: Candidate): Promise<string> {
     }
     if (failures.length > 0) throw new Error('A catalogue did not answer');
     return '';
-}
-
-/** A song's title (and channel or artist) from a Spotify or YouTube link. */
-export async function fromLink(url: string, kind: 'spotify' | 'youtube'): Promise<{ title: string; author: string }> {
-    const endpoint =
-        kind === 'spotify'
-            ? `https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`
-            : `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`;
-    const data = await getJson(endpoint);
-    const record = typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : {};
-    return { title: str(record['title']), author: str(record['author_name']) };
 }

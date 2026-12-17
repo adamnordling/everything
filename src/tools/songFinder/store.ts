@@ -2,7 +2,6 @@
 
 import { readRecord, writeJson } from '../../core/storage';
 import { type Candidate, type Style, NICHE, STYLES } from './api';
-import { MAX_SEEDS } from './parse';
 
 export const STORAGE_KEY = 'everything:song-finder:v1';
 
@@ -17,6 +16,8 @@ export interface Seed {
 export interface Liked extends Candidate {
     art: string;
     at: number;
+    /** The playlist it was found for. */
+    from?: string;
 }
 
 export interface Prefs {
@@ -27,6 +28,8 @@ export interface Prefs {
     discovery: boolean;
     niche: number;
     hidden: string[];
+    /** What For you goes by: "all", "liked", "pl:<playlist id>" or "genre:<name>". */
+    source: string;
 }
 
 const isCandidate = (v: unknown): v is Candidate => {
@@ -38,7 +41,12 @@ const isCandidate = (v: unknown): v is Candidate => {
 const isLiked = (v: unknown): v is Liked => {
     if (!isCandidate(v)) return false;
     const l = v as Partial<Liked>;
-    return typeof l.art === 'string' && typeof l.at === 'number' && ['string', 'undefined'].includes(typeof l.spotify);
+    return (
+        typeof l.art === 'string' &&
+        typeof l.at === 'number' &&
+        ['string', 'undefined'].includes(typeof l.spotify) &&
+        ['string', 'undefined'].includes(typeof l.from)
+    );
 };
 
 /** A restored backup can hold anything, so each part is checked. */
@@ -61,13 +69,14 @@ export function loadPrefs(saved: Record<string, unknown> = readRecord(STORAGE_KE
         : [];
     const niche = typeof saved['niche'] === 'number' && NICHE[saved['niche']] ? saved['niche'] : 0;
     return {
-        seeds: seeds.slice(0, MAX_SEEDS),
+        seeds,
         liked: Array.isArray(saved['liked']) ? saved['liked'].filter(isLiked) : [],
         style: style ?? 'all',
         perArtist,
         discovery: saved['discovery'] !== false,
         niche,
-        hidden
+        hidden,
+        source: typeof saved['source'] === 'string' ? saved['source'] : 'all'
     };
 }
 

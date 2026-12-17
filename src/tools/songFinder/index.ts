@@ -9,6 +9,7 @@ import {
     artistSongs,
     genreSongs,
     leadArtist,
+    matchSong,
     normalise,
     pool,
     popularity,
@@ -16,7 +17,9 @@ import {
     similarSongs,
     spotifyId
 } from './api';
-import { initMusic } from './music';
+import { initLibrary } from './music';
+import { fromSpotifyHistory } from './history';
+import { merge, readPlaylists, sample, writePlaylists } from './playlists';
 import { type Pick, type Ranked, rank } from './rank';
 import { MAX_ARTISTS, newReleases, releaseTracks, type Release } from './releases';
 import { readStats, type Stats } from './stats';
@@ -25,8 +28,8 @@ import './songFinder.css';
 import template from './songFinderView.html?raw';
 
 const PAGE = 30;
-/** The latest likes steer For you alongside your own list. */
-const LIKED_SEEDS = 10;
+/** How many songs of a source For you goes by: each costs two requests. */
+const SEEDS = 25;
 
 interface Song extends Candidate {
     art: string;
@@ -95,10 +98,25 @@ function tile(title: string, by: string, art: string, key: string): HTMLButtonEl
 export function initSongFinder(view: HTMLElement): void {
     view.innerHTML = template;
     const prefs = loadPrefs();
+    // Songs added one at a time, before there were playlists, become one
+    if (prefs.seeds.length) {
+        const now = Date.now();
+        const tracks = prefs.seeds.map(chosen).map(c => ({
+            title: c.title,
+            artist: c.artist,
+            album: c.release,
+            spotify: c.spotify ?? ''
+        }));
+        const added = { id: 'added songs', name: 'Added songs', created: now, updated: now, tracks };
+        if (writePlaylists(merge(readPlaylists(), [added]))) {
+            prefs.seeds = [];
+            savePrefs(prefs);
+        }
+    }
     let stats: Stats | null = readStats();
 
     const select = (id: string): HTMLSelectElement => req<HTMLSelectElement>(id, view);
-    const genreBox = select('#sf-genres');
+    const sourceBox = select('#sf-source');
     const nicheBox = select('#sf-niche');
     const styleBox = select('#sf-style');
     const discovery = select('#sf-discovery');
@@ -119,6 +137,8 @@ export function initSongFinder(view: HTMLElement): void {
     const tabs = [...view.querySelectorAll<HTMLButtonElement>('#sf-tabs > button')];
     let tab = 'you';
     let shown = PAGE;
+    /** Where in the ranking the grid begins: Refresh moves it on. */
+    let start = 0;
 
     /** Similar songs already fetched, by style and song. */
     const cache = new Map<string, Recommendation[]>();
@@ -128,7 +148,12 @@ export function initSongFinder(view: HTMLElement): void {
     /** What the results on screen were worked out from: they stay put while you like and listen. */
     let picks: Pick[] = [];
     let likedThen = new Set<string>();
+    let ownArtists = new Set<string>();
     let workedOut = '';
+    /** The songs picked to go by, per source, so that coming back shows the same results. */
+    const sampled = new Map<string, Candidate[]>();
+    /** Songs asked for "more like this", until another source is chosen. */
+    let steer: Candidate[] = [];
     let ranked: Ranked[] = [];
     let genre = '';
     let genreList: Recommendation[] = [];
@@ -198,6 +223,10 @@ export function initSongFinder(view: HTMLElement): void {
 
     // ---- liking -----------------------------------------------------------------------------
 
+    /** The playlist For you is showing songs for, if it is one. */
+    const playlist = (): { id: string; name: string } | undefined =>
+        library.playlists().find(p => `pl:${p.id}` === prefs.source);
+
     function like(song: Song): void {
         if (likedSong(song)) {
             prefs.liked = prefs.liked.filter(l => songKey(l) !== songKey(song));
@@ -209,6 +238,7 @@ export function initSongFinder(view: HTMLElement): void {
                 release: song.release,
                 art: song.art,
                 at: Date.now(),
+                ...(tab === 'you' && playlist() ? { from: playlist()?.name ?? '' } : {}),
                 ...(song.spotify ? { spotify: song.spotify } : {})
             };
             prefs.liked.push(liked);
@@ -324,9 +354,8 @@ export function initSongFinder(view: HTMLElement): void {
                 // Liking it is what makes For you go by it
                 if (!likedSong(song)) like(song);
                 closePanel();
-                genreBox.value = '';
-                genre = '';
-                workedOut = '';
+                if (genre) applySource('all');
+                steer.push(song);
                 void findAll();
             });
             choose.append(no, similar);
@@ -397,11 +426,49 @@ export function initSongFinder(view: HTMLElement): void {
 
     // ---- for you ----------------------------------------------------------------------------
 
-    /** Your list, and the latest likes. */
-    const seeds = (): Candidate[] => [
-        ...prefs.seeds.map(chosen),
-        ...prefs.liked.filter(l => !l.mbid.startsWith('it:')).slice(-LIKED_SEEDS)
-    ];
+    /** The songs a source holds. */
+    function sourceSongs(): Array<{ title: string; artist: string }> {
+        const lists = library.playlists();
+        if (prefs.source === 'liked') return prefs.liked;
+        if (prefs.source === 'all') return [...lists.flatMap(p => p.tracks), ...prefs.liked];
+        return lists.find(p => `pl:${p.id}` === prefs.source)?.tracks ?? [];
+    }
+
+    /** Some of the source's songs, pinned to the ids the listening data goes by. */
+    async function seeds(): Promise<Candidate[]> {
+        const source = prefs.source;
+        const known = sampled.get(source);
+        if (known) return [...known, ...steer];
+        const likes = prefs.liked.filter(l => !l.mbid.startsWith('it:'));
+        if (source === 'liked') return [...likes.slice(-SEEDS), ...steer];
+
+        const lists = library.playlists().filter(p => source === 'all' || `pl:${p.id}` === source);
+        // With everything chosen, each playlist has its say
+        const share = Math.ceil(SEEDS / Math.max(1, lists.length));
+        const picked = sample(
+            lists.flatMap(p => sample(p.tracks, share)),
+            SEEDS
+        );
+        const found = new Map<string, Candidate>(source === 'all' ? likes.slice(-5).map((l): [string, Candidate] => [l.mbid, l]) : []);
+        let done = 0;
+        let failed = 0;
+        await pool(picked, 3, async track => {
+            say(`Reading your songs… ${String(done)} of ${String(picked.length)}`);
+            try {
+                const match = await matchSong(track);
+                if (match) found.set(match.mbid, match);
+            } catch {
+                failed++;
+            }
+            done++;
+        });
+        const matched = [...found.values()];
+        if (!failed && matched.length) sampled.set(source, matched);
+        return [...matched, ...steer];
+    }
+
+    const signatureOf = (wanted: readonly Candidate[]): string =>
+        [prefs.source, prefs.style, prefs.niche, ...wanted.map(s => s.mbid)].join();
 
     function renderResults(): void {
         const hidden = new Set(prefs.hidden);
@@ -413,12 +480,14 @@ export function initSongFinder(view: HTMLElement): void {
                   hidden,
                   popularity: plays,
                   exponent: nicheDown ? 0 : (NICHE[prefs.niche]?.exponent ?? 0)
-              }).filter(r => !likedThen.has(songKey(r)));
+              }).filter(
+                  r => !likedThen.has(songKey(r)) && !(prefs.discovery && ownArtists.has(leadArtist(r.artist)))
+              );
 
-        unhide.hidden = prefs.hidden.length === 0;
-        unhide.textContent = `Show ${String(prefs.hidden.length)} hidden again`;
+        syncUnhide();
+        if (start >= ranked.length) start = 0;
         refresh.hidden = !ranked.length;
-        more.hidden = ranked.length <= shown;
+        more.hidden = ranked.length <= start + shown;
 
         const named = (kind: 'all' | 'artists'): string =>
             picks
@@ -442,13 +511,13 @@ export function initSongFinder(view: HTMLElement): void {
                     'sf-help',
                     genre || picks.length
                         ? 'Nothing to show. Try other filters, or show hidden songs again.'
-                        : 'Nothing to go by yet. Add your music in the My music tab, or pick a genre above.'
+                        : 'Nothing to go by yet. Import your playlists in the Playlists tab, or pick a genre above.'
                 )
             );
             return;
         }
         grid.replaceChildren(
-            ...ranked.slice(0, shown).map(r =>
+            ...ranked.slice(start, start + shown).map(r =>
                 opens(tile(r.title, r.artist, r.art, r.mbid), () => {
                     showSong(asSong(r));
                 })
@@ -457,17 +526,34 @@ export function initSongFinder(view: HTMLElement): void {
         markCards();
     }
 
+    /** The way back for songs turned down with "Not for me". */
+    function syncUnhide(): void {
+        unhide.hidden = prefs.hidden.length === 0;
+        unhide.textContent = `Bring back ${String(prefs.hidden.length)} skipped song${prefs.hidden.length === 1 ? '' : 's'}`;
+    }
+
     async function findAll(): Promise<void> {
         if (genre || busy) return;
-        const wanted = seeds();
+        busy = true;
+        const source = prefs.source;
+        const wanted = await seeds();
         const style = prefs.style;
-        const signature = [style, prefs.niche, ...wanted.map(s => s.mbid)].join();
+        const niche = prefs.niche;
+        const signature = signatureOf(wanted);
+        // Another source was chosen while its songs were being read
+        if (source !== prefs.source) {
+            busy = false;
+            void findAll();
+            return;
+        }
         if (signature === workedOut) {
+            busy = false;
+            say('');
             renderResults();
             return;
         }
-        busy = true;
         shown = PAGE;
+        start = 0;
         grid.replaceChildren();
         let failed = 0;
         let done = 0;
@@ -516,11 +602,13 @@ export function initSongFinder(view: HTMLElement): void {
         // A failed lookup is tried again next time
         workedOut = failed ? '' : signature;
         picks = next;
-        likedThen = new Set(prefs.liked.map(songKey));
+        // What is already in the source, or liked, is not a find
+        likedThen = new Set([...sourceSongs(), ...prefs.liked].map(s => songKey({ ...s, mbid: '', release: '' })));
+        ownArtists = new Set(sourceSongs().map(s => leadArtist(s.artist)));
         // A genre was picked while this was on its way
-        if (genreBox.value) return;
+        if (genre) return;
         // The choices changed meanwhile
-        if (!failed && [prefs.style, prefs.niche, ...seeds().map(s => s.mbid)].join() !== signature) {
+        if (source !== prefs.source || style !== prefs.style || niche !== prefs.niche) {
             void findAll();
             return;
         }
@@ -541,8 +629,8 @@ export function initSongFinder(view: HTMLElement): void {
     async function discover(tag: string): Promise<void> {
         genre = tag;
         shown = PAGE;
+        start = 0;
         closePanel();
-        grid.replaceChildren();
         say(`Finding ${tag} songs…`);
         let found: Recommendation[] = [];
         let text = '';
@@ -565,7 +653,7 @@ export function initSongFinder(view: HTMLElement): void {
     function favourites(): string[] {
         if (stats?.['all']) return stats['all'].topArtists.map(([name]) => name);
         const counts = new Map<string, number>();
-        for (const song of [...prefs.seeds.map(chosen), ...prefs.liked])
+        for (const song of [...library.playlists().flatMap(p => p.tracks), ...prefs.liked])
             counts.set(song.artist, (counts.get(song.artist) ?? 0) + 1);
         return [...counts].sort((a, b) => b[1] - a[1]).map(([name]) => name);
     }
@@ -606,9 +694,27 @@ export function initSongFinder(view: HTMLElement): void {
     }
 
     const listed = (): Liked[] =>
-        prefs.liked.filter(l => when.value === 'all' || isToday(l.at)).sort((a, b) => b.at - a.at);
+        prefs.liked
+            .filter(l =>
+                when.value === 'all' ? true : when.value === 'today' ? isToday(l.at) : `from:${l.from ?? ''}` === when.value
+            )
+            .sort((a, b) => b.at - a.at);
+
+    /** A choice for every playlist that songs have been liked for. */
+    function fillWhen(): void {
+        const picked = when.value;
+        const names = [...new Set(prefs.liked.flatMap(l => (l.from ? [l.from] : [])))].sort();
+        when.replaceChildren(
+            new Option('Liked today', 'today'),
+            new Option('All liked', 'all'),
+            ...names.map(name => new Option(`For ${name}`, `from:${name}`))
+        );
+        when.value = picked;
+        if (!when.value) when.value = 'today';
+    }
 
     function renderLiked(): void {
+        fillWhen();
         const songs = listed();
         likedGrid.replaceChildren(
             ...(songs.length
@@ -617,7 +723,7 @@ export function initSongFinder(view: HTMLElement): void {
                           showSong(song);
                       })
                   )
-                : [el('p', 'sf-help', when.value === 'all' ? 'Nothing liked yet.' : 'Nothing liked today yet.')])
+                : [el('p', 'sf-help', when.value === 'today' ? 'Nothing liked today yet.' : 'Nothing liked here yet.')])
         );
         markCards();
     }
@@ -628,7 +734,7 @@ export function initSongFinder(view: HTMLElement): void {
         year.hidden = !stats;
         if (!summary) {
             box.replaceChildren(
-                el('p', 'sf-help', 'Drop your Spotify history in the My music tab to see your numbers.')
+                el('p', 'sf-help', 'Import your Spotify history below to see your numbers.')
             );
             return;
         }
@@ -691,9 +797,67 @@ export function initSongFinder(view: HTMLElement): void {
 
     // ---- tabs and filters -------------------------------------------------------------------
 
-    const music = initMusic(view, prefs, next => {
+    function fillSources(): void {
+        const group = (label: string, options: HTMLOptionElement[]): HTMLOptGroupElement => {
+            const g = el('optgroup');
+            g.label = label;
+            g.append(...options);
+            return g;
+        };
+        const lists = library.playlists();
+        sourceBox.replaceChildren(
+            new Option('All my music', 'all'),
+            new Option('My liked songs', 'liked'),
+            ...(lists.length
+                ? [
+                      group(
+                          'Playlists',
+                          lists.map(p => new Option(p.name, `pl:${p.id}`))
+                      )
+                  ]
+                : []),
+            group(
+                'Genres',
+                GENRES.map(g => new Option(g, `genre:${g}`))
+            )
+        );
+        sourceBox.value = prefs.source;
+        // The playlist it went by is gone
+        if (!sourceBox.value) {
+            sourceBox.value = 'all';
+            prefs.source = 'all';
+        }
+        genre = prefs.source.startsWith('genre:') ? prefs.source.slice(6) : '';
+    }
+
+    function applySource(source: string): void {
+        prefs.source = source;
+        savePrefs(prefs);
+        steer = [];
+        fillSources();
+        closePanel();
+        say('');
+        grid.replaceChildren();
+        if (genre) void discover(genre);
+        else void findAll();
+    }
+
+    const library = initLibrary(view, {
+        open: id => {
+            showTab('you');
+            applySource(`pl:${id}`);
+        },
+        changed: () => {
+            sampled.clear();
+            workedOut = '';
+            fillSources();
+        }
+    });
+
+    fromSpotifyHistory(view, next => {
         stats = next;
         fillYears();
+        renderStats();
     });
 
     function showTab(next: string): void {
@@ -711,7 +875,7 @@ export function initSongFinder(view: HTMLElement): void {
         else if (next === 'new') void loadReleases();
         else if (next === 'liked') renderLiked();
         else if (next === 'stats') renderStats();
-        else music.render();
+        else syncUnhide();
     }
     for (const button of tabs) {
         button.addEventListener('click', () => {
@@ -719,16 +883,8 @@ export function initSongFinder(view: HTMLElement): void {
         });
     }
 
-    genreBox.append(new Option('From my songs', ''), ...GENRES.map(g => new Option(g, g)));
-    genreBox.addEventListener('change', () => {
-        if (genreBox.value) {
-            void discover(genreBox.value);
-            return;
-        }
-        genre = '';
-        say('');
-        closePanel();
-        void findAll();
+    sourceBox.addEventListener('change', () => {
+        applySource(sourceBox.value);
     });
     nicheBox.append(...NICHE.map((n, i) => new Option(n.label, String(i))));
     nicheBox.value = String(prefs.niche);
@@ -746,6 +902,7 @@ export function initSongFinder(view: HTMLElement): void {
             savePrefs(prefs);
             closePanel();
             shown = PAGE;
+            start = 0;
             if (genre && box === nicheBox) void discover(genre);
             else if (genre) renderResults();
             else void findAll();
@@ -756,23 +913,28 @@ export function initSongFinder(view: HTMLElement): void {
         shown += PAGE;
         renderResults();
     });
-    // Hiding what is on screen makes the next-best songs take its place
+    // The next songs in the ranking, round to the top again after the last. Nothing is hidden
     refresh.addEventListener('click', () => {
         closePanel();
         if (genre) {
             void discover(genre);
             return;
         }
-        const seen = ranked.slice(0, shown).map(r => r.mbid);
-        prefs.hidden = [...new Set([...prefs.hidden, ...seen])].slice(-1000);
-        savePrefs(prefs);
-        shown = PAGE;
-        renderResults();
+        // Too few to move on: the same ones in another order
+        if (ranked.length <= PAGE) {
+            const mixed = [...grid.children].map(card => ({ card, at: Math.random() })).sort((a, b) => a.at - b.at);
+            grid.replaceChildren(...mixed.map(m => m.card));
+        } else {
+            start += PAGE;
+            shown = PAGE;
+            renderResults();
+        }
+        grid.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' });
     });
     unhide.addEventListener('click', () => {
         prefs.hidden = [];
         savePrefs(prefs);
-        renderResults();
+        syncUnhide();
     });
 
     when.addEventListener('change', () => {
@@ -831,5 +993,7 @@ export function initSongFinder(view: HTMLElement): void {
     });
 
     fillYears();
-    void findAll();
+    fillSources();
+    if (genre) void discover(genre);
+    else void findAll();
 }
