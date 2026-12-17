@@ -356,15 +356,27 @@
 
     /* THE SPEED TEST CARD */
     .speedtest-embedded-box {
-        padding: 4px 0 4px 14px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
+        padding: 0 0 0 14px;
+        /* Both views share one cell, so starting a test does not resize the card */
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: center;
+        align-items: center;
         min-width: 270px;
         max-width: 100%;
         flex: 1 1 310px;
         box-sizing: border-box;
         position: relative;
+    }
+
+    .st-idle-view,
+    .st-active-view {
+        grid-area: 1 / 1;
+    }
+
+    .st-idle-view.is-off,
+    .st-active-view.is-off {
+        visibility: hidden;
     }
 
     /* IDLE STATE */
@@ -436,7 +448,10 @@
     .st-active-view {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 4px;
+    }
+
+    .st-active-view:not(.is-off) {
         animation: stFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -444,6 +459,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 6px;
         font-size: max(0.68rem, var(--fs-min, 0px));
     }
 
@@ -451,6 +467,7 @@
         display: flex;
         align-items: center;
         gap: 4px;
+        min-width: 0;
     }
 
     .st-meta-k {
@@ -461,9 +478,13 @@
     .st-meta-v {
         color: var(--text-primary);
         font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .btn-st-retest {
+        flex-shrink: 0;
         background: transparent;
         border: none;
         color: var(--text-primary);
@@ -485,7 +506,7 @@
         align-items: center;
         justify-content: space-around;
         border-block: 1px solid var(--border-subtle);
-        padding: 8px 0;
+        padding: 3px 0;
     }
 
     .st-speed-col {
@@ -551,9 +572,8 @@
     .st-submetrics-row {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 4px;
+        gap: 2px 4px;
         text-align: center;
-        padding: 3px 0;
     }
 
     .st-submetric {
@@ -725,7 +745,7 @@
         .speedtest-embedded-box {
             flex: 1 1 0;
             min-width: 0;
-            padding: 10px;
+            padding: 0 10px;
         }
     }
 
@@ -743,7 +763,13 @@
         /* Results: stack download over upload and show the four figures two by two */
         .st-speeds-row {
             flex-direction: column;
-            gap: 6px;
+            align-items: stretch;
+        }
+
+        .st-speed-col {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .st-speed-divider {
@@ -751,7 +777,18 @@
         }
 
         .st-submetrics-row {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: auto auto;
+            justify-content: space-between;
+        }
+
+        .st-submetric {
+            flex-direction: row;
+            gap: 4px;
+        }
+
+        /* "1x TCP BBR" says what it is; the tooltip keeps the name */
+        .st-submetric:last-child .st-sub-k {
+            display: none;
         }
     }
 
@@ -834,7 +871,13 @@
 
         .st-speeds-row {
             flex-direction: column;
-            gap: 6px;
+            align-items: stretch;
+        }
+
+        .st-speed-col {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .st-speed-divider {
@@ -842,7 +885,18 @@
         }
 
         .st-submetrics-row {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: auto auto;
+            justify-content: space-between;
+        }
+
+        .st-submetric {
+            flex-direction: row;
+            gap: 4px;
+        }
+
+        /* "1x TCP BBR" says what it is; the tooltip keeps the name */
+        .st-submetric:last-child .st-sub-k {
+            display: none;
         }
     }
 

@@ -83,8 +83,8 @@ export function initInlineSpeedtest(): void {
         if (isTesting) return;
         isTesting = true;
 
-        idleView.classList.add('is-hidden');
-        activeView.classList.remove('is-hidden');
+        idleView.classList.add('is-off');
+        activeView.classList.remove('is-off');
 
         // Clear values
         if (dlVal) dlVal.textContent = '--';
@@ -108,7 +108,11 @@ export function initInlineSpeedtest(): void {
 
             const serverCity = `${server.location.city}, ${server.location.country}`;
             const serverNode = server.machine.split('.')[0] ?? 'Node';
-            if (serverVal) serverVal.textContent = `${serverCity} (${serverNode})`;
+            if (serverVal) {
+                serverVal.textContent = `${serverCity} (${serverNode})`;
+                // The line is cut short in a narrow card
+                serverVal.title = serverVal.textContent;
+            }
 
             setProgress(20, `Connected to ${serverCity}. Running download test...`, 'var(--accent-mint)');
 
