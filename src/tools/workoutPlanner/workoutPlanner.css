@@ -617,7 +617,7 @@
     .wp-pick .wp-tip strong {
         display: block;
         margin-bottom: 2px;
-        font-size: 0.72rem;
+        font-size: max(0.72rem, var(--fs-min, 0px));
         letter-spacing: 0.06em;
         text-transform: uppercase;
         color: var(--text-muted);

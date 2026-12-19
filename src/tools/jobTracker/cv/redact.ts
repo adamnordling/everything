@@ -132,7 +132,7 @@ export function redact(body: HTMLElement, data: CvData): string[] {
     }
 
     // Looked for again in what will be printed, so a hole in the above shows rather than leaks
-    const left = squash(body.textContent ?? '').toLowerCase();
+    const left = squash(body.textContent).toLowerCase();
     const attributes = [...body.querySelectorAll('*')]
         .flatMap(e => [...e.attributes].filter(a => a.name !== 'src').map(a => squash(a.value).toLowerCase()))
         .join('\n');
