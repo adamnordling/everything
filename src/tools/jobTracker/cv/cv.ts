@@ -30,6 +30,7 @@ import { BANK_DIALOG, mountBank } from './bankDialog';
 import { buildFromImports, builtFromImports } from './fromImports';
 import { parseDetails, writeDetails } from './profile';
 import { checkSpelling } from './spelling';
+import { redact } from './redact';
 import {
     ANSWER_KEYS,
     LETTER_KEYS,
@@ -148,8 +149,14 @@ function load(): CvData {
         showPhoto: saved['showPhoto'] === true,
         photo: text(saved['photo']),
         showQr: saved['showQr'] === true,
-        qrUrl: text(saved['qrUrl'])
+        qrUrl: text(saved['qrUrl']),
+        redact: readRedact(saved['redact'])
     };
+}
+
+function readRedact(value: unknown): CvData['redact'] {
+    const saved = (typeof value === 'object' && value ? value : {}) as Record<string, unknown>;
+    return { email: saved['email'] === true, phone: saved['phone'] === true };
 }
 
 const input = (field: TextField, label: string, placeholder = ''): string => `
@@ -217,6 +224,9 @@ const TEMPLATE = `
                 </div>
                 <label class="cv-check"><input type="checkbox" class="task-check-custom" id="cv-show-qr" /> QR code</label>
                 <input type="url" id="cv-qr-url" class="handbook-input" aria-label="Link for the QR code" placeholder="Link the QR code opens, e.g. your portfolio" />
+                <label class="cv-check"><input type="checkbox" class="task-check-custom" id="cv-blur-email" /> Blur email</label>
+                <label class="cv-check"><input type="checkbox" class="task-check-custom" id="cv-blur-phone" /> Blur phone number</label>
+                <p class="cv-note" id="cv-redact-status" role="status"></p>
             </fieldset>
 
             <fieldset class="cv-group">
@@ -353,8 +363,14 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
     const runParser = (): void => {
         const body = frame.contentDocument?.body;
         if (scanned || !body) return;
+        // The blurred copy has none of the details the check looks for
+        const shown = body.innerHTML;
+        const swap = (data.redact.email || data.redact.phone) && plain !== '';
+        if (swap) body.innerHTML = plain;
         const pages = Math.max(1, Math.ceil((body.scrollHeight - PAGE_PADDING) / PAGE_CONTENT));
-        showResults(parseCheck(previewLines(body), data), cvTips(data, pages));
+        const found = previewLines(body);
+        if (swap) body.innerHTML = shown;
+        showResults(parseCheck(found, data), cvTips(data, pages));
     };
 
     const scan = req<HTMLInputElement>('#cv-scan', root);
@@ -399,7 +415,11 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         });
     });
 
-    const draw = (): void => {
+    /** The document as written, and what is still found in the blurred one that is shown. */
+    let plain = '';
+    let leaks: string[] = [];
+
+        const draw = (): void => {
         const body = frame.contentDocument?.body;
         if (!body) return;
         body.className = `t-${templateStyle(data.template)}${data.compact ? ' compact' : ''}`;
@@ -410,9 +430,15 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         if (family) body.style.setProperty('--font', family);
         else body.style.removeProperty('--font');
         const job = selected();
-        body.innerHTML = documentBody(job && data.doc === 'cv' ? tailorCv(job, data).data : data);
-        fit();
+        plain = documentBody(job && data.doc === 'cv' ? tailorCv(job, data).data : data);
+        body.innerHTML = plain;
+        // The checks below read the document as written; what is shown and printed is the blurred one
         runParser();
+        leaks = redact(body, data);
+        req('#cv-redact-status', root).textContent = leaks.length
+            ? 'The email or number could still be found in the document, so it cannot be downloaded.'
+            : '';
+        fit();
         // The photo changes the height once it has decoded
         body.querySelector('img')?.addEventListener('load', fit);
     };
@@ -649,6 +675,8 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         req<HTMLInputElement>('#cv-qr-url', root).value = data.qrUrl;
         req('#cv-photo-row', root).hidden = !data.showPhoto;
         req('#cv-qr-url', root).hidden = !data.showQr;
+        req<HTMLInputElement>('#cv-blur-email', root).checked = data.redact.email;
+        req<HTMLInputElement>('#cv-blur-phone', root).checked = data.redact.phone;
     };
 
     function renderSections(): void {
@@ -865,6 +893,10 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         const unfinished = data.doc === 'letter' && /\[[^\]]+\]/.test(data.fields.body);
         if (unfinished && !window.confirm('The letter still has text in [brackets]. Download anyway?')) return;
         draw();
+        if (leaks.length) {
+            window.alert('The email or number could still be found in the document, so it was not downloaded.');
+            return;
+        }
         // Browsers suggest the page title as the PDF's file name
         const previous = document.title;
         document.title = documentTitle(data, data.doc === 'letter' ? data.fields.company : (selected()?.company ?? ''));
@@ -971,6 +1003,14 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         renderSections();
         redraw();
     });
+
+    for (const kind of ['email', 'phone'] as const) {
+        const box = req<HTMLInputElement>(`#cv-blur-${kind}`, root);
+        box.addEventListener('change', () => {
+            data.redact[kind] = box.checked;
+            redraw();
+        });
+    }
 
     const compact = req<HTMLInputElement>('#cv-compact', root);
     compact.addEventListener('change', () => {

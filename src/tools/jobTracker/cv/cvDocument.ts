@@ -1,6 +1,7 @@
 import type { BankItem } from './bank';
 import { escapeHtml } from '../../../core/dom';
 import { encodeQr } from '../../qrCodeGenerator/qrCode';
+import type { Redact } from './redact';
 
 export type DocKind = 'cv' | 'letter';
 export type CvLang = 'en' | 'sv';
@@ -149,6 +150,8 @@ export interface CvVersion {
 }
 
 export interface CvData extends CvContent {
+    /** Private details to blur out of the finished document. */
+    redact: Redact;
     /** Courses and experience that are not on the CV. */
     bank: BankItem[];
     /** The saved job the letter is written for, or empty. */
