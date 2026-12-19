@@ -79,6 +79,8 @@ interface NavState {
     view: string;
     scrollY: Record<string, number>;
     lastActiveAt: number;
+    /** The day the page was opened, not the day of the last click: a tab left open past midnight still counts as yesterday's. */
+    day: string;
 }
 
 let activeView = 'dashboard';
@@ -89,13 +91,14 @@ export const isDashboardActive = (): boolean => activeView === 'dashboard';
 let navState: NavState = {
     view: 'dashboard',
     scrollY: {},
-    lastActiveAt: Date.now()
+    lastActiveAt: Date.now(),
+    day: localDateKey()
 };
 
 function loadNavState(): NavState {
     const parsed = readJson(NAV_STORAGE_KEY);
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-        return { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };
+        return { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now(), day: localDateKey() };
     }
 
     const record = parsed as Record<string, unknown>;
@@ -112,7 +115,8 @@ function loadNavState(): NavState {
     return {
         view: typeof record['view'] === 'string' && VALID_VIEWS.has(record['view']) ? record['view'] : 'dashboard',
         scrollY,
-        lastActiveAt: typeof record['lastActiveAt'] === 'number' ? record['lastActiveAt'] : 0
+        lastActiveAt: typeof record['lastActiveAt'] === 'number' ? record['lastActiveAt'] : 0,
+        day: typeof record['day'] === 'string' ? record['day'] : ''
     };
 }
 
@@ -590,9 +594,11 @@ export function initRouter(): void {
 
     navState = loadNavState();
     const isNewVisit = history.state === null;
-    // A new day starts at the top of the dashboard, to see the new daily information; a reload within the day stays put
-    const isStale = !navState.lastActiveAt || localDateKey(new Date(navState.lastActiveAt)) !== localDateKey();
-    if (isStale) navState = { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };
+    // A new day starts at the top of the dashboard, to see the new daily information; a reload within the day stays put.
+    // Compared with the day the page was opened, so using a tab past midnight does not carry yesterday's place into today.
+    if (navState.day !== localDateKey()) {
+        navState = { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now(), day: localDateKey() };
+    }
 
     // A deep link beats the remembered view
     const opened = location.hash !== '' && openHashTarget(!isNewVisit);
