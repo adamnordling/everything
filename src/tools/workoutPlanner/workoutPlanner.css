@@ -559,23 +559,22 @@
         flex-direction: column;
     }
 
-    /* Room to spare on wide screens: the exercise to do is centred under a large photo */
+    /* Room to spare on wide screens: photo, facts and form tips sit side by side, so the card stays short */
     @media (min-width: 700px) {
         .wp-block div.wp-pick {
-            flex-direction: column;
-            flex-wrap: nowrap;
-            align-items: center;
-            text-align: center;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 16px;
+            text-align: left;
         }
 
         .wp-block div.wp-pick .wp-media {
-            flex: none;
-            width: 100%;
-            max-width: 480px;
+            flex: 0 0 300px;
+            max-width: 100%;
         }
 
         .wp-block div.wp-pick .wp-media.is-plain {
-            text-align: center;
+            flex-basis: auto;
         }
 
         .wp-block div.wp-pick .wp-media .wp-photos {
@@ -583,20 +582,45 @@
         }
 
         .wp-block div.wp-pick .wp-info {
-            flex: none;
+            flex: 1 1 200px;
         }
 
         .wp-block div.wp-pick .wp-hint {
-            text-align: center;
+            text-align: left;
         }
 
         .wp-block div.wp-pick .wp-meter {
-            justify-content: center;
+            justify-content: flex-start;
         }
 
         .wp-block div.wp-pick .wp-meter span {
-            min-width: 0;
+            min-width: 9.5em;
         }
+
+        .wp-block div.wp-pick .wp-tip {
+            flex: 1 1 220px;
+            margin: 0;
+            padding-left: 16px;
+            border-left: 1px solid var(--border-subtle);
+        }
+    }
+
+    .wp-pick .wp-tip {
+        flex: 1 1 100%;
+        min-width: 0;
+        margin: 0;
+        color: var(--text-secondary);
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .wp-pick .wp-tip strong {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 0.72rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
     }
 
     /* An alternative is a small strip: little photo beside the text, at every width */

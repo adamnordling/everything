@@ -170,9 +170,11 @@ const picked = (l: Line, removeKey: string | undefined): string => {
     // The hint is the button, so that keyboards reach what a press on the card does
     const hint = removeKey ? `<button type="button" class="wp-hint"${remove}>Press to hide again</button>` : '';
     const shots = photos(l.exercise.name);
+    const tip = TIPS[l.exercise.name];
     return `<div class="wp-pick${removeKey ? ' is-added' : ''}"${remove}>
         <a class="wp-media${shots ? '' : ' is-plain'}" href="${videoOf(l.exercise.name)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${esc(l.exercise.name)}">${shots}<span class="wp-play">▶ Watch</span></a>
-        <div class="wp-info">${facts(l)}${hint}</div></div>`;
+        <div class="wp-info">${facts(l)}${hint}</div>
+        ${tip ? `<p class="wp-tip"><strong>Form</strong>${esc(tip)}</p>` : ''}</div>`;
 };
 
 /** An exercise on offer: faded, and the whole of it takes it into the routine. */
