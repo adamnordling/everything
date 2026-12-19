@@ -1,4 +1,5 @@
 import { el, req } from '../../core/dom';
+import { createSectionRail } from '../../core/sectionRail';
 import {
     DAY_STARTS,
     GROUPS,
@@ -163,6 +164,15 @@ export function initTvGuide(stage: HTMLElement): void {
         redraw(sports, rows.length ? rows : [el('p', 'tv-empty', none)]);
     }
 
+    const setRail = createSectionRail(stage, stage, 'Channels');
+
+    /** The channel groups still showing, while on the channels tab. */
+    function updateRail(): void {
+        const visible = req('#tv-groups', stage).querySelectorAll<HTMLElement>(':scope > section:not([hidden])');
+        const groups = section === 'channels' ? [...visible] : [];
+        setRail(groups.map(target => ({ label: target.querySelector('h2')?.textContent ?? '', target })));
+    }
+
     function render(): void {
         cards.forEach((_, slug) => {
             renderChannel(slug);
@@ -173,6 +183,7 @@ export function initTvGuide(stage: HTMLElement): void {
                 group.hidden = !group.querySelector('.tv-channel:not([hidden])');
             });
         if (section === 'sports') renderSports();
+        updateRail();
     }
 
     async function loadReleases(): Promise<void> {
@@ -216,8 +227,10 @@ export function initTvGuide(stage: HTMLElement): void {
         });
         req('.tv-filters', stage).hidden = next === 'streaming';
         status.hidden = next === 'streaming';
-        if (next === 'streaming') void loadReleases();
-        else render();
+        if (next === 'streaming') {
+            void loadReleases();
+            updateRail();
+        } else render();
     }
 
     function heading(channel: Channel): HTMLElement {

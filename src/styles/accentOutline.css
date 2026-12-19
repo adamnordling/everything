@@ -12,7 +12,7 @@
     :root[data-theme='light'] .bt-daily-btn.is-active,
     :root[data-theme='light'] .bt-container .tr-g-chip.is-done,
     :root[data-theme='light'] .bt-pro-links a,
-    :root[data-theme='light'] .bt-rail-btn.is-done .bt-rail-num,
+    :root[data-theme='light'] .rail-btn.is-done .rail-num,
     :root[data-theme='light'] .lg-weak,
     :root[data-theme='light'] .rx-pad.rx-state-false,
     :root[data-theme='light'] .rx-choice-pad.is-wrong,

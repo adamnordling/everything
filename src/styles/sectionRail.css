@@ -1,0 +1,119 @@
+/* The quick-jump rail fixed to the right edge of a tool: one look for every tool that has it. */
+@layer tools {
+    .side-rail {
+        position: fixed;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 35;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 8px 6px;
+        background: rgb(var(--shade) / 0.4);
+        border: 0;
+        border-left: 2px solid var(--border-bold);
+    }
+
+    .side-rail[hidden] {
+        display: none;
+    }
+
+    .rail-title {
+        margin-bottom: 2px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: max(0.6rem, var(--fs-min, 0px));
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-align: center;
+    }
+
+    .rail-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 7px;
+        border: none;
+        border-left: 2px solid transparent;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: max(0.72rem, var(--fs-min, 0px));
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.14s ease;
+    }
+
+    .rail-btn:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .rail-btn.is-in-view {
+        background: rgb(var(--ink) / 0.16);
+        border-left-color: var(--accent-brand);
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .rail-btn.is-done .rail-num {
+        color: var(--accent-mint);
+        font-weight: 700;
+    }
+
+    .rail-num {
+        min-width: 16px;
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: max(0.68rem, var(--fs-min, 0px));
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+    }
+
+    .rail-top {
+        margin-top: 3px;
+        padding-top: 5px;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 1520px) {
+        .rail-label {
+            display: none;
+        }
+
+        .side-rail {
+            right: 8px;
+            padding: 6px 4px;
+        }
+
+        .rail-btn {
+            justify-content: center;
+            padding: 5px 6px;
+        }
+    }
+
+    /* Narrow screens keep one floating button that jumps back to the top */
+    @media (max-width: 1120px) {
+        .side-rail {
+            top: auto;
+            right: 10px;
+            bottom: 14px;
+            transform: none;
+        }
+
+        .side-rail > :not(.rail-top) {
+            display: none;
+        }
+
+        .side-rail > .rail-top {
+            margin: 0;
+            padding: 6px 10px;
+            border: 0;
+        }
+    }
+}

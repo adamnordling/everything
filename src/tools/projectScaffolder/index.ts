@@ -24,9 +24,6 @@ import template from './projectScaffolderView.html?raw';
 import './projectScaffolder.css';
 const STORAGE_KEY = 'everything:project-scaffolder:v1';
 
-type ScaffolderSectionId = 'scaffolder' | 'explorer';
-const HB_SECTION_ORDER: ScaffolderSectionId[] = ['scaffolder', 'explorer'];
-
 export function initProjectScaffolder(stage: HTMLElement): void {
     stage.innerHTML = template;
 
@@ -76,44 +73,6 @@ export function initProjectScaffolder(stage: HTMLElement): void {
     let currentFiles: GeneratedFile[] = [];
     let selectedFilePath = '';
     let currentPlatform: 'bash' | 'powershell' = 'bash';
-
-    function setActiveSectionNav(activeId: ScaffolderSectionId): void {
-        HB_SECTION_ORDER.forEach(id => {
-            document.getElementById(`ps-rail-${id}`)?.classList.toggle('is-in-view', id === activeId);
-            document.getElementById(`ps-jump-${id}`)?.classList.toggle('active', id === activeId);
-        });
-    }
-
-    stage.querySelectorAll<HTMLButtonElement>('[data-ps-jump]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const target = btn.getAttribute('data-ps-jump') as ScaffolderSectionId | null;
-            if (!target) return;
-            setActiveSectionNav(target);
-            document.getElementById(`ps-section-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-    });
-
-    document.getElementById('ps-rail-top-btn')?.addEventListener('click', () => {
-        stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(
-            entries => {
-                for (const entry of entries) {
-                    if (entry.isIntersecting) {
-                        const secId = entry.target.id.replace('ps-section-', '') as ScaffolderSectionId;
-                        setActiveSectionNav(secId);
-                    }
-                }
-            },
-            { rootMargin: '-30% 0px -55% 0px', threshold: 0.01 }
-        );
-        HB_SECTION_ORDER.forEach(id => {
-            const el = document.getElementById(`ps-section-${id}`);
-            if (el) observer.observe(el);
-        });
-    }
 
     function recalculateDynamicOptions(): void {
         if (!frameworkSelect || !bundlerSelect || !linterSelect || !testSelect || !dbSelect) return;

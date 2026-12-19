@@ -377,7 +377,7 @@
 
     /* Keep clear of the fixed section rail while there is no spare margin for it */
     @media (min-width: 1121px) and (max-width: 1560px) {
-        :is(.bt-container, .handbook-container, .winopt-container) {
+        :is(.bt-container, .handbook-container, .winopt-container, .wp, .tv-guide, .ab-page) {
             padding-right: 52px;
         }
     }
@@ -535,14 +535,6 @@
         )
         .pill-badge {
         background: none;
-    }
-
-    :is(.bt-side-rail, .ps-side-rail, .wo-side-rail) {
-        background: rgb(var(--shade) / 0.4);
-        border: 0;
-        border-left: 2px solid var(--border-bold);
-        border-radius: 0;
-        backdrop-filter: none;
     }
 }
 

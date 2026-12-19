@@ -1,5 +1,6 @@
 import { readRecord, writeJson } from '../../core/storage';
 import { el, req } from '../../core/dom';
+import { createSectionRail } from '../../core/sectionRail';
 import { button, commandBlocks, notes, option, preview, repoLink, type Preview } from './ui';
 import { initCodexSetup } from './codex';
 import { initGeminiSetup } from './gemini';
@@ -139,6 +140,15 @@ function matches(state: State, profile: Profile): boolean {
         keys.every(key => state.choices[key] === profile.choices[key])
     );
 }
+
+/** A section's heading without its number, short enough for the rail. */
+const railLabel = (heading: string): string =>
+    heading
+        .replace(/^\d+\.\s*/, '')
+        .replace(/^Install script$/, 'Script')
+        .replace(/^Install .*/, 'Install')
+        .replace(/^Blocked commands$/, 'Blocked')
+        .replace(/^Context7 docs$/, 'Context7');
 
 export function initCodingAgentSetup(stage: HTMLElement): void {
     stage.innerHTML = template;
@@ -334,11 +344,19 @@ export function initCodingAgentSetup(stage: HTMLElement): void {
         });
     });
 
+    const setRail = createSectionRail(stage, stage, 'Steps');
+
     function showAgent(): void {
         req('#cas-claude', stage).hidden = state.agent !== 'claude';
         req('#cas-codex', stage).hidden = state.agent !== 'codex';
         req('#cas-gemini', stage).hidden = state.agent !== 'gemini';
         markActive('#cas-agents', 'data-agent', state.agent);
+        setRail(
+            [...stage.querySelectorAll<HTMLElement>('.cas-agent:not([hidden]) > section')].map(target => ({
+                label: railLabel(target.querySelector('h2')?.textContent ?? ''),
+                target
+            }))
+        );
     }
 
     stage.querySelectorAll<HTMLButtonElement>('#cas-agents button').forEach(btn => {

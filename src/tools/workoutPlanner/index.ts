@@ -1,4 +1,5 @@
 import { copyText, escapeHtml as esc, req } from '../../core/dom';
+import { createSectionRail } from '../../core/sectionRail';
 import { initStrip } from '../../core/scrollStrip';
 import { readList, readRecord, writeJson } from '../../core/storage';
 import { ANATOMY, EQUIPMENT, MUSCLES, type Equipment, type Exercise, type Muscle } from './data';
@@ -425,32 +426,16 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     let plan = buildPlan(profile, extras, swapped);
     const ready = new WeakSet<HTMLElement>();
 
-    const rail = req('#wp-rail', view);
-    const spy = new IntersectionObserver(
-        entries => {
-            for (const entry of entries) {
-                if (!entry.isIntersecting) continue;
-                const name = (entry.target as HTMLElement).dataset['block'];
-                rail.querySelectorAll<HTMLElement>('[data-wp]').forEach(btn => {
-                    btn.classList.toggle('is-in-view', btn.dataset['wp'] === `jump:${name ?? ''}`);
-                });
-            }
-        },
-        { rootMargin: '-25% 0px -60% 0px', threshold: 0.01 }
-    );
+    const setRail = createSectionRail(req('#wp-strength', view), view, 'Muscles');
 
     /** The jump buttons follow the muscles of the session on screen. */
     function updateRail(): void {
-        spy.disconnect();
-        const blocks = [...planOut.querySelectorAll<HTMLElement>('.wp-block[data-block]')];
-        const buttons = blocks.map(b => {
-            const name = b.dataset['block'] ?? '';
-            return `<button type="button" class="wp-rail-btn" data-wp="jump:${name}">${name}</button>`;
-        });
-        rail.innerHTML = `<div class="wp-rail-title">MUSCLES</div>${buttons.join('')}<button type="button" class="wp-rail-btn wp-rail-top" data-wp="top:">Top ↑</button>`;
-        blocks.forEach(b => {
-            spy.observe(b);
-        });
+        setRail(
+            [...planOut.querySelectorAll<HTMLElement>('.wp-block[data-block]')].map(target => ({
+                label: target.dataset['block'] ?? '',
+                target
+            }))
+        );
     }
 
     /** Redraws without throwing the one-line menus back to their start. */
@@ -529,19 +514,6 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         const [kind, value = ''] = (target.dataset['wp'] ?? '').split(':');
         const flip = <T>(list: T[], item: T): T[] =>
             list.includes(item) ? list.filter(x => x !== item) : [...list, item];
-        if (kind === 'jump' || kind === 'top') {
-            if (kind === 'top') {
-                view.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                return;
-            }
-            const block = [...planOut.querySelectorAll<HTMLDetailsElement>('.wp-block')].find(
-                b => b.dataset['block'] === value
-            );
-            if (!block) return;
-            block.open = true;
-            block.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            return;
-        }
         if (kind === 'alt') {
             const key = `alt:${value}`;
             const shown = !open.delete(key);

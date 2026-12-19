@@ -52,8 +52,7 @@
     .bt-container .dnb-big-letter,
     .bt-container .ff-feedback,
     .bt-container .bt-summary-score,
-    .bt-container .bt-summary-pb,
-    .bt-container .bt-rail-num {
+    .bt-container .bt-summary-pb {
         font-family: var(--font-mono);
         font-variant-numeric: tabular-nums;
     }
@@ -654,84 +653,6 @@
         color: var(--text-primary);
     }
 
-    /* ============================================================================
-       FLOATING RIGHT QUICK-JUMP RAIL
-       ============================================================================ */
-    .bt-side-rail {
-        position: fixed;
-        right: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        z-index: 35;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding: 8px 6px;
-        border-radius: 6px;
-        background: rgb(var(--shade) / 0.56);
-        -webkit-backdrop-filter: blur(16px);
-        backdrop-filter: blur(16px);
-        border: 1px solid rgb(var(--ink) / 0.1);
-    }
-
-    .bt-rail-title {
-        font-size: max(0.58rem, var(--fs-min, 0px));
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        color: var(--text-muted);
-        text-align: center;
-        padding-bottom: 4px;
-        border-bottom: 1px solid var(--border-subtle);
-        margin-bottom: 2px;
-    }
-
-    .bt-rail-btn {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        background: transparent;
-        border: none;
-        border-left: 2px solid transparent;
-        border-radius: 4px;
-        padding: 4px 7px;
-        cursor: pointer;
-        color: var(--text-secondary);
-        font-size: max(0.72rem, var(--fs-min, 0px));
-        font-weight: 500;
-        text-align: left;
-        transition: all 0.14s ease;
-    }
-
-    .bt-rail-btn:hover {
-        background: var(--bg-hover);
-        color: var(--text-primary);
-    }
-
-    .bt-rail-btn.is-in-view {
-        background: rgb(var(--ink) / 0.06);
-        border-left-color: var(--accent-brand);
-        color: var(--text-primary);
-        font-weight: 600;
-    }
-
-    .bt-rail-btn.is-done .bt-rail-num {
-        color: var(--accent-mint);
-        font-weight: 700;
-    }
-
-    .bt-rail-num {
-        font-size: max(0.68rem, var(--fs-min, 0px));
-        min-width: 16px;
-        text-align: center;
-        color: var(--text-muted);
-    }
-
-    .bt-rail-top {
-        margin-top: 3px;
-        padding-top: 5px;
-        border-top: 1px solid var(--border-subtle);
-    }
-
     .bt-container .wd-top-bar .pill-badge,
     .bt-container .tr-arena-footer .pill-badge {
         border: none;
@@ -747,25 +668,6 @@
 
     .bt-container .st-rule-banner {
         border-radius: 5px;
-    }
-    @media (max-width: 1520px) {
-        .bt-rail-label {
-            display: none;
-        }
-        .bt-side-rail {
-            right: 8px;
-            padding: 6px 4px;
-        }
-        .bt-rail-btn {
-            justify-content: center;
-            padding: 5px 6px;
-        }
-    }
-
-    @media (max-width: 1120px) {
-        .bt-side-rail {
-            display: none;
-        }
     }
 
     .bt-container .tool-head > .bt-stats-strip,
@@ -881,14 +783,5 @@
         .bt-jump-pills {
             grid-template-columns: repeat(5, minmax(0, 1fr));
         }
-    }
-
-    .bt-rail-title,
-    .bt-rail-num {
-        color: var(--text-primary);
-    }
-
-    .bt-rail-btn.is-in-view {
-        background: rgb(var(--ink) / 0.16);
     }
 }
