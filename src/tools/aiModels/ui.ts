@@ -52,7 +52,12 @@ export function badges(m: Model): HTMLElement[] {
         [daysSince(m.created) <= 30, 'New', 'new', 'Released in the last 30 days.'],
         [m.open, 'Open weights', 'open', 'Weights are public: you can download and run it yourself.'],
         [m.free, 'Free', 'free', 'Costs nothing to call, but with strict rate limits.'],
-        [m.reasoning, 'Reasoning', 'think', 'Thinks step by step before answering: better on hard problems, slower and uses more tokens.'],
+        [
+            m.reasoning,
+            'Reasoning',
+            'think',
+            'Thinks step by step before answering: better on hard problems, slower and uses more tokens.'
+        ],
         [m.inputModes.includes('image'), 'Vision', 'plain', 'Can read images you send it.'],
         [m.inputModes.includes('audio'), 'Audio in', 'plain', 'Can listen to audio you send it.'],
         [m.inputModes.includes('video'), 'Video in', 'plain', 'Can watch video you send it.'],
@@ -75,7 +80,12 @@ export function planChips(m: Model): HTMLElement[] {
 
 /** A ring filled to `value` out of `max`, with the number inside. */
 export function ring(value: number, max: number, label: string): HTMLElement {
-    const made = node('div', 'am-ring', node('strong', undefined, String(Math.round(value))), node('span', undefined, label));
+    const made = node(
+        'div',
+        'am-ring',
+        node('strong', undefined, String(Math.round(value))),
+        node('span', undefined, label)
+    );
     made.style.setProperty('--pct', `${String(Math.max(2, Math.min(100, (value / max) * 100)))}%`);
     return made;
 }

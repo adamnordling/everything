@@ -193,9 +193,11 @@
         gap: 12px;
         padding: 20px;
         overflow: hidden;
+        /* eslint-disable css/no-invalid-properties -- the linter can't resolve var() inside gradients */
         background:
             radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 60%),
             var(--bg-card);
+        /* eslint-enable css/no-invalid-properties */
         border: 1px solid var(--border-subtle);
         border-radius: 14px;
     }
@@ -240,6 +242,7 @@
         width: 66px;
         height: 66px;
         text-align: center;
+        /* eslint-disable-next-line css/no-invalid-properties -- the linter can't resolve var() inside gradients */
         background: conic-gradient(var(--glow, var(--accent-brand)) var(--pct), rgb(var(--ink) / 0.12) 0);
         border-radius: 50%;
     }

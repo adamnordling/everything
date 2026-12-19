@@ -267,8 +267,16 @@ const words = (m: Model): string => `${m.name} ${m.id}`.toLowerCase();
  * and only plans with an allowance of their own: Copilot is a pot of dollars, which is shown on the cost tab.
  */
 const RULES: Rule[] = [
-    { vendor: 'Claude (Anthropic)', plan: 'Free', test: m => m.vendor === 'Anthropic' && /sonnet|haiku/.test(words(m)) },
-    { vendor: 'Claude (Anthropic)', plan: 'Pro', test: m => m.vendor === 'Anthropic' && /opus|sonnet|haiku/.test(words(m)) },
+    {
+        vendor: 'Claude (Anthropic)',
+        plan: 'Free',
+        test: m => m.vendor === 'Anthropic' && /sonnet|haiku/.test(words(m))
+    },
+    {
+        vendor: 'Claude (Anthropic)',
+        plan: 'Pro',
+        test: m => m.vendor === 'Anthropic' && /opus|sonnet|haiku/.test(words(m))
+    },
     { vendor: 'Claude (Anthropic)', plan: 'Max', test: m => m.vendor === 'Anthropic' && /fable/.test(words(m)) },
     { vendor: 'ChatGPT (OpenAI)', plan: 'Plus', test: m => m.vendor === 'OpenAI' && /gpt-6/.test(words(m)) },
     { vendor: 'Google', plan: 'AI Plus', test: m => m.vendor === 'Google' && /helium/.test(words(m)) },
@@ -286,13 +294,16 @@ export interface Included {
 
 /** The cheapest plan of each vendor that includes the model. */
 export function plansFor(m: Model): Included[] {
-    return RULES.filter(rule => rule.test(m)).flatMap(rule => {
-        const vendor = VENDORS.find(v => v.name === rule.vendor);
-        const plan = vendor?.plans.find(x => x.name === rule.plan);
-        return vendor && plan ? [{ vendor, plan }] : [];
-    }).filter(({ vendor }, i, all) => all.findIndex(o => o.vendor === vendor) === i).map(({ vendor, plan }) => ({
-        label: `${vendor.name.split(' (')[0] ?? vendor.name} ${plan.name}`,
-        price: priceLabel(plan),
-        plan
-    }));
+    return RULES.filter(rule => rule.test(m))
+        .flatMap(rule => {
+            const vendor = VENDORS.find(v => v.name === rule.vendor);
+            const plan = vendor?.plans.find(x => x.name === rule.plan);
+            return vendor && plan ? [{ vendor, plan }] : [];
+        })
+        .filter(({ vendor }, i, all) => all.findIndex(o => o.vendor === vendor) === i)
+        .map(({ vendor, plan }) => ({
+            label: `${vendor.name.split(' (')[0] ?? vendor.name} ${plan.name}`,
+            price: priceLabel(plan),
+            plan
+        }));
 }

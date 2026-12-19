@@ -5,16 +5,7 @@ import { readRecord, writeJson } from '../../core/storage';
 import { PRESETS, RULES, claudeMd, type PresetId } from './generate';
 import findDocs from './presets/find-docs.md?raw';
 import { button, commandBlocks, notes, option, preview, repoLink, type Preview } from './ui';
-import {
-    BLOCKS,
-    CHOICES,
-    PROFILES,
-    TOGGLES,
-    configToml,
-    rulesFile,
-    type Ctx7,
-    type Profile
-} from './codexOptions';
+import { BLOCKS, CHOICES, PROFILES, TOGGLES, configToml, rulesFile, type Ctx7, type Profile } from './codexOptions';
 import template from './codexView.html?raw';
 
 const STORAGE_KEY = 'everything:claude-code-setup:codex:v1';
@@ -178,7 +169,11 @@ export function initCodexSetup(stage: HTMLElement): void {
         const preset = PRESETS.find(p => p.id === state.preset) as (typeof PRESETS)[number];
         const files: SetupFile[] = [
             { root: 'codex' as const, path: 'AGENTS.md', content: agentsMd(state) },
-            { root: 'codex' as const, path: 'config.toml', content: configToml(state.choices, state.toggles, state.ctx7) },
+            {
+                root: 'codex' as const,
+                path: 'config.toml',
+                content: configToml(state.choices, state.toggles, state.ctx7)
+            },
             { root: 'codex' as const, path: 'rules/setup.rules', content: rulesFile(state.blocks) },
             {
                 root: 'agents' as const,

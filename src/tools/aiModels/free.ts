@@ -23,13 +23,21 @@ interface Provider {
 const PROVIDERS: Provider[] = [
     {
         name: 'OpenRouter free models',
-        limits: ['20 requests per minute', '50 requests per day', '1,000 requests per day once you have bought 10 credits'],
+        limits: [
+            '20 requests per minute',
+            '50 requests per day',
+            '1,000 requests per day once you have bought 10 credits'
+        ],
         note: 'Applies to every model whose id ends in :free. It does not depend on which free model you use.',
         href: 'https://openrouter.ai/docs/api-reference/limits'
     },
     {
         name: 'Google AI Studio (Gemini API)',
-        limits: ['Limits differ per model and are shown in AI Studio', 'Counted per project, not per key', 'Daily quota resets at midnight Pacific'],
+        limits: [
+            'Limits differ per model and are shown in AI Studio',
+            'Counted per project, not per key',
+            'Daily quota resets at midnight Pacific'
+        ],
         note: 'Paid tiers unlock by adding billing: Tier 1 with a prepay of about $5, Tier 2 at $100 spent, Tier 3 at $1,000. Preview models are more restricted.',
         href: 'https://aistudio.google.com/rate-limit'
     },
@@ -75,7 +83,9 @@ export function mountFree(root: HTMLElement, hub: Hub): { refresh: () => void } 
                 node(
                     'dl',
                     'am-terms',
-                    ...TERMS.map(([term, text]) => node('div', undefined, node('dt', undefined, term), node('dd', undefined, text)))
+                    ...TERMS.map(([term, text]) =>
+                        node('div', undefined, node('dt', undefined, term), node('dd', undefined, text))
+                    )
                 )
             ),
             node(
@@ -97,7 +107,13 @@ export function mountFree(root: HTMLElement, hub: Hub): { refresh: () => void } 
                         return node(
                             'div',
                             'am-free-row',
-                            node('span', 'am-name', node('strong', undefined, m.name), node('small', undefined, m.vendor), node('span', 'am-badges', ...badges(m))),
+                            node(
+                                'span',
+                                'am-name',
+                                node('strong', undefined, m.name),
+                                node('small', undefined, m.vendor),
+                                node('span', 'am-badges', ...badges(m))
+                            ),
                             node('span', 'am-news-score', own === null ? 'not tested yet' : `${String(own)} pts`),
                             node('span', 'am-cell', `${tokens(m.context)} context`),
                             pinButton(hub, m),

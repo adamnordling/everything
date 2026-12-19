@@ -29,11 +29,7 @@ function spotlight(hub: Hub, m: Model): HTMLElement {
             own !== null && ring(own, 100, 'index')
         ),
         node('div', 'am-badges', ...badges(m)),
-        node(
-            'p',
-            'am-facts',
-            `${priceLine(m)} · ${tokens(m.context)} context`
-        ),
+        node('p', 'am-facts', `${priceLine(m)} · ${tokens(m.context)} context`),
         why.length > 0 && node('p', 'am-why-title', 'Why it stands out'),
         why.length > 0 && node('ul', 'am-why', ...why.map(r => node('li', undefined, r.text))),
         claim && node('blockquote', 'am-claim', node('span', undefined, 'The vendor says'), claim),
@@ -123,7 +119,7 @@ function bests(hub: Hub): Best[] {
             note: 'Most tokens in one conversation',
             model: [...hub.list].sort((a, b) => b.context - a.context)[0],
             detail: m => `${tokens(m.context)} tokens · ${priceLine(m)}`,
-            preset: { sort: 'context' }
+            preset: { category: 'intelligence', sort: 'context' }
         }
     ];
 }
@@ -223,11 +219,7 @@ export function mountTop(root: HTMLElement, hub: Hub): { refresh: () => void } {
                 'am-section',
                 node('h2', 'am-title', 'Just released'),
                 node('p', 'am-sub', 'The newest models on the list, tested or not.'),
-                node(
-                    'div',
-                    'am-news',
-                    ...newest.map(newsRow)
-                )
+                node('div', 'am-news', ...newest.map(newsRow))
             )
         );
     };

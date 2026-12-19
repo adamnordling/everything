@@ -492,7 +492,10 @@ export const TOGGLES: Toggle[] = [
         group: 'Sandbox',
         label: 'No temp folders in the sandbox',
         help: '/tmp and $TMPDIR are no longer writable in the project-folder sandbox.',
-        set: [on('sandbox_workspace_write', 'exclude_slash_tmp'), on('sandbox_workspace_write', 'exclude_tmpdir_env_var')],
+        set: [
+            on('sandbox_workspace_write', 'exclude_slash_tmp'),
+            on('sandbox_workspace_write', 'exclude_tmpdir_env_var')
+        ],
         note: {
             pro: 'Commands can write inside the project and nowhere else, which is the nearest thing to Claude Code’s “no writes outside the project”.',
             con: 'Tools that keep scratch files in a temp folder, such as some compilers and test runners, can fail. Only applies to the project-folder sandbox.'
@@ -685,7 +688,11 @@ export const PROFILES: Profile[] = [
     {
         label: 'Private',
         help: 'No analytics, feedback, saved prompts, update check or web search, and your login in the keychain.',
-        choices: { web_search: 'disabled', 'shell_environment_policy.inherit': 'core', cli_auth_credentials_store: 'keyring' },
+        choices: {
+            web_search: 'disabled',
+            'shell_environment_policy.inherit': 'core',
+            cli_auth_credentials_store: 'keyring'
+        },
         toggles: ['no-analytics', 'no-feedback', 'no-history', 'no-update-check', 'no-apps'],
         blocks: ['ask-delete', 'recursive-delete']
     },
@@ -696,7 +703,13 @@ export const PROFILES: Profile[] = [
         toggles: ['no-bundled-skills', 'no-apps', 'no-multi-agent', 'no-goals'],
         blocks: ['ask-delete', 'recursive-delete']
     },
-    { label: 'Codex defaults', help: 'Sets nothing, so Codex behaves as it ships.', choices: {}, toggles: [], blocks: [] }
+    {
+        label: 'Codex defaults',
+        help: 'Sets nothing, so Codex behaves as it ships.',
+        choices: {},
+        toggles: [],
+        blocks: []
+    }
 ];
 
 export type Ctx7 = 'mcp' | 'skill' | 'none';
@@ -727,11 +740,14 @@ export function configToml(choices: Record<string, string>, toggles: readonly st
     }
     return [...tables]
         .filter(([, lines]) => lines.size > 0)
-        .map(([table, lines]) => [...(table ? [`[${table}]`] : []), ...[...lines].map(([k, v]) => `${k} = ${v}`)].join('\n'))
+        .map(([table, lines]) =>
+            [...(table ? [`[${table}]`] : []), ...[...lines].map(([k, v]) => `${k} = ${v}`)].join('\n')
+        )
         .join('\n\n');
 }
 
-const word = (w: string | string[]): string => (typeof w === 'string' ? JSON.stringify(w) : `[${w.map(x => JSON.stringify(x)).join(', ')}]`);
+const word = (w: string | string[]): string =>
+    typeof w === 'string' ? JSON.stringify(w) : `[${w.map(x => JSON.stringify(x)).join(', ')}]`;
 
 /** The rules file. Each example is checked by Codex when it loads, so a rule that misses its own example is reported at once. */
 export function rulesFile(blocks: readonly string[]): string {

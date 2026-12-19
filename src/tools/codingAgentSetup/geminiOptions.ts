@@ -637,7 +637,13 @@ export const PROFILES: Profile[] = [
         toggles: ['no-context-tree', 'no-subagents', 'no-todos', 'no-narration'],
         blocks: ['ask-delete', 'recursive-delete']
     },
-    { label: 'Gemini CLI defaults', help: 'Sets nothing, so Gemini CLI behaves as it ships.', choices: {}, toggles: [], blocks: [] }
+    {
+        label: 'Gemini CLI defaults',
+        help: 'Sets nothing, so Gemini CLI behaves as it ships.',
+        choices: {},
+        toggles: [],
+        blocks: []
+    }
 ];
 
 export type Ctx7 = 'mcp' | 'none';
@@ -676,7 +682,9 @@ export function buildPolicy(blocks: readonly string[]): string {
                 `commandPrefix = [${b.prefixes.map(p => JSON.stringify(p)).join(', ')}]`,
                 `decision = "${b.decision}"`,
                 `priority = ${PRIORITY[b.decision]}`,
-                ...(b.decision === 'deny' ? [`denyMessage = ${JSON.stringify(`${b.label}: ask the user to run this themselves.`)}`] : [])
+                ...(b.decision === 'deny'
+                    ? [`denyMessage = ${JSON.stringify(`${b.label}: ask the user to run this themselves.`)}`]
+                    : [])
             ].join('\n')
         )
         .join('\n\n');

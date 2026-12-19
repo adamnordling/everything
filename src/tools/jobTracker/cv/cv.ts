@@ -419,7 +419,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
     let plain = '';
     let leaks: string[] = [];
 
-        const draw = (): void => {
+    const draw = (): void => {
         const body = frame.contentDocument?.body;
         if (!body) return;
         body.className = `t-${templateStyle(data.template)}${data.compact ? ' compact' : ''}`;

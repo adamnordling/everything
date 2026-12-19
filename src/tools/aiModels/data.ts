@@ -106,7 +106,8 @@ const NAMES: Record<string, string> = {
 };
 
 const vendorName = (prefix: string): string =>
-    NAMES[prefix] ?? prefix.replace(/(^|[-_])(\p{L})/gu, (_, gap: string, c: string) => (gap ? ' ' : '') + c.toUpperCase());
+    NAMES[prefix] ??
+    prefix.replace(/(^|[-_])(\p{L})/gu, (_, gap: string, c: string) => (gap ? ' ' : '') + c.toUpperCase());
 
 const num = (value: unknown): number | null => {
     const n = typeof value === 'string' || typeof value === 'number' ? Number(value) : NaN;
@@ -175,7 +176,8 @@ function build(rows: RawModel[]): Model[] {
                 input,
                 output,
                 cacheRead: perMillion(raw.pricing?.['input_cache_read']),
-                batch: batch?.input != null && batch.output != null ? { input: batch.input, output: batch.output } : null,
+                batch:
+                    batch?.input != null && batch.output != null ? { input: batch.input, output: batch.output } : null,
                 free: input === 0 && output === 0,
                 duplicate: variant === 'free' && ids.has(base),
                 open: raw.is_open_weight === true,

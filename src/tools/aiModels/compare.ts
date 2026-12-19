@@ -152,7 +152,11 @@ export function mountCompare(root: HTMLElement, hub: Hub, onRemove: () => void):
                     'section',
                     'am-section',
                     node('h2', 'am-title', 'Compare models'),
-                    node('p', 'am-empty', 'Press “+ Compare” on any model, in any tab, and it shows up here side by side.')
+                    node(
+                        'p',
+                        'am-empty',
+                        'Press “+ Compare” on any model, in any tab, and it shows up here side by side.'
+                    )
                 )
             );
             return;
@@ -187,7 +191,11 @@ export function mountCompare(root: HTMLElement, hub: Hub, onRemove: () => void):
                             undefined,
                             node('th', undefined, metric.label),
                             ...models.map((m, i) =>
-                                node('td', !tied && winner !== undefined && values[i] === winner ? 'am-win' : undefined, metric.show(m))
+                                node(
+                                    'td',
+                                    !tied && winner !== undefined && values[i] === winner ? 'am-win' : undefined,
+                                    metric.show(m)
+                                )
                             )
                         );
                     })

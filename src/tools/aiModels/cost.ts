@@ -94,7 +94,12 @@ export function mountCost(root: HTMLElement, hub: Hub): { refresh: () => void } 
                         node(
                             'div',
                             `am-plan${p.currency === 'USD' && p.price > 0 && p.price <= plan.budget ? ' fit' : ''}`,
-                            node('span', 'am-plan-name', node('strong', undefined, p.name), node('em', undefined, priceLabel(p))),
+                            node(
+                                'span',
+                                'am-plan-name',
+                                node('strong', undefined, p.name),
+                                node('em', undefined, priceLabel(p))
+                            ),
                             node('small', undefined, p.models),
                             node('small', undefined, p.usage),
                             node('small', 'am-plan-code', p.coding)
@@ -108,7 +113,9 @@ export function mountCost(root: HTMLElement, hub: Hub): { refresh: () => void } 
 
     /** How long a plan that is a pot of dollars lasts, when each request is charged at the model's price. */
     function drawRunway(models: Model[]): void {
-        const pots = VENDORS.flatMap(v => v.plans.flatMap(p => (p.credits ? [{ vendor: v.name, plan: p, credits: p.credits }] : [])));
+        const pots = VENDORS.flatMap(v =>
+            v.plans.flatMap(p => (p.credits ? [{ vendor: v.name, plan: p, credits: p.credits }] : []))
+        );
         const lasts = (credits: number, each: number): HTMLElement => {
             const days = credits / (each * plan.perDay);
             const state = days >= plan.days ? 'am-win' : days >= plan.days / 3 ? 'am-warn' : 'am-bad';
@@ -133,7 +140,12 @@ export function mountCost(root: HTMLElement, hub: Hub): { refresh: () => void } 
                         node('th', undefined, 'Model, smartest first'),
                         node('th', undefined, 'One request'),
                         ...pots.map(({ vendor, plan: p }) =>
-                            node('th', undefined, `${vendor} ${p.name}`, node('small', undefined, `${priceLabel(p)} for $${String(p.credits)} of use`))
+                            node(
+                                'th',
+                                undefined,
+                                `${vendor} ${p.name}`,
+                                node('small', undefined, `${priceLabel(p)} for $${String(p.credits)} of use`)
+                            )
                         )
                     )
                 ),
@@ -164,10 +176,14 @@ export function mountCost(root: HTMLElement, hub: Hub): { refresh: () => void } 
         const costed = ranked(pool, 'intelligence')
             .map(m => ({ m, month: monthlyCost(m, plan), each: requestCost(m, plan) }))
             .sort((a, b) => a.month - b.month || (score(b.m, 'intelligence') ?? 0) - (score(a.m, 'intelligence') ?? 0));
-        const affordable = costed.filter(c => c.month <= plan.budget).sort(
-            (a, b) => (score(b.m, 'intelligence') ?? 0) - (score(a.m, 'intelligence') ?? 0)
+        const affordable = costed
+            .filter(c => c.month <= plan.budget)
+            .sort((a, b) => (score(b.m, 'intelligence') ?? 0) - (score(a.m, 'intelligence') ?? 0));
+        drawRunway(
+            [...costed]
+                .sort((a, b) => (score(b.m, 'intelligence') ?? 0) - (score(a.m, 'intelligence') ?? 0))
+                .map(c => c.m)
         );
-        drawRunway([...costed].sort((a, b) => (score(b.m, 'intelligence') ?? 0) - (score(a.m, 'intelligence') ?? 0)).map(c => c.m));
         const worst = Math.max(0.01, ...costed.slice(0, SHOWN).map(c => c.month));
 
         const tile = (title: string, entry: { m: Model; month: number } | undefined, note: string): HTMLElement =>
@@ -177,7 +193,12 @@ export function mountCost(root: HTMLElement, hub: Hub): { refresh: () => void } 
                 node('span', 'am-kicker', title),
                 entry ? node('strong', undefined, entry.m.name) : node('strong', undefined, 'None'),
                 entry && node('span', 'am-best-vendor', entry.m.vendor),
-                entry && node('span', 'am-best-detail', `${money(entry.month)} per month · ${String(score(entry.m, 'intelligence') ?? 0)} pts`),
+                entry &&
+                    node(
+                        'span',
+                        'am-best-detail',
+                        `${money(entry.month)} per month · ${String(score(entry.m, 'intelligence') ?? 0)} pts`
+                    ),
                 node('small', undefined, note)
             );
 
@@ -186,16 +207,35 @@ export function mountCost(root: HTMLElement, hub: Hub): { refresh: () => void } 
                 'div',
                 'am-best-grid',
                 tile('Cheapest that qualifies', costed[0], 'Lowest monthly bill among the models that pass the bar'),
-                tile(`Smartest for ${money(plan.budget)} a month`, affordable[0], 'Highest score that stays inside the budget'),
-                tile('Smartest that qualifies', [...costed].sort((a, b) => (score(b.m, 'intelligence') ?? 0) - (score(a.m, 'intelligence') ?? 0))[0], 'Highest score of the models that pass, whatever it costs')
+                tile(
+                    `Smartest for ${money(plan.budget)} a month`,
+                    affordable[0],
+                    'Highest score that stays inside the budget'
+                ),
+                tile(
+                    'Smartest that qualifies',
+                    [...costed].sort(
+                        (a, b) => (score(b.m, 'intelligence') ?? 0) - (score(a.m, 'intelligence') ?? 0)
+                    )[0],
+                    'Highest score of the models that pass, whatever it costs'
+                )
             ),
             node(
                 'div',
                 'am-cost-table',
-                node('div', 'am-head-row am-cost-head', node('span', undefined, 'Model'), node('span', undefined, 'Per month'), node('span', 'am-cell', 'Per request'), node('span', 'am-cell', 'Score'), node('span', undefined, 'In a plan')),
+                node(
+                    'div',
+                    'am-head-row am-cost-head',
+                    node('span', undefined, 'Model'),
+                    node('span', undefined, 'Per month'),
+                    node('span', 'am-cell', 'Per request'),
+                    node('span', 'am-cell', 'Score'),
+                    node('span', undefined, 'In a plan')
+                ),
                 ...costed.slice(0, SHOWN).map(({ m, month, each }) => {
                     const bar = node('span', 'am-bar', node('i'));
-                    (bar.firstElementChild as HTMLElement).style.width = `${String(Math.max(3, (month / worst) * 100))}%`;
+                    (bar.firstElementChild as HTMLElement).style.width =
+                        `${String(Math.max(3, (month / worst) * 100))}%`;
                     return node(
                         'div',
                         'am-cost-row',
@@ -207,8 +247,10 @@ export function mountCost(root: HTMLElement, hub: Hub): { refresh: () => void } 
                     );
                 })
             ),
-            costed.length === 0 ? node('p', 'am-empty', 'No model passes that bar.') : false,
-            costed.length > SHOWN && node('p', 'am-legend', `Showing the ${String(SHOWN)} cheapest of ${String(costed.length)}.`)
+            ...(costed.length === 0 ? [node('p', 'am-empty', 'No model passes that bar.')] : []),
+            ...(costed.length > SHOWN
+                ? [node('p', 'am-legend', `Showing the ${String(SHOWN)} cheapest of ${String(costed.length)}.`)]
+                : [])
         );
     }
 
@@ -243,7 +285,15 @@ export function mountCost(root: HTMLElement, hub: Hub): { refresh: () => void } 
             save();
         };
         barSelect.replaceChildren(
-            ...BARS.map(([value, text]) => new Option(value === 0 ? text : `${text} (${String(Math.round(top * value))}+)`, String(value), false, value === plan.bar))
+            ...BARS.map(
+                ([value, text]) =>
+                    new Option(
+                        value === 0 ? text : `${text} (${String(Math.round(top * value))}+)`,
+                        String(value),
+                        false,
+                        value === plan.bar
+                    )
+            )
         );
         barSelect.onchange = (): void => {
             plan.bar = Number(barSelect.value);
@@ -259,10 +309,22 @@ export function mountCost(root: HTMLElement, hub: Hub): { refresh: () => void } 
             numberField('Requests per day', 'perDay', 'Messages or agent steps'),
             numberField('Input tokens per request', 'inputTokens', 'About 750 words per 1,000'),
             numberField('Output tokens per request', 'outputTokens', 'What the model writes back'),
-            node('label', 'am-field', node('span', undefined, 'Input read from cache, %'), cached, node('small', undefined, 'Repeated context is cheaper')),
+            node(
+                'label',
+                'am-field',
+                node('span', undefined, 'Input read from cache, %'),
+                cached,
+                node('small', undefined, 'Repeated context is cheaper')
+            ),
             numberField('Days per month', 'days', 'Days you use it'),
             numberField('Monthly budget, $', 'budget', 'For the smartest-in-budget tile'),
-            node('label', 'am-field', node('span', undefined, 'Quality bar'), barSelect, node('small', undefined, 'On the Intelligence Index')),
+            node(
+                'label',
+                'am-field',
+                node('span', undefined, 'Quality bar'),
+                barSelect,
+                node('small', undefined, 'On the Intelligence Index')
+            ),
             node('label', 'am-check', freeBox, 'Include free models')
         );
         drawResults();
@@ -275,7 +337,11 @@ export function mountCost(root: HTMLElement, hub: Hub): { refresh: () => void } 
             'section',
             'am-section',
             node('h2', 'am-title', 'What will it cost?'),
-            node('p', 'am-sub', 'Pay-as-you-go API prices for your usage. Pick a starting point, then change the numbers.'),
+            node(
+                'p',
+                'am-sub',
+                'Pay-as-you-go API prices for your usage. Pick a starting point, then change the numbers.'
+            ),
             presetBar,
             form,
             results

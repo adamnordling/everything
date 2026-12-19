@@ -98,7 +98,15 @@ function load(categories: Category[]): Filters {
     const saved = readRecord(KEY);
     return {
         category: categories.find(c => c.id === saved['category'])?.id ?? 'intelligence',
-        scope: pick<Scope>(saved['scope'], [['all', ''], ['open', ''], ['free', '']], 'all'),
+        scope: pick<Scope>(
+            saved['scope'],
+            [
+                ['all', ''],
+                ['open', ''],
+                ['free', '']
+            ],
+            'all'
+        ),
         sort: pick(saved['sort'], SORTS, 'score'),
         age: pick(saved['age'], AGES, 0),
         vendor: typeof saved['vendor'] === 'string' ? saved['vendor'] : '',
@@ -117,7 +125,11 @@ function field(label: string, control: HTMLElement): HTMLElement {
     return node('label', 'am-field', node('span', undefined, label), control);
 }
 
-function select<T extends string | number>(options: [T, string][], value: T, onChange: (value: T) => void): HTMLElement {
+function select<T extends string | number>(
+    options: [T, string][],
+    value: T,
+    onChange: (value: T) => void
+): HTMLElement {
     const made = el('select', 'am-select');
     for (const [v, text] of options) made.append(new Option(text, String(v), false, v === value));
     made.addEventListener('change', () => {
@@ -174,7 +186,12 @@ export function mountBoard(root: HTMLElement, hub: Hub): { refresh: () => void; 
         const id = f.category;
         // Open and free models are few and often untested, so they stay listed below the scored ones
         const scored = ranked(kept, id);
-        const base = f.sort !== 'score' ? kept : f.scope === 'all' ? scored : [...scored, ...kept.filter(m => score(m, id) === null)];
+        const base =
+            f.sort !== 'score'
+                ? kept
+                : f.scope === 'all'
+                  ? scored
+                  : [...scored, ...kept.filter(m => score(m, id) === null)];
         const by: Record<Sort, (a: Model, b: Model) => number> = {
             score: () => 0,
             new: (a, b) => b.created - a.created,
@@ -226,10 +243,13 @@ export function mountBoard(root: HTMLElement, hub: Hub): { refresh: () => void; 
                     node(
                         'ul',
                         'am-why',
-                        ...plans.map(p => node('li', undefined, `${p.label} (${p.price}): ${p.plan.usage}. ${p.plan.coding}.`))
+                        ...plans.map(p =>
+                            node('li', undefined, `${p.label} (${p.price}): ${p.plan.usage}. ${p.plan.coding}.`)
+                        )
                     )
                 ),
-            grades.length > 0 && node('div', undefined, node('h4', undefined, 'All its scores'), node('ul', 'am-grades', ...grades)),
+            grades.length > 0 &&
+                node('div', undefined, node('h4', undefined, 'All its scores'), node('ul', 'am-grades', ...grades)),
             node(
                 'dl',
                 'am-spec',
@@ -242,7 +262,12 @@ export function mountBoard(root: HTMLElement, hub: Hub): { refresh: () => void; 
                 spec('Retires', m.retires ? dateText(m.retires) : ''),
                 spec('Takes in', m.inputModes.join(', ')),
                 spec('Gives out', m.outputModes.join(', ')),
-                spec('Can', [m.reasoning && 'think', m.tools && 'call tools', m.structured && 'return JSON'].filter(Boolean).join(', '))
+                spec(
+                    'Can',
+                    [m.reasoning && 'think', m.tools && 'call tools', m.structured && 'return JSON']
+                        .filter(Boolean)
+                        .join(', ')
+                )
             ),
             node(
                 'div',
@@ -264,7 +289,13 @@ export function mountBoard(root: HTMLElement, hub: Hub): { refresh: () => void; 
         (bar.firstElementChild as HTMLElement).style.width = `${String(pct)}%`;
         toggle.append(
             node('span', 'am-rank', f.sort === 'score' ? String(place) : '·'),
-            node('span', 'am-name', node('strong', undefined, m.name), node('small', undefined, m.vendor), node('span', 'am-badges', ...badges(m))),
+            node(
+                'span',
+                'am-name',
+                node('strong', undefined, m.name),
+                node('small', undefined, m.vendor),
+                node('span', 'am-badges', ...badges(m))
+            ),
             node('span', 'am-score', own === null ? '—' : String(Math.round(own)), own !== null && bar),
             node('span', 'am-plans', ...planChips(m)),
             node('span', 'am-cell am-when', ago(m.created)),
@@ -292,7 +323,14 @@ export function mountBoard(root: HTMLElement, hub: Hub): { refresh: () => void; 
             const part = el('optgroup');
             part.label = group;
             for (const c of hub.categories.filter(x => x.group === group)) {
-                part.append(new Option(`${c.label} (${String(hub.list.filter(m => score(m, c.id) !== null).length)})`, c.id, false, c.id === f.category));
+                part.append(
+                    new Option(
+                        `${c.label} (${String(hub.list.filter(m => score(m, c.id) !== null).length)})`,
+                        c.id,
+                        false,
+                        c.id === f.category
+                    )
+                );
             }
             if (part.children.length > 0) categorySelect.append(part);
         }
@@ -338,20 +376,61 @@ export function mountBoard(root: HTMLElement, hub: Hub): { refresh: () => void; 
                 'div',
                 'am-fields',
                 field('Category', categorySelect),
-                field('Sort by', select(SORTS, f.sort, v => { set('sort', v); })),
-                field('Released', select(AGES, f.age, v => { set('age', v); })),
-                field('Vendor', select<string>([['', 'Any vendor'], ...vendors.map<[string, string]>(v => [v, v])], f.vendor, v => { set('vendor', v); })),
-                field('Takes in', select(MODES, f.input, v => { set('input', v); })),
-                field('Gives out', select(OUT_MODES, f.output, v => { set('output', v); })),
-                field('Price', select(PRICES, f.maxPrice, v => { set('maxPrice', v); })),
-                field('Context', select(CONTEXTS, f.minContext, v => { set('minContext', v); }))
+                field(
+                    'Sort by',
+                    select(SORTS, f.sort, v => {
+                        set('sort', v);
+                    })
+                ),
+                field(
+                    'Released',
+                    select(AGES, f.age, v => {
+                        set('age', v);
+                    })
+                ),
+                field(
+                    'Vendor',
+                    select<string>([['', 'Any vendor'], ...vendors.map<[string, string]>(v => [v, v])], f.vendor, v => {
+                        set('vendor', v);
+                    })
+                ),
+                field(
+                    'Takes in',
+                    select(MODES, f.input, v => {
+                        set('input', v);
+                    })
+                ),
+                field(
+                    'Gives out',
+                    select(OUT_MODES, f.output, v => {
+                        set('output', v);
+                    })
+                ),
+                field(
+                    'Price',
+                    select(PRICES, f.maxPrice, v => {
+                        set('maxPrice', v);
+                    })
+                ),
+                field(
+                    'Context',
+                    select(CONTEXTS, f.minContext, v => {
+                        set('minContext', v);
+                    })
+                )
             ),
             node(
                 'div',
                 'am-checks',
-                check('Reasoning', f.reasoning, on => { set('reasoning', on); }),
-                check('Tool calling', f.tools, on => { set('tools', on); }),
-                check('Structured output', f.structured, on => { set('structured', on); }),
+                check('Reasoning', f.reasoning, on => {
+                    set('reasoning', on);
+                }),
+                check('Tool calling', f.tools, on => {
+                    set('tools', on);
+                }),
+                check('Structured output', f.structured, on => {
+                    set('structured', on);
+                }),
                 search
             )
         );

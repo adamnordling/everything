@@ -389,16 +389,13 @@ export const TIPS: Record<string, string> = {
         'Think of curling your body up. Underhand grip, shoulder width, and a full hang at the bottom. Add weight when 12 reps are easy.',
     'Band curl':
         'Stand on the middle and go past failure with partials. Keep the elbows still. Use a band you can curl at least 10 times.',
-    'Backpack curl':
-        'Load it with water bottles. Hold the straps and keep your elbows still. Use a light load.',
+    'Backpack curl': 'Load it with water bottles. Hold the straps and keep your elbows still. Use a light load.',
     'Dumbbell shrug, leaning forward':
         'Straps let your traps, not your grip, set the limit. Shrug up and back, pause at the top and lower fully. Do not roll the shoulders.',
-    'Barbell shrug':
-        'Hold the top for a second. Straight up, not rolling the shoulders. Straps help.',
+    'Barbell shrug': 'Hold the top for a second. Straight up, not rolling the shoulders. Straps help.',
     'Cable or machine shrug':
         'Stand slightly behind the handles. Straight up, hold the top, and lower fully. Straps if the grip fails.',
-    'Pike shrug':
-        'Small movement: hold the top. Arms straight, push the floor away. Bodyweight only.',
+    'Pike shrug': 'Small movement: hold the top. Arms straight, push the floor away. Bodyweight only.',
     'Dumbbell wrist curl and reverse wrist curl':
         'Let the weight roll to the fingers at the bottom. Forearm on your thigh or bench, and move only at the wrist. Light weight and high reps; your forearms recover fast.',
     'Zottman curl':
@@ -413,8 +410,7 @@ export const TIPS: Record<string, string> = {
         'Hold the wall with one finger only. Heel well below the step, hold a weight in the other hand. Slow and with a pause.',
     'Barbell calf raise on a plate':
         'Do it inside the rack with safeties. Balls of the feet on the plate and the bar on your upper back. Pause low.',
-    'Seated calf raise':
-        'Full range, pause low. Use it only as an extra, and go a bit higher in reps.',
+    'Seated calf raise': 'Full range, pause low. Use it only as an extra, and go a bit higher in reps.',
     'Cable crunch':
         'Think “elbows to thighs” by rounding, not hinging. Hips stay still and the weight is behind the head. Do not go too heavy: it should be a curl, not a pull.',
     'Hanging leg raise':
@@ -429,8 +425,7 @@ export const TIPS: Record<string, string> = {
         'Soles together, knees out, to take the hips out of it. Curl up one segment at a time. No weight is needed.',
     'Reverse crunch':
         'Roll up one vertebra at a time. Lift the pelvis, not the legs, and lower slowly. Keep the shoulders on the floor.',
-    Plank:
-        'Pull elbows towards toes to make it far harder. Ribs down, glutes squeezed. Stop when the lower back sags: 30 good seconds beat a minute of sagging.',
+    Plank: 'Pull elbows towards toes to make it far harder. Ribs down, glutes squeezed. Stop when the lower back sags: 30 good seconds beat a minute of sagging.',
     'Cable woodchop':
         'Turn from the ribs, hips quiet. Pull high to low across the body. Use light weight and control the return.',
     'Decline oblique crunch':

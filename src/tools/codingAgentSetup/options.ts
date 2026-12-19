@@ -404,10 +404,7 @@ export const TOGGLES: Toggle[] = [
             'Write(~/.claude/settings*.json)',
             'Edit(**/.claude/settings*.json)',
             'Write(**/.claude/settings*.json)',
-            ...['Bash', 'PowerShell'].flatMap(tool => [
-                `${tool}(*settings.json*)`,
-                `${tool}(*settings.local.json*)`
-            ])
+            ...['Bash', 'PowerShell'].flatMap(tool => [`${tool}(*settings.json*)`, `${tool}(*settings.local.json*)`])
         ]
     },
     {

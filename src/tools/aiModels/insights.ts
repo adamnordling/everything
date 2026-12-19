@@ -12,18 +12,48 @@ export interface Category {
 }
 
 const BASE: Category[] = [
-    { id: 'intelligence', label: 'Intelligence', group: 'General', about: 'Artificial Analysis Intelligence Index, 0 to 100' },
+    {
+        id: 'intelligence',
+        label: 'Intelligence',
+        group: 'General',
+        about: 'Artificial Analysis Intelligence Index, 0 to 100'
+    },
     { id: 'coding', label: 'Coding', group: 'General', about: 'Artificial Analysis Coding Index' },
-    { id: 'agentic', label: 'Agents', group: 'General', about: 'Artificial Analysis Agentic Index: multi-step tool use' },
+    {
+        id: 'agentic',
+        label: 'Agents',
+        group: 'General',
+        about: 'Artificial Analysis Agentic Index: multi-step tool use'
+    },
     { id: 'coding_agent', label: 'Coding agents', group: 'General', about: 'Artificial Analysis Coding Agent Index' },
     { id: 'multilingual', label: 'Languages', group: 'General', about: 'Artificial Analysis Multilingual Index' },
     { id: 'decision', label: 'Decision making', group: 'General', about: 'Artificial Analysis Decision Index' },
     { id: 'cyber', label: 'Cybersecurity', group: 'General', about: 'Artificial Analysis Cyber Index' },
-    { id: 'openness', label: 'Openness', group: 'General', about: 'Artificial Analysis Openness Index: how open the model is' },
-    { id: 'finance_and_accounting', label: 'Finance & accounting', group: 'Professional', about: 'Artificial Analysis Finance Index' },
-    { id: 'strategy_and_ops', label: 'Strategy & operations', group: 'Professional', about: 'Artificial Analysis Strategy Index' },
+    {
+        id: 'openness',
+        label: 'Openness',
+        group: 'General',
+        about: 'Artificial Analysis Openness Index: how open the model is'
+    },
+    {
+        id: 'finance_and_accounting',
+        label: 'Finance & accounting',
+        group: 'Professional',
+        about: 'Artificial Analysis Finance Index'
+    },
+    {
+        id: 'strategy_and_ops',
+        label: 'Strategy & operations',
+        group: 'Professional',
+        about: 'Artificial Analysis Strategy Index'
+    },
     { id: 'legal', label: 'Legal', group: 'Professional', about: 'Artificial Analysis Legal Index' },
-    { id: 'healthcare_and_medical', label: 'Healthcare', group: 'Professional', about: 'Artificial Analysis Healthcare Index' },
+    {
+        id: 'healthcare_and_medical',
+        label: 'Healthcare',
+        group: 'Professional',
+        about: 'Artificial Analysis Healthcare Index'
+    },
     { id: 'engineering', label: 'Engineering', group: 'Professional', about: 'Artificial Analysis Engineering Index' },
     { id: 'economics', label: 'Economics', group: 'Professional', about: 'Artificial Analysis Economics Index' }
 ];
@@ -86,7 +116,9 @@ export const score = (m: Model, category: string): number | null => m.scores[cat
 
 /** Best first; models without a score are left out. */
 export function ranked(models: Model[], category: string): Model[] {
-    return models.filter(m => score(m, category) !== null).sort((a, b) => (score(b, category) ?? 0) - (score(a, category) ?? 0));
+    return models
+        .filter(m => score(m, category) !== null)
+        .sort((a, b) => (score(b, category) ?? 0) - (score(a, category) ?? 0));
 }
 
 /** Dollars per million tokens at three input tokens for each output token, which is what most work looks like. */
@@ -155,19 +187,30 @@ export function reasons(m: Model, pool: Model[], categories: Category[]): Reason
             weight: 1 - place / (overall.length + 1)
         });
 
-        const peers = overall.filter(o => o.id !== m.id && !o.free && Math.abs((score(o, 'intelligence') ?? 0) - own) <= 4);
+        const peers = overall.filter(
+            o => o.id !== m.id && !o.free && Math.abs((score(o, 'intelligence') ?? 0) - own) <= 4
+        );
         const typical = median(peers.map(blended));
         if (!m.free && peers.length >= 3 && typical > 0 && blended(m) <= typical * 0.7) {
             found.push({
                 text: `${String(Math.round((typical / blended(m)) * 10) / 10)}× cheaper than the typical model of the same strength.`,
-                weight: Math.min(0.95, 0.5 + (typical / blended(m)) / 20)
+                weight: Math.min(0.95, 0.5 + typical / blended(m) / 20)
             });
         }
         if (m.free) {
             const below = overall.filter(o => (score(o, 'intelligence') ?? 0) < own).length;
-            found.push({ text: `Free, and smarter than ${String(Math.round((below / overall.length) * 100))}% of tested models.`, weight: 0.9 });
+            found.push({
+                text: `Free, and smarter than ${String(Math.round((below / overall.length) * 100))}% of tested models.`,
+                weight: 0.9
+            });
         }
-        if (top && top.id !== m.id && !m.free && own >= (score(top, 'intelligence') ?? 0) - 8 && blended(m) * 3 <= blended(top)) {
+        if (
+            top &&
+            top.id !== m.id &&
+            !m.free &&
+            own >= (score(top, 'intelligence') ?? 0) - 8 &&
+            blended(m) * 3 <= blended(top)
+        ) {
             found.push({
                 text: `Within ${String((score(top, 'intelligence') ?? 0) - own)} points of the best model at a third of the price or less.`,
                 weight: 0.85
@@ -195,7 +238,8 @@ export function reasons(m: Model, pool: Model[], categories: Category[]): Reason
         const list = ranked(pool, c.id);
         if (list.length < 10) continue;
         const place = list.filter(o => (score(o, c.id) ?? 0) > own2).length + 1;
-        if (!best || place / list.length < best.place / best.total) best = { label: c.label, place, total: list.length };
+        if (!best || place / list.length < best.place / best.total)
+            best = { label: c.label, place, total: list.length };
     }
     if (best && best.place / best.total <= 0.15) {
         found.push({
@@ -206,10 +250,16 @@ export function reasons(m: Model, pool: Model[], categories: Category[]): Reason
 
     const longer = pool.filter(o => o.context < m.context).length / Math.max(1, pool.length);
     if (m.context >= 400_000 && longer >= 0.85) {
-        found.push({ text: `${tokens(m.context)}-token context: longer than ${String(Math.round(longer * 100))}% of models.`, weight: 0.6 });
+        found.push({
+            text: `${tokens(m.context)}-token context: longer than ${String(Math.round(longer * 100))}% of models.`,
+            weight: 0.6
+        });
     }
     if (m.open) {
-        found.push({ text: 'Open weights: you can run it yourself or on any host, and nobody can take it away.', weight: 0.55 });
+        found.push({
+            text: 'Open weights: you can run it yourself or on any host, and nobody can take it away.',
+            weight: 0.55
+        });
     }
     if (m.inputModes.filter(x => x !== 'text').length >= 2) {
         found.push({ text: `Takes ${m.inputModes.join(', ')} as input.`, weight: 0.45 });

@@ -22,7 +22,14 @@ export function secretsOf(data: CvData): string[] {
 
 const matcher = (secrets: string[]): RegExp =>
     new RegExp(
-        secrets.map(s => s.split(' ').map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')).join('|'),
+        secrets
+            .map(s =>
+                s
+                    .split(' ')
+                    .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+                    .join('\\s+')
+            )
+            .join('|'),
         'gi'
     );
 
