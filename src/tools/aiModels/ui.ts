@@ -31,23 +31,25 @@ export interface Hub {
     togglePin: (id: string) => void;
 }
 
-export function badge(text: string, tone: string): HTMLElement {
-    return node('span', `am-badge am-badge-${tone}`, text);
+export function badge(text: string, tone: string, hint?: string): HTMLElement {
+    const made = node('span', `am-badge am-badge-${tone}`, text);
+    if (hint) made.title = hint;
+    return made;
 }
 
-/** The small labels that tell what kind of model it is. */
+/** The small labels that tell what kind of model it is, each with a short explanation on hover. */
 export function badges(m: Model): HTMLElement[] {
-    const list: [boolean, string, string][] = [
-        [daysSince(m.created) <= 30, 'New', 'new'],
-        [m.open, 'Open weights', 'open'],
-        [m.free, 'Free', 'free'],
-        [m.reasoning, 'Reasoning', 'think'],
-        [m.inputModes.includes('image'), 'Vision', 'plain'],
-        [m.inputModes.includes('audio'), 'Audio in', 'plain'],
-        [m.inputModes.includes('video'), 'Video in', 'plain'],
-        [m.tools, 'Tools', 'plain']
+    const list: [boolean, string, string, string][] = [
+        [daysSince(m.created) <= 30, 'New', 'new', 'Released in the last 30 days.'],
+        [m.open, 'Open weights', 'open', 'Weights are public: you can download and run it yourself.'],
+        [m.free, 'Free', 'free', 'Costs nothing to call, but with strict rate limits.'],
+        [m.reasoning, 'Reasoning', 'think', 'Thinks step by step before answering: better on hard problems, slower and uses more tokens.'],
+        [m.inputModes.includes('image'), 'Vision', 'plain', 'Can read images you send it.'],
+        [m.inputModes.includes('audio'), 'Audio in', 'plain', 'Can listen to audio you send it.'],
+        [m.inputModes.includes('video'), 'Video in', 'plain', 'Can watch video you send it.'],
+        [m.tools, 'Tools', 'plain', 'Can call functions and tools, which coding agents need.']
     ];
-    return list.filter(([on]) => on).map(([, text, tone]) => badge(text, tone));
+    return list.filter(([on]) => on).map(([, text, tone, hint]) => badge(text, tone, hint));
 }
 
 /** The cheapest plan of each vendor that includes the model, as small labels. */
