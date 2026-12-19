@@ -75,6 +75,15 @@ export const NOTES: Readonly<Record<string, Notes>> = {
         con: 'You cannot continue a session from your phone or another device.'
     },
 
+    statusline: {
+        pro: 'You see at a glance which model is active and how much of your 5-hour and weekly quota is used, so you can slow down before hitting a limit. It runs locally and costs no tokens.',
+        con: 'Needs Node installed. The limits only appear on Pro and Max plans, after the first reply. It is a file in ~/.claude that you maintain.'
+    },
+    'model-effort': {
+        pro: 'Switching between Sonnet and Opus keeps medium effort, so quota is not drained by a higher default.',
+        con: 'Hard tasks may need /effort raised by hand. A level you saved with /effort still wins.'
+    },
+
     // Environment
     'tool-search': {
         pro: 'Claude loads an MCP tool’s full description only when it needs it. With several MCP servers installed, that saves a lot of tokens in every request.',
@@ -100,6 +109,10 @@ export const NOTES: Readonly<Record<string, Notes>> = {
         pro: 'File searches skip what is in .gitignore, such as node_modules and build output, so results stay relevant and fewer tokens are wasted.',
         con: 'Claude will not find files you have git-ignored, such as private notes or local config, unless you give the exact path.'
     },
+    'no-powershell-tool': {
+        pro: 'One shell for every command, so Claude does not mix Bash and PowerShell syntax. Only matters on Windows.',
+        con: 'Claude cannot use PowerShell-only commands or cmdlets.'
+    },
     'no-telemetry': {
         pro: 'Nothing about how you use Claude Code, and no crash reports, are sent to Anthropic.',
         con: 'Anthropic cannot see crashes you hit, so your bugs may take longer to be fixed.'
@@ -117,6 +130,14 @@ export const NOTES: Readonly<Record<string, Notes>> = {
     'deny-recursive-delete': {
         pro: 'Blocks the commands that erase a whole folder in one go. One wrong path can destroy a project.',
         con: 'Claude cannot clear out a folder itself, such as rebuilding from scratch. You run those commands.'
+    },
+    'deny-windows-delete': {
+        pro: 'Closes the Windows ways of erasing files, in Bash and PowerShell alike, so a wrong path cannot delete anything.',
+        con: 'Claude cannot clean up files itself. It tells you which to delete. Bash rm is not covered.'
+    },
+    'protect-settings': {
+        pro: 'Claude cannot loosen its own permissions by rewriting settings.json.',
+        con: 'You edit settings yourself, including when Claude suggests a change. The pattern also blocks any command whose text mentions settings.json.'
     },
     'deny-git-write': {
         pro: 'You decide exactly what enters your history, and nothing is pushed or reset by accident.',
@@ -215,12 +236,8 @@ export const NOTES: Readonly<Record<string, Notes>> = {
         con: 'A beginner reading the code gets fewer explanations.'
     },
     'no-checks': {
-        pro: 'Claude never starts tests, builds or installs, so replies finish sooner, use fewer tokens (no long test output) and leave your setup untouched.',
-        con: 'Claude cannot check its own work, so mistakes surface only when you run things yourself.'
-    },
-    'no-localhost': {
-        pro: 'Claude will not send requests to your dev server or open browser scripts on its own: no surprise traffic or windows, and fewer tokens.',
-        con: 'Claude cannot check that a page loads or looks right unless you ask.'
+        pro: 'Claude never starts tests, builds or installs, and never hits your dev server or opens browser scripts. Replies finish sooner, use fewer tokens (no long test output) and leave your setup untouched.',
+        con: 'Claude cannot check its own work or that a page loads, so mistakes surface only when you run things yourself.'
     },
     radar: {
         pro: 'Problems Claude notices, like dead code or risky patterns, are mentioned in one line instead of silently changed, so your changes stay small.',

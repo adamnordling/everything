@@ -2,6 +2,7 @@ import combined from './presets/combined.md?raw';
 import karpathy from './presets/karpathy.md?raw';
 import ponytail from './presets/ponytail.md?raw';
 import adhd from './presets/adhd.md?raw';
+import statusLine from './presets/statusline.txt?raw';
 import findDocs from './presets/find-docs.md?raw';
 import findDocsOriginal from './presets/find-docs-original.md?raw';
 import type { Ctx7Mode } from './options';
@@ -26,44 +27,43 @@ export const RULES = [
         id: 'comments',
         label: 'Minimal comments',
         help: 'Short JSDoc and "why" comments only, never the obvious.',
-        starts: '- Write senior-level minimalist comments'
+        starts: '- Minimal comments only'
     },
     {
         id: 'no-checks',
-        label: 'No tests or builds',
-        help: 'Claude never runs tests, linters, builds or package managers. You verify yourself.',
-        starts: '- Do not run tests'
-    },
-    {
-        id: 'no-localhost',
-        label: 'Hands off localhost',
-        help: 'No curling your dev server and no browser scripts unless you ask.',
-        starts: '- I keep `npm run dev`'
+        label: 'No local execution',
+        help: 'Claude never runs tests, linters, builds, package managers or dev servers, never curls localhost and never writes browser scripts. You verify yourself.',
+        starts: '- **No local execution:**'
     },
     {
         id: 'radar',
         label: 'Improvement radar',
         help: 'Problems spotted in touched code are flagged in one line, not silently fixed.',
-        starts: '- **Improvement radar:**'
+        starts: '  1. *(Only if spotted'
     },
     {
         id: 'commit-message',
         label: 'Commit message',
         help: 'Every coding reply ends with a Conventional Commit message to copy.',
-        starts: '- **Coding closer:**'
+        starts: '  2. One ready-to-copy'
     }
 ];
 
 export function claudeMd(preset: Preset, rules: readonly string[], ctx7: Ctx7Mode): string {
     if (preset.id !== 'combined') return preset.content;
     const dropped = RULES.filter(r => !rules.includes(r.id));
-    const content = preset.content
+    const closer = rules.includes('radar') || rules.includes('commit-message');
+    const filtered = preset.content
         .split('\n')
         .filter(line => !dropped.some(r => line.startsWith(r.starts)))
-        .join('\n')
-        // The section title must not promise what was removed
-        .replace('Comments, verification & commits:', dropped.length > 0 ? 'Standards:' : '$&');
-    return ctx7 === 'none' ? content.replace(' (verify framework patterns with `ctx7` when unsure)', '') : content;
+        // Nothing left to introduce
+        .filter(line => closer || !line.startsWith('- **End of coding responses:**'))
+        .join('\n');
+    // The commit message moves up when the radar line is gone
+    const content = rules.includes('radar')
+        ? filtered
+        : filtered.replace('  2. One ready-to-copy', '  1. One ready-to-copy');
+    return ctx7 === 'none' ? content.replace(' (verify unfamiliar framework APIs with `ctx7`)', '') : content;
 }
 
 export const PRESETS: Preset[] = [
@@ -104,11 +104,12 @@ export interface SetupFile {
     content: string;
 }
 
-export function buildFiles(markdown: string, settings: string, ctx7: Ctx7Mode): SetupFile[] {
+export function buildFiles(markdown: string, settings: string, ctx7: Ctx7Mode, statusline: boolean): SetupFile[] {
     const files: SetupFile[] = [
         { path: 'CLAUDE.md', content: markdown },
         { path: 'settings.json', content: settings }
     ];
+    if (statusline) files.push({ path: 'statusline.mjs', content: statusLine });
     if (ctx7 !== 'none') {
         files.push({ path: 'skills/find-docs/SKILL.md', content: ctx7 === 'global' ? findDocs : findDocsOriginal });
     }

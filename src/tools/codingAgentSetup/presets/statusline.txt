@@ -1,0 +1,31 @@
+import fs from "node:fs";
+
+try {
+  const d = JSON.parse(fs.readFileSync(0, "utf8"));
+  const parts = [];
+
+  parts.push(d.model?.display_name || "Claude");
+
+  const ctx = d.context_window?.used_percentage;
+  if (typeof ctx === "number") parts.push(`Ctx ${Math.round(ctx)}%`);
+
+  const h5 = d.rate_limits?.five_hour;
+  if (typeof h5?.used_percentage === "number") {
+    let resetStr = "";
+    if (typeof h5.resets_at === "number") {
+      const resetMs = h5.resets_at > 1e12 ? h5.resets_at : h5.resets_at * 1000;
+      const minsLeft = Math.max(0, Math.round((resetMs - Date.now()) / 60000));
+      const hrs = Math.floor(minsLeft / 60);
+      const mins = minsLeft % 60;
+      if (minsLeft > 0) resetStr = ` (${hrs}h${mins}m)`;
+    }
+    parts.push(`5h ${Math.round(h5.used_percentage)}%${resetStr}`);
+  }
+
+  const d7 = d.rate_limits?.seven_day;
+  if (typeof d7?.used_percentage === "number") {
+    parts.push(`Wk ${Math.round(d7.used_percentage)}%`);
+  }
+
+  process.stdout.write(parts.join(" | "));
+} catch {}

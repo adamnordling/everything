@@ -282,6 +282,25 @@ export const TOGGLES: Toggle[] = [
         set: { disableRemoteControl: true }
     },
     {
+        id: 'statusline',
+        group: 'Behaviour',
+        label: 'Status line with model and limits',
+        help: 'A line under the prompt: model, context used, the 5-hour window with time to reset, and the weekly limit. Installs ~/.claude/statusline.mjs, which needs Node.',
+        set: { statusLine: { type: 'command', command: 'node ~/.claude/statusline.mjs' } }
+    },
+    {
+        id: 'model-effort',
+        group: 'Behaviour',
+        label: 'Medium effort on Sonnet and Opus',
+        help: 'modelSettings: each model starts at medium effort, whichever model you switch to.',
+        set: {
+            modelSettings: {
+                'claude-sonnet-5-5': { effortLevel: 'medium' },
+                'claude-opus-5-5': { effortLevel: 'medium' }
+            }
+        }
+    },
+    {
         id: 'tool-search',
         group: 'Environment',
         label: 'Load tools on demand',
@@ -324,6 +343,13 @@ export const TOGGLES: Toggle[] = [
         env: { CLAUDE_CODE_GLOB_NO_IGNORE: 'false' }
     },
     {
+        id: 'no-powershell-tool',
+        group: 'Environment',
+        label: 'No PowerShell tool',
+        help: 'CLAUDE_CODE_USE_POWERSHELL_TOOL=0: on Windows, Claude runs commands through Bash only.',
+        env: { CLAUDE_CODE_USE_POWERSHELL_TOOL: '0' }
+    },
+    {
         id: 'no-telemetry',
         group: 'Environment',
         label: 'No telemetry',
@@ -357,6 +383,32 @@ export const TOGGLES: Toggle[] = [
         label: 'Block mass deletion',
         help: 'rm -rf and find -delete are refused outright.',
         deny: ['Bash(rm -rf *)', 'Bash(rm -fr *)', 'Bash(find * -delete*)']
+    },
+    {
+        id: 'deny-windows-delete',
+        group: 'Permissions',
+        label: 'Block Windows delete commands',
+        help: 'del, rd, erase, Remove-Item and their PowerShell aliases are refused outright.',
+        deny: [
+            ...bash(['del', 'rd', 'erase', 'Remove-Item']),
+            ...['Remove-Item', 'rm', 'rmdir', 'del', 'rd', 'ri', 'erase'].map(c => `PowerShell(${c} *)`)
+        ]
+    },
+    {
+        id: 'protect-settings',
+        group: 'Permissions',
+        label: 'Protect settings files',
+        help: 'Claude cannot edit or write settings.json and settings.local.json, or touch them from the shell.',
+        deny: [
+            'Edit(~/.claude/settings*.json)',
+            'Write(~/.claude/settings*.json)',
+            'Edit(**/.claude/settings*.json)',
+            'Write(**/.claude/settings*.json)',
+            ...['Bash', 'PowerShell'].flatMap(tool => [
+                `${tool}(*settings.json*)`,
+                `${tool}(*settings.local.json*)`
+            ])
+        ]
     },
     {
         id: 'deny-git-write',
@@ -483,16 +535,19 @@ export const PROFILES: Profile[] = [
             'reduced-motion',
             'no-idle-compact',
             'no-remote',
+            'statusline',
+            'model-effort',
             'tool-search',
             'no-fast-mode',
             'no-survey',
             'no-cron',
             'no-summaries',
             'glob-gitignore',
+            'no-powershell-tool',
             'no-telemetry',
             'allow-git-read',
-            'ask-delete',
-            'deny-recursive-delete',
+            'deny-windows-delete',
+            'protect-settings',
             'deny-git-write',
             'deny-js',
             'deny-python',

@@ -145,7 +145,7 @@ export function initCodingAgentSetup(stage: HTMLElement): void {
     const state = loadState();
 
     const script = preview(stage, 'script', 'Install script');
-    const previews = ['CLAUDE.md', 'settings.json', 'skills/find-docs/SKILL.md'].map(
+    const previews = ['CLAUDE.md', 'settings.json', 'statusline.mjs', 'skills/find-docs/SKILL.md'].map(
         path => [path, preview(stage, path, `~/.claude/${path}`)] as const
     );
     const presetHelp = req('#cas-preset-help', stage);
@@ -181,7 +181,12 @@ export function initCodingAgentSetup(stage: HTMLElement): void {
         const toggles = new Set(state.toggles);
         const preset = PRESETS.find(p => p.id === state.preset) as (typeof PRESETS)[number];
         const markdown = claudeMd(preset, state.rules, state.ctx7);
-        const files = buildFiles(markdown, buildSettings(toggles, state.choices, state.ctx7), state.ctx7);
+        const files = buildFiles(
+            markdown,
+            buildSettings(toggles, state.choices, state.ctx7),
+            state.ctx7,
+            toggles.has('statusline')
+        );
 
         for (const [path, target] of previews) show(target, files.find(f => f.path === path)?.content);
         show(script, buildScript(files, state.ctx7, state.platform));
