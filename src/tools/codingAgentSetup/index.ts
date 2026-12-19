@@ -2,6 +2,7 @@ import { readRecord, writeJson } from '../../core/storage';
 import { el, req } from '../../core/dom';
 import { button, commandBlocks, notes, option, preview, repoLink, type Preview } from './ui';
 import { initCodexSetup } from './codex';
+import { initGeminiSetup } from './gemini';
 import { CHOICES, PROFILES, TOGGLES, buildSettings, npxBlocksCtx7, type Ctx7Mode, type Profile } from './options';
 import { NOTES } from './notes';
 import { PRESETS, RULES, buildFiles, buildScript, claudeMd, type PresetId } from './generate';
@@ -88,7 +89,7 @@ interface State {
     ctx7: Ctx7Mode;
     platform: 'bash' | 'powershell';
     /** Which assistant's setup is on screen. */
-    agent: 'claude' | 'codex';
+    agent: 'claude' | 'codex' | 'gemini';
     toggles: string[];
     choices: Record<string, string>;
     /** Ids of the optional CLAUDE.md rules that are on. */
@@ -112,7 +113,7 @@ function loadState(): State {
                 : navigator.userAgent.includes('Windows')
                   ? 'powershell'
                   : 'bash',
-        agent: saved['agent'] === 'codex' ? 'codex' : 'claude',
+        agent: saved['agent'] === 'codex' ? 'codex' : saved['agent'] === 'gemini' ? 'gemini' : 'claude',
         toggles: Array.isArray(savedToggles)
             ? TOGGLES.filter(t => savedToggles.includes(t.id)).map(t => t.id)
             : [...full.toggles],
@@ -336,6 +337,7 @@ export function initCodingAgentSetup(stage: HTMLElement): void {
     function showAgent(): void {
         req('#cas-claude', stage).hidden = state.agent !== 'claude';
         req('#cas-codex', stage).hidden = state.agent !== 'codex';
+        req('#cas-gemini', stage).hidden = state.agent !== 'gemini';
         markActive('#cas-agents', 'data-agent', state.agent);
     }
 
@@ -351,5 +353,6 @@ export function initCodingAgentSetup(stage: HTMLElement): void {
     render();
     showAddon(0);
     initCodexSetup(req('#cas-codex', stage));
+    initGeminiSetup(req('#cas-gemini', stage));
     showAgent();
 }

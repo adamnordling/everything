@@ -1,0 +1,65 @@
+<section class="card handbook-hero">
+    <h2 class="ps-title">1. Install Gemini CLI</h2>
+    <div class="cas-commands cas-install" id="gm-install"></div>
+    <p class="ps-desc">
+        Everything below is global: the install script at the bottom writes it to <code>~/.gemini</code> in your home
+        folder, so it applies to every project. A project can add its own <code>GEMINI.md</code> or
+        <code>.gemini/settings.json</code> on top.
+    </p>
+</section>
+
+<section class="card handbook-hero">
+    <h2 class="ps-title">2. GEMINI.md</h2>
+    <div class="tool-tabs" id="gm-presets"></div>
+    <p class="ps-desc" id="gm-preset-help"></p>
+    <div class="cas-repos" id="gm-preset-repos"></div>
+    <div class="cas-options" id="gm-rules"></div>
+    <div data-preview="md"></div>
+</section>
+
+<section class="card handbook-hero">
+    <div>
+        <h2 class="ps-title">3. settings.json</h2>
+        <p class="ps-desc">
+            Pick the model inside Gemini CLI with /model. The script keeps a .bak copy, but your old file is replaced,
+            so Gemini CLI may ask you to choose how to sign in again
+        </p>
+    </div>
+    <div class="tool-tabs" id="gm-profiles"></div>
+    <p class="ps-desc" id="gm-profile-help"></p>
+    <div class="handbook-profile-selectors" id="gm-choices"></div>
+    <div id="gm-toggles"></div>
+    <div data-preview="settings"></div>
+</section>
+
+<section class="card handbook-hero">
+    <div>
+        <h2 class="ps-title">4. Blocked commands</h2>
+        <p class="ps-desc">Gemini CLI calls these policy rules. They are matched on how a shell command starts</p>
+    </div>
+    <div class="cas-options" id="gm-blocks"></div>
+    <div data-preview="policy"></div>
+</section>
+
+<section class="card handbook-hero">
+    <h2 class="ps-title">5. Context7 docs</h2>
+    <div class="tool-tabs" id="gm-ctx7">
+        <button type="button" class="section-tab-btn" data-ctx7="mcp">MCP server (npx)</button>
+        <button type="button" class="section-tab-btn" data-ctx7="none">Don't add</button>
+    </div>
+    <p class="ps-desc" id="gm-ctx7-help"></p>
+</section>
+
+<section class="card handbook-bootstrapper-card">
+    <div class="bootstrapper-header">
+        <div>
+            <h2 class="ps-title">6. Install script</h2>
+            <p class="ps-desc">Writes to ~/.gemini and keeps a .bak copy of every file it replaces</p>
+        </div>
+        <div class="tool-tabs" id="gm-platforms">
+            <button type="button" class="section-tab-btn" data-platform="bash">Bash / macOS / Linux</button>
+            <button type="button" class="section-tab-btn" data-platform="powershell">Windows PowerShell</button>
+        </div>
+    </div>
+    <div data-preview="script"></div>
+</section>
