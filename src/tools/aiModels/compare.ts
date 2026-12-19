@@ -33,7 +33,7 @@ function scoreMetrics(hub: Hub, models: Model[]): Metric[] {
                 label: c.label,
                 value: m => score(m, c.id),
                 best: 'high',
-                show: m => {
+                show: (m): string => {
                     const own = score(m, c.id);
                     if (own === null) return '—';
                     const place = list.filter(o => (score(o, c.id) ?? 0) > own).length + 1;
@@ -98,7 +98,7 @@ const OTHER: Metric[] = [
         label: 'Intelligence points per $',
         value: pointsPerDollar,
         best: 'high',
-        show: m => {
+        show: (m): string => {
             const value = pointsPerDollar(m);
             return m.free ? 'Free' : value === null ? '—' : value.toFixed(1);
         }

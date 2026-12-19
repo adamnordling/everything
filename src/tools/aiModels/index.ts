@@ -66,6 +66,10 @@ export function initAiModels(stage: HTMLElement): void {
             list,
             categories: categoriesFor(list),
             pins,
+            show: (tab, preset) => {
+                if (preset) board.apply(preset);
+                showTab(tab);
+            },
             togglePin: id => {
                 const at = pins.indexOf(id);
                 if (at >= 0) pins.splice(at, 1);
@@ -78,8 +82,9 @@ export function initAiModels(stage: HTMLElement): void {
         };
 
         for (const t of TABS) pane(t).replaceChildren();
+        const board = mountBoard(pane('board'), hub);
         panes = {
-            board: mountBoard(pane('board'), hub),
+            board,
             new: mountFresh(pane('new'), hub),
             cost: mountCost(pane('cost'), hub),
             free: mountFree(pane('free'), hub),

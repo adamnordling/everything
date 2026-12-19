@@ -120,10 +120,19 @@
 
     /* Badges */
     .am-badges {
-        display: grid;
-        grid-template-columns: repeat(3, max-content);
-        justify-content: start;
+        display: flex;
+        flex-direction: column;
         gap: 6px;
+        align-items: flex-start;
+    }
+
+    .am-badge-row {
+        display: flex;
+        gap: 6px;
+    }
+
+    .am-name .am-badges {
+        margin-top: 6px;
     }
 
     .am-badge {
@@ -177,8 +186,7 @@
     }
 
     .am-spot {
-        --glow-rgb: 180 201 228;
-        --glow: rgb(var(--glow-rgb));
+        --glow: rgb(180 201 228);
         position: relative;
         display: flex;
         flex-direction: column;
@@ -186,27 +194,27 @@
         padding: 20px;
         overflow: hidden;
         background:
-            radial-gradient(120% 90% at 100% 0%, rgb(var(--glow-rgb) / 0.22), transparent 60%),
+            radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 60%),
             var(--bg-card);
         border: 1px solid var(--border-subtle);
         border-radius: 14px;
     }
 
     .am-spot:nth-child(1) {
-        --glow-rgb: 251 191 36;
+        --glow: rgb(251 191 36);
         border-color: rgb(251 191 36 / 0.5);
     }
 
     .am-spot:nth-child(2) {
-        --glow-rgb: 56 189 248;
+        --glow: rgb(56 189 248);
     }
 
     .am-spot:nth-child(3) {
-        --glow-rgb: 192 132 252;
+        --glow: rgb(192 132 252);
     }
 
     .am-spot:nth-child(n + 4) {
-        --glow-rgb: 52 211 153;
+        --glow: rgb(52 211 153);
     }
 
     .am-spot-head {
@@ -560,7 +568,14 @@
         background: var(--bg-subtle);
     }
 
+    .am-head-row > :nth-child(1),
+    .am-head-row > :nth-child(3),
+    .am-head-row > .am-cell {
+        text-align: center;
+    }
+
     .am-rank {
+        text-align: center;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         color: var(--text-muted);
@@ -591,6 +606,7 @@
         display: flex;
         flex-direction: column;
         gap: 5px;
+        align-items: center;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
         color: var(--text-primary);
@@ -612,7 +628,7 @@
     }
 
     .am-cell {
-        text-align: right;
+        text-align: center;
         font-variant-numeric: tabular-nums;
     }
 

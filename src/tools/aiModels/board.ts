@@ -18,7 +18,7 @@ import {
     type Category
 } from './insights';
 import { plansFor } from './plans';
-import { badges, link, modelUrl, node, pinButton, planChips, type Child, type Hub } from './ui';
+import { badges, link, modelUrl, node, pinButton, planChips, type BoardPreset, type Child, type Hub } from './ui';
 
 const KEY = 'everything:ai-models:board:v1';
 const PAGE = 40;
@@ -143,7 +143,7 @@ const cmp = (a: number, b: number): number => (a === b ? 0 : a > b ? 1 : -1);
 const valueOf = (m: Model, category: string): number =>
     m.free ? Number.POSITIVE_INFINITY : (score(m, category) ?? 0) / Math.max(blended(m), 0.001);
 
-export function mountBoard(root: HTMLElement, hub: Hub): { refresh: () => void } {
+export function mountBoard(root: HTMLElement, hub: Hub): { refresh: () => void; apply: (preset: BoardPreset) => void } {
     const f = load(hub.categories);
     const open = new Set<string>();
     let shown = PAGE;
@@ -404,5 +404,26 @@ export function mountBoard(root: HTMLElement, hub: Hub): { refresh: () => void }
     root.append(controlsBox, legend, table, more);
     draw();
 
-    return { refresh: drawList };
+    function apply(preset: BoardPreset): void {
+        Object.assign(f, {
+            category: hub.categories.find(c => c.id === preset.category)?.id ?? f.category,
+            scope: preset.scope ?? 'all',
+            sort: preset.sort ?? 'score',
+            age: 0,
+            vendor: '',
+            input: '',
+            output: '',
+            reasoning: false,
+            tools: false,
+            structured: false,
+            maxPrice: 0,
+            minContext: 0,
+            query: ''
+        });
+        shown = PAGE;
+        writeJson(KEY, f);
+        draw();
+    }
+
+    return { refresh: drawList, apply };
 }

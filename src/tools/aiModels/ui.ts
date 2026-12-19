@@ -20,6 +20,13 @@ export function node<K extends keyof HTMLElementTagNameMap>(
 
 export type Tab = 'board' | 'new' | 'cost' | 'free' | 'compare';
 
+/** A leaderboard view to jump to; filters it leaves out are cleared. */
+export interface BoardPreset {
+    category: string;
+    scope?: 'all' | 'open' | 'free';
+    sort?: 'score' | 'new' | 'price' | 'context' | 'value';
+}
+
 /** What the panes get from the page: the data and the pinned models. */
 export interface Hub {
     /** Every model, free copies of paid ones included. */
@@ -29,6 +36,8 @@ export interface Hub {
     categories: Category[];
     pins: string[];
     togglePin: (id: string) => void;
+    /** Switch to a tab; for the board, a preset sets its filters. */
+    show: (tab: Tab, preset?: BoardPreset) => void;
 }
 
 export function badge(text: string, tone: string, hint?: string): HTMLElement {
@@ -37,7 +46,7 @@ export function badge(text: string, tone: string, hint?: string): HTMLElement {
     return made;
 }
 
-/** The small labels that tell what kind of model it is, each with a short explanation on hover. */
+/** The small labels that tell what kind of model it is, each with a short explanation on hover, three to a line. */
 export function badges(m: Model): HTMLElement[] {
     const list: [boolean, string, string, string][] = [
         [daysSince(m.created) <= 30, 'New', 'new', 'Released in the last 30 days.'],
@@ -49,7 +58,10 @@ export function badges(m: Model): HTMLElement[] {
         [m.inputModes.includes('video'), 'Video in', 'plain', 'Can watch video you send it.'],
         [m.tools, 'Tools', 'plain', 'Can call functions and tools, which coding agents need.']
     ];
-    return list.filter(([on]) => on).map(([, text, tone, hint]) => badge(text, tone, hint));
+    const made = list.filter(([on]) => on).map(([, text, tone, hint]) => badge(text, tone, hint));
+    const rows: HTMLElement[] = [];
+    for (let i = 0; i < made.length; i += 3) rows.push(node('span', 'am-badge-row', ...made.slice(i, i + 3)));
+    return rows;
 }
 
 /** The cheapest plan of each vendor that includes the model, as small labels. */
