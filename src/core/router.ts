@@ -28,6 +28,7 @@ const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<Mount>> = {
     'job-tracker': () => import('../tools/jobTracker/index').then(m => m.initJobTracker),
     'comment-remover': () => import('../tools/commentRemover/index').then(m => m.initCommentRemover),
     'project-scaffolder': () => import('../tools/projectScaffolder/index').then(m => m.initProjectScaffolder),
+    'ai-models': () => import('../tools/aiModels/index').then(m => m.initAiModels),
     'coding-flashcards': () => import('../tools/codingFlashcards/index').then(m => m.initCodingFlashcards),
     'coding-agent-setup': () => import('../tools/codingAgentSetup/index').then(m => m.initCodingAgentSetup),
     'brain-training': () => import('../tools/brainTraining/index').then(m => m.initBrainTraining),

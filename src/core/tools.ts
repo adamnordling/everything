@@ -74,6 +74,18 @@ export const TOOLS = [
         icon: '<polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line>'
     },
     {
+        id: 'ai-models',
+        name: 'AI Model Radar',
+        group: 'Developer',
+        keywords:
+            'ai llm models leaderboard benchmark best new open source free price pricing api cost rate limit rpm rpd context claude gpt gemini llama deepseek qwen mistral openrouter artificial analysis compare',
+        summary:
+            'Live ranking of the newest and strongest AI models, with the reasons each one stands out. Browse by intelligence, coding, agents, finance, legal and design, filter by open weights, free, price and context, estimate a monthly API bill, see free-tier rate limits and compare models side by side.',
+        feature: 'live AI model leaderboard with prices, free tiers, rate limits and monthly cost estimates',
+        style: 'round',
+        icon: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline>'
+    },
+    {
         id: 'coding-flashcards',
         name: 'Coding Flashcards',
         group: 'Everyday tools',

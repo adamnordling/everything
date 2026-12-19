@@ -1,0 +1,39 @@
+<div class="am-studio">
+    <div class="card tool-head">
+        <div>
+            <h1>AI Model Radar</h1>
+            <p class="tool-sub">
+                The newest and strongest AI models, what makes them better, and what they cost. Ranked by category,
+                filtered by open source, free or price, and refreshed from live data every visit.
+            </p>
+        </div>
+        <div class="am-status">
+            <span id="am-status" role="status">Loading models…</span>
+            <button type="button" class="btn-action-pill" id="am-refresh">Refresh</button>
+        </div>
+        <div class="tool-tabs" id="am-tabs" role="tablist">
+            <button type="button" data-tab="board" class="active">Leaderboard</button>
+            <button type="button" data-tab="new">New releases</button>
+            <button type="button" data-tab="cost">Cost and plans</button>
+            <button type="button" data-tab="free">Free and limits</button>
+            <button type="button" data-tab="compare">Compare</button>
+        </div>
+    </div>
+
+    <div class="am-pane" data-pane="board"></div>
+    <div class="am-pane" data-pane="new" hidden></div>
+    <div class="am-pane" data-pane="cost" hidden></div>
+    <div class="am-pane" data-pane="free" hidden></div>
+    <div class="am-pane" data-pane="compare" hidden></div>
+
+    <p class="am-credit">
+        Models, prices and context sizes from the
+        <a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">OpenRouter</a> model list.
+        Intelligence, coding, agent and professional scores are
+        <a href="https://artificialanalysis.ai" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>
+        indices, and design ratings come from
+        <a href="https://www.designarena.ai" target="_blank" rel="noopener noreferrer">Design Arena</a>, both
+        delivered through that list. A model without a score has not been tested yet. Prices are what OpenRouter
+        charges and can differ from the vendor's own.
+    </p>
+</div>
