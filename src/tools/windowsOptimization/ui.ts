@@ -1,4 +1,5 @@
 import { escapeHtml as esc } from '../../core/dom';
+import { jumpTo } from '../../core/sectionRail';
 import { type Profile } from './hardwareData';
 import { searchUrl } from './detect';
 
@@ -76,16 +77,15 @@ export function wireStepNav(view: HTMLElement, prefix: string): void {
         },
         { rootMargin: '-25% 0px -60% 0px', threshold: 0.01 }
     );
-    view.querySelectorAll<HTMLButtonElement>('[data-wo-jump]').forEach(btn => {
+    const buttons = [...view.querySelectorAll<HTMLButtonElement>('[data-wo-jump]')];
+    const last = buttons.at(-1)?.dataset['woJump'];
+    buttons.forEach(btn => {
         const id = btn.dataset['woJump'] ?? '';
         const section = el(`section-${id}`);
         if (section) observer.observe(section);
         btn.addEventListener('click', () => {
             setActive(id);
-            section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (section) jumpTo(section, id === last);
         });
-    });
-    el('rail-top-btn')?.addEventListener('click', () => {
-        view.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 }

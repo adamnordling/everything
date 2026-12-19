@@ -5,16 +5,30 @@ export interface RailSection {
     target: HTMLElement;
 }
 
+/** The element that scrolls the page the target is in: the page itself unless an ancestor scrolls instead. */
+function scroller(from: HTMLElement): HTMLElement {
+    for (let node = from.parentElement; node; node = node.parentElement) {
+        const { overflowY } = getComputedStyle(node);
+        if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) return node;
+    }
+    return (document.scrollingElement as HTMLElement | null) ?? document.documentElement;
+}
+
+/** Scrolls to a section; the last one goes to the very end of the page, which may be below its top. */
+export function jumpTo(target: HTMLElement, toEnd: boolean): void {
+    if (!toEnd) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+    }
+    const box = scroller(target);
+    box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+}
+
 /**
  * The quick-jump rail (styled in `sectionRail.css`) for sections the tool finds on its own. Returns a function to call
  * again with the sections whenever they change; the rail is hidden while there are fewer than two.
- * `root` is what "Top" scrolls to.
  */
-export function createSectionRail(
-    host: HTMLElement,
-    root: HTMLElement,
-    title: string
-): (sections: RailSection[]) => void {
+export function createSectionRail(host: HTMLElement, title: string): (sections: RailSection[]) => void {
     const nav = document.createElement('nav');
     nav.className = 'side-rail';
     nav.hidden = true;
@@ -27,15 +41,11 @@ export function createSectionRail(
     nav.addEventListener('click', e => {
         const button = (e.target as Element).closest<HTMLElement>('[data-rail]');
         if (!button) return;
-        const value = button.dataset['rail'] ?? '';
-        if (value === 'top') {
-            root.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            return;
-        }
-        const { target } = current[Number(value)] ?? {};
+        const index = Number(button.dataset['rail']);
+        const { target } = current[index] ?? {};
         if (!target) return;
         if (target instanceof HTMLDetailsElement) target.open = true;
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        jumpTo(target, index === current.length - 1);
     });
 
     return sections => {
@@ -44,9 +54,9 @@ export function createSectionRail(
         nav.hidden = sections.length < 2;
         const buttons = sections.map(
             ({ label }, i) =>
-                `<button type="button" class="rail-btn" data-rail="${String(i)}" title="${esc(label)}"><span class="rail-num">${String(i + 1).padStart(2, '0')}</span><span class="rail-label">${esc(label)}</span></button>`
+                `<button type="button" class="rail-btn" data-rail="${String(i)}"><span class="rail-num">${String(i + 1).padStart(2, '0')}</span><span class="rail-label">${esc(label)}</span></button>`
         );
-        nav.innerHTML = `<div class="rail-title">${esc(title.toUpperCase())}</div>${buttons.join('')}<button type="button" class="rail-btn rail-top" data-rail="top" title="Back to top"><span class="rail-num">↑</span><span class="rail-label">Top</span></button>`;
+        nav.innerHTML = `<div class="rail-title">${esc(title.toUpperCase())}</div>${buttons.join('')}`;
         const mark = (index: number): void => {
             nav.querySelectorAll<HTMLElement>('[data-rail]').forEach(btn => {
                 btn.classList.toggle('is-in-view', btn.dataset['rail'] === String(index));

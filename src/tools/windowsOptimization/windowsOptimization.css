@@ -862,7 +862,7 @@
         }
     }
 
-    /* Narrower screens have no side rail: pills at the top jump down, one floating button jumps back */
+    /* Narrower screens have no side rail: pills at the top jump down */
     .wo-jump-pills {
         display: none;
     }

@@ -344,7 +344,7 @@ export function initCodingAgentSetup(stage: HTMLElement): void {
         });
     });
 
-    const setRail = createSectionRail(stage, stage, 'Steps');
+    const setRail = createSectionRail(stage, 'Steps');
 
     function showAgent(): void {
         req('#cas-claude', stage).hidden = state.agent !== 'claude';

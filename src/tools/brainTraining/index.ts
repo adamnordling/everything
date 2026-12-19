@@ -2,6 +2,7 @@ import template from './brainTrainingView.html?raw';
 import { localDateKey } from '../../core/dates';
 import { escapeHtml } from '../../core/dom';
 import { isSpaceOnButton } from '../../core/focus';
+import { jumpTo } from '../../core/sectionRail';
 import { mountAimPrecision } from './modules/aimPrecision/aimPrecision';
 import { mountDualNBack } from './modules/dualNBack/dualNBack';
 import { mountFlashFocus } from './modules/flashFocus/flashFocus';
@@ -255,7 +256,7 @@ export function initBrainTraining(stage: HTMLElement): void {
         ensureModuleMounted(id);
         setActiveHighlight(id);
         const section = document.getElementById(`bt-section-${id}`);
-        section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (section) jumpTo(section, id === MODULE_ORDER[MODULE_ORDER.length - 1]);
         focusModule(id);
         window.setTimeout(() => {
             focusModule(id);
@@ -572,11 +573,6 @@ export function initBrainTraining(stage: HTMLElement): void {
             if (target) scrollToModule(target);
         });
     });
-
-    const scrollTopHandler = (): void => {
-        stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-    document.getElementById('bt-rail-top-btn')?.addEventListener('click', scrollTopHandler);
 
     stage.querySelectorAll<HTMLButtonElement>('[data-guide-target]').forEach(btn => {
         btn.addEventListener('click', () => {

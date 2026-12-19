@@ -164,7 +164,7 @@ export function initTvGuide(stage: HTMLElement): void {
         redraw(sports, rows.length ? rows : [el('p', 'tv-empty', none)]);
     }
 
-    const setRail = createSectionRail(stage, stage, 'Channels');
+    const setRail = createSectionRail(stage, 'Channels');
 
     /** The channel groups still showing, while on the channels tab. */
     function updateRail(): void {

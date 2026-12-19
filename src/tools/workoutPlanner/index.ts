@@ -426,7 +426,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     let plan = buildPlan(profile, extras, swapped);
     const ready = new WeakSet<HTMLElement>();
 
-    const setRail = createSectionRail(req('#wp-strength', view), view, 'Muscles');
+    const setRail = createSectionRail(req('#wp-strength', view), 'Muscles');
 
     /** The jump buttons follow the muscles of the session on screen. */
     function updateRail(): void {

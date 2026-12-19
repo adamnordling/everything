@@ -75,12 +75,6 @@
         text-align: center;
     }
 
-    .rail-top {
-        margin-top: 3px;
-        padding-top: 5px;
-        border-top: 1px solid var(--border-subtle);
-    }
-
     @media (max-width: 1520px) {
         .rail-label {
             display: none;
@@ -97,23 +91,10 @@
         }
     }
 
-    /* Narrow screens keep one floating button that jumps back to the top */
+    /* Narrow screens have no room for it */
     @media (max-width: 1120px) {
         .side-rail {
-            top: auto;
-            right: 10px;
-            bottom: 14px;
-            transform: none;
-        }
-
-        .side-rail > :not(.rail-top) {
             display: none;
-        }
-
-        .side-rail > .rail-top {
-            margin: 0;
-            padding: 6px 10px;
-            border: 0;
         }
     }
 }

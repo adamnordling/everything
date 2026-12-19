@@ -254,6 +254,14 @@ export function initPcBuilder(view: HTMLElement): void {
     initStage(view);
     list.addEventListener('scroll', fadeParts, { passive: true });
     new ResizeObserver(fadeParts).observe(list);
+    // The parts box is exactly as tall as the drawing beside it
+    const side = req('.pc-view', view);
+    const stacked = window.matchMedia('(max-width: 899px)');
+    const matchHeight = (): void => {
+        list.style.maxHeight = stacked.matches ? '' : `${String(side.offsetHeight)}px`;
+    };
+    new ResizeObserver(matchHeight).observe(side);
+    stacked.addEventListener('change', matchHeight);
     view.querySelectorAll<HTMLElement>('.scroll-strip').forEach(initStrip);
     draw();
 }
