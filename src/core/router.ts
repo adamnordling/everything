@@ -229,6 +229,8 @@ export async function switchView(targetView: string, restoreScroll = false, anim
         btn.classList.toggle('active', btn.getAttribute('data-view') === safeView);
     });
 
+    showActiveNavItem();
+
     const homeButton = $('#btn-mobile-home');
     homeButton?.classList.toggle('is-settings', !mount);
     homeButton?.setAttribute('aria-label', mount ? 'Go to dashboard' : 'Dashboard settings');
@@ -377,6 +379,17 @@ function navigate(view: string): Promise<void> {
 const SIDEBAR_KEY = 'everything:sidebar:v1';
 
 /** Filters the sidebar as you type; Enter opens the first match, Ctrl/Cmd+K jumps to the field. */
+/** Scrolls the list of tools to the one that is open, which a search or an earlier scroll may have left out of sight. */
+function showActiveNavItem(): void {
+    const item = document.querySelector<HTMLElement>('.sidebar-nav .nav-item.active');
+    if (!item || item.offsetParent === null) return;
+    const lists = ['.sidebar-nav', '.app-sidebar'].map(selector => document.querySelector<HTMLElement>(selector));
+    const box = lists.find(list => list && list.scrollHeight > list.clientHeight + 1);
+    if (!box) return;
+    const top = item.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    box.scrollTo({ top: top - (box.clientHeight - item.offsetHeight) / 2, behavior: 'smooth' });
+}
+
 function initNavSearch(): void {
     const input = document.getElementById('nav-search') as HTMLInputElement | null;
     const nav = document.querySelector('.sidebar-nav');
@@ -411,6 +424,7 @@ function initNavSearch(): void {
         input.value = '';
         filter();
         input.blur();
+        requestAnimationFrame(showActiveNavItem);
     };
 
     input.addEventListener('input', filter);
