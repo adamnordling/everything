@@ -285,6 +285,7 @@ export function initNews(): void {
     const mobileMedia = window.matchMedia(COMPACT_LAYOUT);
     const rendered = new WeakMap<Feed, HTMLLIElement[]>();
     let active: Source | null = null;
+    let tabSwitches = 0;
 
     const findSource = (id: string | null): Source | undefined => SOURCES.find(source => source.id === id);
     const preferred = (): Source => findSource(readText(TAB_KEY)) ?? (SOURCES[0] as Source);
@@ -362,6 +363,8 @@ export function initNews(): void {
                 return;
             }
             writeText(TAB_KEY, source.id);
+            // A new key for the list: the mobile "Read more" it was opened with no longer applies
+            list.dataset['rmKey'] = `${source.id} ${String(++tabSwitches)}`;
             void show(source);
         });
         tabs.appendChild(tab);
