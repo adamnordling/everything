@@ -4,7 +4,17 @@ import { el, req } from '../../core/dom';
 import { readRecord, writeJson } from '../../core/storage';
 import { PRESETS, RULES, claudeMd, type PresetId } from './generate';
 import findDocs from './presets/find-docs.md?raw';
-import { button, commandBlocks, option, preview, repoLink, type Preview } from './ui';
+import { button, commandBlocks, notes, option, preview, repoLink, type Preview } from './ui';
+import {
+    BLOCKS,
+    CHOICES,
+    PROFILES,
+    TOGGLES,
+    configToml,
+    rulesFile,
+    type Ctx7,
+    type Profile
+} from './codexOptions';
 import template from './codexView.html?raw';
 
 const STORAGE_KEY = 'everything:claude-code-setup:codex:v1';
@@ -14,161 +24,6 @@ const INSTALL: [title: string, command: string][] = [
     ['Windows', 'powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"'],
     ['npm (any system)', 'npm install -g @openai/codex']
 ];
-
-interface Choice {
-    /** The config.toml key. */
-    id: string;
-    help: string;
-    values: string[];
-}
-
-const CHOICES: Choice[] = [
-    {
-        id: 'model_reasoning_effort',
-        help: 'How hard Codex thinks. Higher is slower and costs more.',
-        values: ['low', 'medium', 'high', 'xhigh']
-    },
-    {
-        id: 'approval_policy',
-        help: 'on-request lets Codex ask before going further; never means it does not ask.',
-        values: ['on-request', 'never']
-    },
-    {
-        id: 'sandbox_mode',
-        help: 'What commands may touch. read-only is the safest, danger-full-access removes the sandbox.',
-        values: ['read-only', 'workspace-write', 'danger-full-access']
-    },
-    {
-        id: 'web_search',
-        help: 'cached uses stored results, live fetches fresh ones.',
-        values: ['disabled', 'cached', 'live']
-    },
-    { id: 'model_verbosity', help: 'How long the answers are.', values: ['low', 'medium', 'high'] },
-    { id: 'file_opener', help: 'Which editor file links open in.', values: ['vscode', 'cursor', 'windsurf', 'none'] }
-];
-
-interface Toggle {
-    id: string;
-    label: string;
-    help: string;
-    /** A top-level line, or one under a table. */
-    line: string;
-    table?: string;
-}
-
-const TOGGLES: Toggle[] = [
-    {
-        id: 'no-update-check',
-        label: 'No update check',
-        help: 'Skips the check at startup.',
-        line: 'check_for_update_on_startup = false'
-    },
-    {
-        id: 'hide-reasoning',
-        label: 'Hide reasoning',
-        help: 'Keeps the thinking out of the output.',
-        line: 'hide_agent_reasoning = true'
-    },
-    {
-        id: 'no-history',
-        label: 'No saved history',
-        help: 'Prompts are not written to disk.',
-        line: 'persistence = "none"',
-        table: 'history'
-    },
-    {
-        id: 'notify',
-        label: 'Notifications',
-        help: 'Tells you when Codex is waiting.',
-        line: 'notifications = true',
-        table: 'tui'
-    }
-];
-
-interface Block {
-    id: string;
-    label: string;
-    help: string;
-    /** The command, then the words after it that are refused; empty refuses the command itself. */
-    commands: string[];
-    then: string[];
-}
-
-const BLOCKS: Block[] = [
-    {
-        id: 'git-write',
-        label: 'No git changes',
-        help: 'Codex can read history but not commit, push or rewrite it.',
-        commands: ['git'],
-        then: [
-            'add',
-            'commit',
-            'push',
-            'pull',
-            'reset',
-            'rebase',
-            'merge',
-            'checkout',
-            'switch',
-            'restore',
-            'stash',
-            'clean'
-        ]
-    },
-    {
-        id: 'recursive-delete',
-        label: 'No recursive delete',
-        help: 'Refuses rm -rf and rm -fr. Other ways to delete still work.',
-        commands: ['rm'],
-        then: ['-rf', '-fr']
-    },
-    {
-        id: 'js-tools',
-        label: 'No JavaScript tools',
-        help: 'No package managers, linters or type checks.',
-        commands: ['npm', 'npx', 'pnpm', 'yarn', 'bun', 'eslint', 'tsc'],
-        then: []
-    }
-];
-
-interface Profile {
-    label: string;
-    help: string;
-    choices: Record<string, string>;
-    toggles: string[];
-    blocks: string[];
-}
-
-const PROFILES: Profile[] = [
-    {
-        label: 'My pick',
-        help: 'Works inside the project, asks when it needs more, and never touches git or JavaScript tools.',
-        choices: {
-            model_reasoning_effort: 'medium',
-            approval_policy: 'on-request',
-            sandbox_mode: 'workspace-write',
-            web_search: 'cached'
-        },
-        toggles: ['notify'],
-        blocks: ['git-write', 'recursive-delete', 'js-tools']
-    },
-    {
-        label: 'Careful',
-        help: 'For work code: reads freely, asks before changing anything.',
-        choices: { approval_policy: 'on-request', sandbox_mode: 'read-only', web_search: 'disabled' },
-        toggles: ['no-history'],
-        blocks: ['git-write', 'recursive-delete']
-    },
-    {
-        label: 'Codex defaults',
-        help: 'Sets nothing, so Codex behaves as it ships.',
-        choices: {},
-        toggles: [],
-        blocks: []
-    }
-];
-
-type Ctx7 = 'mcp' | 'skill' | 'none';
 
 const CTX7_HELP: Record<Ctx7, string> = {
     mcp: 'Adds the Context7 server to config.toml. Codex starts it with npx when needed.',
@@ -203,7 +58,7 @@ function loadState(): State {
         choices: choices
             ? Object.fromEntries(
                   CHOICES.flatMap<[string, string]>(c => {
-                      const value = c.values.find(v => v === choices[c.id]);
+                      const value = c.values.find(([v]) => v === choices[c.id])?.[0];
                       return value ? [[c.id, value]] : [];
                   })
               )
@@ -235,32 +90,6 @@ function agentsMd(state: State): string {
         'AGENTS.md'
     );
     return state.ctx7 === 'mcp' ? text.replace('with `ctx7`', 'with Context7') : text;
-}
-
-function configToml(state: State): string {
-    const on = TOGGLES.filter(t => state.toggles.includes(t.id));
-    const lines = [
-        ...CHOICES.flatMap(c => (state.choices[c.id] ? [`${c.id} = "${state.choices[c.id] ?? ''}"`] : [])),
-        ...on.filter(t => !t.table).map(t => t.line)
-    ];
-    // Tables come last: every line after a header belongs to it
-    for (const t of on) if (t.table) lines.push('', `[${t.table}]`, t.line);
-    if (state.ctx7 === 'mcp') {
-        lines.push('', '[mcp_servers.context7]', 'command = "npx"', 'args = ["-y", "@upstash/context7-mcp"]');
-    }
-    return lines.join('\n').trim();
-}
-
-const list = (words: string[]): string => `[${words.map(w => `"${w}"`).join(', ')}]`;
-
-function rulesFile(state: State): string {
-    return BLOCKS.filter(b => state.blocks.includes(b.id))
-        .map(b => {
-            const first = b.commands.length > 1 ? list(b.commands) : `"${b.commands.join()}"`;
-            const pattern = b.then.length ? `[${first}, ${list(b.then)}]` : `[${first}]`;
-            return `prefix_rule(\n    pattern = ${pattern},\n    decision = "forbidden",\n    justification = "${b.label}",\n)`;
-        })
-        .join('\n\n');
 }
 
 interface SetupFile {
@@ -349,8 +178,8 @@ export function initCodexSetup(stage: HTMLElement): void {
         const preset = PRESETS.find(p => p.id === state.preset) as (typeof PRESETS)[number];
         const files: SetupFile[] = [
             { root: 'codex' as const, path: 'AGENTS.md', content: agentsMd(state) },
-            { root: 'codex' as const, path: 'config.toml', content: configToml(state) },
-            { root: 'codex' as const, path: 'rules/setup.rules', content: rulesFile(state) },
+            { root: 'codex' as const, path: 'config.toml', content: configToml(state.choices, state.toggles, state.ctx7) },
+            { root: 'codex' as const, path: 'rules/setup.rules', content: rulesFile(state.blocks) },
             {
                 root: 'agents' as const,
                 path: 'skills/find-docs/SKILL.md',
@@ -395,9 +224,9 @@ export function initCodexSetup(stage: HTMLElement): void {
                 const field = el('div', 'selector-field');
                 const label = el('label', undefined, choice.id);
                 const select = el('select', 'handbook-select');
-                select.id = `cx-${choice.id}`;
+                select.id = `cx-${choice.id.replaceAll('.', '-')}`;
                 label.htmlFor = select.id;
-                select.append(new Option('Default', ''), ...choice.values.map(v => new Option(v, v)));
+                select.append(...choice.values.map(([value, text]) => new Option(text, value)));
                 select.value = state.choices[choice.id] ?? '';
                 select.addEventListener('change', () => {
                     state.choices[choice.id] = select.value;
@@ -405,24 +234,43 @@ export function initCodexSetup(stage: HTMLElement): void {
                 });
                 const wrapper = el('div', 'select-wrapper');
                 wrapper.append(select);
-                field.append(label, wrapper, el('span', 'cas-help', choice.help));
+                field.append(label, wrapper, el('span', 'cas-help', choice.help), notes(choice.note));
                 return field;
             })
         );
+        const groups = [...new Set(TOGGLES.map(t => t.group))];
         req('#cx-toggles', stage).replaceChildren(
-            ...TOGGLES.map(t =>
-                option(t.label, t.help, state.toggles.includes(t.id), on => {
-                    state.toggles = flip(state.toggles, t.id, on);
-                    update();
-                })
-            )
+            ...groups.flatMap(group => {
+                const items = el('div', 'cas-options');
+                items.append(
+                    ...TOGGLES.filter(t => t.group === group).map(t =>
+                        option(
+                            t.label,
+                            t.help,
+                            state.toggles.includes(t.id),
+                            on => {
+                                state.toggles = flip(state.toggles, t.id, on);
+                                update();
+                            },
+                            t.note
+                        )
+                    )
+                );
+                return [el('h3', 'cas-group', group), items];
+            })
         );
         req('#cx-blocks', stage).replaceChildren(
             ...BLOCKS.map(b =>
-                option(b.label, b.help, state.blocks.includes(b.id), on => {
-                    state.blocks = flip(state.blocks, b.id, on);
-                    update();
-                })
+                option(
+                    b.label,
+                    b.help,
+                    state.blocks.includes(b.id),
+                    on => {
+                        state.blocks = flip(state.blocks, b.id, on);
+                        update();
+                    },
+                    b.note
+                )
             )
         );
     }
