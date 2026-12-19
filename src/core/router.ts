@@ -1,12 +1,12 @@
 import { readJson, readRecord, writeJson } from './storage';
 import { $, button, el, req } from './dom';
+import { localDateKey } from './dates';
 import type { ToolId } from './tools';
 
 const sidebar = $('#app-sidebar');
 const backdrop = $('#sidebar-backdrop');
 
 const NAV_STORAGE_KEY = 'everything:nav:v1';
-const INACTIVITY_LIMIT_MS = 10 * 60 * 1000;
 
 /** Builds a tool inside its empty panel; called once, the first time the tool is opened. */
 type Mount = (panel: HTMLElement) => void;
@@ -256,12 +256,43 @@ export async function switchView(targetView: string, restoreScroll = false, anim
         if (dashboardWasHidden || cameFromTool) window.dispatchEvent(new Event('dashboard-shown'));
     }
 
+    stopHoldingScroll?.();
     if (targetTop > 0 || cachedScrollY > 0) {
         window.scrollTo(0, targetTop);
         cachedScrollY = targetTop;
     }
+    if (restoreScroll && targetTop > 0) holdScroll(targetTop);
 
     saveNavState(true, targetTop);
+}
+
+let holdingScroll = false;
+let stopHoldingScroll: (() => void) | undefined;
+
+/**
+ * The page is not as tall as it was when it closed until the weather, lists and the room for the
+ * back-to-top button are in, so a single jump would stop short. Keeps going back to `top` as the page
+ * grows, until the user scrolls or touches anything.
+ */
+function holdScroll(top: number): void {
+    const takeOver = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    const observer = new ResizeObserver((): void => {
+        if (Math.abs(window.scrollY - top) > 1) window.scrollTo(0, top);
+    });
+    const stop = (): void => {
+        observer.disconnect();
+        window.clearTimeout(timer);
+        for (const type of takeOver) window.removeEventListener(type, stop);
+        holdingScroll = false;
+        stopHoldingScroll = undefined;
+    };
+    const timer = window.setTimeout(stop, 4000);
+
+    holdingScroll = true;
+    stopHoldingScroll = stop;
+    observer.observe(document.documentElement);
+    observer.observe(document.body);
+    for (const type of takeOver) window.addEventListener(type, stop, { passive: true });
 }
 
 const prefetchedViews = new Set<string>();
@@ -514,6 +545,8 @@ export function initRouter(): void {
     window.addEventListener(
         'scroll',
         () => {
+            // Mid-restore the page is still short, and would save the wrong place
+            if (holdingScroll) return;
             cachedScrollY = window.scrollY;
             window.clearTimeout(scrollTimer);
             scrollTimer = window.setTimeout(() => {
@@ -557,8 +590,9 @@ export function initRouter(): void {
 
     navState = loadNavState();
     const isNewVisit = history.state === null;
-    const isStale = Date.now() - navState.lastActiveAt > INACTIVITY_LIMIT_MS || !navState.lastActiveAt;
-    if (isStale && isNewVisit) navState = { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };
+    // A new day starts at the top of the dashboard, to see the new daily information; a reload within the day stays put
+    const isStale = !navState.lastActiveAt || localDateKey(new Date(navState.lastActiveAt)) !== localDateKey();
+    if (isStale) navState = { view: 'dashboard', scrollY: {}, lastActiveAt: Date.now() };
 
     // A deep link beats the remembered view
     const opened = location.hash !== '' && openHashTarget(!isNewVisit);

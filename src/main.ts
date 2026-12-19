@@ -34,12 +34,58 @@ toTop?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     document.getElementById('main-stage')?.scrollTo({ top: 0, behavior: 'smooth' });
 });
-// Pops up at the end of a long page
+/** Space the button needs under the content: its height, its gap to the screen edge, and a little air. Stays under the 80px "at the end" slack. */
+const TO_TOP_ROOM = 74;
+let paddedPanel: HTMLElement | null = null;
+
+/** The last thing on the page that takes up room; scroll boxes count as one piece. */
+function lastContent(el: Element): Element {
+    for (let child = el.lastElementChild; child; child = child.previousElementSibling) {
+        const style = getComputedStyle(child);
+        if (child.getBoundingClientRect().height <= 0 || style.position === 'fixed' || style.position === 'absolute')
+            continue;
+        return style.overflow === 'visible' ? lastContent(child) : child;
+    }
+    return el;
+}
+
+/** Pages with their own space at the end are left alone; the others get just the missing room. */
+function makeRoomForToTop(): void {
+    const panel = Array.from(document.querySelectorAll<HTMLElement>('.stage-content > .view-panel')).find(
+        p => getComputedStyle(p).display !== 'none'
+    );
+    if (!panel) return;
+    panel.style.paddingBottom = '';
+    const end = lastContent(panel).getBoundingClientRect().bottom + window.scrollY;
+    const missing = TO_TOP_ROOM - (document.documentElement.scrollHeight - end);
+    if (missing > 0) {
+        panel.style.paddingBottom = `${Math.ceil(missing)}px`;
+        paddedPanel = panel;
+    }
+}
+
+let roomChecked = false;
+
+// Pops up only at the very end of a long page
 window.addEventListener(
     'scroll',
     () => {
-        const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
-        toTop?.classList.toggle('is-shown', atEnd && window.scrollY > 300);
+        if (!toTop) return;
+        const root = document.documentElement;
+        const added = paddedPanel ? parseFloat(paddedPanel.style.paddingBottom) || 0 : 0;
+        // Close to the end the content would have had without the room made for the button
+        const nearEnd = window.scrollY > 300 && window.innerHeight + window.scrollY >= root.scrollHeight - added - 80;
+
+        if (nearEnd && !roomChecked) {
+            makeRoomForToTop();
+            roomChecked = true;
+        } else if (!nearEnd && roomChecked) {
+            if (paddedPanel) paddedPanel.style.paddingBottom = '';
+            paddedPanel = null;
+            roomChecked = false;
+        }
+        // A pixel of slack: scroll positions are fractional on zoomed screens
+        toTop.classList.toggle('is-shown', nearEnd && window.innerHeight + window.scrollY >= root.scrollHeight - 2);
     },
     { passive: true }
 );
