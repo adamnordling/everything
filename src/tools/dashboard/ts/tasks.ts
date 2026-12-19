@@ -489,6 +489,10 @@ export function initTasks(
     const hStream = document.getElementById('habits-stream');
     const summaryBar = document.getElementById('routine-summary-bar');
     const refreshRoutineBtn = document.getElementById('routine-refresh-btn');
+    const viewRoutineBtn = document.getElementById('routine-view-btn');
+    /** Rows visible at once in focus mode: the one just done, the current one, the next one. */
+    const ROUTINE_FOCUS_ROWS = 3;
+    let viewAll = false;
 
     const readHabits = (): RoutineHabit[] =>
         (readList(ROUTINE_KEY) as RoutineHabit[])
@@ -591,11 +595,56 @@ export function initTasks(
         if (hStream) keepFocus(hStream, drawHabits);
     }
 
+    /** Fades the edge of the routine window that has more rows behind it. */
+    function updateRoutineFade(): void {
+        if (!hStream) return;
+        hStream.classList.toggle('has-more-above', hStream.scrollTop > 1);
+        hStream.classList.toggle('has-more-below', hStream.scrollTop + hStream.clientHeight < hStream.scrollHeight - 1);
+    }
+    hStream?.addEventListener('scroll', updateRoutineFade, { passive: true });
+
+    /** Shows a few rows with the first unticked one centered; the rest wait above and below, faded. */
+    function focusRoutine(prevTop: number, todayKey: string): void {
+        if (!hStream) return;
+        const focus = !viewAll && habits.length > ROUTINE_FOCUS_ROWS;
+        hStream.classList.toggle('is-focus', focus);
+        hStream.style.maxHeight = '';
+        if (!focus) {
+            hStream.classList.remove('has-more-above', 'has-more-below');
+            return;
+        }
+
+        const rows = Array.from(hStream.querySelectorAll<HTMLElement>('.habit-item-card'));
+        const first = rows[0];
+        if (first?.offsetHeight) {
+            const gap = parseFloat(getComputedStyle(hStream).rowGap) || 0;
+            hStream.style.maxHeight = `${first.offsetHeight * ROUTINE_FOCUS_ROWS + gap * (ROUTINE_FOCUS_ROWS - 1)}px`;
+        }
+
+        const found = habits.findIndex(h => !(h.history[todayKey] ?? false));
+        const current = rows[found === -1 ? rows.length - 1 : found];
+        if (!current) return;
+        const top =
+            current.getBoundingClientRect().top -
+            hStream.getBoundingClientRect().top +
+            hStream.scrollTop -
+            (hStream.clientHeight - current.offsetHeight) / 2;
+
+        // The rebuild reset the scroll; start where it was so the move up is seen
+        hStream.scrollTop = prevTop;
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        hStream.scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
+        updateRoutineFade();
+    }
+
     function drawHabits(): void {
         if (!hStream) return;
+        const prevTop = hStream.scrollTop;
         hStream.innerHTML = '';
 
         if (habits.length === 0) {
+            hStream.classList.remove('is-focus', 'has-more-above', 'has-more-below');
+            hStream.style.maxHeight = '';
             const emptyNotice = document.createElement('div');
             emptyNotice.className = 'empty-state-notice';
             emptyNotice.textContent = 'No routine yet';
@@ -750,6 +799,8 @@ export function initTasks(
             hStream.appendChild(card);
         });
 
+        focusRoutine(prevTop, todayKey);
+
         if (summaryBar) {
             const doneCount = habits.filter(h => h.history[todayKey] ?? false).length;
             if (timedEntries.length === 0) {
@@ -791,6 +842,13 @@ export function initTasks(
         persistHabits();
         renderHabits();
         habitInput.value = '';
+    });
+
+    viewRoutineBtn?.addEventListener('click', (): void => {
+        viewAll = !viewAll;
+        viewRoutineBtn.textContent = viewAll ? 'Focus' : 'View all';
+        viewRoutineBtn.setAttribute('aria-pressed', String(viewAll));
+        renderHabits();
     });
 
     refreshRoutineBtn?.addEventListener('click', (): void => {

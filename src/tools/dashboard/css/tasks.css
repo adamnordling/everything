@@ -349,6 +349,33 @@
         animation: routine-pop 0.45s ease;
     }
 
+    /* Focus mode: a few rows, scrolled by script, faded where more rows wait behind the edge */
+    .habits-container.is-focus {
+        max-height: 124px;
+        overflow: hidden;
+        --rf-top: 0px;
+        --rf-bottom: 0px;
+        mask-image: linear-gradient(
+            to bottom,
+            transparent,
+            #000 var(--rf-top),
+            #000 calc(100% - var(--rf-bottom)),
+            transparent
+        );
+    }
+
+    .habits-container.is-focus.has-more-above {
+        --rf-top: 34px;
+    }
+
+    .habits-container.is-focus.has-more-below {
+        --rf-bottom: 34px;
+    }
+
+    .habits-container.is-focus .habit-drag-grip {
+        display: none;
+    }
+
     .routine-confetti {
         position: fixed;
         z-index: 10003;
