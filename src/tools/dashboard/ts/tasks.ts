@@ -490,9 +490,11 @@ export function initTasks(
     const summaryBar = document.getElementById('routine-summary-bar');
     const refreshRoutineBtn = document.getElementById('routine-refresh-btn');
     const viewRoutineBtn = document.getElementById('routine-view-btn');
-    /** Rows visible at once in focus mode: the one just done, the current one, the next one. */
-    const ROUTINE_FOCUS_ROWS = 3;
+    /** Window height in rows in focus mode: the current row plus a faded sliver of its neighbours. */
+    const ROUTINE_FOCUS_ROWS = 1.6;
     let viewAll = false;
+    const agendaBox = document.querySelector<HTMLElement>('.dash-stage-right');
+    const fixedColumn = window.matchMedia('(min-width: 1025px) and (pointer: fine)');
 
     const readHabits = (): RoutineHabit[] =>
         (readList(ROUTINE_KEY) as RoutineHabit[])
@@ -606,19 +608,36 @@ export function initTasks(
     /** Shows a few rows with the first unticked one centered; the rest wait above and below, faded. */
     function focusRoutine(prevTop: number, todayKey: string): void {
         if (!hStream) return;
-        const focus = !viewAll && habits.length > ROUTINE_FOCUS_ROWS;
-        hStream.classList.toggle('is-focus', focus);
+        // Measured at full length first, so the window can be fitted to the column
+        hStream.classList.remove('is-focus');
         hStream.style.maxHeight = '';
+
+        const rows = Array.from(hStream.querySelectorAll<HTMLElement>('.habit-item-card'));
+        const first = rows[0];
+        const rowH = first?.offsetHeight ?? 0;
+        let focus = !viewAll && habits.length > ROUTINE_FOCUS_ROWS;
+        let windowH = rowH * ROUTINE_FOCUS_ROWS;
+
+        // Desktop: the column has a fixed height, so the window takes all the room left in it and the bar
+        // below ends on the same line as the weather and news. Everything fits: no window needed.
+        if (focus && rowH && agendaBox?.clientHeight && fixedColumn.matches) {
+            if (agendaBox.scrollHeight <= agendaBox.clientHeight) focus = false;
+            else {
+                const room = agendaBox.clientHeight - (agendaBox.scrollHeight - hStream.offsetHeight) - 1;
+                windowH = Math.max(windowH, room);
+            }
+        }
+
+        hStream.classList.toggle('is-focus', focus);
         if (!focus) {
             hStream.classList.remove('has-more-above', 'has-more-below');
             return;
         }
 
-        const rows = Array.from(hStream.querySelectorAll<HTMLElement>('.habit-item-card'));
-        const first = rows[0];
-        if (first?.offsetHeight) {
-            const gap = parseFloat(getComputedStyle(hStream).rowGap) || 0;
-            hStream.style.maxHeight = `${first.offsetHeight * ROUTINE_FOCUS_ROWS + gap * (ROUTINE_FOCUS_ROWS - 1)}px`;
+        if (rowH) {
+            hStream.style.maxHeight = `${windowH}px`;
+            // The fade reaches in at most 80% of a row, so the current one stays clear
+            hStream.style.setProperty('--rf-edge', `${Math.min(rowH * 0.8, (windowH - rowH) / 2)}px`);
         }
 
         const found = habits.findIndex(h => !(h.history[todayKey] ?? false));
@@ -635,6 +654,15 @@ export function initTasks(
         const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         hStream.scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
         updateRoutineFade();
+    }
+
+    // The window follows the column: its size changes with the screen and with the blocks above it
+    if (agendaBox && hStream && typeof ResizeObserver !== 'undefined') {
+        const refit = new ResizeObserver((): void => {
+            if (habits.length > 0) focusRoutine(hStream.scrollTop, localDateKey());
+        });
+        refit.observe(agendaBox);
+        for (const block of agendaBox.children) refit.observe(block);
     }
 
     function drawHabits(): void {

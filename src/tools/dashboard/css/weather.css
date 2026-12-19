@@ -206,6 +206,11 @@
         flex-shrink: 0;
     }
 
+    /* Once scrolled, the chips fade out into the left edge */
+    .hourly-strip.has-more-left {
+        mask-image: linear-gradient(to right, transparent, #000 28px);
+    }
+
     /* The line above the 24-hour strip */
     .weather-block > div:last-child {
         border-top: 1px solid var(--border-subtle);

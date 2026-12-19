@@ -13,3 +13,14 @@ export function initAgendaScroll(box: HTMLElement): void {
     sizes.observe(box);
     for (const block of box.children) sizes.observe(block);
 }
+
+/** Marks a sideways-scrolling strip that has been scrolled away from its start. */
+export function initStripFade(strip: HTMLElement): void {
+    strip.addEventListener(
+        'scroll',
+        (): void => {
+            strip.classList.toggle('has-more-left', strip.scrollLeft > 1);
+        },
+        { passive: true }
+    );
+}
