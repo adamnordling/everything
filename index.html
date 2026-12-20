@@ -23,7 +23,8 @@
         <!-- Blocking on purpose: a saved light theme has to be set before the first paint -->
         <script src="/theme-boot.js" vite-ignore></script>
         <meta name="color-scheme" content="dark" />
-        <meta name="theme-color" content="#181818" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#bebebb" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#181818" />
         <meta name="msapplication-TileColor" content="#181818" />
         <link rel="icon" type="image/x-icon" href="./assets/favicons/favicon.ico?v=3" />
         <link rel="icon" type="image/svg+xml" href="./assets/favicons/favicon.svg?v=3" />
@@ -377,7 +378,8 @@
                     </button>
                 </div>
 
-                <search>
+                <!-- The role is for browsers and checkers that do not know <search> yet -->
+                <search role="search">
                     <input
                         type="search"
                         class="nav-search"

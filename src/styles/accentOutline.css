@@ -36,7 +36,6 @@
     :root[data-theme='light'] .cc-check.is-fail strong,
     :root[data-theme='light'] .backup-status.is-error,
     :root[data-theme='light'] .backup-footer .backup-reset-btn,
-    :root[data-theme='light'] .cal-cell.red-day,
     :root[data-theme='light'] .news-item.is-read .news-read,
     :root[data-theme='light'] .news-votes,
     :root[data-theme='light'] .water-progress.is-complete,
@@ -46,10 +45,8 @@
     :root[data-theme='light'] .deadline-urgency-pill.urgency-soon,
     :root[data-theme='light'] .deadline-urgency-pill.urgency-critical,
     :root[data-theme='light'] .deadline-urgency-pill.urgency-overdue,
-    :root[data-theme='light'] .telemetry-ping,
     :root[data-theme='light'] .shield-tooltip-wrapper .sys-chip-tag.active-shield,
     :root[data-theme='light'] .hud-v.is-farbled,
-    :root[data-theme='light'] .weather-block:not(.wx-big) #wx-uv-inline,
     :root[data-theme='light'] .dl-warn,
     :root[data-theme='light'] .dl-bad,
     :root[data-theme='light'] .dl-bad-text,
@@ -158,5 +155,18 @@
     :root[data-theme='light'] [style^='color:var(--accent-'],
     :root[data-theme='light'] [style*='; color: var(--accent-'] {
         text-shadow: 0 1px 2px rgb(0 0 0 / 85%);
+    }
+
+    /* Contrast checks ignore shadows, so the dashboard's accents are darkened instead: at least 4.5:1 on the grey page */
+    :root[data-theme='light'] .cal-cell.red-day:not(.active-day) {
+        color: #8f1034;
+    }
+
+    :root[data-theme='light'] .telemetry-ping {
+        color: #064e3b;
+    }
+
+    :root[data-theme='light'] .weather-block:not(.wx-big) #wx-uv-inline {
+        color: #78350f;
     }
 }

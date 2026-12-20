@@ -12,7 +12,10 @@ export function initTheme(): void {
         const next = light ? 'Dark mode' : 'Light mode';
         button?.setAttribute('aria-label', next);
         button?.setAttribute('title', next);
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#bebebb' : '#181818');
+        // One tag per system setting; a choice made here overrules both
+        document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+            meta.setAttribute('content', light ? '#bebebb' : '#181818');
+        });
     };
 
     const system = window.matchMedia('(prefers-color-scheme: light)');

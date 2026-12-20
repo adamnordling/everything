@@ -9,6 +9,8 @@
     const light =
         saved === 'light' || (saved !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches);
     document.documentElement.dataset.theme = light ? 'light' : 'dark';
-    // Only found on pages that load this after the tag; on the main page theme.ts sets it
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#bebebb' : '#181818');
+    // Only found on pages that load this after the tags; on the main page theme.ts sets them
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+        meta.setAttribute('content', light ? '#bebebb' : '#181818');
+    });
 }

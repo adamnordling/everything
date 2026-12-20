@@ -146,9 +146,13 @@
     }
 
     .cal-cell.outside-month {
-        color: #64748b; /* 4.6:1 contrast ratio on white (Passes WCAG AA!) */
+        color: #8b98ab; /* About 6:1 on the dark page */
         opacity: 1;
         font-weight: 500;
+    }
+
+    :root[data-theme='light'] .cal-cell.outside-month {
+        color: var(--text-muted);
     }
 
     .cal-footer-meta {

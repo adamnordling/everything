@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { defineConfig, type Plugin } from 'vite';
 import { minify } from 'html-minifier-terser';
 import { fillToolMarkers } from './src/core/toolsHtml.ts';
@@ -24,9 +25,15 @@ function inlineMainCssAndMinifyPlugin(): Plugin {
                     const fullTag = m[0];
                     const href = m[1] as string;
 
+                    // From public/, so not in the bundle. Inlined, it needs no request and is minified below
+                    if (href === '/print.css') {
+                        const printCss = await readFile(new URL('./public/print.css', import.meta.url), 'utf8');
+                        processed = processed.replace(fullTag, () => `<style media="print">${printCss}</style>`);
+                        continue;
+                    }
+
                     const normalizedKey = href.replace(/^\/+/, '');
                     const asset = bundle[normalizedKey];
-                    // Files from public/ (print.css) are not in the bundle: leave their link as it is
                     if (asset?.type === 'asset') {
                         const cssText =
                             typeof asset.source === 'string' ? asset.source : new TextDecoder().decode(asset.source);
