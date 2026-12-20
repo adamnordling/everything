@@ -150,13 +150,13 @@ export const OG_PALETTES: OgPaletteSpec[] = [
     {
         id: 'soft-paper',
         label: 'Soft Paper (Light)',
-        bgColor1: '#bebebb',
-        bgColor2: '#bebebb',
-        bgColor3: '#bebebb',
+        bgColor1: '#dfe1e6',
+        bgColor2: '#dfe1e6',
+        bgColor3: '#dfe1e6',
         textColor: '#15181e',
         mutedColor: '#3f4651',
         accentColor: '#2f4a73',
-        cardColor: '#d0d0cd',
+        cardColor: '#f0f1f4',
         borderColor: '#15181e'
     }
 ];

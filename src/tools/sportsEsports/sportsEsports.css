@@ -340,6 +340,11 @@
         color: #0b1424;
     }
 
+    /* The light theme's accents are deep, so the letter turns white */
+    :root[data-theme='light'] .spe-mark {
+        color: #ffffff;
+    }
+
     .spe-mark.is-W {
         background: var(--accent-mint);
     }

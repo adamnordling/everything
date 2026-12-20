@@ -80,6 +80,20 @@
         color: #eab308;
     }
 
+    /* Deeper shades on the light page; the words are large, so 3:1 is enough */
+    :root[data-theme='light'] .st-color-red {
+        color: #b91c1c;
+    }
+    :root[data-theme='light'] .st-color-blue {
+        color: #1d4ed8;
+    }
+    :root[data-theme='light'] .st-color-green {
+        color: #047857;
+    }
+    :root[data-theme='light'] .st-color-yellow {
+        color: #a16207;
+    }
+
     .st-choices-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(110px, 145px));

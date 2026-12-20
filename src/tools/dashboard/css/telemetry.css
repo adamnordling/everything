@@ -177,10 +177,11 @@
         padding: 0 4px;
     }
 
-    /* The amber tint alone does not read as a box on the light page */
+    /* Light page: a soft amber fill instead of the hard outline */
     :root[data-theme='light'] .shield-tooltip-wrapper .sys-chip-tag.active-shield,
     :root[data-theme='light'] .telemetry-vertical-hud.pulse-farbled .hud-v.is-farbled {
-        box-shadow: 0 0 0 1px rgb(var(--ink) / 0.65);
+        background: rgb(217 119 6 / 0.16);
+        box-shadow: none;
     }
 
     /* HUD GRID SPEC LIST */

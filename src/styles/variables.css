@@ -95,9 +95,21 @@
         --accent-brand: #2f4a73;
         --accent-brand-hover: #1c3253;
         --accent-brand-glow: rgb(47 74 115 / 20%);
+
+        /* Bright accents vanish on the light page, so light mode uses deep shades of the same hues, as most sites do.
+           Each is at least 4.5:1 on the page and on the cards over it */
+        --accent-indigo: #4338ca;
+        --accent-periwinkle: #3730a3;
+        --accent-mint: #065f46;
+        --accent-emerald: #065f46;
+        --accent-amber: #92400e;
+        --accent-sky: #075985;
+        --accent-rose: #9f1239;
+        --accent-red: #991b1b;
+        --accent-violet: #7e22ce;
     }
 
     .text-accessible-green {
-        color: #34d399;
+        color: var(--accent-mint);
     }
 }

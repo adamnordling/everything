@@ -296,11 +296,11 @@
 
     .jt-tags .is-some {
         border-color: rgba(251, 191, 36, 0.7);
-        color: rgb(251, 191, 36);
+        color: var(--accent-amber);
     }
 
     .jt-item-meta .is-road {
-        color: rgb(251, 191, 36);
+        color: var(--accent-amber);
     }
 
     .jt-tags {
