@@ -143,6 +143,12 @@ const SHA512_K: readonly bigint[] = [
     0x6c44198c4a475817n
 ];
 
+/** Splits 64-bit words into 32-bit halves, high half first: BigInt arithmetic is far slower. */
+const toHalves = (words: readonly bigint[]): Int32Array =>
+    Int32Array.from(words.flatMap(word => [Number(word >> 32n), Number(word & 0xffffffffn)]));
+
+const SHA512_K_HALVES = toHalves(SHA512_K);
+
 function rotl32(val: number, bits: number): number {
     return ((val << bits) | (val >>> (32 - bits))) >>> 0;
 }
@@ -152,9 +158,7 @@ function rotr32(val: number, bits: number): number {
 }
 
 const MASK64 = 0xffffffffffffffffn;
-function rotr64(val: bigint, bits: number): bigint {
-    return ((val >> BigInt(bits)) | (val << BigInt(64 - bits))) & MASK64;
-}
+const TWO_32 = 0x100000000;
 
 export class Crc32Stream {
     private crc = 0xffffffff;
@@ -432,15 +436,16 @@ export class Sha256Stream extends Block64Stream {
 
 export class Sha512Stream {
     private readonly variant: '384' | '512';
-    private readonly h: bigint[];
+    /** Eight 64-bit words as 32-bit halves, high half first; `w` is laid out the same way. */
+    private readonly h: Int32Array;
     private readonly buf = new Uint8Array(128);
     private bufLen = 0;
     private totalBytes = 0n;
-    private readonly w: bigint[] = new Array<bigint>(80).fill(0n);
+    private readonly w = new Int32Array(160);
 
     constructor(variant: '384' | '512' = '512') {
         this.variant = variant;
-        this.h =
+        this.h = toHalves(
             variant === '384'
                 ? [
                       0xcbbb9d5dc1059ed8n,
@@ -461,58 +466,108 @@ export class Sha512Stream {
                       0x9b05688c2b3e6c1fn,
                       0x1f83d9abfb41bd6bn,
                       0x5be0cd19137e2179n
-                  ];
+                  ]
+        );
     }
 
     private compress(block: Uint8Array): void {
         const view = new DataView(block.buffer, block.byteOffset, 128);
         const w = this.w;
-        for (let i = 0; i < 16; i++) {
-            w[i] = view.getBigUint64(i * 8, false);
+        for (let i = 0; i < 32; i++) {
+            w[i] = view.getInt32(i * 4, false);
         }
-        for (let i = 16; i < 80; i++) {
-            const w15 = w[i - 15] as bigint;
-            const w2 = w[i - 2] as bigint;
-            const s0 = rotr64(w15, 1) ^ rotr64(w15, 8) ^ (w15 >> 7n);
-            const s1 = rotr64(w2, 19) ^ rotr64(w2, 61) ^ (w2 >> 6n);
-            w[i] = ((w[i - 16] as bigint) + s0 + (w[i - 7] as bigint) + s1) & MASK64;
-        }
-
-        let a = this.h[0] as bigint;
-        let b = this.h[1] as bigint;
-        let c = this.h[2] as bigint;
-        let d = this.h[3] as bigint;
-        let e = this.h[4] as bigint;
-        let f = this.h[5] as bigint;
-        let g = this.h[6] as bigint;
-        let hh = this.h[7] as bigint;
-
-        for (let i = 0; i < 80; i++) {
-            const S1 = rotr64(e, 14) ^ rotr64(e, 18) ^ rotr64(e, 41);
-            const ch = (e & f) ^ (~e & MASK64 & g);
-            const temp1 = (hh + S1 + ch + (SHA512_K[i] as bigint) + (w[i] as bigint)) & MASK64;
-            const S0 = rotr64(a, 28) ^ rotr64(a, 34) ^ rotr64(a, 39);
-            const maj = (a & b) ^ (a & c) ^ (b & c);
-            const temp2 = (S0 + maj) & MASK64;
-
-            hh = g;
-            g = f;
-            f = e;
-            e = (d + temp1) & MASK64;
-            d = c;
-            c = b;
-            b = a;
-            a = (temp1 + temp2) & MASK64;
+        for (let i = 32; i < 160; i += 2) {
+            const h15 = w[i - 30] as number;
+            const l15 = w[i - 29] as number;
+            const h2 = w[i - 4] as number;
+            const l2 = w[i - 3] as number;
+            const s0h = ((h15 >>> 1) | (l15 << 31)) ^ ((h15 >>> 8) | (l15 << 24)) ^ (h15 >>> 7);
+            const s0l = ((l15 >>> 1) | (h15 << 31)) ^ ((l15 >>> 8) | (h15 << 24)) ^ ((l15 >>> 7) | (h15 << 25));
+            const s1h = ((h2 >>> 19) | (l2 << 13)) ^ ((l2 >>> 29) | (h2 << 3)) ^ (h2 >>> 6);
+            const s1l = ((l2 >>> 19) | (h2 << 13)) ^ ((h2 >>> 29) | (l2 << 3)) ^ ((l2 >>> 6) | (h2 << 26));
+            const low = ((w[i - 31] as number) >>> 0) + (s0l >>> 0) + ((w[i - 13] as number) >>> 0) + (s1l >>> 0);
+            w[i] = (w[i - 32] as number) + s0h + (w[i - 14] as number) + s1h + Math.floor(low / TWO_32);
+            w[i + 1] = low;
         }
 
-        this.h[0] = ((this.h[0] as bigint) + a) & MASK64;
-        this.h[1] = ((this.h[1] as bigint) + b) & MASK64;
-        this.h[2] = ((this.h[2] as bigint) + c) & MASK64;
-        this.h[3] = ((this.h[3] as bigint) + d) & MASK64;
-        this.h[4] = ((this.h[4] as bigint) + e) & MASK64;
-        this.h[5] = ((this.h[5] as bigint) + f) & MASK64;
-        this.h[6] = ((this.h[6] as bigint) + g) & MASK64;
-        this.h[7] = ((this.h[7] as bigint) + hh) & MASK64;
+        const h = this.h;
+        let ah = h[0] as number;
+        let al = h[1] as number;
+        let bh = h[2] as number;
+        let bl = h[3] as number;
+        let ch = h[4] as number;
+        let cl = h[5] as number;
+        let dh = h[6] as number;
+        let dl = h[7] as number;
+        let eh = h[8] as number;
+        let el = h[9] as number;
+        let fh = h[10] as number;
+        let fl = h[11] as number;
+        let gh = h[12] as number;
+        let gl = h[13] as number;
+        let hh = h[14] as number;
+        let hl = h[15] as number;
+
+        for (let i = 0; i < 160; i += 2) {
+            const S1h = ((eh >>> 14) | (el << 18)) ^ ((eh >>> 18) | (el << 14)) ^ ((el >>> 9) | (eh << 23));
+            const S1l = ((el >>> 14) | (eh << 18)) ^ ((el >>> 18) | (eh << 14)) ^ ((eh >>> 9) | (el << 23));
+            const chooseH = (eh & fh) ^ (~eh & gh);
+            const chooseL = (el & fl) ^ (~el & gl);
+            const low1 =
+                (hl >>> 0) +
+                (S1l >>> 0) +
+                (chooseL >>> 0) +
+                ((SHA512_K_HALVES[i + 1] as number) >>> 0) +
+                ((w[i + 1] as number) >>> 0);
+            const temp1h =
+                (hh +
+                    S1h +
+                    chooseH +
+                    (SHA512_K_HALVES[i] as number) +
+                    (w[i] as number) +
+                    Math.floor(low1 / TWO_32)) |
+                0;
+            const temp1l = low1 >>> 0;
+            const S0h = ((ah >>> 28) | (al << 4)) ^ ((al >>> 2) | (ah << 30)) ^ ((al >>> 7) | (ah << 25));
+            const S0l = ((al >>> 28) | (ah << 4)) ^ ((ah >>> 2) | (al << 30)) ^ ((ah >>> 7) | (al << 25));
+            const majorityH = (ah & bh) ^ (ah & ch) ^ (bh & ch);
+            const majorityL = (al & bl) ^ (al & cl) ^ (bl & cl);
+            const lowE = (dl >>> 0) + temp1l;
+            const lowA = temp1l + (S0l >>> 0) + (majorityL >>> 0);
+
+            hh = gh;
+            hl = gl;
+            gh = fh;
+            gl = fl;
+            fh = eh;
+            fl = el;
+            eh = (dh + temp1h + Math.floor(lowE / TWO_32)) | 0;
+            el = lowE | 0;
+            dh = ch;
+            dl = cl;
+            ch = bh;
+            cl = bl;
+            bh = ah;
+            bl = al;
+            ah = (temp1h + S0h + majorityH + Math.floor(lowA / TWO_32)) | 0;
+            al = lowA | 0;
+        }
+
+        this.add(0, ah, al);
+        this.add(2, bh, bl);
+        this.add(4, ch, cl);
+        this.add(6, dh, dl);
+        this.add(8, eh, el);
+        this.add(10, fh, fl);
+        this.add(12, gh, gl);
+        this.add(14, hh, hl);
+    }
+
+    /** Adds a 64-bit value, given as halves, to the state word that starts at `i`. */
+    private add(i: number, high: number, low: number): void {
+        const sum = ((this.h[i + 1] as number) >>> 0) + (low >>> 0);
+        this.h[i] = (this.h[i] as number) + high + Math.floor(sum / TWO_32);
+        this.h[i + 1] = sum;
     }
 
     update(chunk: Uint8Array): void {
@@ -553,11 +608,11 @@ export class Sha512Stream {
         this.update(pad);
         this.totalBytes = savedTotal;
 
-        const outWords = this.variant === '384' ? 6 : 8;
-        const out = new Uint8Array(outWords * 8);
+        const outHalves = this.variant === '384' ? 12 : 16;
+        const out = new Uint8Array(outHalves * 4);
         const outView = new DataView(out.buffer);
-        for (let i = 0; i < outWords; i++) {
-            outView.setBigUint64(i * 8, this.h[i] as bigint, false);
+        for (let i = 0; i < outHalves; i++) {
+            outView.setInt32(i * 4, this.h[i] as number, false);
         }
         return out;
     }

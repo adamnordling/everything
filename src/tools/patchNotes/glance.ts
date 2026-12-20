@@ -2,8 +2,6 @@ import { el } from '../../core/dom';
 import { attachDetail } from './popover';
 import type { Change, Chroma, ChromaSet, Collection, Group, Note, Notes, Skin, Verdict } from './types';
 
-type Jump = (anchor: string) => void;
-
 const LANES: { verdict: Verdict; label: string }[] = [
     { verdict: 'buff', label: 'Buffed' },
     { verdict: 'nerf', label: 'Nerfed' },
@@ -205,28 +203,12 @@ function collectionSection({ label, items }: Collection): HTMLElement {
     return box;
 }
 
-function jumpBar(jumps: Notes['summary']['jumps'], jump: Jump): HTMLElement {
-    const nav = el('nav', 'pn-jumps');
-    nav.setAttribute('aria-label', 'Jump to a part of the notes');
-    nav.append(el('span', 'pn-jumps-label', 'Jump to'));
-    for (const j of jumps) {
-        const b = el('button', 'pn-jump', j.label);
-        b.type = 'button';
-        b.addEventListener('click', () => {
-            jump(j.anchor);
-        });
-        nav.append(b);
-    }
-    return nav;
-}
-
 /** What changed, right under the banner. For some products it holds every note, so nothing else is shown. */
-export function glance(notes: Notes, jump: Jump): HTMLElement | undefined {
-    const { jumps, groups, skins, chromas, collections, lines } = notes.summary;
-    if (![jumps, groups, skins, chromas, collections, lines].some(part => part.length)) return undefined;
+export function glance(notes: Notes): HTMLElement | undefined {
+    const { groups, skins, chromas, collections, lines } = notes.summary;
+    if (![groups, skins, chromas, collections, lines].some(part => part.length)) return undefined;
     const box = el('section', 'pn-summary');
     box.append(el('h3', 'pn-summary-title', 'Summary'));
-    if (jumps.length) box.append(jumpBar(jumps, jump));
     if (skins.some(s => s.chromas.length) || chromas.length) {
         box.append(
             el(

@@ -68,7 +68,6 @@ export interface BatchItem {
     status: 'idle' | 'processing' | 'done' | 'error';
     errorMsg?: string;
     outputBlob?: Blob;
-    outputUrl?: string;
     outputFilename?: string;
     outputSize?: number;
 }

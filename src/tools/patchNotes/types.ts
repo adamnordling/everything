@@ -66,8 +66,6 @@ export interface Collection {
 }
 
 export interface Summary {
-    /** The parts of the notes, to jump to. */
-    jumps: { label: string; anchor: string; count?: number }[];
     /** A label and a sentence each. */
     lines: { label: string; text: string }[];
     groups: Group[];

@@ -241,40 +241,6 @@
         color: var(--text-secondary);
     }
 
-    .pn-jumps {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .pn-jumps-label {
-        margin-right: 4px;
-        font-size: max(0.72rem, var(--fs-min, 0px));
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--text-muted);
-    }
-
-    .pn-jump {
-        padding: 3px 10px;
-        border: 1px solid var(--border-subtle);
-        border-radius: 999px;
-        background: transparent;
-        color: var(--text-secondary);
-        font-family: var(--font-sans);
-        font-size: max(0.78rem, var(--fs-min, 0px));
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-    .pn-jump:hover {
-        border-color: var(--border-bold);
-        background: var(--bg-hover);
-        color: var(--text-primary);
-    }
-
     /* Champions, items or runes under one heading */
     .pn-group,
     .pn-skins {
@@ -762,25 +728,6 @@
     .pn-soon p {
         margin: 0;
         line-height: 1.6;
-    }
-
-    /* The part a jump lands on */
-    .pn-text [id] {
-        scroll-margin-top: 16px;
-    }
-
-    .pn-text .is-flash {
-        animation: pn-flash 1.6s ease-out;
-    }
-
-    @keyframes pn-flash {
-        from {
-            background: rgb(251 191 36 / 0.35);
-        }
-
-        to {
-            background: transparent;
-        }
     }
 
     /* The notes themselves */

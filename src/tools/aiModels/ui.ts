@@ -78,18 +78,6 @@ export function planChips(m: Model): HTMLElement[] {
     });
 }
 
-/** A ring filled to `value` out of `max`, with the number inside. */
-export function ring(value: number, max: number, label: string): HTMLElement {
-    const made = node(
-        'div',
-        'am-ring',
-        node('strong', undefined, String(Math.round(value))),
-        node('span', undefined, label)
-    );
-    made.style.setProperty('--pct', `${String(Math.max(2, Math.min(100, (value / max) * 100)))}%`);
-    return made;
-}
-
 export function pinButton(hub: Hub, m: Model): HTMLButtonElement {
     const made = el('button', 'am-pin');
     made.type = 'button';

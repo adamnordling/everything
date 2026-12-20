@@ -16,3 +16,10 @@ export const savedAt = (answer: Response | undefined): number => Number(answer?.
 
 /** An answer to keep, stamped with the current time. */
 export const stamped = (body: string): Response => new Response(body, { headers: { [SAVED]: String(Date.now()) } });
+
+/** Deletes the answers saved longer than `maxAgeMs` ago. It reads every one, so nothing should wait for it. */
+export async function dropOld(store: Cache, maxAgeMs: number): Promise<void> {
+    for (const request of await store.keys()) {
+        if (Date.now() - savedAt(await store.match(request)) > maxAgeMs) await store.delete(request);
+    }
+}

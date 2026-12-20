@@ -168,7 +168,7 @@ function sentenceOf(part: Part): string {
     return sentence.length > 200 ? `${sentence.slice(0, 197)}…` : sentence;
 }
 
-const EMPTY: Summary = { jumps: [], lines: [], groups: [], skins: [], chromas: [], collections: [] };
+const EMPTY: Summary = { lines: [], groups: [], skins: [], chromas: [], collections: [] };
 
 /**
  * Every part becomes a name to point at, with its full text on hover, so the summary holds the whole write-up.

@@ -25,14 +25,6 @@
         min-width: 0;
     }
 
-    .am-section-head {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: flex-end;
-        gap: 12px;
-    }
-
     .am-title {
         margin: 0;
         font-size: 1.2rem;
@@ -176,116 +168,6 @@
         letter-spacing: 0.06em;
         text-transform: uppercase;
         color: var(--text-muted);
-    }
-
-    /* Spotlight cards */
-    .am-spot-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-        gap: 16px;
-    }
-
-    .am-spot {
-        --glow: rgb(180 201 228);
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        padding: 20px;
-        overflow: hidden;
-        /* eslint-disable css/no-invalid-properties -- the linter can't resolve var() inside gradients */
-        background:
-            radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--glow) 22%, transparent), transparent 60%),
-            var(--bg-card);
-        /* eslint-enable css/no-invalid-properties */
-        border: 1px solid var(--border-subtle);
-        border-radius: 14px;
-    }
-
-    .am-spot:nth-child(1) {
-        --glow: rgb(251 191 36);
-        border-color: rgb(251 191 36 / 0.5);
-    }
-
-    .am-spot:nth-child(2) {
-        --glow: rgb(56 189 248);
-    }
-
-    .am-spot:nth-child(3) {
-        --glow: rgb(192 132 252);
-    }
-
-    .am-spot:nth-child(n + 4) {
-        --glow: rgb(52 211 153);
-    }
-
-    .am-spot-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 12px;
-    }
-
-    .am-spot-head h3 {
-        margin: 4px 0 0;
-        font-size: 1.15rem;
-        line-height: 1.25;
-        color: var(--text-primary);
-    }
-
-    .am-ring {
-        --pct: 0%;
-        position: relative;
-        display: grid;
-        flex: none;
-        place-items: center;
-        width: 66px;
-        height: 66px;
-        text-align: center;
-        /* eslint-disable-next-line css/no-invalid-properties -- the linter can't resolve var() inside gradients */
-        background: conic-gradient(var(--glow, var(--accent-brand)) var(--pct), rgb(var(--ink) / 0.12) 0);
-        border-radius: 50%;
-    }
-
-    .am-ring::before {
-        position: absolute;
-        inset: 6px;
-        content: '';
-        background: var(--bg-canvas);
-        border-radius: 50%;
-    }
-
-    .am-ring > * {
-        position: relative;
-        grid-area: 1 / 1;
-    }
-
-    .am-ring strong {
-        margin-top: -6px;
-        font-size: 1.15rem;
-        font-variant-numeric: tabular-nums;
-        color: var(--text-primary);
-    }
-
-    .am-ring span {
-        margin-top: 24px;
-        font-size: 0.75rem;
-        color: var(--text-muted);
-    }
-
-    .am-facts {
-        margin: 0;
-        font-size: 0.8rem;
-        color: var(--text-secondary);
-    }
-
-    .am-why-title {
-        margin: 4px 0 0;
-        font-size: 0.75rem;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--glow, var(--accent-brand));
     }
 
     .am-why {

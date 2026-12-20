@@ -1,6 +1,6 @@
 /** Fetching shared by all the sources. Answers are kept, so a new visit is quick. */
 
-import { openCache, savedAt, stamped } from '../../core/timedCache';
+import { dropOld, openCache, savedAt, stamped } from '../../core/timedCache';
 
 const STORE = 'everything-sports-esports-v1';
 const KEEP_MS = 12 * 3_600_000;
@@ -42,16 +42,9 @@ function freshFor(url: string): number {
     return TABLES.test(url) ? TABLES_MS : KEEP_MS;
 }
 
-async function dropOld(store: Cache): Promise<void> {
-    for (const request of await store.keys()) {
-        if (Date.now() - savedAt(await store.match(request)) > DROP_MS) await store.delete(request);
-    }
-}
-
 async function open(): Promise<Cache | undefined> {
     const store = await openCache(STORE);
-    // Nothing waits for the clean-up: it reads every saved answer
-    if (store) void dropOld(store).catch(() => undefined);
+    if (store) void dropOld(store, DROP_MS).catch(() => undefined);
     return store;
 }
 

@@ -1,5 +1,5 @@
 import { formatBytes } from '../../core/bytes';
-import { copyText, escapeHtml, bindDropzone, bindFilePicker } from '../../core/dom';
+import { copyText, debounce, escapeHtml, bindDropzone, bindFilePicker } from '../../core/dom';
 import { analyzeHtmlHeadForCsp, type CspAlgo } from './cspParser';
 import type { FileHashWorkerMessage, FileHashWorkerRequest } from './fileHashWorker';
 import {
@@ -13,6 +13,7 @@ import {
     hashBytesAll,
     identifyHash,
     matchDigestSet,
+    Md5Stream,
     type DigestSet,
     type HashAlgoId,
     type InputEncoding,
@@ -130,15 +131,18 @@ export function initHashCalculator(stage: HTMLElement): void {
 
                 const lines = raw.split(/\r?\n/);
                 const batchData: Array<{ line: string; sha256: string; md5: string }> = [];
+                const encoder = new TextEncoder();
 
                 for (const line of lines) {
-                    const bytes = decodeInputBytes(line, 'utf8', 'preserve');
-                    const d = await hashBytesAll(bytes);
+                    const bytes = encoder.encode(line);
+                    const sha256 = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
                     if (run !== textRun) return;
+                    const md5 = new Md5Stream();
+                    md5.update(bytes);
                     batchData.push({
                         line,
-                        sha256: formatDigest(d.sha256, activeEncoding, 'sha256'),
-                        md5: formatDigest(d.md5, activeEncoding, 'md5')
+                        sha256: formatDigest(sha256, activeEncoding, 'sha256'),
+                        md5: formatDigest(md5.digest(), activeEncoding, 'md5')
                     });
                 }
 
@@ -175,7 +179,12 @@ export function initHashCalculator(stage: HTMLElement): void {
         }
     }
 
-    textInput?.addEventListener('input', () => void computeTextHashes());
+    // Every line is hashed again, so a long list waits for a pause in the typing
+    const computeBatchSoon = debounce(() => void computeTextHashes(), 150);
+    textInput?.addEventListener('input', () => {
+        if (batchCheck?.checked) computeBatchSoon();
+        else void computeTextHashes();
+    });
     textInEnc?.addEventListener('change', () => void computeTextHashes());
     textNl?.addEventListener('change', () => void computeTextHashes());
     batchCheck?.addEventListener('change', () => void computeTextHashes());
@@ -380,13 +389,19 @@ export function initHashCalculator(stage: HTMLElement): void {
     const sriOutputBox = document.getElementById('hc-sri-output-box');
     const sriCopyBtn = document.getElementById('hc-sri-copy-btn');
 
+    /** As for `textRun`: only the newest run may show its result. */
+    let cspRun = 0;
+    let sriRun = 0;
+
     async function analyzeCspInput(): Promise<void> {
         if (!cspInput || !cspHeadersOut || !cspEntriesList) return;
+        const run = ++cspRun;
         const html = cspInput.value;
         const algo = (cspAlgoSelect?.value ?? 'SHA-256') as CspAlgo;
         const includeJson = cspJsonLdCheck?.checked ?? false;
 
         const analysis = await analyzeHtmlHeadForCsp(html, algo, includeJson);
+        if (run !== cspRun) return;
 
         cspHeadersOut.value = analysis.headersSnippet;
         if (cspCountBadge) {
@@ -440,6 +455,7 @@ export function initHashCalculator(stage: HTMLElement): void {
 
     async function computeSriSnippet(): Promise<void> {
         if (!sriCodeInput || !sriOutputBox) return;
+        const run = ++sriRun;
         const code = sriCodeInput.value;
         if (!code.trim()) {
             sriOutputBox.innerHTML = '';
@@ -451,6 +467,7 @@ export function initHashCalculator(stage: HTMLElement): void {
             crypto.subtle.digest('SHA-256', bytes),
             crypto.subtle.digest('SHA-384', bytes)
         ]);
+        if (run !== sriRun) return;
 
         const b64256 = bytesToBase64(new Uint8Array(d256));
         const b64384 = bytesToBase64(new Uint8Array(d384));

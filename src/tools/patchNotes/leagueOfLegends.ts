@@ -478,7 +478,7 @@ export const leagueOfLegends: Product = {
             ...(date ? { date } : {}),
             headlines: highlights,
             // The summary holds every note, so there is no second copy of the text below it
-            summary: { jumps: [], lines: [], groups, skins, chromas, collections },
+            summary: { lines: [], groups, skins, chromas, collections },
             ...(image ? { image } : {}),
             link: { label: 'the League of Legends Wiki', url: `${WIKI}/en-us/${encodeURIComponent(version.id)}` }
         };

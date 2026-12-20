@@ -1,3 +1,4 @@
+import { debounce } from '../../core/dom';
 import { inferColumnType, type ColumnType } from './parsers';
 
 const PAGE_SIZE = 100;
@@ -94,14 +95,15 @@ export function mountTable(host: HTMLElement, opts: TableOptions): void {
 
     const applySort = (): void => {
         if (sortCol < 0) return;
-        const numeric = types[sortCol] === 'number';
         const val = (i: number): string => (rows[i] as string[])[sortCol] ?? '';
-        view.sort((a, b) => {
-            const x = val(a);
-            const y = val(b);
-            if (numeric) return (parseFloat(x.replace(',', '.')) - parseFloat(y.replace(',', '.')) || 0) * sortDir;
-            return collator.compare(x, y) * sortDir;
-        });
+        if (types[sortCol] === 'number') {
+            // Read once per row: a sort compares each row many times
+            const numbers = new Float64Array(rows.length);
+            for (const i of view) numbers[i] = parseFloat(val(i).replace(',', '.'));
+            view.sort((a, b) => ((numbers[a] as number) - (numbers[b] as number) || 0) * sortDir);
+            return;
+        }
+        view.sort((a, b) => collator.compare(val(a), val(b)) * sortDir);
     };
 
     const renderPage = (): void => {
@@ -137,7 +139,7 @@ export function mountTable(host: HTMLElement, opts: TableOptions): void {
         renderPage();
     };
 
-    search.addEventListener('input', () => {
+    const filterRows = (): void => {
         query = search.value.trim().toLowerCase();
         view = [];
         for (let i = 0; i < rows.length; i++) {
@@ -146,7 +148,8 @@ export function mountTable(host: HTMLElement, opts: TableOptions): void {
         applySort();
         page = 0;
         renderPage();
-    });
+    };
+    search.addEventListener('input', debounce(filterRows, 150));
     prev.addEventListener('click', () => {
         page--;
         renderPage();

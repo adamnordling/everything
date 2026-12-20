@@ -260,19 +260,17 @@ export async function convertItem(
 
     const effectiveSettings: MediaConversionSettings = isSvgVector ? { ...settings, resizeEnabled: false } : settings;
 
-    const rgbaCopy = imgData.data.buffer.slice(
-        imgData.data.byteOffset,
-        imgData.data.byteOffset + imgData.data.byteLength
-    );
+    // Handed over rather than copied: the pixels are not used here again
+    const rgbaBuffer = imgData.data.buffer;
     const res = await runWorkerJob(
         {
             action: 'encode',
-            rgbaBuffer: rgbaCopy,
+            rgbaBuffer,
             sourceWidth: imgData.width,
             sourceHeight: imgData.height,
             settings: effectiveSettings
         },
-        [rgbaCopy]
+        [rgbaBuffer]
     );
 
     if (!res.outputBuffer || !res.mimeType) {

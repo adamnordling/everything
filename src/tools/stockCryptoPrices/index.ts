@@ -1,5 +1,5 @@
 import { readRecord, readText, removeKey, writeJson, writeText } from '../../core/storage';
-import { button, el, req } from '../../core/dom';
+import { button, debounce, el, req } from '../../core/dom';
 import {
     CURRENCIES,
     POPULAR_STOCKS,
@@ -143,6 +143,18 @@ function chart(series: number[], width: number, height: number): SVGSVGElement {
             .join(' ')
     );
     svg.append(line);
+    return svg;
+}
+
+/** The small charts in the table, kept because rows are redrawn far more often than prices change. */
+const sparks = new WeakMap<Asset, SVGSVGElement>();
+
+function spark(asset: Asset): SVGSVGElement {
+    let svg = sparks.get(asset);
+    if (!svg) {
+        svg = chart(asset.series, 120, 32);
+        sparks.set(asset, svg);
+    }
     return svg;
 }
 
@@ -507,7 +519,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
                     cell(money(a.price, saved.money)),
                     cell(change(a.day)),
                     cell(change(a.period), 'scp-wide scp-period'),
-                    cell(a.series.length ? chart(a.series, 120, 32) : '', 'scp-wide scp-chart'),
+                    cell(a.series.length ? spark(a) : '', 'scp-wide scp-chart'),
                     cell(a.cap === undefined ? '' : money(a.cap, saved.money, true), 'scp-wide scp-cap')
                 );
                 return open === a.id ? [row, detail(a)] : [row];
@@ -640,9 +652,10 @@ export function initStockCryptoPrices(root: HTMLElement): void {
         starred.setAttribute('aria-pressed', String(onlyStarred));
         render();
     });
+    const renderSoon = debounce(render, 120);
     search.addEventListener('input', () => {
         found.hidden = true;
-        render();
+        renderSoon();
     });
     req('#scp-refresh', root).addEventListener('click', () => void load(true));
     // The maps are laid out for their size: redraw when that changes, or when the tool is shown again

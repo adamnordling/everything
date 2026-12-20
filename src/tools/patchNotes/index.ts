@@ -73,25 +73,6 @@ export function initPatchNotes(view: HTMLElement): void {
     let open: { product: Product; version: Version } | undefined;
     let list: HTMLElement | undefined;
 
-    /** Scrolls to a part of the notes and lights it up for a moment. */
-    const jump = (anchor: string): void => {
-        const target = main.querySelector<HTMLElement>(`#${CSS.escape(anchor)}`);
-        if (!target) return;
-        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
-        target.classList.remove('is-flash');
-        requestAnimationFrame(() => {
-            target.classList.add('is-flash');
-            target.addEventListener(
-                'animationend',
-                () => {
-                    target.classList.remove('is-flash');
-                },
-                { once: true }
-            );
-        });
-    };
-
     const say = (text: string, retry?: () => void): void => {
         status.hidden = !text;
         status.textContent = text;
@@ -179,7 +160,7 @@ export function initPatchNotes(view: HTMLElement): void {
             source.append('Read it on ', link, '.');
             main.replaceChildren(
                 banner(product, notes),
-                glance(notes, jump) ?? '',
+                glance(notes) ?? '',
                 ...(notes.body ? [text] : []),
                 source
             );
@@ -235,11 +216,11 @@ export function initPatchNotes(view: HTMLElement): void {
 
     /** Picks up a release that came out while the tool was open, without redrawing the notes being read. */
     async function checkForNew(): Promise<void> {
-        if (document.hidden || !open) return;
+        if (document.hidden || !view.offsetParent || !open) return;
         const { product, version } = open;
         try {
             const found = await product.versions();
-            if (open.product !== product || found[0]?.id === versions[0]?.id) return;
+            if (open.product !== product || !found[0] || found[0].id === versions[0]?.id) return;
             versions = found;
             const same = found.find(v => v.id === version.id) ?? version;
             open = { product, version: same };

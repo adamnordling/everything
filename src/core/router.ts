@@ -379,7 +379,6 @@ function navigate(view: string): Promise<void> {
 
 const SIDEBAR_KEY = 'everything:sidebar:v1';
 
-/** Filters the sidebar as you type; Enter opens the first match, Ctrl/Cmd+K jumps to the field. */
 /** Scrolls the list of tools to the one that is open, which a search or an earlier scroll may have left out of sight. */
 function showActiveNavItem(): void {
     const item = document.querySelector<HTMLElement>('.sidebar-nav .nav-item.active');
@@ -391,6 +390,7 @@ function showActiveNavItem(): void {
     box.scrollTo({ top: top - (box.clientHeight - item.offsetHeight) / 2, behavior: 'smooth' });
 }
 
+/** Filters the sidebar as you type; Enter opens the first match, Ctrl/Cmd+K jumps to the field. */
 function initNavSearch(): void {
     const input = document.getElementById('nav-search') as HTMLInputElement | null;
     const nav = document.querySelector('.sidebar-nav');
