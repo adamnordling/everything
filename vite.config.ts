@@ -1,4 +1,6 @@
-import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { minify } from 'html-minifier-terser';
 import { fillToolMarkers } from './src/core/toolsHtml.ts';
@@ -6,6 +8,58 @@ import { fillToolMarkers } from './src/core/toolsHtml.ts';
 /** Writes the tool lists from src/core/tools.ts into index.html, in `dev` and in the build. */
 function toolListPlugin(): Plugin {
     return { name: 'tool-list', transformIndexHtml: { order: 'pre', handler: fillToolMarkers } };
+}
+
+const THEME_BOOT_TAG = '<script src="/theme-boot.js" vite-ignore></script>';
+
+/** Writes public/theme-boot.js into each page, so the theme is set before the first paint without a request. */
+function inlineThemeBootPlugin(): Plugin {
+    return {
+        name: 'inline-theme-boot',
+        transformIndexHtml: {
+            order: 'pre',
+            async handler(html): Promise<string> {
+                if (!html.includes(THEME_BOOT_TAG)) return html;
+                const code = await readFile(new URL('./public/theme-boot.js', import.meta.url), 'utf8');
+                return html.replace(THEME_BOOT_TAG, () => `<script>${code}</script>`);
+            }
+        }
+    };
+}
+
+/**
+ * The CSP allows no inline script, so each one in the built pages gets its hash added to script-src in _headers.
+ * Hashed from the final files, so minifying or editing a script can never leave a stale hash.
+ */
+function cspScriptHashPlugin(): Plugin {
+    return {
+        name: 'csp-script-hash',
+        apply: 'build',
+        enforce: 'post',
+        async writeBundle(options, bundle): Promise<void> {
+            const hashes = new Set<string>();
+            for (const file of Object.values(bundle)) {
+                if (file.type !== 'asset' || !file.fileName.endsWith('.html')) continue;
+                const html = typeof file.source === 'string' ? file.source : new TextDecoder().decode(file.source);
+                for (const [, attributes = '', code = ''] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+                    // Data such as JSON-LD is never run, and the CSP does not check it
+                    const runs =
+                        !/\bsrc=/i.test(attributes) && !/\btype=["']?application\/(ld\+)?json/i.test(attributes);
+                    if (runs && code.trim()) {
+                        hashes.add(`'sha256-${createHash('sha256').update(code).digest('base64')}'`);
+                    }
+                }
+            }
+            if (!hashes.size) return;
+
+            const headersPath = join(options.dir ?? 'dist', '_headers');
+            const headers = await readFile(headersPath, 'utf8');
+            const marker = "script-src 'self'";
+            // Failing the build beats shipping pages whose theme script the browser would block
+            if (headers.split(marker).length !== 2) throw new Error(`_headers needs exactly one "${marker}"`);
+            await writeFile(headersPath, headers.replace(marker, () => `${marker} ${[...hashes].join(' ')}`));
+        }
+    };
 }
 
 function inlineMainCssAndMinifyPlugin(): Plugin {
@@ -59,7 +113,7 @@ export default defineConfig({
     base: '/',
     root: './',
     publicDir: 'public',
-    plugins: [toolListPlugin(), inlineMainCssAndMinifyPlugin()],
+    plugins: [toolListPlugin(), inlineThemeBootPlugin(), inlineMainCssAndMinifyPlugin(), cspScriptHashPlugin()],
     worker: {
         format: 'es'
     },
