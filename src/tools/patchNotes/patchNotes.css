@@ -391,19 +391,34 @@
     .pn-entry {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 2px 9px 2px 4px;
+        justify-content: center;
+        gap: 6px;
+        min-height: 28px;
+        padding: 3px 11px;
         border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
-        border-radius: 6px;
+        border-radius: 999px;
         background: color-mix(in srgb, var(--tone) 10%, transparent);
         color: var(--text-primary);
         font-family: var(--font-sans);
         font-size: max(0.8rem, var(--fs-min, 0px));
+        font-weight: 600;
+        line-height: 1;
+        text-align: center;
         cursor: pointer;
+        transition:
+            background-color 0.15s,
+            border-color 0.15s,
+            transform 0.15s,
+            box-shadow 0.15s;
     }
 
-    .pn-entry:hover {
+    .pn-entry:hover,
+    .pn-entry:focus-visible,
+    .pn-entry[aria-expanded='true'] {
+        transform: translateY(-1px);
+        border-color: var(--tone);
         background: color-mix(in srgb, var(--tone) 24%, transparent);
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--tone) 28%, transparent);
     }
 
     .pn-entry .pn-icon {
@@ -413,20 +428,20 @@
         vertical-align: baseline;
     }
 
-    /* Names and lines that open a panel with everything written about them */
-    .pn-entry.has-detail,
+    /* Lines with more under them light up when pointed at, and open the panel */
     .pn-note-line.has-detail {
-        cursor: help;
+        border-radius: 0 6px 6px 0;
+        cursor: pointer;
+        transition:
+            background-color 0.15s,
+            padding-left 0.15s;
     }
 
-    .pn-entry.has-detail {
-        text-decoration: underline dotted;
-        text-underline-offset: 3px;
-    }
-
-    .pn-note-line.has-detail {
-        text-decoration: underline dotted var(--border-bold);
-        text-underline-offset: 3px;
+    .pn-note-line.has-detail:hover,
+    .pn-note-line.has-detail:focus-visible,
+    .pn-note-line.has-detail[aria-expanded='true'] {
+        padding-left: 14px;
+        background: color-mix(in srgb, var(--tone) 12%, transparent);
     }
 
     .pn-note-line .pn-icon {

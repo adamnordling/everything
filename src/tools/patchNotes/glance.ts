@@ -228,7 +228,7 @@ export function glance(notes: Notes, jump: Jump): HTMLElement | undefined {
             el(
                 'p',
                 'pn-fineprint',
-                'Point at a name or a line with a dotted underline to read everything written about it. Click it to keep it open. Buffed and nerfed are judged from the wording, so a few may be off.'
+                'Point at a name or a highlighted line to read everything written about it, and click it to keep it open. Buffed and nerfed are judged from the wording, so a few may be off.'
             )
         );
     }
