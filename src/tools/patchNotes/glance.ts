@@ -97,20 +97,30 @@ function outside(link: HTMLAnchorElement, href: string, label: string): void {
     link.setAttribute('aria-label', label);
 }
 
-/** "Chromas:" and a colour dot for each one. All of it is one link to a search for the chromas. */
-function dots(name: string, chromas: Chroma[]): HTMLElement {
-    const row = el('a', 'pn-dots');
-    outside(row, youtube(`${name} chromas`), `Search YouTube for ${name} chromas`);
-    row.append(el('span', 'pn-dots-label', 'Chromas:'));
+/**
+ * A dot for each chroma, in the corner of the picture. Pointing at one names it and tints the picture in its colour.
+ */
+function dots(chromas: Chroma[], frame: HTMLElement, tint: HTMLElement): HTMLElement {
+    const row = el('span', 'pn-dots');
     for (const chroma of chromas) {
         const dot = el('span', 'pn-dot');
         dot.style.background = chroma.color;
+        dot.dataset['name'] = chroma.name;
+        dot.setAttribute('role', 'img');
+        dot.setAttribute('aria-label', chroma.name);
+        dot.addEventListener('pointerenter', () => {
+            tint.style.setProperty('--tint', chroma.color);
+            frame.classList.add('is-tinting');
+        });
+        dot.addEventListener('pointerleave', () => {
+            frame.classList.remove('is-tinting');
+        });
         row.append(dot);
     }
     return row;
 }
 
-/** A picture that opens a YouTube search, then the name with any chroma dots at the right and the price under it. */
+/** A picture that opens a YouTube search, with its name, price and chroma dots on top of it. */
 function card(
     name: string,
     image: string | undefined,
@@ -132,11 +142,9 @@ function card(
         shot.src = image;
         frame.append(shot);
     }
-    frame.append(el('span', 'pn-play', `▶ Watch ${search}`));
-    const row = el('div', 'pn-card-row');
-    let under: HTMLElement | undefined;
-    row.append(el('span', 'pn-card-name', name));
-    if (chromas.length) row.append(dots(name, chromas));
+    const tint = el('span', 'pn-tint');
+    const info = el('span', 'pn-info');
+    info.append(el('span', 'pn-card-name', name));
     if (price?.rp) {
         const rp = el('span', 'pn-card-price');
         const coin = el('img', 'pn-rp');
@@ -144,12 +152,13 @@ function card(
         coin.alt = 'RP';
         coin.referrerPolicy = 'no-referrer';
         rp.append(coin, price.rp);
-        under = rp;
+        info.append(rp);
     } else if (price?.note) {
-        under = el('span', 'pn-card-price', price.note);
+        info.append(el('span', 'pn-card-price', price.note));
     }
-    item.append(frame, row);
-    if (under) item.append(under);
+    frame.append(tint, el('span', 'pn-play', `▶ Watch ${search}`), info);
+    if (chromas.length) frame.append(dots(chromas, frame, tint));
+    item.append(frame);
     return item;
 }
 
@@ -166,7 +175,7 @@ function skinSection(skins: Skin[]): HTMLElement {
 /** Only new chromas for skins that came out earlier; the chromas of new skins are on their own cards. */
 function chromaSection(sets: ChromaSet[]): HTMLElement {
     const box = el('section', 'pn-group');
-    const list = el('ul', 'pn-cards');
+    const list = el('ul', 'pn-cards is-small');
     list.append(...sets.map(s => card(s.name, s.image, s.chromas, 'chromas')));
     box.append(heading(`New chromas · ${String(sets.length)}`), list);
     return box;
@@ -216,7 +225,7 @@ export function glance(notes: Notes, jump: Jump): HTMLElement | undefined {
     box.append(el('h3', 'pn-summary-title', 'Summary'));
     if (jumps.length) box.append(jumpBar(jumps, jump));
     if (skins.some(s => s.chromas.length) || chromas.length) {
-        box.append(el('p', 'pn-fineprint', 'Pictures and chromas open a YouTube search.'));
+        box.append(el('p', 'pn-fineprint', 'Pictures open a YouTube search. Point at a colour dot to see its name and try it on the skin.'));
     }
     if (groups.length) {
         box.append(
