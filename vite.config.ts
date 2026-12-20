@@ -57,7 +57,10 @@ function cspScriptHashPlugin(): Plugin {
             const marker = "script-src 'self'";
             // Failing the build beats shipping pages whose theme script the browser would block
             if (headers.split(marker).length !== 2) throw new Error(`_headers needs exactly one "${marker}"`);
-            await writeFile(headersPath, headers.replace(marker, () => `${marker} ${[...hashes].join(' ')}`));
+            await writeFile(
+                headersPath,
+                headers.replace(marker, () => `${marker} ${[...hashes].join(' ')}`)
+            );
         }
     };
 }
