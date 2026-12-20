@@ -1,7 +1,7 @@
 import { chromaColor } from './chroma';
 import { classifyLine, verdictOf } from './classify';
 import { LIST_MS, SETTLED_MS, getJson, isRecord, listOf, str } from './fetch';
-import type { Change, Chroma, ChromaSet, Collection, Group, Notes, Product, Skin, Summary, Version } from './types';
+import type { Change, Chroma, ChromaSet, Collection, Group, Note, Notes, Product, Skin, Verdict, Version } from './types';
 
 const WIKI = 'https://wiki.leagueoflegends.com';
 const WIKI_API = `${WIKI}/en-us/api.php`;
@@ -24,19 +24,8 @@ function wikiUrl(raw: string | null): string | undefined {
     }
 }
 
-/** The id a heading gets in the notes, so that the summary can jump to it. */
-const anchorOf = (id: string): string => `pn-${id.replace(/[^\w-]/g, '_')}`;
-
-/** Numbers the champions, items and runes in the order they are copied, so that the summary can find them. */
-interface Count {
-    entries: number;
-}
-
-/**
- * Copies only what is on the allowed list, with no attributes of the wiki's own, so that nothing in the page can
- * run. The one attribute it reads is `data-pn-id`, which this file puts on the entries it wants to jump to.
- */
-function copyClean(node: Node, into: Node, count: Count): void {
+/** Copies only what is on the allowed list, with no attributes of the wiki's own, so that nothing in the page can run. */
+function copyClean(node: Node, into: Node): void {
     if (node.nodeType === Node.TEXT_NODE) {
         into.appendChild(document.createTextNode(node.textContent ?? ''));
         return;
@@ -70,17 +59,11 @@ function copyClean(node: Node, into: Node, count: Count): void {
             target = link;
         }
     } else if (ALLOWED.has(tag)) {
-        const copy = document.createElement(tag.toLowerCase());
-        const marked = node.getAttribute('data-pn-id');
-        if (/^H[234]$/.test(tag) && node.id) copy.id = anchorOf(node.id);
-        else if (tag === 'DT') copy.id = `pn-e-${String(count.entries++)}`;
-        else if (tag === 'LI' && marked) copy.id = marked;
-        into.appendChild(copy);
-        target = copy;
+        target = into.appendChild(document.createElement(tag.toLowerCase()));
     }
     // Anything else is left out, but the text and pictures inside it stay
     node.childNodes.forEach(child => {
-        copyClean(child, target, count);
+        copyClean(child, target);
     });
 }
 
@@ -107,141 +90,168 @@ async function wikiPatches(): Promise<Version[]> {
     return found.sort((a, b) => b.order - a.order).map(f => f.version);
 }
 
+/* ---------- Reading the notes ---------- */
+
 const clean = (text: string | null): string => (text ?? '').replace(/\s+/g, ' ').trim();
-
-/** A champion, item or rune with the lines written under its name. */
-interface Draft {
-    name: string;
-    icon?: string;
-    anchor: string;
-    lines: string[];
-}
-
-/** The lines of a list that have no list inside them: the changes themselves. */
-const leafLines = (part: Element): string[] =>
-    [...part.querySelectorAll('li')]
-        .filter(item => !item.querySelector('li'))
-        .map(item => clean(item.textContent))
-        .filter(Boolean);
-
-/* ---------- ARAM and ARAM: Mayhem ---------- */
-
-/** What the game-mode sections said, by section of the list. */
-interface ModeGroup {
-    label: string;
-    anchor: string;
-    entries: { name: string; id: string; lines: string[] }[];
-    names: { name: string; id: string; verdict: 'added' | 'removed' }[];
-    notes: string[];
-}
-
-interface ModeState {
-    groups: Map<string, ModeGroup>;
-    /** Bug fixes that are not about one named thing are only counted. */
-    fixes: Map<string, { head: string; n: number }>;
-    ids: number;
-}
-
-/** The text of a list item without the lists inside it. */
-const ownText = (item: Element): string =>
-    clean(
-        [...item.childNodes]
-            .filter(n => !(n instanceof Element && (n.tagName === 'UL' || n.tagName === 'OL')))
-            .map(n => n.textContent ?? '')
-            .join('')
-    );
-
+const isList = (node: Node): node is Element =>
+    node instanceof Element && (node.tagName === 'UL' || node.tagName === 'OL');
 const childItems = (list: Element): Element[] => [...list.children].filter(c => c.tagName === 'LI');
 const subList = (item: Element): Element | null => item.querySelector(':scope > ul, :scope > ol');
 const isLeaf = (item: Element): boolean => !item.querySelector('li');
 const isBugFix = (text: string): boolean => /bug ?fix|^fixed /i.test(text);
 
-/** Marks an item so that the summary can jump to it. */
-function mark(item: Element, state: ModeState): string {
-    const id = `pn-a-${String(state.ids++)}`;
-    item.setAttribute('data-pn-id', id);
-    return id;
+/** The text of a list item without the lists inside it. */
+const ownText = (item: Element): string =>
+    clean(
+        [...item.childNodes]
+            .filter(n => !isList(n))
+            .map(n => n.textContent ?? '')
+            .join('')
+    );
+
+/** The lines of a list that have no list inside them: the changes themselves. */
+const leafLines = (part: Element): string[] =>
+    [...part.querySelectorAll('li')]
+        .filter(isLeaf)
+        .map(item => clean(item.textContent))
+        .filter(Boolean);
+
+const hasContent = (fragment: DocumentFragment): boolean =>
+    Boolean((fragment.textContent ?? '').trim()) || fragment.querySelector('img') !== null;
+
+/** What an item says itself, with its pictures and bold text, but not the lists inside it. */
+function copyOwn(item: Element): DocumentFragment {
+    const out = document.createDocumentFragment();
+    item.childNodes.forEach(n => {
+        if (!isList(n)) copyClean(n, out);
+    });
+    return out;
 }
+
+/** The lists inside an item, which hold the lines about it. */
+function copyNested(item: Element): DocumentFragment {
+    const out = document.createDocumentFragment();
+    item.childNodes.forEach(n => {
+        if (isList(n)) copyClean(n, out);
+    });
+    return out;
+}
+
+/** A champion, item, rune or augment with everything written under its name. */
+interface Draft {
+    name: string;
+    icon?: string;
+    lines: string[];
+    detail: DocumentFragment;
+    /** Set for things that were only added or removed; the rest are judged from their lines. */
+    verdict?: Verdict;
+}
+
+/** The notes under one heading. */
+interface Section {
+    label: string;
+    drafts: Draft[];
+    notes: Note[];
+    /** Bug fixes that are not about one named thing are gathered into one note. */
+    fixes: Element[];
+}
+
+/** A note from a list item: its own words, and the lines under it for the hover. */
+function noteOfItem(item: Element): Note {
+    const nested = copyNested(item);
+    const text = ownText(item);
+    return {
+        text,
+        line: copyOwn(item),
+        verdict: subList(item) ? verdictOf(leafLines(item)) : classifyLine(text),
+        ...(hasContent(nested) ? { detail: nested } : {})
+    };
+}
+
+/** A note from a paragraph or any other part that is not a list. */
+function noteOfPart(part: Element): Note {
+    const line = document.createDocumentFragment();
+    copyClean(part, line);
+    return { text: clean(part.textContent), line, verdict: classifyLine(clean(part.textContent)) };
+}
+
+const iconOf = (item: Element): string | undefined => copyOwn(item).querySelector('img')?.src;
 
 /**
  * Reads a list the way the wiki writes game-mode notes: a section holds named things, and a named thing holds the
  * lines that changed. Lists of what was added or removed hold only names.
  */
-function readModeList(
-    list: Element,
-    section: string,
-    head: string,
-    anchor: string,
-    state: ModeState,
-    depth: number
-): void {
-    const group = (): ModeGroup => {
-        const key = `${anchor}|${section}`;
-        const found = state.groups.get(key) ?? {
-            label: section ? `${head} · ${section}` : head,
-            anchor,
-            entries: [],
-            names: [],
-            notes: []
-        };
-        state.groups.set(key, found);
-        return found;
-    };
-    const countFixes = (n: number): void => {
-        state.fixes.set(anchor, { head, n: (state.fixes.get(anchor)?.n ?? 0) + n });
-    };
+function readModeList(list: Element, sub: string, depth: number, get: (sub: string) => Section): void {
     for (const item of childItems(list)) {
         const text = ownText(item);
-        const sub = subList(item);
-        if (!sub) {
-            if (isBugFix(text)) countFixes(1);
-            else if (text) group().notes.push(text);
+        const inner = subList(item);
+        if (!inner) {
+            if (isBugFix(text)) get(sub).fixes.push(item);
+            else if (text) get(sub).notes.push(noteOfItem(item));
             continue;
         }
-        const kids = childItems(sub);
+        const kids = childItems(inner);
+        const icon = iconOf(item);
+        const named = icon ? { icon } : {};
         if (isBugFix(text)) {
-            countFixes(kids.length);
+            get(sub).fixes.push(...kids);
         } else if (/^(new|added|removed)\b|(has|have) been added/i.test(text)) {
             const verdict = /^removed\b/i.test(text) ? 'removed' : 'added';
+            const isName = (t: Element): boolean => isLeaf(t) && ownText(t).length <= 40 && !ownText(t).includes(':');
             for (const kid of kids) {
-                const inner = subList(kid);
-                const tier = inner ? childItems(inner) : [];
+                const below = subList(kid);
+                const tier = below ? childItems(below) : [];
                 // A tier such as "Gold Augments" holds names; a named thing holds lines about itself
-                const isName = (t: Element): boolean => isLeaf(t) && ownText(t).length <= 40 && !ownText(t).includes(':');
-                const isTier = tier.length > 0 && tier.every(isName);
-                for (const named of isTier ? tier : [kid]) {
-                    group().names.push({ name: ownText(named), id: mark(named, state), verdict });
+                for (const thing of tier.length > 0 && tier.every(isName) ? tier : [kid]) {
+                    const picture = iconOf(thing);
+                    get(sub).drafts.push({
+                        name: ownText(thing),
+                        lines: [],
+                        verdict,
+                        detail: copyNested(thing),
+                        ...(picture ? { icon: picture } : {})
+                    });
                 }
             }
         } else if (kids.every(isLeaf)) {
-            group().entries.push({ name: text, id: mark(item, state), lines: kids.map(ownText) });
+            get(sub).drafts.push({ name: text, lines: kids.map(ownText), detail: copyNested(item), ...named });
         } else if (depth === 0) {
             // A section such as "Champions" or "Augments"
-            readModeList(sub, text, head, anchor, state, 1);
+            readModeList(inner, text, 1, get);
         } else {
             // A named thing with a level more inside it: all the lines under it count
-            const lines = [...sub.querySelectorAll('li')].filter(isLeaf).map(ownText);
-            group().entries.push({ name: text, id: mark(item, state), lines });
+            get(sub).drafts.push({ name: text, lines: leafLines(item), detail: copyNested(item), ...named });
         }
     }
 }
 
-/** Turns what was read from the game-mode sections into groups of the summary. */
-function modeGroups(state: ModeState): Group[] {
-    const out: Group[] = [];
-    for (const g of state.groups.values()) {
-        const changes: Change[] = [
-            ...g.entries.map(e => ({ name: e.name, anchor: e.id, ...verdictOf(e.lines) })),
-            ...g.names.map(n => ({ name: n.name, anchor: n.id, verdict: n.verdict, hint: '' }))
-        ];
-        const notes = g.notes.map(text => ({ text, verdict: classifyLine(text) }));
-        if (changes.length || notes.length) out.push({ label: g.label, anchor: g.anchor, changes, notes });
+/** One note for all the loose bug fixes of a section, with every one of them to read on hover. */
+function fixNote(fixes: Element[]): Note {
+    const list = document.createElement('ul');
+    for (const fix of fixes) {
+        const item = document.createElement('li');
+        item.append(copyOwn(fix));
+        const nested = copyNested(fix);
+        if (hasContent(nested)) item.append(nested);
+        list.append(item);
     }
-    for (const [anchor, { head, n }] of state.fixes) {
-        const text = `${String(n)} bug ${n === 1 ? 'fix' : 'fixes'}`;
-        out.push({ label: `${head} · Bug fixes`, anchor, changes: [], notes: [{ text, verdict: 'fix' }] });
-    }
-    return out;
+    const detail = document.createDocumentFragment();
+    detail.append(list);
+    const text = `${String(fixes.length)} bug ${fixes.length === 1 ? 'fix' : 'fixes'}`;
+    const line = document.createDocumentFragment();
+    line.append(text);
+    return { text, line, verdict: 'fix', detail };
+}
+
+function toGroup(section: Section): Group[] {
+    const changes: Change[] = section.drafts.map(d => ({
+        name: d.name,
+        ...(d.icon ? { icon: d.icon } : {}),
+        verdict: d.verdict ?? verdictOf(d.lines),
+        ...(hasContent(d.detail) ? { detail: d.detail } : {})
+    }));
+    const notes = section.fixes.length ? [...section.notes, fixNote(section.fixes)] : section.notes;
+    return changes.length || notes.length ? [{ label: section.label, changes, notes }] : [];
 }
 
 /* ---------- New cosmetics ---------- */
@@ -276,7 +286,7 @@ function readCosmetics(part: Element, into: Cosmetics): void {
         into.intro = clean(part.textContent);
         return;
     }
-    if (part.tagName !== 'UL' && part.tagName !== 'OL') return;
+    if (!isList(part)) return;
     const label = /^The following (.+?) (?:have|has|will)\b/i.exec(into.intro)?.[1] ?? 'Other';
     const kept = label.charAt(0).toUpperCase() + label.slice(1);
     const gallery = [...part.querySelectorAll('li.gallerybox')];
@@ -351,94 +361,65 @@ export const leagueOfLegends: Product = {
         const page = new DOMParser().parseFromString(html, 'text/html');
         const root = page.querySelector('.mw-parser-output') ?? page.body;
 
-        const body = document.createDocumentFragment();
-        const count: Count = { entries: 0 };
-        const jumps: Summary['jumps'] = [];
-        /** Champions, items and runes by heading, with what was written under each. */
-        const sections = new Map<string, { label: string; drafts: Draft[] }>();
-        /** Plain changes by heading, for the parts that do not name champions. */
-        const lineCounts = new Map<string, number>();
-        const mode: ModeState = { groups: new Map(), fixes: new Map(), ids: 0 };
+        /** Everything the patch says, by heading, in the order of the page. */
+        const sections = new Map<string, Section>();
         const cosmetics: Cosmetics = { intro: '', skins: [], chromas: [], collections: new Map() };
-        let h2 = '';
-        let h3 = '';
-        let anchor = '';
+        let headings = 0;
+        let key = '0';
+        let label = 'Overview';
         let modeTitle = '';
         let subsection = '';
         let inCosmetics = false;
         let last: Draft | undefined;
+        const get = (id: string, name: string): Section => {
+            const found = sections.get(id) ?? { label: name, drafts: [], notes: [], fixes: [] };
+            sections.set(id, found);
+            return found;
+        };
 
         for (const part of root.children) {
             const heading = part.matches('h2, h3') ? part : part.querySelector('h2, h3');
             if (heading && LAST_SECTION.test(heading.id)) break;
             if (heading) {
-                const label = clean(heading.textContent);
+                const name = clean(heading.textContent);
                 const isTop = heading.tagName === 'H2';
-                anchor = anchorOf(heading.id);
+                headings++;
+                key = String(headings);
                 last = undefined;
                 subsection = '';
-                if (isTop) {
-                    h2 = label;
-                    h3 = '';
-                    inCosmetics = /new cosmetics/i.test(label);
-                } else {
-                    h3 = label;
-                }
-                modeTitle = !inCosmetics && !isTop && /^ARAM\b/i.test(label) ? label : '';
-                // The cosmetics are in the summary, so their section is not repeated. The patch's own title and
-                // each day of hotfixes are not worth a button
-                if (inCosmetics) continue;
-                if (!(isTop && /^League of Legends/.test(label)) && !(!isTop && /hotfix/i.test(h2))) {
-                    jumps.push({ label, anchor });
-                }
+                if (isTop) inCosmetics = /new cosmetics/i.test(name);
+                // The patch's own title holds its introduction
+                label = isTop && /^League of Legends/.test(name) ? 'Overview' : name;
+                modeTitle = !inCosmetics && !isTop && /^ARAM\b/i.test(name) ? name : '';
             } else if (inCosmetics) {
                 readCosmetics(part, cosmetics);
-                continue;
             } else if (modeTitle) {
+                const sub = (name: string): Section =>
+                    get(`${key}|${name}`, name ? `${modeTitle} · ${name}` : modeTitle);
                 if (part.tagName === 'DL') subsection = clean(part.textContent);
-                else if (part.tagName === 'UL' || part.tagName === 'OL') {
-                    // Under a plain heading such as "Mode-specific balancing" the top items are the named things
-                    readModeList(part, subsection, modeTitle, anchor, mode, subsection ? 1 : 0);
-                }
+                // Under a plain heading such as "Mode-specific balancing" the top items are the named things
+                else if (isList(part)) readModeList(part, subsection, subsection ? 1 : 0, sub);
+                else if (clean(part.textContent)) sub(subsection).notes.push(noteOfPart(part));
             } else if (part.tagName === 'DL') {
-                const first = count.entries;
-                const section = sections.get(anchor) ?? { label: h3 || h2, drafts: [] };
-                sections.set(anchor, section);
-                for (const [i, dt] of [...part.querySelectorAll('dt')].entries()) {
+                for (const dt of part.querySelectorAll('dt')) {
                     const name = clean(dt.textContent);
                     if (!name) continue;
                     const icon = wikiUrl(dt.querySelector('img')?.getAttribute('src') ?? null);
-                    last = { name, anchor: `pn-e-${String(first + i)}`, lines: [], ...(icon ? { icon } : {}) };
-                    section.drafts.push(last);
+                    last = { name, lines: [], detail: document.createDocumentFragment(), ...(icon ? { icon } : {}) };
+                    get(key, label).drafts.push(last);
                 }
-            } else if (part.tagName === 'UL' || part.tagName === 'OL') {
-                const lines = leafLines(part);
-                if (last) last.lines.push(...lines);
-                else lineCounts.set(anchor, (lineCounts.get(anchor) ?? 0) + lines.length);
+            } else if (last) {
+                // What is written under a name belongs to it
+                last.lines.push(...leafLines(part));
+                copyClean(part, last.detail);
+            } else if (isList(part)) {
+                get(key, label).notes.push(...childItems(part).map(noteOfItem));
+            } else if (clean(part.textContent)) {
+                get(key, label).notes.push(noteOfPart(part));
             }
-            copyClean(part, body, count);
         }
 
-        const groups: Group[] = [];
-        for (const [groupAnchor, { label, drafts }] of sections) {
-            if (!drafts.length) continue;
-            const changes: Change[] = drafts.map(d => ({
-                name: d.name,
-                anchor: d.anchor,
-                ...(d.icon ? { icon: d.icon } : {}),
-                ...verdictOf(d.lines)
-            }));
-            groups.push({ label, anchor: groupAnchor, changes, notes: [] });
-        }
-        const inModes = modeGroups(mode);
-        groups.push(...inModes);
-        const counted = jumps.map(jump => {
-            const modeCount = inModes
-                .filter(g => g.anchor === jump.anchor)
-                .reduce((sum, g) => sum + g.changes.length + g.notes.length, 0);
-            const n = sections.get(jump.anchor)?.drafts.length ?? (modeCount || lineCounts.get(jump.anchor) || 0);
-            return n ? { ...jump, count: n } : jump;
-        });
+        const groups = [...sections.values()].flatMap(toGroup);
 
         const wanted = [...cosmetics.skins.slice(0, MOST_SKINS), ...cosmetics.chromas.slice(0, MOST_SKINS)];
         const pictures = await skinPictures(wanted);
@@ -462,7 +443,7 @@ export const leagueOfLegends: Product = {
                 chromas: list
             };
         });
-        const collections: Collection[] = [...cosmetics.collections].map(([label, items]) => ({ label, items }));
+        const collections: Collection[] = [...cosmetics.collections].map(([name, items]) => ({ label: name, items }));
 
         const rows = [...page.querySelectorAll('.infobox-data-row')];
         const date = rows
@@ -479,9 +460,9 @@ export const leagueOfLegends: Product = {
             title: `Patch ${version.label}`,
             ...(date ? { date } : {}),
             headlines: highlights,
-            summary: { jumps: counted, lines: [], groups, skins, chromas, collections },
+            // The summary holds every note, so there is no second copy of the text below it
+            summary: { jumps: [], lines: [], groups, skins, chromas, collections },
             ...(image ? { image } : {}),
-            body,
             link: { label: 'the League of Legends Wiki', url: `${WIKI}/en-us/${encodeURIComponent(version.id)}` }
         };
     }

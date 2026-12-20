@@ -34,10 +34,10 @@ describe('classifyLine', () => {
 describe('verdictOf', () => {
     it('is mixed when there are buffs and nerfs', () => {
         const lines = ['Damage increased to 10 from 8.', 'Cooldown increased to 9 from 8.'];
-        expect(verdictOf(lines).verdict).toBe('mixed');
+        expect(verdictOf(lines)).toBe('mixed');
     });
 
     it('is a fix when only bugs were fixed', () => {
-        expect(verdictOf(['Bug Fix: Fixed a bug where it did nothing.']).verdict).toBe('fix');
+        expect(verdictOf(['Bug Fix: Fixed a bug where it did nothing.'])).toBe('fix');
     });
 });

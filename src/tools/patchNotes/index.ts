@@ -1,6 +1,7 @@
 import { el, req } from '../../core/dom';
 import { readRecord, writeJson } from '../../core/storage';
 import { glance } from './glance';
+import { closeDetail } from './popover';
 import { PRODUCTS, type Notes, type Product, type Version } from './sources';
 import './patchNotes.css';
 import template from './patchNotesView.html?raw';
@@ -166,15 +167,17 @@ export function initPatchNotes(view: HTMLElement): void {
         try {
             const notes = await product.notes(version, version === versions[0]);
             if (mine !== turn) return;
+            closeDetail();
+            // Some summaries hold every note; the others are followed by the full text
             const text = el('div', 'pn-text');
-            text.append(notes.body);
+            if (notes.body) text.append(notes.body);
             const source = el('p', 'pn-note');
             const link = el('a', undefined, notes.link.label);
             link.href = notes.link.url;
             link.target = '_blank';
             link.rel = 'noopener';
             source.append('Read it on ', link, '.');
-            main.replaceChildren(banner(product, notes), glance(notes, jump) ?? '', text, source);
+            main.replaceChildren(banner(product, notes), glance(notes, jump) ?? '', ...(notes.body ? [text] : []), source);
             say('');
         } catch (error) {
             if (mine !== turn) return;

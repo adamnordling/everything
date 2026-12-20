@@ -41,19 +41,13 @@ export function classifyLine(line: string): LineKind {
     return direction > 0 !== COSTLY.test(label) ? 'buff' : 'nerf';
 }
 
-const short = (line: string): string => (line.length > 160 ? `${line.slice(0, 157)}…` : line);
-
 /** What a champion, item or rune became after all its lines: buffs only, nerfs only, both, or neither. */
-export function verdictOf(lines: string[]): { verdict: Verdict; hint: string } {
-    const kinds = lines.map(line => ({ line, kind: classifyLine(line) }));
-    const first = (kind: LineKind): string => kinds.find(k => k.kind === kind)?.line ?? '';
-    const buffs = first('buff');
-    const nerfs = first('nerf');
-    if (buffs && nerfs) return { verdict: 'mixed', hint: short(`${buffs} · ${nerfs}`) };
-    if (buffs) return { verdict: 'buff', hint: short(buffs) };
-    if (nerfs) return { verdict: 'nerf', hint: short(nerfs) };
-    const changed = first('adjust');
-    if (changed) return { verdict: 'adjust', hint: short(changed) };
-    const fixed = first('fix');
-    return fixed ? { verdict: 'fix', hint: short(fixed) } : { verdict: 'adjust', hint: '' };
+export function verdictOf(lines: string[]): Verdict {
+    const kinds = lines.map(classifyLine);
+    const has = (kind: LineKind): boolean => kinds.includes(kind);
+    if (has('buff') && has('nerf')) return 'mixed';
+    if (has('buff')) return 'buff';
+    if (has('nerf')) return 'nerf';
+    if (has('adjust')) return 'adjust';
+    return has('fix') ? 'fix' : 'adjust';
 }

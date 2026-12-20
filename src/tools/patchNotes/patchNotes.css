@@ -413,6 +413,100 @@
         vertical-align: baseline;
     }
 
+    /* Names and lines that open a panel with everything written about them */
+    .pn-entry.has-detail,
+    .pn-note-line.has-detail {
+        cursor: help;
+    }
+
+    .pn-entry.has-detail {
+        text-decoration: underline dotted;
+        text-underline-offset: 3px;
+    }
+
+    .pn-note-line.has-detail {
+        text-decoration: underline dotted var(--border-bold);
+        text-underline-offset: 3px;
+    }
+
+    .pn-note-line .pn-icon {
+        margin: 0 4px 0 0;
+    }
+
+    /* The shared panel; its list can be long, so it scrolls */
+    .pn-pop {
+        position: fixed;
+        z-index: 1000;
+        box-sizing: border-box;
+        width: max-content;
+        max-width: min(480px, calc(100vw - 16px));
+        max-height: min(60vh, 440px);
+        padding: 12px 14px;
+        overflow-y: auto;
+        border: 1px solid var(--border-bold);
+        border-radius: var(--card-radius);
+        background: var(--bg-glass-strong);
+        box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+        backdrop-filter: blur(14px);
+        font-size: max(0.84rem, var(--fs-min, 0px));
+        line-height: 1.5;
+        color: var(--text-secondary);
+    }
+
+    .pn-pop[hidden] {
+        display: none;
+    }
+
+    .pn-pop ul,
+    .pn-pop ol {
+        margin: 0 0 4px;
+    }
+
+    .pn-pop-title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--line-layout);
+        color: var(--text-primary);
+    }
+
+    .pn-pop-title .pn-icon {
+        margin: 0;
+    }
+
+    .pn-pop-verdict {
+        margin-left: auto;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--bg-elevated);
+        font-size: max(0.76rem, var(--fs-min, 0px));
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    .pn-pop-verdict.is-buff {
+        color: var(--accent-mint);
+    }
+
+    .pn-pop-verdict.is-nerf {
+        color: var(--accent-red);
+    }
+
+    .pn-pop-verdict.is-mixed {
+        color: var(--accent-amber);
+    }
+
+    .pn-pop-verdict.is-adjust {
+        color: var(--accent-sky);
+    }
+
+    .pn-pop-verdict.is-added {
+        color: var(--accent-violet);
+    }
+
     /* Skins and chromas: two to a row, big enough to see how they look */
     .pn-cards {
         display: grid;

@@ -10,21 +10,28 @@ export type Verdict = 'buff' | 'nerf' | 'mixed' | 'adjust' | 'fix' | 'added' | '
 /** One champion, item, rune or augment that the patch touched. */
 export interface Change {
     name: string;
-    /** The id of its entry in the notes, to jump to. */
-    anchor: string;
     icon?: string;
     verdict: Verdict;
-    /** The line that best shows what happened. */
-    hint: string;
+    /** Everything written about it, with its pictures, shown on hover. */
+    detail?: DocumentFragment;
+}
+
+/** A change that is not about one named thing, such as "Nexus health reduced to 3000 from 5500". */
+export interface Note {
+    /** Plain text, for judging it. */
+    text: string;
+    /** What it says, with its pictures and bold text. */
+    line: DocumentFragment;
+    verdict: Verdict;
+    /** The lines under it, shown on hover. */
+    detail?: DocumentFragment;
 }
 
 /** The changes under one heading, such as Champions or Runes. */
 export interface Group {
     label: string;
-    anchor: string;
     changes: Change[];
-    /** Changes that are not about one named thing, such as "Nexus health reduced to 3000 from 5500". */
-    notes: { text: string; verdict: Verdict }[];
+    notes: Note[];
 }
 
 export interface Skin {
@@ -76,7 +83,8 @@ export interface Notes {
     /** A picture for the banner, always from an allowed host. */
     image?: string;
     summary: Summary;
-    body: DocumentFragment;
+    /** The full text, for products whose summary does not hold all of it. */
+    body?: DocumentFragment;
     link: { label: string; url: string };
 }
 

@@ -1,5 +1,6 @@
 import { el } from '../../core/dom';
-import type { Change, ChromaSet, Collection, Group, Notes, Skin, Verdict } from './types';
+import { attachDetail } from './popover';
+import type { Change, ChromaSet, Collection, Group, Note, Notes, Skin, Verdict } from './types';
 
 type Jump = (anchor: string) => void;
 
@@ -13,36 +14,56 @@ const LANES: { verdict: Verdict; label: string }[] = [
     { verdict: 'fix', label: 'Bug fixes' }
 ];
 
-function button(className: string, label: string, anchor: string, jump: Jump): HTMLButtonElement {
-    const b = el('button', className, label);
-    b.type = 'button';
-    b.addEventListener('click', () => {
-        jump(anchor);
-    });
-    return b;
+const LABELS = Object.fromEntries(LANES.map(l => [l.verdict, l.label]));
+
+function picture(src: string): HTMLImageElement {
+    const icon = el('img', 'pn-icon');
+    icon.src = src;
+    icon.alt = '';
+    icon.loading = 'lazy';
+    icon.referrerPolicy = 'no-referrer';
+    return icon;
 }
 
-function entry(change: Change, jump: Jump): HTMLButtonElement {
-    const b = button('pn-entry', change.name, change.anchor, jump);
-    if (change.hint) b.title = change.hint;
-    if (change.icon) {
-        const icon = el('img', 'pn-icon');
-        icon.src = change.icon;
-        icon.alt = '';
-        icon.loading = 'lazy';
-        icon.referrerPolicy = 'no-referrer';
-        b.prepend(icon);
+/** A champion, item, rune or augment. Pointing at it shows every line written about it, with its pictures. */
+function entry(change: Change): HTMLButtonElement {
+    const b = el('button', 'pn-entry', change.name);
+    b.type = 'button';
+    if (change.icon) b.prepend(picture(change.icon));
+    const { detail } = change;
+    if (detail) {
+        b.classList.add('has-detail');
+        attachDetail(b, () => {
+            const out = document.createDocumentFragment();
+            const title = el('div', 'pn-pop-title');
+            if (change.icon) title.append(picture(change.icon));
+            title.append(el('strong', undefined, change.name), el('span', `pn-pop-verdict is-${change.verdict}`, LABELS[change.verdict]));
+            out.append(title, detail.cloneNode(true));
+            return out;
+        });
     }
     return b;
 }
 
+/** A line of the notes that is not about one named thing. Lines with more under them show it on hover. */
+function noteLine(note: Note): HTMLElement {
+    const item = el('li', `pn-note-line is-${note.verdict}`);
+    item.append(note.line.cloneNode(true));
+    const { detail } = note;
+    if (detail) {
+        item.classList.add('has-detail');
+        attachDetail(item, () => detail.cloneNode(true));
+    }
+    return item;
+}
+
 /** One heading's champions, items, runes or augments, sorted into buffed, nerfed and the rest. */
-function groupBox(group: Group, jump: Jump): HTMLElement {
+function groupBox(group: Group): HTMLElement {
     const box = el('section', 'pn-group');
     const total = group.changes.length + group.notes.length;
     const head = el('div', 'pn-group-head');
     head.append(
-        button('pn-group-title', group.label, group.anchor, jump),
+        el('h4', 'pn-group-title', group.label),
         el('span', 'pn-group-count', `${String(total)} ${total === 1 ? 'change' : 'changes'}`)
     );
     box.append(head);
@@ -51,36 +72,32 @@ function groupBox(group: Group, jump: Jump): HTMLElement {
         if (!changes.length) continue;
         const lane = el('div', `pn-lane is-${verdict}`);
         const entries = el('div', 'pn-entries');
-        entries.append(...changes.map(c => entry(c, jump)));
+        entries.append(...changes.map(entry));
         lane.append(el('span', 'pn-lane-label', `${label} · ${String(changes.length)}`), entries);
         box.append(lane);
     }
     if (group.notes.length) {
         const list = el('ul', 'pn-notes');
-        list.append(
-            ...group.notes.map(note => {
-                return el('li', `pn-note-line is-${note.verdict}`, note.text);
-            })
-        );
+        list.append(...group.notes.map(noteLine));
         box.append(list);
     }
     return box;
 }
 
-/** A picture with a name under it. Colours of chromas can be tried out on the picture. */
+/** A picture with a name under it. */
 function card(name: string, link: string, image: string | undefined, price: string | undefined): HTMLElement {
     const item = el('li', 'pn-card');
     const frame = el('div', 'pn-card-image');
     if (image) {
-        const picture = el('img');
-        picture.alt = '';
-        picture.loading = 'lazy';
-        picture.referrerPolicy = 'no-referrer';
-        picture.addEventListener('error', () => {
-            picture.remove();
+        const shot = el('img');
+        shot.alt = '';
+        shot.loading = 'lazy';
+        shot.referrerPolicy = 'no-referrer';
+        shot.addEventListener('error', () => {
+            shot.remove();
         });
-        picture.src = image;
-        frame.append(picture);
+        shot.src = image;
+        frame.append(shot);
     }
     const caption = el('a', 'pn-card-name', name);
     caption.href = link;
@@ -131,7 +148,8 @@ function addSwatches(item: HTMLElement, set: ChromaSet): void {
         row.append(swatch);
     }
     frame.append(tint, row);
-    item.append(el('span', 'pn-card-price', `${String(set.chromas.length)} chroma${set.chromas.length === 1 ? '' : 's'}`));
+    const count = set.chromas.length;
+    item.append(el('span', 'pn-card-price', `${String(count)} chroma${count === 1 ? '' : 's'}`));
 }
 
 const heading = (text: string): HTMLElement => el('h4', 'pn-group-title', text);
@@ -168,12 +186,12 @@ function collectionSection({ label, items }: Collection): HTMLElement {
         const item = el('li', image ? 'pn-mini-item' : 'pn-mini-item is-text');
         item.title = name;
         if (image) {
-            const picture = el('img');
-            picture.alt = name;
-            picture.loading = 'lazy';
-            picture.referrerPolicy = 'no-referrer';
-            picture.src = image;
-            item.append(picture);
+            const shot = el('img');
+            shot.alt = name;
+            shot.loading = 'lazy';
+            shot.referrerPolicy = 'no-referrer';
+            shot.src = image;
+            item.append(shot);
         } else {
             item.textContent = name;
         }
@@ -183,31 +201,38 @@ function collectionSection({ label, items }: Collection): HTMLElement {
     return box;
 }
 
-/** What changed, right under the banner: where to jump, who was buffed or nerfed, new cosmetics and key lines. */
+function jumpBar(jumps: Notes['summary']['jumps'], jump: Jump): HTMLElement {
+    const nav = el('nav', 'pn-jumps');
+    nav.setAttribute('aria-label', 'Jump to a part of the notes');
+    nav.append(el('span', 'pn-jumps-label', 'Jump to'));
+    for (const j of jumps) {
+        const b = el('button', 'pn-jump', j.label);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+            jump(j.anchor);
+        });
+        nav.append(b);
+    }
+    return nav;
+}
+
+/** What changed, right under the banner. For some products it holds every note, so nothing else is shown. */
 export function glance(notes: Notes, jump: Jump): HTMLElement | undefined {
     const { jumps, groups, skins, chromas, collections, lines } = notes.summary;
     if (![jumps, groups, skins, chromas, collections, lines].some(part => part.length)) return undefined;
     const box = el('section', 'pn-summary');
     box.append(el('h3', 'pn-summary-title', 'Summary'));
-    if (jumps.length) {
-        const nav = el('nav', 'pn-jumps');
-        nav.setAttribute('aria-label', 'Jump to a part of the notes');
-        nav.append(
-            el('span', 'pn-jumps-label', 'Jump to'),
-            ...jumps.map(j => button('pn-jump', j.count ? `${j.label} · ${String(j.count)}` : j.label, j.anchor, jump))
-        );
-        box.append(nav);
-    }
-    box.append(...groups.map(group => groupBox(group, jump)));
+    if (jumps.length) box.append(jumpBar(jumps, jump));
     if (groups.length) {
         box.append(
             el(
                 'p',
                 'pn-fineprint',
-                'Buffed and nerfed are judged from the wording of each line, so a few may be off. Hover a name to see the line behind it.'
+                'Point at a name or a line with a dotted underline to read everything written about it. Click it to keep it open. Buffed and nerfed are judged from the wording, so a few may be off.'
             )
         );
     }
+    box.append(...groups.map(groupBox));
     if (skins.length) box.append(skinSection(skins));
     if (chromas.length) box.append(chromaSection(chromas));
     box.append(...collections.map(collectionSection));
