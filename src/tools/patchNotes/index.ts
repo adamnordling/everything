@@ -194,6 +194,14 @@ export function initPatchNotes(view: HTMLElement): void {
         versions = [];
         versionsBox.replaceChildren();
         main.replaceChildren();
+        if (product.pending) {
+            say('');
+            open = undefined;
+            const card = el('section', 'pn-soon');
+            card.append(el('h3', undefined, `${product.name} is coming`), el('p', undefined, product.pending));
+            main.append(card);
+            return;
+        }
         say(`Loading ${product.name}…`);
         try {
             const found = await product.versions();

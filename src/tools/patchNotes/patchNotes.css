@@ -746,6 +746,24 @@
         color: var(--text-muted);
     }
 
+    /* A game that is listed but cannot be read yet */
+    .pn-soon {
+        padding: 20px 22px;
+        border: 1px dashed var(--border);
+        border-radius: 14px;
+        color: var(--text-muted);
+    }
+
+    .pn-soon h3 {
+        margin: 0 0 8px;
+        color: var(--text);
+    }
+
+    .pn-soon p {
+        margin: 0;
+        line-height: 1.6;
+    }
+
     /* The part a jump lands on */
     .pn-text [id] {
         scroll-margin-top: 16px;

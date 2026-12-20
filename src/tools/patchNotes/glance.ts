@@ -228,11 +228,12 @@ export function glance(notes: Notes, jump: Jump): HTMLElement | undefined {
         box.append(el('p', 'pn-fineprint', 'Pictures open a YouTube search. Point at a colour dot to see its name and try it on the skin.'));
     }
     if (groups.length) {
+        const judged = groups.some(g => [...g.changes, ...g.notes].some(c => ['buff', 'nerf', 'mixed'].includes(c.verdict)));
         box.append(
             el(
                 'p',
                 'pn-fineprint',
-                'Point at a name or a highlighted line to read everything written about it, and click it to keep it open. Buffed and nerfed are judged from the wording, so a few may be off.'
+                `Point at a name or a highlighted line to read everything written about it, and click it to keep it open.${judged ? ' Buffed and nerfed are judged from the wording, so a few may be off.' : ''}`
             )
         );
     }

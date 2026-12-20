@@ -5,6 +5,7 @@ import type { Notes, Product, Summary, Version } from './types';
 const TS_DOCS = 'https://raw.githubusercontent.com/microsoft/TypeScript-Website/v2/packages/documentation/copy/en';
 const TS_LIST =
     'https://api.github.com/repos/microsoft/TypeScript-Website/contents/packages/documentation/copy/en/release-notes';
+const TS_BLOG = 'https://devblogs.microsoft.com/typescript/wp-json/wp/v2/posts';
 const TS_RELEASES = 'https://api.github.com/repos/microsoft/TypeScript/releases?per_page=100';
 
 interface TsRelease {
@@ -52,55 +53,135 @@ const byNewest = (a: Version, b: Version): number => {
     return (y[0] ?? 0) - (x[0] ?? 0) || (y[1] ?? 0) - (x[1] ?? 0);
 };
 
-/** Markdown marks taken out of a line, so that it reads as plain text. */
-const plain = (line: string): string =>
-    line
-        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-        .replace(/[`*_]/g, '')
-        .trim();
-
-/** The first heading of each part of a release's write-up, without Markdown marks. */
-function headingsOf(markdown: string): string[] {
-    return markdown
-        .split('\n')
-        .filter(line => line.startsWith('## '))
-        .map(line => plain(line.slice(3)))
-        .filter(Boolean)
-        .slice(0, 4);
+/** One `##` part of a write-up. */
+interface Part {
+    title: string;
+    nodes: Node[];
 }
 
-/** Each part of a write-up with its first sentence. */
-function sentencesOf(markdown: string): Summary['lines'] {
-    const found: Summary['lines'] = [];
-    let label = '';
-    let fenced = false;
-    for (const raw of markdown.split('\n')) {
-        const line = raw.trim();
-        if (/^(```|~~~)/.test(line)) fenced = !fenced;
-        if (fenced || /^(```|~~~)/.test(line)) continue;
-        if (line.startsWith('## ')) {
-            label = plain(line.slice(3));
+/** Cuts a write-up at its second-level headings; text before the first heading is left out. */
+function partsOf(body: DocumentFragment): Part[] {
+    const parts: Part[] = [];
+    for (const node of body.childNodes) {
+        if (node instanceof HTMLHeadingElement && node.localName === 'h2') {
+            parts.push({ title: node.textContent.trim(), nodes: [] });
+        } else {
+            parts.at(-1)?.nodes.push(node);
+        }
+    }
+    return parts.filter(part => part.title && part.nodes.length);
+}
+
+const KEEP = new Set([
+    'p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'code', 'blockquote',
+    'table', 'thead', 'tbody', 'tr', 'th', 'td', 'br'
+]);
+const DROP = new Set(['script', 'style', 'img', 'iframe', 'svg', 'video', 'audio', 'object', 'embed', 'button', 'form', 'noscript']);
+
+/** Copies only what is on the list: no attributes but https links, no pictures, code as plain text. */
+function copyClean(from: Node, into: Node): void {
+    for (const node of from.childNodes) {
+        if (node instanceof Text) {
+            into.appendChild(document.createTextNode(node.textContent));
             continue;
         }
-        // A paragraph: not a list, quote, table, credit line or markup
-        if (!label || !line || /^([#>|*+<-]|\d+[.)])/.test(line) || found.some(part => part.label === label)) continue;
-        const text = plain(line);
-        const sentence = /^(.+?[.!?])(\s|$)/.exec(text)?.[1] ?? text;
-        found.push({ label, text: sentence.length > 200 ? `${sentence.slice(0, 197)}…` : sentence });
+        if (!(node instanceof Element) || DROP.has(node.localName)) continue;
+        const tag = node.localName;
+        if (tag === 'pre') {
+            const pre = document.createElement('pre');
+            const code = document.createElement('code');
+            code.textContent = node.textContent;
+            pre.append(code);
+            into.appendChild(pre);
+        } else if (tag === 'a') {
+            const href = node.getAttribute('href') ?? '';
+            if (/^https:\/\//i.test(href)) {
+                const link = document.createElement('a');
+                link.href = href;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                copyClean(node, link);
+                into.appendChild(link);
+            } else {
+                copyClean(node, into);
+            }
+        } else if (KEEP.has(tag)) {
+            const out = document.createElement(tag);
+            copyClean(node, out);
+            into.appendChild(out);
+        } else {
+            copyClean(node, into);
+        }
     }
-    return found.slice(0, 6);
+}
+
+/** The blog's HTML, rebuilt through the list above. */
+function cleanHtml(html: string): DocumentFragment {
+    const out = document.createDocumentFragment();
+    copyClean(new DOMParser().parseFromString(html, 'text/html').body, out);
+    return out;
 }
 
 /** Markdown is turned into HTML by a renderer that escapes everything it does not generate itself. */
-function markdownFragment(markdown: string): { body: DocumentFragment; jumps: Summary['jumps'] } {
+function markdownFragment(markdown: string): DocumentFragment {
     const holder = document.createElement('template');
     holder.innerHTML = renderMarkdown(markdown);
-    const body = holder.content;
-    const jumps = [...body.querySelectorAll('h2')].map((heading, i) => {
-        heading.id = `pn-part-${String(i)}`;
-        return { label: heading.textContent.trim(), anchor: heading.id };
+    return holder.content;
+}
+
+/** The first sentence of a part's first paragraph. */
+function sentenceOf(part: Part): string {
+    const paragraph = part.nodes.find(node => node instanceof HTMLParagraphElement);
+    const text = paragraph?.textContent.replace(/\s+/g, ' ').trim() ?? '';
+    const sentence = /^(.+?[.!?])(\s|$)/.exec(text)?.[1] ?? text;
+    return sentence.length > 200 ? `${sentence.slice(0, 197)}…` : sentence;
+}
+
+const EMPTY: Summary = { jumps: [], lines: [], groups: [], skins: [], chromas: [], collections: [] };
+
+/**
+ * Every part becomes a name to point at, with its full text on hover, so the summary holds the whole write-up.
+ * A write-up without parts is shown as it is.
+ */
+function notesOf(title: string, dated: { date?: string }, body: DocumentFragment, link: Notes['link']): Notes {
+    const parts = partsOf(body);
+    if (!parts.length) return { title, ...dated, headlines: [], summary: EMPTY, body, link };
+    const changes = parts.map(part => {
+        const detail = document.createDocumentFragment();
+        detail.append(...part.nodes.map(node => node.cloneNode(true)));
+        return { name: part.title, verdict: 'added' as const, detail };
     });
-    return { body, jumps: jumps.slice(0, 12) };
+    return {
+        title,
+        ...dated,
+        headlines: parts.slice(0, 4).map(part => part.title),
+        summary: {
+            ...EMPTY,
+            lines: parts.map(part => ({ label: part.title, text: sentenceOf(part) })).filter(line => line.text),
+            groups: [{ label: "What's new", changes, notes: [] }]
+        },
+        link
+    };
+}
+
+interface BlogPost {
+    html: string;
+    link: string;
+}
+
+/** The announcement post of a minor version, for those the documentation has no page for. */
+async function blogPost(minor: string, newest: boolean): Promise<BlogPost | undefined> {
+    const slug = `announcing-typescript-${minor.replace('.', '-')}`;
+    try {
+        const posts = listOf(await getJson(`${TS_BLOG}?slug=${slug}&_fields=link,content`, newest ? LIST_MS : SETTLED_MS));
+        const post = posts[0];
+        const content = isRecord(post) && isRecord(post['content']) ? str(post['content']['rendered']) : '';
+        const link = isRecord(post) ? str(post['link']) : '';
+        return content && link.startsWith('https://devblogs.microsoft.com/') ? { html: content, link } : undefined;
+    } catch {
+        // The release stub below still has a link
+        return undefined;
+    }
 }
 
 export const typescript: Product = {
@@ -120,30 +201,23 @@ export const typescript: Product = {
         if (written.has(version.id)) {
             const file = encodeURIComponent(`TypeScript ${version.id}.md`);
             const text = await getText(`${TS_DOCS}/release-notes/${file}`, newest ? LIST_MS : SETTLED_MS);
-            const markdown = text.replace(/^---[\s\S]*?\n---[ \t]*\n/, '');
-            const { body, jumps } = markdownFragment(markdown);
-            return {
-                title,
-                ...dated,
-                headlines: headingsOf(markdown),
-                summary: { jumps, lines: sentencesOf(markdown), groups: [], skins: [], chromas: [], collections: [] },
-                body,
-                link: {
-                    label: 'typescriptlang.org',
-                    url: `https://www.typescriptlang.org/docs/handbook/release-notes/typescript-${version.id.replace('.', '-')}.html`
-                }
-            };
+            return notesOf(title, dated, markdownFragment(text.replace(/^---[\s\S]*?\n---[ \t]*\n/, '')), {
+                label: 'typescriptlang.org',
+                url: `https://www.typescriptlang.org/docs/handbook/release-notes/typescript-${version.id.replace('.', '-')}.html`
+            });
         }
+        const post = await blogPost(version.id, newest);
+        if (post) return notesOf(title, dated, cleanHtml(post.html), { label: 'the TypeScript blog', url: post.link });
         // The documentation has no page for this version yet; GitHub only has a short note
         const stub = release?.body.trim() ?? '';
         return {
             title,
             ...dated,
             headlines: [],
-            summary: { jumps: [], lines: [], groups: [], skins: [], chromas: [], collections: [] },
+            summary: EMPTY,
             body: markdownFragment(
                 `${stub || 'No release notes have been published for this version yet.'}\n\nThe full write-up for this version is not in the documentation yet. Follow the link below for the announcement.`
-            ).body,
+            ),
             link: {
                 label: 'the release on GitHub',
                 url: release?.url ?? 'https://github.com/microsoft/TypeScript/releases'

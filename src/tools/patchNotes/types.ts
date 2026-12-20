@@ -96,6 +96,8 @@ export interface Product {
     section: 'games' | 'programming';
     /** Banner colour, as a hue. */
     hue: number;
+    /** Why the notes cannot be read yet; the product is listed with this text instead of versions. */
+    pending?: string;
     /** Newest first. */
     versions: () => Promise<Version[]>;
     /** `newest` notes can still change, with hotfixes and corrections, so they are asked for again sooner. */
