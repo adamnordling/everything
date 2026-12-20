@@ -520,12 +520,7 @@ export class Sha512Stream {
                 ((SHA512_K_HALVES[i + 1] as number) >>> 0) +
                 ((w[i + 1] as number) >>> 0);
             const temp1h =
-                (hh +
-                    S1h +
-                    chooseH +
-                    (SHA512_K_HALVES[i] as number) +
-                    (w[i] as number) +
-                    Math.floor(low1 / TWO_32)) |
+                (hh + S1h + chooseH + (SHA512_K_HALVES[i] as number) + (w[i] as number) + Math.floor(low1 / TWO_32)) |
                 0;
             const temp1l = low1 >>> 0;
             const S0h = ((ah >>> 28) | (al << 4)) ^ ((al >>> 2) | (ah << 30)) ^ ((al >>> 7) | (ah << 25));
