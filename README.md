@@ -36,7 +36,7 @@ No account, no ads, no tracking.
 
 Your files and settings stay in your browser. Settings are saved in `localStorage`, and you can export and restore them from the dashboard.
 
-Some tools need live data, such as weather, prices or DNS records, and ask public services for it. The [privacy page](https://everything.adamnordling.se/privacy.html) lists each one.
+Some tools need live data, such as weather, prices or DNS records, and ask public services for it. The [privacy page](https://everything.adamnordling.se/privacy) lists each one.
 
 ## Built with
 
