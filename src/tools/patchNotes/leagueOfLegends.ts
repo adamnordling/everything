@@ -259,7 +259,8 @@ function toGroup(section: Section): Group[] {
 interface SkinDraft {
     champion: string;
     skin: string;
-    price?: string;
+    rp?: string;
+    note?: string;
 }
 
 interface ChromaDraft {
@@ -310,8 +311,8 @@ function readCosmetics(part: Element, into: Cosmetics): void {
         } else if (isSkin && champion && skin) {
             const rp = item.querySelector('[data-rp]')?.getAttribute('data-rp');
             const note = /\(([^)]*[A-Za-z][^)]*)\)\s*$/.exec(clean(item.textContent))?.[1];
-            const price = rp ? `${rp} RP` : /distributed/i.test(into.intro) ? 'Ranked reward' : note;
-            into.skins.push({ champion, skin, ...(price ? { price } : {}) });
+            const earned = /distributed/i.test(into.intro) ? 'Ranked reward' : note;
+            into.skins.push({ champion, skin, ...(rp ? { rp } : {}), ...(!rp && earned ? { note: earned } : {}) });
         } else {
             const name = clean(item.textContent);
             if (name) into.collections.set(kept, [...(into.collections.get(kept) ?? []), { name }]);
@@ -341,9 +342,6 @@ async function skinPictures(skins: { champion: string; skin: string }[]): Promis
     }
     return pictures;
 }
-
-const cosmeticsPage = (champion: string): string =>
-    `${WIKI}/en-us/${encodeURIComponent(champion.replace(/ /g, '_'))}/Cosmetics`;
 
 export const leagueOfLegends: Product = {
     id: 'league-of-legends',
@@ -424,25 +422,32 @@ export const leagueOfLegends: Product = {
         const wanted = [...cosmetics.skins.slice(0, MOST_SKINS), ...cosmetics.chromas.slice(0, MOST_SKINS)];
         const pictures = await skinPictures(wanted);
         const pictureOf = (s: { champion: string; skin: string }): string | undefined => pictures.get(skinFile(s));
+        const chromasOf = (s: ChromaDraft): Chroma[] => s.chromas.map(name => ({ name, color: chromaColor(name) }));
+        const isSame = (a: { champion: string; skin: string }, b: { champion: string; skin: string }): boolean =>
+            a.champion === b.champion && a.skin === b.skin;
+        // The chromas of a new skin sit on its card; only chromas for older skins get cards of their own
         const skins: Skin[] = cosmetics.skins.slice(0, MOST_SKINS).map(s => {
             const image = pictureOf(s);
+            const set = cosmetics.chromas.find(c => isSame(c, s));
             return {
                 name: `${s.skin} ${s.champion}`,
-                ...(s.price ? { price: s.price } : {}),
+                ...(s.rp ? { rp: s.rp } : {}),
+                ...(s.note ? { note: s.note } : {}),
                 ...(image ? { image } : {}),
-                link: cosmeticsPage(s.champion)
+                chromas: set ? chromasOf(set) : []
             };
         });
-        const chromas: ChromaSet[] = cosmetics.chromas.slice(0, MOST_SKINS).map(s => {
-            const image = pictureOf(s);
-            const list: Chroma[] = s.chromas.map(name => ({ name, color: chromaColor(name) }));
-            return {
-                name: `${s.skin} ${s.champion}`,
-                ...(image ? { image } : {}),
-                link: cosmeticsPage(s.champion),
-                chromas: list
-            };
-        });
+        const chromas: ChromaSet[] = cosmetics.chromas
+            .filter(c => !cosmetics.skins.some(s => isSame(c, s)))
+            .slice(0, MOST_SKINS)
+            .map(s => {
+                const image = pictureOf(s);
+                return {
+                    name: `${s.skin} ${s.champion}`,
+                    ...(image ? { image } : {}),
+                    chromas: chromasOf(s)
+                };
+            });
         const collections: Collection[] = [...cosmetics.collections].map(([name, items]) => ({ label: name, items }));
 
         const rows = [...page.querySelectorAll('.infobox-data-row')];

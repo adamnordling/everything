@@ -1,6 +1,6 @@
 import { el } from '../../core/dom';
 import { attachDetail } from './popover';
-import type { Change, ChromaSet, Collection, Group, Note, Notes, Skin, Verdict } from './types';
+import type { Change, Chroma, ChromaSet, Collection, Group, Note, Notes, Skin, Verdict } from './types';
 
 type Jump = (anchor: string) => void;
 
@@ -84,10 +84,43 @@ function groupBox(group: Group): HTMLElement {
     return box;
 }
 
-/** A picture with a name under it. */
-function card(name: string, link: string, image: string | undefined, price: string | undefined): HTMLElement {
+/** Riot's RP coin, as the wiki shows it beside prices. */
+const RP_ICON = 'https://wiki.leagueoflegends.com/en-us/images/RP_icon.svg';
+
+/** A YouTube search, for watching a skin or its chromas. */
+const youtube = (query: string): string => `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+
+function outside(link: HTMLAnchorElement, href: string, label: string): void {
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', label);
+}
+
+/** "Chromas:" and a colour dot for each one. All of it is one link to a search for the chromas. */
+function dots(name: string, chromas: Chroma[]): HTMLElement {
+    const row = el('a', 'pn-dots');
+    outside(row, youtube(`${name} chromas`), `Search YouTube for ${name} chromas`);
+    row.append(el('span', 'pn-dots-label', 'Chromas:'));
+    for (const chroma of chromas) {
+        const dot = el('span', 'pn-dot');
+        dot.style.background = chroma.color;
+        row.append(dot);
+    }
+    return row;
+}
+
+/** A picture that opens a YouTube search, then the name with any chroma dots at the right and the price under it. */
+function card(
+    name: string,
+    image: string | undefined,
+    chromas: Chroma[],
+    search: string,
+    price?: { rp?: string; note?: string }
+): HTMLElement {
     const item = el('li', 'pn-card');
-    const frame = el('div', 'pn-card-image');
+    const frame = el('a', 'pn-card-image');
+    outside(frame, youtube(`${name} ${search}`), `Search YouTube for ${name} ${search}`);
     if (image) {
         const shot = el('img');
         shot.alt = '';
@@ -99,57 +132,25 @@ function card(name: string, link: string, image: string | undefined, price: stri
         shot.src = image;
         frame.append(shot);
     }
-    const caption = el('a', 'pn-card-name', name);
-    caption.href = link;
-    caption.target = '_blank';
-    caption.rel = 'noopener noreferrer';
-    item.append(frame, caption);
-    if (price) item.append(el('span', 'pn-card-price', price));
-    return item;
-}
-
-/** Swatches on the picture: pointing at one tints the skin in that colour, clicking keeps it. */
-function addSwatches(item: HTMLElement, set: ChromaSet): void {
-    const frame = item.querySelector('.pn-card-image');
-    if (!frame || !set.chromas.length) return;
-    const tint = el('span', 'pn-tint');
-    const row = el('div', 'pn-swatches');
-    let pinned: HTMLButtonElement | undefined;
-    const show = (color: string | undefined): void => {
-        if (color) tint.style.setProperty('--tint', color);
-        tint.classList.toggle('is-on', Boolean(color));
-    };
-    const colorOf = (b: HTMLButtonElement | undefined): string | undefined => b?.dataset['color'];
-    for (const chroma of set.chromas) {
-        const swatch = el('button', 'pn-swatch');
-        swatch.type = 'button';
-        swatch.style.background = chroma.color;
-        swatch.dataset['color'] = chroma.color;
-        swatch.title = chroma.name;
-        swatch.setAttribute('aria-label', `Show the ${chroma.name} chroma`);
-        swatch.setAttribute('aria-pressed', 'false');
-        for (const on of ['mouseenter', 'focus']) {
-            swatch.addEventListener(on, () => {
-                show(chroma.color);
-            });
-        }
-        for (const off of ['mouseleave', 'blur']) {
-            swatch.addEventListener(off, () => {
-                show(colorOf(pinned));
-            });
-        }
-        swatch.addEventListener('click', () => {
-            pinned = pinned === swatch ? undefined : swatch;
-            row.querySelectorAll('.pn-swatch').forEach(s => {
-                s.setAttribute('aria-pressed', String(s === pinned));
-            });
-            show(colorOf(pinned));
-        });
-        row.append(swatch);
+    frame.append(el('span', 'pn-play', `▶ Watch ${search}`));
+    const row = el('div', 'pn-card-row');
+    let under: HTMLElement | undefined;
+    row.append(el('span', 'pn-card-name', name));
+    if (chromas.length) row.append(dots(name, chromas));
+    if (price?.rp) {
+        const rp = el('span', 'pn-card-price');
+        const coin = el('img', 'pn-rp');
+        coin.src = RP_ICON;
+        coin.alt = 'RP';
+        coin.referrerPolicy = 'no-referrer';
+        rp.append(coin, price.rp);
+        under = rp;
+    } else if (price?.note) {
+        under = el('span', 'pn-card-price', price.note);
     }
-    frame.append(tint, row);
-    const count = set.chromas.length;
-    item.append(el('span', 'pn-card-price', `${String(count)} chroma${count === 1 ? '' : 's'}`));
+    item.append(frame, row);
+    if (under) item.append(under);
+    return item;
 }
 
 const heading = (text: string): HTMLElement => el('h4', 'pn-group-title', text);
@@ -157,44 +158,35 @@ const heading = (text: string): HTMLElement => el('h4', 'pn-group-title', text);
 function skinSection(skins: Skin[]): HTMLElement {
     const box = el('section', 'pn-group');
     const list = el('ul', 'pn-cards');
-    list.append(...skins.map(s => card(s.name, s.link, s.image, s.price)));
+    list.append(...skins.map(s => card(s.name, s.image, s.chromas, 'skin spotlights', s)));
     box.append(heading(`Skins · ${String(skins.length)}`), list);
     return box;
 }
 
+/** Only new chromas for skins that came out earlier; the chromas of new skins are on their own cards. */
 function chromaSection(sets: ChromaSet[]): HTMLElement {
     const box = el('section', 'pn-group');
     const list = el('ul', 'pn-cards');
-    for (const set of sets) {
-        const item = card(set.name, set.link, set.image, undefined);
-        addSwatches(item, set);
-        list.append(item);
-    }
-    box.append(
-        heading(`Chromas · ${String(sets.length)}`),
-        el('p', 'pn-fineprint', 'Point at a colour to try it on the skin. Colours are close, not exact.'),
-        list
-    );
+    list.append(...sets.map(s => card(s.name, s.image, s.chromas, 'chromas')));
+    box.append(heading(`New chromas · ${String(sets.length)}`), list);
     return box;
 }
 
-/** Emotes, icons and the like: every one, as tiny pictures with the name on hover. */
+/** Emotes, icons and the like: every one, six to a row, with its name. */
 function collectionSection({ label, items }: Collection): HTMLElement {
     const box = el('section', 'pn-group');
     const list = el('ul', 'pn-mini');
     for (const { name, image } of items) {
-        const item = el('li', image ? 'pn-mini-item' : 'pn-mini-item is-text');
-        item.title = name;
+        const item = el('li', 'pn-mini-item');
         if (image) {
             const shot = el('img');
-            shot.alt = name;
+            shot.alt = '';
             shot.loading = 'lazy';
             shot.referrerPolicy = 'no-referrer';
             shot.src = image;
             item.append(shot);
-        } else {
-            item.textContent = name;
         }
+        item.append(el('span', 'pn-mini-name', name));
         list.append(item);
     }
     box.append(heading(`${label} · ${String(items.length)}`), list);
@@ -223,6 +215,9 @@ export function glance(notes: Notes, jump: Jump): HTMLElement | undefined {
     const box = el('section', 'pn-summary');
     box.append(el('h3', 'pn-summary-title', 'Summary'));
     if (jumps.length) box.append(jumpBar(jumps, jump));
+    if (skins.some(s => s.chromas.length) || chromas.length) {
+        box.append(el('p', 'pn-fineprint', 'Pictures and chromas open a YouTube search.'));
+    }
     if (groups.length) {
         box.append(
             el(

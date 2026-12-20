@@ -36,11 +36,14 @@ export interface Group {
 
 export interface Skin {
     name: string;
-    /** What it costs, or how it is earned. */
-    price?: string;
+    /** The price in RP. */
+    rp?: string;
+    /** How else it is earned, such as "Battle Pass". */
+    note?: string;
     /** A picture of how it looks. */
     image?: string;
-    link: string;
+    /** The chromas that came out with it. */
+    chromas: Chroma[];
 }
 
 export interface Chroma {
@@ -49,11 +52,10 @@ export interface Chroma {
     color: string;
 }
 
-/** The chromas that came with one skin. */
+/** New chromas for a skin that came out earlier. */
 export interface ChromaSet {
     name: string;
     image?: string;
-    link: string;
     chromas: Chroma[];
 }
 

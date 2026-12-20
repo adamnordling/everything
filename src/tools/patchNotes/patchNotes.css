@@ -541,10 +541,13 @@
 
     .pn-card-image {
         position: relative;
+        display: block;
         aspect-ratio: 1215 / 717;
         overflow: hidden;
         border-radius: 8px;
         background: var(--bg-elevated);
+        color: #fff;
+        text-decoration: none;
     }
 
     .pn-card-image img {
@@ -552,46 +555,156 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+        transition: transform 0.3s ease;
     }
 
-    /* A colour laid over the picture, to show a chroma that the picture itself does not have */
-    .pn-tint {
+    /* Pointing at a picture zooms it slightly and offers the search */
+    .pn-card-image:hover img,
+    .pn-card-image:focus-visible img {
+        transform: scale(1.06);
+    }
+
+    .pn-play {
         position: absolute;
         inset: 0;
-        background: var(--tint, transparent);
-        mix-blend-mode: color;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 10px;
+        background: linear-gradient(to top, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.1) 60%);
+        font-size: max(0.8rem, var(--fs-min, 0px));
+        font-weight: 700;
+        text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
         opacity: 0;
-        transition: opacity 0.15s;
-        pointer-events: none;
+        transition: opacity 0.2s;
     }
 
-    .pn-tint.is-on {
-        opacity: 0.85;
+    .pn-card-image:hover .pn-play,
+    .pn-card-image:focus-visible .pn-play {
+        opacity: 1;
     }
 
-    .pn-swatches {
-        position: absolute;
-        inset: auto 0 0;
+    /* The name on the left and its chroma dots on the right; the price goes under the name */
+    .pn-card-row {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+    }
+
+    .pn-dots {
+        position: relative;
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
         gap: 5px;
-        padding: 18px 8px 7px;
-        background: linear-gradient(to top, rgb(0 0 0 / 0.65), transparent);
+        margin-left: auto;
+        padding: 3px 8px;
+        border-radius: 999px;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition:
+            background-color 0.15s,
+            color 0.15s;
     }
 
-    .pn-swatch {
-        width: 16px;
-        height: 16px;
-        padding: 0;
-        border: 2px solid rgb(255 255 255 / 0.85);
+    .pn-dots:hover,
+    .pn-dots:focus-visible {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .pn-dots-label {
+        margin-right: 3px;
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        font-weight: 600;
+    }
+
+    .pn-dot {
+        position: relative;
+        width: 13px;
+        height: 13px;
+        border: 2px solid rgb(255 255 255 / 0.8);
         border-radius: 50%;
-        cursor: pointer;
+        box-sizing: content-box;
     }
 
-    .pn-swatch:hover,
-    .pn-swatch[aria-pressed='true'] {
-        transform: scale(1.25);
-        border-color: #fff;
+    /* One bubble for the whole group, above it */
+    .pn-dots::after {
+        content: '▶ Watch all chromas';
+        position: absolute;
+        bottom: calc(100% + 6px);
+        right: 0;
+        z-index: 5;
+        padding: 4px 10px;
+        border: 1px solid var(--border-bold);
+        border-radius: 6px;
+        background: var(--bg-glass-strong);
+        color: var(--text-primary);
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        font-weight: 600;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(3px);
+        transition:
+            opacity 0.12s,
+            transform 0.12s;
+    }
+
+    .pn-dots:hover::after,
+    .pn-dots:focus-visible::after {
+        opacity: 1;
+        transform: none;
+    }
+
+    .pn-dots-label {
+        margin-right: 3px;
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        font-weight: 600;
+    }
+
+    .pn-dot {
+        position: relative;
+        width: 13px;
+        height: 13px;
+        border: 2px solid rgb(255 255 255 / 0.8);
+        border-radius: 50%;
+        box-sizing: content-box;
+    }
+
+    /* The chroma's name, above its dot */
+    .pn-dot::after {
+        content: attr(data-name);
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 50%;
+        z-index: 5;
+        padding: 3px 9px;
+        border: 1px solid var(--border-bold);
+        border-radius: 6px;
+        background: var(--bg-glass-strong);
+        color: var(--text-primary);
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        font-weight: 600;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(-50%) translateY(3px);
+        transition:
+            opacity 0.12s,
+            transform 0.12s;
+    }
+
+    .pn-dot:hover::after,
+    .pn-dot:focus-visible::after {
+        opacity: 1;
+        transform: translateX(-50%);
+    }
+
+    .pn-dot:hover {
+        transform: scale(1.2);
     }
 
     .pn-card-name {
@@ -599,43 +712,57 @@
         font-weight: 700;
         line-height: 1.25;
         color: var(--text-primary);
-        text-decoration: none;
-    }
-
-    .pn-card-name:hover {
-        text-decoration: underline;
     }
 
     .pn-card-price {
-        font-size: max(0.78rem, var(--fs-min, 0px));
-        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: max(0.82rem, var(--fs-min, 0px));
+        font-weight: 600;
+        color: var(--text-secondary);
     }
 
-    /* Emotes and icons: every one, very small */
+    .pn-rp {
+        width: 15px;
+        height: 15px;
+    }
+
+    /* Emotes and icons: every one, eight to a row */
     .pn-mini {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 10px 8px;
         margin: 0;
         padding: 0;
         list-style: none;
     }
 
-    .pn-mini-item img {
-        display: block;
-        width: 30px;
-        height: 30px;
-        border-radius: 5px;
-        background: var(--bg-elevated);
-        object-fit: cover;
+    .pn-mini-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
     }
 
-    .pn-mini-item.is-text {
-        padding: 2px 8px;
-        border: 1px solid var(--line-layout);
-        border-radius: 5px;
+    .pn-mini-item img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 8px;
+        background: var(--bg-elevated);
+        object-fit: contain;
+    }
+
+    .pn-mini-name {
+        max-width: 100%;
+        overflow: hidden;
         font-size: max(0.76rem, var(--fs-min, 0px));
-        color: var(--text-secondary);
+        color: var(--text-muted);
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .pn-fineprint {
@@ -795,6 +922,10 @@
 
         .pn-cards {
             grid-template-columns: minmax(0, 1fr);
+        }
+
+        .pn-mini {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
         }
 
         .pn-summary-list,
