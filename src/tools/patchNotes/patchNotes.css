@@ -1,0 +1,596 @@
+@layer tools {
+    .pn-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .pn [hidden] {
+        display: none;
+    }
+
+    .pn-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+    }
+
+    .pn-note {
+        margin: 0;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+    }
+
+    .pn-note a {
+        color: var(--accent-brand);
+    }
+
+    /* The notes on the left, the versions on the right */
+    .pn-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 104px;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .pn-main {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+    }
+
+    .pn-versions {
+        position: sticky;
+        top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-left: 12px;
+        border-left: 1px solid var(--line-layout);
+    }
+
+    /* A small window that scrolls on its own and fits on the screen; its edges fade where more is hidden */
+    .pn-versions-list {
+        --fade: 28px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        max-height: min(60vh, 420px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+
+    .pn-versions-list.is-more {
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
+    }
+
+    .pn-versions-list.is-past {
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade));
+        mask-image: linear-gradient(to bottom, transparent, #000 var(--fade));
+    }
+
+    .pn-versions-list.is-more.is-past {
+        -webkit-mask-image: linear-gradient(
+            to bottom,
+            transparent,
+            #000 var(--fade),
+            #000 calc(100% - var(--fade)),
+            transparent
+        );
+        mask-image: linear-gradient(
+            to bottom,
+            transparent,
+            #000 var(--fade),
+            #000 calc(100% - var(--fade)),
+            transparent
+        );
+    }
+
+    .pn-versions-title {
+        margin: 0 0 6px;
+        font-size: max(0.72rem, var(--fs-min, 0px));
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+    }
+
+    .pn-version {
+        flex: none;
+        padding: 4px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: var(--font-sans);
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .pn-version:hover {
+        background: var(--bg-hover);
+    }
+
+    .pn-version.active {
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+    }
+
+    /* The picture above the notes */
+    .pn-hero {
+        --hue: 210;
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        min-height: 190px;
+        overflow: hidden;
+        border-radius: var(--card-radius);
+        background:
+            radial-gradient(120% 140% at 0% 0%, hsl(var(--hue) 70% 38% / 0.9), transparent 60%),
+            radial-gradient(100% 120% at 100% 100%, hsl(calc(var(--hue) + 40) 60% 30% / 0.9), transparent 55%),
+            hsl(var(--hue) 35% 14%);
+    }
+
+    .pn-hero-image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Keeps the words readable on top of any picture */
+    .pn-hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.1) 75%);
+    }
+
+    .pn-hero-text {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 18px 20px;
+        color: #fff;
+    }
+
+    .pn-hero-product {
+        font-size: max(0.72rem, var(--fs-min, 0px));
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.85;
+    }
+
+    .pn-title {
+        margin: 0;
+        font-size: clamp(1.6rem, 4vw, 2.4rem);
+        line-height: 1.1;
+    }
+
+    .pn-date {
+        margin: 0;
+        font-size: 0.85rem;
+        opacity: 0.85;
+    }
+
+    .pn-headlines {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 6px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pn-headlines li {
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.16);
+        font-size: 0.76rem;
+        font-weight: 600;
+    }
+
+    /* A few lines on what changed, before the full notes */
+    .pn-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 14px 16px;
+        border: 1px solid var(--line-layout);
+        border-radius: var(--card-radius);
+        background: var(--bg-subtle);
+    }
+
+    .pn-summary-title {
+        margin: 0;
+        font-size: 0.95rem;
+        color: var(--text-primary);
+    }
+
+    .pn-summary-list {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 6px 16px;
+        margin: 0;
+        font-size: 0.86rem;
+        line-height: 1.5;
+    }
+
+    .pn-summary-list dt {
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .pn-summary-list dd {
+        margin: 0;
+        color: var(--text-secondary);
+    }
+
+    .pn-jumps {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .pn-jumps-label {
+        margin-right: 4px;
+        font-size: max(0.72rem, var(--fs-min, 0px));
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+    }
+
+    .pn-jump {
+        padding: 3px 10px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .pn-jump:hover {
+        border-color: var(--border-bold);
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    /* Champions, items or runes under one heading */
+    .pn-group,
+    .pn-skins {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line-layout);
+    }
+
+    .pn-group-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 12px;
+    }
+
+    .pn-group-title {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    button.pn-group-title {
+        cursor: pointer;
+    }
+
+    button.pn-group-title:hover {
+        text-decoration: underline;
+    }
+
+    .pn-group-count {
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    .pn-lane {
+        --tone: var(--text-muted);
+        display: grid;
+        grid-template-columns: 104px minmax(0, 1fr);
+        gap: 4px 12px;
+        align-items: start;
+    }
+
+    .pn-lane.is-buff {
+        --tone: var(--accent-mint);
+    }
+
+    .pn-lane.is-nerf {
+        --tone: var(--accent-red);
+    }
+
+    .pn-lane.is-mixed {
+        --tone: var(--accent-amber);
+    }
+
+    .pn-lane.is-adjust {
+        --tone: var(--accent-sky);
+    }
+
+    .pn-lane-label {
+        padding-top: 3px;
+        color: var(--tone);
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        font-weight: 700;
+    }
+
+    .pn-lane.is-buff .pn-lane-label::before {
+        content: '▲ ';
+    }
+
+    .pn-lane.is-nerf .pn-lane-label::before {
+        content: '▼ ';
+    }
+
+    .pn-lane.is-mixed .pn-lane-label::before {
+        content: '◆ ';
+    }
+
+    .pn-entries {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 6px;
+    }
+
+    .pn-entry {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 9px 2px 4px;
+        border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+        border-radius: 6px;
+        background: color-mix(in srgb, var(--tone) 10%, transparent);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: max(0.8rem, var(--fs-min, 0px));
+        cursor: pointer;
+    }
+
+    .pn-entry:hover {
+        background: color-mix(in srgb, var(--tone) 24%, transparent);
+    }
+
+    .pn-entry .pn-icon {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        vertical-align: baseline;
+    }
+
+    /* Skins: small cards, so that they show how each one looks without taking over */
+    .pn-skin-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pn-skin {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        width: 112px;
+        color: var(--text-secondary);
+        text-decoration: none;
+    }
+
+    .pn-skin-image {
+        width: 112px;
+        height: 66px;
+        border-radius: 6px;
+        background: var(--bg-elevated);
+        object-fit: cover;
+    }
+
+    .pn-skin:hover .pn-skin-image {
+        outline: 2px solid var(--border-bold);
+    }
+
+    .pn-skin-name {
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        font-weight: 600;
+        line-height: 1.25;
+        color: var(--text-primary);
+    }
+
+    .pn-skin-rp {
+        font-size: max(0.76rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    .pn-fineprint {
+        margin: 0;
+        font-size: max(0.76rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    /* The part a jump lands on */
+    .pn-text [id] {
+        scroll-margin-top: 16px;
+    }
+
+    .pn-text .is-flash {
+        animation: pn-flash 1.6s ease-out;
+    }
+
+    @keyframes pn-flash {
+        from {
+            background: rgb(251 191 36 / 0.35);
+        }
+
+        to {
+            background: transparent;
+        }
+    }
+
+    /* The notes themselves */
+    .pn-text {
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+        overflow-wrap: anywhere;
+    }
+
+    .pn-text h2,
+    .pn-text h3,
+    .pn-text h4 {
+        margin: 1.6em 0 0.5em;
+        color: var(--text-primary);
+        line-height: 1.25;
+    }
+
+    .pn-text h2 {
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--line-layout);
+        font-size: 1.25rem;
+    }
+
+    .pn-text h3 {
+        font-size: 1.05rem;
+    }
+
+    .pn-text h4 {
+        font-size: 0.95rem;
+    }
+
+    .pn-text > :first-child {
+        margin-top: 0;
+    }
+
+    .pn-text p,
+    .pn-text ul,
+    .pn-text ol,
+    .pn-text dl,
+    .pn-text table,
+    .pn-text pre {
+        margin: 0 0 0.9em;
+    }
+
+    .pn-text ul,
+    .pn-text ol {
+        padding-left: 1.4em;
+    }
+
+    /* A champion or item name, with the changes listed under it */
+    .pn-text dt {
+        margin-top: 1.2em;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .pn-text a {
+        color: var(--accent-brand);
+    }
+
+    .pn-text code {
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--bg-elevated);
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+    }
+
+    .pn-text pre {
+        padding: 12px 14px;
+        border-radius: 6px;
+        background: var(--bg-field);
+        overflow-x: auto;
+    }
+
+    .pn-text pre code {
+        padding: 0;
+        background: none;
+    }
+
+    .pn-text table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        border-collapse: collapse;
+    }
+
+    .pn-text th,
+    .pn-text td {
+        padding: 4px 10px;
+        border: 1px solid var(--line-layout);
+    }
+
+    .pn-icon {
+        width: 20px;
+        height: 20px;
+        margin-right: 6px;
+        border-radius: 4px;
+        vertical-align: -5px;
+    }
+
+    /* Narrow screens: the versions become one line above the notes that swipes sideways */
+    @media (max-width: 760px) {
+        .pn-layout {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+        }
+
+        .pn-versions {
+            position: static;
+            order: -1;
+            padding: 0 0 6px;
+            border-left: 0;
+            border-bottom: 1px solid var(--line-layout);
+        }
+
+        .pn-versions-list {
+            flex-direction: row;
+            max-height: none;
+            overflow: auto hidden;
+            -webkit-mask-image: none;
+            mask-image: none;
+        }
+
+        .pn-versions-list.is-more,
+        .pn-versions-list.is-past,
+        .pn-versions-list.is-more.is-past {
+            -webkit-mask-image: none;
+            mask-image: none;
+        }
+
+        .pn-summary-list,
+        .pn-lane {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 2px;
+        }
+
+        .pn-summary-list dd {
+            margin-bottom: 8px;
+        }
+    }
+}

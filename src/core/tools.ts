@@ -352,6 +352,17 @@ export const TOOLS = [
         icon: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22"></path><path d="M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>'
     },
     {
+        id: 'patch-notes',
+        name: 'Patch Notes',
+        group: 'Developer',
+        keywords: 'patch notes changelog release notes versions update league of legends lol typescript what changed',
+        summary:
+            'The full notes for each version of games and programming tools, with every version in a list beside them and a banner that sums up what changed. Starts with League of Legends and TypeScript.',
+        feature: 'patch notes and release notes for League of Legends and TypeScript, by version',
+        style: 'round',
+        icon: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><polyline points="14 3 14 8 19 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="15" y2="17"></line>'
+    },
+    {
         id: 'workout-planner',
         name: 'Workout Planner',
         group: 'Everyday tools',
