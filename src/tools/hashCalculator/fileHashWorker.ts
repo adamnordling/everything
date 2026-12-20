@@ -51,11 +51,15 @@ workerScope.addEventListener('message', (event: MessageEvent<FileHashWorkerReque
 
             const total = file.size;
             let offset = 0;
+            const read = (start: number): Promise<ArrayBuffer> =>
+                file.slice(start, Math.min(total, start + CHUNK_SIZE)).arrayBuffer();
+            let pending = total > 0 ? read(0) : null;
 
-            while (offset < total) {
-                const slice = file.slice(offset, Math.min(total, offset + CHUNK_SIZE));
-                const chunkBuf = await slice.arrayBuffer();
-                const chunk = new Uint8Array(chunkBuf);
+            while (pending) {
+                const chunk = new Uint8Array(await pending);
+                // The next read runs while this chunk is hashed
+                const next = offset + chunk.length;
+                pending = next < total ? read(next) : null;
 
                 crc.update(chunk);
                 md5.update(chunk);

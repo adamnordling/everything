@@ -179,10 +179,12 @@ export function initHashCalculator(stage: HTMLElement): void {
         }
     }
 
-    // Every line is hashed again, so a long list waits for a pause in the typing
-    const computeBatchSoon = debounce(() => void computeTextHashes(), 150);
-    textInput?.addEventListener('input', () => {
-        if (batchCheck?.checked) computeBatchSoon();
+    // Everything is hashed again, so a long list or a large text waits for a pause in the typing
+    const LARGE_TEXT_CHARS = 256 * 1024;
+    const computeSoon = debounce(() => void computeTextHashes(), 150);
+    textInput?.addEventListener('input', event => {
+        const typed = event.currentTarget as HTMLTextAreaElement;
+        if (batchCheck?.checked || typed.value.length > LARGE_TEXT_CHARS) computeSoon();
         else void computeTextHashes();
     });
     textInEnc?.addEventListener('change', () => void computeTextHashes());

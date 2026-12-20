@@ -5,6 +5,8 @@ export interface WorkerEncodeRequest {
     jobId: string;
     action: 'encode' | 'decode-jxl';
     rgbaBuffer?: ArrayBuffer;
+    /** Sent instead of rgbaBuffer, so that reading the pixels does not hold up the page. */
+    bitmap?: ImageBitmap;
     sourceWidth?: number;
     sourceHeight?: number;
     rawFileBuffer?: ArrayBuffer;
@@ -88,6 +90,18 @@ async function encodePngWithOptions(imageData: ImageData, settings: MediaConvers
     });
 }
 
+function bitmapToImageData(bitmap: ImageBitmap): ImageData {
+    try {
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas 2D context unavailable');
+        ctx.drawImage(bitmap, 0, 0);
+        return ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+    } finally {
+        bitmap.close();
+    }
+}
+
 const workerScope = self as unknown as DedicatedWorkerGlobalScope;
 
 workerScope.addEventListener('message', (event: MessageEvent<WorkerEncodeRequest>) => {
@@ -109,13 +123,17 @@ workerScope.addEventListener('message', (event: MessageEvent<WorkerEncodeRequest
                 return;
             }
 
-            if (!req.rgbaBuffer || !req.sourceWidth || !req.sourceHeight || !req.settings) {
+            let workingData: ImageData;
+            if (req.bitmap && req.settings) {
+                workingData = bitmapToImageData(req.bitmap);
+            } else if (req.rgbaBuffer && req.sourceWidth && req.sourceHeight && req.settings) {
+                workingData = new ImageData(new Uint8ClampedArray(req.rgbaBuffer), req.sourceWidth, req.sourceHeight);
+            } else {
+                req.bitmap?.close();
                 throw new Error('Missing worker image payload');
             }
 
             const settings = req.settings;
-            const rawPixels = new Uint8ClampedArray(req.rgbaBuffer);
-            let workingData = new ImageData(rawPixels, req.sourceWidth, req.sourceHeight);
             // Icons have their own sizes, and a resize left over from another format would distort them
             if (settings.format !== 'ico') workingData = await maybeResize(workingData, settings);
 

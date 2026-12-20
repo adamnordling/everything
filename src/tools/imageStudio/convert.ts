@@ -95,6 +95,9 @@ async function renderSvgToImageData(svgText: string, targetW?: number, targetH?:
     }
 }
 
+/** A JPEG XL file's pixels from when it was added, so its first conversion need not decode it again. */
+const decodedJxl = new WeakMap<BatchItem, ImageData>();
+
 export async function decodeSourceToImageData(item: BatchItem, targetW?: number, targetH?: number): Promise<ImageData> {
     if (item.sourceKind === 'svg') {
         const svgText = await item.file.text();
@@ -102,6 +105,11 @@ export async function decodeSourceToImageData(item: BatchItem, targetW?: number,
     }
 
     if (item.sourceKind === 'jxl') {
+        const kept = decodedJxl.get(item);
+        if (kept) {
+            decodedJxl.delete(item);
+            return kept;
+        }
         const buf = await item.file.arrayBuffer();
         const res = await runWorkerJob({ action: 'decode-jxl', rawFileBuffer: buf }, [buf]);
         if (!res.decodedRgba || !res.width || !res.height) {
@@ -126,6 +134,16 @@ export async function decodeSourceToImageData(item: BatchItem, targetW?: number,
     }
 }
 
+/** Checks the size; a picture that is too large is rejected, and its preview freed. */
+function keepOrRevoke(previewUrl: string, dims: { w: number; h: number }): void {
+    try {
+        validatePixelBounds(dims.w, dims.h);
+    } catch (err) {
+        URL.revokeObjectURL(previewUrl);
+        throw err;
+    }
+}
+
 export async function inspectIncomingFile(file: File): Promise<BatchItem> {
     validateFileBasic(file);
     await validateMagicBytes(file);
@@ -141,20 +159,22 @@ export async function inspectIncomingFile(file: File): Promise<BatchItem> {
         const h = res.height ?? 0;
         validatePixelBounds(w, h);
         let previewUrl = '';
-        if (res.decodedRgba && w > 0 && h > 0) {
+        const pixels =
+            res.decodedRgba && w > 0 && h > 0 ? new ImageData(new Uint8ClampedArray(res.decodedRgba), w, h) : null;
+        if (pixels) {
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             if (ctx) {
-                ctx.putImageData(new ImageData(new Uint8ClampedArray(res.decodedRgba), w, h), 0, 0);
+                ctx.putImageData(pixels, 0, 0);
                 const previewBlob = await new Promise<Blob | null>(resolve => {
                     canvas.toBlob(resolve, 'image/png');
                 });
                 if (previewBlob) previewUrl = URL.createObjectURL(previewBlob);
             }
         }
-        return {
+        const item: BatchItem = {
             id,
             file,
             name: safeName,
@@ -166,6 +186,8 @@ export async function inspectIncomingFile(file: File): Promise<BatchItem> {
             customSettings: null,
             status: 'idle'
         };
+        if (pixels) decodedJxl.set(item, pixels);
+        return item;
     }
 
     if (sourceKind === 'svg') {
@@ -184,7 +206,7 @@ export async function inspectIncomingFile(file: File): Promise<BatchItem> {
             };
             img.src = previewUrl;
         });
-        validatePixelBounds(dims.w, dims.h);
+        keepOrRevoke(previewUrl, dims);
         return {
             id,
             file,
@@ -212,7 +234,7 @@ export async function inspectIncomingFile(file: File): Promise<BatchItem> {
         img.src = previewUrl;
     });
 
-    validatePixelBounds(dims.w, dims.h);
+    keepOrRevoke(previewUrl, dims);
     return {
         id,
         file,
@@ -225,6 +247,40 @@ export async function inspectIncomingFile(file: File): Promise<BatchItem> {
         customSettings: null,
         status: 'idle'
     };
+}
+
+/** The worker reads the pixels itself, so a large photo does not freeze the page. */
+async function encodeBitmapInWorker(file: File, settings: MediaConversionSettings): Promise<WorkerEncodeResponse> {
+    const bitmap = await createImageBitmap(file);
+    try {
+        validatePixelBounds(bitmap.width, bitmap.height);
+    } catch (err) {
+        bitmap.close();
+        throw err;
+    }
+    return await runWorkerJob({ action: 'encode', bitmap, settings }, [bitmap]);
+}
+
+async function encodePixelsInWorker(item: BatchItem, settings: MediaConversionSettings): Promise<WorkerEncodeResponse> {
+    const isSvgVector = item.sourceKind === 'svg';
+    const svgTargetW = isSvgVector && settings.resizeEnabled && settings.width > 0 ? settings.width : undefined;
+    const svgTargetH = isSvgVector && settings.resizeEnabled && settings.height > 0 ? settings.height : undefined;
+    const imgData = await decodeSourceToImageData(item, svgTargetW, svgTargetH);
+
+    const effectiveSettings: MediaConversionSettings = isSvgVector ? { ...settings, resizeEnabled: false } : settings;
+
+    // Handed over rather than copied: the pixels are not used here again
+    const rgbaBuffer = imgData.data.buffer;
+    return await runWorkerJob(
+        {
+            action: 'encode',
+            rgbaBuffer,
+            sourceWidth: imgData.width,
+            sourceHeight: imgData.height,
+            settings: effectiveSettings
+        },
+        [rgbaBuffer]
+    );
 }
 
 export async function convertItem(
@@ -253,25 +309,10 @@ export async function convertItem(
         };
     }
 
-    const isSvgVector = item.sourceKind === 'svg';
-    const svgTargetW = isSvgVector && settings.resizeEnabled && settings.width > 0 ? settings.width : undefined;
-    const svgTargetH = isSvgVector && settings.resizeEnabled && settings.height > 0 ? settings.height : undefined;
-    const imgData = await decodeSourceToImageData(item, svgTargetW, svgTargetH);
-
-    const effectiveSettings: MediaConversionSettings = isSvgVector ? { ...settings, resizeEnabled: false } : settings;
-
-    // Handed over rather than copied: the pixels are not used here again
-    const rgbaBuffer = imgData.data.buffer;
-    const res = await runWorkerJob(
-        {
-            action: 'encode',
-            rgbaBuffer,
-            sourceWidth: imgData.width,
-            sourceHeight: imgData.height,
-            settings: effectiveSettings
-        },
-        [rgbaBuffer]
-    );
+    const res =
+        item.sourceKind === 'raster' && typeof OffscreenCanvas !== 'undefined'
+            ? await encodeBitmapInWorker(item.file, settings)
+            : await encodePixelsInWorker(item, settings);
 
     if (!res.outputBuffer || !res.mimeType) {
         throw new Error('Encoding returned empty buffer');
