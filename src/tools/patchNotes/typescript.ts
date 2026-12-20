@@ -126,7 +126,7 @@ export const typescript: Product = {
                 title,
                 ...dated,
                 headlines: headingsOf(markdown),
-                summary: { jumps, lines: sentencesOf(markdown), groups: [], skins: [] },
+                summary: { jumps, lines: sentencesOf(markdown), groups: [], skins: [], chromas: [], collections: [] },
                 body,
                 link: {
                     label: 'typescriptlang.org',
@@ -140,7 +140,7 @@ export const typescript: Product = {
             title,
             ...dated,
             headlines: [],
-            summary: { jumps: [], lines: [], groups: [], skins: [] },
+            summary: { jumps: [], lines: [], groups: [], skins: [], chromas: [], collections: [] },
             body: markdownFragment(
                 `${stub || 'No release notes have been published for this version yet.'}\n\nThe full write-up for this version is not in the documentation yet. Follow the link below for the announcement.`
             ).body,

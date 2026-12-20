@@ -4,10 +4,10 @@ export interface Version {
     label: string;
 }
 
-/** What a change did to a champion, item or rune; `mixed` has both buffs and nerfs. */
-export type Verdict = 'buff' | 'nerf' | 'mixed' | 'adjust' | 'fix';
+/** What a change did to a champion, item, rune or augment; `mixed` has both buffs and nerfs. */
+export type Verdict = 'buff' | 'nerf' | 'mixed' | 'adjust' | 'fix' | 'added' | 'removed';
 
-/** One champion, item or rune that the patch touched. */
+/** One champion, item, rune or augment that the patch touched. */
 export interface Change {
     name: string;
     /** The id of its entry in the notes, to jump to. */
@@ -23,14 +23,37 @@ export interface Group {
     label: string;
     anchor: string;
     changes: Change[];
+    /** Changes that are not about one named thing, such as "Nexus health reduced to 3000 from 5500". */
+    notes: { text: string; verdict: Verdict }[];
 }
 
 export interface Skin {
     name: string;
-    rp?: string;
-    /** A small picture of how it looks. */
+    /** What it costs, or how it is earned. */
+    price?: string;
+    /** A picture of how it looks. */
     image?: string;
     link: string;
+}
+
+export interface Chroma {
+    name: string;
+    /** A CSS colour, worked out from the name. */
+    color: string;
+}
+
+/** The chromas that came with one skin. */
+export interface ChromaSet {
+    name: string;
+    image?: string;
+    link: string;
+    chromas: Chroma[];
+}
+
+/** Small things added in bulk, such as emotes, summoner icons and ward skins. */
+export interface Collection {
+    label: string;
+    items: { name: string; image?: string }[];
 }
 
 export interface Summary {
@@ -40,6 +63,8 @@ export interface Summary {
     lines: { label: string; text: string }[];
     groups: Group[];
     skins: Skin[];
+    chromas: ChromaSet[];
+    collections: Collection[];
 }
 
 export interface Notes {

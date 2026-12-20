@@ -4,7 +4,7 @@ type LineKind = 'buff' | 'nerf' | 'adjust' | 'fix';
 
 /** Stats where a higher number makes a champion weaker. */
 const COSTLY =
-    /cooldown|mana cost|energy cost|health cost|\bcosts?\b|cast time|wind-?up|delay|recharge|time to |channel time|damage taken|damage received|self-damage|resource decay/i;
+    /cooldown|mana cost|energy cost|health cost|\bcosts?\b|cast time|wind-?up|delay|recharge|time to |channel time|damage taken|damage received|incoming damage|self-damage|resource decay/i;
 const UP = /\b(increased?|raised|improved|extended|higher)\b/i;
 const DOWN = /\b(reduced?|decreased?|lowered|shortened|lower)\b/i;
 
@@ -25,6 +25,12 @@ export function classifyLine(line: string): LineKind {
     if (arrow) {
         const before = numbers(label.replace(/^[^:]*:/, ''));
         const after = numbers(arrow[2] ?? '');
+        if (before.length && after.length) direction = Math.sign(mean(after) - mean(before));
+    } else if (/\bchanged to\b.+\bfrom\b/i.test(line)) {
+        // "Tenacity changed to 0% from +20%"
+        const [to, from] = line.split(/\bfrom\b/i);
+        const after = numbers((to ?? '').replace(/^.*\bchanged to\b/i, ''));
+        const before = numbers(from ?? '');
         if (before.length && after.length) direction = Math.sign(mean(after) - mean(before));
     } else {
         const up = UP.test(line);

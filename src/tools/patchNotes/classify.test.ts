@@ -18,6 +18,12 @@ describe('classifyLine', () => {
         expect(classifyLine('Cooldown: 12 ⇒ 14')).toBe('nerf');
     });
 
+    it('reads "changed to X from Y" by the numbers', () => {
+        expect(classifyLine('Outgoing damage modifier changed to 0% from +5%.')).toBe('nerf');
+        expect(classifyLine('Incoming damage modifier changed to 0% from -5%.')).toBe('nerf');
+        expect(classifyLine('Outgoing damage modifier changed to +15% from +5%.')).toBe('buff');
+    });
+
     it('keeps bug fixes and new effects apart', () => {
         expect(classifyLine('Bug Fix: Fixed a bug where the cooldown was refreshed.')).toBe('fix');
         expect(classifyLine('Undocumented / Bug Fix: Tail has proper physics.')).toBe('fix');

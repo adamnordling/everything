@@ -127,7 +127,7 @@
         position: relative;
         display: flex;
         align-items: flex-end;
-        min-height: 190px;
+        min-height: 230px;
         overflow: hidden;
         border-radius: var(--card-radius);
         background:
@@ -144,22 +144,28 @@
         object-fit: cover;
     }
 
-    /* Keeps the words readable on top of any picture */
-    .pn-hero::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.1) 75%);
-    }
-
     .pn-hero-text {
         position: relative;
         z-index: 1;
         display: flex;
         flex-direction: column;
         gap: 6px;
-        padding: 18px 20px;
+        width: 100%;
+        padding: 46px 20px 18px;
         color: #fff;
+        text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+    }
+
+    /* The picture stays clear at the top and blurs into the words at the bottom, so that they can be read */
+    .pn-hero-text::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.38) 55%, transparent);
+        backdrop-filter: blur(9px);
+        -webkit-mask-image: linear-gradient(to top, #000 50%, transparent);
+        mask-image: linear-gradient(to top, #000 50%, transparent);
     }
 
     .pn-hero-product {
@@ -319,20 +325,42 @@
         align-items: start;
     }
 
-    .pn-lane.is-buff {
+    :is(.pn-lane, .pn-note-line).is-buff {
         --tone: var(--accent-mint);
     }
 
-    .pn-lane.is-nerf {
+    :is(.pn-lane, .pn-note-line).is-nerf {
         --tone: var(--accent-red);
     }
 
-    .pn-lane.is-mixed {
+    :is(.pn-lane, .pn-note-line).is-mixed {
         --tone: var(--accent-amber);
     }
 
-    .pn-lane.is-adjust {
+    :is(.pn-lane, .pn-note-line).is-adjust {
         --tone: var(--accent-sky);
+    }
+
+    :is(.pn-lane, .pn-note-line).is-added {
+        --tone: var(--accent-violet);
+    }
+
+    .pn-notes {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pn-note-line {
+        --tone: var(--text-muted);
+        padding-left: 10px;
+        border-left: 3px solid var(--tone);
+        font-size: max(0.84rem, var(--fs-min, 0px));
+        line-height: 1.45;
+        color: var(--text-secondary);
     }
 
     .pn-lane-label {
@@ -385,47 +413,120 @@
         vertical-align: baseline;
     }
 
-    /* Skins: small cards, so that they show how each one looks without taking over */
-    .pn-skin-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
+    /* Skins and chromas: two to a row, big enough to see how they look */
+    .pn-cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 12px;
         margin: 0;
         padding: 0;
         list-style: none;
     }
 
-    .pn-skin {
+    .pn-card {
         display: flex;
         flex-direction: column;
         gap: 3px;
-        width: 112px;
-        color: var(--text-secondary);
+        min-width: 0;
+    }
+
+    .pn-card-image {
+        position: relative;
+        aspect-ratio: 1215 / 717;
+        overflow: hidden;
+        border-radius: 8px;
+        background: var(--bg-elevated);
+    }
+
+    .pn-card-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* A colour laid over the picture, to show a chroma that the picture itself does not have */
+    .pn-tint {
+        position: absolute;
+        inset: 0;
+        background: var(--tint, transparent);
+        mix-blend-mode: color;
+        opacity: 0;
+        transition: opacity 0.15s;
+        pointer-events: none;
+    }
+
+    .pn-tint.is-on {
+        opacity: 0.85;
+    }
+
+    .pn-swatches {
+        position: absolute;
+        inset: auto 0 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding: 18px 8px 7px;
+        background: linear-gradient(to top, rgb(0 0 0 / 0.65), transparent);
+    }
+
+    .pn-swatch {
+        width: 16px;
+        height: 16px;
+        padding: 0;
+        border: 2px solid rgb(255 255 255 / 0.85);
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+    .pn-swatch:hover,
+    .pn-swatch[aria-pressed='true'] {
+        transform: scale(1.25);
+        border-color: #fff;
+    }
+
+    .pn-card-name {
+        font-size: max(0.84rem, var(--fs-min, 0px));
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--text-primary);
         text-decoration: none;
     }
 
-    .pn-skin-image {
-        width: 112px;
-        height: 66px;
-        border-radius: 6px;
+    .pn-card-name:hover {
+        text-decoration: underline;
+    }
+
+    .pn-card-price {
+        font-size: max(0.78rem, var(--fs-min, 0px));
+        color: var(--text-muted);
+    }
+
+    /* Emotes and icons: every one, very small */
+    .pn-mini {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pn-mini-item img {
+        display: block;
+        width: 30px;
+        height: 30px;
+        border-radius: 5px;
         background: var(--bg-elevated);
         object-fit: cover;
     }
 
-    .pn-skin:hover .pn-skin-image {
-        outline: 2px solid var(--border-bold);
-    }
-
-    .pn-skin-name {
-        font-size: max(0.78rem, var(--fs-min, 0px));
-        font-weight: 600;
-        line-height: 1.25;
-        color: var(--text-primary);
-    }
-
-    .pn-skin-rp {
+    .pn-mini-item.is-text {
+        padding: 2px 8px;
+        border: 1px solid var(--line-layout);
+        border-radius: 5px;
         font-size: max(0.76rem, var(--fs-min, 0px));
-        color: var(--text-muted);
+        color: var(--text-secondary);
     }
 
     .pn-fineprint {
@@ -581,6 +682,10 @@
         .pn-versions-list.is-more.is-past {
             -webkit-mask-image: none;
             mask-image: none;
+        }
+
+        .pn-cards {
+            grid-template-columns: minmax(0, 1fr);
         }
 
         .pn-summary-list,
