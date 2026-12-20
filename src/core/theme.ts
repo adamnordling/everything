@@ -14,7 +14,7 @@ export function initTheme(): void {
         button?.setAttribute('title', next);
         // One tag per system setting; a choice made here overrules both
         document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
-            meta.setAttribute('content', light ? '#bebebb' : '#181818');
+            meta.setAttribute('content', light ? '#dfe1e6' : '#181818');
         });
     };
 

@@ -3,9 +3,10 @@
  */
 import { createPrng } from './prng';
 
-/** The grey behind the grain in each theme, and how far a grain pixel strays from it, all 0 to 255. */
-const DARK = 24;
-const LIGHT = 190;
+/** The colour behind the grain in each theme as red, green and blue, and how far a grain pixel strays, all 0 to 255. */
+const DARK = [24, 24, 24] as const;
+// #dfe1e6: a cool light grey, so each channel needs its own value
+const LIGHT = [223, 225, 230] as const;
 const GRAIN = 9;
 
 /** The grain is mixed into the tile itself: an overlay blend leaves black without any. */
@@ -23,10 +24,11 @@ function buildGrainTile(): HTMLCanvasElement {
     const base = document.documentElement.dataset['theme'] === 'light' ? LIGHT : DARK;
 
     for (let i = 0; i < data.length; i += 4) {
-        const v = Math.round(base + (rand() - 0.5) * 2 * GRAIN);
-        data[i] = v;
-        data[i + 1] = v;
-        data[i + 2] = v;
+        // One shift for all three channels, so the grain stays grey instead of speckled with colour
+        const shift = Math.round((rand() - 0.5) * 2 * GRAIN);
+        data[i] = base[0] + shift;
+        data[i + 1] = base[1] + shift;
+        data[i + 2] = base[2] + shift;
         data[i + 3] = 255;
     }
 

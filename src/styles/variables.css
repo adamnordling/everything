@@ -83,9 +83,9 @@
     :root[data-theme='light'] {
         color-scheme: light;
         --ink: 20 24 32;
-        --shade: 208 208 204;
+        --shade: 240 241 244;
 
-        --bg-canvas: #bebebb;
+        --bg-canvas: #dfe1e6;
         --op-inner-glass: 0.045;
 
         --text-primary: #15181e;

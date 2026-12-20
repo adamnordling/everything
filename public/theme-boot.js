@@ -11,6 +11,6 @@
     document.documentElement.dataset.theme = light ? 'light' : 'dark';
     // Only found on pages that load this after the tags; on the main page theme.ts sets them
     document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
-        meta.setAttribute('content', light ? '#bebebb' : '#181818');
+        meta.setAttribute('content', light ? '#dfe1e6' : '#181818');
     });
 }
