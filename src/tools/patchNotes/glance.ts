@@ -37,7 +37,10 @@ function entry(change: Change): HTMLButtonElement {
             const out = document.createDocumentFragment();
             const title = el('div', 'pn-pop-title');
             if (change.icon) title.append(picture(change.icon));
-            title.append(el('strong', undefined, change.name), el('span', `pn-pop-verdict is-${change.verdict}`, LABELS[change.verdict]));
+            title.append(
+                el('strong', undefined, change.name),
+                el('span', `pn-pop-verdict is-${change.verdict}`, LABELS[change.verdict])
+            );
             out.append(title, detail.cloneNode(true));
             return out;
         });
@@ -225,10 +228,18 @@ export function glance(notes: Notes, jump: Jump): HTMLElement | undefined {
     box.append(el('h3', 'pn-summary-title', 'Summary'));
     if (jumps.length) box.append(jumpBar(jumps, jump));
     if (skins.some(s => s.chromas.length) || chromas.length) {
-        box.append(el('p', 'pn-fineprint', 'Pictures open a YouTube search. Point at a colour dot to see its name and try it on the skin.'));
+        box.append(
+            el(
+                'p',
+                'pn-fineprint',
+                'Pictures open a YouTube search. Point at a colour dot to see its name and try it on the skin.'
+            )
+        );
     }
     if (groups.length) {
-        const judged = groups.some(g => [...g.changes, ...g.notes].some(c => ['buff', 'nerf', 'mixed'].includes(c.verdict)));
+        const judged = groups.some(g =>
+            [...g.changes, ...g.notes].some(c => ['buff', 'nerf', 'mixed'].includes(c.verdict))
+        );
         box.append(
             el(
                 'p',

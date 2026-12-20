@@ -1,7 +1,19 @@
 import { chromaColor } from './chroma';
 import { classifyLine, verdictOf } from './classify';
 import { LIST_MS, SETTLED_MS, getJson, isRecord, listOf, str } from './fetch';
-import type { Change, Chroma, ChromaSet, Collection, Group, Note, Notes, Product, Skin, Verdict, Version } from './types';
+import type {
+    Change,
+    Chroma,
+    ChromaSet,
+    Collection,
+    Group,
+    Note,
+    Notes,
+    Product,
+    Skin,
+    Verdict,
+    Version
+} from './types';
 
 const WIKI = 'https://wiki.leagueoflegends.com';
 const WIKI_API = `${WIKI}/en-us/api.php`;
@@ -93,7 +105,7 @@ async function wikiPatches(): Promise<Version[]> {
 /* ---------- Reading the notes ---------- */
 
 const clean = (text: string | null): string => (text ?? '').replace(/\s+/g, ' ').trim();
-const isList = (node: Node): node is Element =>
+const isList = (node: Node): node is HTMLUListElement | HTMLOListElement =>
     node instanceof Element && (node.tagName === 'UL' || node.tagName === 'OL');
 const childItems = (list: Element): Element[] => [...list.children].filter(c => c.tagName === 'LI');
 const subList = (item: Element): Element | null => item.querySelector(':scope > ul, :scope > ol');
@@ -117,7 +129,7 @@ const leafLines = (part: Element): string[] =>
         .filter(Boolean);
 
 const hasContent = (fragment: DocumentFragment): boolean =>
-    Boolean((fragment.textContent ?? '').trim()) || fragment.querySelector('img') !== null;
+    Boolean(fragment.textContent.trim()) || fragment.querySelector('img') !== null;
 
 /** What an item says itself, with its pictures and bold text, but not the lists inside it. */
 function copyOwn(item: Element): DocumentFragment {

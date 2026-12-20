@@ -73,10 +73,41 @@ function partsOf(body: DocumentFragment): Part[] {
 }
 
 const KEEP = new Set([
-    'p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'code', 'blockquote',
-    'table', 'thead', 'tbody', 'tr', 'th', 'td', 'br'
+    'p',
+    'h2',
+    'h3',
+    'h4',
+    'ul',
+    'ol',
+    'li',
+    'strong',
+    'b',
+    'em',
+    'i',
+    'code',
+    'blockquote',
+    'table',
+    'thead',
+    'tbody',
+    'tr',
+    'th',
+    'td',
+    'br'
 ]);
-const DROP = new Set(['script', 'style', 'img', 'iframe', 'svg', 'video', 'audio', 'object', 'embed', 'button', 'form', 'noscript']);
+const DROP = new Set([
+    'script',
+    'style',
+    'img',
+    'iframe',
+    'svg',
+    'video',
+    'audio',
+    'object',
+    'embed',
+    'button',
+    'form',
+    'noscript'
+]);
 
 /** Copies only what is on the list: no attributes but https links, no pictures, code as plain text. */
 function copyClean(from: Node, into: Node): void {
@@ -173,7 +204,9 @@ interface BlogPost {
 async function blogPost(minor: string, newest: boolean): Promise<BlogPost | undefined> {
     const slug = `announcing-typescript-${minor.replace('.', '-')}`;
     try {
-        const posts = listOf(await getJson(`${TS_BLOG}?slug=${slug}&_fields=link,content`, newest ? LIST_MS : SETTLED_MS));
+        const posts = listOf(
+            await getJson(`${TS_BLOG}?slug=${slug}&_fields=link,content`, newest ? LIST_MS : SETTLED_MS)
+        );
         const post = posts[0];
         const content = isRecord(post) && isRecord(post['content']) ? str(post['content']['rendered']) : '';
         const link = isRecord(post) ? str(post['link']) : '';

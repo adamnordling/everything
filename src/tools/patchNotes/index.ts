@@ -177,7 +177,12 @@ export function initPatchNotes(view: HTMLElement): void {
             link.target = '_blank';
             link.rel = 'noopener';
             source.append('Read it on ', link, '.');
-            main.replaceChildren(banner(product, notes), glance(notes, jump) ?? '', ...(notes.body ? [text] : []), source);
+            main.replaceChildren(
+                banner(product, notes),
+                glance(notes, jump) ?? '',
+                ...(notes.body ? [text] : []),
+                source
+            );
             say('');
         } catch (error) {
             if (mine !== turn) return;

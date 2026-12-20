@@ -354,7 +354,7 @@ export const TOOLS = [
     {
         id: 'patch-notes',
         name: 'Patch Notes',
-        group: 'Developer',
+        group: 'Everyday tools',
         keywords: 'patch notes changelog release notes versions update league of legends lol typescript what changed',
         summary:
             'The full notes for each version of games and programming tools, with every version in a list beside them and a banner that sums up what changed. Starts with League of Legends and TypeScript.',
