@@ -107,34 +107,7 @@
         }
     }
 
-    .cf-confetti {
-        position: fixed;
-        inset: 0;
-        z-index: 1000;
-        overflow: hidden;
-        pointer-events: none;
-    }
-
-    .cf-confetti span {
-        position: absolute;
-        top: -16px;
-        width: 8px;
-        height: 14px;
-        border-radius: 2px;
-        animation: cfFall linear forwards;
-    }
-
-    @keyframes cfFall {
-        to {
-            transform: translate(var(--drift), 105vh) rotate(720deg);
-        }
-    }
-
     @media (prefers-reduced-motion: reduce) {
-        .cf-confetti {
-            display: none;
-        }
-
         .cf-deck-btn,
         .cf-deck-btn.just-done {
             animation: none;

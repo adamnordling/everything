@@ -3,6 +3,7 @@ import { localDateKey } from '../../core/dates';
 import { escapeHtml } from '../../core/dom';
 import { isSpaceOnButton } from '../../core/focus';
 import { jumpTo } from '../../core/sectionRail';
+import { confetti } from '../codingFlashcards/confetti';
 import { mountAimPrecision } from './modules/aimPrecision/aimPrecision';
 import { mountDualNBack } from './modules/dualNBack/dualNBack';
 import { mountFlashFocus } from './modules/flashFocus/flashFocus';
@@ -280,10 +281,10 @@ export function initBrainTraining(stage: HTMLElement): void {
     };
 
     const buildScoreCardsHtml = (): string => {
-        return MODULE_ORDER.map(id => {
+        return MODULE_ORDER.map((id, index) => {
             const comp = state.today.completed[id];
             return `
-                <div class="bt-summary-card">
+                <div class="bt-summary-card${comp ? ' is-done' : ''}" style="--hue: ${index * 36}">
                     <span class="bt-summary-name font-mono">${MODULE_LABELS[id]}</span>
                     <strong class="bt-summary-score font-mono">${comp ? escapeHtml(comp.summary) : 'Not run today'}</strong>
                     <span class="bt-summary-pb font-mono">PB: ${escapeHtml(getDetailedPbLabel(id))}</span>
@@ -311,18 +312,21 @@ export function initBrainTraining(stage: HTMLElement): void {
         const doneCount = MODULE_ORDER.filter(id => Boolean(state.today.completed[id])).length;
         const allDone = doneCount === MODULE_ORDER.length;
 
-        if (streakBadge) streakBadge.textContent = `Streak: ${state.streakDays}d`;
+        if (streakBadge) streakBadge.textContent = `${state.streakDays}d`;
+        document.getElementById('bt-streak-tile')?.classList.toggle('is-complete', state.streakDays > 0);
+        document
+            .getElementById('bt-today-tile')
+            ?.style.setProperty('--progress', `${(doneCount / MODULE_ORDER.length) * 100}%`);
+        document.getElementById('bt-today-tile')?.classList.toggle('is-complete', allDone);
         if (progressBadge) {
             progressBadge.textContent = allDone
-                ? `✓ Today: ${doneCount} / ${MODULE_ORDER.length}`
-                : `Today: ${doneCount} / ${MODULE_ORDER.length}`;
+                ? `✓ ${doneCount} / ${MODULE_ORDER.length}`
+                : `${doneCount} / ${MODULE_ORDER.length}`;
             progressBadge.classList.toggle('is-complete', allDone);
         }
         if (fastestBadge) {
             fastestBadge.textContent =
-                state.fastestCircuitMs !== null
-                    ? `Best Circuit: ${formatDurationMs(state.fastestCircuitMs)}`
-                    : 'Best Circuit: --';
+                state.fastestCircuitMs !== null ? formatDurationMs(state.fastestCircuitMs) : '--';
         }
 
         if (dailyRunBtn) {
@@ -350,7 +354,7 @@ export function initBrainTraining(stage: HTMLElement): void {
                 runCtrl.circuitAnchorMs !== null && state.today.circuitFinishedAt === null
                     ? Date.now() - runCtrl.circuitAnchorMs
                     : state.today.circuitElapsedMs;
-            timerBadge.textContent = `Circuit: ${formatDurationMs(ms)}`;
+            timerBadge.textContent = formatDurationMs(ms);
             timerBadge.classList.toggle('is-complete', allDone);
         }
 
@@ -370,19 +374,13 @@ export function initBrainTraining(stage: HTMLElement): void {
             const comp = state.today.completed[id];
             const isDone = Boolean(comp);
 
-            const jumpBtn = document.getElementById(`bt-jump-${id}`);
             const railBtn = document.getElementById(`bt-rail-${id}`);
-            const statusEl = document.getElementById(`bt-status-${id}`);
             const cardBadge = document.getElementById(`bt-badge-${id}`);
             const sectionEl = document.getElementById(`bt-section-${id}`);
 
-            jumpBtn?.classList.toggle('is-done', isDone);
             railBtn?.classList.toggle('is-done', isDone);
             sectionEl?.classList.toggle('is-done-section', isDone);
 
-            if (statusEl) {
-                statusEl.textContent = comp ? `✓ ${comp.summary}` : 'Pending';
-            }
             if (cardBadge) {
                 cardBadge.textContent = comp ? `✓ ${comp.summary}` : 'Pending';
                 cardBadge.classList.toggle('is-complete', isDone);
@@ -423,6 +421,7 @@ export function initBrainTraining(stage: HTMLElement): void {
         },
         onModuleComplete: (id, score, summary) => {
             checkNewDay();
+            const firstToday = !state.today.completed[id];
             state.today.completed[id] = {
                 score,
                 summary,
@@ -456,6 +455,8 @@ export function initBrainTraining(stage: HTMLElement): void {
 
             persist();
             syncHud();
+            // Replaying a finished drill is not a new win
+            if (firstToday) confetti(allDone ? 300 : 110);
 
             if (shouldAutoAdvance) {
                 window.clearTimeout(runCtrl.advanceTimer);
@@ -664,7 +665,7 @@ export function initBrainTraining(stage: HTMLElement): void {
         if (runCtrl.circuitAnchorMs !== null && state.today.circuitFinishedAt === null && timerBadge) {
             const elapsed = Date.now() - runCtrl.circuitAnchorMs;
             state.today.circuitElapsedMs = elapsed;
-            timerBadge.textContent = `Circuit: ${formatDurationMs(elapsed)}`;
+            timerBadge.textContent = formatDurationMs(elapsed);
         }
     }, 1000);
 

@@ -69,88 +69,77 @@
         color: var(--text-primary);
     }
 
-    /* Flat typographic telemetry strip (replaces rounded pill bubbles) */
+    /* Colour-coded tiles, in the look of the flashcard decks */
     .bt-stats-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .bt-stat {
+        --hue: 28;
+        --progress: 0%;
+        --tone: hsl(var(--hue) 75% 58%);
         display: flex;
-        flex-wrap: wrap;
-        gap: 14px;
-        align-items: center;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        padding: 6px 8px 8px;
+        border: 1px solid hsl(var(--hue) 70% 55% / 0.45);
+        border-radius: 8px;
+        background:
+            linear-gradient(var(--tone), var(--tone)) left bottom / var(--progress) 3px no-repeat,
+            hsl(var(--hue) 70% 55% / 0.1);
     }
 
-    .bt-stats-strip .pill-badge {
-        border: none;
-        border-radius: 0;
-        padding: 0;
-        font-family: var(--font-mono);
-        font-size: max(0.74rem, var(--fs-min, 0px));
-        font-weight: 500;
-        color: var(--text-secondary);
+    .bt-stat.is-today {
+        --hue: 150;
+    }
+
+    .bt-stat.is-circuit {
+        --hue: 205;
+    }
+
+    .bt-stat.is-best {
+        --hue: 270;
+    }
+
+    .bt-stat.is-complete {
+        background: linear-gradient(120deg, hsl(var(--hue) 75% 38%), hsl(calc(var(--hue) + 45) 80% 36%));
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 0 12px hsl(var(--hue) 80% 55% / 0.55);
+    }
+
+    .bt-stat-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .bt-stat-value {
+        font-size: max(0.72rem, var(--fs-min, 0px));
         font-variant-numeric: tabular-nums;
-    }
-
-    .bt-stats-strip .pill-badge:not(:last-of-type)::after {
-        content: '·';
-        margin-left: 14px;
-        color: var(--border-bold);
-    }
-
-    .bt-stats-strip .pill-badge.is-complete {
-        font-weight: 600;
+        opacity: 0.85;
     }
 
     /* ============================================================================
-       CIRCUIT JUMP TABS & GUIDED RUN CONTROLS
+       HIGHSCORES TOGGLE & GUIDED RUN CONTROLS
        ============================================================================ */
-    .bt-circuit-bar {
+    .bt-run-stack {
         display: flex;
-        justify-content: space-between;
+        flex-direction: column;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 12px;
-        padding-top: 10px;
-        border-top: 1px solid var(--line-layout);
+        gap: 8px;
     }
 
-    .bt-jump-pills {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px 12px;
-    }
-
-    .bt-jump-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: transparent;
-        border: none;
-        border-bottom: 1.5px solid transparent;
-        border-radius: 0;
-        padding: 5px 2px;
-        font-size: 0.76rem;
-        font-weight: 500;
-        color: var(--text-secondary);
-        cursor: pointer;
-        transition:
-            color 0.15s ease,
-            border-color 0.15s ease;
-    }
-
-    .bt-jump-btn:hover {
-        border-bottom-color: var(--border-bold);
-    }
-
-    .bt-jump-btn.is-done {
-        color: var(--text-primary);
-        border-bottom-color: rgba(52, 211, 153, 0.65);
-    }
-
-    .bt-jump-status {
-        display: none;
+    .bt-run-stack .bt-highscores-panel {
+        align-self: stretch;
     }
 
     .bt-daily-run-controls {
         display: flex;
         align-items: center;
+        justify-content: center;
         gap: 8px;
         flex-wrap: wrap;
     }
@@ -162,10 +151,36 @@
         letter-spacing: 0.01em;
     }
 
-    .bt-daily-btn.is-active {
+    .bt-container .bt-daily-btn {
+        min-width: min(100%, 240px);
+        padding: 9px 24px;
+        border: 1px solid hsl(150 70% 55% / 0.7);
+        border-radius: 8px;
+        background: hsl(150 70% 55% / 0.16);
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+            transform 0.15s ease,
+            box-shadow 0.15s ease;
+    }
+
+    .bt-container .bt-daily-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 14px hsl(150 80% 55% / 0.35);
+    }
+
+    .bt-container .bt-daily-btn.is-active {
         background: rgba(251, 113, 133, 0.14);
         border-color: rgba(251, 113, 133, 0.45);
         color: var(--accent-rose);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .bt-container .bt-daily-btn {
+            transition: none;
+        }
     }
 
     /* ============================================================================
@@ -214,11 +229,11 @@
     /* Architectural hairline scorecard grid (matches Dashboard HUD style) */
     .bt-summary-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 2px 24px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 1100px) {
         .bt-summary-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
@@ -231,19 +246,26 @@
     }
 
     .bt-summary-card {
-        background: transparent;
-        border: none;
-        border-bottom: 1px solid rgb(var(--ink) / 0.07);
-        border-radius: 0;
-        padding: 9px 2px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        border: 1px solid hsl(var(--hue) 70% 55% / 0.45);
+        border-radius: 8px;
+        background: hsl(var(--hue) 70% 55% / 0.1);
+        padding: 6px 8px 8px;
         display: flex;
         flex-direction: column;
         gap: 2px;
-        transition: background-color 0.12s ease;
     }
 
-    .bt-summary-card:hover {
-        background: rgb(var(--ink) / 0.025);
+    .bt-summary-card.is-done {
+        background: linear-gradient(120deg, hsl(var(--hue) 75% 34%), hsl(calc(var(--hue) + 45) 80% 32%));
+        border-color: transparent;
+        color: #fff;
+    }
+
+    .bt-summary-card.is-done span,
+    .bt-summary-card.is-done strong {
+        color: inherit;
     }
 
     .bt-summary-name {
@@ -671,43 +693,13 @@
     }
 
     .bt-container .tool-head > .bt-stats-strip,
-    .bt-container .tool-head > .bt-circuit-bar {
+    .bt-container .tool-head > .bt-run-stack {
         flex: 0 0 100%;
     }
 
     @media (max-width: 599px) {
         .bt-stats-strip {
-            display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px 12px;
-            justify-items: center;
-        }
-
-        .bt-stats-strip .pill-badge::after {
-            display: none;
-        }
-
-        .bt-stats-strip .btn-action-pill {
-            grid-column: 1 / -1;
-        }
-
-        .bt-jump-pills {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            width: 100%;
-            gap: 4px;
-        }
-
-        .bt-jump-btn {
-            justify-content: center;
-            text-align: center;
-            font-size: max(0.7rem, var(--fs-min, 0px));
-            line-height: 1.2;
-        }
-
-        .bt-daily-run-controls {
-            width: 100%;
-            justify-content: center;
         }
 
         .bt-module-header-actions {
@@ -775,13 +767,6 @@
 
         .bt-container .zm-range-summary {
             text-align: center;
-        }
-    }
-
-    /* Ten drills in two rows once five columns fit */
-    @media (min-width: 400px) and (max-width: 599px) {
-        .bt-jump-pills {
-            grid-template-columns: repeat(5, minmax(0, 1fr));
         }
     }
 }

@@ -54,80 +54,48 @@
         </div>
 
         <div class="bt-stats-strip">
-            <span class="pill-badge" id="bt-streak-badge">Streak: 0d</span>
-            <span class="pill-badge" id="bt-progress-badge">Today: 0 / 10</span>
-            <span class="pill-badge font-mono" id="bt-circuit-timer">Circuit: 00:00</span>
-            <span class="pill-badge font-mono" id="bt-fastest-badge">Best Circuit: --</span>
-            <button type="button" class="btn-action-pill" id="bt-highscores-btn">Highscores ▾</button>
+            <div class="bt-stat is-streak" id="bt-streak-tile">
+                <span class="bt-stat-label">Streak</span>
+                <span class="bt-stat-value font-mono" id="bt-streak-badge">0d</span>
+            </div>
+            <div class="bt-stat is-today" id="bt-today-tile">
+                <span class="bt-stat-label">Today</span>
+                <span class="bt-stat-value font-mono" id="bt-progress-badge">0 / 10</span>
+            </div>
+            <div class="bt-stat is-circuit">
+                <span class="bt-stat-label">Circuit</span>
+                <span class="bt-stat-value font-mono" id="bt-circuit-timer">00:00</span>
+            </div>
+            <div class="bt-stat is-best">
+                <span class="bt-stat-label">Best Circuit</span>
+                <span class="bt-stat-value font-mono" id="bt-fastest-badge">--</span>
+            </div>
         </div>
 
-        <div class="bt-circuit-bar">
-            <div class="bt-jump-pills">
-                <button type="button" class="bt-jump-btn" data-jump="zetamac" id="bt-jump-zetamac">
-                    <span>1. Zetamac</span>
-                    <span class="bt-jump-status font-mono" id="bt-status-zetamac">Pending</span>
-                </button>
-                <button type="button" class="bt-jump-btn" data-jump="flash-focus" id="bt-jump-flash-focus">
-                    <span>2. Flash Focus</span>
-                    <span class="bt-jump-status font-mono" id="bt-status-flash-focus">Pending</span>
-                </button>
-                <button type="button" class="bt-jump-btn" data-jump="dual-n-back" id="bt-jump-dual-n-back">
-                    <span>3. Dual N-Back</span>
-                    <span class="bt-jump-status font-mono" id="bt-status-dual-n-back">Pending</span>
-                </button>
-                <button type="button" class="bt-jump-btn" data-jump="spatial-grid" id="bt-jump-spatial-grid">
-                    <span>4. Spatial Grid</span>
-                    <span class="bt-jump-status font-mono" id="bt-status-spatial-grid">Pending</span>
-                </button>
-                <button type="button" class="bt-jump-btn" data-jump="stroop" id="bt-jump-stroop">
-                    <span>5. Stroop</span>
-                    <span class="bt-jump-status font-mono" id="bt-status-stroop">Pending</span>
-                </button>
-                <button type="button" class="bt-jump-btn" data-jump="reaction" id="bt-jump-reaction">
-                    <span>6. Reaction</span>
-                    <span class="bt-jump-status font-mono" id="bt-status-reaction">Pending</span>
-                </button>
-                <button type="button" class="bt-jump-btn" data-jump="wordle" id="bt-jump-wordle">
-                    <span>7. Wordle</span>
-                    <span class="bt-jump-status font-mono" id="bt-status-wordle">Pending</span>
-                </button>
-                <button type="button" class="bt-jump-btn" data-jump="logic" id="bt-jump-logic">
-                    <span>8. Logic</span>
-                    <span class="bt-jump-status font-mono" id="bt-status-logic">Pending</span>
-                </button>
-                <button type="button" class="bt-jump-btn" data-jump="aim-precision" id="bt-jump-aim-precision">
-                    <span>9. Aim Precision</span>
-                    <span class="bt-jump-status font-mono" id="bt-status-aim-precision">Pending</span>
-                </button>
-                <button type="button" class="bt-jump-btn" data-jump="type-racer" id="bt-jump-type-racer">
-                    <span>10. TypeRacer</span>
-                    <span class="bt-jump-status font-mono" id="bt-status-type-racer">Pending</span>
-                </button>
+        <div class="bt-run-stack">
+            <button type="button" class="btn-action-pill bt-hs-btn" id="bt-highscores-btn">Highscores ▾</button>
+
+            <!-- EXPANDABLE ALL-TIME HIGHSCORES DRAWER -->
+            <div class="card bt-highscores-panel is-hidden" id="bt-highscores-panel">
+                <div class="bt-hc-header">
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+                        <span class="pill-badge">ALL-TIME PERSONAL BESTS &amp; CIRCUIT RECORDS</span>
+                        <span class="muted-note font-mono" id="bt-hc-meta">Best Circuit: -- · Streak: 0d</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px">
+                        <button type="button" class="btn-action-pill" id="bt-reset-today-top-btn">Reset Today's Run</button>
+                        <button type="button" class="btn-action-pill" id="bt-close-hc-btn">Close</button>
+                    </div>
+                </div>
+                <div class="bt-summary-grid" id="bt-hc-grid"></div>
             </div>
 
+            <button type="button" class="bt-daily-btn" id="bt-daily-run-btn">Start Daily Run</button>
             <div class="bt-daily-run-controls">
                 <span class="bt-daily-hint font-mono is-hidden" id="bt-daily-status-pill">Guided Daily Run ON</span>
                 <button type="button" class="btn-action-pill is-hidden" id="bt-skip-daily-btn">Skip Drill →</button>
-                <button type="button" class="btn-action-primary bt-daily-btn" id="bt-daily-run-btn">
-                    Start Daily Run
-                </button>
             </div>
         </div>
-    </div>
-
-    <!-- EXPANDABLE ALL-TIME HIGHSCORES DRAWER -->
-    <div class="card bt-highscores-panel is-hidden" id="bt-highscores-panel">
-        <div class="bt-hc-header">
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
-                <span class="pill-badge">ALL-TIME PERSONAL BESTS &amp; CIRCUIT RECORDS</span>
-                <span class="muted-note font-mono" id="bt-hc-meta">Best Circuit: -- · Streak: 0d</span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px">
-                <button type="button" class="btn-action-pill" id="bt-reset-today-top-btn">Reset Today's Run</button>
-                <button type="button" class="btn-action-pill" id="bt-close-hc-btn">Close</button>
-            </div>
-        </div>
-        <div class="bt-summary-grid" id="bt-hc-grid"></div>
     </div>
 
     <!-- CIRCUIT COMPLETE FULL 10/10 SCORECARD & PERSONAL BESTS -->

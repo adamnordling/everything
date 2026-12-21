@@ -1,4 +1,5 @@
 import { el } from '../../core/dom';
+import './confetti.css';
 
 /** A burst of confetti over the page, gone after a few seconds. The stylesheet drops it for reduced motion. */
 export function confetti(pieces: number): void {
