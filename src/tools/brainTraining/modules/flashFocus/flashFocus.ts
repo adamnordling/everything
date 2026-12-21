@@ -4,6 +4,9 @@ import { getFlashFocusGuideHtml } from './flashFocusGuide';
 const TOTAL_TRIALS = 10;
 const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
 
+/** Arrow keys for each of DIRS; corners take both. */
+const DIR_ARROWS = ['↑', '↑→', '→', '↓→', '↓', '↓←', '←', '↑←'] as const;
+
 type FlashPhase = 'idle' | 'flashing' | 'pick-shape' | 'pick-dir';
 
 const KEY_TO_DIR: Record<string, number | undefined> = {
@@ -24,6 +27,15 @@ const KEY_TO_DIR: Record<string, number | undefined> = {
     '4': 6,
     '7': 7
 };
+
+/** The ring direction for the arrow keys pressed together, or undefined when they cancel out. */
+function arrowDir(keys: Set<string>): number | undefined {
+    const x = Number(keys.has('arrowright')) - Number(keys.has('arrowleft'));
+    const y = Number(keys.has('arrowdown')) - Number(keys.has('arrowup'));
+    if (x === 0) return y === 0 ? undefined : y < 0 ? 0 : 4;
+    if (x > 0) return y < 0 ? 1 : y > 0 ? 3 : 2;
+    return y < 0 ? 7 : y > 0 ? 5 : 6;
+}
 
 export function mountFlashFocus(
     container: HTMLElement,
@@ -49,6 +61,7 @@ export function mountFlashFocus(
     let targetShape: 'diamond' | 'circle' = 'diamond';
     let targetDir = 0;
     let pickedShape: 'diamond' | 'circle' | null = null;
+    const arrows = new Set<string>();
 
     container.innerHTML = `
         <div class="ff-shell">
@@ -75,7 +88,8 @@ export function mountFlashFocus(
                 <div class="ff-idle-view" id="ff-idle">
                     <p class="zm-idle-copy">
                         Spot the <strong>center shape</strong> (◆ or ●) and the <strong>outer ring dot</strong>
-                        simultaneously as the flash speeds up.
+                        simultaneously as the flash speeds up. Keys: ← → for the shape, then arrows for the dot (two at
+                        once for corners).
                     </p>
                     <button type="button" class="btn-action-primary" id="ff-start-btn">Start Flash Focus (10 Trials)</button>
                 </div>
@@ -93,13 +107,16 @@ export function mountFlashFocus(
                             ></button>
                         `
                         ).join('')}
+                        ${DIR_ARROWS.map(
+                            (arrows, idx) => `<kbd class="ff-key ff-key-${idx}" aria-hidden="true">${arrows}</kbd>`
+                        ).join('')}
                     </div>
 
                     <div class="ff-prompt-panel is-hidden" id="ff-prompt-panel">
                         <div class="ff-prompt-step" id="ff-step-label">1. Which center shape flashed?</div>
                         <div class="ff-shape-btns" id="ff-shape-btns">
-                            <button type="button" class="btn-action-pill" data-shape="diamond">◆ Diamond</button>
-                            <button type="button" class="btn-action-pill" data-shape="circle">● Circle</button>
+                            <button type="button" class="btn-action-pill" data-shape="diamond">◆ Diamond<kbd class="ff-key">←</kbd></button>
+                            <button type="button" class="btn-action-pill" data-shape="circle">● Circle<kbd class="ff-key">→</kbd></button>
                         </div>
                     </div>
                     <div class="ff-feedback font-mono" id="ff-feedback"></div>
@@ -156,8 +173,9 @@ export function mountFlashFocus(
         if (!isRunning || phase !== 'pick-shape') return;
         pickedShape = shape;
         phase = 'pick-dir';
+        arrows.clear();
         shapeBtnsWrap?.classList.add('is-hidden');
-        if (stepLabel) stepLabel.textContent = '2. Click the outer ring dot position!';
+        if (stepLabel) stepLabel.textContent = '2. Where was the dot? Arrows (two for corners) or click';
         setNodesMode('pick');
     }
 
@@ -332,6 +350,14 @@ export function mountFlashFocus(
 
     startBtn?.addEventListener('click', startSession);
 
+    // Picked on release, so both arrows of a corner have time to go down
+    window.addEventListener('keyup', (e: KeyboardEvent) => {
+        if (!arrows.has(e.key.toLowerCase())) return;
+        const dirIdx = arrowDir(arrows);
+        arrows.clear();
+        if (dirIdx !== undefined) handleDirPick(dirIdx);
+    });
+
     refreshPb();
 
     return {
@@ -361,13 +387,18 @@ export function mountFlashFocus(
                 return false;
             }
             if (phase === 'pick-dir') {
+                if (lower.startsWith('arrow')) {
+                    arrows.add(lower);
+                    return true;
+                }
                 const dirIdx = KEY_TO_DIR[lower];
                 if (dirIdx !== undefined) {
                     handleDirPick(dirIdx);
                     return true;
                 }
             }
-            return false;
+            // An early or late arrow must not scroll the page mid-run
+            return lower.startsWith('arrow');
         },
         stop: (): void => {
             if (isRunning) finishSession(false);

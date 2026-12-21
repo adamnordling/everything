@@ -31,6 +31,7 @@
         position: relative;
         width: 230px;
         height: 230px;
+        margin: 36px 48px;
         border-radius: 50%;
         border: 1px dashed var(--border-bold);
         background: var(--bg-surface);
@@ -156,21 +157,95 @@
         min-height: 20px;
     }
 
-    .ff-node-key {
-        display: none;
-        font-size: max(0.66rem, var(--fs-min, 0px));
-        font-weight: 800;
+    /* Keycaps naming the arrow keys for each answer */
+    .ff-key {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 24px;
+        padding: 0 5px;
+        border: 1px solid var(--border-bold);
+        border-bottom-width: 3px;
+        border-radius: 6px;
+        background: var(--bg-elevated);
         color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
         pointer-events: none;
     }
 
-    .ff-node.is-pickable .ff-node-key {
-        display: inline;
+    .ff-ring .ff-key {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        opacity: 0.45;
+    }
+
+    /* They light up when it is time to answer */
+    .ff-ring:has(.is-pickable) .ff-key {
+        border-color: var(--accent-brand);
+        opacity: 1;
+    }
+
+    .ff-key-0 {
+        left: 50%;
+        top: -11%;
+    }
+
+    .ff-key-1 {
+        left: 94%;
+        top: 6%;
+    }
+
+    .ff-key-2 {
+        left: 111%;
+        top: 50%;
+    }
+
+    .ff-key-3 {
+        left: 94%;
+        top: 94%;
+    }
+
+    .ff-key-4 {
+        left: 50%;
+        top: 111%;
+    }
+
+    .ff-key-5 {
+        left: 6%;
+        top: 94%;
+    }
+
+    .ff-key-6 {
+        left: -11%;
+        top: 50%;
+    }
+
+    .ff-key-7 {
+        left: 6%;
+        top: 6%;
+    }
+
+    .ff-shape-btns button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        min-width: 96px;
     }
 
     @media (hover: none) and (pointer: coarse) {
-        .ff-node.is-pickable .ff-node-key {
+        .ff-ring .ff-key,
+        .ff-shape-btns .ff-key {
             display: none;
+        }
+
+        .ff-ring {
+            margin: 0;
         }
     }
 
