@@ -1,7 +1,9 @@
 import { readRecord, writeJson } from '../../core/storage';
+import { VIM_DECK } from './decks/vimDeck';
 import { FLASHCARD_DECKS } from './flashcardsData';
 import type { CategoryId, FlashcardDeck, FlashcardItem, FlashcardProgressState } from './types';
 import { renderVisual } from './visuals/index';
+import { createSandbox } from './vim/sandbox';
 import template from './codingFlashcardsView.html?raw';
 import './codingFlashcards.css';
 import { escapeHtml, keepFocus } from '../../core/dom';
@@ -102,6 +104,23 @@ export function initCodingFlashcards(stage: HTMLElement): void {
     let currentCardIdx = 0;
     let isFlipped = false;
     let shuffledOrder: string[] | null = null;
+
+    const sandbox = drillStageEl
+        ? createSandbox(drillStageEl, {
+              reveal: flipCurrentCard,
+              next: () => {
+                  advanceCard(1);
+              },
+              prev: () => {
+                  advanceCard(-1);
+              },
+              solved: cardId => {
+                  markCardDone(cardId);
+                  renderSidebar();
+                  renderStage();
+              }
+          })
+        : null;
 
     function getActiveDeck(): FlashcardDeck {
         return FLASHCARD_DECKS.find(d => d.id === state.activeDeckId) ?? (FLASHCARD_DECKS[0] as FlashcardDeck);
@@ -258,6 +277,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
 
         if (isDrill) {
             if (cards.length === 0) {
+                sandbox?.load(null);
                 cardSurface?.classList.remove('flipped', 'hide-visual-unflipped');
                 if (cardTopicEl) cardTopicEl.textContent = 'Empty';
                 if (cardCounterEl) cardCounterEl.textContent = '0 / 0';
@@ -274,6 +294,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
 
             const card = cards[currentCardIdx] as FlashcardItem;
             const isCardDone = doneSet.has(card.id);
+            sandbox?.load(deck.id === VIM_DECK.id ? card.id : null);
 
             cardSurface?.classList.toggle('flipped', isFlipped);
             cardSurface?.classList.toggle('hide-visual-unflipped', !card.isHotkey);
