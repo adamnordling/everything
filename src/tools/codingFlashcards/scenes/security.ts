@@ -46,7 +46,7 @@ export const APPSEC_SCENES: Record<string, Scene> = {
         '# → every row: the input became ‹SQL›',
         '# parameterized:',
         'PREPARE q: SELECT * FROM users WHERE name = ‹$1›',
-        "EXECUTE q(\"' OR 1=1 --\")",
+        'EXECUTE q("\' OR 1=1 --")',
         '# → 0 rows: the input stayed ‹a value›'
     ),
     'as-6': seq(

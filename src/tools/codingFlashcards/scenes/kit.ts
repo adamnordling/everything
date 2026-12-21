@@ -4,8 +4,7 @@ import type { Kit, Session } from '../sim/kit';
 
 /** In any step, ‹text› is highlighted and ‹~text› is struck out. */
 export type Scene =
-    | { kind: 'seq' | 'cols'; heads: string[]; steps: string[] }
-    | { kind: 'term' | 'flow' | 'art'; steps: string[] };
+    { kind: 'seq' | 'cols'; heads: string[]; steps: string[] } | { kind: 'term' | 'flow' | 'art'; steps: string[] };
 
 /** Messages between actors: '0>1 SYN' goes from the first to the second, '1: text' happens at the second. */
 export const seq = (actors: string, ...steps: string[]): Scene => ({ kind: 'seq', heads: actors.split('|'), steps });
@@ -108,10 +107,10 @@ export function sceneKit(name: string, scenes: Record<string, Scene>): Kit {
                 set revealed(value: boolean) {
                     revealed = value;
                 },
-                press: () => {
+                press: (): void => {
                     count++;
                 },
-                render: () => {
+                render: (): Node[] => {
                     if (!revealed || !scene) return [el('div', 'sc-wait', '▶')];
                     const counter = el('div', 'vs-status', `${String(count)} / ${String(scene.steps.length)}`);
                     return [draw(scene, count), counter];

@@ -325,7 +325,6 @@ export interface FlashcardDeck {
     cards: FlashcardItem[];
 }
 
-
 export interface FlashcardProgressState {
     activeDeckId: string;
     doneIds: string[];

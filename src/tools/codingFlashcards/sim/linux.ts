@@ -464,12 +464,7 @@ export const LINUX_TASKS: Record<string, Task<Shell>> = {
         'htop<Enter>qkill -9 812<Enter>',
         s => s.saw('quit-program') && s.ran(/^kill -(9|KILL) 812$/)
     ),
-    'sh-9': commands(
-        'Go to your home folder, then jump back where you were.',
-        [/^cd( ~)?$/, /^cd -$/],
-        'cd ~',
-        'cd -'
-    ),
+    'sh-9': commands('Go to your home folder, then jump back where you were.', [/^cd( ~)?$/, /^cd -$/], 'cd ~', 'cd -'),
     'sh-10': commands(
         'List every file, hidden ones too, with readable sizes.',
         [/^ls -(?=\w*l)(?=\w*a)(?=\w*h)\w+/],

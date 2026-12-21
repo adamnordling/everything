@@ -12,7 +12,8 @@ export const STRETCH_TIPS: Record<string, string> = {
     'Seated hamstring stretch': 'Sit on a folded towel if your back rounds at once. Lead with the belly button.',
     'Straddle stretch': 'Keep the kneecaps pointing up. Go only as far as your back stays long.',
     'Frog stretch': 'Pad the knees and ease in over several breaths. Stop if the front or outside of the hip pinches.',
-    'Butterfly stretch': 'Heels closer is harder for the inner thigh. Hinge from the hips instead of pulling your feet.',
+    'Butterfly stretch':
+        'Heels closer is harder for the inner thigh. Hinge from the hips instead of pulling your feet.',
     'Wall calf stretch': 'Point the back toes straight at the wall and keep the arch of the foot up.',
     'Soleus stretch': 'You should feel it low, near the heel, not high in the calf.',
     'Ankle-on-knee glute stretch': 'Flex the lifted foot to protect the knee, and keep your head on the floor.',
@@ -22,7 +23,8 @@ export const STRETCH_TIPS: Record<string, string> = {
     'Child’s pose': 'Knees apart for the chest and hips, together for the lower back. Breathe into your back.',
     'Cat stretch': 'Move one part of the spine at a time and stay where it feels stiff.',
     'Cobra stretch': 'Only as high as is comfortable. Forearms on the floor is the gentle version.',
-    'Open book rotation': 'Keep the knees together on the floor. Breathe out as you open, and do not force the arm down.',
+    'Open book rotation':
+        'Keep the knees together on the floor. Breathe out as you open, and do not force the arm down.',
     'Thread the needle': 'Keep the hips above the knees and reach further with each breath out.',
     'Overhead lat stretch': 'Ribs down: arching the lower back hides the stretch.',
     'Chest and shoulder stretch': 'Arm a little below shoulder height is kinder to the shoulder. No pinching in front.',
@@ -55,7 +57,8 @@ export const STRETCH_TIPS: Record<string, string> = {
     'Band external rotation': 'Keep a towel between elbow and side, and the wrist straight.',
     'Romanian deadlift': 'The bar stays against your legs. Stop before your back rounds, wherever that is.',
     'Copenhagen plank': 'Start with the knee on the bench, not the foot. It is much harder than it looks.',
-    'Nordic hamstring curl': 'Hips straight, catch yourself with your hands. Start with few reps: it makes you very sore.',
+    'Nordic hamstring curl':
+        'Hips straight, catch yourself with your hands. Start with few reps: it makes you very sore.',
     'Single-leg balance': 'Soft knee, eyes on one point. Progress only when 30 s is steady.',
     'Pelvic tilt drill': 'Small and slow. The point is to feel both ends, then rest in the middle.',
     'Prone W raise': 'Thumbs up, forehead just off the floor. Squeeze for two seconds at the top.',

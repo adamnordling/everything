@@ -382,7 +382,9 @@ function press(b: Browser, key: string): void {
 function render(b: Browser, send: (key: string) => void): Node[] {
     const tabs = el('div', 'vs-tabs');
     if (!b.fullscreen) {
-        b.tabs.forEach((t, i) => tabs.append(el('span', i === b.active ? 'vs-tab active' : 'vs-tab', t.title)));
+        b.tabs.forEach((t, i) => {
+            tabs.append(el('span', i === b.active ? 'vs-tab active' : 'vs-tab', t.title));
+        });
     }
     const bar = el('div', b.focus === 'omnibox' ? 'sm-omnibox active' : 'sm-omnibox');
     const address = b.focus === 'omnibox' ? b.typed : b.tab.url;

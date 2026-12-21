@@ -164,7 +164,12 @@ const AREAS: Area[] = [
         'Upper chest',
         'Middle and lower'
     ),
-    area('lats', { 'Overhead lat stretch': 'S', 'Dead hang': 'A', 'Child’s pose': 'B', 'Overhead triceps stretch': 'C' }),
+    area('lats', {
+        'Overhead lat stretch': 'S',
+        'Dead hang': 'A',
+        'Child’s pose': 'B',
+        'Overhead triceps stretch': 'C'
+    }),
     area('upperback', { 'Upper back stretch': 'A', 'Thread the needle': 'A', 'Child’s pose': 'C' }),
     area('lowerback', { 'Child’s pose': 'A', 'Knee across the body': 'A', 'Cat stretch': 'B' }),
     area('frontdelts', { 'Chest and shoulder stretch': 'A', 'Standing biceps stretch': 'A' }),

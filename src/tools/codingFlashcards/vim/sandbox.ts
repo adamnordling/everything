@@ -62,7 +62,7 @@ function keyLabel(key: string): string {
 /** One cap per shortcut, and one for each run of typed text. */
 function keyCaps(steps: string[]): Array<{ label: string; from: number; to: number }> {
     const caps: Array<{ label: string; from: number; to: number }> = [];
-    for (let from = 0; from < steps.length; ) {
+    for (let from = 0; from < steps.length;) {
         let to = from + 1;
         while (steps[from]?.length === 1 && steps[to]?.length === 1) to++;
         // Two letters are two presses in a menu, not a word
@@ -280,7 +280,8 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
             kit = next;
             cardId = id;
             box.setAttribute('aria-label', kit.demo ? kit.name : `${kit.name}. Shift+Escape leaves.`);
-            const typing = 'Click inside to type · Alt+R reveal · Alt+N / Alt+P next / previous · Shift+Esc or click outside to leave';
+            const typing =
+                'Click inside to type · Alt+R reveal · Alt+N / Alt+P next / previous · Shift+Esc or click outside to leave';
             help.textContent = kit.demo ? `${kit.help} · Alt+N / Alt+P next / previous` : `${typing} · ${kit.help}`;
             setMode(kit.demo);
             restart();

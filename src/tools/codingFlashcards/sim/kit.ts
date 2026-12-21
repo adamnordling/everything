@@ -129,10 +129,10 @@ export function makeKit<S extends Sim>(options: {
                 set revealed(value: boolean) {
                     sim.revealed = value;
                 },
-                press: key => {
+                press: (key): void => {
                     options.press(sim, key);
                 },
-                render: (history, send) => {
+                render: (history, send): Node[] => {
                     const status = el('div', 'vs-status');
                     status.append(el('span', 'sm-note', sim.note), el('span', 'vs-keys', demo ? '' : history));
                     return [...options.render(sim, send), status];
@@ -148,6 +148,8 @@ export function makeKit<S extends Sim>(options: {
 export function popup(title: string, lines: string[], selected = -1): HTMLElement {
     const box = el('div', 'vs-popup');
     box.append(el('strong', '', title));
-    lines.forEach((line, i) => box.append(el('div', i === selected ? 'active' : '', line)));
+    lines.forEach((line, i) => {
+        box.append(el('div', i === selected ? 'active' : '', line));
+    });
     return box;
 }

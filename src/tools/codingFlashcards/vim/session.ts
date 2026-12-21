@@ -102,7 +102,9 @@ function renderVim(vim: Vim, history: string): Node[] {
     const tabs = el('div', 'vs-tabs');
     for (const buffer of vim.buffers) {
         const changed = buffer.lines.join('\n') !== buffer.saved;
-        tabs.append(el('span', buffer === vim.buffer ? 'vs-tab active' : 'vs-tab', buffer.name + (changed ? ' ●' : '')));
+        tabs.append(
+            el('span', buffer === vim.buffer ? 'vs-tab active' : 'vs-tab', buffer.name + (changed ? ' ●' : ''))
+        );
     }
 
     const body = el('div', 'vs-body');
@@ -145,7 +147,7 @@ export const VIM_KIT: Kit = {
         return {
             task: scenario.task,
             par: scenario.challenge ? parseKeys(scenario.solution).length : 0,
-            press: key => {
+            press: (key): void => {
                 vim.press(key);
             },
             render: history => renderVim(vim, history),

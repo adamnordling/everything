@@ -22,12 +22,7 @@ export const CLAUDE_SHORTCUT_SCENES: Record<string, Scene> = {
         '‹Restore›: code and conversation',
         '> add auth, using the existing middleware'
     ),
-    'cc-k4': term(
-        '> a half typed prom',
-        '> ‹▏›                      # input cleared',
-        '‹Press again to exit›',
-        '$ ▏'
-    ),
+    'cc-k4': term('> a half typed prom', '> ‹▏›                      # input cleared', '‹Press again to exit›', '$ ▏'),
     'cc-k5': term('> ▏                        # prompt is empty', '‹end of input›', 'Goodbye', '$ ▏'),
     'cc-k6': term(
         '● …a very long screen of output…',
@@ -108,13 +103,35 @@ export const CLAUDE_SHORTCUT_SCENES: Record<string, Scene> = {
         '  messages        ▓▓▓',
         '  free            ░░░░░░░░░░'
     ),
-    'cc-s8': term('> ‹/resume›', '  ❯ yesterday  fix the flaky test', '    Monday     add dark mode', '# conversation restored'),
+    'cc-s8': term(
+        '> ‹/resume›',
+        '  ❯ yesterday  fix the flaky test',
+        '    Monday     add dark mode',
+        '# conversation restored'
+    ),
     'cc-s9': term('> ‹/agents›', '  code-reviewer     project', '  + create new agent', '# saved in .claude/agents/'),
     'cc-s10': term('> ‹/hooks›', '  PreToolUse', '  PostToolUse   (format after edit)', '  Stop', '  + add hook'),
     'cc-s11': term('> ‹/mcp›', '  ✔ docs       connected, 3 tools', '  ✖ database   needs login', '  authenticate…'),
-    'cc-s12': term('# Shift+Enter sends instead of new line', '> ‹/terminal-setup›', '● key binding installed', '> line one', '  line two'),
-    'cc-s13': term('> ‹/doctor›', '✔ installation', '✔ version up to date', '✖ invalid settings.json, line 4', '# fix and run again'),
-    'cc-s14': term('> read ../shared/types.ts', '● outside the working directory', '> ‹/add-dir› ../shared', '● Read(../shared/types.ts) ✔'),
+    'cc-s12': term(
+        '# Shift+Enter sends instead of new line',
+        '> ‹/terminal-setup›',
+        '● key binding installed',
+        '> line one',
+        '  line two'
+    ),
+    'cc-s13': term(
+        '> ‹/doctor›',
+        '✔ installation',
+        '✔ version up to date',
+        '✖ invalid settings.json, line 4',
+        '# fix and run again'
+    ),
+    'cc-s14': term(
+        '> read ../shared/types.ts',
+        '● outside the working directory',
+        '> ‹/add-dir› ../shared',
+        '● Read(../shared/types.ts) ✔'
+    ),
     'cc-c1': term(
         '$ claude ‹-p› "what does this repo do?"',
         'It is a Vite app with …',
@@ -122,7 +139,12 @@ export const CLAUDE_SHORTCUT_SCENES: Record<string, Scene> = {
         '1. Possible null in …',
         '$ ▏                          # it exited'
     ),
-    'cc-c2': term('$ claude ‹-c›', '● continuing: “fix the flaky test”', '$ claude ‹-r›', '  ❯ pick a session from the list')
+    'cc-c2': term(
+        '$ claude ‹-c›',
+        '● continuing: “fix the flaky test”',
+        '$ claude ‹-r›',
+        '  ❯ pick a session from the list'
+    )
 };
 
 export const CLAUDE_SCENES: Record<string, Scene> = {

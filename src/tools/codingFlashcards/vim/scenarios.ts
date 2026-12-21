@@ -28,7 +28,10 @@ const BLOCKS = ['const a = 1;', 'const b = 2;', '', 'const c = 3;', 'const d = 4
 const THREE = ['alpha', 'bravo', 'charlie'];
 const DEBUG = [
     'function total(items) {',
-    ...['start', 'items', 'sum', 'loop', 'done', 'end'].flatMap(step => [`    console.log("${step}");`, `    ${step}();`]),
+    ...['start', 'items', 'sum', 'loop', 'done', 'end'].flatMap(step => [
+        `    console.log("${step}");`,
+        `    ${step}();`
+    ]),
     '}'
 ];
 

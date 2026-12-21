@@ -138,7 +138,9 @@ export function initCodingFlashcards(stage: HTMLElement): void {
             // Not if another deck was picked meanwhile, or this one was reset
             if (state.activeDeckId !== finishedId || !state.completedOn[finishedId]) return;
             const at = DECK_PATH.findIndex(step => step.id === finishedId);
-            const next = [...DECK_PATH.slice(at + 1), ...DECK_PATH.slice(0, at)].find(step => !state.completedOn[step.id]);
+            const next = [...DECK_PATH.slice(at + 1), ...DECK_PATH.slice(0, at)].find(
+                step => !state.completedOn[step.id]
+            );
             if (next) openDeck(next.id);
         }, 4000);
     }

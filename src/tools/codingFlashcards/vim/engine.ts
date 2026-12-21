@@ -359,7 +359,10 @@ export class Vim {
                 yield* this.insert(this.cur);
                 return false;
             case 'a':
-                yield* this.insert({ row: this.cur.row, col: Math.min(this.cur.col + 1, this.line(this.cur.row).length) });
+                yield* this.insert({
+                    row: this.cur.row,
+                    col: Math.min(this.cur.col + 1, this.line(this.cur.row).length)
+                });
                 return false;
             case 'I':
                 yield* this.insert({ row: this.cur.row, col: indentOf(this.line(this.cur.row)).length });
@@ -436,7 +439,11 @@ export class Vim {
             case '~': {
                 const line = this.line(this.cur.row);
                 const end = Math.min(line.length, this.cur.col + count);
-                this.changeCase({ type: 'char', a: this.offset(this.cur), b: this.offset({ row: this.cur.row, col: end }) });
+                this.changeCase({
+                    type: 'char',
+                    a: this.offset(this.cur),
+                    b: this.offset({ row: this.cur.row, col: end })
+                });
                 this.cur = { row: this.cur.row, col: end };
                 return false;
             }
@@ -652,7 +659,10 @@ export class Vim {
             case 'ge': {
                 let offset = this.offset(this.cur);
                 for (let i = 0; i < count; i++) offset = this.word(offset, key);
-                return { to: this.position(offset), kind: key === 'e' || key === 'E' || key === 'ge' ? 'incl' : 'excl' };
+                return {
+                    to: this.position(offset),
+                    kind: key === 'e' || key === 'E' || key === 'ge' ? 'incl' : 'excl'
+                };
             }
             case 'G':
                 return { to: at(hasCount ? count - 1 : last), kind: 'line', jump: true };
@@ -1090,7 +1100,9 @@ export class Vim {
         const convert = (text: string): string => {
             if (to === 'upper') return text.toUpperCase();
             if (to === 'lower') return text.toLowerCase();
-            return [...text].map(c => (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase())).join('');
+            return Array.from(text)
+                .map(c => (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()))
+                .join('');
         };
         if (range.type === 'char') {
             const text = this.text;
@@ -1212,7 +1224,7 @@ export class Vim {
         for (;;) {
             this.scrollToCursor();
             this.pending = '';
-            const current = this.mode as VisualMode;
+            const current: VisualMode = this.mode;
             this.lastVisual = { mode: current, anchor: { ...this.anchor }, cur: { ...this.cur } };
             let key = yield* this.key();
             let digits = '';
@@ -1341,11 +1353,7 @@ export class Vim {
     // ---------------------------------------------------------------- command line
 
     /** Reads a line of typing for ':', '/', '?' and the mock pickers. Null when cancelled. */
-    private *readLine(
-        prefix: string,
-        onType?: (text: string, key: string) => void,
-        initial = ''
-    ): Step<string | null> {
+    private *readLine(prefix: string, onType?: (text: string, key: string) => void, initial = ''): Step<string | null> {
         this.mode = 'command';
         let text = initial;
         for (;;) {
@@ -1418,7 +1426,7 @@ export class Vim {
         const regex = toRegex(pattern);
         const matched: number[] = [];
         for (let row = r1; row <= r2; row++) {
-            if ((this.line(row).search(regex) >= 0) !== invert) matched.push(row);
+            if (this.line(row).search(regex) >= 0 !== invert) matched.push(row);
         }
         const normal = /^norm(?:al)?!? (.+)$/.exec(action);
         if (action === 'd') {
@@ -1481,7 +1489,8 @@ export class Vim {
                 }
                 if (answer === 'n') from = match.index + match[0].length;
                 else {
-                    this.lines[row] = line.slice(0, match.index) + replacement + line.slice(match.index + match[0].length);
+                    this.lines[row] =
+                        line.slice(0, match.index) + replacement + line.slice(match.index + match[0].length);
                     from = match.index + replacement.length;
                     changes++;
                     this.cur = { row, col: match.index };
@@ -1625,9 +1634,7 @@ export class Vim {
         // Inner pairs close first, so the first one around the cursor is the innermost
         const pair = pairs.find(p => p.start <= here && here < p.end) ?? pairs.find(p => p.start > here);
         if (!pair) return null;
-        return around
-            ? { type: 'char', a: pair.start, b: pair.end }
-            : { type: 'char', a: pair.inner, b: pair.close };
+        return around ? { type: 'char', a: pair.start, b: pair.end } : { type: 'char', a: pair.inner, b: pair.close };
     }
 
     /** Flash: type what you want to reach, then the label beside it, or Enter for the first. */
@@ -1662,7 +1669,7 @@ export class Vim {
                     taken.add(line.charAt(col + needle.length));
                 }
             }
-            const labels = [...'asdfghjklqwertyuiopzxcvbnm'].filter(label => !taken.has(label));
+            const labels = Array.from('asdfghjklqwertyuiopzxcvbnm').filter(label => !taken.has(label));
             targets = new Map();
             this.flash.clear();
             found.forEach((pos, i) => {
@@ -1746,7 +1753,9 @@ export class Vim {
     }
 
     private definitionRow(word: string): number {
-        const declaration = new RegExp(`\\b(function|const|let|var|class|def|type|interface)\\s+${escapeRegex(word)}\\b`);
+        const declaration = new RegExp(
+            `\\b(function|const|let|var|class|def|type|interface)\\s+${escapeRegex(word)}\\b`
+        );
         return this.lines.findIndex(line => declaration.test(line));
     }
 

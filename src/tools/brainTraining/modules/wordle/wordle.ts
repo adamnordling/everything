@@ -275,8 +275,8 @@ export function mountWordle(
                         ? 'Tryck på tangenterna nedan'
                         : 'Tap the keys below'
                     : lang === 'sv'
-                        ? 'Skriv A–Ö · Enter för att gissa'
-                        : 'Typing Active · Type A–Z + Enter'
+                      ? 'Skriv A–Ö · Enter för att gissa'
+                      : 'Typing Active · Type A–Z + Enter'
                 : 'Click Play or Board to type';
             kbPill.classList.toggle('is-complete', isKeyboardActive);
         }

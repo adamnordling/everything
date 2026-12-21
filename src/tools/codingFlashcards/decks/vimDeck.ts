@@ -748,7 +748,7 @@ export const VIM_DECK: FlashcardDeck = {
             topic: 'Bulk Edits',
             prompt: 'Replace only inside the lines you have selected',
             answer: 'Select  ➔  :s/old/new/g',
-            hint: 'Pressing : in Visual mode fills in \'<,\'> for you',
+            hint: "Pressing : in Visual mode fills in '<,'> for you",
             isHotkey: true,
             visual: {
                 type: 'cursor-line',
