@@ -248,6 +248,8 @@
         .view-panel {
             min-width: 0;
             max-width: 100%;
+            /* Always room for the back-to-top button, so the last content never sits at the very bottom */
+            padding-bottom: calc(74px + env(safe-area-inset-bottom));
         }
         .view-panel img,
         .view-panel canvas,
