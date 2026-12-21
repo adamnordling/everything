@@ -315,8 +315,8 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         }
         if (flipPromptEl) {
             flipPromptEl.textContent = isFlipped
-                ? 'Press Next → (or → arrow) for next card'
-                : 'Click card or press Space to reveal · ← / → to navigate';
+                ? 'Alt+N or → for next card'
+                : 'Click card, Space or Alt+R to reveal · Alt+N / Alt+P or → / ← to navigate';
         }
     }
 
@@ -393,8 +393,18 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         ) {
             return;
         }
-        // Alt+Left is the browser's Back
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.ctrlKey || e.metaKey) return;
+
+        // The same card keys as inside the Vim practice box
+        if (e.altKey) {
+            // Alt+Left is the browser's Back, so only these three are taken
+            if (e.code === 'KeyR') flipCurrentCard();
+            else if (e.code === 'KeyN') advanceCard(1);
+            else if (e.code === 'KeyP') advanceCard(-1);
+            else return;
+            e.preventDefault();
+            return;
+        }
 
         if (isSpaceOnButton(e)) return;
         if (e.code === 'Space') {
