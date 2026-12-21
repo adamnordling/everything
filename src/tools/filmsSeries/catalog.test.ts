@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newest, readTitles, topRated } from './catalog';
+import { addRatings, newest, readTitles, topRated } from './catalog';
 
 const meta = (id: string, imdbRating: string, released: string): Record<string, string> => ({
     id,
@@ -24,6 +24,15 @@ describe('films and series catalogue', () => {
 
     it('lists the past year, newest first', () => {
         expect(newest(titles, Date.parse('2026-06-01')).map(t => t.id)).toEqual(['tt2', 'tt1']);
+    });
+
+    it('fills in only the ratings that are missing', () => {
+        const answer = [
+            { imdbId: 'tt1', rating: 9.9 },
+            { imdbId: 'tt2', rating: 7.5 }
+        ];
+        expect(addRatings(titles, answer).map(t => t.rating)).toEqual([6, 7.5, 8]);
+        expect(addRatings(titles, { error: 'nope' })).toEqual(titles);
     });
 
     it('ranks by rating and drops the unrated', () => {

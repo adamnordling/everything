@@ -1,4 +1,7 @@
-/** Titles and IMDb ratings from Cinemeta, the free catalogue behind Stremio. It needs no key and promises nothing. */
+/**
+ * Titles and IMDb ratings from Cinemeta, the free catalogue behind Stremio, with the ratings it has not caught up on
+ * from Agregarr. Neither needs a key or promises anything.
+ */
 
 export type Type = 'movie' | 'series';
 
@@ -17,6 +20,9 @@ export interface Title {
 }
 
 const API = 'https://v3-cinemeta.strem.io/catalog/';
+const RATINGS_API = 'https://api.agregarr.org/api/ratings';
+/** The most ids it answers for at a time. */
+const RATINGS_PAGE = 100;
 /** The catalogue answers 50 titles at a time. */
 const PAGE = 50;
 /** How many of those are fetched at a time, and again for each "Load more". */
@@ -68,6 +74,32 @@ export function topRated(titles: readonly Title[]): Title[] {
     return titles.filter(t => t.rating !== null).sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
 }
 
+/** Gives the titles that lack a rating the one in the answer, if it has one. */
+export function addRatings(titles: readonly Title[], data: unknown): Title[] {
+    const entries = (Array.isArray(data) ? data : []) as Array<{ imdbId?: unknown; rating?: unknown } | null>;
+    const ratings = new Map(entries.map(e => [e?.imdbId, Number(e?.rating)]));
+    return titles.map(title => {
+        const rating = ratings.get(title.id) ?? 0;
+        return title.rating === null && rating > 0 ? { ...title, rating } : title;
+    });
+}
+
+/** New titles often have a rating on IMDb long before the catalogue does. */
+async function fillRatings(titles: Title[]): Promise<Title[]> {
+    const ids = titles.filter(t => t.rating === null).map(t => t.id);
+    let filled = titles;
+    for (let from = 0; from < ids.length; from += RATINGS_PAGE) {
+        const query = ids.slice(from, from + RATINGS_PAGE).map(id => `id=${id}`);
+        try {
+            const response = await fetch(`${RATINGS_API}?${query.join('&')}`, { signal: AbortSignal.timeout(8000) });
+            if (response.ok) filled = addRatings(filled, await response.json());
+        } catch {
+            // The list is still worth showing without them
+        }
+    }
+    return filled;
+}
+
 export interface List {
     titles: Title[];
     /** False when a page failed, so that the gap is not kept. */
@@ -86,7 +118,7 @@ async function fetchPages(paths: readonly string[]): Promise<List> {
     if (pages.every(page => page.status === 'rejected')) throw new Error('unreachable');
     const titles = pages.flatMap(page => (page.status === 'fulfilled' ? page.value : []));
     return {
-        titles: [...new Map(titles.map(t => [t.id, t])).values()],
+        titles: await fillRatings([...new Map(titles.map(t => [t.id, t])).values()]),
         complete: pages.every(page => page.status === 'fulfilled')
     };
 }

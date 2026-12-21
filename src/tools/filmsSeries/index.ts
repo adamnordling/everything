@@ -7,7 +7,7 @@ import './filmsSeries.css';
 import template from './filmsSeriesView.html?raw';
 
 /** Kept between visits: films and series are not released by the hour. */
-const CACHE_KEY = 'everything:films-series:cache:v3:';
+const CACHE_KEY = 'everything:films-series:cache:v4:';
 const FRESH_MS = 12 * 60 * 60 * 1000;
 /** This many posters of a row are fetched at once, the rest as they come near. */
 const EAGER = 6;
