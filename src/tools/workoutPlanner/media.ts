@@ -131,6 +131,13 @@ const PHOTOS: Record<string, string> = {
     'Hands-behind-head chest stretch': 'Behind_Head_Chest_Stretch',
     'Standing side bend stretch': 'Standing_Lateral_Stretch',
     'Arm circles': 'Arm_Circles',
+    'Neck forward bend': 'Chin_To_Chest_Stretch',
+    'Isometric neck extension': 'Isometric_Neck_Exercise_-_Front_And_Back',
+    'Face pull': 'Face_Pull',
+    'Band external rotation': 'External_Rotation_with_Band',
+    'Scapular pull-up': 'Scapular_Pull-Up',
+    'Glute bridge': 'Butt_Lift_Bridge',
+    'Cat-cow': 'Cat_Stretch',
     'Front leg swings': 'Front_Leg_Raises',
     'Side leg swings': 'Side_Leg_Raises'
 };
