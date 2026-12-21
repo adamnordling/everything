@@ -408,10 +408,10 @@ export function initFilmsSeries(stage: HTMLElement): void {
 
         const chosen = block.querySelector<HTMLElement>(`[data-id="${title.id}"]`);
         chosen?.classList.add('is-picked');
-        // Once the row has narrowed, the card that was tapped should still be in it
+        // Once the row has narrowed, the card that was tapped moves to its start
         window.setTimeout(() => {
             if (picked?.title.id === title.id && !split.querySelector('.is-grid'))
-                chosen?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+                chosen?.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'smooth' });
         }, 280);
     }
 
@@ -487,7 +487,11 @@ export function initFilmsSeries(stage: HTMLElement): void {
     for (const control of [genre, rating, year, hideSeen]) {
         control.addEventListener('change', () => {
             closeDetail();
-            for (const block of blocks) void fill(block);
+            // What now matches starts at the beginning of the row
+            for (const block of blocks) {
+                req('.fs-strip', block).scrollLeft = 0;
+                void fill(block);
+            }
         });
     }
 
