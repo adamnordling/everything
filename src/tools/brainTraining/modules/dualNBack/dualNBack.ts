@@ -93,15 +93,15 @@ export function mountDualNBack(
 
                 <div class="dnb-action-row">
                     <button type="button" class="btn-action-pill dnb-match-btn" id="dnb-pos-btn" disabled>
-                        Position Match <kbd>A</kbd>
+                        Position Match <kbd>←</kbd>
                     </button>
                     <button type="button" class="btn-action-primary" id="dnb-start-btn">Start ${nLevel}-Back</button>
                     <button type="button" class="btn-action-pill dnb-match-btn" id="dnb-let-btn" disabled>
-                        Letter Match <kbd>L</kbd>
+                        Letter Match <kbd>→</kbd>
                     </button>
                 </div>
                 <div class="ff-feedback font-mono" id="dnb-status">
-                    Compare the current square &amp; letter to <strong>${nLevel} steps ago</strong>. Press A or L on a match.
+                    Compare the current square &amp; letter to <strong>${nLevel} steps ago</strong>. Press ← or → on a match.
                 </div>
             </div>
 
@@ -214,7 +214,7 @@ export function mountDualNBack(
         if (posBtn) posBtn.disabled = true;
         if (letBtn) letBtn.disabled = true;
         if (statusEl) {
-            statusEl.textContent = `Compare the current square & letter to ${nLevel} steps ago. Press A or L on a match.`;
+            statusEl.textContent = `Compare the current square & letter to ${nLevel} steps ago. Press ← or → on a match.`;
             statusEl.className = 'ff-feedback font-mono';
         }
         refreshPb();
@@ -322,7 +322,7 @@ export function mountDualNBack(
             statusEl.textContent = `Memorize warm-up (${currentIdx + 1}/${nLevel}) — matches start on Step ${nLevel + 1}!`;
             statusEl.className = 'ff-feedback font-mono';
         } else if (currentIdx === nLevel && statusEl) {
-            statusEl.textContent = `Active! Compare NOW to Step 1 (Press A or L if matching)`;
+            statusEl.textContent = `Active! Compare NOW to Step 1 (Press ← or → if matching)`;
             statusEl.className = 'ff-feedback font-mono';
         }
 
@@ -385,7 +385,7 @@ export function mountDualNBack(
         if (isRunning) abortRun();
         nLevel = parseInt(nSelect.value, 10) || 2;
         if (statusEl) {
-            statusEl.textContent = `Compare the current square & letter to ${nLevel} steps ago. Press A or L on a match.`;
+            statusEl.textContent = `Compare the current square & letter to ${nLevel} steps ago. Press ← or → on a match.`;
             statusEl.className = 'ff-feedback font-mono';
         }
         refreshPb();
@@ -423,11 +423,11 @@ export function mountDualNBack(
                 return true;
             }
             const lower = key.toLowerCase();
-            if (lower === 'a') {
+            if (lower === 'arrowleft') {
                 triggerPosMatch();
                 return true;
             }
-            if (lower === 'l') {
+            if (lower === 'arrowright') {
                 triggerLetterMatch();
                 return true;
             }

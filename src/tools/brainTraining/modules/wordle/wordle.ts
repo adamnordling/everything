@@ -13,6 +13,12 @@ const DAILY_BY_LANG_KEY = 'everything:brain-training:wordle:v1';
 const MAX_ROWS = 6;
 const WORD_LEN = 5;
 
+/** On-screen rows for touch devices; a phone's own keyboard covers the board and cannot be relied on to erase. */
+const KEY_ROWS: Record<WordleLang, string[]> = {
+    en: ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'],
+    sv: ['QWERTYUIOPÅ', 'ASDFGHJKLÖÄ', 'ZXCVBNM']
+};
+
 function pickDailyWord(dateKey: string, lang: WordleLang): string {
     const bank = lang === 'sv' ? SV_ANSWERS : EN_ANSWERS;
     const seed = `${dateKey}:${lang}`;
@@ -163,27 +169,10 @@ export function mountWordle(
                     </div>
                 </div>
 
-                <!-- Off-screen field that summons the device keyboard -->
-                <input
-                    type="text"
-                    class="wd-input"
-                    id="wd-input"
-                    autocomplete="off"
-                    autocapitalize="characters"
-                    autocorrect="off"
-                    spellcheck="false"
-                    data-1p-ignore
-                    data-lpignore="true"
-                    data-bwignore="true"
-                    data-protonpass-ignore="true"
-                    data-form-type="other"
-                    enterkeyhint="go"
-                    aria-label="Wordle guess"
-                />
-
                 <div class="ff-feedback font-mono" id="wd-message"></div>
 
                 <div class="wd-board" id="wd-board"></div>
+                <div class="wd-keys" id="wd-keys"></div>
             </div>
         </div>
     `;
@@ -200,12 +189,14 @@ export function mountWordle(
     const activateBtn = container.querySelector<HTMLButtonElement>('#wd-activate-btn');
     const boardEl = container.querySelector<HTMLElement>('#wd-board');
     const messageEl = container.querySelector<HTMLElement>('#wd-message');
-    const inputEl = container.querySelector<HTMLInputElement>('#wd-input');
+    const keysEl = container.querySelector<HTMLElement>('#wd-keys');
 
-    // Only touch devices focus the field; physical keyboards are read from the window
+    const isTouch = (): boolean => window.matchMedia('(pointer: coarse)').matches;
+
+    // On touch the board and its keys are brought into view together
     function focusKeyboard(): void {
-        const target = window.matchMedia('(pointer: coarse)').matches ? inputEl : arenaEl;
-        target?.focus({ preventScroll: true });
+        arenaEl?.focus({ preventScroll: true });
+        if (isTouch()) arenaEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function showReveal(won: boolean): void {
@@ -269,8 +260,9 @@ export function mountWordle(
             if (!hasStartedBoard && guesses.length === 0) {
                 activateBtn.textContent = mode === 'daily' ? 'Play Daily Word' : 'Play Unlimited';
             } else {
-                activateBtn.textContent = isKeyboardActive ? 'Keyboard Active' : 'Resume Typing';
+                activateBtn.textContent = 'Resume Typing';
             }
+            activateBtn.classList.toggle('is-hidden', isKeyboardActive);
         }
     }
 
@@ -278,9 +270,13 @@ export function mountWordle(
         arenaEl?.classList.toggle('is-focused', isKeyboardActive);
         if (kbPill) {
             kbPill.textContent = isKeyboardActive
-                ? lang === 'sv'
-                    ? 'Skriv A–Ö · Enter för att gissa'
-                    : 'Typing Active · Type A–Z + Enter'
+                ? isTouch()
+                    ? lang === 'sv'
+                        ? 'Tryck på tangenterna nedan'
+                        : 'Tap the keys below'
+                    : lang === 'sv'
+                        ? 'Skriv A–Ö · Enter för att gissa'
+                        : 'Typing Active · Type A–Z + Enter'
                 : 'Click Play or Board to type';
             kbPill.classList.toggle('is-complete', isKeyboardActive);
         }
@@ -363,8 +359,9 @@ export function mountWordle(
                     letter = currentGuess[c] as string;
                     tileClass = 'tbd';
                 }
+                const cursor = isCurrentRow && c === currentGuess.length ? ' is-cursor' : '';
 
-                tiles.push(`<div class="wd-tile is-${tileClass}">${letter}</div>`);
+                tiles.push(`<div class="wd-tile is-${tileClass}${cursor}">${letter}</div>`);
             }
 
             rowsHtml.push(`<div class="wd-row">${tiles.join('')}</div>`);
@@ -372,10 +369,33 @@ export function mountWordle(
 
         boardEl.innerHTML = rowsHtml.join('');
 
-        // Compared case-insensitively so a composing keyboard isn't rewritten mid-word
-        if (inputEl && inputEl.value.toUpperCase() !== currentGuess) inputEl.value = currentGuess;
+        renderKeys();
 
         if (status !== 'playing') showReveal(status === 'won');
+    }
+
+    function renderKeys(): void {
+        if (!keysEl) return;
+        const rank: Record<TileState, number> = { empty: 0, tbd: 0, absent: 1, present: 2, correct: 3 };
+        const known = new Map<string, TileState>();
+        for (const guess of guesses) {
+            evaluateGuess(guess, targetWord).forEach((result, i) => {
+                const letter = guess[i] as string;
+                if (rank[result] > rank[known.get(letter) ?? 'empty']) known.set(letter, result);
+            });
+        }
+        const key = (value: string, label: string, cls: string): string =>
+            `<button type="button" class="wd-key ${cls}" data-key="${value}" aria-label="${value}">${label}</button>`;
+        const rows = KEY_ROWS[lang].map((letters, row) => {
+            const keys = Array.from(letters, ch => key(ch, ch, `is-${known.get(ch) ?? 'empty'}`));
+            if (row === 2) {
+                keys.unshift(key('Enter', 'ENTER', 'is-wide'));
+                keys.push(key('Backspace', '⌫', 'is-wide'));
+            }
+            return `<div class="wd-key-row">${keys.join('')}</div>`;
+        });
+        keysEl.innerHTML = rows.join('');
+        keysEl.classList.toggle('is-hidden', status !== 'playing');
     }
 
     function validateHardMode(guess: string): string | null {
@@ -452,7 +472,6 @@ export function mountWordle(
         }
 
         if (won || lost) {
-            inputEl?.blur();
             if (mode === 'daily') {
                 if (won) {
                     state.pbs.wordleWins += 1;
@@ -590,24 +609,11 @@ export function mountWordle(
         if (!(e.target as HTMLElement).closest('button')) focusKeyboard();
     });
 
-    inputEl?.addEventListener('input', () => {
-        if (status !== 'playing') {
-            inputEl.value = '';
-            return;
-        }
+    keysEl?.addEventListener('click', e => {
+        const key = (e.target as HTMLElement).closest<HTMLElement>('[data-key]')?.dataset['key'];
+        if (!key) return;
         activateWordle();
-        const invalid = lang === 'sv' ? /[^A-ZÅÄÖ]/g : /[^A-Z]/g;
-        currentGuess = inputEl.value.toUpperCase().replace(invalid, '').slice(0, WORD_LEN);
-        showMessage('');
-        renderBoard();
-    });
-
-    inputEl?.addEventListener('keydown', e => {
-        if (e.key !== 'Enter' && e.key !== 'Escape') return;
-        e.preventDefault();
-        if (e.repeat) return;
-        processKey(e.key);
-        if (e.key === 'Escape') inputEl.blur();
+        processKey(key);
     });
 
     loadDailyState();
@@ -620,10 +626,9 @@ export function mountWordle(
             activateWordle();
             focusKeyboard();
         },
-        isActive: (): boolean => isKeyboardActive,
+        isActive: (): boolean => isKeyboardActive && status === 'playing',
         handleKey: (key: string): boolean => processKey(key),
         stop: (): void => {
-            inputEl?.blur();
             isKeyboardActive = false;
             syncKeyboardBanner();
         }

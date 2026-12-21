@@ -456,8 +456,8 @@ export function initBrainTraining(stage: HTMLElement): void {
 
             persist();
             syncHud();
-            // Replaying a finished drill is not a new win
-            if (firstToday) confetti(allDone ? 300 : 110);
+            // Only for completing all ten; a replay is not a new win
+            if (firstToday && allDone) confetti(300);
 
             if (shouldAutoAdvance) {
                 window.clearTimeout(runCtrl.advanceTimer);

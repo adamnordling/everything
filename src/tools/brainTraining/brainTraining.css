@@ -301,6 +301,7 @@
 
     /* The first drill gets the same top space as the rest, so its marker lines up too */
     #bt-section-zetamac {
+        margin-top: 24px;
         padding-top: 20px;
     }
 

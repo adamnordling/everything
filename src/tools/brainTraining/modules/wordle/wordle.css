@@ -240,14 +240,64 @@
         }
     }
 
-    /* 16px keeps iOS from zooming on focus */
-    .wd-input {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        opacity: 0;
-        pointer-events: none;
-        font-size: 16px;
+    /* The next letter goes here */
+    .wd-tile.is-cursor {
+        border-color: var(--accent-brand);
+        box-shadow: inset 0 -5px 0 var(--accent-brand);
+    }
+
+    .wd-keys {
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+        max-width: 500px;
+    }
+
+    @media (pointer: coarse) {
+        .wd-keys {
+            display: flex;
+        }
+    }
+
+    .wd-key-row {
+        display: flex;
+        justify-content: center;
+        gap: 3px;
+    }
+
+    .bt-container .wd-key {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 48px;
+        padding: 0;
+        border: 1px solid var(--border-bold);
+        border-radius: 5px;
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    .bt-container .wd-key.is-wide {
+        flex-grow: 1.6;
+        font-size: max(0.66rem, var(--fs-min, 0px));
+    }
+
+    .bt-container .wd-key.is-correct {
+        background: #10b981;
+        border-color: #059669;
+        color: #ffffff;
+    }
+
+    .bt-container .wd-key.is-present {
+        background: #eab308;
+        border-color: #ca8a04;
+        color: #ffffff;
+    }
+
+    .bt-container .wd-key.is-absent {
+        opacity: 0.35;
     }
 
     @media (max-width: 480px) {
