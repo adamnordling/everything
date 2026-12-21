@@ -278,13 +278,13 @@ function explorerKey(d: Desktop, key: string): boolean {
             break;
         case 'F2':
             files.renaming = '';
-            d.note = 'Type the new name, then Enter';
+            d.note = 'Type the new name';
             break;
         case 'A-Enter':
             d.show('properties', `${name} Properties`, 'Type: File', 'Size: 4 KB');
             break;
         case 'S-Delete':
-            d.show('confirm-delete', 'Permanently delete this file?', name, 'Enter = Yes');
+            d.show('confirm-delete', 'Permanently delete this file?', name, 'Yes   No');
             break;
         case 'C-S-n':
             files.files.push('New folder');
@@ -349,9 +349,7 @@ function runBox(d: Desktop, key: string): void {
     }
 }
 
-function press(d: Desktop, input: string): void {
-    // Shift is often still down from the previous character
-    const key = input === 'S-Space' ? 'Space' : input;
+function press(d: Desktop, key: string): void {
     d.note = '';
     if (d.locked) {
         d.locked = false;
@@ -404,8 +402,12 @@ function render(d: Desktop): Node[] {
     bar.append(el('span', '', `⊞  Desktop ${d.desktop + 1}/${d.desktops}`));
     for (const win of d.windows) if (win.desktop === d.desktop) bar.append(el('span', 'sm-app', win.title));
     const nodes: Node[] = [screen, bar];
-    if (d.run !== null) nodes.push(popup('Run', [`Open: ${d.run}▏`, 'Enter · Ctrl+Shift+Enter for admin']));
-    if (d.menu) nodes.push(popup(d.menu.title, d.menu.lines));
+    // What is typed into Run and the letters in the menus are the answers to their cards
+    if (d.run !== null) nodes.push(popup('Run', [`Open: ${d.revealed ? d.run : '•'.repeat(d.run.length)}▏`]));
+    if (d.menu) {
+        const lines = d.revealed ? d.menu.lines : d.menu.lines.map(line => line.replace(/^[A-Z] {2}/, ''));
+        nodes.push(popup(d.menu.title, lines));
+    }
     return nodes;
 }
 
@@ -497,7 +499,7 @@ export const WINDOWS_TASKS: Record<string, Task<Desktop>> = {
     ),
     'win-9b': task(
         'Rename the file, view its properties, then delete it permanently («F2», «Alt+Enter», «Shift+Delete»).',
-        '<F2>a<Enter><A-Enter><Escape><S-Delete><Enter>',
+        '<F2>todo.txt<Enter><A-Enter><Escape><S-Delete><Enter>',
         all('renamed', 'properties', 'deleted'),
         inExplorer
     ),
@@ -541,12 +543,16 @@ export const WINDOWS_TASKS: Record<string, Task<Desktop>> = {
 
 export const WINDOWS_KIT: Kit = makeKit({
     name: 'Windows practice',
-    help: 'Hold § (left of 1) as the Win key. Alt+Tab and Ctrl+Shift+Esc need Focus mode',
-    standIn: 'M',
+    help: 'Watch it, reveal the keys with Alt+R, then try them on your own PC',
+    demo: true,
+    careful: {
+        'win-x-power': 'Careful: for real, this puts your PC to sleep.',
+        'win-4': 'Careful: for real, the screen goes black for a moment.',
+        'win-4b': 'Careful: for real, the last step locks your PC.',
+        'win-9b': 'Careful: for real, a permanent delete cannot be undone. Try it on a file you made for this.'
+    },
     tasks: WINDOWS_TASKS,
     create: () => new Desktop(),
     press,
-    render,
-    idle: d => d.run === null && !d.menu && d.explorer.renaming === null,
-    claims: (d, key) => key === 'A-p' && d.active?.title === 'File Explorer'
+    render
 });

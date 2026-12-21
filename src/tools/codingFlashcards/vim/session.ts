@@ -137,6 +137,7 @@ function renderVim(vim: Vim, history: string): Node[] {
 export const VIM_KIT: Kit = {
     name: 'Vim practice',
     help: 'Use Focus mode for Ctrl+W',
+    demo: false,
     toKey: toVimKey,
     start(cardId): Session {
         const scenario = SCENARIOS[cardId] ?? FREE_PLAY;
@@ -150,7 +151,9 @@ export const VIM_KIT: Kit = {
             render: history => renderVim(vim, history),
             solved: () => isSolved(vim, scenario),
             idle: () => vim.mode === 'normal',
-            claims: () => false
+            steps: [],
+            careful: '',
+            revealed: false
         };
     }
 };

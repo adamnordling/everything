@@ -359,9 +359,7 @@ function findBox(b: Browser, key: string): boolean {
     return true;
 }
 
-function press(b: Browser, input: string): void {
-    // Where + needs Shift, or people press the = key beside it
-    const key = input === 'C-=' || input === 'C-S-+' ? 'C-+' : input;
+function press(b: Browser, key: string): void {
     b.note = '';
     if (key === 'Escape') {
         if (b.panel) b.panel = null;
@@ -566,12 +564,15 @@ export const CHROME_TASKS: Record<string, Task<Browser>> = {
 
 export const CHROME_KIT: Kit = makeKit({
     name: 'Browser practice',
-    help: 'Hold § (left of 1) as Ctrl for keys the real browser keeps, or use Focus mode',
-    standIn: 'C',
+    help: 'Watch it, reveal the keys with Alt+R, then try them in your real browser',
+    demo: true,
+    careful: {
+        'ch-1': 'Careful: for real, closing a tab may close the one you are studying in. Open a new one first.',
+        'ch-11c': 'Careful: for real, this closes the whole window, including this page.',
+        'ch-16': 'Careful: opening the dialog is safe, but confirming it deletes your real browsing data.'
+    },
     tasks: CHROME_TASKS,
     create: () => new Browser(),
     press,
-    render,
-    idle: b => b.focus !== 'omnibox' && !b.finding,
-    claims: (b, key) => key === 'S-Escape' && b.panel?.title !== 'Task Manager'
+    render
 });

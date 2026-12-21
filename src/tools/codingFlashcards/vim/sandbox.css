@@ -93,6 +93,40 @@
         user-select: none;
     }
 
+    .vs-box.vs-demo {
+        cursor: default;
+    }
+
+    .vs-careful {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--accent-amber);
+    }
+
+    .vs-caps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .vs-careful:empty,
+    .vs-caps:empty {
+        display: none;
+    }
+
+    .vs-caps kbd {
+        padding: 2px 8px;
+        border: 1px solid rgb(var(--ink) / 0.3);
+        border-bottom-width: 3px;
+        border-radius: 5px;
+        font: 700 0.85rem var(--font-mono);
+    }
+
+    .vs-caps kbd.active {
+        border-color: var(--accent-mint);
+        color: var(--accent-mint);
+    }
+
     .vs-box:focus {
         outline: none;
         border-color: var(--accent-mint);

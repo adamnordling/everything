@@ -577,11 +577,9 @@ export const LINUX_TASKS: Record<string, Task<Shell>> = {
 export const LINUX_KIT: Kit = makeKit({
     name: 'Terminal practice',
     help: 'Hold § (left of 1) as Ctrl for Ctrl+W and other keys the browser keeps',
-    standIn: 'C',
     tasks: LINUX_TASKS,
     create: () => new Shell(),
     press,
     render,
-    idle: s => !s.line && !s.search && !s.tmux?.copy && s.renaming === null,
-    claims: () => false
+    idle: s => !s.line && !s.search && !s.tmux?.copy && s.renaming === null
 });

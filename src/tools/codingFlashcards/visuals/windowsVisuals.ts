@@ -56,7 +56,7 @@ function winRunMsc(scene: Scene): string {
         `
         <rect x="18" y="12" width="284" height="68" rx="6" fill="var(--bg-surface)" stroke="var(--accent-brand)"/>
         <rect x="18" y="12" width="284" height="20" rx="6" fill="var(--accent-brand-subtle)"/>
-        <text x="28" y="25" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--accent-brand)">Run (Win+R)</text>
+        <text x="28" y="25" font-family="ui-monospace, monospace" font-size="9.5" font-weight="800" fill="var(--accent-brand)">Run</text>
         <rect class="cf-svg-pulse-box" x="28" y="39" width="264" height="28" rx="4" fill="var(--bg-elevated)" stroke="var(--border-bold)"/>
         <text x="160" y="57" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="var(--text-primary)">${esc(sub)}</text>
     `,
@@ -91,15 +91,15 @@ export const windowsScenes = {
     'win-desktops': winDesktops,
     'win-x': labelScene('Power Menu: Terminal | Device Mgr | Disk Mgmt'),
     'task-mgr': labelScene('CPU / RAM / Processes (Instant Launch)'),
-    'run-admin': labelScene('Win+R -> Launch Elevated Administrator'),
+    'run-admin': labelScene('Launch Elevated Administrator'),
     'gpu-reset': labelScene('Beep -> Display Stack Re-Initialized'),
     'clip-history': labelScene('Clip #1 | Clip #2 | Clip #3 (History)'),
     'snip-tool': labelScene('Crosshair Capture -> Clipboard Image'),
     'win-lock-settings': labelScene('Lock PC | Settings | Quick Panel | Display'),
-    'win-alt-tab': labelScene('Switch Windows (Alt+Tab) / Clear Clutter'),
+    'win-alt-tab': labelScene('Switch Windows / Clear Clutter'),
     'win-emoji': labelScene('Emoji, Symbols & Special Characters Panel'),
     'win-voice-game': labelScene('Voice Dictation Mic | Game Bar Overlay'),
     explorer: labelScene('Quick Launch File Explorer / Rename / URL'),
-    'win-explorer-ops': labelScene('Rename [F2] | Props | Permanent Delete'),
+    'win-explorer-ops': labelScene('Rename | Props | Permanent Delete'),
     'win-explorer-path': labelScene('New Folder | Preview | Copy Full Path')
 } satisfies Partial<Record<Scene, (kind: Scene) => string>>;

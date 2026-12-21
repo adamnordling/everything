@@ -114,7 +114,7 @@ function findPage(scene: Scene): string {
             <text x="184" y="34" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="var(--accent-amber)">Find: query [2/7]</text>
             <rect class="cf-svg-pulse-box" x="34" y="50" width="54" height="16" rx="3" fill="rgba(245,158,11,0.25)" stroke="var(--accent-amber)"/>
             <text x="38" y="62" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="var(--text-primary)">query</text>
-            <text x="98" y="62" font-family="ui-monospace, monospace" font-size="9.5" fill="var(--text-muted)">Enter ▾ / Shift+Enter ▴</text>
+            <text x="98" y="62" font-family="ui-monospace, monospace" font-size="9.5" fill="var(--text-muted)">Next ▾ / Previous ▴</text>
         `,
         isZoom ? 'Page zoom levels' : 'Find in page bar'
     );
@@ -197,7 +197,7 @@ export const chromiumScenes = {
     'devtools-dock': devtoolsMobile,
     'focus-bars': labelScene('Cycle Focus: Page <-> Address Bar <-> Bookmarks'),
     'page-source': labelScene('view-source: | Save HTML | Print / PDF'),
-    'fullscreen-f11': labelScene('[   Fullscreen Immersive / Caret F7   ]'),
+    'fullscreen-f11': labelScene('[   Fullscreen Immersive / Caret Browsing   ]'),
     'browser-task-mgr': labelScene('Tab CPU & Memory Monitor (Kill Heavy Tabs)'),
     'browser-profile': labelScene('Switch Browser User Profile Menu')
 } satisfies Partial<Record<Scene, (kind: Scene) => string>>;

@@ -1,4 +1,4 @@
-/** The practice box under a flashcard: takes the keyboard while focused and draws the simulation. */
+/** The box under a flashcard: a simulation to type into, or a demo to watch before trying it for real. */
 import { el } from '../../../core/dom';
 import { CHROME_KIT } from '../sim/chrome';
 import type { Kit, Session } from '../sim/kit';
@@ -30,8 +30,47 @@ const KITS: Record<string, Kit> = {
     'terminal-tmux': LINUX_KIT
 };
 
-/** Held down, this key stands in for Ctrl or Win, which the browser and Windows often keep. */
+/** Held down, this key stands in for Ctrl in the terminal, where the browser keeps Ctrl+W. */
 const STAND_IN = 'Backquote';
+
+const MODIFIERS: Array<[string, string]> = [
+    ['M-', 'Win'],
+    ['C-', 'Ctrl'],
+    ['A-', 'Alt'],
+    ['S-', 'Shift']
+];
+const KEY_NAMES: Record<string, string> = {
+    Escape: 'Esc',
+    PageUp: 'PgUp',
+    PageDown: 'PgDn',
+    PrintScreen: 'PrtScn',
+    Left: '←',
+    Right: '→',
+    Up: '↑',
+    Down: '↓'
+};
+
+/** 'C-S-t' as it reads on a keyboard. */
+function keyLabel(key: string): string {
+    const [, prefix = '', name = key] = /^((?:[CASM]-)*)(.+)$/.exec(key) ?? [];
+    const held = MODIFIERS.filter(([code]) => prefix.includes(code)).map(([, label]) => label);
+    return [...held, KEY_NAMES[name] ?? (name.length === 1 ? name.toUpperCase() : name)].join('+');
+}
+
+/** One cap per shortcut, and one for each run of typed text. */
+function keyCaps(steps: string[]): Array<{ label: string; from: number; to: number }> {
+    const caps: Array<{ label: string; from: number; to: number }> = [];
+    for (let from = 0; from < steps.length; ) {
+        let to = from + 1;
+        while (steps[from]?.length === 1 && steps[to]?.length === 1) to++;
+        // Two letters are two presses in a menu, not a word
+        if (to - from < 3) to = from + 1;
+        const label = to - from > 1 ? steps.slice(from, to).join('') : keyLabel(steps[from] ?? '');
+        caps.push({ label, from, to });
+        from = to;
+    }
+    return caps;
+}
 
 export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandbox {
     const root = el('div', 'vs-root');
@@ -45,11 +84,11 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     focusMode.title = 'Fullscreen, so more shortcuts reach the simulation. Hold Esc to leave.';
     head.append(task, reset, focusMode, status);
 
+    const careful = el('p', 'vs-careful');
+    const caps = el('div', 'vs-caps');
     const box = el('div', 'vs-box');
-    box.tabIndex = 0;
-    box.setAttribute('role', 'application');
     const help = el('p', 'vs-help');
-    root.append(head, box, help);
+    root.append(head, careful, caps, box, help);
     root.setAttribute('aria-live', 'off');
     host.appendChild(root);
 
@@ -61,6 +100,9 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     let history = '';
     let keyCount = 0;
     let standIn = false;
+    /** How many steps of the demo have played. */
+    let step = 0;
+    let timer: number | undefined;
 
     function renderTask(): void {
         // Odd parts are the ones that were inside «…»
@@ -73,10 +115,20 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
         task.replaceChildren(...parts);
     }
 
+    function renderCaps(): void {
+        const shown = kit.demo && revealed && session ? keyCaps(session.steps) : [];
+        caps.replaceChildren(
+            ...shown.map(cap => el('kbd', step > cap.from && step <= cap.to ? 'active' : '', cap.label))
+        );
+    }
+
     function render(): void {
         if (!session) return;
+        session.revealed = revealed;
         box.replaceChildren(...session.render(history, send));
         renderTask();
+        renderCaps();
+        careful.textContent = session.careful;
         const par = session.par;
         if (solved) {
             status.textContent = par
@@ -86,7 +138,7 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     }
 
     function send(key: string): void {
-        if (!session || cardId === null) return;
+        if (!session || cardId === null || kit.demo) return;
         const shown = key === ' ' ? '␣' : key.length > 1 && !key.startsWith('<') ? `[${key}]` : key;
         history = (history + shown).slice(-32);
         session.press(key);
@@ -98,12 +150,36 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
         render();
     }
 
+    function playStep(): void {
+        const key = session?.steps[step];
+        if (!session || key === undefined) return;
+        session.press(key);
+        step++;
+        render();
+        // Typed text runs quickly, shortcuts wait long enough to be seen
+        const typing = key.length === 1 && session.steps[step]?.length === 1;
+        timer = window.setTimeout(playStep, typing ? 120 : 1100);
+    }
+
     function restart(): void {
+        window.clearTimeout(timer);
+        step = 0;
         session = cardId === null ? null : kit.start(cardId);
         solved = false;
         history = '';
         keyCount = 0;
         render();
+        if (kit.demo) timer = window.setTimeout(playStep, 900);
+    }
+
+    function setMode(demo: boolean): void {
+        // A demo takes no keys, so the box must not take focus either
+        if (demo) box.removeAttribute('tabindex');
+        else box.tabIndex = 0;
+        box.setAttribute('role', demo ? 'group' : 'application');
+        box.classList.toggle('vs-demo', demo);
+        focusMode.hidden = demo;
+        reset.textContent = demo ? 'Replay' : 'Reset';
     }
 
     const cardKeys: Record<string, () => void> = { KeyR: actions.reveal, KeyN: actions.next, KeyP: actions.prev };
@@ -111,20 +187,19 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     function handle(event: KeyboardEvent): void {
         // Nothing typed here may reach the flashcard or site shortcuts
         event.stopPropagation();
-        if (!session) return;
+        if (!session || kit.demo) return;
         if (event.code === STAND_IN && kit !== VIM_KIT) {
             event.preventDefault();
             standIn = true;
             return;
         }
         const key = kit.toKey(event, standIn);
-        const claimed = key !== null && session.claims(key);
-        if (!claimed && event.key === 'Escape' && event.shiftKey) {
+        if (event.key === 'Escape' && event.shiftKey) {
             event.preventDefault();
             box.blur();
             return;
         }
-        if (!claimed && !standIn && event.altKey && !event.ctrlKey) {
+        if (!standIn && event.altKey && !event.ctrlKey) {
             const action = cardKeys[event.code];
             if (action) {
                 event.preventDefault();
@@ -141,13 +216,9 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
         send(key);
     }
 
-    box.addEventListener('keydown', event => {
-        // Windows only reports PrintScreen on release
-        if (event.key !== 'PrintScreen') handle(event);
-    });
+    box.addEventListener('keydown', handle);
     box.addEventListener('keyup', event => {
         if (event.code === STAND_IN) standIn = false;
-        else if (event.key === 'PrintScreen') handle(event);
     });
 
     // Ctrl+W cannot be blocked outside focus mode, so at least ask before the tab closes
@@ -184,23 +255,32 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
 
     reset.addEventListener('click', () => {
         restart();
-        box.focus();
+        if (!kit.demo) box.focus();
     });
 
     return {
         load(deckId, id, isRevealed = false): void {
             const next = deckId === null ? undefined : KITS[deckId];
             root.hidden = !next || id === undefined;
-            if (!next || id === undefined) return;
+            if (!next || id === undefined) {
+                window.clearTimeout(timer);
+                cardId = null;
+                return;
+            }
+            const justRevealed = isRevealed && !revealed;
             revealed = isRevealed;
             if (id === cardId) {
-                renderTask();
+                // A demo starts over on reveal, so the keys can be followed as it plays
+                if (kit.demo && justRevealed) restart();
+                else render();
                 return;
             }
             kit = next;
             cardId = id;
-            box.setAttribute('aria-label', `${kit.name}. Shift+Escape leaves.`);
-            help.textContent = `Click inside to type · Alt+R reveal · Alt+N / Alt+P next / previous · Shift+Esc or click outside to leave · ${kit.help}`;
+            box.setAttribute('aria-label', kit.demo ? kit.name : `${kit.name}. Shift+Escape leaves.`);
+            const typing = 'Click inside to type · Alt+R reveal · Alt+N / Alt+P next / previous · Shift+Esc or click outside to leave';
+            help.textContent = kit.demo ? `${kit.help} · Alt+N / Alt+P next / previous` : `${typing} · ${kit.help}`;
+            setMode(kit.demo);
             restart();
         }
     };
