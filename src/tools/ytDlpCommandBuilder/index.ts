@@ -286,7 +286,8 @@ export function initYtDlpCommandBuilder(stage: HTMLElement): void {
     }
 
     function sanitizeShellArg(val: string): string {
-        return val.replace(/["`$\\]/g, '').trim();
+        // PowerShell also ends a double-quoted string at a curly quote
+        return val.replace(/["`$\\\u201C-\u201E]/g, '').trim();
     }
 
     /** yt-dlp options for audio only. Copies the stream when it can, and re-encodes only when it must. */

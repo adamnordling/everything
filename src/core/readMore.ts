@@ -143,6 +143,8 @@ function unfold(box: HTMLElement): void {
 
 function update(): void {
     const touch = window.matchMedia(TOUCH).matches;
+    // Runs on every DOM change, and without touch there is only something to do if a box is still folded
+    if (!touch && !document.querySelector('.rm-box, .rm-btn')) return;
     // A later rule for the same box wins
     const found = new Map<HTMLElement, [Rule, number]>();
     for (const rule of RULES) {
