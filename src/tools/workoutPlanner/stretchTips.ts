@@ -56,5 +56,9 @@ export const STRETCH_TIPS: Record<string, string> = {
     'Romanian deadlift': 'The bar stays against your legs. Stop before your back rounds, wherever that is.',
     'Copenhagen plank': 'Start with the knee on the bench, not the foot. It is much harder than it looks.',
     'Nordic hamstring curl': 'Hips straight, catch yourself with your hands. Start with few reps: it makes you very sore.',
-    'Single-leg balance': 'Soft knee, eyes on one point. Progress only when 30 s is steady.'
+    'Single-leg balance': 'Soft knee, eyes on one point. Progress only when 30 s is steady.',
+    'Pelvic tilt drill': 'Small and slow. The point is to feel both ends, then rest in the middle.',
+    'Prone W raise': 'Thumbs up, forehead just off the floor. Squeeze for two seconds at the top.',
+    'Standing knee raise': 'Do not lean back to get the knee up. Hold a wall at first.',
+    'Single-leg Romanian deadlift': 'Keep both hips facing the floor. Touch a wall for balance if you need.'
 };

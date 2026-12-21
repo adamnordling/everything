@@ -174,26 +174,30 @@
         margin-top: 6px;
     }
 
-    .wp-verdict {
+    .wp-kind {
         display: inline-block;
-        padding: 1px 8px;
+        padding: 0 7px;
         border: 1px solid currentcolor;
         border-radius: 999px;
-        font-size: max(0.72rem, var(--fs-min, 0px));
+        font-size: max(0.7rem, var(--fs-min, 0px));
         white-space: nowrap;
     }
 
-    /* Two classes, to stay above the text colour of the box it sits in */
-    .wp-verdict.is-yes {
-        color: var(--accent-mint);
+    .wp-kind.is-static {
+        color: var(--accent-sky);
     }
 
-    .wp-verdict.is-partly {
+    .wp-kind.is-dynamic {
         color: var(--accent-amber);
     }
 
-    .wp-verdict.is-no {
-        color: var(--accent-rose);
+    .wp-kind.is-strength {
+        color: var(--accent-mint);
+    }
+
+    .wp-blocks h5 small {
+        font-weight: 400;
+        opacity: 0.8;
     }
 
     .wp-split {
@@ -222,32 +226,6 @@
         .wp-dont h3 {
             color: var(--accent-rose);
         }
-    }
-
-    .wp-goals {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 8px;
-    }
-
-    .wp-goal {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-        padding: 10px 12px;
-        border: 1px solid var(--border-subtle);
-        border-radius: 8px;
-        background: var(--bg-subtle);
-        color: var(--text-primary);
-        font: inherit;
-        font-size: 0.82rem;
-        text-align: left;
-        cursor: pointer;
-    }
-
-    .wp-goal.active {
-        border-color: var(--accent-sky);
     }
 
     /* The text drops under the photo when the card is too narrow for both */

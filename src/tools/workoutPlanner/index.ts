@@ -19,7 +19,7 @@ import {
     type Plan,
     type Profile
 } from './plan';
-import { STRETCH_TABS, renderStretching, type StretchTab } from './stretch';
+import { renderStretching, toggleNeed } from './stretch';
 import template from './workoutPlannerView.html?raw';
 import './workoutPlanner.css';
 
@@ -31,6 +31,7 @@ const SWAPS_KEY = 'everything:workout-planner:swaps:v1';
 /** Muscles given an exercise on request. */
 const EXTRAS_KEY = 'everything:workout-planner:extras:v1';
 const STRETCHES_KEY = 'everything:workout-planner:stretches:v1';
+const NEEDS_KEY = 'everything:workout-planner:stretch-needs:v1';
 /** Sections folded away, by heading, so they stay so in every session. */
 const FOLDED_KEY = 'everything:workout-planner:folded:v1';
 const ALL_MUSCLES = Object.keys(MUSCLES) as Muscle[];
@@ -417,8 +418,8 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     const tabs = new Map<string, number>();
     const saved = readRecord(VIEW_KEY);
     let mode: keyof typeof MODES = saved['mode'] === 'stretching' ? 'stretching' : 'strength';
-    let stretchTab: StretchTab =
-        typeof saved['tab'] === 'string' && saved['tab'] in STRETCH_TABS ? (saved['tab'] as StretchTab) : 'general';
+    const needs = loadKeys(NEEDS_KEY);
+    if (!needs.size) needs.add('general');
     /** The training day on screen. */
     let weekday = 0;
     const setup = req('#wp-setup', view);
@@ -467,7 +468,8 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         stretching.innerHTML =
             mode === 'stretching'
                 ? renderStretching(
-                      stretchTab,
+                      needs,
+                      profile.equipment,
                       plan.days.map(d => ({
                           name: d.name,
                           muscles: sorted(d.lines).map(l => l.muscle)
@@ -528,10 +530,14 @@ export function initWorkoutPlanner(view: HTMLElement): void {
             target.textContent = shown ? 'Hide' : (target.dataset['more'] ?? '');
             return;
         }
-        if (kind === 'mode' || kind === 'stretchtab') {
-            if (kind === 'mode') mode = value === 'stretching' ? 'stretching' : 'strength';
-            else stretchTab = value as StretchTab;
-            writeJson(VIEW_KEY, { mode, tab: stretchTab });
+        if (kind === 'mode' || kind === 'need') {
+            if (kind === 'need') {
+                toggleNeed(needs, value);
+                saveKeys(NEEDS_KEY, needs);
+            } else {
+                mode = value === 'stretching' ? 'stretching' : 'strength';
+                writeJson(VIEW_KEY, { mode });
+            }
             redraw(showMode);
             view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;
@@ -583,9 +589,14 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         } else if (kind === 'skip') profile.skip = flip(profile.skip, value as Muscle);
         else return;
         writeJson(STORAGE_KEY, profile);
-        redraw(render);
-        // The chips were redrawn, so focus goes back to the one that was pressed
-        view.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
+        // Both sides go by the equipment
+        redraw(() => {
+            render();
+            showMode();
+        });
+        // The chips were redrawn, so focus goes back to the one that was pressed, on the side in view
+        const side = req(mode === 'stretching' ? '#wp-stretch' : '#wp-strength', view);
+        side.querySelector<HTMLElement>(`[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
     });
 
     redraw(() => {

@@ -1,6 +1,6 @@
 /**
- * The stretching side of the planner. For each goal: whether it is worth it, what to do, what to skip and a tier list.
- * Below that, the stretches ranked per muscle. Rankings are judged from anatomy and how direct the evidence is, not
+ * The stretching side of the planner: the reader picks what to improve and gets one routine for it, with what it can
+ * honestly promise. Below that, the stretches ranked per muscle. Rankings are judged from anatomy and how direct the evidence is, not
  * measured head to head.
  *
  * Sources: the 2025 Delphi consensus and Ingram's 2025 dose meta-analysis (stretching), Warneke 2024 (posture:
@@ -8,9 +8,9 @@
  * 2011 Cochrane review (soreness).
  */
 
-import { menu, moreButton } from './menu';
+import { icon, menu, moreButton } from './menu';
 import { escapeHtml as esc } from '../../core/dom';
-import { MUSCLES, type Muscle } from './data';
+import { EQUIPMENT, MUSCLES, type Equipment, type Muscle } from './data';
 import { overall, points } from './heads';
 import { TIPS, meter, photos, tierMark, videoOf } from './media';
 import { STRETCH_TIPS } from './stretchTips';
@@ -90,7 +90,15 @@ const MOVES: Move[] = [
     st('Copenhagen plank', 'Side plank with the top leg resting on a bench, lift the hips.'),
     st('Nordic hamstring curl', 'Kneel with ankles held and lower yourself forward as slowly as you can.'),
     st('Standing calf raise', 'All the way down, pause, then all the way up.'),
-    st('Single-leg balance', 'Stand on one leg. Make it harder by closing your eyes or catching a ball.')
+    st('Single-leg balance', 'Stand on one leg. Make it harder by closing your eyes or catching a ball.'),
+    st('Pelvic tilt drill', 'On your back, knees bent: flatten your lower back into the floor, then arch it.'),
+    st('Prone W raise', 'On your front, elbows bent in a W, lift the arms and squeeze the shoulder blades.'),
+    st('Dead bug', 'On your back, lower the opposite arm and leg while the lower back stays down.'),
+    st('Reverse crunch', 'On your back, curl the hips off the floor towards your ribs.'),
+    st('Standing knee raise', 'Stand tall, lift one knee above hip height and hold it there.'),
+    st('Hanging leg raise', 'Hang from a bar and raise your legs without swinging.'),
+    st('Bird dog', 'On all fours, reach the opposite arm and leg out long and hold.'),
+    st('Single-leg Romanian deadlift', 'On one leg, tip forward with a flat back as the other leg goes back.')
 ];
 
 const moveNamed = (name: string): Move => MOVES.find(m => m.name === name) ?? st(name, '');
@@ -194,295 +202,324 @@ const AREAS: Area[] = [
     })
 ];
 
-// What stretching does well comes first, what it does not do comes last
-export const STRETCH_TABS = {
+// What the reader can ask for, in the order shown
+export const STRETCH_NEEDS = {
+    head: 'Head forward',
+    back: 'Rounded shoulders and upper back',
+    apt: 'Anterior pelvic tilt',
+    ppt: 'Posterior pelvic tilt',
     general: 'Flexibility',
     front: 'Front split',
     middle: 'Middle split',
     warmup: 'Warm-up',
-    posture: 'Better posture',
     injury: 'Fewer injuries',
-    soreness: 'Less soreness',
-    muscle: 'Muscle growth',
-    routine: 'For your routine'
+    cooldown: 'Cool-down for my training'
 } as const;
 
-export type StretchTab = keyof typeof STRETCH_TABS;
-type GoalId = Exclude<StretchTab, 'routine'>;
+export type Need = keyof typeof STRETCH_NEEDS;
 
-/** Is static stretching worth it for the goal? */
-const VERDICTS = { yes: 'Worth it', partly: 'Only partly', no: 'Waste of time' } as const;
-
-interface Pick {
-    name: string;
-    tier: 'S' | 'A' | 'B' | 'C';
-    /** What it is for, shown beside the dots. */
-    target: string;
-    dose: string;
-    why: string;
+/** The pelvis cannot tip both ways, so picking one tilt drops the other. */
+export function toggleNeed(needs: Set<string>, need: string): void {
+    if (needs.delete(need) || !Object.hasOwn(STRETCH_NEEDS, need)) return;
+    if (need === 'apt') needs.delete('ppt');
+    if (need === 'ppt') needs.delete('apt');
+    needs.add(need);
 }
 
-const pick = (name: string, tier: Pick['tier'], target: string, dose: string, why: string): Pick => ({
-    name,
-    tier,
-    target,
-    dose,
-    why
-});
-
-interface Group {
-    title: string;
-    note?: string;
-    picks: Pick[];
-}
-
-interface Goal {
-    verdict: keyof typeof VERDICTS;
-    /** The answer in one line. */
+interface Advice {
     answer: string;
-    minimum: string;
-    best: string;
-    /** What is worth the time, and what is not: [thing, reason]. */
     worth: string[];
     waste: Array<[string, string]>;
-    groups: Group[];
 }
 
-const GOALS: Record<GoalId, Goal> = {
+const POSTURE_SKIP: Array<[string, string]> = [
+    ['Only stretching', 'Stretching alone did not change posture in studies. Strength did.'],
+    ['Holding yourself stiff all day', 'Posture is only weakly linked to pain. Change position often.'],
+    ['Dead hangs to fix it', 'Good for grip and shoulders, but no research shows a lasting change to the spine.']
+];
+
+const TILT_SKIP: Array<[string, string]> = [
+    ['Chasing a perfectly level pelvis', 'Some tilt is normal: most people without any pain have it.'],
+    ['Expecting a new angle in weeks', 'Exercise has not been shown to change the pelvis angle much.'],
+    ['Stretching alone', 'Pair it with the strength work, or little happens.']
+];
+
+/** What each choice can honestly promise. */
+const ADVICE: Record<Need, Advice> = {
+    head: {
+        answer: 'Worth it. Neck strength moves the head back a few degrees over two months or so.',
+        worth: ['Chin tucks most days', 'Raising your screen to eye height'],
+        waste: POSTURE_SKIP
+    },
+    back: {
+        answer: 'Worth it. Strengthening the upper back reduces the curve. Give it at least 8 weeks.',
+        worth: ['Rows and raises that get heavier', 'Changing position often'],
+        waste: POSTURE_SKIP
+    },
+    apt: {
+        answer: 'Manage your expectations: this evens out hip flexor length and glute and ab strength, but the angle may barely move.',
+        worth: ['Glutes and abs, trained properly', 'Hip flexor stretch', 'Standing up often'],
+        waste: TILT_SKIP
+    },
+    ppt: {
+        answer: 'Manage your expectations: this loosens the back of the legs and strengthens hips and lower back, but the angle may barely move.',
+        worth: ['Hip flexor and lower back strength', 'Hamstring stretch', 'Not slumping for hours'],
+        waste: TILT_SKIP
+    },
     general: {
-        verdict: 'yes',
         answer: 'Stretching gives you more range of motion. Lifting through a full range does about as much.',
-        minimum: '2 × 30 s per muscle, 3 days a week.',
-        best: 'About 10 minutes per muscle a week. More adds little.',
-        worth: ['Hold at a clear but easy pull', 'Only the places where you lack range', 'Do it often, not hard'],
-        waste: [
-            ['Stretching everything', 'A muscle that already moves enough gains you nothing you will use.'],
-            ['Forcing into pain', 'Pain does not speed it up.'],
-            ['Once a week, very long', 'Regular short bouts beat one marathon.']
-        ],
-        groups: [
-            {
-                title: 'Start here',
-                note: 'The places that most often limit people. About 10 minutes in total.',
-                picks: [
-                    pick('Couch stretch', 'S', 'Hip flexors', '2 × 30–60 s per side', 'Hips and quads in one.'),
-                    pick('Lying hamstring stretch', 'S', 'Hamstrings', '2 × 30–60 s per side', 'Easy to control.'),
-                    pick('Chest and shoulder stretch', 'S', 'Chest', '2 × 30 s per side', 'Opens the front.'),
-                    pick('Wall calf stretch', 'S', 'Calves', '2 × 30 s per side', 'Helps deep squats and walking.'),
-                    pick('Kneeling hip flexor stretch', 'A', 'Hip flexors', '2 × 30–60 s per side', 'Gentler.'),
-                    pick('Seated hamstring stretch', 'A', 'Hamstrings', '2 × 30–60 s', 'No need to lie down.'),
-                    pick('Hands-behind-head chest stretch', 'B', 'Chest', '2 × 30 s', 'Anywhere, even seated.'),
-                    pick('Soleus stretch', 'A', 'Calves', '2 × 30 s per side', 'The lower calf muscle.')
-                ]
-            },
-            {
-                title: 'Add if you want more',
-                picks: [
-                    pick('Ankle-on-knee glute stretch', 'A', 'Glutes', '2 × 30 s per side', 'Hip rotation.'),
-                    pick('Overhead lat stretch', 'A', 'Lats', '2 × 30 s', 'Arms overhead with less arching.'),
-                    pick('Open book rotation', 'A', 'Mid-back', '8 slow per side', 'Turning, for sport and desks.'),
-                    pick('Butterfly stretch', 'B', 'Inner thigh', '2 × 30 s', 'For squat width and sitting.'),
-                    pick('Pigeon stretch', 'A', 'Glutes', '2 × 30 s per side', 'A deeper one.'),
-                    pick('Dead hang', 'B', 'Lats', '2 × 20–30 s', 'Also trains your grip.'),
-                    pick('Thread the needle', 'B', 'Mid-back', '6 per side', 'Gentle rotation.'),
-                    pick('Frog stretch', 'A', 'Inner thigh', '2 × 30 s', 'Wider and deeper.')
-                ]
-            }
-        ]
+        worth: ['A clear but easy pull', 'Little and often'],
+        waste: [['Forcing into pain', 'It does not speed anything up.']]
     },
     front: {
-        verdict: 'yes',
-        answer: 'Stretching is the main tool. Expect months.',
-        minimum: '3 × 45 s per stretch and side, 3 days a week.',
-        best: '4 × 60 s per stretch and side, 3 days a week, then a few gentle tries at the split.',
-        worth: ['Back hip and front hamstring, both', 'Warm up first', 'Strength in the new range'],
-        waste: [
-            ['Dropping into the split cold', 'It tests your range and risks a strain, it does not build much.'],
-            ['Only hamstrings', 'The back leg’s hip flexors stop most people just as much.'],
-            ['Bouncing', 'No faster, and harder to control.']
-        ],
-        groups: [
-            {
-                title: 'The main work',
-                picks: [
-                    pick('Couch stretch', 'S', 'Back leg', '3–4 × 45–60 s', 'The back hip and quad.'),
-                    pick('Lying hamstring stretch', 'S', 'Front leg', '3–4 × 45–60 s', 'The front hamstring.'),
-                    pick('Kneeling hip flexor stretch', 'A', 'Back leg', '3 × 45 s', 'Gentler than the couch.'),
-                    pick('Standing hamstring and calf stretch', 'A', 'Front leg', '3 × 45 s', 'Easy to do anywhere.'),
-                    pick('Wall calf stretch', 'B', 'Calves', '2 × 30 s', 'For pointing the front toes up.')
-                ]
-            },
-            {
-                title: 'Strength that holds the range',
-                note: 'Twice a week, slow on the way down.',
-                picks: [
-                    pick('Romanian deadlift', 'S', 'Front leg', '3 × 8', 'Loads the hamstring while long.'),
-                    pick('Bulgarian split squat', 'A', 'Both hips', '3 × 8 per side', 'Very close to the split shape.')
-                ]
-            }
-        ]
+        answer: 'Worth it. Expect months.',
+        worth: ['Warm up first', 'Strength in the new range'],
+        waste: [['Dropping into the split cold', 'It risks a strain and builds little.']]
     },
     middle: {
-        verdict: 'partly',
         answer: 'It helps, but the shape of your hips sets the limit. Stop if the outside of the hip pinches.',
-        minimum: '3 × 45 s per stretch, 3 days a week.',
-        best: '4 × 60 s per stretch, 3 days a week, a little wider over weeks.',
-        worth: ['Knees bent and straight, both', 'Turning the toes up to ease a pinch', 'Inner thigh strength'],
-        waste: [
-            ['Forcing wider', 'A bony stop does not stretch.'],
-            ['A partner pushing you down', 'You lose control of how far is too far.']
-        ],
-        groups: [
-            {
-                title: 'The main work',
-                picks: [
-                    pick('Frog stretch', 'S', 'Bent knees', '3–4 × 45–60 s', 'Bent knees, hips open wide.'),
-                    pick('Straddle stretch', 'S', 'Straight knees', '3–4 × 45–60 s', 'Straight knees, as in the split.'),
-                    pick('Butterfly stretch', 'B', 'Bent knees', '3 × 45 s', 'An easy start.'),
-                    pick('Seated hamstring stretch', 'B', 'Hamstrings', '2 × 45 s', 'Helps you lean forward.')
-                ]
-            },
-            {
-                title: 'Strength that holds the range',
-                note: 'Ease off if the inner knee hurts.',
-                picks: [
-                    pick('Cossack squat', 'S', 'Inner thigh', '3 × 6 per side', 'Stretch and strength at once.'),
-                    pick('Copenhagen plank', 'A', 'Inner thigh', '2 × 20 s per side', 'Strong adductors.')
-                ]
-            }
-        ]
+        worth: ['Knees bent and straight, both', 'Inner thigh strength'],
+        waste: [['Forcing wider', 'A bony stop does not stretch.']]
     },
     warmup: {
-        verdict: 'partly',
-        answer: 'Move rather than hold. Short holds are fine, long ones before lifting are not.',
-        minimum: '5 minutes of easy moving, then lighter sets of your first lift.',
-        best: 'The general drills, then the ones for today, then 2–3 warm-up sets.',
-        worth: ['Raising your pulse', 'Moving the joints you are about to use', 'Lighter sets of the first lift'],
-        waste: [
-            ['Holds over 60 s per muscle', 'They can take a little strength away for a while.'],
-            ['A 30 minute routine', 'You tire yourself before the training starts.']
-        ],
-        groups: [
-            {
-                title: 'Every session',
-                picks: [
-                    pick('World’s greatest stretch', 'S', 'Whole body', '5 per side', 'Hips, hamstrings and back.'),
-                    pick('Inchworm', 'A', 'Whole body', '6', 'Hamstrings, shoulders and trunk.')
-                ]
-            },
-            {
-                title: 'Before legs',
-                picks: [
-                    pick('Bodyweight squat', 'S', 'Squat', '10', 'The movement itself.'),
-                    pick('Ankle knee-to-wall', 'A', 'Ankles', '10 per side', 'Deeper squats.'),
-                    pick('Front leg swings', 'A', 'Hips, front and back', '10 per side', 'Front and back of the thigh.'),
-                    pick('Side leg swings', 'A', 'Hips, side to side', '10 per side', 'Inner and outer hip.'),
-                    pick('Glute bridge', 'B', 'Glutes', '10', 'Gets the hips working.')
-                ]
-            },
-            {
-                title: 'Before upper body',
-                picks: [
-                    pick('Band pull-apart', 'S', 'Upper back', '15', 'Warms the back of the shoulder.'),
-                    pick('Scapular pull-up', 'A', 'Shoulders', '8', 'Before pull-ups and rows.'),
-                    pick('Wall slide', 'A', 'Shoulders', '10', 'Before pressing overhead.'),
-                    pick('Arm circles', 'B', 'Shoulders', '10 each way', 'Quick and easy.')
-                ]
-            }
-        ]
-    },
-    posture: {
-        verdict: 'no',
-        answer: 'Stretching alone does not change posture. Strength does, for the neck and upper back.',
-        minimum: 'Chin tucks and one upper back exercise, 2 days a week.',
-        best: 'One or two from each group, 3 days a week, getting harder over at least 8 weeks.',
-        worth: ['Chin tucks', 'Rows, raises and face pulls', 'Changing position often'],
-        waste: [
-            ['Only stretching the chest', 'No change to posture in studies.'],
-            ['Dead hangs to “decompress”', 'No research shows a lasting change to the spine.'],
-            ['Holding yourself stiff all day', 'Posture is only weakly linked to pain.'],
-            ['Chasing a perfect pelvis', 'Exercise barely changes lower back and pelvic angle.']
-        ],
-        groups: [
-            {
-                title: 'Head forward',
-                note: 'Good support: neck exercise moves the head back a few degrees.',
-                picks: [
-                    pick('Chin tuck', 'S', 'Neck', '2–3 × 10, hold 5 s', 'The deep muscles that hold your head.'),
-                    pick('Chin tuck head lift', 'A', 'Neck', '2 × 8, hold 5 s', 'Harder, once tucks are easy.'),
-                    pick('Isometric neck extension', 'B', 'Neck', '2 × 8, hold 10 s', 'Back of the neck, no gear.')
-                ]
-            },
-            {
-                title: 'Rounded upper back',
-                note: 'Good support: strengthening reduces the curve.',
-                picks: [
-                    pick('Prone Y and T raise', 'S', 'Upper back', '3 × 10', 'No gear needed.'),
-                    pick('Inverted row', 'A', 'Upper back', '3 × 8–12', 'Easy to make heavier.'),
-                    pick('Superman', 'A', 'Spine', '3 × 10, hold 3 s', 'The muscles that straighten you.'),
-                    pick('Open book rotation', 'C', 'Mid-back', '2 × 8 per side', 'Freer movement, not strength.')
-                ]
-            },
-            {
-                title: 'Shoulders rolled forward',
-                note: 'Moderate support, mostly from programmes that combine several of these.',
-                picks: [
-                    pick('Face pull', 'S', 'Shoulders', '3 × 12–15', 'Rear delts, traps and rotation.'),
-                    pick('Band pull-apart', 'A', 'Shoulders', '3 × 15–20', 'Easy to do often.'),
-                    pick('Reverse pec deck', 'A', 'Shoulders', '3 × 12–15', 'Simple to add weight.'),
-                    pick('Band external rotation', 'B', 'Rotators', '2 × 15 per side', 'Small but useful muscles.'),
-                    pick('Wall slide', 'B', 'Shoulders', '2 × 10', 'Wall angels. Little proof on their own.')
-                ]
-            }
-        ]
+        answer: 'Move rather than hold, then do 2–3 lighter sets of your first lift.',
+        worth: ['Raising your pulse first', 'Moving what you are about to use'],
+        waste: [['Holds over 60 s before lifting', 'They can take a little strength away for a while.']]
     },
     injury: {
-        verdict: 'no',
-        answer: 'Stretching does not lower your overall injury risk. Strength training lowers it a lot.',
-        minimum: 'Full-range strength work twice a week, and raise your training load gradually.',
-        best: 'Add the exercises for the places your sport hurts.',
-        worth: ['Strength training', 'Slow increases in load', 'A warm-up and enough sleep'],
-        waste: [
-            ['Stretching to prevent injuries', 'No clear effect on the total.'],
-            ['Jumping from nothing to a lot', 'The classic way to get hurt.']
-        ],
-        groups: [
-            {
-                title: 'Exercises with proof behind them',
-                picks: [
-                    pick('Nordic hamstring curl', 'S', 'Hamstrings', '2–3 × 5', 'About halves hamstring injuries.'),
-                    pick('Copenhagen plank', 'S', 'Groin', '2 × 8 per side', 'Fewer groin problems in football.'),
-                    pick('Single-leg balance', 'A', 'Ankles', '3 × 30 s per side', 'Fewer ankle sprains.'),
-                    pick('Standing calf raise', 'B', 'Calf, Achilles', '3 × 10', 'Sensible for runners.')
-                ]
-            }
-        ]
+        answer: 'Stretching does not lower your overall injury risk. These strength exercises do, for the places they train.',
+        worth: ['Raising training load slowly', 'Enough sleep'],
+        waste: [['Stretching to prevent injuries', 'No clear effect on the total.']]
     },
-    soreness: {
-        verdict: 'no',
-        answer: 'Stretching, before or after, does not noticeably reduce sore muscles.',
-        minimum: 'Nothing. Stretch only if it feels good.',
-        best: 'Raise your training volume gradually. It prevents most of the worst soreness.',
-        worth: ['Easing into new exercises', 'Light movement on sore days', '7–9 hours of sleep'],
-        waste: [
-            ['Stretching after training for soreness', 'The difference is too small to notice.'],
-            ['Judging a session by soreness', 'Being sore does not mean you grew more.']
-        ],
-        groups: []
-    },
-    muscle: {
-        verdict: 'no',
-        answer: 'Ordinary stretching adds no muscle worth having. Lifting does, especially deep in the stretch.',
-        minimum: 'Lift through the full range you can control.',
-        best: 'Pause or go slowly where the muscle is longest. The Strength side ranks exercises this way.',
-        worth: ['Full range lifting', 'Effort close to failure', 'Protein and sleep'],
-        waste: [
-            ['Stretching to grow', 'It takes over 15 minutes per muscle, 5 days a week, for a small effect.'],
-            ['Long holds between heavy sets', 'They can cost you reps.']
-        ],
-        groups: []
+    cooldown: {
+        answer: 'Optional. It keeps your range, but does nothing for soreness or recovery.',
+        worth: ['Only if you enjoy it or want the range'],
+        waste: [['Stretching to avoid soreness', 'The difference is too small to notice.']]
     }
 };
+
+type Phase = 'warm' | 'strength' | 'hold';
+
+const PHASES: Array<[Phase, string, string]> = [
+    ['warm', 'Warm-up: dynamic', 'Before training, or first in the session below. Keep moving, do not hold.'],
+    ['strength', 'Strength', '2–3 days a week. Make it harder over time.'],
+    ['hold', 'Static stretches', 'After training or in the evening, at least 3 days a week.']
+];
+
+/** One place in the routine: filled by the first of its moves that the equipment allows. */
+interface Slot {
+    id: string;
+    title: string;
+    phase: Phase;
+    moves: string[];
+}
+
+const slot = (id: string, title: string, phase: Phase, ...moves: string[]): Slot => ({ id, title, phase, moves });
+
+// Shared between choices, so that asking for two does not list a place twice
+const NECK = slot('neck', 'Neck', 'strength', 'Chin tuck', 'Chin tuck head lift', 'Isometric neck extension');
+const UPPER_BACK = slot('upperback', 'Upper back', 'strength', 'Prone Y and T raise', 'Superman');
+const PULL = slot('pull', 'Pulling', 'strength', 'Inverted row');
+const SHOULDERS = slot(
+    'shoulders',
+    'Back of the shoulders',
+    'strength',
+    'Face pull',
+    'Band pull-apart',
+    'Reverse pec deck',
+    'Prone W raise',
+    'Band external rotation'
+);
+const HIP_FRONT = slot('hipfront', 'Front of the hips', 'hold', 'Couch stretch', 'Kneeling hip flexor stretch');
+const HAMSTRINGS = slot(
+    'hamstrings',
+    'Back of the thighs',
+    'hold',
+    'Lying hamstring stretch',
+    'Seated hamstring stretch',
+    'Standing hamstring and calf stretch'
+);
+const GLUTE_STRETCH = slot('glutestretch', 'Glutes', 'hold', 'Ankle-on-knee glute stretch', 'Pigeon stretch');
+const PELVIS = slot('pelvis', 'Pelvis control', 'warm', 'Pelvic tilt drill', 'Cat-cow');
+const FRONT_SWING = slot('frontswing', 'Hips, front and back', 'warm', 'Front leg swings');
+const SIDE_SWING = slot('sideswing', 'Hips, side to side', 'warm', 'Side leg swings');
+const GROIN = slot('groin', 'Groin strength', 'strength', 'Copenhagen plank');
+
+const SLOTS: Record<Exclude<Need, 'cooldown'>, Slot[]> = {
+    head: [NECK],
+    back: [UPPER_BACK, PULL, SHOULDERS, slot('midback', 'Mid-back', 'warm', 'Open book rotation', 'Wall slide')],
+    apt: [
+        PELVIS,
+        slot('glutes', 'Glutes', 'strength', 'Glute bridge'),
+        slot('abs', 'Abs', 'strength', 'Dead bug', 'Reverse crunch'),
+        HIP_FRONT
+    ],
+    ppt: [
+        PELVIS,
+        slot('hipflexors', 'Hip flexors', 'strength', 'Standing knee raise', 'Hanging leg raise'),
+        slot('lowback', 'Lower back', 'strength', 'Bird dog', 'Superman'),
+        HAMSTRINGS,
+        GLUTE_STRETCH
+    ],
+    general: [
+        HIP_FRONT,
+        HAMSTRINGS,
+        GLUTE_STRETCH,
+        slot('chest', 'Chest', 'hold', 'Chest and shoulder stretch', 'Hands-behind-head chest stretch'),
+        slot('lats', 'Lats', 'hold', 'Overhead lat stretch', 'Child’s pose', 'Dead hang'),
+        slot('calves', 'Calves', 'hold', 'Wall calf stretch', 'Soleus stretch')
+    ],
+    front: [
+        FRONT_SWING,
+        slot('rdl', 'Hamstrings while long', 'strength', 'Romanian deadlift', 'Single-leg Romanian deadlift'),
+        slot('splitsquat', 'Both hips', 'strength', 'Bulgarian split squat'),
+        HIP_FRONT,
+        HAMSTRINGS
+    ],
+    middle: [
+        SIDE_SWING,
+        slot('cossack', 'Inner thigh, moving', 'warm', 'Cossack squat'),
+        GROIN,
+        slot('frog', 'Inner thigh, knees bent', 'hold', 'Frog stretch', 'Butterfly stretch'),
+        slot('straddle', 'Inner thigh, knees straight', 'hold', 'Straddle stretch')
+    ],
+    warmup: [
+        slot('whole', 'Whole body', 'warm', 'World’s greatest stretch', 'Inchworm'),
+        slot('squat', 'Squat', 'warm', 'Bodyweight squat'),
+        slot('ankle', 'Ankles', 'warm', 'Ankle knee-to-wall'),
+        FRONT_SWING,
+        SIDE_SWING,
+        slot('shoulderwarm', 'Shoulders', 'warm', 'Wall slide', 'Arm circles', 'Scapular pull-up')
+    ],
+    injury: [
+        slot('nordic', 'Hamstrings', 'strength', 'Nordic hamstring curl'),
+        GROIN,
+        slot('balance', 'Ankles', 'strength', 'Single-leg balance'),
+        slot('achilles', 'Calves and Achilles', 'strength', 'Standing calf raise')
+    ]
+};
+
+/** Any one of these is enough; a move not listed needs nothing but the floor, a wall or a chair. */
+const GEAR: Record<string, Equipment[]> = {
+    'Face pull': ['bands', 'cable'],
+    'Band pull-apart': ['bands'],
+    'Reverse pec deck': ['machine'],
+    'Band external rotation': ['bands', 'cable'],
+    'Scapular pull-up': ['pullup'],
+    'Dead hang': ['pullup'],
+    'Hanging leg raise': ['pullup'],
+    'Romanian deadlift': ['dumbbell', 'barbell']
+};
+
+/** Tier and dose of each move in the routine. */
+const META: Record<string, ['S' | 'A' | 'B' | 'C', string]> = {
+    'Chin tuck': ['S', '2–3 × 10, hold 5 s, most days'],
+    'Chin tuck head lift': ['A', '2 × 8, hold 5 s'],
+    'Isometric neck extension': ['B', '2 × 8, hold 10 s'],
+    'Prone Y and T raise': ['S', '3 × 10'],
+    Superman: ['A', '3 × 10, hold 3 s'],
+    'Inverted row': ['S', '3 × 8–12'],
+    'Face pull': ['S', '3 × 12–15'],
+    'Band pull-apart': ['A', '3 × 15–20'],
+    'Reverse pec deck': ['A', '3 × 12–15'],
+    'Prone W raise': ['A', '3 × 12'],
+    'Band external rotation': ['B', '2 × 15 per side'],
+    'Open book rotation': ['A', '8 slow per side'],
+    'Pelvic tilt drill': ['S', '10 slow'],
+    'Cat-cow': ['A', '10 slow'],
+    'Glute bridge': ['S', '3 × 12, hold 2 s'],
+    'Dead bug': ['S', '3 × 8 per side'],
+    'Reverse crunch': ['A', '3 × 10'],
+    'Standing knee raise': ['S', '3 × 10 per side, hold 2 s'],
+    'Hanging leg raise': ['A', '3 × 8–12'],
+    'Bird dog': ['S', '3 × 8 per side'],
+    'Couch stretch': ['S', '2–3 × 45 s per side'],
+    'Kneeling hip flexor stretch': ['A', '2–3 × 45 s per side'],
+    'Lying hamstring stretch': ['S', '2–3 × 45 s per side'],
+    'Seated hamstring stretch': ['A', '2–3 × 45 s'],
+    'Standing hamstring and calf stretch': ['A', '2–3 × 45 s per side'],
+    'Ankle-on-knee glute stretch': ['S', '2 × 30 s per side'],
+    'Pigeon stretch': ['A', '2 × 30 s per side'],
+    'Chest and shoulder stretch': ['S', '2 × 30 s per side'],
+    'Hands-behind-head chest stretch': ['B', '2 × 30 s'],
+    'Overhead lat stretch': ['S', '2 × 30 s'],
+    'Child’s pose': ['B', '2 × 30 s'],
+    'Dead hang': ['B', '2 × 20–30 s'],
+    'Wall calf stretch': ['S', '2 × 30 s per side'],
+    'Soleus stretch': ['A', '2 × 30 s per side'],
+    'Romanian deadlift': ['S', '3 × 8'],
+    'Single-leg Romanian deadlift': ['A', '3 × 8 per side'],
+    'Bulgarian split squat': ['S', '3 × 8 per side'],
+    'Copenhagen plank': ['S', '2 × 20 s per side'],
+    'Frog stretch': ['S', '3 × 45–60 s'],
+    'Butterfly stretch': ['B', '3 × 45 s'],
+    'Straddle stretch': ['S', '3 × 45–60 s'],
+    'Front leg swings': ['S', '10 per side'],
+    'Side leg swings': ['S', '10 per side'],
+    'Cossack squat': ['S', '6 per side'],
+    'World’s greatest stretch': ['S', '5 per side'],
+    Inchworm: ['A', '6'],
+    'Bodyweight squat': ['S', '10'],
+    'Ankle knee-to-wall': ['S', '10 per side'],
+    'Wall slide': ['A', '10'],
+    'Arm circles': ['B', '10 each way'],
+    'Scapular pull-up': ['A', '8'],
+    'Nordic hamstring curl': ['S', '2–3 × 5'],
+    'Single-leg balance': ['A', '3 × 30 s per side'],
+    'Standing calf raise': ['B', '3 × 10']
+};
+
+const DYNAMIC = new Set([
+    'World’s greatest stretch',
+    'Inchworm',
+    'Arm circles',
+    'Front leg swings',
+    'Side leg swings',
+    'Ankle knee-to-wall',
+    'Bodyweight squat',
+    'Cossack squat',
+    'Cat-cow',
+    'Cat stretch',
+    'Scapular pull-up',
+    'Wall slide',
+    'Open book rotation',
+    'Pelvic tilt drill'
+]);
+
+const STRENGTH = new Set([
+    'Chin tuck',
+    'Chin tuck head lift',
+    'Isometric neck extension',
+    'Prone Y and T raise',
+    'Prone W raise',
+    'Superman',
+    'Inverted row',
+    'Face pull',
+    'Band pull-apart',
+    'Reverse pec deck',
+    'Band external rotation',
+    'Glute bridge',
+    'Dead bug',
+    'Reverse crunch',
+    'Standing knee raise',
+    'Hanging leg raise',
+    'Bird dog',
+    'Romanian deadlift',
+    'Single-leg Romanian deadlift',
+    'Bulgarian split squat',
+    'Copenhagen plank',
+    'Nordic hamstring curl',
+    'Single-leg balance',
+    'Standing calf raise'
+]);
+
+/** Says whether a move is a stretch at all, and if so whether it is held or moving. */
+function kind(name: string): string {
+    if (STRENGTH.has(name)) return '<b class="wp-kind is-strength">Strength</b>';
+    return DYNAMIC.has(name)
+        ? '<b class="wp-kind is-dynamic">Dynamic stretch</b>'
+        : '<b class="wp-kind is-static">Static stretch</b>';
+}
 
 /** How well a stretch does per part of an area; empty when it does nothing there. */
 const rating = (a: Area, name: string): string => a.ratings[name] ?? '';
@@ -588,7 +625,7 @@ function fromRoutine(sessions: Session[], view: View): string {
                 name: s.name,
                 tier: tierOf(a, s.name),
                 meters: dots(a, s.name),
-                lines: ['2 × 30 s']
+                lines: [kind(s.name), '2 × 30 s']
             });
             const others = rankedIn(a).filter(s => !main.includes(s));
             const key = `stretch/routine/${session.name}/${muscle}`;
@@ -599,49 +636,58 @@ function fromRoutine(sessions: Session[], view: View): string {
     return `<p class="wp-note">Optional, for flexibility only. Matched to your routine, after training.</p><div class="wp-blocks">${days.join('')}</div>`;
 }
 
-const verdictMark = (verdict: Goal['verdict']): string => `<b class="wp-verdict is-${verdict}">${VERDICTS[verdict]}</b>`;
+/** The chosen needs merged into one routine: everything shown is to be done. */
+function routine(needs: Need[], equipment: Equipment[], view: View): string {
+    const places = new Map<string, { slot: Slot; wanted: Need[] }>();
+    for (const need of needs) {
+        if (need === 'cooldown') continue;
+        for (const s of SLOTS[need]) {
+            const found = places.get(s.id);
+            if (found) found.wanted.push(need);
+            else places.set(s.id, { slot: s, wanted: [need] });
+        }
+    }
+    const allowed = (name: string): boolean => GEAR[name]?.some(item => equipment.includes(item)) ?? true;
 
-/** The goal's verdict, what to do and skip, then its tier lists. */
-function forGoal(id: GoalId, view: View): string {
-    const goal = GOALS[id];
-    const groups = goal.groups.map(group => {
-        const rows = [...new Set(group.picks.map(p => p.target))].map(target => {
-            // Best first, so that the one shown is the top of its place
-            const [main, ...others] = group.picks
-                .filter(p => p.target === target)
-                .sort((a, b) => points(b.tier) - points(a.tier))
-                .map(p => ({
-                    name: p.name,
-                    tier: p.tier,
-                    meters: `<span class="wp-meters">${meter(p.target, p.tier)}</span>`,
-                    lines: [p.dose, p.why]
-                }));
-            return main ? row(`stretch/${id}/${group.title}/${target}`, target, [main], others, view) : '';
-        });
-        const note = group.note ? `<p class="wp-note">${group.note}</p>` : '';
-        return block(`stretch ${id} ${group.title}`, group.title, note + rows.join(''), view);
-    });
-    return `<div class="wp-how">
-            <p>${verdictMark(goal.verdict)} <strong>${goal.answer}</strong></p>
-            <p><strong>Minimum:</strong> ${goal.minimum}</p>
-            <p><strong>Best:</strong> ${goal.best}</p>
-        </div>
-        <div class="wp-split">
-            <div class="wp-do"><h3>✓ Worth your time</h3><ul>${goal.worth.map(w => `<li>${w}</li>`).join('')}</ul></div>
-            <div class="wp-dont"><h3>✕ Skip</h3><ul>${goal.waste.map(([what, why]) => `<li><strong>${what}.</strong> ${why}</li>`).join('')}</ul></div>
-        </div>
-        <div class="wp-blocks">${groups.join('')}</div>`;
+    const phases = PHASES.map(([phase, title, note]) => {
+        const rows = [...places.values()]
+            .filter(place => place.slot.phase === phase)
+            .map(({ slot: s, wanted }) => {
+                // Splits are won with longer holds than the rest
+                const long = phase === 'hold' && wanted.some(n => n === 'front' || n === 'middle');
+                const [main, ...others] = s.moves.filter(allowed).map((name): Shown => {
+                    const [tier, dose] = META[name] ?? ['C', ''];
+                    return {
+                        name,
+                        tier,
+                        meters: `<span class="wp-meters">${meter(s.title, tier)}</span>`,
+                        lines: [kind(name), long ? '3–4 × 45–60 s per side' : dose]
+                    };
+                });
+                if (!main) return '';
+                const why = wanted.map(n => STRETCH_NEEDS[n].toLowerCase()).join(', ');
+                return row(`stretch/plan/${s.id}`, `${s.title} <small>for ${why}</small>`, [main], others, view);
+            })
+            .join('');
+        return rows ? block(`stretch ${phase}`, title, `<p class="wp-note">${note}</p>${rows}`, view) : '';
+    }).join('');
+    return phases ? `<div class="wp-blocks">${phases}</div>` : '';
 }
 
-/** Every goal with its verdict, to compare them and jump to one. */
-const glance = (tab: StretchTab): string =>
-    (Object.keys(GOALS) as GoalId[])
-        .map(
-            id =>
-                `<button type="button" class="wp-goal${id === tab ? ' active' : ''}" data-wp="stretchtab:${id}">
-                    <strong>${STRETCH_TABS[id]}</strong>${verdictMark(GOALS[id].verdict)}</button>`
-        )
-        .join('');
+function advice(needs: Need[], open: Set<string>): string {
+    const answers = needs.map(n => `<p><strong>${STRETCH_NEEDS[n]}:</strong> ${ADVICE[n].answer}</p>`).join('');
+    const worth = [...new Set(needs.flatMap(n => ADVICE[n].worth))];
+    const waste = [...new Map(needs.flatMap(n => ADVICE[n].waste))];
+    const key = 'stretch/advice';
+    return `<div class="wp-how">${answers}</div>
+        <details class="wp-muscle" data-key="${key}"${open.has(key) ? ' open' : ''}>
+            <summary><strong>Worth knowing</strong><span>what helps and what to skip</span></summary>
+            <div class="wp-split">
+                <div class="wp-do"><h3>✓ Worth your time</h3><ul>${worth.map(w => `<li>${w}</li>`).join('')}</ul></div>
+                <div class="wp-dont"><h3>✕ Skip</h3><ul>${waste.map(([what, why]) => `<li><strong>${what}.</strong> ${why}</li>`).join('')}</ul></div>
+            </div>
+        </details>`;
+}
 
 function tierList(open: Set<string>): string {
     return [...AREAS]
@@ -652,7 +698,7 @@ function tierList(open: Set<string>): string {
             const entries = list.map(s => {
                 const own = `${key}/${s.name}`;
                 return `<details class="wp-exercise" data-key="${esc(own)}"${open.has(own) ? ' open' : ''}>
-                    <summary>${tierMark(tierOf(a, s.name))}<strong>${esc(s.name)}</strong></summary>
+                    <summary>${tierMark(tierOf(a, s.name))}<strong>${esc(s.name)}</strong> ${kind(s.name)}</summary>
                     ${photos(s.name)}
                     ${dots(a, s.name)}
                     <dl>
@@ -675,37 +721,51 @@ const fact = (title: string, text: string): string => `<div><h3>${title}</h3><p>
 const FACTS = [
     fact('Good for', 'Range of motion, with regular holds.'),
     fact('Not for', 'Posture, injuries, soreness, recovery or muscle growth.'),
+    fact('Sore muscles?', 'Raise training volume slowly, sleep 7–9 hours and keep moving lightly.'),
+    fact('More muscle?', 'Lift through the full range, close to failure. Stretching is not the way.'),
     fact('How hard', 'A clear but easy pull. Breathe, don’t bounce.'),
     fact('Before lifting', 'Keep holds short.'),
     fact('Stop if', 'Sharp pain, numbness or joint pain. See a physio if it stays.')
 ].join('');
 
 export function renderStretching(
-    tab: StretchTab,
+    needs: Set<string>,
+    equipment: Equipment[],
     sessions: Session[],
     open: Set<string>,
     folded: Set<string>,
     added: Set<string>
 ): string {
     const view: View = { open, folded, added };
-    const chips = Object.entries(STRETCH_TABS)
+    const chosen = (Object.keys(STRETCH_NEEDS) as Need[]).filter(n => needs.has(n));
+    const chips = (Object.entries(STRETCH_NEEDS) as Array<[Need, string]>)
         .map(
             ([id, label]) =>
-                `<button type="button" class="preset-chip-btn${id === tab ? ' active' : ''}" data-wp="stretchtab:${id}" aria-pressed="${String(id === tab)}">${label}</button>`
+                `<button type="button" class="preset-chip-btn${needs.has(id) ? ' active' : ''}" data-wp="need:${id}" aria-pressed="${String(needs.has(id))}">${label}</button>`
         )
         .join('');
-    return `<section class="card wp-card" aria-label="Your stretches">
-            ${menu('stretch', chips)}
-            ${tab === 'routine' ? fromRoutine(sessions, view) : forGoal(tab, view)}
+    const gear = (Object.keys(EQUIPMENT) as Equipment[])
+        .filter(e => Object.values(GEAR).some(list => list.includes(e)))
+        .map(
+            e =>
+                `<button type="button" class="preset-chip-btn${equipment.includes(e) ? ' active' : ''}" data-wp="equipment:${e}" aria-pressed="${String(equipment.includes(e))}">${icon(e)}${EQUIPMENT[e]}</button>`
+        )
+        .join('');
+    const body = chosen.length
+        ? `<h2>Your routine</h2>
+            <p class="wp-note">Do every card shown. “Show alternative” is only for swapping or adding.</p>
+            ${advice(chosen, open)}
+            ${routine(chosen, equipment, view)}
+            ${needs.has('cooldown') ? `<h3>Cool-down after each training day</h3>${fromRoutine(sessions, view)}` : ''}`
+        : '<p class="wp-note">Pick at least one thing to improve.</p>';
+    return `<section class="card wp-card" aria-label="Your stretching setup">
+            <span class="wp-label">What do you want to improve? (pick any)</span>${menu('stretch-needs', chips)}
+            <span class="wp-label">Equipment (none means bodyweight)</span>${menu('stretch-gear', gear)}
         </section>
-        <section class="card wp-card" aria-label="Is stretching worth it">
-            <h2>Is stretching worth it?</h2>
-            <p class="wp-note">Tap a goal to see what to do instead, or how.</p>
-            <div class="wp-goals">${glance(tab)}</div>
-        </section>
+        <section class="card wp-card" aria-label="Your stretching routine">${body}</section>
         <section class="card wp-card" aria-label="Stretch tier lists">
             <h2>Best stretches per muscle</h2>
-            <p class="wp-note">S is best, C a fallback. Five dots is a full stretch. Ranked from anatomy.</p>
+            <p class="wp-note">For looking things up. S is best, C a fallback. Five dots is a full stretch.</p>
             <div>${tierList(open)}</div>
         </section>
         <section class="card wp-guide" aria-label="Stretching basics">${FACTS}</section>`;
