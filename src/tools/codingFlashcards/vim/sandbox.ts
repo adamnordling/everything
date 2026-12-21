@@ -1,8 +1,12 @@
-/** The practice box under a Vim flashcard: takes the keyboard while focused and draws the engine's state. */
+/** The practice box under a flashcard: takes the keyboard while focused and draws the simulation. */
 import { el } from '../../../core/dom';
-import { VIEW_HEIGHT, Vim, parseKeys, type Buffer } from './engine';
-import { FREE_PLAY, SCENARIOS, isSolved, type Scenario } from './scenarios';
+import { CHROME_KIT } from '../sim/chrome';
+import type { Kit, Session } from '../sim/kit';
+import { LINUX_KIT } from '../sim/linux';
+import { WINDOWS_KIT } from '../sim/windows';
+import { VIM_KIT } from './session';
 import './sandbox.css';
+import '../sim/sims.css';
 
 interface SandboxActions {
     reveal: () => void;
@@ -12,53 +16,22 @@ interface SandboxActions {
 }
 
 interface Sandbox {
-    /** Shows the task for a card, or hides the box for null. The same card again keeps its progress. */
-    load: (cardId: string | null, revealed?: boolean) => void;
+    /** Shows the task for a card, or hides the box. The same card again keeps its progress. */
+    load: (deckId: string | null, cardId?: string, revealed?: boolean) => void;
 }
 
 type KeyboardLock = { lock?: () => Promise<void>; unlock?: () => void };
 
-/** Dead keys on Swedish and US-International layouts, by physical key: [plain, shift, AltGr]. */
-const DEAD_KEYS: Record<string, [string, string, string]> = {
-    BracketRight: ['', '^', '~'],
-    Equal: ['', '`', ''],
-    Backquote: ['`', '~', ''],
-    Quote: ["'", '"', ''],
-    Digit6: ['', '^', '']
+/** By deck id. A deck without an entry has no practice box. */
+const KITS: Record<string, Kit> = {
+    'neovim-lazyvim': VIM_KIT,
+    'chromium-browser': CHROME_KIT,
+    'windows-power': WINDOWS_KIT,
+    'terminal-tmux': LINUX_KIT
 };
 
-const NAMED: Record<string, string> = {
-    Escape: '<Esc>',
-    Enter: '<CR>',
-    Backspace: '<BS>',
-    Delete: '<Del>',
-    Tab: '<Tab>',
-    ArrowLeft: '<Left>',
-    ArrowRight: '<Right>',
-    ArrowUp: '<Up>',
-    ArrowDown: '<Down>'
-};
-
-/** The key in Vim notation, or null to leave it to the browser. */
-function toVimKey(event: KeyboardEvent): string | null {
-    if (event.metaKey) return null;
-    // AltGr reports Ctrl+Alt on Windows, but types an ordinary character
-    const altGr = event.getModifierState('AltGraph') || (event.ctrlKey && event.altKey);
-    if (event.key === 'Dead') {
-        const dead = DEAD_KEYS[event.code];
-        return dead?.[altGr ? 2 : event.shiftKey ? 1 : 0] || null;
-    }
-    if (!altGr && event.ctrlKey) {
-        if (event.code === 'Slash' || event.code === 'NumpadDivide' || event.key === '/') return '<C-/>';
-        if (event.shiftKey) return null;
-        if (event.key === '[') return '<Esc>';
-        return event.key.length === 1 ? `<C-${event.key.toLowerCase()}>` : null;
-    }
-    if (!altGr && event.altKey) {
-        return event.code.startsWith('Key') ? `<A-${event.code.slice(3).toLowerCase()}>` : null;
-    }
-    return NAMED[event.key] ?? (event.key.length === 1 ? event.key : null);
-}
+/** Held down, this key stands in for Ctrl or Win, which the browser and Windows often keep. */
+const STAND_IN = 'Backquote';
 
 export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandbox {
     const root = el('div', 'vs-root');
@@ -69,85 +42,29 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     const focusMode = el('button', 'btn-action-pill', 'Focus mode');
     reset.type = 'button';
     focusMode.type = 'button';
-    focusMode.title = 'Fullscreen, so Ctrl+W, Ctrl+T and Ctrl+N reach Vim. Hold Esc to leave.';
+    focusMode.title = 'Fullscreen, so more shortcuts reach the simulation. Hold Esc to leave.';
     head.append(task, reset, focusMode, status);
 
     const box = el('div', 'vs-box');
     box.tabIndex = 0;
     box.setAttribute('role', 'application');
-    box.setAttribute('aria-label', 'Vim practice. Shift+Escape leaves.');
-    const help = el(
-        'p',
-        'vs-help',
-        'Click inside to type · Alt+R reveal · Alt+N / Alt+P next / previous card · Shift+Esc or click outside to leave'
-    );
+    const help = el('p', 'vs-help');
     root.append(head, box, help);
     root.setAttribute('aria-live', 'off');
     host.appendChild(root);
 
+    let kit = VIM_KIT;
     let cardId: string | null = null;
-    let scenario: Scenario = FREE_PLAY;
-    let vim = new Vim(scenario.buffers);
+    let session: Session | null = null;
     let solved = false;
     let revealed = false;
     let history = '';
     let keyCount = 0;
-
-    function renderBuffer(buffer: Buffer, active: boolean): HTMLElement {
-        const pane = el('div', 'vs-pane');
-        const top = active ? vim.top : Math.max(0, buffer.cur.row - VIEW_HEIGHT + 1);
-        const search = active ? vim.searchRegex() : null;
-        for (let r = top; r < top + VIEW_HEIGHT; r++) {
-            const text = buffer.lines[r];
-            const line = el('div', 'vs-line');
-            if (text === undefined) {
-                line.append(el('span', 'vs-gutter', '~'));
-                pane.append(line);
-                continue;
-            }
-            // Relative numbers, as LazyVim shows them
-            const number = r === buffer.cur.row ? r + 1 : Math.abs(r - buffer.cur.row);
-            line.append(el('span', buffer.diagnostics.includes(r) ? 'vs-gutter vs-error' : 'vs-gutter', String(number)));
-            const found = new Set<number>();
-            for (const match of search ? text.matchAll(search) : []) {
-                for (let i = 0; i < match[0].length; i++) found.add(match.index + i);
-            }
-            // One extra cell so the cursor can sit past the end of the line
-            const cells = `${text} `;
-            let run = '';
-            let runClass = '';
-            const flush = (): void => {
-                if (run) line.append(el('span', runClass, run));
-                run = '';
-            };
-            for (let c = 0; c < cells.length; c++) {
-                const label = active ? vim.flash.get(`${r}:${c}`) : undefined;
-                if (label) {
-                    flush();
-                    line.append(el('span', 'vs-label', label));
-                    continue;
-                }
-                const isCursor = active && r === buffer.cur.row && c === buffer.cur.col;
-                const cls = isCursor
-                    ? `vs-cursor vs-cursor-${vim.mode}`
-                    : active && vim.isSelected(r, c)
-                      ? 'vs-selected'
-                      : found.has(c)
-                        ? 'vs-found'
-                        : '';
-                if (cls !== runClass) flush();
-                runClass = cls;
-                run += cells.charAt(c);
-            }
-            flush();
-            pane.append(line);
-        }
-        return pane;
-    }
+    let standIn = false;
 
     function renderTask(): void {
         // Odd parts are the ones that were inside «…»
-        const parts = scenario.task.split(/«(.*?)»/).map((part, i) => {
+        const parts = (session?.task ?? '').split(/«(.*?)»/).map((part, i) => {
             if (i % 2 === 0) return part;
             const spoiler = el('span', revealed || solved ? 'vs-spoiler revealed' : 'vs-spoiler', part);
             spoiler.ariaHidden = String(!(revealed || solved));
@@ -157,55 +74,10 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     }
 
     function render(): void {
-        const tabs = el('div', 'vs-tabs');
-        for (const buffer of vim.buffers) {
-            const changed = buffer.lines.join('\n') !== buffer.saved;
-            tabs.append(el('span', buffer === vim.buffer ? 'vs-tab active' : 'vs-tab', buffer.name + (changed ? ' ●' : '')));
-        }
-
-        const body = el('div', 'vs-body');
-        if (vim.explorer) {
-            const tree = el('div', 'vs-explorer');
-            tree.append(el('div', '', '▾ project'));
-            for (const name of [...vim.buffers.map(b => b.name), 'package.json', 'README.md']) {
-                tree.append(el('div', name === vim.buffer.name ? 'active' : '', `  ${name}`));
-            }
-            body.append(tree);
-        }
-        const windows = el('div', `vs-windows vs-split-${vim.splitDirection}`);
-        vim.windows.forEach((index, i) => {
-            const buffer = vim.buffers[index];
-            if (buffer) windows.append(renderBuffer(buffer, i === vim.activeWindow));
-        });
-        body.append(windows);
-
-        if (vim.popup || vim.terminal || vim.closed) {
-            const popup = el('div', 'vs-popup');
-            if (vim.closed) {
-                popup.append(el('strong', '', 'You quit Vim'), el('div', '', 'Press any key to reopen'));
-            } else if (vim.popup) {
-                popup.append(el('strong', '', vim.popup.title));
-                vim.popup.lines.forEach((text, i) => {
-                    popup.append(el('div', i === vim.popup?.selected ? 'active' : '', text));
-                });
-            } else {
-                popup.append(el('strong', '', 'Terminal (mock)'), el('div', '', '$ _'), el('div', '', 'Ctrl+/ closes'));
-            }
-            body.append(popup);
-        }
-
-        const bar = el('div', 'vs-status');
-        bar.append(
-            el('span', `vs-mode vs-mode-${vim.mode}`, vim.mode.toUpperCase()),
-            el('span', '', vim.recording ? `recording @${vim.recording}` : ''),
-            el('span', 'vs-keys', history),
-            el('span', '', `${vim.cur.row + 1}:${vim.cur.col + 1}`)
-        );
-        const command = el('div', 'vs-command', vim.commandLine || vim.message || ' ');
-        box.replaceChildren(tabs, body, bar, command);
-
+        if (!session) return;
+        box.replaceChildren(...session.render(history, send));
         renderTask();
-        const par = scenario.challenge ? parseKeys(scenario.solution).length : 0;
+        const par = session.par;
         if (solved) {
             status.textContent = par
                 ? `✓ Solved in ${keyCount} keys · par ${par} · Enter for next`
@@ -213,8 +85,21 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
         } else status.textContent = par ? `${keyCount} keys · par ${par}` : '';
     }
 
+    function send(key: string): void {
+        if (!session || cardId === null) return;
+        const shown = key === ' ' ? '␣' : key.length > 1 && !key.startsWith('<') ? `[${key}]` : key;
+        history = (history + shown).slice(-32);
+        session.press(key);
+        if (!solved) keyCount++;
+        if (!solved && session.solved()) {
+            solved = true;
+            actions.solved(cardId);
+        }
+        render();
+    }
+
     function restart(): void {
-        vim = new Vim(scenario.buffers);
+        session = cardId === null ? null : kit.start(cardId);
         solved = false;
         history = '';
         keyCount = 0;
@@ -222,15 +107,24 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     }
 
     const cardKeys: Record<string, () => void> = { KeyR: actions.reveal, KeyN: actions.next, KeyP: actions.prev };
-    box.addEventListener('keydown', event => {
+
+    function handle(event: KeyboardEvent): void {
         // Nothing typed here may reach the flashcard or site shortcuts
         event.stopPropagation();
-        if (event.key === 'Escape' && event.shiftKey) {
+        if (!session) return;
+        if (event.code === STAND_IN && kit !== VIM_KIT) {
+            event.preventDefault();
+            standIn = true;
+            return;
+        }
+        const key = kit.toKey(event, standIn);
+        const claimed = key !== null && session.claims(key);
+        if (!claimed && event.key === 'Escape' && event.shiftKey) {
             event.preventDefault();
             box.blur();
             return;
         }
-        if (event.altKey && !event.ctrlKey) {
+        if (!claimed && !standIn && event.altKey && !event.ctrlKey) {
             const action = cardKeys[event.code];
             if (action) {
                 event.preventDefault();
@@ -238,21 +132,22 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
                 return;
             }
         }
-        const key = toVimKey(event);
         if (key === null) return;
         event.preventDefault();
-        if (solved && key === '<CR>' && vim.mode === 'normal') {
+        if (solved && (key === 'Enter' || key === '<CR>') && session.idle()) {
             actions.next();
             return;
         }
-        history = (history + (key === ' ' ? '␣' : key)).slice(-24);
-        vim.press(key);
-        if (!solved) keyCount++;
-        if (!solved && cardId !== null && isSolved(vim, scenario)) {
-            solved = true;
-            actions.solved(cardId);
-        }
-        render();
+        send(key);
+    }
+
+    box.addEventListener('keydown', event => {
+        // Windows only reports PrintScreen on release
+        if (event.key !== 'PrintScreen') handle(event);
+    });
+    box.addEventListener('keyup', event => {
+        if (event.code === STAND_IN) standIn = false;
+        else if (event.key === 'PrintScreen') handle(event);
     });
 
     // Ctrl+W cannot be blocked outside focus mode, so at least ask before the tab closes
@@ -263,6 +158,7 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
         window.addEventListener('beforeunload', warn);
     });
     box.addEventListener('blur', () => {
+        standIn = false;
         window.removeEventListener('beforeunload', warn);
     });
 
@@ -292,16 +188,19 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     });
 
     return {
-        load(id: string | null, isRevealed = false): void {
-            root.hidden = id === null;
-            if (id === null) return;
+        load(deckId, id, isRevealed = false): void {
+            const next = deckId === null ? undefined : KITS[deckId];
+            root.hidden = !next || id === undefined;
+            if (!next || id === undefined) return;
             revealed = isRevealed;
             if (id === cardId) {
                 renderTask();
                 return;
             }
+            kit = next;
             cardId = id;
-            scenario = SCENARIOS[id] ?? FREE_PLAY;
+            box.setAttribute('aria-label', `${kit.name}. Shift+Escape leaves.`);
+            help.textContent = `Click inside to type · Alt+R reveal · Alt+N / Alt+P next / previous · Shift+Esc or click outside to leave · ${kit.help}`;
             restart();
         }
     };

@@ -91,7 +91,7 @@ export const TOOLS = [
         group: 'Everyday tools',
         keywords: 'cs hotkey',
         summary:
-            'Visual cards for editors, browsers, operating system shortcuts, languages, security and DevOps. Drill them one at a time, and practise the Vim ones in a built-in simulator.',
+            'Visual cards for editors, browsers, operating system shortcuts, languages, security and DevOps. Drill them one at a time, and practise Vim, browser, Windows and terminal shortcuts in built-in simulators.',
         feature: 'hotkey and computer-science flashcards',
         icon: '<rect x="2" y="6" width="16" height="14" rx="2"></rect><path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"></path>'
     },

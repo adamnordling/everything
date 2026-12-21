@@ -1,0 +1,181 @@
+@layer tools {
+    .sm-note {
+        flex: 1 1 auto;
+        color: var(--accent-mint);
+    }
+
+    .sm-omnibox,
+    .sm-row,
+    .sm-taskbar {
+        display: flex;
+        gap: 10px;
+        padding: 3px 8px;
+        border-bottom: 1px solid rgb(var(--ink) / 0.1);
+    }
+
+    .sm-row.active {
+        background: rgb(var(--ink) / 0.14);
+    }
+
+    .sm-field {
+        flex: 1;
+        padding: 0 8px;
+        border: 1px solid rgb(var(--ink) / 0.2);
+        border-radius: 4px;
+        overflow: hidden;
+        white-space: pre;
+    }
+
+    .sm-omnibox.active .sm-field {
+        border-color: var(--accent-brand);
+    }
+
+    .sm-field.selected {
+        background: rgb(var(--ink) / 0.2);
+    }
+
+    .sm-body {
+        display: flex;
+        flex-direction: column;
+        min-height: 190px;
+    }
+
+    .sm-dock-right {
+        flex-direction: row;
+    }
+
+    .sm-page {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px 12px;
+    }
+
+    .sm-device {
+        max-width: 240px;
+        border-inline: 2px solid var(--accent-brand);
+    }
+
+    .sm-devtools {
+        flex: 0 0 70px;
+        padding: 6px 10px;
+        border: 1px solid var(--accent-amber);
+    }
+
+    .sm-dock-right .sm-devtools {
+        flex-basis: 40%;
+    }
+
+    .sm-link {
+        color: var(--accent-brand);
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .sm-dim {
+        color: var(--text-muted);
+    }
+
+    .sm-screen {
+        position: relative;
+        height: 240px;
+    }
+
+    .sm-window {
+        position: absolute;
+        inset: 15% 20%;
+        overflow: hidden;
+        border: 1px solid rgb(var(--ink) / 0.25);
+        border-radius: 6px;
+        background: rgb(var(--shade));
+    }
+
+    .sm-window.active {
+        border-color: var(--accent-brand);
+    }
+
+    .sm-titlebar {
+        padding: 2px 8px;
+        background: rgb(var(--ink) / 0.1);
+    }
+
+    .sm-max {
+        inset: 0;
+    }
+
+    .sm-left {
+        inset: 0 50% 0 0;
+    }
+
+    .sm-right {
+        inset: 0 0 0 50%;
+    }
+
+    .sm-top-left {
+        inset: 0 50% 50% 0;
+    }
+
+    .sm-top-right {
+        inset: 0 0 50% 50%;
+    }
+
+    .sm-bottom-left {
+        inset: 50% 50% 0 0;
+    }
+
+    .sm-bottom-right {
+        inset: 50% 0 0 50%;
+    }
+
+    .sm-taskbar {
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .sm-app {
+        border-bottom: 2px solid var(--accent-brand);
+    }
+
+    .sm-lock {
+        display: grid;
+        place-items: center;
+        height: 260px;
+    }
+
+    .sm-panes {
+        display: flex;
+        min-height: 240px;
+    }
+
+    .sm-terminal {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        padding: 4px 8px;
+    }
+
+    .sm-terminal .vs-line {
+        height: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .sm-terminal + .sm-terminal {
+        border-left: 1px solid rgb(var(--ink) / 0.2);
+    }
+
+    .sm-prompt {
+        color: var(--accent-mint);
+    }
+
+    /* Menus float over the simulation */
+    .vs-box {
+        position: relative;
+    }
+
+    .vs-box > .vs-popup {
+        top: 40px;
+        max-height: calc(100% - 70px);
+    }
+}

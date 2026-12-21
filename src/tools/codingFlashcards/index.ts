@@ -1,5 +1,4 @@
 import { readRecord, writeJson } from '../../core/storage';
-import { VIM_DECK } from './decks/vimDeck';
 import { FLASHCARD_DECKS } from './flashcardsData';
 import type { CategoryId, FlashcardDeck, FlashcardItem, FlashcardProgressState } from './types';
 import { renderVisual } from './visuals/index';
@@ -283,7 +282,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
 
         const card = cards[currentCardIdx] as FlashcardItem;
         const isCardDone = doneSet.has(card.id);
-        sandbox?.load(deck.id === VIM_DECK.id ? card.id : null, isFlipped);
+        sandbox?.load(deck.id, card.id, isFlipped);
 
         cardSurface?.classList.toggle('flipped', isFlipped);
         cardSurface?.classList.toggle('hide-visual-unflipped', !card.isHotkey);
