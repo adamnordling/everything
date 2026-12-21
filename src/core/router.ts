@@ -515,8 +515,8 @@ export function initRouter(): void {
         { passive: false }
     );
 
-    // Deliberate swipe right on the dashboard opens the drawer, swipe left closes it. The threshold is high enough not to clash with the calendar's month swipe.
-    const SWIPE_MIN_PX = 110;
+    // A sideways swipe right on the dashboard opens the drawer, left closes it.
+    const SWIPE_MIN_PX = 60;
     let swipeX = 0;
     let swipeY = 0;
     let swipeValid = false;
@@ -547,7 +547,7 @@ export function initRouter(): void {
             const t = e.changedTouches[0] as Touch;
             const dx = t.clientX - swipeX;
             const dy = t.clientY - swipeY;
-            if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 2.5) return;
+            if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.3) return;
             const isOpen = sidebar?.classList.contains('drawer-open');
             if (dx > 0 && !isOpen && activeView === 'dashboard') openMobileDrawer();
             else if (dx < 0 && isOpen) closeMobileDrawer();
