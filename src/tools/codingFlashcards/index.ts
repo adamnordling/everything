@@ -1,6 +1,9 @@
 import { readRecord, writeJson } from '../../core/storage';
 import { FLASHCARD_DECKS } from './flashcardsData';
-import type { CategoryId, FlashcardDeck, FlashcardItem, FlashcardProgressState } from './types';
+import { confetti } from './confetti';
+import { syncDecks, today, without } from './dailyProgress';
+import { DECK_PATH } from './deckPath';
+import type { FlashcardDeck, FlashcardItem, FlashcardProgressState } from './types';
 import { renderVisual } from './visuals/index';
 import { createSandbox } from './vim/sandbox';
 import template from './codingFlashcardsView.html?raw';
@@ -10,21 +13,13 @@ import { isSpaceOnButton } from '../../core/focus';
 import { shuffle } from '../../core/rng';
 const STORAGE_KEY = 'everything:coding-flashcards:v1';
 
-const CATEGORY_ORDER: Array<{ id: CategoryId; label: string }> = [
-    { id: 'hotkeys', label: 'Hotkeys & Keybinds' },
-    { id: 'ai', label: 'AI Coding' },
-    { id: 'languages', label: 'Languages & Web' },
-    { id: 'cs', label: 'CS Fundamentals' },
-    { id: 'security', label: 'Security & Networking' },
-    { id: 'devops', label: 'DevOps & Git' }
-];
-
 export function initCodingFlashcards(stage: HTMLElement): void {
     stage.innerHTML = template;
 
     let state: FlashcardProgressState = {
         activeDeckId: (FLASHCARD_DECKS[0] as FlashcardDeck).id,
-        doneIds: []
+        doneIds: [],
+        completedOn: {}
     };
 
     const parsed = readRecord(STORAGE_KEY) as Partial<FlashcardProgressState & { masteredIds?: string[] }>;
@@ -39,7 +34,8 @@ export function initCodingFlashcards(stage: HTMLElement): void {
                 typeof parsed.activeDeckId === 'string' && FLASHCARD_DECKS.some(d => d.id === parsed.activeDeckId)
                     ? parsed.activeDeckId
                     : (FLASHCARD_DECKS[0] as FlashcardDeck).id,
-            doneIds: rawIds
+            doneIds: rawIds,
+            completedOn: { ...parsed.completedOn }
         };
     }
 
@@ -50,22 +46,6 @@ export function initCodingFlashcards(stage: HTMLElement): void {
     // DOM refs
     const globalStatsEl = document.getElementById('cf-global-stats');
     const deckTreeEl = document.getElementById('cf-deck-tree');
-    const decksToggle = document.getElementById('cf-decks-toggle');
-    const decksBody = document.getElementById('cf-decks-body');
-
-    function setDecksOpen(open: boolean): void {
-        decksBody?.classList.toggle('is-open', open);
-        decksToggle?.setAttribute('aria-expanded', String(open));
-    }
-
-    const isWide = window.matchMedia('(min-width: 901px)');
-    setDecksOpen(isWide.matches);
-
-    decksToggle?.addEventListener('click', () => {
-        setDecksOpen(!decksBody?.classList.contains('is-open'));
-    });
-    const searchInput = document.getElementById('cf-search-input') as HTMLInputElement | null;
-
     const activeTitleEl = document.getElementById('cf-active-title');
     const activeSubEl = document.getElementById('cf-active-subtitle');
     const deckProgressBadge = document.getElementById('cf-deck-progress-badge');
@@ -92,7 +72,8 @@ export function initCodingFlashcards(stage: HTMLElement): void {
     const nextBtn = document.getElementById('cf-next-btn');
 
     let selectedTopic = 'all';
-    let searchQuery = '';
+    /** The deck finished just now, so its tile can celebrate once. */
+    let celebrating: string | null = null;
     let currentCardIdx = 0;
     let isFlipped = false;
     let shuffledOrder: string[] | null = null;
@@ -121,18 +102,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
 
     function getFilteredCards(): FlashcardItem[] {
         const deck = getActiveDeck();
-        let cards = deck.cards.filter(card => {
-            if (selectedTopic !== 'all' && card.topic !== selectedTopic) return false;
-            if (searchQuery) {
-                const q = searchQuery.toLowerCase();
-                return (
-                    card.prompt.toLowerCase().includes(q) ||
-                    card.answer.toLowerCase().includes(q) ||
-                    card.topic.toLowerCase().includes(q)
-                );
-            }
-            return true;
-        });
+        let cards = deck.cards.filter(card => selectedTopic === 'all' || card.topic === selectedTopic);
 
         if (shuffledOrder) {
             const orderMap = new Map<string, number>();
@@ -143,10 +113,22 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         return cards;
     }
 
+    /** Starts finished decks over on a new day, and celebrates one that has just been finished. */
+    function syncProgress(celebrate: boolean): void {
+        const { finished, changed } = syncDecks(state, FLASHCARD_DECKS, today());
+        if (changed) persist();
+        const id = finished[0];
+        if (!celebrate || !id) return;
+        celebrating = id;
+        const all = FLASHCARD_DECKS.every(deck => state.completedOn[deck.id]);
+        confetti(all ? 300 : 110);
+    }
+
     function markCardDone(cardId: string): void {
         if (!state.doneIds.includes(cardId)) {
             state.doneIds.push(cardId);
             persist();
+            syncProgress(true);
         }
     }
 
@@ -161,48 +143,47 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         }
 
         if (!deckTreeEl) return;
-        const scrolled = deckTreeEl.scrollTop;
         deckTreeEl.innerHTML = '';
+        let nextMarked = false;
 
-        CATEGORY_ORDER.forEach(cat => {
-            const decks = FLASHCARD_DECKS.filter(d => d.category === cat.id);
-            if (decks.length === 0) return;
+        DECK_PATH.forEach((step, i) => {
+            const deck = FLASHCARD_DECKS.find(d => d.id === step.id);
+            if (!deck) return;
+            const doneCount = deck.cards.filter(c => doneSet.has(c.id)).length;
+            const isDone = doneCount === deck.cards.length && deck.cards.length > 0;
+            // The first unfinished deck in the path is the suggested one
+            const isNext = !isDone && !nextMarked;
+            nextMarked ||= isNext;
 
-            const group = document.createElement('div');
-            group.className = 'cf-cat-group';
-
-            const heading = document.createElement('div');
-            heading.className = 'cf-cat-heading';
-            heading.textContent = cat.label;
-            group.appendChild(heading);
-
-            decks.forEach(deck => {
-                const doneCount = deck.cards.filter(c => doneSet.has(c.id)).length;
-                const isDone = doneCount === deck.cards.length && deck.cards.length > 0;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.dataset['key'] = deck.id;
-                btn.className = `cf-deck-btn ${deck.id === state.activeDeckId ? 'active' : ''}`;
-                btn.innerHTML = `
-                    <span>${escapeHtml(deck.title)}</span>
-                    <span class="cf-deck-count ${isDone ? 'is-complete' : ''}">${isDone ? '✓ ' : ''}${doneCount}/${deck.cards.length}</span>
-                `;
-                btn.addEventListener('click', () => {
-                    state.activeDeckId = deck.id;
-                    selectedTopic = 'all';
-                    currentCardIdx = 0;
-                    isFlipped = false;
-                    shuffledOrder = null;
-                    if (!isWide.matches) setDecksOpen(false);
-                    persist();
-                    keepFocus(deckTreeEl, renderAll);
-                });
-                group.appendChild(btn);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset['key'] = deck.id;
+            btn.title = deck.title;
+            btn.className = 'cf-deck-btn';
+            btn.classList.toggle('active', deck.id === state.activeDeckId);
+            btn.classList.toggle('is-complete', isDone);
+            btn.classList.toggle('is-next', isNext);
+            btn.classList.toggle('just-done', deck.id === celebrating);
+            btn.setAttribute('aria-pressed', String(deck.id === state.activeDeckId));
+            // Spreads the path around the colour wheel
+            btn.style.setProperty('--hue', String(Math.round((i * 360) / DECK_PATH.length)));
+            btn.style.setProperty('--progress', `${deck.cards.length ? (doneCount / deck.cards.length) * 100 : 0}%`);
+            btn.innerHTML = `
+                <span class="cf-deck-name">${i + 1}. ${escapeHtml(step.name)}</span>
+                <span class="cf-deck-count">${isDone ? '✓ Done' : `${doneCount}/${deck.cards.length}`}</span>
+            `;
+            btn.addEventListener('click', () => {
+                state.activeDeckId = deck.id;
+                selectedTopic = 'all';
+                currentCardIdx = 0;
+                isFlipped = false;
+                shuffledOrder = null;
+                persist();
+                keepFocus(deckTreeEl, renderAll);
             });
-
-            deckTreeEl.appendChild(group);
+            deckTreeEl.appendChild(btn);
         });
-        deckTreeEl.scrollTop = scrolled;
+        celebrating = null;
     }
 
     function renderTopics(): void {
@@ -269,7 +250,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
             cardSurface?.classList.remove('flipped', 'hide-visual-unflipped');
             if (cardTopicEl) cardTopicEl.textContent = 'Empty';
             if (cardCounterEl) cardCounterEl.textContent = '0 / 0';
-            if (cardQuestionEl) cardQuestionEl.textContent = 'No flashcards match your search.';
+            if (cardQuestionEl) cardQuestionEl.textContent = 'No flashcards match your filter.';
             if (cardVisualEl) cardVisualEl.innerHTML = '';
             if (cardHintEl) cardHintEl.style.display = 'none';
             if (cardAnswerBox) cardAnswerBox.style.display = 'none';
@@ -343,13 +324,6 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         renderStage();
     }
 
-    searchInput?.addEventListener('input', () => {
-        searchQuery = searchInput.value.trim();
-        currentCardIdx = 0;
-        isFlipped = false;
-        renderStage();
-    });
-
     cardSurface?.addEventListener('click', flipCurrentCard);
 
     prevBtn?.addEventListener('click', () => {
@@ -376,6 +350,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         const deck = getActiveDeck();
         const deckIds = new Set(deck.cards.map(c => c.id));
         state.doneIds = state.doneIds.filter(id => !deckIds.has(id));
+        state.completedOn = without(state.completedOn, deck.id);
         currentCardIdx = 0;
         isFlipped = false;
         persist();
@@ -418,5 +393,13 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         }
     });
 
+    // A tab left open overnight catches up when it is looked at again
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        syncProgress(false);
+        renderAll();
+    });
+
+    syncProgress(false);
     renderAll();
 }

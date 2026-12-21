@@ -329,4 +329,6 @@ export interface FlashcardDeck {
 export interface FlashcardProgressState {
     activeDeckId: string;
     doneIds: string[];
+    /** Deck id to the day it was finished. */
+    completedOn: Record<string, string>;
 }

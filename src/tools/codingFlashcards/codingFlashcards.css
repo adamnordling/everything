@@ -4,7 +4,7 @@
         font-family: var(--font-sans);
     }
 
-    /* The deck picker folds away above the stage, so the card gets the full width */
+    /* The deck tiles sit above the stage, so the card gets the full width */
     .cf-workbench-layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
@@ -20,166 +20,126 @@
         min-width: 0;
     }
 
-    .cf-sidebar-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        padding: 0;
-        border: none;
-        background: transparent;
-        color: var(--text-primary);
-        font: 700 0.82rem var(--font-sans);
-        text-align: left;
-    }
-
-    .cf-decks-inner {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        min-height: 0;
-    }
-
-    .cf-sidebar-card {
-        gap: 0;
-    }
-
-    .cf-sidebar-header {
-        min-height: 44px;
-        cursor: pointer;
-    }
-
-    .cf-decks-chevron {
-        transition: transform 0.25s ease;
-    }
-
-    .cf-sidebar-header[aria-expanded='true'] .cf-decks-chevron {
-        transform: rotate(180deg);
-    }
-
-    .cf-decks-body {
-        display: grid;
-        grid-template-rows: 0fr;
-        visibility: hidden;
-        transition:
-            grid-template-rows 0.25s ease,
-            visibility 0.25s;
-    }
-
-    .cf-decks-body.is-open {
-        grid-template-rows: 1fr;
-        visibility: visible;
-    }
-
-    .cf-decks-inner {
-        overflow: hidden;
-    }
-
-    /* Categories sit side by side where there is room, in a short window that scrolls */
-    @media (min-width: 901px) {
-        .cf-sidebar-card .cf-deck-tree {
-            max-height: 96px;
-            /* Fades out what is further down; the padding lets the last row scroll clear of it */
-            padding-bottom: 32px;
-            -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
-            mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            align-items: start;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .cf-decks-body,
-        .cf-decks-chevron {
-            transition: none;
-        }
-    }
-
-    .cf-search-input {
-        height: 34px;
-        font-size: 0.78rem;
-    }
-
+    /* DECK TILES: every deck at once, nothing to scroll or open */
     .cf-deck-tree {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        max-height: 560px;
-        overflow-y: auto;
-        padding-right: 2px;
-    }
-
-    .cf-cat-group {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    .cf-cat-heading {
-        font-family: var(--font-sans);
-        font-size: max(0.66rem, var(--fs-min, 0px));
-        font-weight: 700;
-        color: var(--text-muted);
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        padding: 2px 8px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        gap: 6px;
     }
 
     .cf-deck-btn {
-        position: relative;
+        --tone: hsl(var(--hue) 75% 58%);
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        padding: 7px 10px;
-        border-radius: 6px;
-        border: none;
-        background: transparent;
-        color: var(--text-secondary);
-        font-size: 0.8rem;
-        font-weight: 500;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        padding: 6px 8px 8px;
+        border: 1px solid hsl(var(--hue) 70% 55% / 0.45);
+        border-radius: 8px;
+        /* The bottom edge fills up as cards are done */
+        background:
+            linear-gradient(var(--tone), var(--tone)) left bottom / var(--progress) 3px no-repeat,
+            hsl(var(--hue) 70% 55% / 0.1);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
         text-align: left;
         cursor: pointer;
         transition:
-            background-color 0.15s ease,
-            color 0.15s ease;
+            transform 0.15s ease,
+            box-shadow 0.15s ease,
+            background-color 0.15s ease;
     }
 
     .cf-deck-btn:hover {
-        background: var(--bg-hover);
-        color: var(--text-primary);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 14px hsl(var(--hue) 80% 55% / 0.35);
     }
 
     .cf-deck-btn.active {
-        background: var(--accent-brand-subtle);
-        color: var(--text-primary);
-        font-weight: 600;
+        border-color: var(--tone);
+        box-shadow: 0 0 0 2px var(--tone);
+    }
+
+    .cf-deck-btn.is-next:not(.active) {
+        border-style: dashed;
+        border-color: var(--tone);
+    }
+
+    .cf-deck-btn.is-complete {
+        background: linear-gradient(120deg, hsl(var(--hue) 75% 45%), hsl(calc(var(--hue) + 45) 80% 42%));
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 0 12px hsl(var(--hue) 80% 55% / 0.55);
+    }
+
+    .cf-deck-btn.is-complete.active {
+        box-shadow:
+            0 0 0 2px var(--text-primary),
+            0 0 14px var(--tone);
+    }
+
+    .cf-deck-btn.just-done {
+        animation: cfDeckPop 0.9s ease 2;
+    }
+
+    .cf-deck-name {
+        overflow: hidden;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .cf-deck-count {
         font-family: var(--font-mono);
         font-variant-numeric: tabular-nums;
         font-size: max(0.68rem, var(--fs-min, 0px));
-        color: var(--text-muted);
-        flex-shrink: 0;
+        opacity: 0.8;
     }
 
-    .cf-deck-btn.active .cf-deck-count {
-        color: var(--accent-brand);
-        font-weight: 600;
+    @keyframes cfDeckPop {
+        40% {
+            transform: scale(1.14) rotate(-3deg);
+        }
+
+        70% {
+            transform: scale(0.97) rotate(2deg);
+        }
     }
 
-    .cf-deck-count.is-complete {
-        background: transparent;
-        font-weight: 700;
-        padding: 0;
+    .cf-confetti {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        overflow: hidden;
+        pointer-events: none;
     }
 
-    /* Beats the colour of the active deck's count */
-    .cf-deck-btn .cf-deck-count.is-complete {
-        color: var(--accent-mint);
+    .cf-confetti span {
+        position: absolute;
+        top: -16px;
+        width: 8px;
+        height: 14px;
+        border-radius: 2px;
+        animation: cfFall linear forwards;
+    }
+
+    @keyframes cfFall {
+        to {
+            transform: translate(var(--drift), 105vh) rotate(720deg);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .cf-confetti {
+            display: none;
+        }
+
+        .cf-deck-btn,
+        .cf-deck-btn.just-done {
+            animation: none;
+            transition: none;
+        }
     }
 
     /* STAGE HEADER & TOPICS */
