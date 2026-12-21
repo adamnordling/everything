@@ -7,6 +7,8 @@ export interface Scenario {
     buffers: BufferSpec[];
     done: (vim: Vim) => boolean;
     solution: string;
+    /** Shows the keystroke count; the par is the length of the solution. */
+    challenge?: boolean;
 }
 
 const file = (lines: string[], cursor: [number, number] = [0, 0], name = 'main.js'): BufferSpec => ({
@@ -24,6 +26,11 @@ const NUMBERED = Array.from({ length: 50 }, (_, i) => `const item${i + 1} = ${i 
 const GREETING = ['function greet(name) {', '    return "Hello " + name;', '}', '', 'greet("Ada");'];
 const BLOCKS = ['const a = 1;', 'const b = 2;', '', 'const c = 3;', 'const d = 4;', '', 'const e = 5;'];
 const THREE = ['alpha', 'bravo', 'charlie'];
+const DEBUG = [
+    'function total(items) {',
+    ...['start', 'items', 'sum', 'loop', 'done', 'end'].flatMap(step => [`    console.log("${step}");`, `    ${step}();`]),
+    '}'
+];
 
 export const SCENARIOS: Record<string, Scenario> = {
     'nv-b1': {
@@ -63,10 +70,10 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: ':Tutor<CR>'
     },
     'nv-1': {
-        task: 'You are reading code. Enter Insert mode, type x, then return to Normal mode («Esc or jk»).',
+        task: 'You are reading code. Enter Insert mode, type x, then return to Normal mode («Esc»).',
         buffers: [file(['let  = 1;'], [0, 4])],
         done: vim => is(vim, 'let x = 1;'),
-        solution: 'ixjk'
+        solution: 'ix<Esc>'
     },
     'nv-2': {
         task: 'Jump to the start of the line and insert "export " there.',
@@ -105,10 +112,10 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: 've<Esc>gvod'
     },
     'nv-6': {
-        task: 'Change the first word to "let", then save and quit.',
-        buffers: [file(['var x = 1;'])],
-        done: vim => vim.closed && saw(vim, 'saved') && is(vim, 'let x = 1;'),
-        solution: 'cwlet<Esc>:wq<CR>'
+        task: 'Change the first word to "let", then save without quitting.',
+        buffers: [file(['var x = 1;'], [0, 0])],
+        done: vim => !vim.closed && saw(vim, 'saved') && is(vim, 'let x = 1;'),
+        solution: 'cwlet<Esc>:w<CR>'
     },
     'nv-7': {
         task: 'Move the cursor to the X using only «h j k l».',
@@ -201,10 +208,10 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: 'xfaro'
     },
     'nv-18': {
-        task: 'Delete the junk line, copy the "const" line and paste it, then change the last line to: done',
-        buffers: [file(['junk', 'const a = 1;', 'todo'])],
-        done: vim => is(vim, 'const a = 1;', 'const a = 1;', 'done'),
-        solution: 'ddyypjccdone<Esc>'
+        task: 'Delete the junk line.',
+        buffers: [file(['keep', 'junk', 'keep too'], [1, 0])],
+        done: vim => is(vim, 'keep', 'keep too'),
+        solution: 'dd'
     },
     'nv-18b': {
         task: 'Cut everything from the cursor to the end of line 1. On line 2, change it to: 2;',
@@ -315,10 +322,10 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: ' <Esc>'
     },
     'nv-28': {
-        task: 'Find the file util.js with «<Space>ff», then search the text "greet" with «<Space>sg» and pick a hit.',
+        task: 'Find and open the file util.js («<Space>ff»).',
         buffers: [file(GREETING), file(['export const x = 1;'], [0, 0], 'util.js')],
-        done: vim => saw(vim, 'picked-file', 'grep-hit'),
-        solution: ' ffutil<CR> sggreet<CR>'
+        done: vim => saw(vim, 'picked-file') && vim.buffer.name === 'util.js',
+        solution: ' ffutil<CR>'
     },
     'nv-29': {
         task: 'Open the file explorer, then close it again.',
@@ -345,16 +352,16 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: '<A-k><A-k>'
     },
     'nv-32': {
-        task: 'On the call to greet: see its hover docs («K»), list references («gr»), then go to the definition («gd»).',
+        task: 'From the call to greet, go to where it is defined («gd»).',
         buffers: [file(GREETING, [4, 0])],
-        done: vim => saw(vim, 'hover', 'references', 'definition'),
-        solution: 'Kgrgd'
+        done: vim => saw(vim, 'definition'),
+        solution: 'gd'
     },
     'nv-33': {
-        task: 'Rename "tmp" to "sum" with «<Space>cr», apply a code action («<Space>ca»), then format the file («<Space>cf»).',
-        buffers: [file(['function add(a, b) {', 'const tmp = a + b;', 'return tmp;', '}'], [1, 6])],
-        done: vim => saw(vim, 'rename', 'code-action', 'format') && row(vim, 2) === '    return sum;',
-        solution: ' crsum<CR> ca<CR> cf'
+        task: 'Line 2 has an error. Apply a code action to it («<Space>ca»).',
+        buffers: [{ name: 'main.js', lines: BLOCKS, cursor: [1, 0], diagnostics: [1] }],
+        done: vim => saw(vim, 'code-action'),
+        solution: ' ca<CR>'
     },
     'nv-33b': {
         task: 'Jump to the next error with «]d», back with «[d», then open the list with «<Space>xx».',
@@ -367,6 +374,192 @@ export const SCENARIOS: Record<string, Scenario> = {
         buffers: [file(GREETING)],
         done: vim => saw(vim, 'lazygit', 'terminal', 'terminal-closed') && !vim.terminal,
         solution: ' gg<Esc><C-/><C-/>'
+    },
+    'nv-6b': {
+        task: 'Add the semicolon, then save and quit in one command («:wq» or «ZZ»).',
+        buffers: [file(['done()'], [0, 0])],
+        done: vim => vim.closed && saw(vim, 'saved') && is(vim, 'done();'),
+        solution: 'A;<Esc>ZZ'
+    },
+    'nv-6c': {
+        task: 'Delete a line, then change your mind: quit WITHOUT saving.',
+        buffers: [file(['precious', 'data'], [0, 0])],
+        done: vim => vim.closed && saw(vim, 'force-quit'),
+        solution: 'dd:q!<CR>'
+    },
+    'nv-18c': {
+        task: 'Duplicate the line.',
+        buffers: [file(['const a = 1;'], [0, 0])],
+        done: vim => is(vim, 'const a = 1;', 'const a = 1;'),
+        solution: 'yyp'
+    },
+    'nv-18d': {
+        task: 'Rewrite line 2 as: return 1;',
+        buffers: [file(['function f() {', '    return wrong;', '}'], [1, 8])],
+        done: vim => row(vim, 1) === '    return 1;',
+        solution: 'ccreturn 1;<Esc>'
+    },
+    'nv-28b': {
+        task: 'Search the whole project for "greet" («<Space>sg») and open a hit.',
+        buffers: [file(['// start'], [0, 0], 'index.js'), file(GREETING)],
+        done: vim => saw(vim, 'grep-hit'),
+        solution: ' sggreet<CR>'
+    },
+    'nv-32b': {
+        task: 'List every reference to greet («gr»).',
+        buffers: [file(GREETING, [4, 0])],
+        done: vim => saw(vim, 'references'),
+        solution: 'gr'
+    },
+    'nv-32c': {
+        task: 'Read the hover docs for greet («K»).',
+        buffers: [file(GREETING, [4, 0])],
+        done: vim => saw(vim, 'hover'),
+        solution: 'K'
+    },
+    'nv-33c': {
+        task: 'Rename "tmp" to "sum" everywhere («<Space>cr»).',
+        buffers: [file(['function add(a, b) {', 'const tmp = a + b;', 'return tmp;', '}'], [1, 6])],
+        done: vim => saw(vim, 'rename') && row(vim, 2) === 'return sum;',
+        solution: ' crsum<CR>'
+    },
+    'nv-33d': {
+        task: 'Fix the indentation of the whole file («<Space>cf»).',
+        buffers: [file(['function add(a, b) {', 'const tmp = a + b;', 'return tmp;', '}'], [0, 0])],
+        done: vim => saw(vim, 'format') && row(vim, 2) === '    return tmp;',
+        solution: ' cf'
+    },
+    'nv-n1': {
+        task: 'Change the word under the cursor to: color',
+        buffers: [file(['const colour = 1;'], [0, 9])],
+        done: vim => is(vim, 'const color = 1;'),
+        solution: 'ciwcolor<Esc>'
+    },
+    'nv-n2': {
+        task: 'Copy the word "total" and paste it before the ; on line 2.',
+        buffers: [file(['let total = 0;', 'return ;'], [0, 6])],
+        done: vim => row(vim, 1) === 'return total;',
+        solution: 'yiwj$P'
+    },
+    'nv-n3': {
+        task: 'Copy the path inside the quotes and paste it into the empty quotes.',
+        buffers: [file(['import x from "./helpers";', 'const path = "";'], [0, 0])],
+        done: vim => row(vim, 1) === 'const path = "./helpers";',
+        solution: 'yi"j0f"p'
+    },
+    'nv-n4': {
+        task: 'Empty the parentheses: delete all the arguments («dt)»).',
+        buffers: [file(['log(first, second, third);'], [0, 4])],
+        done: vim => is(vim, 'log();'),
+        solution: 'dt)'
+    },
+    'nv-n5': {
+        task: 'Replace "oldX," with: x,',
+        buffers: [file(['move(oldX, y);'], [0, 5])],
+        done: vim => is(vim, 'move(x, y);'),
+        solution: 'cf,x,<Esc>'
+    },
+    'nv-n6': {
+        task: 'Rename every "id" to "key", one match at a time, without typing "key" three times.',
+        buffers: [file(['id = 1;', 'print(id);', 'return id;'], [0, 0])],
+        done: vim => saw(vim, 'gn') && is(vim, 'key = 1;', 'print(key);', 'return key;'),
+        solution: '*cgnkey<Esc>..'
+    },
+    'nv-n7': {
+        task: 'Copy "keep", delete the "junk" line, then paste "keep" above "end".',
+        buffers: [file(['keep', 'junk', 'end'], [0, 0])],
+        done: vim => saw(vim, 'paste:0') && is(vim, 'keep', 'keep', 'end'),
+        solution: 'yyjdd"0P'
+    },
+    'nv-n8': {
+        task: 'Delete the old block together with the blank line after it.',
+        buffers: [file(['a();', '', 'old1();', 'old2();', '', 'b();'], [2, 0])],
+        done: vim => is(vim, 'a();', '', 'b();'),
+        solution: 'dap'
+    },
+    'nv-n9': {
+        task: 'Change the heading text to: New',
+        buffers: [file(['<h1>Old title</h1>'], [0, 0])],
+        done: vim => is(vim, '<h1>New</h1>'),
+        solution: 'citNew<Esc>'
+    },
+    'nv-n10': {
+        task: 'Delete the second list item, tags and all.',
+        buffers: [file(['<ul>', '  <li>keep</li>', '  <li>remove</li>', '</ul>'], [2, 8])],
+        done: vim => !vim.text.includes('remove') && vim.text.includes('<li>keep</li>') && vim.text.includes('</ul>'),
+        solution: 'dat'
+    },
+    'nv-n11': {
+        task: 'Jump straight to "charlie" with Flash («s», type "ch", then the label or «Enter»).',
+        buffers: [file(['const alpha = 1;', 'const bravo = 2;', 'const charlie = 3;'], [0, 0])],
+        done: vim => saw(vim, 'flash') && at(vim, 2, 6),
+        solution: 'sch<CR>'
+    },
+    'nv-n12': {
+        task: 'Remove every console line with one command.',
+        buffers: [file(['run();', 'console.log(a);', 'stop();', 'console.log(b);'], [0, 0])],
+        done: vim => saw(vim, 'global') && is(vim, 'run();', 'stop();'),
+        solution: ':g/console/d<CR>'
+    },
+    'nv-n13': {
+        task: 'Add a comma to the end of every line with one command.',
+        buffers: [file(['one', 'two', 'three'], [0, 0])],
+        done: vim => saw(vim, 'normal-command') && is(vim, 'one,', 'two,', 'three,'),
+        solution: ':%norm A,<CR>'
+    },
+    'nv-n14': {
+        task: 'Change "var" to "let" on the first three lines only.',
+        buffers: [file(['var a = 1;', 'var b = 2;', 'var c = 3;', 'var keep = 4;'], [0, 0])],
+        done: vim => is(vim, 'let a = 1;', 'let b = 2;', 'let c = 3;', 'var keep = 4;'),
+        solution: 'Vjj:s/var/let/<CR>'
+    },
+    'nv-n15': {
+        task: 'List every TODO in the project and step to the third one.',
+        buffers: [file(['// TODO: one', 'run();', '// TODO: two']), file(['// TODO: three'], [0, 0], 'util.js')],
+        done: vim => saw(vim, 'vimgrep', 'quickfix-step') && vim.buffer.name === 'util.js',
+        solution: ':vimgrep /TODO/<CR>:cnext<CR>:cnext<CR>'
+    },
+    'nv-c1': {
+        task: 'Rename userName to user everywhere.',
+        buffers: [file(['const userName = getUser();', 'console.log(userName);', 'return userName;'], [0, 6])],
+        done: vim => is(vim, 'const user = getUser();', 'console.log(user);', 'return user;'),
+        solution: '*cgnuser<Esc>..',
+        challenge: true
+    },
+    'nv-c2': {
+        task: 'End all four lines with a semicolon.',
+        buffers: [file(['const a = 1', 'const b = 2', 'const c = 3', 'const d = 4'], [0, 0])],
+        done: vim => is(vim, 'const a = 1;', 'const b = 2;', 'const c = 3;', 'const d = 4;'),
+        solution: 'A;<Esc>j.j.j.',
+        challenge: true
+    },
+    'nv-c3': {
+        task: 'Remove every debug log.',
+        buffers: [file(DEBUG)],
+        done: vim => vim.text === DEBUG.filter(line => !line.includes('console')).join('\n'),
+        solution: ':g/console/d<CR>',
+        challenge: true
+    },
+    'nv-c4': {
+        task: 'Make it setColor("green"); with only one argument.',
+        buffers: [file(['setColor("red", "blue");'], [0, 0])],
+        done: vim => is(vim, 'setColor("green");'),
+        solution: 'ci"green<Esc>f,dt)',
+        challenge: true
+    },
+    'nv-c5': {
+        task: 'Make the link point to "/" and read: Start',
+        buffers: [file(['<nav>', '  <a href="/old">Home</a>', '</nav>'], [0, 0])],
+        done: vim => row(vim, 1) === '  <a href="/">Start</a>',
+        solution: 'jci"/<Esc>citStart<Esc>',
+        challenge: true
+    },
+    'nv-c6': {
+        task: 'Put double quotes around every item, keeping the commas outside.',
+        buffers: [file(['items = [', '  apple,', '  banana,', '  cherry,', ']'], [0, 0])],
+        done: vim => is(vim, 'items = [', '  "apple",', '  "banana",', '  "cherry",', ']'),
+        solution: 'jqaI"<Esc>$i"<Esc>jq2@a',
+        challenge: true
     }
 };
 

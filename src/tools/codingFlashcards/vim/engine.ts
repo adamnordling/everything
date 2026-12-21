@@ -136,6 +136,8 @@ export class Vim {
     search = '';
     highlightSearch = false;
     popup: Popup | null = null;
+    /** Jump labels on screen, keyed by 'row:col'. */
+    flash = new Map<string, string>();
     explorer = false;
     terminal = false;
     closed = false;
@@ -155,6 +157,8 @@ export class Vim {
     private jumps: Array<{ buffer: number; pos: Pos }> = [];
     private jumpIndex = 0;
     private want = 0;
+    private quickfix: Array<{ name: string; row: number; col: number }> = [];
+    private quickfixIndex = 0;
     private readonly run: Generator<undefined, never, string>;
 
     constructor(specs: BufferSpec[]) {
@@ -381,20 +385,26 @@ export class Vim {
                 yield* this.visual(key === 'v' ? 'visual' : key === 'V' ? 'visual-line' : 'visual-block', this.cur);
                 return false;
             case 'x':
-            case 'X':
-            case 's': {
+            case 'X': {
                 const at = this.offset(this.cur);
                 const col = this.cur.col;
                 const length = this.line(this.cur.row).length;
                 const n = key === 'X' ? Math.min(count, col) : Math.min(count, length - col);
                 const a = key === 'X' ? at - n : at;
                 this.remove({ type: 'char', a, b: a + n }, register);
-                if (key === 's') yield* this.insert(this.cur);
+                return false;
+            }
+            case 's': {
+                const to = yield* this.jumpTo();
+                if (to) {
+                    this.pushJump();
+                    this.cur = to;
+                }
                 return false;
             }
             case 'S':
-                yield* this.change({ type: 'line', r1: this.cur.row, r2: this.cur.row + count - 1 }, register);
-                return false;
+                this.message = 'S is Flash Treesitter in LazyVim (not simulated). cc changes a line';
+                return true;
             case 'D':
             case 'C': {
                 const range: Range = {
@@ -575,6 +585,7 @@ export class Vim {
             case '[': {
                 const next = yield* this.key();
                 if (next === 'd') this.diagnostic(key === ']' ? 1 : -1);
+                else if (next === 'q') this.quickfixStep(key === ']' ? 1 : -1);
                 return false;
             }
         }
@@ -857,8 +868,14 @@ export class Vim {
                 range = { type: 'char', a, b: end + 1 };
             } else {
                 const full = key === 'g' ? `g${yield* this.key()}` : key;
-                const motion = yield* this.motion(full, total, hasCount || digits !== '');
-                if (motion) range = this.rangeTo(motion, full);
+                if (full === 'gn') {
+                    range = this.matchRange();
+                    // Without a match, the rest of a repeated cgn must not run as commands
+                    if (!range) this.queue = [];
+                } else {
+                    const motion = yield* this.motion(full, total, hasCount || digits !== '');
+                    if (motion) range = this.rangeTo(motion, full);
+                }
             }
         }
         if (!range) return;
@@ -919,6 +936,7 @@ export class Vim {
             if (around) while (r2 < this.lines.length - 1 && this.line(r2 + 1) === '') r2++;
             return { type: 'line', r1, r2 };
         }
+        if (object === 't') return this.tagObject(around);
         const pair = PAIRS[object];
         if (!pair) return null;
         const text = this.text;
@@ -1011,6 +1029,7 @@ export class Vim {
             return;
         }
         if (register === '+') this.log.add('clipboard-paste');
+        this.log.add(`paste:${register}`);
         const { row, col } = this.cur;
         if (value.type === 'line') {
             const at = row + (after ? 1 : 0);
@@ -1126,7 +1145,6 @@ export class Vim {
         this.mode = replace ? 'replace' : 'insert';
         this.log.add('insert');
         this.cur = this.clamp(start, true);
-        let previous = '';
         for (;;) {
             this.scrollToCursor();
             this.pending = '';
@@ -1134,12 +1152,6 @@ export class Vim {
             const { row, col } = this.cur;
             const line = this.line(row);
             if (key === '<Esc>' || key === '<C-[>' || key === '<C-c>') break;
-            if (key === 'k' && previous === 'j') {
-                this.lines[row] = line.slice(0, col - 1) + line.slice(col);
-                this.cur = { row, col: col - 1 };
-                break;
-            }
-            previous = key;
             if (key === '<CR>') {
                 const indent = indentOf(line.slice(0, col)) + (/[{([]\s*$/.test(line.slice(0, col)) ? INDENT : '');
                 this.lines.splice(row, 1, line.slice(0, col), indent + line.slice(col));
@@ -1235,6 +1247,16 @@ export class Vim {
                 this.anchor = { ...this.cur };
                 this.cur = swap;
                 this.log.add('swap-end');
+            } else if (key === ':') {
+                const text = yield* this.readLine(':', undefined, "'<,'>");
+                this.mode = 'normal';
+                this.commandLine = '';
+                if (text !== null) yield* this.ex(text, [a.row, b.row]);
+                return;
+            } else if (key === 's') {
+                const to = yield* this.jumpTo();
+                this.mode = current;
+                if (to) this.cur = to;
             } else if (key === 'i' || key === 'a') {
                 const object = yield* this.key();
                 const found = this.textObject(key === 'a', object);
@@ -1258,7 +1280,7 @@ export class Vim {
                 this.yank(range, '"');
                 this.cur = a;
                 return;
-            } else if (key === 'c' || key === 's') {
+            } else if (key === 'c') {
                 yield* this.change(range, '"');
                 return;
             } else if (key === '"') {
@@ -1319,9 +1341,13 @@ export class Vim {
     // ---------------------------------------------------------------- command line
 
     /** Reads a line of typing for ':', '/', '?' and the mock pickers. Null when cancelled. */
-    private *readLine(prefix: string, onType?: (text: string, key: string) => void): Step<string | null> {
+    private *readLine(
+        prefix: string,
+        onType?: (text: string, key: string) => void,
+        initial = ''
+    ): Step<string | null> {
         this.mode = 'command';
-        let text = '';
+        let text = initial;
         for (;;) {
             this.commandLine = prefix + text;
             onType?.(text, '');
@@ -1354,21 +1380,87 @@ export class Vim {
             }
             return;
         }
-        const substitute = /^(%)?s\/((?:\\.|[^/])*)\/((?:\\.|[^/])*)(?:\/([gci]*))?$/.exec(text);
-        if (substitute) {
-            const [, whole, pattern = '', replacement = '', flags = ''] = substitute;
-            yield* this.substitute(Boolean(whole), pattern, replacement, flags);
-        } else this.command(text.trim());
+        yield* this.ex(text);
     }
 
-    private *substitute(whole: boolean, pattern: string, replacement: string, flags: string): Step<void> {
+    /** A ':' command, which may start with a range: %, 2,4 or the Visual selection. */
+    private *ex(input: string, selection?: [number, number]): Step<void> {
+        const parts = /^\s*(%|'<,'>|\d+,\d+)?(.*)$/.exec(input);
+        const range = parts?.[1];
+        const rest = parts?.[2] ?? '';
+        const last = this.lines.length - 1;
+        let rows: [number, number] = [this.cur.row, this.cur.row];
+        if (range === '%') rows = [0, last];
+        else if (range === "'<,'>") rows = selection ?? rows;
+        else if (range) {
+            const [from = 1, to = 1] = range.split(',').map(Number);
+            rows = [Math.max(0, from - 1), Math.min(last, to - 1)];
+        }
+
+        const substitute = /^s\/((?:\\.|[^/])*)\/((?:\\.|[^/])*)(?:\/([gci]*))?$/.exec(rest);
+        const global = /^(g|v)\/((?:\\.|[^/])+)\/(.*)$/.exec(rest);
+        const normal = /^norm(?:al)?!? (.+)$/.exec(rest);
+        if (substitute) {
+            const [, pattern = '', replacement = '', flags = ''] = substitute;
+            yield* this.substitute(rows, pattern, replacement, flags);
+        } else if (global) {
+            const [, kind, pattern = '', action = ''] = global;
+            this.globalCommand(range ? rows : [0, last], pattern, kind === 'v', action);
+        } else if (normal) {
+            const matched = Array.from({ length: rows[1] - rows[0] + 1 }, (_, i) => rows[0] + i);
+            this.runNormal(matched, normal[1] ?? '');
+        } else if (range && !rest) {
+            this.cur = this.clamp({ row: rows[1], col: 0 });
+        } else this.command(rest.trim());
+    }
+
+    private globalCommand([r1, r2]: [number, number], pattern: string, invert: boolean, action: string): void {
+        const regex = toRegex(pattern);
+        const matched: number[] = [];
+        for (let row = r1; row <= r2; row++) {
+            if ((this.line(row).search(regex) >= 0) !== invert) matched.push(row);
+        }
+        const normal = /^norm(?:al)?!? (.+)$/.exec(action);
+        if (action === 'd') {
+            for (const row of [...matched].reverse()) this.lines.splice(row, 1);
+            if (!this.lines.length) this.lines.push('');
+            this.cur = this.clamp({ row: matched[0] ?? this.cur.row, col: 0 });
+            this.message = `${matched.length} fewer lines`;
+        } else if (normal) this.runNormal(matched, normal[1] ?? '');
+        else {
+            this.message = 'Only d and norm work after :g in this simulator';
+            return;
+        }
+        this.log.add('global');
+    }
+
+    /** Runs Normal mode keys on each row, each in a scratch editor so the whole thing undoes as one step. */
+    private runNormal(rows: number[], keys: string): void {
+        let shift = 0;
+        for (const original of rows) {
+            const row = original + shift;
+            const scratch = new Vim([{ name: this.buffer.name, lines: this.lines, cursor: [row, 0] }]);
+            for (const [name, value] of this.registers) scratch.registers.set(name, value);
+            for (const key of parseKeys(keys)) scratch.press(key);
+            if (scratch.mode !== 'normal') scratch.press('<Esc>');
+            shift += scratch.lines.length - this.lines.length;
+            this.buffer.lines = [...scratch.lines];
+            this.cur = this.clamp(scratch.cur);
+        }
+        this.log.add('normal-command');
+    }
+
+    private *substitute(
+        [first, last]: [number, number],
+        pattern: string,
+        replacement: string,
+        flags: string
+    ): Step<void> {
         this.search = pattern || this.search;
         if (!this.search) return;
         const regex = toRegex(this.search);
         let all = false;
         let changes = 0;
-        const first = whole ? 0 : this.cur.row;
-        const last = whole ? this.lines.length - 1 : this.cur.row;
         for (let row = first; row <= last; row++) {
             let from = 0;
             for (;;) {
@@ -1402,6 +1494,11 @@ export class Vim {
     }
 
     private command(input: string): void {
+        const grep = /^vim(?:grep)?!?\s+\/(.+?)\//.exec(input);
+        if (grep) {
+            this.vimgrep(grep[1] ?? '');
+            return;
+        }
         const [name = '', argument] = input.split(/\s+/);
         if (/^\d+$/.test(name) || name === '$') {
             const row = name === '$' ? this.lines.length - 1 : Number(name) - 1;
@@ -1433,6 +1530,19 @@ export class Vim {
                 for (const buffer of this.buffers) buffer.lines = buffer.saved.split('\n');
                 this.log.add('force-quit');
                 this.quit();
+                return;
+            case 'cn':
+            case 'cnext':
+            case 'cp':
+            case 'cprev':
+                this.quickfixStep(name.startsWith('cn') ? 1 : -1);
+                return;
+            case 'cope':
+            case 'copen':
+                this.popup = {
+                    title: 'Quickfix list',
+                    lines: this.quickfix.map(hit => `${hit.name}:${hit.row + 1}`)
+                };
                 return;
             case 'noh':
             case 'nohlsearch':
@@ -1479,6 +1589,117 @@ export class Vim {
         }
         this.closed = true;
         this.log.add('quit');
+    }
+
+    // ---------------------------------------------------------------- jumps, tags and the quickfix list
+
+    /** The next search match at or after the cursor, which is what gn works on. */
+    private matchRange(): Range | null {
+        if (!this.search) return null;
+        const found = [...this.text.matchAll(toRegex(this.search))];
+        const here = this.offset(this.cur);
+        const hit = found.find(m => m.index + m[0].length > here) ?? found[0];
+        if (!hit?.[0]) return null;
+        this.log.add('gn');
+        return { type: 'char', a: hit.index, b: hit.index + hit[0].length };
+    }
+
+    private tagObject(around: boolean): Range | null {
+        const open: Array<{ name: string; start: number; end: number }> = [];
+        const pairs: Array<{ start: number; inner: number; close: number; end: number }> = [];
+        for (const match of this.text.matchAll(/<(\/?)([A-Za-z][\w-]*)[^<>]*?(\/?)>/g)) {
+            const [whole, closing, name = '', selfClosing] = match;
+            const end = match.index + whole.length;
+            if (selfClosing) continue;
+            if (!closing) {
+                open.push({ name, start: match.index, end });
+                continue;
+            }
+            const at = open.map(tag => tag.name).lastIndexOf(name);
+            const tag = open[at];
+            if (!tag) continue;
+            open.length = at;
+            pairs.push({ start: tag.start, inner: tag.end, close: match.index, end });
+        }
+        const here = this.offset(this.cur);
+        // Inner pairs close first, so the first one around the cursor is the innermost
+        const pair = pairs.find(p => p.start <= here && here < p.end) ?? pairs.find(p => p.start > here);
+        if (!pair) return null;
+        return around
+            ? { type: 'char', a: pair.start, b: pair.end }
+            : { type: 'char', a: pair.inner, b: pair.close };
+    }
+
+    /** Flash: type what you want to reach, then the label beside it, or Enter for the first. */
+    private *jumpTo(): Step<Pos | null> {
+        let pattern = '';
+        let targets = new Map<string, Pos>();
+        for (;;) {
+            this.mode = 'command';
+            this.commandLine = `⚡${pattern}`;
+            this.pending = '';
+            const key = yield* this.key();
+            const labelled = targets.get(key);
+            if (labelled || key === '<CR>' || key === '<Esc>') {
+                this.flash.clear();
+                this.mode = 'normal';
+                this.commandLine = '';
+                const to = key === '<Esc>' ? null : (labelled ?? [...targets.values()][0] ?? null);
+                if (to) this.log.add('flash');
+                return to;
+            }
+            if (key === '<BS>') pattern = pattern.slice(0, -1);
+            else if (key.length === 1) pattern += key;
+
+            const found: Pos[] = [];
+            // A label must not be a letter that could be the next one typed
+            const taken = new Set<string>();
+            const needle = pattern.toLowerCase();
+            for (let row = this.top; needle && row < Math.min(this.lines.length, this.top + VIEW_HEIGHT); row++) {
+                const line = this.line(row).toLowerCase();
+                for (let col = line.indexOf(needle); col >= 0; col = line.indexOf(needle, col + 1)) {
+                    found.push({ row, col });
+                    taken.add(line.charAt(col + needle.length));
+                }
+            }
+            const labels = [...'asdfghjklqwertyuiopzxcvbnm'].filter(label => !taken.has(label));
+            targets = new Map();
+            this.flash.clear();
+            found.forEach((pos, i) => {
+                const label = labels[i];
+                if (!label) return;
+                targets.set(label, pos);
+                this.flash.set(`${pos.row}:${pos.col + needle.length}`, label);
+            });
+        }
+    }
+
+    private vimgrep(pattern: string): void {
+        const regex = toRegex(pattern);
+        this.quickfix = this.buffers.flatMap(buffer =>
+            buffer.lines.flatMap((line, row) => {
+                const col = line.search(regex);
+                return col < 0 ? [] : [{ name: buffer.name, row, col }];
+            })
+        );
+        this.quickfixIndex = -1;
+        this.log.add('vimgrep');
+        this.quickfixStep(1);
+    }
+
+    private quickfixStep(delta: number): void {
+        const next = this.quickfixIndex + delta;
+        const hit = this.quickfix[next];
+        if (!hit) {
+            this.message = this.quickfix.length ? 'No more items' : 'The quickfix list is empty';
+            return;
+        }
+        if (this.quickfixIndex >= 0) this.log.add('quickfix-step');
+        this.quickfixIndex = next;
+        this.pushJump();
+        this.open(hit.name);
+        this.cur = this.clamp({ row: hit.row, col: hit.col });
+        this.message = `(${next + 1} of ${this.quickfix.length})`;
     }
 
     // ---------------------------------------------------------------- mock LazyVim

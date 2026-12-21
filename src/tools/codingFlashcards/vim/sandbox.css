@@ -188,6 +188,12 @@
         background: rgb(var(--ink) / 0.25);
     }
 
+    .vs-label {
+        background: var(--accent-amber);
+        color: rgb(var(--shade));
+        font-weight: 700;
+    }
+
     .vs-found {
         background: color-mix(in srgb, var(--accent-amber) 35%, transparent);
     }

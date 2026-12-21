@@ -1,6 +1,6 @@
 /** The practice box under a Vim flashcard: takes the keyboard while focused and draws the engine's state. */
 import { el } from '../../../core/dom';
-import { VIEW_HEIGHT, Vim, type Buffer } from './engine';
+import { VIEW_HEIGHT, Vim, parseKeys, type Buffer } from './engine';
 import { FREE_PLAY, SCENARIOS, isSolved, type Scenario } from './scenarios';
 import './sandbox.css';
 
@@ -91,6 +91,7 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     let solved = false;
     let revealed = false;
     let history = '';
+    let keyCount = 0;
 
     function renderBuffer(buffer: Buffer, active: boolean): HTMLElement {
         const pane = el('div', 'vs-pane');
@@ -120,6 +121,12 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
                 run = '';
             };
             for (let c = 0; c < cells.length; c++) {
+                const label = active ? vim.flash.get(`${r}:${c}`) : undefined;
+                if (label) {
+                    flush();
+                    line.append(el('span', 'vs-label', label));
+                    continue;
+                }
                 const isCursor = active && r === buffer.cur.row && c === buffer.cur.col;
                 const cls = isCursor
                     ? `vs-cursor vs-cursor-${vim.mode}`
@@ -198,13 +205,19 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
         box.replaceChildren(tabs, body, bar, command);
 
         renderTask();
-        status.textContent = solved ? '✓ Solved · Enter for next' : '';
+        const par = scenario.challenge ? parseKeys(scenario.solution).length : 0;
+        if (solved) {
+            status.textContent = par
+                ? `✓ Solved in ${keyCount} keys · par ${par} · Enter for next`
+                : '✓ Solved · Enter for next';
+        } else status.textContent = par ? `${keyCount} keys · par ${par}` : '';
     }
 
     function restart(): void {
         vim = new Vim(scenario.buffers);
         solved = false;
         history = '';
+        keyCount = 0;
         render();
     }
 
@@ -234,6 +247,7 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
         }
         history = (history + (key === ' ' ? '␣' : key)).slice(-24);
         vim.press(key);
+        if (!solved) keyCount++;
         if (!solved && cardId !== null && isSolved(vim, scenario)) {
             solved = true;
             actions.solved(cardId);

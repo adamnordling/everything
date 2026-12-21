@@ -62,7 +62,8 @@ export const VIM_DECK: FlashcardDeck = {
             id: 'nv-1',
             topic: 'Modes',
             prompt: 'Return to Normal mode from any mode (and clear search highlights in LazyVim)',
-            answer: 'Esc  (or jk)',
+            answer: 'Esc',
+            hint: 'Many people map jk to Esc themselves. LazyVim does not by default',
             isHotkey: true,
             visual: { type: 'ui-scene', scene: 'mode-esc' }
         },
@@ -139,8 +140,24 @@ export const VIM_DECK: FlashcardDeck = {
         {
             id: 'nv-6',
             topic: 'Saving',
-            prompt: 'Save file / Save & quit / Force quit without saving',
-            answer: ':w  /  :wq (or ZZ)  /  :q! (or ZQ)',
+            prompt: 'Save the file and keep editing',
+            answer: ':w',
+            isHotkey: true,
+            visual: { type: 'ui-scene', scene: 'file-save' }
+        },
+        {
+            id: 'nv-6b',
+            topic: 'Saving',
+            prompt: 'Save and quit',
+            answer: ':wq  (or ZZ)',
+            isHotkey: true,
+            visual: { type: 'ui-scene', scene: 'file-save' }
+        },
+        {
+            id: 'nv-6c',
+            topic: 'Saving',
+            prompt: 'Quit and throw away your changes',
+            answer: ':q!  (or ZQ)',
             isHotkey: true,
             visual: { type: 'ui-scene', scene: 'file-save' }
         },
@@ -260,6 +277,7 @@ export const VIM_DECK: FlashcardDeck = {
             topic: 'Motions',
             prompt: 'Move cursor to High (top), Middle, or Low (bottom) of current screen',
             answer: 'H  /  M  /  L',
+            hint: 'LazyVim gives Shift+H / Shift+L to buffer tabs when several are open',
             isHotkey: true,
             visual: { type: 'ui-scene', scene: 'vim-screen-hml' }
         },
@@ -311,6 +329,21 @@ export const VIM_DECK: FlashcardDeck = {
             }
         },
         {
+            id: 'nv-n11',
+            topic: 'Motions',
+            prompt: 'LazyVim: jump to anything visible by typing part of it (Flash)',
+            answer: 's  ➔  type  ➔  label',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Flash Jump',
+                before: 'const ',
+                highlight: 'charlie',
+                after: ' = 3;',
+                modeLabel: 'NORMAL'
+            }
+        },
+        {
             id: 'nv-17',
             topic: 'Motions',
             prompt: 'Jump back / forward in your cursor Jump List history',
@@ -340,8 +373,8 @@ export const VIM_DECK: FlashcardDeck = {
         {
             id: 'nv-18',
             topic: 'Operators',
-            prompt: 'Delete entire line / Yank (copy) entire line / Change entire line',
-            answer: 'dd  /  yy  /  cc (or S)',
+            prompt: 'Delete the entire line',
+            answer: 'dd',
             isHotkey: true,
             visual: {
                 type: 'cursor-line',
@@ -350,6 +383,36 @@ export const VIM_DECK: FlashcardDeck = {
                 highlight: '  const tmp = null;',
                 after: '',
                 modeLabel: 'VISUAL'
+            }
+        },
+        {
+            id: 'nv-18c',
+            topic: 'Operators',
+            prompt: 'Yank (copy) the entire line',
+            answer: 'yy',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Copy a Line',
+                before: '',
+                highlight: 'const a = 1;',
+                after: '',
+                modeLabel: 'NORMAL'
+            }
+        },
+        {
+            id: 'nv-18d',
+            topic: 'Operators',
+            prompt: 'Change the entire line, keeping its indent',
+            answer: 'cc',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Rewrite a Line',
+                before: '    ',
+                highlight: 'return wrong;',
+                after: '',
+                modeLabel: 'INSERT'
             }
         },
         {
@@ -410,6 +473,121 @@ export const VIM_DECK: FlashcardDeck = {
                 highlight: ' run(); ',
                 after: '}',
                 modeLabel: 'INSERT'
+            }
+        },
+        {
+            id: 'nv-n1',
+            topic: 'Operators',
+            prompt: 'Change the whole word the cursor is in the middle of',
+            answer: 'ciw',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Rewrite a Word',
+                before: 'const ',
+                highlight: 'colour',
+                after: ' = 1;',
+                modeLabel: 'INSERT'
+            }
+        },
+        {
+            id: 'nv-n2',
+            topic: 'Operators',
+            prompt: 'Copy the word under the cursor, from anywhere inside it',
+            answer: 'yiw',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Copy a Word',
+                before: 'let ',
+                highlight: 'total',
+                after: ' = 0;',
+                modeLabel: 'NORMAL'
+            }
+        },
+        {
+            id: 'nv-n3',
+            topic: 'Operators',
+            prompt: 'Copy what is inside the quotes',
+            answer: 'yi"',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Copy a String',
+                before: 'from "',
+                highlight: './helpers',
+                after: '"',
+                modeLabel: 'NORMAL'
+            }
+        },
+        {
+            id: 'nv-n4',
+            topic: 'Operators',
+            prompt: 'Delete up to, but not including, the next )',
+            answer: 'dt)',
+            hint: 'Any operator takes f and t',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Delete Up To',
+                before: 'log(',
+                highlight: 'first, second',
+                after: ')',
+                modeLabel: 'NORMAL'
+            }
+        },
+        {
+            id: 'nv-n5',
+            topic: 'Operators',
+            prompt: 'Change from the cursor through the next comma',
+            answer: 'cf,',
+            hint: 'f includes the character, t stops before it',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Change Through',
+                before: 'move(',
+                highlight: 'oldX,',
+                after: ' y)',
+                modeLabel: 'INSERT'
+            }
+        },
+        {
+            id: 'nv-n8',
+            topic: 'Operators',
+            prompt: 'Delete a whole paragraph block: without / with the blank line after it',
+            answer: 'dip  /  dap',
+            isHotkey: true,
+            visual: { type: 'ui-scene', scene: 'vim-paragraph' }
+        },
+        {
+            id: 'nv-n9',
+            topic: 'Operators',
+            prompt: 'Change the text inside an HTML tag',
+            answer: 'cit',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Inside a Tag',
+                before: '<h1>',
+                highlight: 'Old title',
+                after: '</h1>',
+                modeLabel: 'INSERT'
+            }
+        },
+        {
+            id: 'nv-n10',
+            topic: 'Operators',
+            prompt: 'Delete an entire HTML element, tags included',
+            answer: 'dat',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Around a Tag',
+                before: '<ul>',
+                highlight: '<li>remove</li>',
+                after: '</ul>',
+                modeLabel: 'NORMAL'
             }
         },
         {
@@ -519,6 +697,84 @@ export const VIM_DECK: FlashcardDeck = {
             visual: { type: 'ui-scene', scene: 'vim-search-replace' }
         },
         {
+            id: 'nv-n6',
+            topic: 'Search',
+            prompt: 'After searching, change the next match, then repeat on others one at a time',
+            answer: 'cgn  ➔  type  ➔  Esc  ➔  .',
+            hint: 'Skip a match with n before pressing .',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Change Next Match',
+                before: 'print(',
+                highlight: 'id',
+                after: ');',
+                modeLabel: 'NORMAL'
+            }
+        },
+        {
+            id: 'nv-n12',
+            topic: 'Bulk Edits',
+            prompt: 'Delete every line that contains "console"',
+            answer: ':g/console/d',
+            hint: ':v does the opposite',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Every Matching Line',
+                before: '',
+                highlight: 'console.log(a);',
+                after: '',
+                modeLabel: 'NORMAL'
+            }
+        },
+        {
+            id: 'nv-n13',
+            topic: 'Bulk Edits',
+            prompt: 'Append a comma to every line in the file with one command',
+            answer: ':%norm A,',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Same Keys on Every Line',
+                before: 'one',
+                highlight: ',',
+                after: '',
+                modeLabel: 'NORMAL'
+            }
+        },
+        {
+            id: 'nv-n14',
+            topic: 'Bulk Edits',
+            prompt: 'Replace only inside the lines you have selected',
+            answer: 'Select  ➔  :s/old/new/g',
+            hint: 'Pressing : in Visual mode fills in \'<,\'> for you',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Ranged Replace',
+                before: '',
+                highlight: 'var a = 1;',
+                after: '',
+                modeLabel: 'VISUAL'
+            }
+        },
+        {
+            id: 'nv-n15',
+            topic: 'Bulk Edits',
+            prompt: 'Collect every TODO in the project into a list and step through it',
+            answer: ':vimgrep /TODO/ **  ➔  :cnext  (or ]q)',
+            isHotkey: true,
+            visual: {
+                type: 'cursor-line',
+                promptTag: 'Quickfix List',
+                before: '// ',
+                highlight: 'TODO',
+                after: ': fix',
+                modeLabel: 'NORMAL'
+            }
+        },
+        {
             id: 'nv-26c',
             topic: 'Registers',
             prompt: 'Copy to / Paste from the OS system clipboard (outside Neovim)',
@@ -534,6 +790,14 @@ export const VIM_DECK: FlashcardDeck = {
             hint: 'Prevents `dd` or `diw` from overwriting what you copied earlier',
             isHotkey: true,
             visual: { type: 'ui-scene', scene: 'vim-blackhole' }
+        },
+        {
+            id: 'nv-n7',
+            topic: 'Registers',
+            prompt: 'Paste the last thing you yanked, even after deleting something else',
+            answer: '"0p',
+            isHotkey: true,
+            visual: { type: 'ui-scene', scene: 'vim-register-clip' }
         },
         {
             id: 'nv-26e',
@@ -567,10 +831,18 @@ export const VIM_DECK: FlashcardDeck = {
         {
             id: 'nv-28',
             topic: 'LazyVim',
-            prompt: 'Fuzzy find files in project / Live grep text across entire repo',
-            answer: '<Space> ff  /  <Space> sg',
+            prompt: 'Fuzzy find a file in the project',
+            answer: '<Space> ff',
             isHotkey: true,
             visual: { type: 'ui-scene', scene: 'fuzzy-files' }
+        },
+        {
+            id: 'nv-28b',
+            topic: 'LazyVim',
+            prompt: 'Search for text across the whole project',
+            answer: '<Space> sg',
+            isHotkey: true,
+            visual: { type: 'ui-scene', scene: 'live-grep' }
         },
         {
             id: 'nv-29',
@@ -615,16 +887,48 @@ export const VIM_DECK: FlashcardDeck = {
         {
             id: 'nv-32',
             topic: 'LazyVim',
-            prompt: 'LSP: Go to Definition / Find References / Show Hover Docs',
-            answer: 'gd  /  gr  /  Shift+k',
+            prompt: 'LSP: Go to the definition',
+            answer: 'gd',
+            isHotkey: true,
+            visual: { type: 'ui-scene', scene: 'lsp-def' }
+        },
+        {
+            id: 'nv-32b',
+            topic: 'LazyVim',
+            prompt: 'LSP: List every reference',
+            answer: 'gr',
+            isHotkey: true,
+            visual: { type: 'ui-scene', scene: 'lsp-def' }
+        },
+        {
+            id: 'nv-32c',
+            topic: 'LazyVim',
+            prompt: 'LSP: Show the hover documentation',
+            answer: 'K  (Shift+k)',
             isHotkey: true,
             visual: { type: 'ui-scene', scene: 'lsp-def' }
         },
         {
             id: 'nv-33',
             topic: 'LazyVim',
-            prompt: 'LSP: Quick-Fix Code Actions / Rename Symbol / Format File',
-            answer: '<Space> ca  /  <Space> cr  /  <Space> cf',
+            prompt: 'LSP: Open the quick-fix code actions',
+            answer: '<Space> ca',
+            isHotkey: true,
+            visual: { type: 'ui-scene', scene: 'lsp-actions' }
+        },
+        {
+            id: 'nv-33c',
+            topic: 'LazyVim',
+            prompt: 'LSP: Rename a symbol everywhere',
+            answer: '<Space> cr',
+            isHotkey: true,
+            visual: { type: 'ui-scene', scene: 'lsp-actions' }
+        },
+        {
+            id: 'nv-33d',
+            topic: 'LazyVim',
+            prompt: 'Format the file',
+            answer: '<Space> cf',
             isHotkey: true,
             visual: { type: 'ui-scene', scene: 'lsp-actions' }
         },
@@ -643,6 +947,72 @@ export const VIM_DECK: FlashcardDeck = {
             answer: '<Space> gg  /  Ctrl+/',
             isHotkey: true,
             visual: { type: 'ui-scene', scene: 'terminal-float' }
+        },
+        {
+            id: 'nv-c1',
+            topic: 'Challenge',
+            prompt: 'Rename one variable everywhere in the file, in as few keys as you can.',
+            answer: '*cgn user Esc . .  (or :%s/userName/user/g)',
+            visual: {
+                type: 'pipeline',
+                label: 'Challenge',
+                steps: [{ title: 'Read' }, { title: 'Plan' }, { title: 'Edit' }]
+            }
+        },
+        {
+            id: 'nv-c2',
+            topic: 'Challenge',
+            prompt: 'Add a semicolon to the end of all four lines.',
+            answer: 'A; Esc j. j. j.',
+            visual: {
+                type: 'pipeline',
+                label: 'Challenge',
+                steps: [{ title: 'Read' }, { title: 'Plan' }, { title: 'Edit' }]
+            }
+        },
+        {
+            id: 'nv-c3',
+            topic: 'Challenge',
+            prompt: 'Strip every debug log out of this function.',
+            answer: ':g/console/d',
+            visual: {
+                type: 'pipeline',
+                label: 'Challenge',
+                steps: [{ title: 'Read' }, { title: 'Plan' }, { title: 'Edit' }]
+            }
+        },
+        {
+            id: 'nv-c4',
+            topic: 'Challenge',
+            prompt: 'Change the first colour and remove the second argument.',
+            answer: 'ci"green Esc f, dt)',
+            visual: {
+                type: 'pipeline',
+                label: 'Challenge',
+                steps: [{ title: 'Read' }, { title: 'Plan' }, { title: 'Edit' }]
+            }
+        },
+        {
+            id: 'nv-c5',
+            topic: 'Challenge',
+            prompt: 'Point this link somewhere else and give it a new label.',
+            answer: 'j ci"/ Esc citStart Esc',
+            visual: {
+                type: 'pipeline',
+                label: 'Challenge',
+                steps: [{ title: 'Read' }, { title: 'Plan' }, { title: 'Edit' }]
+            }
+        },
+        {
+            id: 'nv-c6',
+            topic: 'Challenge',
+            prompt: 'Wrap every item of the list in double quotes.',
+            answer: 'jqa I" Esc $i" Esc jq 2@a',
+            visual: {
+                type: 'pipeline',
+                label: 'Challenge',
+                steps: [{ title: 'Read' }, { title: 'Plan' }, { title: 'Edit' }]
+            }
         }
     ]
 };
