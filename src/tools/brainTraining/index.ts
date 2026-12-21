@@ -134,9 +134,10 @@ export function initBrainTraining(stage: HTMLElement): void {
         const pbs = state.pbs;
         switch (id) {
             case 'zetamac': {
-                const entries = Object.entries(pbs.zetamacByPreset)
-                    .filter((entry): entry is [string, number] => entry[1] > 0)
-                    .map(([k, v]) => `${k}: ${v}`);
+                const names = { warmup: 'Beginner', classic: 'Standard', quant: 'Pro', custom: 'Custom' };
+                const entries = Object.entries(names)
+                    .filter(([key]) => (pbs.zetamacByPreset[key] ?? 0) > 0)
+                    .map(([key, name]) => `${name}: ${pbs.zetamacByPreset[key]}`);
                 return entries.length > 0 ? entries.join(' · ') : '--';
             }
             case 'flash-focus':
@@ -382,7 +383,7 @@ export function initBrainTraining(stage: HTMLElement): void {
             sectionEl?.classList.toggle('is-done-section', isDone);
 
             if (cardBadge) {
-                cardBadge.textContent = comp ? `✓ ${comp.summary}` : 'Pending';
+                cardBadge.textContent = comp ? `✓ ${comp.summary}` : '';
                 cardBadge.classList.toggle('is-complete', isDone);
             }
         });

@@ -296,7 +296,7 @@
         display: flex;
         flex-direction: column;
         gap: 14px;
-        scroll-margin-top: 16px;
+        scroll-margin-top: 36px;
     }
 
     /* The first drill gets the same top space as the rest, so its marker lines up too */
@@ -304,7 +304,6 @@
         padding-top: 20px;
     }
 
-    .bt-module-card.is-armed::before,
     .bt-module-card.is-done-section::before {
         content: '';
         position: absolute;
@@ -312,11 +311,45 @@
         bottom: 0;
         left: -14px;
         width: 2px;
-        background: rgba(180, 201, 228, 0.6);
+        background: rgba(52, 211, 153, 0.6);
     }
 
-    .bt-module-card.is-done-section::before {
-        background: rgba(52, 211, 153, 0.6);
+    /* A left bracket and a name tag on the drill you are at; out of the flow so nothing shifts */
+    .bt-module-card.is-armed::before {
+        content: '';
+        position: absolute;
+        top: -10px;
+        bottom: -10px;
+        left: -12px;
+        width: 140px;
+        border: 2px solid hsl(150 70% 55% / 0.7);
+        border-right: 0;
+        border-radius: 8px 0 0 8px;
+        background: none;
+        /* Upper half keeps a short top arm; lower half lets the longer bottom arm fade out */
+        mask:
+            linear-gradient(#000 0 0) left top / 28px 51% no-repeat,
+            linear-gradient(90deg, #000 15%, transparent) left bottom / 100% 51% no-repeat;
+        pointer-events: none;
+    }
+
+    .bt-module-card.is-armed::after {
+        content: attr(data-now);
+        position: absolute;
+        top: -22px;
+        left: 4px;
+        padding: 2px 10px;
+        border: 1px solid hsl(150 70% 55% / 0.7);
+        border-radius: 8px;
+        /* Solid under the tint, so the frame does not show through */
+        background: linear-gradient(hsl(150 70% 55% / 0.16) 0 0), var(--bg-canvas);
+        color: var(--text-primary);
+        font-size: max(0.72rem, var(--fs-min, 0px));
+        font-weight: 700;
+    }
+
+    .bt-module-header-actions .pill-badge:empty {
+        display: none;
     }
 
     .bt-module-header {
@@ -373,7 +406,6 @@
        FLATTENED MODULE TOOLBARS, HUDS, RESULTS & ARENAS
        ============================================================================ */
     .bt-container .zm-toolbar,
-    .bt-container .zm-range-summary,
     .bt-container .zm-hud-bar,
     .bt-container .wd-settings-card,
     .bt-container .zm-custom-panel {
@@ -763,10 +795,6 @@
 
         .bt-container .zm-hud-v {
             font-size: 0.8rem;
-        }
-
-        .bt-container .zm-range-summary {
-            text-align: center;
         }
     }
 }

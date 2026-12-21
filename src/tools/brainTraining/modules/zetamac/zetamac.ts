@@ -3,7 +3,7 @@ import { getZetamacGuideHtml } from './zetamacGuide';
 import { escapeHtml } from '../../../../core/dom';
 
 type OpSymbol = '+' | '-' | '×' | '÷';
-type PresetId = 'warmup' | 'classic' | 'sprint' | 'quant' | 'custom';
+type PresetId = 'warmup' | 'classic' | 'quant' | 'custom';
 
 interface ZetamacConfig {
     preset: PresetId;
@@ -67,21 +67,6 @@ const PRESETS: Record<Exclude<PresetId, 'custom'>, Omit<ZetamacConfig, 'preset'>
         mulMinB: 2,
         mulMaxB: 100
     },
-    sprint: {
-        durationSec: 60,
-        enableAdd: true,
-        enableSub: true,
-        enableMul: true,
-        enableDiv: true,
-        addMinA: 2,
-        addMaxA: 100,
-        addMinB: 2,
-        addMaxB: 100,
-        mulMinA: 2,
-        mulMaxA: 12,
-        mulMinB: 2,
-        mulMaxB: 100
-    },
     quant: {
         durationSec: 120,
         enableAdd: true,
@@ -128,10 +113,9 @@ export function mountZetamac(
             <!-- PRESET & CONFIG BAR -->
             <div class="zm-toolbar">
                 <div class="zm-presets" id="zm-presets">
-                    <button type="button" class="preset-chip-btn" data-preset="warmup">1. Warmup (60s)</button>
-                    <button type="button" class="preset-chip-btn active" data-preset="classic">2. Classic (120s)</button>
-                    <button type="button" class="preset-chip-btn" data-preset="sprint">3. Sprint (60s)</button>
-                    <button type="button" class="preset-chip-btn" data-preset="quant">4. Quant Pro (120s)</button>
+                    <button type="button" class="preset-chip-btn" data-preset="warmup">Beginner (60s)</button>
+                    <button type="button" class="preset-chip-btn active" data-preset="classic">Standard (120s)</button>
+                    <button type="button" class="preset-chip-btn" data-preset="quant">Pro (120s)</button>
                     <button type="button" class="preset-chip-btn" data-preset="custom">Custom</button>
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -139,9 +123,6 @@ export function mountZetamac(
                     <button type="button" class="btn-action-pill" id="zm-toggle-ranges-btn">Show Ranges ▾</button>
                 </div>
             </div>
-
-            <!-- ALWAYS-VISIBLE ACTIVE RANGE SUMMARY -->
-            <div class="zm-range-summary font-mono" id="zm-range-summary"></div>
 
             <!-- EXPANDABLE RANGES DRAWER (FOR ANY PRESET) -->
             <div class="zm-custom-panel is-hidden" id="zm-custom-panel">
@@ -254,7 +235,6 @@ export function mountZetamac(
     const presetBtns = container.querySelectorAll<HTMLButtonElement>('#zm-presets .preset-chip-btn');
     const presetPbEl = container.querySelector<HTMLElement>('#zm-preset-pb');
     const toggleRangesBtn = container.querySelector<HTMLButtonElement>('#zm-toggle-ranges-btn');
-    const rangeSummaryEl = container.querySelector<HTMLElement>('#zm-range-summary');
     const customPanel = container.querySelector<HTMLElement>('#zm-custom-panel');
 
     const opAddEl = container.querySelector<HTMLInputElement>('#zm-op-add');
@@ -352,15 +332,6 @@ export function mountZetamac(
         }
         if (startBtn) {
             startBtn.textContent = `Start Speed Math (${cfg.durationSec}s)`;
-        }
-        if (rangeSummaryEl) {
-            const addParts = [cfg.enableAdd ? '+' : '', cfg.enableSub ? '−' : ''].filter(Boolean).join('/');
-            const mulParts = [cfg.enableMul ? '×' : '', cfg.enableDiv ? '÷' : ''].filter(Boolean).join('/');
-            const segs: string[] = [];
-            if (addParts) segs.push(`${addParts}: (${cfg.addMinA}–${cfg.addMaxA}) & (${cfg.addMinB}–${cfg.addMaxB})`);
-            if (mulParts) segs.push(`${mulParts}: (${cfg.mulMinA}–${cfg.mulMaxA}) × (${cfg.mulMinB}–${cfg.mulMaxB})`);
-            segs.push(`${cfg.durationSec}s`);
-            rangeSummaryEl.textContent = `Active Ranges: ${segs.join('  ·  ')}`;
         }
     }
 
