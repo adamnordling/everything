@@ -56,19 +56,25 @@
     .vs-head {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
+        align-items: flex-start;
         gap: 6px 10px;
     }
 
     .vs-task {
-        flex: 1 0 100%;
+        flex: 1 1 0;
+        min-width: 0;
         margin: 0;
         font-size: 0.85rem;
         font-weight: 600;
         color: var(--text-primary);
     }
 
+    .vs-result:empty {
+        display: none;
+    }
+
     .vs-result {
+        flex-basis: 100%;
         font-size: 0.8rem;
         font-weight: 700;
         color: var(--accent-mint);

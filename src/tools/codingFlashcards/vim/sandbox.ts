@@ -70,7 +70,7 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     reset.type = 'button';
     focusMode.type = 'button';
     focusMode.title = 'Fullscreen, so Ctrl+W, Ctrl+T and Ctrl+N reach Vim. Hold Esc to leave.';
-    head.append(task, status, reset, focusMode);
+    head.append(task, reset, focusMode, status);
 
     const box = el('div', 'vs-box');
     box.tabIndex = 0;
