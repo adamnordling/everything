@@ -54,7 +54,7 @@ function makeRoomForToTop(): void {
     const panel = Array.from(document.querySelectorAll<HTMLElement>('.stage-content > .view-panel')).find(
         p => getComputedStyle(p).display !== 'none'
     );
-    if (!panel) return;
+    if (!panel || panel.id === 'view-dashboard') return;
     panel.style.paddingBottom = '';
     const end = lastContent(panel).getBoundingClientRect().bottom + window.scrollY;
     const missing = TO_TOP_ROOM - (document.documentElement.scrollHeight - end);
@@ -85,7 +85,10 @@ window.addEventListener(
             roomChecked = false;
         }
         // A pixel of slack: scroll positions are fractional on zoomed screens
-        toTop.classList.toggle('is-shown', nearEnd && window.innerHeight + window.scrollY >= root.scrollHeight - 2);
+        // The dashboard is too short a scroll to need the button
+        const onDashboard = Boolean(document.getElementById('view-dashboard')?.offsetParent);
+        const atEnd = window.innerHeight + window.scrollY >= root.scrollHeight - 2;
+        toTop.classList.toggle('is-shown', !onDashboard && nearEnd && atEnd);
     },
     { passive: true }
 );

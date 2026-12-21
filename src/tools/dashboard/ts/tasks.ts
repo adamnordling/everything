@@ -490,8 +490,8 @@ export function initTasks(
     const summaryBar = document.getElementById('routine-summary-bar');
     const refreshRoutineBtn = document.getElementById('routine-refresh-btn');
     const viewRoutineBtn = document.getElementById('routine-view-btn');
-    /** Window height in rows in focus mode: the current row plus a faded sliver of its neighbours. */
-    const ROUTINE_FOCUS_ROWS = 1.6;
+    /** Window height in rows in focus mode: the current row plus a half-faded one before and after. */
+    const ROUTINE_FOCUS_ROWS = 2.2;
     let viewAll = false;
     const agendaBox = document.querySelector<HTMLElement>('.dash-stage-right');
     const fixedColumn = window.matchMedia('(min-width: 1025px) and (pointer: fine)');
@@ -636,7 +636,7 @@ export function initTasks(
 
         if (rowH) {
             hStream.style.maxHeight = `${windowH}px`;
-            // The fade reaches in at most 80% of a row, so the current one stays clear
+            // The fade covers the neighbours but stops short of the current row, which stays clear
             hStream.style.setProperty('--rf-edge', `${Math.min(rowH * 0.8, (windowH - rowH) / 2)}px`);
         }
 

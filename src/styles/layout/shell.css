@@ -251,6 +251,10 @@
             /* Always room for the back-to-top button, so the last content never sits at the very bottom */
             padding-bottom: calc(74px + env(safe-area-inset-bottom));
         }
+        /* No button on the dashboard, so only a breathing gap under the routine */
+        #view-dashboard {
+            padding-bottom: calc(24px + env(safe-area-inset-bottom));
+        }
         .view-panel img,
         .view-panel canvas,
         .view-panel video,
