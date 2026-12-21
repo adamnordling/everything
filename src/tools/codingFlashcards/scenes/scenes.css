@@ -1,0 +1,136 @@
+@layer tools {
+    .sc,
+    .sc-wait {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-height: 240px;
+        padding: 10px;
+        overflow: auto;
+    }
+
+    .sc-wait {
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: var(--text-muted);
+    }
+
+    .sc-row {
+        display: grid;
+        gap: 4px 8px;
+    }
+
+    .sc-head {
+        padding: 3px 6px;
+        border-bottom: 2px solid var(--accent-brand);
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .sc-cell {
+        padding: 3px 6px;
+        border-bottom: 1px solid rgb(var(--ink) / 0.12);
+        overflow-wrap: anywhere;
+    }
+
+    .sc-msg {
+        padding: 0 8px 2px;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .sc-right,
+    .sc-left {
+        position: relative;
+        border-bottom: 2px solid var(--accent-sky);
+    }
+
+    .sc-right::after,
+    .sc-left::before {
+        position: absolute;
+        bottom: -0.8em;
+        color: var(--accent-sky);
+    }
+
+    .sc-right::after {
+        content: '▶';
+        right: 0;
+    }
+
+    .sc-left::before {
+        content: '◀';
+        left: 0;
+    }
+
+    .sc-self {
+        border: 1px dashed rgb(var(--ink) / 0.3);
+        border-radius: 4px;
+    }
+
+    .sc-box {
+        display: flex;
+        flex-direction: column;
+        padding: 4px 10px;
+        border: 1px solid rgb(var(--ink) / 0.25);
+        border-radius: 6px;
+
+        > span {
+            color: var(--text-muted);
+        }
+    }
+
+    .sc-box + .sc-box {
+        position: relative;
+        margin-top: 10px;
+
+        &::before {
+            content: '↓';
+            position: absolute;
+            top: -1.35em;
+            left: 12px;
+            color: var(--accent-sky);
+        }
+    }
+
+    .sc-line {
+        white-space: pre-wrap;
+    }
+
+    .sc-typed {
+        color: var(--accent-mint);
+    }
+
+    .sc-remark {
+        color: var(--text-muted);
+    }
+
+    .sc-art {
+        margin: 0;
+        font: inherit;
+    }
+
+    .sc-on {
+        border-radius: 3px;
+        background: color-mix(in srgb, var(--accent-amber) 30%, transparent);
+        color: inherit;
+        font-weight: 700;
+    }
+
+    .sc-off {
+        opacity: 0.5;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .sc-new {
+            animation: scIn 0.35s ease-out;
+        }
+    }
+
+    @keyframes scIn {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+    }
+}

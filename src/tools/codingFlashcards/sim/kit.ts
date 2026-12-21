@@ -25,6 +25,8 @@ export interface Kit {
     help: string;
     /** Played for the user to watch, then try on their own machine, instead of typed into. */
     demo: boolean;
+    /** A picture of an idea: it plays only once revealed and has no keys to show. */
+    scene?: boolean;
     toKey: (event: KeyboardEvent, standIn: boolean) => string | null;
     start: (cardId: string) => Session;
 }

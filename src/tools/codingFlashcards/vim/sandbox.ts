@@ -2,6 +2,7 @@
 import { el } from '../../../core/dom';
 import { CHROME_KIT } from '../sim/chrome';
 import type { Kit, Session } from '../sim/kit';
+import { SCENE_KITS } from '../scenes';
 import { LINUX_KIT } from '../sim/linux';
 import { WINDOWS_KIT } from '../sim/windows';
 import { VIM_KIT } from './session';
@@ -27,7 +28,8 @@ const KITS: Record<string, Kit> = {
     'neovim-lazyvim': VIM_KIT,
     'chromium-browser': CHROME_KIT,
     'windows-power': WINDOWS_KIT,
-    'terminal-tmux': LINUX_KIT
+    'terminal-tmux': LINUX_KIT,
+    ...SCENE_KITS
 };
 
 /** Held down, this key stands in for Ctrl in the terminal, where the browser keeps Ctrl+W. */
@@ -116,7 +118,7 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     }
 
     function renderCaps(): void {
-        const shown = kit.demo && revealed && session ? keyCaps(session.steps) : [];
+        const shown = kit.demo && !kit.scene && revealed && session ? keyCaps(session.steps) : [];
         caps.replaceChildren(
             ...shown.map(cap => el('kbd', step > cap.from && step <= cap.to ? 'active' : '', cap.label))
         );
@@ -169,7 +171,7 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
         history = '';
         keyCount = 0;
         render();
-        if (kit.demo) timer = window.setTimeout(playStep, 900);
+        if (kit.demo && (revealed || !kit.scene)) timer = window.setTimeout(playStep, kit.scene ? 300 : 900);
     }
 
     function setMode(demo: boolean): void {
