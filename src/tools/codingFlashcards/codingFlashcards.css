@@ -142,7 +142,7 @@
         }
     }
 
-    /* STAGE HEADER & TOPICS */
+    /* STAGE HEADER */
     .cf-stage-header {
         display: flex;
         justify-content: space-between;
@@ -166,58 +166,6 @@
         display: flex;
         gap: 6px;
         flex-wrap: wrap;
-    }
-
-    .cf-topic-strip {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px 10px;
-        padding-bottom: 6px;
-        border-bottom: 1px solid rgb(var(--ink) / 0.06);
-    }
-
-    .hotkey-cat-btn {
-        background: transparent;
-        border: none;
-        border-bottom: 1.5px solid transparent;
-        color: var(--text-secondary);
-        font-family: var(--font-sans);
-        font-size: 0.75rem;
-        font-weight: 500;
-        padding: 4px 2px;
-        border-radius: 0;
-        cursor: pointer;
-        transition:
-            color 0.15s ease,
-            border-color 0.15s ease;
-    }
-
-    .hotkey-cat-btn:hover {
-        color: var(--text-primary);
-        border-bottom-color: var(--text-muted);
-    }
-
-    .hotkey-cat-btn.active {
-        background: transparent;
-        border-bottom-color: var(--accent-brand);
-        color: var(--text-primary);
-        font-weight: 600;
-    }
-
-    /* Only the selected topic shows until hovered or tapped */
-    .cf-topic-strip:not(.is-open) .hotkey-cat-btn:not(.active) {
-        display: none;
-    }
-
-    .cf-topic-strip:not(.is-open) .hotkey-cat-btn.active::after {
-        content: ' ▾';
-    }
-
-    @media (hover: hover) {
-        .cf-topic-strip:hover .hotkey-cat-btn:not(.active),
-        .cf-topic-strip:has(:focus-visible) .hotkey-cat-btn:not(.active) {
-            display: inline-block;
-        }
     }
 
     .cf-progress-track {

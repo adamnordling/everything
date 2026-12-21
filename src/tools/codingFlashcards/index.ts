@@ -50,7 +50,6 @@ export function initCodingFlashcards(stage: HTMLElement): void {
     const activeSubEl = document.getElementById('cf-active-subtitle');
     const deckProgressBadge = document.getElementById('cf-deck-progress-badge');
     const deckProgressBar = document.getElementById('cf-deck-progress-bar');
-    const topicStripEl = document.getElementById('cf-topic-strip');
 
     const shuffleBtn = document.getElementById('cf-shuffle-btn');
     const resetDeckBtn = document.getElementById('cf-reset-deck-btn');
@@ -71,7 +70,6 @@ export function initCodingFlashcards(stage: HTMLElement): void {
     const prevBtn = document.getElementById('cf-prev-btn');
     const nextBtn = document.getElementById('cf-next-btn');
 
-    let selectedTopic = 'all';
     /** The deck finished just now, so its tile can celebrate once. */
     let celebrating: string | null = null;
     let currentCardIdx = 0;
@@ -102,7 +100,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
 
     function getFilteredCards(): FlashcardItem[] {
         const deck = getActiveDeck();
-        let cards = deck.cards.filter(card => selectedTopic === 'all' || card.topic === selectedTopic);
+        let cards = deck.cards;
 
         if (shuffledOrder) {
             const orderMap = new Map<string, number>();
@@ -122,6 +120,27 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         celebrating = id;
         const all = FLASHCARD_DECKS.every(deck => state.completedOn[deck.id]);
         confetti(all ? 300 : 110);
+        moveOnFrom(id);
+    }
+
+    function openDeck(deckId: string): void {
+        state.activeDeckId = deckId;
+        currentCardIdx = 0;
+        isFlipped = false;
+        shuffledOrder = null;
+        persist();
+        renderAll();
+    }
+
+    /** After time to read the last answer, opens the next unfinished deck in the path. */
+    function moveOnFrom(finishedId: string): void {
+        window.setTimeout(() => {
+            // Not if another deck was picked meanwhile, or this one was reset
+            if (state.activeDeckId !== finishedId || !state.completedOn[finishedId]) return;
+            const at = DECK_PATH.findIndex(step => step.id === finishedId);
+            const next = [...DECK_PATH.slice(at + 1), ...DECK_PATH.slice(0, at)].find(step => !state.completedOn[step.id]);
+            if (next) openDeck(next.id);
+        }, 4000);
     }
 
     function markCardDone(cardId: string): void {
@@ -173,45 +192,13 @@ export function initCodingFlashcards(stage: HTMLElement): void {
                 <span class="cf-deck-count">${isDone ? '✓ Done' : `${doneCount}/${deck.cards.length}`}</span>
             `;
             btn.addEventListener('click', () => {
-                state.activeDeckId = deck.id;
-                selectedTopic = 'all';
-                currentCardIdx = 0;
-                isFlipped = false;
-                shuffledOrder = null;
-                persist();
-                keepFocus(deckTreeEl, renderAll);
+                keepFocus(deckTreeEl, () => {
+                    openDeck(deck.id);
+                });
             });
             deckTreeEl.appendChild(btn);
         });
         celebrating = null;
-    }
-
-    function renderTopics(): void {
-        if (!topicStripEl) return;
-        const deck = getActiveDeck();
-        const topics = Array.from(new Set(deck.cards.map(c => c.topic)));
-
-        topicStripEl.innerHTML = '';
-        ['all', ...topics].forEach(topic => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.dataset['key'] = topic;
-            btn.className = `hotkey-cat-btn ${selectedTopic === topic ? 'active' : ''}`;
-            btn.textContent = topic === 'all' ? `All (${deck.cards.length})` : topic;
-            btn.addEventListener('click', () => {
-                // The selected topic doubles as the toggle for the collapsed list
-                if (topic === selectedTopic) {
-                    topicStripEl.classList.toggle('is-open');
-                    return;
-                }
-                topicStripEl.classList.remove('is-open');
-                selectedTopic = topic;
-                currentCardIdx = 0;
-                isFlipped = false;
-                keepFocus(topicStripEl, renderStage);
-            });
-            topicStripEl.appendChild(btn);
-        });
     }
 
     function renderStage(): void {
@@ -241,22 +228,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
             shuffleBtn.classList.toggle('highlight', shuffledOrder !== null);
         }
 
-        renderTopics();
-
         const cards = getFilteredCards();
-
-        if (cards.length === 0) {
-            sandbox?.load(null);
-            cardSurface?.classList.remove('flipped', 'hide-visual-unflipped');
-            if (cardTopicEl) cardTopicEl.textContent = 'Empty';
-            if (cardCounterEl) cardCounterEl.textContent = '0 / 0';
-            if (cardQuestionEl) cardQuestionEl.textContent = 'No flashcards match your filter.';
-            if (cardVisualEl) cardVisualEl.innerHTML = '';
-            if (cardHintEl) cardHintEl.style.display = 'none';
-            if (cardAnswerBox) cardAnswerBox.style.display = 'none';
-            if (flipPromptEl) flipPromptEl.textContent = '';
-            return;
-        }
 
         if (currentCardIdx >= cards.length) currentCardIdx = 0;
         if (currentCardIdx < 0) currentCardIdx = cards.length - 1;
