@@ -9,15 +9,11 @@
         </div>
 
         <span class="pill-badge" id="cf-global-stats">0 / 0 Done</span>
-        <div class="tool-tabs">
-            <button type="button" class="section-tab-btn active" id="cf-mode-drill-btn">Card Drill</button>
-            <button type="button" class="section-tab-btn" id="cf-mode-grid-btn">Grid Study</button>
-        </div>
     </div>
 
-    <!-- 2-COLUMN WORKBENCH -->
+    <!-- WORKBENCH: DECK PICKER ABOVE THE STAGE -->
     <div class="cf-workbench-layout">
-        <!-- LEFT SIDEBAR: CATEGORIES & DECKS -->
+        <!-- CATEGORIES & DECKS -->
         <aside class="card cf-sidebar-card" aria-label="Flashcard Decks">
             <button
                 type="button"
@@ -45,7 +41,7 @@
             </div>
         </aside>
 
-        <!-- RIGHT STAGE: FLASHCARD WORKBENCH -->
+        <!-- STAGE: FLASHCARD WORKBENCH -->
         <section class="card cf-stage-card" aria-live="polite">
             <div class="cf-stage-header">
                 <div class="cf-stage-actions">
@@ -65,7 +61,7 @@
             <!-- TOPIC FILTER PILLS -->
             <div class="cf-topic-strip" id="cf-topic-strip"></div>
 
-            <!-- MODE A: SINGLE CARD DRILL -->
+            <!-- SINGLE CARD DRILL -->
             <div id="cf-drill-stage" class="cf-drill-stage">
                 <div class="cf-progress-track">
                     <div class="cf-progress-fill" id="cf-deck-progress-bar"></div>
@@ -104,18 +100,6 @@
                     </span>
                     <button type="button" class="btn-action-pill highlight" id="cf-next-btn">Next →</button>
                 </div>
-            </div>
-
-            <!-- MODE B: GRID STUDY (ALL CARDS BLUR-TO-CLICK) -->
-            <div id="cf-grid-stage" class="cf-grid-stage" style="display: none">
-                <div class="cf-grid-toolbar">
-                    <span class="file-desc-sub" style="margin: 0">Click any card to unblur its answer</span>
-                    <div style="display: flex; gap: 6px">
-                        <button type="button" class="btn-action-pill" id="cf-grid-reveal-all">Reveal All</button>
-                        <button type="button" class="btn-action-pill" id="cf-grid-blur-all">Blur All</button>
-                    </div>
-                </div>
-                <div class="cf-grid-cards study-mode" id="cf-grid-cards"></div>
             </div>
         </section>
     </div>

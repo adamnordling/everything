@@ -2,6 +2,7 @@
 import { Vim, type BufferSpec } from './engine';
 
 export interface Scenario {
+    /** Parts inside «…» stay blurred until the answer is revealed. */
     task: string;
     buffers: BufferSpec[];
     done: (vim: Vim) => boolean;
@@ -26,7 +27,7 @@ const THREE = ['alpha', 'bravo', 'charlie'];
 
 export const SCENARIOS: Record<string, Scenario> = {
     'nv-b1': {
-        task: 'Press i, type hi, then press Esc to get back to Normal mode.',
+        task: 'Press «i», type hi, then press «Esc» to get back to Normal mode.',
         buffers: [file([''])],
         done: vim => is(vim, 'hi'),
         solution: 'ihi<Esc>'
@@ -44,7 +45,7 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: 'di"jda"'
     },
     'nv-b4': {
-        task: 'Split the window, then move to the other split with Ctrl+h.',
+        task: 'Split the window, then move to the other split with «Ctrl+h».',
         buffers: [file(GREETING), file(['export const x = 1;'], [0, 0], 'util.js')],
         done: vim => saw(vim, 'split-v', 'window-move'),
         solution: ' |<C-h>'
@@ -62,7 +63,7 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: ':Tutor<CR>'
     },
     'nv-1': {
-        task: 'You are reading code. Enter Insert mode, type x, then return to Normal mode (Esc or jk).',
+        task: 'You are reading code. Enter Insert mode, type x, then return to Normal mode («Esc or jk»).',
         buffers: [file(['let  = 1;'], [0, 4])],
         done: vim => is(vim, 'let x = 1;'),
         solution: 'ixjk'
@@ -86,7 +87,7 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: 'oreturn x;<Esc>'
     },
     'nv-5': {
-        task: 'Try all three: v, then V, then Ctrl+v. Finish with Esc.',
+        task: 'Try all three Visual modes: «v», then «V», then «Ctrl+v». Finish with «Esc».',
         buffers: [file(THREE)],
         done: vim => saw(vim, 'visual', 'visual-line', 'visual-block'),
         solution: 'v<Esc>V<Esc><C-v><Esc>'
@@ -98,7 +99,7 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: '<C-v>jjI// <Esc>'
     },
     'nv-5c': {
-        task: 'Select "bravo" with v, leave with Esc, reselect it with gv, swap ends with o, then delete it.',
+        task: 'Select "bravo" with «v», leave with «Esc», reselect it with «gv», swap ends with «o», then delete it.',
         buffers: [file(['alpha bravo charlie'], [0, 6])],
         done: vim => saw(vim, 'reselect', 'swap-end') && is(vim, 'alpha  charlie'),
         solution: 've<Esc>gvod'
@@ -110,7 +111,7 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: 'cwlet<Esc>:wq<CR>'
     },
     'nv-7': {
-        task: 'Move the cursor to the X using only h j k l.',
+        task: 'Move the cursor to the X using only «h j k l».',
         buffers: [file(['..........', '..........', '......X...'])],
         done: vim => at(vim, 2, 6),
         solution: 'jjllllll'
@@ -146,19 +147,19 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: '%'
     },
     'nv-13': {
-        task: 'Go to the bottom (G), the top (gg), then line 42.',
+        task: 'Go to the bottom («G»), the top («gg»), then line 42 («42G»).',
         buffers: [file(NUMBERED)],
         done: vim => saw(vim, 'motion:G', 'motion:g') && vim.cur.row === 41,
         solution: 'Ggg42G'
     },
     'nv-13b': {
-        task: 'Jump down two blank lines with } and back up one with {.',
+        task: 'Jump down two blank lines with «}» and back up one with «{».',
         buffers: [file(BLOCKS)],
         done: vim => saw(vim, 'motion:}', 'motion:{') && vim.cur.row === 2,
         solution: '}}{'
     },
     'nv-13c': {
-        task: 'Jump to the bottom (L), the top (H), then the middle (M) of the screen.',
+        task: 'Jump to the bottom («L»), the top («H»), then the middle («M») of the screen.',
         buffers: [file(NUMBERED)],
         done: vim => saw(vim, 'motion:L', 'motion:H', 'motion:M'),
         solution: 'LHM'
@@ -170,31 +171,31 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: '<C-d><C-d><C-u>'
     },
     'nv-15': {
-        task: 'Put the cursor line in the center (zz), at the top (zt), then at the bottom (zb).',
+        task: 'Put the cursor line in the center («zz»), at the top («zt»), then at the bottom («zb»).',
         buffers: [file(NUMBERED, [24, 0])],
         done: vim => saw(vim, 'zz', 'zt', 'zb'),
         solution: 'zzztzb'
     },
     'nv-16': {
-        task: 'Jump ON the first "x" with f, then just BEFORE the "z" with t.',
+        task: 'Jump ON the first "x" with «f», then just BEFORE the "z" with «t».',
         buffers: [file(['aaaa x bbbb z cccc'])],
         done: vim => saw(vim, 'motion:f', 'motion:t') && at(vim, 0, 11),
         solution: 'fxtz'
     },
     'nv-16b': {
-        task: 'Use f, and repeat it with ; until you reach the third comma. Then go back one with ,',
+        task: 'Jump to a comma with «f», and repeat it with «;» until you reach the third comma. Then go back one with «,»',
         buffers: [file(['one, two, three, four'])],
         done: vim => saw(vim, 'motion:;', 'motion:,') && at(vim, 0, 8),
         solution: 'f,;;,'
     },
     'nv-17': {
-        task: 'Jump to the bottom with G, go back with Ctrl+o, then forward again with Ctrl+i.',
+        task: 'Jump to the bottom with «G», go back with «Ctrl+o», then forward again with «Ctrl+i».',
         buffers: [file(NUMBERED, [4, 0])],
         done: vim => saw(vim, 'jump-back', 'jump-forward') && vim.cur.row === 49,
         solution: 'G<C-o><C-i>'
     },
     'nv-17b': {
-        task: 'Fix both typos: remove the extra "l" with x, and turn "warld" into "world" with r.',
+        task: 'Fix both typos: remove the extra "l" with «x», and turn "warld" into "world" with «r».',
         buffers: [file(['helllo warld'], [0, 2])],
         done: vim => is(vim, 'hello world'),
         solution: 'xfaro'
@@ -212,7 +213,7 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: 'Dj0f9C2;<Esc>'
     },
     'nv-19': {
-        task: 'Delete "big" with daw so no double space is left.',
+        task: 'Delete "big" with «daw» so no double space is left.',
         buffers: [file(['a big red box'], [0, 3])],
         done: vim => is(vim, 'a red box'),
         solution: 'daw'
@@ -242,7 +243,7 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: 'ddu<C-r>'
     },
     'nv-24': {
-        task: 'Add ; to line 1, then repeat it on the other lines with .',
+        task: 'Add ; to line 1, then repeat it on the other lines with «.»',
         buffers: [file(['a()', 'b()', 'c()'])],
         done: vim => is(vim, 'a();', 'b();', 'c();'),
         solution: 'A;<Esc>j.j.'
@@ -254,25 +255,25 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: 'J0~'
     },
     'nv-24c': {
-        task: 'Indent line 2 with >>, then fix the badly placed line 3 with ==.',
+        task: 'Indent line 2 with «>>», then fix the badly placed line 3 with «==».',
         buffers: [file(['if (ok) {', 'run();', '            stop();', '}'], [1, 0])],
         done: vim => is(vim, 'if (ok) {', '    run();', '    stop();', '}'),
         solution: '>>j=='
     },
     'nv-25': {
-        task: 'Comment out all three lines (select them, then gc).',
+        task: 'Comment out all three lines (select them, then «gc»).',
         buffers: [file(['one();', 'two();', 'three();'])],
         done: vim => is(vim, '// one();', '// two();', '// three();'),
         solution: 'Vjjgc'
     },
     'nv-25b': {
-        task: 'Search for "return", jump to the next match with n, then back with N.',
+        task: 'Search for "return", jump to the next match with «n», then back with «N».',
         buffers: [file(['x', 'return 1;', 'return 2;', 'return 3;'])],
         done: vim => saw(vim, 'search:/', 'motion:n', 'motion:N') && vim.cur.row === 1,
         solution: '/return<CR>nN'
     },
     'nv-26': {
-        task: 'With the cursor on "total", jump to the next one with *, then clear the highlight.',
+        task: 'With the cursor on "total", jump to the next one with «*», then clear the highlight.',
         buffers: [file(['let total = 0;', 'total += 1;', 'print(total);'], [0, 4])],
         done: vim => saw(vim, 'motion:*') && !vim.highlightSearch && vim.cur.row === 1,
         solution: '*<Esc>'
@@ -284,7 +285,7 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: ':%s/cat/dog/gc<CR>yyy'
     },
     'nv-26c': {
-        task: 'Yank line 1 to the system clipboard with "+y, then paste it with "+p (simulated clipboard).',
+        task: 'Yank line 1 to the system clipboard with «"+y», then paste it with «"+p» (simulated clipboard).',
         buffers: [file(['copy me', 'end'])],
         done: vim => vim.lines.filter(line => line === 'copy me').length === 2 && saw(vim, 'clipboard-paste'),
         solution: '"+yy"+p'
@@ -302,19 +303,19 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: 'qaI- <Esc>jq@a@@'
     },
     'nv-26f': {
-        task: 'Set mark a here (ma), jump to the bottom with G, then jump back to the mark.',
+        task: 'Set mark a here («ma»), jump to the bottom with «G», then jump back to the mark.',
         buffers: [file(NUMBERED, [6, 6])],
         done: vim => saw(vim, 'motion:G') && at(vim, 6, 6),
         solution: 'maG`a'
     },
     'nv-27': {
-        task: 'Open the Which-Key menu, then close it with Esc.',
+        task: 'Open the Which-Key menu, then close it with «Esc».',
         buffers: [file(GREETING)],
         done: vim => saw(vim, 'which-key') && vim.popup === null,
         solution: ' <Esc>'
     },
     'nv-28': {
-        task: 'Find the file util.js with <Space>ff, then search the text "greet" with <Space>sg and pick a hit.',
+        task: 'Find the file util.js with «<Space>ff», then search the text "greet" with «<Space>sg» and pick a hit.',
         buffers: [file(GREETING), file(['export const x = 1;'], [0, 0], 'util.js')],
         done: vim => saw(vim, 'picked-file', 'grep-hit'),
         solution: ' ffutil<CR> sggreet<CR>'
@@ -326,43 +327,43 @@ export const SCENARIOS: Record<string, Scenario> = {
         solution: ' e e'
     },
     'nv-30': {
-        task: 'Switch to the next buffer with Shift+l, back with Shift+h, then close the buffer.',
+        task: 'Switch to the next buffer with «Shift+l», back with «Shift+h», then close the buffer.',
         buffers: [file(GREETING), file(['export const x = 1;'], [0, 0], 'util.js')],
         done: vim => saw(vim, 'buffer-cycle', 'buffer-close') && vim.buffers.length === 1,
         solution: 'LH bd'
     },
     'nv-31': {
-        task: 'Split vertically, split horizontally, then move between splits with Ctrl+h.',
+        task: 'Split vertically, split horizontally, then move between splits with «Ctrl+h».',
         buffers: [file(GREETING)],
         done: vim => saw(vim, 'split-v', 'split-h', 'window-move'),
         solution: ' | -<C-h>'
     },
     'nv-31b': {
-        task: 'Move the "first" line to the top with Alt+k.',
+        task: 'Move the "first" line to the top with «Alt+k».',
         buffers: [file(['second', 'third', 'first'], [2, 0])],
         done: vim => is(vim, 'first', 'second', 'third'),
         solution: '<A-k><A-k>'
     },
     'nv-32': {
-        task: 'On the call to greet: see its hover docs (K), list references (gr), then go to the definition (gd).',
+        task: 'On the call to greet: see its hover docs («K»), list references («gr»), then go to the definition («gd»).',
         buffers: [file(GREETING, [4, 0])],
         done: vim => saw(vim, 'hover', 'references', 'definition'),
         solution: 'Kgrgd'
     },
     'nv-33': {
-        task: 'Rename "tmp" to "sum" with <Space>cr, apply a code action (ca), then format the file (cf).',
+        task: 'Rename "tmp" to "sum" with «<Space>cr», apply a code action («<Space>ca»), then format the file («<Space>cf»).',
         buffers: [file(['function add(a, b) {', 'const tmp = a + b;', 'return tmp;', '}'], [1, 6])],
         done: vim => saw(vim, 'rename', 'code-action', 'format') && row(vim, 2) === '    return sum;',
         solution: ' crsum<CR> ca<CR> cf'
     },
     'nv-33b': {
-        task: 'Jump to the next error with ]d, back with [d, then open the list with <Space>xx.',
+        task: 'Jump to the next error with «]d», back with «[d», then open the list with «<Space>xx».',
         buffers: [{ name: 'main.js', lines: BLOCKS, cursor: [2, 0], diagnostics: [1, 4] }],
         done: vim => saw(vim, 'diagnostic', 'diagnostics-list'),
         solution: ']d[d xx'
     },
     'nv-34': {
-        task: 'Open LazyGit, close it, then open and close the floating terminal with Ctrl+/.',
+        task: 'Open LazyGit, close it, then open and close the floating terminal with «Ctrl+/».',
         buffers: [file(GREETING)],
         done: vim => saw(vim, 'lazygit', 'terminal', 'terminal-closed') && !vim.terminal,
         solution: ' gg<Esc><C-/><C-/>'

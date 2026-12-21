@@ -13,7 +13,7 @@ interface SandboxActions {
 
 interface Sandbox {
     /** Shows the task for a card, or hides the box for null. The same card again keeps its progress. */
-    load: (cardId: string | null) => void;
+    load: (cardId: string | null, revealed?: boolean) => void;
 }
 
 type KeyboardLock = { lock?: () => Promise<void>; unlock?: () => void };
@@ -89,6 +89,7 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     let scenario: Scenario = FREE_PLAY;
     let vim = new Vim(scenario.buffers);
     let solved = false;
+    let revealed = false;
     let history = '';
 
     function renderBuffer(buffer: Buffer, active: boolean): HTMLElement {
@@ -135,6 +136,17 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
             pane.append(line);
         }
         return pane;
+    }
+
+    function renderTask(): void {
+        // Odd parts are the ones that were inside «…»
+        const parts = scenario.task.split(/«(.*?)»/).map((part, i) => {
+            if (i % 2 === 0) return part;
+            const spoiler = el('span', revealed || solved ? 'vs-spoiler revealed' : 'vs-spoiler', part);
+            spoiler.ariaHidden = String(!(revealed || solved));
+            return spoiler;
+        });
+        task.replaceChildren(...parts);
     }
 
     function render(): void {
@@ -185,7 +197,7 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
         const command = el('div', 'vs-command', vim.commandLine || vim.message || ' ');
         box.replaceChildren(tabs, body, bar, command);
 
-        task.textContent = scenario.task;
+        renderTask();
         status.textContent = solved ? '✓ Solved · Enter for next' : '';
     }
 
@@ -266,9 +278,14 @@ export function createSandbox(host: HTMLElement, actions: SandboxActions): Sandb
     });
 
     return {
-        load(id: string | null): void {
+        load(id: string | null, isRevealed = false): void {
             root.hidden = id === null;
-            if (id === null || id === cardId) return;
+            if (id === null) return;
+            revealed = isRevealed;
+            if (id === cardId) {
+                renderTask();
+                return;
+            }
             cardId = id;
             scenario = SCENARIOS[id] ?? FREE_PLAY;
             restart();

@@ -12,6 +12,39 @@
         }
     }
 
+    /* Card and box side by side when there is room, so neither needs scrolling to */
+    @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+        .cf-stage-card:has(.vs-root:not([hidden])) {
+            container-type: inline-size;
+        }
+
+        @container (min-width: 680px) {
+            .cf-drill-stage:has(> .vs-root:not([hidden])) {
+                display: grid;
+                grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+                grid-template-rows: auto auto 1fr;
+                align-items: start;
+
+                > .cf-progress-track {
+                    grid-column: 1 / -1;
+                }
+
+                > .vs-root {
+                    grid-area: 2 / 2 / span 2;
+                }
+
+                > .cf-hero-flashcard {
+                    padding: 14px;
+                }
+            }
+        }
+    }
+
+    .vs-spoiler:not(.revealed) {
+        filter: blur(5px);
+        user-select: none;
+    }
+
     .vs-root:fullscreen {
         padding: 24px;
         background: rgb(var(--shade));
@@ -20,12 +53,13 @@
 
     .vs-head {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 10px;
+        gap: 6px 10px;
     }
 
     .vs-task {
-        flex: 1;
+        flex: 1 0 100%;
         margin: 0;
         font-size: 0.85rem;
         font-weight: 600;

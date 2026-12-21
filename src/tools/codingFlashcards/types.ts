@@ -325,10 +325,8 @@ export interface FlashcardDeck {
     cards: FlashcardItem[];
 }
 
-export type StudyLayoutMode = 'drill' | 'grid';
 
 export interface FlashcardProgressState {
     activeDeckId: string;
-    layoutMode: StudyLayoutMode;
     doneIds: string[];
 }

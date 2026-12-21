@@ -25,7 +25,6 @@ export function initCodingFlashcards(stage: HTMLElement): void {
 
     let state: FlashcardProgressState = {
         activeDeckId: (FLASHCARD_DECKS[0] as FlashcardDeck).id,
-        layoutMode: 'drill',
         doneIds: []
     };
 
@@ -41,7 +40,6 @@ export function initCodingFlashcards(stage: HTMLElement): void {
                 typeof parsed.activeDeckId === 'string' && FLASHCARD_DECKS.some(d => d.id === parsed.activeDeckId)
                     ? parsed.activeDeckId
                     : (FLASHCARD_DECKS[0] as FlashcardDeck).id,
-            layoutMode: parsed.layoutMode === 'grid' ? 'grid' : 'drill',
             doneIds: rawIds
         };
     }
@@ -52,17 +50,17 @@ export function initCodingFlashcards(stage: HTMLElement): void {
 
     // DOM refs
     const globalStatsEl = document.getElementById('cf-global-stats');
-    const drillModeBtn = document.getElementById('cf-mode-drill-btn');
-    const gridModeBtn = document.getElementById('cf-mode-grid-btn');
     const deckTreeEl = document.getElementById('cf-deck-tree');
     const decksToggle = document.getElementById('cf-decks-toggle');
     const decksBody = document.getElementById('cf-decks-body');
 
-    // Only collapses visually on narrow screens; desktop CSS keeps the list open
     function setDecksOpen(open: boolean): void {
         decksBody?.classList.toggle('is-open', open);
         decksToggle?.setAttribute('aria-expanded', String(open));
     }
+
+    const isWide = window.matchMedia('(min-width: 901px)');
+    setDecksOpen(isWide.matches);
 
     decksToggle?.addEventListener('click', () => {
         setDecksOpen(!decksBody?.classList.contains('is-open'));
@@ -79,7 +77,6 @@ export function initCodingFlashcards(stage: HTMLElement): void {
     const resetDeckBtn = document.getElementById('cf-reset-deck-btn');
 
     const drillStageEl = document.getElementById('cf-drill-stage');
-    const gridStageEl = document.getElementById('cf-grid-stage');
 
     const cardSurface = document.getElementById('cf-card-surface');
     const cardTopicEl = document.getElementById('cf-card-topic');
@@ -94,10 +91,6 @@ export function initCodingFlashcards(stage: HTMLElement): void {
 
     const prevBtn = document.getElementById('cf-prev-btn');
     const nextBtn = document.getElementById('cf-next-btn');
-
-    const gridCardsEl = document.getElementById('cf-grid-cards');
-    const gridRevealAllBtn = document.getElementById('cf-grid-reveal-all');
-    const gridBlurAllBtn = document.getElementById('cf-grid-blur-all');
 
     let selectedTopic = 'all';
     let searchQuery = '';
@@ -115,6 +108,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
                   advanceCard(-1);
               },
               solved: cardId => {
+                  isFlipped = true;
                   markCardDone(cardId);
                   renderSidebar();
                   renderStage();
@@ -168,6 +162,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         }
 
         if (!deckTreeEl) return;
+        const scrolled = deckTreeEl.scrollTop;
         deckTreeEl.innerHTML = '';
 
         CATEGORY_ORDER.forEach(cat => {
@@ -199,7 +194,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
                     currentCardIdx = 0;
                     isFlipped = false;
                     shuffledOrder = null;
-                    setDecksOpen(false);
+                    if (!isWide.matches) setDecksOpen(false);
                     persist();
                     keepFocus(deckTreeEl, renderAll);
                 });
@@ -208,6 +203,7 @@ export function initCodingFlashcards(stage: HTMLElement): void {
 
             deckTreeEl.appendChild(group);
         });
+        deckTreeEl.scrollTop = scrolled;
     }
 
     function renderTopics(): void {
@@ -267,119 +263,60 @@ export function initCodingFlashcards(stage: HTMLElement): void {
 
         renderTopics();
 
-        const isDrill = state.layoutMode === 'drill';
-        drillModeBtn?.classList.toggle('active', isDrill);
-        gridModeBtn?.classList.toggle('active', !isDrill);
-        if (drillStageEl) drillStageEl.style.display = isDrill ? 'flex' : 'none';
-        if (gridStageEl) gridStageEl.style.display = isDrill ? 'none' : 'flex';
-
         const cards = getFilteredCards();
 
-        if (isDrill) {
-            if (cards.length === 0) {
-                sandbox?.load(null);
-                cardSurface?.classList.remove('flipped', 'hide-visual-unflipped');
-                if (cardTopicEl) cardTopicEl.textContent = 'Empty';
-                if (cardCounterEl) cardCounterEl.textContent = '0 / 0';
-                if (cardQuestionEl) cardQuestionEl.textContent = 'No flashcards match your search.';
-                if (cardVisualEl) cardVisualEl.innerHTML = '';
-                if (cardHintEl) cardHintEl.style.display = 'none';
-                if (cardAnswerBox) cardAnswerBox.style.display = 'none';
-                if (flipPromptEl) flipPromptEl.textContent = '';
-                return;
+        if (cards.length === 0) {
+            sandbox?.load(null);
+            cardSurface?.classList.remove('flipped', 'hide-visual-unflipped');
+            if (cardTopicEl) cardTopicEl.textContent = 'Empty';
+            if (cardCounterEl) cardCounterEl.textContent = '0 / 0';
+            if (cardQuestionEl) cardQuestionEl.textContent = 'No flashcards match your search.';
+            if (cardVisualEl) cardVisualEl.innerHTML = '';
+            if (cardHintEl) cardHintEl.style.display = 'none';
+            if (cardAnswerBox) cardAnswerBox.style.display = 'none';
+            if (flipPromptEl) flipPromptEl.textContent = '';
+            return;
+        }
+
+        if (currentCardIdx >= cards.length) currentCardIdx = 0;
+        if (currentCardIdx < 0) currentCardIdx = cards.length - 1;
+
+        const card = cards[currentCardIdx] as FlashcardItem;
+        const isCardDone = doneSet.has(card.id);
+        sandbox?.load(deck.id === VIM_DECK.id ? card.id : null, isFlipped);
+
+        cardSurface?.classList.toggle('flipped', isFlipped);
+        cardSurface?.classList.toggle('hide-visual-unflipped', !card.isHotkey);
+        if (!isFlipped && cardSurface) {
+            cardSurface.getBoundingClientRect();
+        }
+
+        if (cardTopicEl) {
+            cardTopicEl.textContent = isCardDone ? `${card.topic} · ✓` : card.topic;
+            cardTopicEl.classList.toggle('is-complete', isCardDone);
+        }
+        if (cardCounterEl) cardCounterEl.textContent = `${currentCardIdx + 1} / ${cards.length}`;
+        if (cardQuestionEl) cardQuestionEl.textContent = card.prompt;
+        if (cardVisualEl) cardVisualEl.innerHTML = renderVisual(card.visual);
+
+        if (cardHintEl) {
+            if (card.hint) {
+                cardHintEl.textContent = `Hint: ${card.hint}`;
+                cardHintEl.style.display = 'block';
+            } else {
+                cardHintEl.style.display = 'none';
             }
+        }
 
-            if (currentCardIdx >= cards.length) currentCardIdx = 0;
-            if (currentCardIdx < 0) currentCardIdx = cards.length - 1;
-
-            const card = cards[currentCardIdx] as FlashcardItem;
-            const isCardDone = doneSet.has(card.id);
-            sandbox?.load(deck.id === VIM_DECK.id ? card.id : null);
-
-            cardSurface?.classList.toggle('flipped', isFlipped);
-            cardSurface?.classList.toggle('hide-visual-unflipped', !card.isHotkey);
-            if (!isFlipped && cardSurface) {
-                cardSurface.getBoundingClientRect();
-            }
-
-            if (cardTopicEl) {
-                cardTopicEl.textContent = isCardDone ? `${card.topic} · ✓` : card.topic;
-                cardTopicEl.classList.toggle('is-complete', isCardDone);
-            }
-            if (cardCounterEl) cardCounterEl.textContent = `${currentCardIdx + 1} / ${cards.length}`;
-            if (cardQuestionEl) cardQuestionEl.textContent = card.prompt;
-            if (cardVisualEl) cardVisualEl.innerHTML = renderVisual(card.visual);
-
-            if (cardHintEl) {
-                if (card.hint) {
-                    cardHintEl.textContent = `Hint: ${card.hint}`;
-                    cardHintEl.style.display = 'block';
-                } else {
-                    cardHintEl.style.display = 'none';
-                }
-            }
-
-            if (cardAnswerBox) cardAnswerBox.style.display = 'flex';
-            if (cardAnswerEl) {
-                cardAnswerEl.textContent = card.answer;
-                cardAnswerEl.classList.toggle('is-hotkey', Boolean(card.isHotkey));
-            }
-            if (flipPromptEl) {
-                flipPromptEl.textContent = isFlipped
-                    ? 'Press Next → (or → arrow) for next card'
-                    : 'Click card or press Space to reveal · ← / → to navigate';
-            }
-        } else if (gridCardsEl) {
-            gridCardsEl.innerHTML = '';
-            if (cards.length === 0) {
-                gridCardsEl.innerHTML = '<div class="empty-state-notice">No flashcards match your filter.</div>';
-                return;
-            }
-
-            cards.forEach(card => {
-                const isCardDone = doneSet.has(card.id);
-                const item = document.createElement('button');
-                item.type = 'button';
-                item.className = `cf-grid-item ${!card.isHotkey ? 'hide-visual-unflipped' : ''} ${isCardDone ? 'revealed' : ''}`;
-                item.innerHTML = `
-                    <div class="cf-grid-item-top">
-                        <span class="pill-badge ${isCardDone ? 'is-complete' : ''}" style="font-size:max(0.62rem, var(--fs-min, 0px));">
-                            ${isCardDone ? '✓ ' : ''}${escapeHtml(card.topic)}
-                        </span>
-                    </div>
-                    <div class="hotkey-action-text">${escapeHtml(card.prompt)}</div>
-                    <div class="cf-grid-visual">${renderVisual(card.visual)}</div>
-                    ${card.hint ? `<div class="hotkey-note-text">${escapeHtml(card.hint)}</div>` : ''}
-                    <div class="cf-grid-answer ${card.isHotkey ? 'is-hotkey' : ''}">${escapeHtml(card.answer)}</div>
-                `;
-
-                item.addEventListener('click', () => {
-                    const willReveal = !item.classList.contains('revealed');
-                    item.classList.toggle('revealed', willReveal);
-                    if (willReveal) {
-                        markCardDone(card.id);
-                        renderSidebar();
-                        // Update header badge/bar without wiping grid revealed states
-                        const currentDeck = getActiveDeck();
-                        const newDoneSet = new Set(state.doneIds);
-                        const doneCount = currentDeck.cards.filter(c => newDoneSet.has(c.id)).length;
-                        const complete = doneCount === currentDeck.cards.length;
-                        if (deckProgressBadge) {
-                            deckProgressBadge.textContent = complete
-                                ? `✓ ${doneCount} / ${currentDeck.cards.length} Done`
-                                : `${doneCount} / ${currentDeck.cards.length}`;
-                            deckProgressBadge.classList.toggle('is-complete', complete);
-                        }
-                        const pill = item.querySelector('.pill-badge');
-                        if (pill) {
-                            pill.textContent = `✓ ${card.topic}`;
-                            pill.classList.add('is-complete');
-                        }
-                    }
-                });
-
-                gridCardsEl.appendChild(item);
-            });
+        if (cardAnswerBox) cardAnswerBox.style.display = 'flex';
+        if (cardAnswerEl) {
+            cardAnswerEl.textContent = card.answer;
+            cardAnswerEl.classList.toggle('is-hotkey', Boolean(card.isHotkey));
+        }
+        if (flipPromptEl) {
+            flipPromptEl.textContent = isFlipped
+                ? 'Press Next → (or → arrow) for next card'
+                : 'Click card or press Space to reveal · ← / → to navigate';
         }
     }
 
@@ -406,18 +343,6 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         renderSidebar();
         renderStage();
     }
-
-    drillModeBtn?.addEventListener('click', () => {
-        state.layoutMode = 'drill';
-        persist();
-        renderStage();
-    });
-
-    gridModeBtn?.addEventListener('click', () => {
-        state.layoutMode = 'grid';
-        persist();
-        renderStage();
-    });
 
     searchInput?.addEventListener('input', () => {
         searchQuery = searchInput.value.trim();
@@ -458,17 +383,6 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         renderAll();
     });
 
-    gridRevealAllBtn?.addEventListener('click', () => {
-        gridCardsEl?.classList.remove('study-mode');
-    });
-
-    gridBlurAllBtn?.addEventListener('click', () => {
-        gridCardsEl?.classList.add('study-mode');
-        gridCardsEl?.querySelectorAll('.cf-grid-item').forEach(el => {
-            el.classList.remove('revealed');
-        });
-    });
-
     // Keyboard shortcuts when Flashcards view is active
     window.addEventListener('keydown', (e: KeyboardEvent) => {
         if (stage.style.display === 'none') return;
@@ -481,7 +395,6 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         }
         // Alt+Left is the browser's Back
         if (e.ctrlKey || e.metaKey || e.altKey) return;
-        if (state.layoutMode !== 'drill') return;
 
         if (isSpaceOnButton(e)) return;
         if (e.code === 'Space') {
