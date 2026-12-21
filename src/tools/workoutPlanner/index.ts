@@ -30,6 +30,7 @@ const MODES = { strength: 'Strength', stretching: 'Stretching' } as const;
 const SWAPS_KEY = 'everything:workout-planner:swaps:v1';
 /** Muscles given an exercise on request. */
 const EXTRAS_KEY = 'everything:workout-planner:extras:v1';
+const STRETCHES_KEY = 'everything:workout-planner:stretches:v1';
 /** Sections folded away, by heading, so they stay so in every session. */
 const FOLDED_KEY = 'everything:workout-planner:folded:v1';
 const ALL_MUSCLES = Object.keys(MUSCLES) as Muscle[];
@@ -408,6 +409,7 @@ export function initWorkoutPlanner(view: HTMLElement): void {
     const profile = loadProfile();
     const swapped = loadKeys(SWAPS_KEY);
     const extras = loadKeys(EXTRAS_KEY);
+    const stretches = loadKeys(STRETCHES_KEY);
     const folded = loadKeys(FOLDED_KEY);
     /** Open tier-list entries, so a redraw leaves them as they were. */
     const open = new Set<string>();
@@ -470,7 +472,9 @@ export function initWorkoutPlanner(view: HTMLElement): void {
                           name: d.name,
                           muscles: sorted(d.lines).map(l => l.muscle)
                       })),
-                      open
+                      open,
+                      folded,
+                      stretches
                   )
                 : '';
     }
@@ -543,6 +547,13 @@ export function initWorkoutPlanner(view: HTMLElement): void {
             if (!swapped.delete(value)) swapped.add(value);
             saveKeys(SWAPS_KEY, swapped);
             redraw(render);
+            view.querySelector<HTMLElement>(`button[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
+            return;
+        }
+        if (kind === 'stretchadd') {
+            if (!stretches.delete(value)) stretches.add(value);
+            saveKeys(STRETCHES_KEY, stretches);
+            redraw(showMode);
             view.querySelector<HTMLElement>(`button[data-wp="${kind}:${value}"]`)?.focus({ preventScroll: true });
             return;
         }

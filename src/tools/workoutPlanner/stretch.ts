@@ -12,7 +12,8 @@ import { menu, moreButton } from './menu';
 import { escapeHtml as esc } from '../../core/dom';
 import { MUSCLES, type Muscle } from './data';
 import { overall, points } from './heads';
-import { meter, photos, tierMark, videoOf } from './media';
+import { TIPS, meter, photos, tierMark, videoOf } from './media';
+import { STRETCH_TIPS } from './stretchTips';
 
 interface Move {
     name: string;
@@ -267,7 +268,11 @@ const GOALS: Record<GoalId, Goal> = {
                     pick('Couch stretch', 'S', 'Hip flexors', '2 × 30–60 s per side', 'Hips and quads in one.'),
                     pick('Lying hamstring stretch', 'S', 'Hamstrings', '2 × 30–60 s per side', 'Easy to control.'),
                     pick('Chest and shoulder stretch', 'S', 'Chest', '2 × 30 s per side', 'Opens the front.'),
-                    pick('Wall calf stretch', 'S', 'Calves', '2 × 30 s per side', 'Helps deep squats and walking.')
+                    pick('Wall calf stretch', 'S', 'Calves', '2 × 30 s per side', 'Helps deep squats and walking.'),
+                    pick('Kneeling hip flexor stretch', 'A', 'Hip flexors', '2 × 30–60 s per side', 'Gentler.'),
+                    pick('Seated hamstring stretch', 'A', 'Hamstrings', '2 × 30–60 s', 'No need to lie down.'),
+                    pick('Hands-behind-head chest stretch', 'B', 'Chest', '2 × 30 s', 'Anywhere, even seated.'),
+                    pick('Soleus stretch', 'A', 'Calves', '2 × 30 s per side', 'The lower calf muscle.')
                 ]
             },
             {
@@ -276,7 +281,11 @@ const GOALS: Record<GoalId, Goal> = {
                     pick('Ankle-on-knee glute stretch', 'A', 'Glutes', '2 × 30 s per side', 'Hip rotation.'),
                     pick('Overhead lat stretch', 'A', 'Lats', '2 × 30 s', 'Arms overhead with less arching.'),
                     pick('Open book rotation', 'A', 'Mid-back', '8 slow per side', 'Turning, for sport and desks.'),
-                    pick('Butterfly stretch', 'B', 'Inner thigh', '2 × 30 s', 'For squat width and sitting.')
+                    pick('Butterfly stretch', 'B', 'Inner thigh', '2 × 30 s', 'For squat width and sitting.'),
+                    pick('Pigeon stretch', 'A', 'Glutes', '2 × 30 s per side', 'A deeper one.'),
+                    pick('Dead hang', 'B', 'Lats', '2 × 20–30 s', 'Also trains your grip.'),
+                    pick('Thread the needle', 'B', 'Mid-back', '6 per side', 'Gentle rotation.'),
+                    pick('Frog stretch', 'A', 'Inner thigh', '2 × 30 s', 'Wider and deeper.')
                 ]
             }
         ]
@@ -327,9 +336,9 @@ const GOALS: Record<GoalId, Goal> = {
             {
                 title: 'The main work',
                 picks: [
-                    pick('Frog stretch', 'S', 'Inner thigh', '3–4 × 45–60 s', 'Bent knees, hips open wide.'),
-                    pick('Straddle stretch', 'S', 'Inner thigh', '3–4 × 45–60 s', 'Straight knees, as in the split.'),
-                    pick('Butterfly stretch', 'B', 'Short adductors', '3 × 45 s', 'An easy start.'),
+                    pick('Frog stretch', 'S', 'Bent knees', '3–4 × 45–60 s', 'Bent knees, hips open wide.'),
+                    pick('Straddle stretch', 'S', 'Straight knees', '3–4 × 45–60 s', 'Straight knees, as in the split.'),
+                    pick('Butterfly stretch', 'B', 'Bent knees', '3 × 45 s', 'An easy start.'),
                     pick('Seated hamstring stretch', 'B', 'Hamstrings', '2 × 45 s', 'Helps you lean forward.')
                 ]
             },
@@ -366,8 +375,8 @@ const GOALS: Record<GoalId, Goal> = {
                 picks: [
                     pick('Bodyweight squat', 'S', 'Squat', '10', 'The movement itself.'),
                     pick('Ankle knee-to-wall', 'A', 'Ankles', '10 per side', 'Deeper squats.'),
-                    pick('Front leg swings', 'A', 'Hips', '10 per side', 'Front and back of the thigh.'),
-                    pick('Side leg swings', 'A', 'Hips', '10 per side', 'Inner and outer hip.'),
+                    pick('Front leg swings', 'A', 'Hips, front and back', '10 per side', 'Front and back of the thigh.'),
+                    pick('Side leg swings', 'A', 'Hips, side to side', '10 per side', 'Inner and outer hip.'),
                     pick('Glute bridge', 'B', 'Glutes', '10', 'Gets the hips working.')
                 ]
             },
@@ -409,7 +418,7 @@ const GOALS: Record<GoalId, Goal> = {
                 note: 'Good support: strengthening reduces the curve.',
                 picks: [
                     pick('Prone Y and T raise', 'S', 'Upper back', '3 × 10', 'No gear needed.'),
-                    pick('Inverted row', 'S', 'Upper back', '3 × 8–12', 'Easy to make heavier.'),
+                    pick('Inverted row', 'A', 'Upper back', '3 × 8–12', 'Easy to make heavier.'),
                     pick('Superman', 'A', 'Spine', '3 × 10, hold 3 s', 'The muscles that straighten you.'),
                     pick('Open book rotation', 'C', 'Mid-back', '2 × 8 per side', 'Freer movement, not strength.')
                 ]
@@ -422,7 +431,7 @@ const GOALS: Record<GoalId, Goal> = {
                     pick('Band pull-apart', 'A', 'Shoulders', '3 × 15–20', 'Easy to do often.'),
                     pick('Reverse pec deck', 'A', 'Shoulders', '3 × 12–15', 'Simple to add weight.'),
                     pick('Band external rotation', 'B', 'Rotators', '2 × 15 per side', 'Small but useful muscles.'),
-                    pick('Wall slide', 'B', 'Control', '2 × 10', 'Wall angels. Little proof on their own.')
+                    pick('Wall slide', 'B', 'Shoulders', '2 × 10', 'Wall angels. Little proof on their own.')
                 ]
             }
         ]
@@ -495,29 +504,72 @@ const rankedIn = (a: Area): Move[] => {
     return MOVES.filter(s => rating(a, s.name)).sort((x, y) => worst(y) - worst(x) || total(y) - total(x));
 };
 
-/** A move with its tier, its dots and whatever lines go with it. */
-function card(name: string, tier: string, meters: string, lines: string[]): string {
-    const shots = photos(name);
-    return `<div class="wp-pick">
-        <a class="wp-media${shots ? '' : ' is-plain'}" href="${videoOf(name)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${esc(name)}">${shots}<span class="wp-play">▶ Watch</span></a>
-        <div class="wp-info"><span>${tierMark(tier)}<strong>${esc(name)}</strong></span>${meters}${lines.map(line => `<span>${line}</span>`).join('')}</div></div>`;
+/** What a card says about its move. */
+interface Shown {
+    name: string;
+    tier: string;
+    meters: string;
+    lines: string[];
 }
 
+const formTip = (name: string): string =>
+    TIPS[name] ?? [moveNamed(name).how, STRETCH_TIPS[name]].filter(Boolean).join(' ');
+
+const facts = (m: Shown): string =>
+    `<span>${tierMark(m.tier)}<strong>${esc(m.name)}</strong></span>${m.lines.map(line => `<span>${line}</span>`).join('')}${m.meters}`;
+
+/** The one to do: the same card as in the Strength week, with its video and form tip. */
+function picked(m: Shown, removeKey?: string): string {
+    const remove = removeKey ? ` data-wp="stretchadd:${esc(removeKey)}"` : '';
+    const hint = removeKey ? `<button type="button" class="wp-hint"${remove}>Press to hide again</button>` : '';
+    const shots = photos(m.name);
+    return `<div class="wp-pick${removeKey ? ' is-added' : ''}"${remove}>
+        <a class="wp-media${shots ? '' : ' is-plain'}" href="${videoOf(m.name)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${esc(m.name)}">${shots}<span class="wp-play">▶ Watch</span></a>
+        <div class="wp-info">${facts(m)}${hint}</div>
+        <p class="wp-tip"><strong>Form</strong>${esc(formTip(m.name))}</p></div>`;
+}
+
+/** An alternative: faded, and pressing it brings it up in full. */
+const offered = (m: Shown, addKey: string): string =>
+    `<button type="button" class="wp-pick is-off" data-wp="stretchadd:${esc(addKey)}">${photos(m.name)}<span class="wp-info">${facts(m)}
+        <span class="visually-hidden">Press to add</span></span></button>`;
+
+interface View {
+    open: Set<string>;
+    /** Closed headings. */
+    folded: Set<string>;
+    /** Alternatives that were pressed. */
+    added: Set<string>;
+}
+
+/** A heading with what to do, and the alternatives behind a button. */
+function row(key: string, title: string, main: Shown[], others: Shown[], view: View): string {
+    const own = (m: Shown): string => `${key}/${m.name}`;
+    const optional = others.filter(m => !view.added.has(own(m))).length;
+    const more = optional
+        ? moreButton(key, optional > 1 ? `Show ${String(optional)} alternatives` : 'Show alternative', view.open)
+        : '';
+    const cards = [
+        ...main.map(m => picked(m)),
+        ...others.map(m => (view.added.has(own(m)) ? picked(m, own(m)) : offered(m, own(m))))
+    ];
+    return `<h5>${title}</h5><div class="wp-pair${view.open.has(`alt:${key}`) ? ' is-alts' : ''}">${cards.join('')}${more}</div>`;
+}
+
+/** A part that folds away, as the parts of a Strength session do. */
+const block = (id: string, title: string, body: string, view: View): string =>
+    `<details class="wp-block" data-block="${esc(id)}"${view.folded.has(id) ? '' : ' open'}><summary><h4>${title}</h4></summary>${body}</details>`;
+
 /** One stretch for the whole muscle when it reaches every part well, else the best one for each part. */
-function picksFor(a: Area): string {
+function picksFor(a: Area): Move[] {
     const list = rankedIn(a);
     const [top] = list;
-    if (!top) return '';
+    if (!top) return [];
     const parts = reachable(a);
-    const lower = a.name.toLowerCase();
-    const one = (s: Move, note: string): string => card(s.name, tierOf(a, s.name), dots(a, s.name), [note, s.how]);
-    if (parts.every(i => score(a, top.name, i) >= 3)) return one(top, `For all of ${lower}`);
-    const picks = new Map<Move, string[]>();
-    for (const i of parts) {
-        const best = list.reduce((b, s) => (score(a, s.name, i) > score(a, b.name, i) ? s : b), top);
-        picks.set(best, [...(picks.get(best) ?? []), (a.parts[i] ?? '').toLowerCase()]);
-    }
-    return [...picks].map(([s, names]) => one(s, `For the ${names.join(' and ')} of the ${lower}`)).join('');
+    if (parts.every(i => score(a, top.name, i) >= 3)) return [top];
+    return [
+        ...new Set(parts.map(i => list.reduce((b, s) => (score(a, s.name, i) > score(a, b.name, i) ? s : b), top)))
+    ];
 }
 
 export interface Session {
@@ -525,35 +577,49 @@ export interface Session {
     muscles: Muscle[];
 }
 
-function fromRoutine(sessions: Session[]): string {
+function fromRoutine(sessions: Session[], view: View): string {
     const days = sessions.map(session => {
         const rows = [...new Set(session.muscles)].flatMap(muscle => {
             const a = AREAS.find(x => x.muscle === muscle);
-            const picks = a ? picksFor(a) : '';
-            return a && picks ? [`<h5>${a.name}</h5><div class="wp-pair">${picks}</div>`] : [];
+            if (!a) return [];
+            const main = picksFor(a);
+            if (!main.length) return [];
+            const shown = (s: Move): Shown => ({
+                name: s.name,
+                tier: tierOf(a, s.name),
+                meters: dots(a, s.name),
+                lines: ['2 × 30 s']
+            });
+            const others = rankedIn(a).filter(s => !main.includes(s));
+            const key = `stretch/routine/${session.name}/${muscle}`;
+            return [row(key, a.name, main.map(shown), others.map(shown), view)];
         });
-        return `<div class="wp-blocks"><h3>${session.name}</h3>${rows.join('')}</div>`;
+        return block(`stretch routine ${session.name}`, session.name, rows.join(''), view);
     });
-    return `<p class="wp-note">Optional, for flexibility only. Matched to your routine: 2 × 30 s each, after training.</p>${days.join('')}`;
+    return `<p class="wp-note">Optional, for flexibility only. Matched to your routine, after training.</p><div class="wp-blocks">${days.join('')}</div>`;
 }
 
 const verdictMark = (verdict: Goal['verdict']): string => `<b class="wp-verdict is-${verdict}">${VERDICTS[verdict]}</b>`;
 
 /** The goal's verdict, what to do and skip, then its tier lists. */
-function forGoal(id: GoalId, open: Set<string>): string {
+function forGoal(id: GoalId, view: View): string {
     const goal = GOALS[id];
-    const groups = goal.groups.map((group, i) => {
-        const key = `stretch/${id}/${String(i)}`;
-        const cards = group.picks.map(p =>
-            card(p.name, p.tier, `<span class="wp-meters">${meter(p.target, p.tier)}</span>`, [
-                `<strong>${p.dose}</strong>`,
-                moveNamed(p.name).how,
-                p.why
-            ])
-        );
-        const more = cards.length > 3 ? moreButton(key, `Show all ${String(cards.length)}`, open) : '';
-        return `<h3>${group.title}</h3>${group.note ? `<p class="wp-note">${group.note}</p>` : ''}
-            <div class="wp-pair is-ranked${open.has(`alt:${key}`) ? ' is-alts' : ''}">${cards.join('')}${more}</div>`;
+    const groups = goal.groups.map(group => {
+        const rows = [...new Set(group.picks.map(p => p.target))].map(target => {
+            // Best first, so that the one shown is the top of its place
+            const [main, ...others] = group.picks
+                .filter(p => p.target === target)
+                .sort((a, b) => points(b.tier) - points(a.tier))
+                .map(p => ({
+                    name: p.name,
+                    tier: p.tier,
+                    meters: `<span class="wp-meters">${meter(p.target, p.tier)}</span>`,
+                    lines: [p.dose, p.why]
+                }));
+            return main ? row(`stretch/${id}/${group.title}/${target}`, target, [main], others, view) : '';
+        });
+        const note = group.note ? `<p class="wp-note">${group.note}</p>` : '';
+        return block(`stretch ${id} ${group.title}`, group.title, note + rows.join(''), view);
     });
     return `<div class="wp-how">
             <p>${verdictMark(goal.verdict)} <strong>${goal.answer}</strong></p>
@@ -564,7 +630,7 @@ function forGoal(id: GoalId, open: Set<string>): string {
             <div class="wp-do"><h3>✓ Worth your time</h3><ul>${goal.worth.map(w => `<li>${w}</li>`).join('')}</ul></div>
             <div class="wp-dont"><h3>✕ Skip</h3><ul>${goal.waste.map(([what, why]) => `<li><strong>${what}.</strong> ${why}</li>`).join('')}</ul></div>
         </div>
-        ${groups.join('')}`;
+        <div class="wp-blocks">${groups.join('')}</div>`;
 }
 
 /** Every goal with its verdict, to compare them and jump to one. */
@@ -591,6 +657,7 @@ function tierList(open: Set<string>): string {
                     ${dots(a, s.name)}
                     <dl>
                         <dt>How</dt><dd>${s.how}</dd>
+                        <dt>Tip</dt><dd>${esc(TIPS[s.name] ?? STRETCH_TIPS[s.name] ?? '')}</dd>
                         <dt>Watch</dt><dd><a href="${videoOf(s.name)}" target="_blank" rel="noopener noreferrer">Videos of the form</a></dd>
                     </dl>
                 </details>`;
@@ -613,7 +680,14 @@ const FACTS = [
     fact('Stop if', 'Sharp pain, numbness or joint pain. See a physio if it stays.')
 ].join('');
 
-export function renderStretching(tab: StretchTab, sessions: Session[], open: Set<string>): string {
+export function renderStretching(
+    tab: StretchTab,
+    sessions: Session[],
+    open: Set<string>,
+    folded: Set<string>,
+    added: Set<string>
+): string {
+    const view: View = { open, folded, added };
     const chips = Object.entries(STRETCH_TABS)
         .map(
             ([id, label]) =>
@@ -622,7 +696,7 @@ export function renderStretching(tab: StretchTab, sessions: Session[], open: Set
         .join('');
     return `<section class="card wp-card" aria-label="Your stretches">
             ${menu('stretch', chips)}
-            ${tab === 'routine' ? fromRoutine(sessions) : forGoal(tab, open)}
+            ${tab === 'routine' ? fromRoutine(sessions, view) : forGoal(tab, view)}
         </section>
         <section class="card wp-card" aria-label="Is stretching worth it">
             <h2>Is stretching worth it?</h2>
