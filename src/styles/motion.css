@@ -1,0 +1,126 @@
+/* Shared movement: expanding sections, button presses, fades, and what is left of it all with reduced motion */
+@layer base {
+    :root {
+        --dur-press: 0.06s;
+        --dur-hover: 0.15s;
+        --dur-open: 0.3s;
+        --dur-pop: 0.22s;
+        --dur-pop-out: 0.15s;
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes pop-in {
+        from {
+            opacity: 0;
+            scale: 0.97;
+        }
+    }
+
+    /* The theme button in core/theme.ts */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 0.3s;
+    }
+
+    /* One arrow for every expandable row, drawn here since the browser's own cannot turn.
+       These two bring their own, or have none */
+    summary:not(.news-author, .tv-row > summary) {
+        list-style: none;
+    }
+
+    summary:not(.news-author, .tv-row > summary)::-webkit-details-marker {
+        display: none;
+    }
+
+    summary:not(.news-author, .tv-row > summary)::before {
+        content: '';
+        display: inline-block;
+        width: 0.5em;
+        height: 0.62em;
+        margin-right: 0.55em;
+        background: currentColor;
+        clip-path: polygon(0 0, 100% 50%, 0 100%);
+        transition: rotate var(--dur-open) var(--ease-out);
+    }
+
+    details[open] > summary:not(.news-author, .tv-row > summary)::before {
+        rotate: 90deg;
+    }
+
+    /* Browsers without these open and close at once */
+    @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+        details::details-content {
+            interpolate-size: allow-keywords;
+            block-size: 0;
+            min-block-size: 0;
+            overflow: clip;
+            transition:
+                block-size var(--dur-open) var(--ease-out),
+                content-visibility var(--dur-open) allow-discrete;
+        }
+
+        /* Clipped only while moving, so that focus rings and menus inside can reach out once it is open */
+        details[open]::details-content {
+            block-size: auto;
+            overflow: visible;
+            transition:
+                block-size var(--dur-open) var(--ease-out),
+                content-visibility var(--dur-open) allow-discrete,
+                overflow 0s var(--dur-open) allow-discrete;
+        }
+    }
+}
+
+@layer components {
+    .mobile-menu-btn {
+        transition: scale var(--dur-hover) ease;
+    }
+
+    /* Not the Brain Training targets: shrinking would change what there is to hit */
+    :is(.btn-action-pill, .btn-action-primary, .btn-text-link):active:not(:disabled) {
+        scale: 0.97;
+        transition-duration: var(--dur-press);
+    }
+
+    :is(.icon-action-btn, .mobile-menu-btn, .side-actions button):active:not(:disabled) {
+        scale: 0.88;
+        transition-duration: var(--dur-press);
+    }
+}
+
+/* Nothing slides, grows or loops; fades and colour changes stay */
+@layer overrides {
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms;
+            animation-delay: 0s;
+            animation-iteration-count: 1;
+            transition-property: opacity, color, background-color, border-color, visibility, display, overlay;
+            scroll-behavior: auto;
+        }
+
+        details::details-content {
+            transition: none;
+        }
+
+        .view-enter,
+        .modal-backdrop,
+        .modal-dialog {
+            animation-name: fade-in;
+            animation-duration: var(--dur-pop-out);
+        }
+
+        :is(.btn-action-pill, .btn-action-primary, .btn-text-link, .icon-action-btn, .mobile-menu-btn):active,
+        .side-actions button:active {
+            scale: none;
+        }
+    }
+}
