@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
-import { minify } from 'html-minifier-terser';
+import { minify } from 'html-minifier';
 import { fillToolMarkers } from './src/core/toolsHtml.ts';
 
 /** Writes the tool lists from src/core/tools.ts into index.html, in `dev` and in the build. */
