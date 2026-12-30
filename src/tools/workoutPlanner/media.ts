@@ -1,5 +1,7 @@
 /** Photos from yuhonas/free-exercise-db (start and end position), and form tips for every exercise. */
 
+import { savesData } from '../../core/dom';
+
 const BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises';
 
 /** Folder names in the photo library. Exercises without a close match only get the video link. */
@@ -207,8 +209,7 @@ async function loadAll(): Promise<void> {
 
 /** Fetches every photo once and keeps it, so later visits show them at once. Not done when saving data. */
 export function preloadPhotos(): void {
-    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-    if (!connection?.saveData) loading ??= loadAll();
+    if (!savesData()) loading ??= loadAll();
 }
 
 export const videoOf = (name: string): string =>

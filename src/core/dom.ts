@@ -66,6 +66,11 @@ export function el<K extends keyof HTMLElementTagNameMap>(
     return node;
 }
 
+/** Writes the text only when it differs, as each write makes the browser lay the page out again. */
+export function setText(node: HTMLElement, text: string): void {
+    if (node.textContent !== text) node.textContent = text;
+}
+
 /** Delays `fn` until `ms` after the last call. */
 export function debounce(fn: () => void, ms: number): () => void {
     let t: number | undefined;

@@ -15,7 +15,14 @@ import { mountTypeRacer } from './modules/typeRacer/typeRacer';
 import { mountWordle } from './modules/wordle/wordle';
 import { mountZetamac } from './modules/zetamac/zetamac';
 import { proGuideHtml } from './proGuides';
-import { MODULE_ORDER, formatDurationMs, loadBrainTrainingState, rollOverDay, saveBrainTrainingState } from './storage';
+import {
+    BRAIN_TRAINING_STORAGE_KEY,
+    MODULE_ORDER,
+    formatDurationMs,
+    loadBrainTrainingState,
+    rollOverDay,
+    saveBrainTrainingState
+} from './storage';
 import type { BrainTrainingState, ModuleCallbacks, ModuleId } from './types';
 import './brainTraining.css';
 const MODULE_LABELS: Record<ModuleId, string> = {
@@ -82,15 +89,18 @@ export function initBrainTraining(stage: HTMLElement): void {
     const trMount = document.getElementById('bt-mount-type-racer');
     const trGuideMount = document.getElementById('bt-guide-type-racer');
 
+    /** When the circuit under way would have begun without breaks; null when none is. */
+    const circuitAnchor = (): number | null =>
+        state.today.circuitElapsedMs > 0 && state.today.circuitFinishedAt === null
+            ? Date.now() - state.today.circuitElapsedMs
+            : null;
+
     const runCtrl = {
         dailyRunActive: false,
         highscoresOpen: false,
         currentModuleId: 'zetamac' as ModuleId,
         advanceTimer: undefined as number | undefined,
-        circuitAnchorMs:
-            state.today.circuitElapsedMs > 0 && state.today.circuitFinishedAt === null
-                ? Date.now() - state.today.circuitElapsedMs
-                : (null as number | null)
+        circuitAnchorMs: circuitAnchor()
     };
 
     let zmHandle: { focusInput: () => void; start: () => void; isActive: () => boolean; stop: () => void } | null =
@@ -669,6 +679,14 @@ export function initBrainTraining(stage: HTMLElement): void {
             timerBadge.textContent = formatDurationMs(elapsed);
         }
     }, 1000);
+
+    // Saved in another tab: without its scores, the next save here would undo them
+    window.addEventListener('storage', e => {
+        if (e.key !== BRAIN_TRAINING_STORAGE_KEY) return;
+        Object.assign(state, loadBrainTrainingState());
+        runCtrl.circuitAnchorMs = circuitAnchor();
+        syncHud();
+    });
 
     setActiveHighlight('zetamac');
     syncHud();

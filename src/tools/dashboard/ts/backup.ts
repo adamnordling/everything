@@ -58,7 +58,16 @@ const GROUPS: BackupGroup[] = [
     {
         label: toolName('coding-agent-setup'),
         desc: 'Setup choices',
-        keys: ['everything:claude-code-setup:v1', 'everything:claude-code-setup:codex:v1']
+        keys: [
+            'everything:claude-code-setup:v1',
+            'everything:claude-code-setup:codex:v1',
+            'everything:claude-code-setup:gemini:v1'
+        ]
+    },
+    {
+        label: toolName('ai-models'),
+        desc: 'Pinned models, filters and usage',
+        keys: ['everything:ai-models:pins:v1', 'everything:ai-models:board:v1', 'everything:ai-models:cost:v1']
     },
     { label: toolName('text-tools'), desc: 'Tool preferences', keys: ['everything:text-tools:v1'] },
     { label: toolName('linux-optimization'), desc: 'Setup choices', keys: ['everything:linux-optimization:v1'] },
@@ -66,17 +75,19 @@ const GROUPS: BackupGroup[] = [
     {
         label: toolName('job-tracker'),
         desc: 'Saved jobs, CV and imported experience',
-        keys: ['everything:job-tracker:v1', 'everything:cv:v1']
+        keys: ['everything:job-tracker:v1', 'everything:job-tracker:view:v1', 'everything:cv:v1']
     },
     {
         label: toolName('workout-planner'),
-        desc: 'Equipment and goals',
+        desc: 'Equipment, goals and stretches',
         keys: [
             'everything:workout-planner:v1',
             'everything:workout-planner:swaps:v1',
             'everything:workout-planner:extras:v1',
             'everything:workout-planner:view:v1',
-            'everything:workout-planner:folded:v1'
+            'everything:workout-planner:folded:v1',
+            'everything:workout-planner:stretches:v1',
+            'everything:workout-planner:stretch-needs:v1'
         ]
     },
     {

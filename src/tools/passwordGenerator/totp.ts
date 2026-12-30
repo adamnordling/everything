@@ -1,4 +1,4 @@
-import { button, copyText, el, req } from '../../core/dom';
+import { button, copyText, el, req, setText } from '../../core/dom';
 import { asBuffer, base32ToBytes, bytesToBase32, randomBytes } from './codec';
 
 type Alg = 'SHA-1' | 'SHA-256' | 'SHA-512';
@@ -39,7 +39,7 @@ export function mountTotp(host: HTMLElement): void {
                 <select id="pg-totp-alg" class="pg-select"><option value="SHA-1">SHA-1 (standard)</option><option value="SHA-256">SHA-256</option><option value="SHA-512">SHA-512</option></select>
             </div>
             <div id="pg-totp-err" class="pg-err" hidden></div>
-            <div class="pg-totp-live" id="pg-totp-live">
+            <div class="pg-totp-live" id="pg-totp-live" data-ticks>
                 <div class="pg-totp-code font-mono" id="pg-totp-code" aria-live="off">------</div>
                 <div class="pg-bar"><div class="pg-bar-fill" id="pg-totp-fill"></div></div>
                 <div class="pg-sub"><span id="pg-totp-left"></span> · next code <span class="font-mono" id="pg-totp-next"></span></div>
@@ -107,10 +107,10 @@ export function mountTotp(host: HTMLElement): void {
         if (!p) {
             // The same secret typed again must bring its code back
             lastKey = '';
-            codeEl.textContent = '------';
+            setText(codeEl, '------');
             fill.style.width = '0%';
-            left.textContent = 'Enter a secret';
-            nextEl.textContent = '------';
+            setText(left, 'Enter a secret');
+            setText(nextEl, '------');
             return;
         }
         const nowS = Date.now() / 1000;
@@ -118,7 +118,7 @@ export function mountTotp(host: HTMLElement): void {
         const remain = p.period - (nowS - step * p.period);
         fill.style.width = `${(remain / p.period) * 100}%`;
         fill.classList.toggle('pg-low', remain < 5);
-        left.textContent = `${Math.ceil(remain)}s left`;
+        setText(left, `${Math.ceil(remain)}s left`);
         const key = `${secretIn.value}|${p.digits}|${p.period}|${p.alg}`;
         if (step !== lastStep || key !== lastKey) {
             lastStep = step;

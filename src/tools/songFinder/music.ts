@@ -1,7 +1,7 @@
 // The "Playlists" tab: importing Spotify playlists, finding them and putting them in order.
 import { bindDropzone, el, req } from '../../core/dom';
 import { parsePlaylist, unzipCsv, type Playlist, type Track } from './parse';
-import { merge, ordered, readPlaylists, writePlaylists, type Order } from './playlists';
+import { merge, ordered, PLAYLISTS_KEY, readPlaylists, writePlaylists, type Order } from './playlists';
 
 const MAX_FILE_BYTES = 30 * 1024 * 1024;
 
@@ -159,6 +159,14 @@ export function initLibrary(
 
     const remove = (name: string, ids: readonly string[]): boolean =>
         change(name, old => old.filter(t => !ids.includes(t.spotify)));
+
+    // Saved in another tab: without its changes, the next save here would undo them
+    window.addEventListener('storage', e => {
+        if (e.key !== PLAYLISTS_KEY) return;
+        playlists = readPlaylists();
+        render();
+        hooks.changed();
+    });
 
     render();
     return { playlists: () => ordered(playlists, sort.value as Order), add, remove };

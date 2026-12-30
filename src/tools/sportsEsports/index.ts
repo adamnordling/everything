@@ -1,4 +1,4 @@
-import { el, req } from '../../core/dom';
+import { el, req, savesData } from '../../core/dom';
 import { readRecord, writeJson } from '../../core/storage';
 import {
     LEAGUES,
@@ -439,8 +439,7 @@ export function initSportsEsports(view: HTMLElement): void {
 
     /** Fetches every league ahead, the open sport first, so that switching menus is instant. */
     function preload(open: League): void {
-        const connection = (navigator as { connection?: { saveData?: boolean } }).connection;
-        if (connection?.saveData) return;
+        if (savesData()) return;
         const all = SPORTS.flatMap(s => leaguesOf(s.id));
         // Front pages last: by then the leagues they are made of are saved
         const rank = (l: League): number => (/-latest$/.test(l.id) ? 2 : l.sport === open.sport ? 0 : 1);

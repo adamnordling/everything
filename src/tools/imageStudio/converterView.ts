@@ -1,11 +1,12 @@
 import { initCompareView } from './compareView';
-import { convertItem, inspectIncomingFile } from './convert';
+import { convertItem, inspectIncomingFile, makeThumb, parallelLimit, stopExtraWorkers } from './convert';
 import { MAX_BATCH_FILES, MAX_BATCH_TOTAL_BYTES, sanitizeFilename } from './security';
 import { renderSettingsForm } from './settingsForm';
 import { type BatchItem, type MediaConversionSettings, createDefaultSettings } from './types';
 import { cloneSettings, showErrorBanner, triggerDownload } from './viewHelpers';
 import { formatBytes } from '../../core/bytes';
 import { bindDropzone, bindFilePicker, escapeHtml } from '../../core/dom';
+import { MAX_TOTAL_PIXELS } from '../../core/imageFile';
 import { initStrip } from '../../core/scrollStrip';
 
 export interface ConverterView {
@@ -260,14 +261,17 @@ export function initConverterView(): ConverterView {
             </span>
         </button>`;
 
+    /** The tiles as last drawn, so that only the ones that changed are drawn again. */
+    const tiles = new Map<string, { html: string; node: Element }>();
+
     function renderStrip(): void {
         const allTile = `<div class="ip-batch-row ${(selected ?? 'all') === 'all' ? 'is-viewed' : ''}">
             ${tile('all', '<span class="ip-batch-thumb">ALL</span>', 'All files', `${batchItems.length} files`)}
         </div>`;
-        const fileTiles = batchItems.map(x => {
-            const picture = x.previewUrl
-                ? `<img class="ip-batch-thumb" src="${x.previewUrl}" alt="" draggable="false" />`
-                : `<span class="ip-batch-thumb">IMG</span>`;
+        const fileTiles = batchItems.map((x): [string, string] => {
+            const picture = x.thumbUrl
+                ? `<img class="ip-batch-thumb" src="${x.thumbUrl}" alt="" draggable="false" />`
+                : `<span class="ip-batch-thumb">${x.previewUrl ? '' : 'IMG'}</span>`;
             const classes = [
                 'ip-batch-row',
                 x.id === selected ? 'is-viewed' : '',
@@ -275,14 +279,47 @@ export function initConverterView(): ConverterView {
                 x.status === 'error' ? 'is-error' : ''
             ].join(' ');
             const name = escapeHtml(x.name);
-            return `<div class="${classes}">
+            const html = `<div class="${classes}">
                 ${tile(x.id, picture, name, escapeHtml(statusOf(x)))}
                 <button type="button" class="icon-action-btn btn-delete" data-ip-del="${x.id}" aria-label="Remove ${name}">&times;</button>
             </div>`;
+            return [x.id, html];
         });
+
         const scrolled = queueEl.scrollLeft;
-        queueEl.innerHTML = allTile + fileTiles.join('');
+        const wanted = new Map<string, string>([['all', allTile], ...fileTiles]);
+        for (const [id, { node }] of tiles) {
+            if (wanted.has(id)) continue;
+            node.remove();
+            tiles.delete(id);
+        }
+        for (const [id, html] of wanted) {
+            const drawn = tiles.get(id);
+            if (drawn?.html === html) continue;
+            const holder = document.createElement('template');
+            holder.innerHTML = html;
+            const node = holder.content.firstElementChild as Element;
+            // New files are only ever added at the end
+            if (drawn) drawn.node.replaceWith(node);
+            else queueEl.append(node);
+            tiles.set(id, { html, node });
+        }
         queueEl.scrollLeft = scrolled;
+    }
+
+    let makingThumbs = false;
+    /** One at a time, so that many large files are not all decoded at once. A lone file has no strip to be in. */
+    async function makeThumbs(): Promise<void> {
+        if (makingThumbs) return;
+        makingThumbs = true;
+        const nextItem = (): BatchItem | undefined =>
+            several() ? batchItems.find(x => x.previewUrl && !x.thumbUrl) : undefined;
+        for (let item = nextItem(); item; item = nextItem()) {
+            item.thumbUrl = await makeThumb(item);
+            if (batchItems.includes(item)) renderStrip();
+            else URL.revokeObjectURL(item.thumbUrl);
+        }
+        makingThumbs = false;
     }
 
     function render(): void {
@@ -301,6 +338,7 @@ export function initConverterView(): ConverterView {
         downloadBtn.textContent = several() ? 'Download this one' : 'Download';
 
         renderStrip();
+        void makeThumbs();
         renderSettings();
         renderPreview();
         fitToScreen();
@@ -310,6 +348,7 @@ export function initConverterView(): ConverterView {
         const target = findItem(id);
         if (!target) return;
         if (target.previewUrl) URL.revokeObjectURL(target.previewUrl);
+        if (target.thumbUrl) URL.revokeObjectURL(target.thumbUrl);
         forget(id);
         batchItems = batchItems.filter(x => x !== target);
         if (selected === id || !several()) selected = null;
@@ -438,18 +477,34 @@ export function initConverterView(): ConverterView {
         })();
     });
 
+    /** Whether `item` can start beside what is under way: together they may hold what one largest picture does. */
+    function hasRoomFor(item: BatchItem): boolean {
+        if (!running.size) return true;
+        const files = [...running.keys(), item];
+        let pixels = 0;
+        for (const file of files) {
+            const { format, resizeEnabled, width, height } = settingsFor(file);
+            if (files.length > parallelLimit(format)) return false;
+            pixels += Math.max(file.width * file.height, resizeEnabled ? width * height : 0);
+        }
+        return pixels <= MAX_TOTAL_PIXELS;
+    }
+
     /** Converts what is not done yet, including files that are added or changed along the way. */
     async function convertAll(): Promise<void> {
         for (const item of batchItems) {
             if (item.status === 'error') item.status = 'idle';
         }
-        const nextItem = (): BatchItem | undefined =>
-            batchItems.find(i => i.status === 'idle' || i.status === 'processing');
-        for (let item = nextItem(); item; item = nextItem()) {
+        while (batchItems.some(i => i.status === 'idle' || i.status === 'processing')) {
+            for (const item of batchItems) {
+                // One whose settings changed while it was converted waits for that to end, and then starts over
+                if (item.status === 'idle' && !running.has(item) && hasRoomFor(item)) void convertOne(item);
+            }
             progressText.textContent = `Converting ${countFinished() + 1} / ${batchItems.length}...`;
-            await convertOne(item);
+            await Promise.race(running.values());
             progressBar.style.width = `${Math.round((countFinished() / (batchItems.length || 1)) * 100)}%`;
         }
+        stopExtraWorkers();
     }
 
     async function downloadZip(): Promise<void> {

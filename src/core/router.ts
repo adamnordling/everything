@@ -327,6 +327,21 @@ function preloadAllViews(): void {
     whenIdle(next, 5000);
 }
 
+/**
+ * Preloading waits for the first sign of a visitor, so that it never slows down opening the site.
+ * No scroll event among them, as putting back an earlier scroll position fires one too.
+ */
+function preloadOnFirstUse(): void {
+    const signs = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown'];
+    const start = (): void => {
+        for (const type of signs) window.removeEventListener(type, start);
+        // After the page's own files, so that it never competes with what is on screen
+        if (document.readyState === 'complete') preloadAllViews();
+        else window.addEventListener('load', preloadAllViews, { once: true });
+    };
+    for (const type of signs) window.addEventListener(type, start, { passive: true });
+}
+
 /** Puts keyboard users inside the view they just opened, not back at the top of the menu. */
 function focusStage(): void {
     $('#main-stage')?.focus({ preventScroll: true });
@@ -633,8 +648,7 @@ export function initRouter(): void {
     // A deep link beats the remembered view
     const opened = location.hash !== '' && openHashTarget(!isNewVisit);
     if (!opened) void switchView(isNewVisit ? navState.view : 'dashboard', true);
-    // After the page's own files, so that it never competes with what is on screen
-    window.addEventListener('load', preloadAllViews, { once: true });
+    preloadOnFirstUse();
 
     if (!isNewVisit) return;
     const view = activeView;

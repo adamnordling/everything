@@ -937,7 +937,7 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         return `Done: the CV has your skills and ${projects} projects. A selected job picks the best ones.`;
     };
 
-    mountBank(root, data.bank, {
+    const renderBank = mountBank(root, data.bank, {
         lang: () => data.lang,
         details: l => writeDetails(contentFor(l)),
         setDetails: (pasted, l) => {
@@ -1024,6 +1024,22 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
     });
     renderSections();
     sync();
+
+    // Saved in another tab: without its changes, the next save here would undo them.
+    // Only draws, since two tabs that save in answer to each other would never stop
+    window.addEventListener('storage', e => {
+        if (e.key !== STORAGE_KEY) return;
+        const { bank, ...rest } = load();
+        Object.assign(data, rest);
+        // Replaced in place: the list of experience holds on to this same array
+        data.bank.splice(0, data.bank.length, ...bank);
+        lang.value = data.lang;
+        renderBank();
+        fillFields();
+        renderSections();
+        sync();
+        draw();
+    });
 
     frame.addEventListener('load', () => {
         // Web fonts change the page height when they arrive

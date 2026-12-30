@@ -1,8 +1,7 @@
 // Styled by styles/scrollStrip.css, through the classes set here
 
-/** A one-line strip: the mouse can drag or wheel it (touch already swipes), and the ends that hide more fade. */
-export function initStrip(strip: HTMLElement): void {
-    // As on the dashboard's weather strip: the wheel scrolls sideways, and at either end the page
+/** The wheel scrolls a one-line strip sideways, and at either end the page. */
+export function scrollByWheel(strip: HTMLElement): void {
     strip.addEventListener(
         'wheel',
         event => {
@@ -15,6 +14,11 @@ export function initStrip(strip: HTMLElement): void {
         },
         { passive: false }
     );
+}
+
+/** A one-line strip: the mouse can drag or wheel it (touch already swipes), and the ends that hide more fade. */
+export function initStrip(strip: HTMLElement): void {
+    scrollByWheel(strip);
 
     const edges = (): void => {
         strip.classList.toggle('fade-left', strip.scrollLeft > 4);

@@ -21,7 +21,7 @@ import { initLibrary } from './music';
 import { merge, readPlaylists, sample, writePlaylists } from './playlists';
 import { type Pick, type Ranked, rank } from './rank';
 import { newReleases, releaseTracks, type Release } from './releases';
-import { chosen, loadPrefs, readFound, saveFound, savePrefs, type Liked } from './store';
+import { chosen, loadPrefs, readFound, saveFound, savePrefs, STORAGE_KEY, type Liked } from './store';
 import './songFinder.css';
 import template from './songFinderView.html?raw';
 
@@ -1256,6 +1256,18 @@ export function initSongFinder(view: HTMLElement): void {
         savePrefs(prefs);
         renderLiked();
         renderSide();
+    });
+
+    // Saved in another tab: without its likes, the next save here would undo them.
+    // Each tab keeps its own filters
+    window.addEventListener('storage', e => {
+        if (e.key !== STORAGE_KEY) return;
+        const { liked, hidden, moved } = loadPrefs();
+        Object.assign(prefs, { liked, hidden, moved });
+        renderSide();
+        if (tab === 'liked') renderLiked();
+        else markCards();
+        for (const part of panel.querySelectorAll('.sf-like, .sf-today')) part.dispatchEvent(new Event('sf-sync'));
     });
 
     fillSources();

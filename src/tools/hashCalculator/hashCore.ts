@@ -1,4 +1,4 @@
-import { bytesToBase64, bytesToHex } from '../../core/bytes';
+import { bytesToBase64, bytesToBase64Url, bytesToHex } from '../../core/bytes';
 
 export { bytesToBase64, bytesToHex };
 
@@ -182,10 +182,12 @@ export class Crc32Stream {
 /** Shared buffering and padding for the 64-byte-block hashes (MD5, SHA-1, SHA-256). */
 abstract class Block64Stream {
     protected readonly buf = new Uint8Array(64);
+    private readonly bufView = new DataView(this.buf.buffer);
     protected bufLen = 0;
     protected totalBytes = 0;
 
-    protected abstract compress(block: Uint8Array): void;
+    /** Hashes the block that starts at `at`; one view serves a whole chunk, as a file has millions of blocks. */
+    protected abstract compress(view: DataView, at: number): void;
 
     update(chunk: Uint8Array): void {
         this.totalBytes += chunk.length;
@@ -198,13 +200,14 @@ abstract class Block64Stream {
                 return;
             }
             this.buf.set(chunk.subarray(0, need), this.bufLen);
-            this.compress(this.buf);
+            this.compress(this.bufView, 0);
             this.bufLen = 0;
             offset = need;
         }
 
+        const view = new DataView(chunk.buffer, chunk.byteOffset, chunk.length);
         while (offset + 64 <= chunk.length) {
-            this.compress(chunk.subarray(offset, offset + 64));
+            this.compress(view, offset);
             offset += 64;
         }
 
@@ -237,12 +240,12 @@ export class Md5Stream extends Block64Stream {
     private b0 = 0xefcdab89;
     private c0 = 0x98badcfe;
     private d0 = 0x10325476;
+    private readonly m = new Uint32Array(16);
 
-    protected compress(block: Uint8Array): void {
-        const view = new DataView(block.buffer, block.byteOffset, 64);
-        const m = new Uint32Array(16);
+    protected compress(view: DataView, at: number): void {
+        const m = this.m;
         for (let i = 0; i < 16; i++) {
-            m[i] = view.getUint32(i * 4, true);
+            m[i] = view.getUint32(at + i * 4, true);
         }
 
         let a = this.a0;
@@ -302,11 +305,10 @@ export class Sha1Stream extends Block64Stream {
     private h4 = 0xc3d2e1f0;
     private readonly w = new Uint32Array(80);
 
-    protected compress(block: Uint8Array): void {
-        const view = new DataView(block.buffer, block.byteOffset, 64);
+    protected compress(view: DataView, at: number): void {
         const w = this.w;
         for (let i = 0; i < 16; i++) {
-            w[i] = view.getUint32(i * 4, false);
+            w[i] = view.getUint32(at + i * 4, false);
         }
         for (let i = 16; i < 80; i++) {
             w[i] = rotl32(
@@ -373,11 +375,10 @@ export class Sha256Stream extends Block64Stream {
     ]);
     private readonly w = new Uint32Array(64);
 
-    protected compress(block: Uint8Array): void {
-        const view = new DataView(block.buffer, block.byteOffset, 64);
+    protected compress(view: DataView, at: number): void {
         const w = this.w;
         for (let i = 0; i < 16; i++) {
-            w[i] = view.getUint32(i * 4, false);
+            w[i] = view.getUint32(at + i * 4, false);
         }
         for (let i = 16; i < 64; i++) {
             const s0 = rotr32(w[i - 15] as number, 7) ^ rotr32(w[i - 15] as number, 18) ^ ((w[i - 15] as number) >>> 3);
@@ -439,6 +440,7 @@ export class Sha512Stream {
     /** Eight 64-bit words as 32-bit halves, high half first; `w` is laid out the same way. */
     private readonly h: Int32Array;
     private readonly buf = new Uint8Array(128);
+    private readonly bufView = new DataView(this.buf.buffer);
     private bufLen = 0;
     private totalBytes = 0n;
     private readonly w = new Int32Array(160);
@@ -470,11 +472,11 @@ export class Sha512Stream {
         );
     }
 
-    private compress(block: Uint8Array): void {
-        const view = new DataView(block.buffer, block.byteOffset, 128);
+    /** Hashes the block that starts at `at`. */
+    private compress(view: DataView, at: number): void {
         const w = this.w;
         for (let i = 0; i < 32; i++) {
-            w[i] = view.getInt32(i * 4, false);
+            w[i] = view.getInt32(at + i * 4, false);
         }
         for (let i = 32; i < 160; i += 2) {
             const h15 = w[i - 30] as number;
@@ -576,12 +578,13 @@ export class Sha512Stream {
                 return;
             }
             this.buf.set(chunk.subarray(0, need), this.bufLen);
-            this.compress(this.buf);
+            this.compress(this.bufView, 0);
             this.bufLen = 0;
             offset = need;
         }
+        const view = new DataView(chunk.buffer, chunk.byteOffset, chunk.length);
         while (offset + 128 <= chunk.length) {
-            this.compress(chunk.subarray(offset, offset + 128));
+            this.compress(view, offset);
             offset += 128;
         }
         if (offset < chunk.length) {
@@ -622,7 +625,7 @@ export function formatDigest(bytes: Uint8Array, encoding: OutputEncoding, algo: 
         case 'base64':
             return bytesToBase64(bytes);
         case 'base64url':
-            return bytesToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            return bytesToBase64Url(bytes);
         case 'sri':
             return `${algo}-${bytesToBase64(bytes)}`;
         case 'colon': {
@@ -878,7 +881,7 @@ export function generateSecretToken(kind: SecretTokenKind): string {
     const bytes = new Uint8Array(byteLen);
     crypto.getRandomValues(bytes);
     if (kind === 'b64url-256') {
-        return bytesToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        return bytesToBase64Url(bytes);
     }
     if (kind === 'csp-nonce') {
         return bytesToBase64(bytes);

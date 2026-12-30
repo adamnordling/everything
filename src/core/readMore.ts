@@ -159,6 +159,12 @@ function update(): void {
     });
 }
 
+/** Ticking text, as in a clock, changes no box's height, and measuring them all every time is slow on a phone. */
+const isTick = ({ type, target, addedNodes, removedNodes }: MutationRecord): boolean =>
+    type === 'childList' &&
+    (target as Element).closest('[data-ticks]') !== null &&
+    [...addedNodes, ...removedNodes].every(node => node.nodeType === Node.TEXT_NODE);
+
 /** Watches the page, since tools and their lists are built long after load. */
 export function initReadMore(): void {
     let queued = false;
@@ -170,7 +176,9 @@ export function initReadMore(): void {
             update();
         });
     };
-    new MutationObserver(schedule).observe(document.body, {
+    new MutationObserver(changes => {
+        if (!changes.every(isTick)) schedule();
+    }).observe(document.body, {
         childList: true,
         subtree: true,
         attributes: true,

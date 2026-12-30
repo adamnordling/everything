@@ -180,6 +180,13 @@ export function initWater(): () => void {
         render();
     });
 
+    // Saved in another tab: without its changes, the next save here would undo them
+    window.addEventListener('storage', e => {
+        if (e.key !== WATER_STORAGE_KEY) return;
+        Object.assign(state, loadState());
+        render();
+    });
+
     render();
     return render;
 }

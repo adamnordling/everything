@@ -1,4 +1,5 @@
 import type { MediaConversionSettings } from '../types';
+import { traceImageDataToSvg } from './vectorEngine';
 import { encodeIcoBinary, type IcoFrame } from '../../../core/icoEncoder';
 
 export interface WorkerEncodeRequest {
@@ -33,19 +34,20 @@ function parseHexRgb(hex: string): [number, number, number] {
     return [Number.isFinite(r) ? r : 255, Number.isFinite(g) ? g : 255, Number.isFinite(b) ? b : 255];
 }
 
-function flattenAlphaOnColor(imgData: ImageData, hexColor: string): ImageData {
+/** Changes the pixels in place, as a copy of a large picture takes up to 160 MB. */
+function flattenAlphaOnColor(imgData: ImageData, hexColor: string): void {
     const [bgR, bgG, bgB] = parseHexRgb(hexColor);
-    const src = imgData.data;
-    const out = new Uint8ClampedArray(src.length);
-    for (let i = 0; i < src.length; i += 4) {
-        const a = (src[i + 3] as number) / 255;
+    const px = imgData.data;
+    for (let i = 0; i < px.length; i += 4) {
+        const alpha = px[i + 3] as number;
+        if (alpha === 255) continue;
+        const a = alpha / 255;
         const inv = 1 - a;
-        out[i] = Math.round((src[i] as number) * a + bgR * inv);
-        out[i + 1] = Math.round((src[i + 1] as number) * a + bgG * inv);
-        out[i + 2] = Math.round((src[i + 2] as number) * a + bgB * inv);
-        out[i + 3] = 255;
+        px[i] = Math.round((px[i] as number) * a + bgR * inv);
+        px[i + 1] = Math.round((px[i + 1] as number) * a + bgG * inv);
+        px[i + 2] = Math.round((px[i + 2] as number) * a + bgB * inv);
+        px[i + 3] = 255;
     }
-    return new ImageData(out, imgData.width, imgData.height);
 }
 
 async function maybeResize(imageData: ImageData, settings: MediaConversionSettings): Promise<ImageData> {
@@ -134,8 +136,9 @@ workerScope.addEventListener('message', (event: MessageEvent<WorkerEncodeRequest
             }
 
             const settings = req.settings;
-            // Icons have their own sizes, and a resize left over from another format would distort them
-            if (settings.format !== 'ico') workingData = await maybeResize(workingData, settings);
+            // Icons have their own sizes and an SVG has none, so a resize left over from another format is not for them
+            if (settings.format !== 'ico' && settings.format !== 'svg')
+                workingData = await maybeResize(workingData, settings);
 
             let outBuf: ArrayBuffer;
             let mimeType: string;
@@ -143,8 +146,8 @@ workerScope.addEventListener('message', (event: MessageEvent<WorkerEncodeRequest
             switch (settings.format) {
                 case 'jpeg': {
                     const { encode } = await import('@jsquash/jpeg');
-                    const flat = flattenAlphaOnColor(workingData, settings.jpegBackground);
-                    outBuf = await encode(flat, {
+                    flattenAlphaOnColor(workingData, settings.jpegBackground);
+                    outBuf = await encode(workingData, {
                         quality: settings.quality,
                         progressive: settings.jpegProgressive,
                         optimize_coding: settings.jpegOptimizeCoding,
@@ -230,8 +233,12 @@ workerScope.addEventListener('message', (event: MessageEvent<WorkerEncodeRequest
                     break;
                 }
 
-                default:
-                    throw new Error(`Format ${settings.format} is handled outside image worker.`);
+                case 'svg': {
+                    const svg = await traceImageDataToSvg(workingData, settings);
+                    outBuf = new TextEncoder().encode(svg).buffer;
+                    mimeType = 'image/svg+xml;charset=utf-8';
+                    break;
+                }
             }
 
             const resp: WorkerEncodeResponse = {

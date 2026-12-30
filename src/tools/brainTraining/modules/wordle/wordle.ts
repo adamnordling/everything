@@ -466,6 +466,8 @@ export function mountWordle(
                 guesses: [...guesses],
                 status
             };
+            // The other language may have been played in another tab
+            Object.assign(dailyMap, loadLangDailyMap());
             dailyMap[lang] = dailyEntry;
             saveLangDailyMap(dailyMap);
             state.wordleDaily = dailyEntry;

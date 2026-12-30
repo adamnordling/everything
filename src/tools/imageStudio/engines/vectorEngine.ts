@@ -1,16 +1,21 @@
 import { sanitizeSvg, validatePixelBounds } from '../../../core/imageFile';
 import type { MediaConversionSettings } from '../types';
 
-export async function optimizeSvgText(rawSvg: string, multipass: boolean): Promise<string> {
-    const safeSvg = sanitizeSvg(rawSvg);
+async function optimizeSafeSvg(svg: string, multipass: boolean): Promise<string> {
     const { optimize } = await import('svgo/browser');
-    const result = optimize(safeSvg, {
+    const result = optimize(svg, {
         multipass,
         floatPrecision: 2
     });
     return result.data;
 }
 
+/** Only on the page: cleaning a file from elsewhere needs a DOMParser, which workers lack. */
+export async function optimizeSvgText(rawSvg: string, multipass: boolean): Promise<string> {
+    return await optimizeSafeSvg(sanitizeSvg(rawSvg), multipass);
+}
+
+/** Runs in the worker, as tracing a large picture would freeze the page. */
 export async function traceImageDataToSvg(imageData: ImageData, settings: MediaConversionSettings): Promise<string> {
     validatePixelBounds(imageData.width, imageData.height);
     const { default: ImageTracer } = await import('imagetracerjs');
@@ -26,7 +31,8 @@ export async function traceImageDataToSvg(imageData: ImageData, settings: MediaC
     });
 
     if (settings.svgOptimizeMultipass) {
-        return await optimizeSvgText(traced, true);
+        // Made here from plain pixels, so there is nothing to clean out of it
+        return await optimizeSafeSvg(traced, true);
     }
     return traced;
 }

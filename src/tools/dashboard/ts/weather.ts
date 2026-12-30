@@ -1,3 +1,4 @@
+import { scrollByWheel } from '../../../core/scrollStrip';
 import { readRecord, readText, writeJson, writeText } from '../../../core/storage';
 import { isDashboardVisible, onDashboardReturn } from './visible';
 
@@ -203,25 +204,7 @@ export function initWeather(): void {
 
     if (locPill) locPill.textContent = locName;
 
-    if (hourlyStrip) {
-        hourlyStrip.addEventListener(
-            'wheel',
-            (e: WheelEvent): void => {
-                if (hourlyStrip.scrollWidth <= hourlyStrip.clientWidth) return;
-                const move = e.deltaY + e.deltaX;
-                // At either end the wheel goes on to the page
-                const room =
-                    move < 0
-                        ? hourlyStrip.scrollLeft
-                        : hourlyStrip.scrollWidth - hourlyStrip.clientWidth - hourlyStrip.scrollLeft;
-                if (move !== 0 && room > 1) {
-                    e.preventDefault();
-                    hourlyStrip.scrollLeft += move;
-                }
-            },
-            { passive: false }
-        );
-    }
+    if (hourlyStrip) scrollByWheel(hourlyStrip);
 
     let leafletMap: LeafletMapInstance | null = null;
     let leafletMarker: LeafletMarkerInstance | null = null;

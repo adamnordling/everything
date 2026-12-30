@@ -2,7 +2,7 @@
 // NEWS DATA: IN-MEMORY FEEDS AND THREADS, BACKGROUND PRELOAD, CACHE BETWEEN RELOADS
 // =============================================================================
 
-import { COMPACT_LAYOUT } from '../../../core/dom';
+import { COMPACT_LAYOUT, savesData } from '../../../core/dom';
 import { SOURCES, type Source, type Story, type Thread } from './newsSources';
 
 export interface Feed {
@@ -130,7 +130,6 @@ export function forget(source: Source): void {
 
 /** Fetches every tab's headlines; comments wait until a story is wanted, which keeps within API limits. */
 export async function preload(): Promise<void> {
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (connection?.saveData) return;
+    if (savesData()) return;
     await Promise.allSettled(SOURCES.map(getFeed));
 }

@@ -16,20 +16,14 @@ const STORAGE_KEY = 'everything:coding-flashcards:v1';
 export function initCodingFlashcards(stage: HTMLElement): void {
     stage.innerHTML = template;
 
-    let state: FlashcardProgressState = {
-        activeDeckId: (FLASHCARD_DECKS[0] as FlashcardDeck).id,
-        doneIds: [],
-        completedOn: {}
-    };
-
-    const parsed = readRecord(STORAGE_KEY) as Partial<FlashcardProgressState & { masteredIds?: string[] }>;
-    if (Object.keys(parsed).length) {
+    const load = (): FlashcardProgressState => {
+        const parsed = readRecord(STORAGE_KEY) as Partial<FlashcardProgressState & { masteredIds?: string[] }>;
         const rawIds = Array.isArray(parsed.doneIds)
             ? parsed.doneIds
             : Array.isArray(parsed.masteredIds)
               ? parsed.masteredIds
               : [];
-        state = {
+        return {
             activeDeckId:
                 typeof parsed.activeDeckId === 'string' && FLASHCARD_DECKS.some(d => d.id === parsed.activeDeckId)
                     ? parsed.activeDeckId
@@ -37,7 +31,8 @@ export function initCodingFlashcards(stage: HTMLElement): void {
             doneIds: rawIds,
             completedOn: { ...parsed.completedOn }
         };
-    }
+    };
+    const state = load();
 
     const persist = (): void => {
         writeJson(STORAGE_KEY, state);
@@ -372,6 +367,15 @@ export function initCodingFlashcards(stage: HTMLElement): void {
         if (document.visibilityState !== 'visible') return;
         syncProgress(false);
         renderAll();
+    });
+
+    // Saved in another tab: without its cards, the next save here would undo them.
+    // The deck and card on screen here stay
+    window.addEventListener('storage', e => {
+        if (e.key !== STORAGE_KEY) return;
+        const { doneIds, completedOn } = load();
+        Object.assign(state, { doneIds, completedOn });
+        renderSidebar();
     });
 
     syncProgress(false);

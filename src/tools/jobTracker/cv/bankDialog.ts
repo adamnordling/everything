@@ -81,7 +81,8 @@ function asText(bank: BankItem[]): string {
         .join('\n\n');
 }
 
-export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks): void {
+/** Returns a redraw, for when the list was changed from outside. */
+export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks): () => void {
     const paste = req<HTMLTextAreaElement>('#cv-bank-paste', root);
     const status = req('#cv-bank-status', root);
     const opened = new WeakSet<BankItem>();
@@ -234,4 +235,5 @@ export function mountBank(root: ParentNode, bank: BankItem[], hooks: BankHooks):
     });
 
     render();
+    return render;
 }

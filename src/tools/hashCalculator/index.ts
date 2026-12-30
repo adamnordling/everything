@@ -34,6 +34,12 @@ const ALGOS: Array<{ id: HashAlgoId; label: string }> = [
     { id: 'crc32', label: 'CRC32' }
 ];
 
+/**
+ * What each worker makes from a file. The two slowest digests get one of their own and the rest share,
+ * so that all four finish at about the same time.
+ */
+const FILE_WORKERS: HashAlgoId[][] = [['sha512'], ['sha384'], ['sha256', 'md5'], ['sha1', 'crc32']];
+
 const digestRow = (label: string, value: string): string => `
     <div class="hc-digest-row">
         <span class="hc-digest-algo">${label}</span>
@@ -215,8 +221,13 @@ export function initHashCalculator(stage: HTMLElement): void {
     const fileResults = document.getElementById('hc-file-results');
     const fileCliBox = document.getElementById('hc-file-cli-box');
 
-    let hashWorker: Worker | null = null;
+    let hashWorkers: Worker[] = [];
     let currentFileDigests: DigestSet | null = null;
+
+    function stopHashing(): void {
+        for (const worker of hashWorkers) worker.terminate();
+        hashWorkers = [];
+    }
 
     function checkFileVerification(): void {
         if (!fileVerifyBadge) return;
@@ -251,12 +262,37 @@ export function initHashCalculator(stage: HTMLElement): void {
 
     fileExpected?.addEventListener('input', checkFileVerification);
 
-    function startFileHash(file: File): void {
-        if (hashWorker) {
-            hashWorker.terminate();
-            hashWorker = null;
+    function showFileDigests(file: File, digests: DigestSet, elapsedMs: number): void {
+        fileCancelBtn?.classList.add('is-hidden');
+        if (fileProgLabel) fileProgLabel.textContent = `Done in ${elapsedMs} ms`;
+        if (fileProgBar) fileProgBar.style.width = '100%';
+        currentFileDigests = digests;
+
+        if (fileResults) {
+            const rows = ALGOS.map(algo => digestRow(algo.label, bytesToHex(digests[algo.id], false)));
+            fileResults.innerHTML = rows.join('');
         }
 
+        if (fileCliBox) {
+            const safeName = file.name.replace(/"/g, '');
+            fileCliBox.innerHTML = `
+                <div class="hc-cli-item">
+                    <span class="hc-label">POWERSHELL VERIFY:</span>
+                    <span class="hc-cli-cmd">Get-FileHash "${escapeHtml(safeName)}" -Algorithm SHA256</span>
+                </div>
+                <div class="hc-cli-item">
+                    <span class="hc-label">LINUX / BASH VERIFY:</span>
+                    <span class="hc-cli-cmd">sha256sum "${escapeHtml(safeName)}"</span>
+                </div>
+            `;
+            fileCliBox.classList.remove('is-hidden');
+        }
+
+        checkFileVerification();
+    }
+
+    function startFileHash(file: File): void {
+        stopHashing();
         currentFileDigests = null;
 
         fileDropzone?.classList.add('is-hidden');
@@ -269,86 +305,59 @@ export function initHashCalculator(stage: HTMLElement): void {
         if (fileCliBox) fileCliBox.classList.add('is-hidden');
         checkFileVerification();
 
-        const started = new Worker(new URL('./fileHashWorker.ts', import.meta.url), { type: 'module' });
-        hashWorker = started;
+        const started = FILE_WORKERS.map(
+            () => new Worker(new URL('./fileHashWorker.ts', import.meta.url), { type: 'module' })
+        );
+        hashWorkers = started;
 
-        const jobId = `job-${Date.now()}`;
-        const req: FileHashWorkerRequest = { jobId, file };
+        const bytesRead = started.map(() => 0);
+        const digests: Partial<DigestSet> = {};
+        let elapsedMs = 0;
+        let working = started.length;
 
-        // It crashed or could not be loaded, so no message will follow
-        started.addEventListener('error', () => {
-            if (hashWorker !== started) return;
-            started.terminate();
-            hashWorker = null;
+        const fail = (reason: string): void => {
+            stopHashing();
             fileCancelBtn?.classList.add('is-hidden');
-            if (fileProgLabel) fileProgLabel.textContent = 'Error: the hasher stopped. Open the file again to retry.';
+            if (fileProgLabel) fileProgLabel.textContent = `Error: ${reason}`;
+        };
+        started.forEach((worker, i) => {
+            // It crashed or could not be loaded, so no message will follow
+            worker.addEventListener('error', () => {
+                if (hashWorkers === started) fail('the hasher stopped. Open the file again to retry.');
+            });
+            worker.addEventListener('message', (ev: MessageEvent<FileHashWorkerMessage>) => {
+                // Cancelled, or another file was opened meanwhile
+                if (hashWorkers !== started) return;
+                const msg = ev.data;
+
+                if (msg.type === 'progress') {
+                    bytesRead[i] = msg.bytesRead;
+                    // As far as the slowest one has come
+                    const pct = Math.round((Math.min(...bytesRead) / file.size) * 100);
+                    if (fileProgLabel) fileProgLabel.textContent = `${pct}%`;
+                    if (fileProgBar) fileProgBar.style.width = `${pct}%`;
+                } else if (msg.type === 'done') {
+                    Object.assign(digests, msg.digests);
+                    elapsedMs = Math.max(elapsedMs, msg.elapsedMs);
+                    working--;
+                    if (working > 0) return;
+                    stopHashing();
+                    showFileDigests(file, digests as DigestSet, elapsedMs);
+                } else fail(msg.error);
+            });
+            const req: FileHashWorkerRequest = { file, algos: FILE_WORKERS[i] ?? [] };
+            worker.postMessage(req);
         });
-        started.addEventListener('message', (ev: MessageEvent<FileHashWorkerMessage>) => {
-            const msg = ev.data;
-            if (msg.jobId !== jobId) return;
-
-            if (msg.type === 'progress') {
-                const pct = Math.round((msg.bytesRead / msg.totalBytes) * 100);
-                if (fileProgLabel) fileProgLabel.textContent = `${pct}%`;
-                if (fileProgBar) fileProgBar.style.width = `${pct}%`;
-            } else if (msg.type === 'done') {
-                fileCancelBtn?.classList.add('is-hidden');
-                if (fileProgLabel) fileProgLabel.textContent = `Done in ${msg.elapsedMs} ms`;
-                if (fileProgBar) fileProgBar.style.width = '100%';
-
-                const digests: DigestSet = {
-                    sha256: new Uint8Array(msg.sha256),
-                    sha384: new Uint8Array(msg.sha384),
-                    sha512: new Uint8Array(msg.sha512),
-                    sha1: new Uint8Array(msg.sha1),
-                    md5: new Uint8Array(msg.md5),
-                    crc32: new Uint8Array(msg.crc32)
-                };
-                currentFileDigests = digests;
-
-                if (fileResults) {
-                    fileResults.innerHTML = ALGOS.map(algo =>
-                        digestRow(algo.label, bytesToHex(digests[algo.id], false))
-                    ).join('');
-                }
-
-                if (fileCliBox) {
-                    const safeName = file.name.replace(/"/g, '');
-                    fileCliBox.innerHTML = `
-                        <div class="hc-cli-item">
-                            <span class="hc-label">POWERSHELL VERIFY:</span>
-                            <span class="hc-cli-cmd">Get-FileHash "${escapeHtml(safeName)}" -Algorithm SHA256</span>
-                        </div>
-                        <div class="hc-cli-item">
-                            <span class="hc-label">LINUX / BASH VERIFY:</span>
-                            <span class="hc-cli-cmd">sha256sum "${escapeHtml(safeName)}"</span>
-                        </div>
-                    `;
-                    fileCliBox.classList.remove('is-hidden');
-                }
-
-                checkFileVerification();
-            } else {
-                fileCancelBtn?.classList.add('is-hidden');
-                if (fileProgLabel) fileProgLabel.textContent = `Error: ${msg.error}`;
-            }
-        });
-
-        started.postMessage(req);
     }
 
     fileCancelBtn?.addEventListener('click', () => {
-        if (hashWorker) {
-            hashWorker.terminate();
-            hashWorker = null;
-        }
+        stopHashing();
         fileCancelBtn.classList.add('is-hidden');
         if (fileProgLabel) fileProgLabel.textContent = 'Cancelled';
     });
 
     fileClearBtn?.addEventListener('click', () => {
-        hashWorker?.terminate();
-        hashWorker = null;
+        stopHashing();
         currentFileDigests = null;
         if (fileResults) fileResults.innerHTML = '';
         fileCliBox?.classList.add('is-hidden');

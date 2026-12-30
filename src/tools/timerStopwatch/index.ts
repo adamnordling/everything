@@ -1,6 +1,6 @@
 import { readRecord, writeJson } from '../../core/storage';
 import { localDateKey } from '../../core/dates';
-import { req } from '../../core/dom';
+import { req, setText } from '../../core/dom';
 import { createAlarm, SOUND_LABELS, type SoundId } from './sound';
 import './timerStopwatch.css';
 import template from './timerStopwatchView.html?raw';
@@ -304,8 +304,9 @@ export function initTimerStopwatch(stage: HTMLElement): void {
     };
 
     // --- rendering ---
-    const setText = (el: HTMLElement, text: string): void => {
-        if (el.textContent !== text) el.textContent = text;
+    /** Ten times a second while something runs, so only what changed is written. */
+    const setHidden = (el: HTMLElement, hidden: boolean): void => {
+        if (el.hidden !== hidden) el.hidden = hidden;
     };
 
     const renderLaps = (): void => {
@@ -367,7 +368,8 @@ export function initTimerStopwatch(stage: HTMLElement): void {
 
         setText(timeEl, text);
         setText(phaseEl, phaseText);
-        ringBar.setAttribute('class', `ts-ring-bar ${ringClass}`.trim());
+        const barClass = `ts-ring-bar ${ringClass}`.trim();
+        if (ringBar.getAttribute('class') !== barClass) ringBar.setAttribute('class', barClass);
         ringBar.style.strokeDashoffset = String(RING * (1 - Math.max(0, Math.min(1, progress))));
         setText(
             cycleEl,
@@ -388,10 +390,11 @@ export function initTimerStopwatch(stage: HTMLElement): void {
                     : 'Start'
         );
         startBtn.disabled = mode === 'timer' && run.timer.total <= 0;
-        lapBtn.hidden = mode !== 'stopwatch';
+        setHidden(lapBtn, mode !== 'stopwatch');
         lapBtn.disabled = run.sw.startAt === null;
-        skipBtn.hidden = mode !== 'pomodoro';
-        add1.hidden = add5.hidden = mode === 'stopwatch';
+        setHidden(skipBtn, mode !== 'pomodoro');
+        setHidden(add1, mode === 'stopwatch');
+        setHidden(add5, mode === 'stopwatch');
         muteBtn.classList.toggle('is-muted', prefs.muted);
         muteBtn.setAttribute('aria-pressed', String(prefs.muted));
         muteBtn.title = prefs.muted ? 'Unmute sound' : 'Mute sound';
@@ -400,15 +403,16 @@ export function initTimerStopwatch(stage: HTMLElement): void {
             const m = b.dataset['mode'];
             b.classList.toggle('active', m === mode);
             const dot = b.querySelector<HTMLElement>('.ts-dot');
-            if (dot)
-                dot.hidden = !(m === 'timer'
+            const isRunning =
+                m === 'timer'
                     ? run.timer.status === 'running'
                     : m === 'pomodoro'
                       ? run.pomo.status === 'running'
-                      : run.sw.startAt !== null);
+                      : run.sw.startAt !== null;
+            if (dot) setHidden(dot, !isRunning);
         });
         panes.forEach(p => {
-            p.hidden = p.dataset['pane'] !== mode;
+            setHidden(p, p.dataset['pane'] !== mode);
         });
         const lockTimer = run.timer.status === 'running' || run.timer.status === 'paused';
         [inH, inM, inS, labelIn].forEach(i => {

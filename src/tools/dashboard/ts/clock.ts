@@ -2,7 +2,7 @@
 // ACCURATE TIMEZONE CONVERTER & CHRONOMETRY STATION (STRICT TYPESCRIPT)
 // =============================================================================
 
-import { writeClipboard } from '../../../core/dom';
+import { setText, writeClipboard } from '../../../core/dom';
 import { readText } from '../../../core/storage';
 import { showCopyBadge } from './copyBadge';
 import { isDashboardVisible, onDashboardReturn } from './visible';
@@ -46,6 +46,15 @@ interface ClockFormatters {
     hourMinute: Intl.DateTimeFormat;
     /** Swedish dates are written YYYY-MM-DD, which is easy to take apart. */
     iso: Intl.DateTimeFormat;
+}
+
+/** The latest sun events as the weather block stored them, and how to write their times. */
+interface SunTimes {
+    sunrise: string | null;
+    sunriseNext: string | null;
+    sunset: string | null;
+    sunsetNext: string | null;
+    fmt: Intl.DateTimeFormat;
 }
 
 const DAY_MS = 86400000;
@@ -226,43 +235,45 @@ export function initClockAndConverter(): () => void {
         return isDst ? `Ends in ${daysUntil}d (${dateStr})` : `Starts in ${daysUntil}d (${dateStr})`;
     }
 
-    /** Sun events as stored by the weather block; read again only when it has new ones. */
-    let sunTimes: Record<'sunrise' | 'sunriseNext' | 'sunset' | 'sunsetNext' | 'zone', string | null> | null = null;
-    const loadSunTimes = (): NonNullable<typeof sunTimes> =>
-        (sunTimes ??= {
+    const readSunTimes = (): SunTimes => {
+        const zone = readText('everything:weather:timezone:v1');
+        return {
             sunrise: readText('everything:weather:sunrise:v1'),
             sunriseNext: readText('everything:weather:sunrise-next:v1'),
             sunset: readText('everything:weather:sunset:v1'),
             sunsetNext: readText('everything:weather:sunset-next:v1'),
-            zone: readText('everything:weather:timezone:v1')
-        });
+            // The time where the sun rises and sets, whatever zone the clock or the converter is set to
+            fmt: new Intl.DateTimeFormat('en-GB', {
+                hour: '2-digit',
+                minute: '2-digit',
+                ...(zone ? { timeZone: zone } : {})
+            })
+        };
+    };
+    /** Read again only when the weather block has new ones. */
+    let sunTimes: SunTimes | null = null;
 
     /** Shows the next occurrence of a sun event: today's if still ahead, otherwise tomorrow's. */
     function updateSunsetDisplay(): void {
         if (!sunsetVal || !sunriseVal) return;
         const now = new Date();
-        const times = loadSunTimes();
-        // The time where the sun rises and sets, whatever zone the clock or the converter is set to
-        const fmt = new Intl.DateTimeFormat('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
-            ...(times.zone ? { timeZone: times.zone } : {})
-        });
+        sunTimes ??= readSunTimes();
+        const { fmt, ...times } = sunTimes;
         const render = (target: HTMLElement, label: string, today: string | null, next: string | null): void => {
             if (!today) {
-                target.textContent = 'Awaiting solar data...';
+                setText(target, 'Awaiting solar data...');
                 return;
             }
             const todayDate = new Date(today);
             const upcoming = todayDate > now ? todayDate : next ? new Date(next) : null;
             if (!upcoming || upcoming < now) {
-                target.textContent = `${label} was at ${fmt.format(todayDate)}`;
+                setText(target, `${label} was at ${fmt.format(todayDate)}`);
                 return;
             }
             const diffMs = upcoming.getTime() - now.getTime();
             const h = Math.floor(diffMs / 3600000);
             const m = Math.floor((diffMs % 3600000) / 60000);
-            target.textContent = `${fmt.format(upcoming)} · in ${h}h ${m}m`;
+            setText(target, `${fmt.format(upcoming)} · in ${h}h ${m}m`);
         };
         render(sunriseVal, 'Sunrise', times.sunrise, times.sunriseNext);
         render(sunsetVal, 'Sunset', times.sunset, times.sunsetNext);
@@ -345,7 +356,7 @@ export function initClockAndConverter(): () => void {
         const weekNum = getISOWeek(today);
 
         if (dateSubEl) {
-            dateSubEl.textContent = `${fDay}, ${fDate} · Week ${weekNum}`;
+            setText(dateSubEl, `${fDay}, ${fDate} · Week ${weekNum}`);
         }
 
         if (epochVal) {
@@ -366,14 +377,20 @@ export function initClockAndConverter(): () => void {
         const qtr = Math.floor(today.getUTCMonth() / 3) + 1;
         const pct = ((dayOfYear / totalDays) * 100).toFixed(1);
 
-        if (yearStatsText) yearStatsText.textContent = `DAY ${dayOfYear}/${totalDays} · Q${qtr} · ${pct}%`;
+        if (yearStatsText) setText(yearStatsText, `DAY ${dayOfYear}/${totalDays} · Q${qtr} · ${pct}%`);
         if (yearFillBar) yearFillBar.style.width = `${pct}%`;
     }
 
     tick();
-    setInterval(() => {
-        if (isDashboardVisible()) tick();
-    }, 1000);
+    /** Aimed at the start of each second, so that the clock never shows an old one for longer than a moment. */
+    const tickNextSecond = (): void => {
+        const untilNext = 1000 - (Date.now() % 1000);
+        setTimeout(() => {
+            if (isDashboardVisible()) tick();
+            tickNextSecond();
+        }, untilNext);
+    };
+    tickNextSecond();
     onDashboardReturn(tick);
 
     function initUnitConverter(): void {

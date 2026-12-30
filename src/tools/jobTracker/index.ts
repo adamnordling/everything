@@ -26,6 +26,8 @@ import { STATUSES, type Job, type Status, type Step, today } from './types';
 import template from './jobTrackerView.html?raw';
 
 const STORAGE_KEY = 'everything:job-tracker:v1';
+/** The open tab and filter, apart from the jobs, which can be megabytes of ad text. */
+const VIEW_KEY = 'everything:job-tracker:view:v1';
 const MAX_JOBS = 300;
 
 type Tab = 'find' | 'mine' | 'skills' | 'companies' | 'cv';
@@ -133,14 +135,16 @@ export function initJobTracker(view: HTMLElement): void {
     const profile = readProfile(stored);
     const open = new Set<string>();
     let groups: string[][] = [];
-    const savedTab = stored['tab'];
+    // Older saves kept these with the jobs
+    const lastView = { ...stored, ...readRecord(VIEW_KEY) };
+    const savedTab = lastView['tab'];
     let tab: Tab =
         savedTab === 'cv' || ((savedTab === 'mine' || savedTab === 'skills' || savedTab === 'companies') && jobs.length)
             ? savedTab
             : 'find';
     let cvPane: ReturnType<typeof mountCv> | null = null;
     const sk: SkillView = { scope: 'active', group: 'all', q: '', missing: false };
-    let filter = text(stored['filter']) || 'all';
+    let filter = text(lastView['filter']) || 'all';
     let companyQuery = '';
     /** Cards you have open, so a redraw leaves them as they were. */
     const openCompanies = new Set<string>();
@@ -164,7 +168,7 @@ export function initJobTracker(view: HTMLElement): void {
     const moreBtn = req<HTMLButtonElement>('#jt-more-feed', view);
 
     const save = (): void => {
-        const state = { jobs, known, ...profile, tab, filter };
+        const state = { jobs, known, ...profile };
         if (writeJson(STORAGE_KEY, state)) return;
         // Storage is full: the original ad texts are the bulky part, and the sections already hold what they said
         if (writeJson(STORAGE_KEY, { ...state, jobs: jobs.map(j => ({ ...j, text: '' })) })) {
@@ -285,6 +289,12 @@ export function initJobTracker(view: HTMLElement): void {
         save();
     };
 
+    /** After a change of tab or filter alone. */
+    const refreshView = (): void => {
+        draw();
+        writeJson(VIEW_KEY, { tab, filter });
+    };
+
     // ---- finding jobs -------------------------------------------------------------------------
 
     const searchable = (): boolean => profile.roles.length > 0 || profile.cities.length > 0;
@@ -325,7 +335,7 @@ export function initJobTracker(view: HTMLElement): void {
         }
         feedLoading = searchable();
         say('');
-        refresh();
+        draw();
         if (!feedLoading) return;
         const asked = queries();
         const search = JSON.stringify(asked);
@@ -358,7 +368,7 @@ export function initJobTracker(view: HTMLElement): void {
             say(e instanceof Error ? e.message : 'Could not load jobs. Check your connection.', true);
         }
         feedLoading = false;
-        refresh();
+        draw();
     }
 
     /** Titles and places change in quick succession as bubbles are pressed, so search once they settle. */
@@ -376,7 +386,7 @@ export function initJobTracker(view: HTMLElement): void {
 
     function setTab(next: Tab): void {
         tab = next;
-        refresh();
+        refreshView();
         if (next === 'find' && !feed.length && !feedLoading && searchable()) void loadFeed(true);
     }
 
@@ -396,7 +406,8 @@ export function initJobTracker(view: HTMLElement): void {
         open.add(job.id);
         filter = 'all';
         tab = 'mine';
-        refresh();
+        save();
+        refreshView();
         view.querySelector(`tr[data-job="${job.id}"]`)?.scrollIntoView({ block: 'nearest' });
         return true;
     }
@@ -577,14 +588,14 @@ export function initJobTracker(view: HTMLElement): void {
             open.add(goto);
             filter = 'all';
             tab = 'mine';
-            refresh();
+            refreshView();
             view.querySelector(`tr[data-job="${goto}"]`)?.scrollIntoView({ block: 'nearest' });
             return;
         }
         const filterId = t.closest<HTMLElement>('[data-filter]')?.dataset['filter'];
         if (filterId) {
             filter = filterId;
-            refresh();
+            refreshView();
             return;
         }
         const skill = t.closest<HTMLElement>('[data-skill]')?.dataset['skill'];
@@ -622,7 +633,7 @@ export function initJobTracker(view: HTMLElement): void {
         const row = t.closest<HTMLElement>('tr[data-job]')?.dataset['job'];
         if (row) {
             if (!open.delete(row)) open.add(row);
-            refresh();
+            draw();
         }
     });
 

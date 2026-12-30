@@ -1,5 +1,5 @@
 import type { WorkerEncodeRequest, WorkerEncodeResponse } from './engines/imageWorker';
-import { optimizeSvgText, traceImageDataToSvg } from './engines/vectorEngine';
+import { optimizeSvgText } from './engines/vectorEngine';
 import { sanitizeFilename, unsupportedMessage, validateFileBasic, validateMagicBytes } from './security';
 import type { BatchItem, MediaConversionSettings, OutputFormat, SourceKind } from './types';
 import { sanitizeSvg, validatePixelBounds } from '../../core/imageFile';
@@ -18,35 +18,64 @@ function detectSourceKind(file: File): SourceKind {
     return 'raster';
 }
 
-let worker: Worker | null = null;
-let nextJobSeq = 1;
-const pendingJobs = new Map<string, { resolve: (res: WorkerEncodeResponse) => void; reject: (err: Error) => void }>();
+/** One core is left for the page, and more than a few pictures at once would take too much memory. */
+const MAX_WORKERS = Math.max(1, Math.min(3, navigator.hardwareConcurrency - 1));
+/** The other encoders can use every core for one picture, so several at once would only get in each other's way. */
+const ONE_CORE_FORMATS = new Set<OutputFormat>(['jpeg', 'webp', 'svg']);
 
-function startWorker(): Worker {
-    const started = new Worker(new URL('./engines/imageWorker.ts', import.meta.url), { type: 'module' });
-    started.addEventListener('message', (event: MessageEvent<WorkerEncodeResponse>) => {
+/** How many pictures are worth converting to this format at the same time. */
+export const parallelLimit = (format: OutputFormat): number => (ONE_CORE_FORMATS.has(format) ? MAX_WORKERS : 1);
+
+interface ImageWorker {
+    worker: Worker;
+    jobs: Map<string, { resolve: (res: WorkerEncodeResponse) => void; reject: (err: Error) => void }>;
+}
+
+const workers: ImageWorker[] = [];
+let nextJobSeq = 1;
+
+function startWorker(): ImageWorker {
+    const worker = new Worker(new URL('./engines/imageWorker.ts', import.meta.url), { type: 'module' });
+    const started: ImageWorker = { worker, jobs: new Map() };
+    worker.addEventListener('message', (event: MessageEvent<WorkerEncodeResponse>) => {
         const res = event.data;
-        const job = pendingJobs.get(res.jobId);
+        const job = started.jobs.get(res.jobId);
         if (!job) return;
-        pendingJobs.delete(res.jobId);
+        started.jobs.delete(res.jobId);
         if (res.ok) job.resolve(res);
         else job.reject(new Error(res.error ?? 'Worker failed'));
     });
     // It crashed or could not be loaded: no job will be answered, and the next one needs a new worker
-    started.addEventListener('error', () => {
-        started.terminate();
-        worker = null;
-        for (const job of pendingJobs.values()) {
+    worker.addEventListener('error', () => {
+        worker.terminate();
+        const at = workers.indexOf(started);
+        if (at >= 0) workers.splice(at, 1);
+        for (const job of started.jobs.values()) {
             job.reject(new Error('The image converter stopped. Check your connection and try again.'));
         }
-        pendingJobs.clear();
+        started.jobs.clear();
     });
+    workers.push(started);
     return started;
+}
+
+/** The least busy of the first `limit` workers, or a new one while they are all busy and there is room. */
+function pickWorker(limit: number): ImageWorker {
+    const [best] = workers.slice(0, limit).sort((a, b) => a.jobs.size - b.jobs.size);
+    return best && (!best.jobs.size || workers.length >= limit) ? best : startWorker();
 }
 
 /** Starts the worker ahead of the first job. Not done on import, as hovering the menu imports this too. */
 export function warmUpWorker(): void {
-    worker ??= startWorker();
+    if (!workers.length) startWorker();
+}
+
+/** Gives back the memory of the extra workers after a batch; the first one stays for the preview. */
+export function stopExtraWorkers(): void {
+    for (const extra of workers.splice(1)) {
+        if (extra.jobs.size) workers.push(extra);
+        else extra.worker.terminate();
+    }
 }
 
 export function runWorkerJob(
@@ -55,8 +84,8 @@ export function runWorkerJob(
 ): Promise<WorkerEncodeResponse> {
     const jobId = `ip-${nextJobSeq++}`;
     return new Promise((resolve, reject) => {
-        pendingJobs.set(jobId, { resolve, reject });
-        worker ??= startWorker();
+        const { worker, jobs } = pickWorker(req.settings ? parallelLimit(req.settings.format) : 1);
+        jobs.set(jobId, { resolve, reject });
         worker.postMessage({ ...req, jobId }, transfer);
     });
 }
@@ -249,6 +278,31 @@ export async function inspectIncomingFile(file: File): Promise<BatchItem> {
     };
 }
 
+const THUMB_PX = 128;
+
+/** A small copy for the file strip, where redrawing forty full-size photos is slow. */
+export async function makeThumb(item: BatchItem): Promise<string> {
+    try {
+        const img = new Image();
+        img.src = item.previewUrl;
+        await img.decode();
+        const scale = Math.min(1, THUMB_PX / Math.min(item.width, item.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(item.width * scale));
+        canvas.height = Math.max(1, Math.round(item.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return item.previewUrl;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise<Blob | null>(resolve => {
+            canvas.toBlob(resolve);
+        });
+        return blob ? URL.createObjectURL(blob) : item.previewUrl;
+    } catch {
+        // Some browsers cannot redraw some SVGs, and then the original does
+        return item.previewUrl;
+    }
+}
+
 /** The worker reads the pixels itself, so a large photo does not freeze the page. */
 async function encodeBitmapInWorker(file: File, settings: MediaConversionSettings): Promise<WorkerEncodeResponse> {
     const bitmap = await createImageBitmap(file);
@@ -297,15 +351,6 @@ export async function convertItem(
         return {
             blob: new Blob([optimized], { type: 'image/svg+xml;charset=utf-8' }),
             filename: replaceExt(item.name, 'min.svg')
-        };
-    }
-
-    if (settings.format === 'svg') {
-        const imgData = await decodeSourceToImageData(item);
-        const svgOut = await traceImageDataToSvg(imgData, settings);
-        return {
-            blob: new Blob([svgOut], { type: 'image/svg+xml;charset=utf-8' }),
-            filename: replaceExt(item.name, 'svg')
         };
     }
 

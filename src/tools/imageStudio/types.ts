@@ -64,6 +64,8 @@ export interface BatchItem {
     width: number;
     height: number;
     previewUrl: string;
+    /** A small copy for the file strip, made once there are several files. */
+    thumbUrl?: string;
     customSettings: MediaConversionSettings | null; // null = inherit global settings
     status: 'idle' | 'processing' | 'done' | 'error';
     errorMsg?: string;
