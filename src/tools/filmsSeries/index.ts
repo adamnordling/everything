@@ -233,8 +233,6 @@ function card(title: Title, index: number, type: Type): HTMLElement {
     const button = el('button', 'fs-open');
     button.type = 'button';
     button.draggable = false;
-    // The name is cut to one line under the poster
-    button.title = title.name;
 
     const poster = el('span', 'fs-poster');
     const image = el('img');
@@ -507,12 +505,31 @@ export function initFilmsSeries(stage: HTMLElement): void {
         const before = card?.getBoundingClientRect().top;
         change();
         if (before === undefined || !card || !split.querySelector('.is-grid')) return;
-        window.scrollBy({ top: card.getBoundingClientRect().top - before, behavior: 'instant' });
+        const shift = card.getBoundingClientRect().top - before;
+        // Even a scroll by nothing would stop the smooth one of `lift`
+        if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
+    }
+
+    /** How far the page was scrolled to keep the tapped poster above the panel; shutting it scrolls back. */
+    let lifted = 0;
+
+    /** On a phone the panel covers the lower part of the screen: brings a poster behind it into view, no further. */
+    function lift(card: Element): void {
+        if (getComputedStyle(panel).position !== 'fixed') return;
+        const { top, bottom } = card.getBoundingClientRect();
+        const covered = bottom + 8 - (window.innerHeight - panel.offsetHeight);
+        const room = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+        const by = Math.min(covered, top - 8, room);
+        if (by <= 0) return;
+        lifted += by;
+        window.scrollBy({ top: by, behavior: scrollBehavior() });
     }
 
     function closeDetail(): void {
         if (!picked) return;
         const { block } = picked;
+        if (lifted) window.scrollBy({ top: -lifted, behavior: scrollBehavior() });
+        lifted = 0;
         picked = undefined;
         split.classList.remove('is-open');
         panel.inert = true;
@@ -603,7 +620,11 @@ export function initFilmsSeries(stage: HTMLElement): void {
     }
 
     function showTitle(title: Title, block: HTMLElement): void {
+        // From one title to the next the page stays where it is
+        const already = lifted;
+        lifted = 0;
         closeDetail();
+        lifted = already;
         picked = { title, block };
         const type = typeOf(block);
 
@@ -698,6 +719,7 @@ export function initFilmsSeries(stage: HTMLElement): void {
 
         const chosen = block.querySelector<HTMLElement>(`[data-id="${title.id}"]`);
         chosen?.classList.add('is-picked');
+        if (chosen) lift(chosen);
         // Once the row has narrowed, it moves only if the panel took the card's place, and no further than it must
         window.setTimeout(() => {
             const list = req('.fs-strip', block);

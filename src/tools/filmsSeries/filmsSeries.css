@@ -39,6 +39,11 @@
         }
     }
 
+    /* Which made the hint look oversized */
+    .fs-filters .fs-search::placeholder {
+        font-size: 0.82rem;
+    }
+
     .fs-filters .select-studio:disabled {
         opacity: 0.42;
         cursor: not-allowed;
@@ -508,15 +513,71 @@
             gap: 8px;
         }
 
-        /* Two to a row so the chosen values can be read; an odd one out takes the whole row */
+        /* The credits are a click away on the privacy page; here the posters need the room */
+        .films-series .tool-sub {
+            display: none;
+        }
+
+        /* On one row, the widest for the longest choices; the search grows while it is used */
         .fs-filters {
             display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
+            gap: 6px;
         }
 
         .fs-filters label {
-            flex: 1 1 calc(50% - 4px);
+            flex: 1 1 0;
+            transition: flex-grow 0.2s ease;
+        }
+
+        .fs-filters label[data-for] {
+            flex-grow: 1.3;
+        }
+
+        .fs-filters label:has(.fs-search:focus) {
+            flex-grow: 3;
+        }
+
+        .fs-filters .fs-search {
+            padding: 0 8px;
+        }
+
+        .fs-filters .select-studio {
+            padding: 6px 8px;
+            font-size: 0.76rem;
+            text-overflow: ellipsis;
+        }
+
+        /* Exactly what the top bar (56px) and the padding of the page leave of the screen */
+        .films-series:not(:has(.is-grid)) {
+            height: calc(100dvh - 88px - env(safe-area-inset-bottom));
+            min-height: 480px;
+        }
+
+        .films-series:not(:has(.is-grid)) .fs-split {
+            flex: 1;
+            min-height: 0;
+        }
+
+        .films-series:not(:has(.is-grid)) section {
+            container-type: size;
+            flex: 1;
+        }
+
+        /* As large as the row's share of the screen allows: 78px of it goes to the heading, name and year */
+        .films-series:not(:has(.is-grid)) .fs-card {
+            flex-basis: clamp(64px, calc((100cqh - 78px) / 1.5), 170px);
+        }
+
+        /* The room kept for the back-to-top button would make the page scroll */
+        .view-panel:has(.films-series):not(:has(.is-grid)) {
+            padding-bottom: env(safe-area-inset-bottom);
+            transition: padding-bottom 0.25s ease;
+        }
+
+        /* Room below for the page to move up while the panel is open; at once, as the script measures it */
+        .view-panel:has(.films-series .fs-split.is-open) {
+            padding-bottom: 62dvh;
+            transition: none;
         }
 
         .fs-head {
@@ -528,7 +589,7 @@
             padding-bottom: 2px;
         }
 
-        /* Two rows of posters share what the rest of the page (about 490px) leaves of the screen */
+        /* Beside a full grid the page scrolls, and a row only has to stay small */
         .fs-card {
             flex-basis: clamp(64px, calc((100dvh - 490px) / 3), 120px);
         }
@@ -545,20 +606,29 @@
             grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
         }
 
-        .fs-deeper {
+        .fs-strip:not(.is-grid) .fs-deeper {
             flex-basis: 72px;
+            align-self: stretch;
+            aspect-ratio: auto;
         }
 
-        /* No room beside the posters on a phone: the panel comes up from the bottom instead */
+        .fs-backdrop {
+            aspect-ratio: 21 / 9;
+        }
+
+        /* No room beside the posters on a phone: the panel comes up from the bottom instead. The script keeps the
+           tapped poster in view above it */
         .fs-detail {
             position: fixed;
             right: 0;
             bottom: 0;
             left: 0;
             z-index: 200;
-            height: 82dvh;
+            height: 62dvh;
+            overflow: hidden;
             background: var(--bg-pop);
             border-top: 1px solid var(--border-bold);
+            border-radius: 14px 14px 0 0;
             translate: 0 100%;
             transition:
                 translate 0.25s ease,
@@ -575,8 +645,9 @@
             position: absolute;
             top: 0;
             max-height: none;
-            padding: 12px 16px 24px;
+            padding: 12px 16px calc(24px + env(safe-area-inset-bottom));
             border-left: 0;
+            overscroll-behavior: contain;
         }
     }
 }
