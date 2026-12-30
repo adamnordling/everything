@@ -21,7 +21,7 @@ function draw(box: HTMLElement): void {
         })
         .slice(0, SHOWN);
     box.hidden = !rows.length;
-    box.replaceChildren(el('span', undefined, 'Series you follow'), ...rows);
+    box.replaceChildren(el('span', undefined, 'Series you are watching'), ...rows);
 }
 
 /** Shows what is saved at once, and again when the catalogue has news. */

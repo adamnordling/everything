@@ -3,18 +3,18 @@
         <div>
             <h1>Films &amp; Series</h1>
             <p class="tool-sub">
-                Tap a poster to mark it seen. IMDb ratings from
-                <a href="https://www.stremio.com" target="_blank" rel="noopener">Stremio's</a> catalogue Cinemeta and
-                <a href="https://api.agregarr.org" target="_blank" rel="noopener">Agregarr</a>.
+                Tap a poster for more. IMDb ratings from
+                <a href="https://www.stremio.com" target="_blank" rel="noopener">Stremio</a> and
+                <a href="https://api.agregarr.org" target="_blank" rel="noopener">Agregarr</a>, Rotten Tomatoes from
+                <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, where to watch from
+                <a href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>.
             </p>
         </div>
         <div class="tool-tabs" id="fs-tabs" role="tablist">
             <button type="button" role="tab" class="active" aria-selected="true" data-section="new">New</button>
             <button type="button" role="tab" aria-selected="false" data-section="popular">Popular</button>
             <button type="button" role="tab" aria-selected="false" data-section="top">Top rated</button>
-            <button type="button" role="tab" aria-selected="false" data-section="you">For you</button>
-            <button type="button" role="tab" aria-selected="false" data-section="following">Following</button>
-            <button type="button" role="tab" aria-selected="false" data-section="seen">Seen</button>
+            <button type="button" role="tab" aria-selected="false" data-section="following">Watching</button>
         </div>
     </div>
 
@@ -52,7 +52,7 @@
                 <option>Thriller</option>
             </select>
         </label>
-        <label data-for="new popular you">
+        <label data-for="new popular">
             <select class="select-studio" id="fs-rating" aria-label="IMDb rating">
                 <option value="0">Any IMDb rating</option>
                 <option value="6">IMDb 6 and up</option>
@@ -73,15 +73,8 @@
                 <option value="1980">1980 to now</option>
             </select>
         </label>
-        <label data-for="new popular top">
-            <select class="select-studio" id="fs-seen" aria-label="Seen titles">
-                <option value="">Show seen</option>
-                <option value="hide">Hide seen</option>
-            </select>
-        </label>
     </div>
 
-    <p class="fs-note" data-pane="you" hidden>Picked from genres, directors and actors you have rated highly.</p>
     <p class="fs-note" data-pane="following" hidden>
         What airs next comes first. The next episodes are also listed under the calendar on the dashboard.
     </p>

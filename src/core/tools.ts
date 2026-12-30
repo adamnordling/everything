@@ -152,10 +152,10 @@ export const TOOLS = [
         name: 'Films & Series',
         group: 'Everyday tools',
         keywords:
-            'films movies series tv shows new releases imdb rating top list filmer serier nya anime search follow episodes',
+            'films movies series tv shows new releases imdb rotten tomatoes rating top list filmer serier nya anime search follow watching episodes where to watch streaming justwatch',
         summary:
-            'Search films, series and anime, or browse what is new, popular and top rated, with IMDb ratings, trailers and season dates. Rate what you have seen to get picks that match your taste, and follow a series to see its next episode on the dashboard.',
-        feature: 'film, series and anime search with IMDb ratings, tips and next episodes of followed series',
+            'Search films, series and anime, or browse what is new, popular and top rated, with IMDb and Rotten Tomatoes ratings, trailers, where to watch and a date for every episode. Mark a series as watching to see its next episode on the dashboard.',
+        feature: 'film, series and anime search with ratings, where to watch and next episodes of series you watch',
         icon: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M7 12h10"></path>'
     },
     {

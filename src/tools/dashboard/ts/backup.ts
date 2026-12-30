@@ -93,7 +93,7 @@ const GROUPS: BackupGroup[] = [
     },
     {
         label: toolName('films-series'),
-        desc: 'Seen titles with your ratings, and followed series',
+        desc: 'Series you are watching, and ratings from before',
         keys: ['everything:films-series:seen:v1', 'everything:films-series:following:v1']
     },
     {

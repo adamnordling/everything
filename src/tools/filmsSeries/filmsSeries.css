@@ -89,12 +89,6 @@
         overflow: visible;
     }
 
-    /* Room after the last posters, so that a tapped one can reach the start of the row too */
-    .fs-split.is-open .fs-strip:not(.is-grid):has(.is-picked)::after {
-        content: '';
-        flex: 0 0 calc(100% - 150px);
-    }
-
     .fs-deeper {
         display: flex;
         flex: 0 0 96px;
@@ -138,20 +132,69 @@
     }
 
     .fs-card {
-        display: flex;
+        position: relative;
         /* Sized by the screen's height, so that both rows fit: the rest of the page takes about 450px */
         flex: 0 0 clamp(96px, calc((100dvh - 450px) / 3), 150px);
+        min-width: 0;
+    }
+
+    .fs-open {
+        display: flex;
         flex-direction: column;
         gap: 4px;
-        min-width: 0;
+        width: 100%;
+        padding: 0;
         /* Clear of the fade at the start of the row */
         scroll-margin-inline-start: 32px;
+        background: none;
+        border: 0;
         color: var(--text-primary);
-        text-decoration: none;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    /* On the poster, so dark in both themes */
+    .fs-watch {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        background: rgba(0, 0, 0, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 50%;
+        color: #ffffff;
+        cursor: pointer;
+    }
+
+    .fs-watch svg {
+        display: block;
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .fs-watch:hover {
+        border-color: #ffffff;
+    }
+
+    .fs-watch[aria-pressed='true'] {
+        background: #22c55e;
+        border-color: #22c55e;
+        color: #000000;
     }
 
     .fs-poster {
         position: relative;
+        container-type: inline-size;
         display: block;
         aspect-ratio: 2 / 3;
         overflow: hidden;
@@ -165,72 +208,6 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-    }
-
-    button.fs-card {
-        padding: 0;
-        background: none;
-        border: 0;
-        font: inherit;
-        text-align: left;
-        cursor: pointer;
-    }
-
-    .fs-card.is-seen :is(img, .fs-name, small) {
-        opacity: 0.5;
-    }
-
-    .fs-check {
-        position: absolute;
-        top: 6px;
-        right: 6px;
-        display: grid;
-        place-items: center;
-        width: 24px;
-        height: 24px;
-        background: #22c55e;
-        border-radius: 50%;
-        color: #000000;
-        font-size: 0.85rem;
-        font-weight: 800;
-    }
-
-    /* One colour per rating, from red for 1 to green for 5 */
-    [data-score='1'] {
-        --score: #ef4444;
-    }
-
-    [data-score='2'] {
-        --score: #f97316;
-    }
-
-    [data-score='3'] {
-        --score: #eab308;
-    }
-
-    [data-score='4'] {
-        --score: #84cc16;
-    }
-
-    [data-score='5'] {
-        --score: #22c55e;
-    }
-
-    .fs-dots {
-        display: flex;
-        gap: 4px;
-    }
-
-    .fs-dots i {
-        width: 8px;
-        height: 8px;
-        border: 1px solid var(--border-bold);
-        border-radius: 50%;
-    }
-
-    .fs-dots i.is-filled {
-        background: var(--score);
-        border-color: var(--score);
     }
 
     .fs-split {
@@ -314,28 +291,123 @@
         border-radius: 8px;
     }
 
-    .fs-follow {
+    .fs-scores,
+    .fs-actions,
+    .fs-offers {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 6px 10px;
+        gap: 6px 8px;
     }
 
-    .fs-more-facts {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
+    .fs-scores {
+        column-gap: 16px;
     }
 
-    .fs-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px 16px;
-    }
-
-    .fs-links a {
+    .fs-scores a {
         color: var(--text-primary);
         font-weight: 600;
+        text-decoration: none;
+    }
+
+    .fs-scores a:hover {
+        text-decoration: underline;
+    }
+
+    .fs-tomato {
+        margin-right: 3px;
+        font-style: normal;
+    }
+
+    /* IMDb's own colours, the same in both themes */
+    .fs-imdb {
+        margin-right: 4px;
+        padding: 0 3px;
+        background: #f5c518;
+        border-radius: 3px;
+        color: #000000;
+        font-size: 0.85em;
+        font-style: normal;
+        font-weight: 800;
+    }
+
+    .fs-tomato.is-rotten {
+        filter: hue-rotate(90deg);
+    }
+
+    .fs-next:empty {
+        display: none;
+    }
+
+    .fs-next {
+        font-weight: 600;
+    }
+
+    .fs-where,
+    .fs-seasons {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .fs-where {
+        align-items: flex-start;
+    }
+
+    .fs-offers > span {
+        color: var(--text-muted);
+    }
+
+    .fs-offers img {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+    }
+
+    .fs-season {
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .fs-season summary {
+        display: flex;
+        align-items: baseline;
+        cursor: pointer;
+    }
+
+    .fs-season summary small {
+        display: block;
+        color: var(--text-muted);
+        font-size: max(0.74rem, var(--fs-min, 0px));
+    }
+
+    .fs-season ol {
+        margin: 6px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .fs-season li {
+        display: grid;
+        grid-template-columns: 2.2em minmax(0, 1fr) max-content;
+        gap: 8px;
+        padding: 4px 6px;
+        border-radius: 6px;
+    }
+
+    .fs-season li > :first-child,
+    .fs-season li > :last-child,
+    .fs-season li.is-out {
+        color: var(--text-muted);
+    }
+
+    .fs-season li.is-next {
+        background: var(--bg-hover);
+        font-weight: 600;
+    }
+
+    .fs-season li.is-next > * {
+        color: var(--text-primary);
     }
 
     .fs-detail dl {
@@ -383,55 +455,6 @@
         border: 2px solid var(--text-primary);
     }
 
-    .fs-scores {
-        display: flex;
-        gap: 8px;
-    }
-
-    .fs-scores button {
-        flex: none;
-        width: 34px;
-        height: 34px;
-        background: none;
-        border: 2px solid var(--border-bold);
-        border-radius: 50%;
-        color: var(--text-primary);
-        font: 700 0.9rem var(--font-sans);
-        cursor: pointer;
-    }
-
-    .fs-scores button:hover {
-        border-color: var(--text-primary);
-    }
-
-    .fs-scores button.is-filled {
-        background: var(--score);
-        border-color: var(--score);
-        color: #000000;
-    }
-
-    .fs-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-    }
-
-    .fs-actions a {
-        color: var(--text-primary);
-        font-weight: 600;
-    }
-
-    .fs-unseen {
-        padding: 4px 0;
-        background: none;
-        border: 0;
-        color: var(--text-secondary);
-        font: 600 0.8rem var(--font-sans);
-        cursor: pointer;
-    }
-
     .fs-card:hover .fs-poster {
         border-color: var(--text-primary);
     }
@@ -441,17 +464,26 @@
         position: absolute;
         bottom: 0;
         left: 0;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        max-width: 100%;
         padding: 4px 8px;
         background: rgba(0, 0, 0, 0.82);
         border-radius: 0 8px 0 0;
         color: #ffffff;
         font-size: max(0.7rem, var(--fs-min, 0px));
         font-weight: 700;
+        white-space: nowrap;
     }
 
-    .fs-rating b {
-        color: #f5c518;
-        font-size: 0.85rem;
+    /* No room for the two side by side */
+    @container (max-width: 130px) {
+        .fs-rating {
+            flex-direction: column;
+            gap: 0;
+            padding-inline: 5px;
+        }
     }
 
     .fs-name {
@@ -499,6 +531,9 @@
         /* Two rows of posters share what the rest of the page (about 490px) leaves of the screen */
         .fs-card {
             flex-basis: clamp(64px, calc((100dvh - 490px) / 3), 120px);
+        }
+
+        .fs-open {
             gap: 2px;
         }
 

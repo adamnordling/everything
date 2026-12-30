@@ -13,6 +13,19 @@ export interface Episode {
     at: number;
 }
 
+export interface Season {
+    season: number;
+    /** One line on when it came out, or is due. */
+    about: string;
+    episodes: Array<{
+        /** NaN when the catalogue does not number it. */
+        episode: number;
+        name: string;
+        /** Null without a date. */
+        at: number | null;
+    }>;
+}
+
 export interface Details {
     /** The title as a list would have it, as a search only tells the name and the year. */
     title: Title | null;
@@ -22,14 +35,14 @@ export interface Details {
     upcoming: Episode[];
     /** Label and text, only for what is known. */
     facts: Array<[string, string]>;
-    /** When each season of a series came out, or is due. */
-    seasons: Array<[string, string]>;
+    /** The seasons of a series, first to last. */
+    seasons: Season[];
     /** YouTube ids. */
     trailers: string[];
 }
 
 const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const known = new Map<string, { at: number; details: Details }>();
+const known = new Map<string, { at: number; details: Promise<Details> }>();
 
 /** One line on a season, from when its episodes air; NaN is an episode without a date. */
 function describe(aired: readonly number[], now: number): string {
@@ -65,21 +78,18 @@ export function readDetails(data: unknown, now: number): Details {
     const episodes = videos.filter(v => Number(v?.['season']) > 0);
     const airedAt = (v: Record<string, unknown> | null): number =>
         Date.parse(String(v?.['firstAired'] ?? v?.['released']));
-    const bySeason = new Map<number, number[]>();
+    const numberOf = (v: Record<string, unknown> | null): number => Number(v?.['episode'] ?? v?.['number']);
+    const bySeason = new Map<number, Season['episodes']>();
     for (const v of episodes) {
         const season = Number(v?.['season']);
-        bySeason.set(season, [...(bySeason.get(season) ?? []), airedAt(v)]);
+        const at = airedAt(v);
+        const name = typeof v?.['name'] === 'string' ? v['name'] : '';
+        const list = bySeason.get(season) ?? [];
+        list.push({ episode: numberOf(v), name, at: Number.isNaN(at) ? null : at });
+        bySeason.set(season, list);
     }
-    const next = episodes
-        .map(airedAt)
-        .filter(at => at > now)
-        .sort((a, b) => a - b)[0];
     const upcoming = episodes
-        .map(v => ({
-            season: Number(v?.['season']),
-            episode: Number(v?.['episode'] ?? v?.['number']),
-            at: airedAt(v)
-        }))
+        .map(v => ({ season: Number(v?.['season']), episode: numberOf(v), at: airedAt(v) }))
         .filter(e => e.episode > 0 && e.at > now - 4 * DAY_MS)
         .sort((a, b) => a.at - b.at)
         .slice(0, 40);
@@ -90,7 +100,6 @@ export function readDetails(data: unknown, now: number): Details {
         ['Cast', strings(meta['cast']).join(', ')],
         ['Country', text('country')],
         ['Released', Number.isNaN(released) ? '' : date.format(released)],
-        ['Next episode', next === undefined ? '' : date.format(next)],
         ['Status', text('status')],
         ['Awards', text('awards')]
     ];
@@ -102,7 +111,14 @@ export function readDetails(data: unknown, now: number): Details {
         facts: facts.filter(([, value]) => value),
         seasons: [...bySeason]
             .sort(([a], [b]) => a - b)
-            .map(([season, aired]) => [`Season ${season}`, describe(aired, now)]),
+            .map(([season, list]) => ({
+                season,
+                about: describe(
+                    list.map(e => e.at ?? NaN),
+                    now
+                ),
+                episodes: list.sort((a, b) => a.episode - b.episode)
+            })),
         trailers: trailers
             .map(t => t?.source)
             .filter((id): id is string => typeof id === 'string' && /^[\w-]{11}$/.test(id))
@@ -110,18 +126,24 @@ export function readDetails(data: unknown, now: number): Details {
     };
 }
 
-/** A title with what its details add. The rating from a list stays, as it can be the newer one. */
+/** A title with what its details add. The ratings from a list stay, as they can be the newer ones. */
 export const withDetails = (title: Title, { title: full }: Details): Title =>
-    full ? { ...full, rating: title.rating ?? full.rating } : title;
+    full ? { ...full, rating: title.rating ?? full.rating, tomatoes: title.tomatoes } : title;
 
-export async function fetchDetails(type: Type, id: string): Promise<Details> {
+/** Kept from the moment it is asked, so that a title fetched ahead is not fetched again when it is opened. */
+export function fetchDetails(type: Type, id: string): Promise<Details> {
     const found = known.get(id);
     if (found && Date.now() - found.at < FRESH_MS) return found.details;
+    const details = ask(type, id);
+    known.set(id, { at: Date.now(), details });
+    details.catch(() => known.delete(id));
+    return details;
+}
+
+async function ask(type: Type, id: string): Promise<Details> {
     const response = await fetch(`https://v3-cinemeta.strem.io/meta/${type}/${id}.json`, {
         signal: AbortSignal.timeout(15000)
     });
     if (!response.ok) throw new Error(`${response.status}`);
-    const details = readDetails(await response.json(), Date.now());
-    known.set(id, { at: Date.now(), details });
-    return details;
+    return readDetails(await response.json(), Date.now());
 }

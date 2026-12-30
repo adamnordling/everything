@@ -10,9 +10,11 @@ export interface Title {
     name: string;
     years: string;
     rating: number | null;
+    /** The score on Rotten Tomatoes, in percent. */
+    tomatoes: number | null;
     released: number | null;
     genres: string[];
-    /** Directors and leading actors, which recommendations go by. */
+    /** Directors and leading actors. */
     people: string[];
     directors: string[];
     plot: string;
@@ -57,6 +59,7 @@ export function readTitles(data: unknown): Title[] {
                 name,
                 years: typeof m?.['releaseInfo'] === 'string' ? m['releaseInfo'].replace(/–$/, '') : '',
                 rating: rating > 0 ? rating : null,
+                tomatoes: null,
                 released: Number.isNaN(released) ? null : released,
                 genres: genresOf(m),
                 people: [...new Set(people)],
@@ -90,31 +93,34 @@ export function addRatings(titles: readonly Title[], data: unknown): Title[] {
     });
 }
 
-/** New titles often have a rating on IMDb long before the catalogue does. */
-export async function fillRatings(titles: Title[]): Promise<Title[]> {
+async function askRatings(ids: readonly string[]): Promise<unknown> {
+    const response = await fetch(`${RATINGS_API}?${ids.map(id => `id=${id}`).join('&')}`, {
+        signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) throw new Error(`${response.status}`);
+    return response.json();
+}
+
+/** New titles often have a rating on IMDb long before the catalogue does. Not complete when some could not be asked. */
+export async function fillRatings({ titles, complete }: List): Promise<List> {
     const ids = titles.filter(t => t.rating === null).map(t => t.id);
     const pages = Array.from({ length: Math.ceil(ids.length / RATINGS_PAGE) }, (_, i) =>
         ids.slice(i * RATINGS_PAGE, (i + 1) * RATINGS_PAGE)
     );
-    const answers = await Promise.all(
-        pages.map(async (page): Promise<unknown> => {
-            const query = page.map(id => `id=${id}`).join('&');
-            try {
-                const response = await fetch(`${RATINGS_API}?${query}`, { signal: AbortSignal.timeout(8000) });
-                return response.ok ? await response.json() : null;
-            } catch {
-                // The list is still worth showing without them
-                return null;
-            }
-        })
-    );
-    return answers.reduce<Title[]>(addRatings, titles);
+    // Asked twice before giving up; the list is still worth showing without them
+    const answers = await Promise.allSettled(pages.map(page => askRatings(page).catch(() => askRatings(page))));
+    return {
+        titles: answers
+            .flatMap(a => (a.status === 'fulfilled' ? [a.value] : []))
+            .reduce<Title[]>((rated, answer) => addRatings(rated, answer), titles),
+        complete: complete && answers.every(a => a.status === 'fulfilled')
+    };
 }
 
 export interface List {
-    /** Some of the new ones still lack a rating that `fillRatings` knows. */
+    /** Still without Rotten Tomatoes scores, and some of the new ones lack a rating that `fillRatings` knows. */
     titles: Title[];
-    /** False when a page failed, so that the gap is not kept. */
+    /** False when a page or its ratings failed, so that the gap is not kept. */
     complete: boolean;
 }
 

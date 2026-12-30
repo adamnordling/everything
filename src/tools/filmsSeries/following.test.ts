@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Episode } from './details';
-import { bySoonest, nextLine, nextOf, readFollowing, type Followed } from './following';
+import { airText, bySoonest, nextLine, nextOf, readFollowing, type Followed } from './following';
 
 const now = new Date(2026, 5, 10, 12).getTime();
 /** An episode this many days from now, late in the evening. */
@@ -15,6 +15,7 @@ const series = (id: string, upcoming: Episode[], status = 'Continuing'): Followe
     name: id,
     years: '2024',
     rating: 8,
+    tomatoes: null,
     released: null,
     genres: [],
     people: [],
@@ -46,6 +47,12 @@ describe('followed series', () => {
         expect(nextLine(series('tt1', []), now)).toBe('No date yet');
         expect(nextLine(series('tt1', [], 'Ended'), now)).toBe('Ended');
         expect(nextLine({ ...series('tt1', []), checked: 0 }, now)).toBe('Looking for dates…');
+    });
+
+    it('tells how soon an episode airs, or the date it did', () => {
+        expect(airText(airs(1, 1, 1).at, now)).toBe('tomorrow');
+        expect(airText(airs(5, 1, 1).at, now)).toBe('15 Jun, in 5 days');
+        expect(airText(airs(-9, 1, 1).at, now)).toBe('1 Jun 2026');
     });
 
     it('puts what airs first on top and those without a date last', () => {

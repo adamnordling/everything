@@ -24,10 +24,21 @@ describe('title details', () => {
     );
 
     it('tells when each season came out or is due, leaving out the extras', () => {
-        expect(seasons).toEqual([
-            ['Season 1', '1 March 2025, all 2 episodes at once'],
-            ['Season 2', 'Started 1 May 2026. 1 of 2 episodes out, next one 1 July 2026'],
-            ['Season 3', '1 episode, no date yet']
+        expect(seasons.map(s => [s.season, s.about])).toEqual([
+            [1, '1 March 2025, all 2 episodes at once'],
+            [2, 'Started 1 May 2026. 1 of 2 episodes out, next one 1 July 2026'],
+            [3, '1 episode, no date yet']
+        ]);
+    });
+
+    it('lists the episodes of a season in order, with their names and dates', () => {
+        const videos = [
+            { season: 1, episode: 2, name: 'Two' },
+            { season: 1, number: 1, name: 'One', firstAired: '2026-07-01T12:00:00Z' }
+        ];
+        expect(readDetails({ meta: { videos } }, Date.parse('2026-06-01')).seasons[0]?.episodes).toEqual([
+            { episode: 1, name: 'One', at: Date.parse('2026-07-01T12:00:00Z') },
+            { episode: 2, name: 'Two', at: null }
         ]);
     });
 

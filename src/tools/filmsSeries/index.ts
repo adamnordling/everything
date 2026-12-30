@@ -1,7 +1,8 @@
 import { debounce, el, req, savesData, scrollBehavior } from '../../core/dom';
 import { initStrip } from '../../core/scrollStrip';
 import { writeJson } from '../../core/storage';
-import { fetchDetails, withDetails, type Details } from './details';
+import { fetchOffers, type Offer } from './available';
+import { fetchDetails, withDetails, type Details, type Season } from './details';
 import {
     fetchPopular,
     fetchRecent,
@@ -13,17 +14,21 @@ import {
     type Title,
     type Type
 } from './catalog';
-import { bySoonest, nextLine, readFollowing, refreshFollowing, writeFollowing } from './following';
-import { completeSeen, readSeen, recommend, writeSeen, type Seen } from './seen';
+import { airText, bySoonest, nextLine, readFollowing, refreshFollowing, writeFollowing } from './following';
+import { addTomatoes, fetchTomatoes } from './tomatoes';
 import './filmsSeries.css';
 import template from './filmsSeriesView.html?raw';
 
 const CACHES = 'everything:films-series:cache:';
 /** Kept between visits and shown at once; after 12 hours a new list is fetched behind the saved one. */
-const CACHE_KEY = `${CACHES}v5:`;
+const CACHE_KEY = `${CACHES}v7:`;
 const FRESH_MS = 12 * 60 * 60 * 1000;
-/** This many posters of a row are fetched at once, the rest as they come near. */
-const EAGER = 6;
+/** This many posters of a row are fetched at once, the rest as they come near. About as many as a wide screen shows. */
+const EAGER = 10;
+/** The mouse has to rest this long on a poster before its details are fetched ahead. */
+const DWELL_MS = 80;
+/** The faded end of a row, which a card has to be clear of to be seen. */
+const FADE_PX = 40;
 
 type Source = 'recent' | 'popular' | 'genre' | 'search';
 
@@ -42,7 +47,7 @@ interface Cached {
     titles: Title[];
 }
 
-/** A list on its way: first as the catalogue has it, then with the ratings it lacks. */
+/** A list on its way: first as the catalogue has it, then with the IMDb ratings it lacks. */
 interface Loading {
     bare: Promise<Title[]>;
     rated: Promise<Title[]>;
@@ -89,12 +94,12 @@ function fetchTitles(wanted: Wanted): Loading {
     const loading = {
         bare: list.then(({ titles }) => titles),
         rated: list
-            .then(async ({ titles, complete }) => {
-                const rated = await fillRatings(titles);
-                const cached: Cached = { at: Date.now(), titles: rated };
+            .then(fillRatings)
+            .then(({ titles, complete }) => {
+                const cached: Cached = { at: Date.now(), titles };
                 if (complete && (source === 'genre' || source === 'search')) passing.set(key, cached);
                 else if (complete) writeJson(key, cached);
-                return rated;
+                return titles;
             })
             .finally(() => pending.delete(key))
     };
@@ -104,12 +109,17 @@ function fetchTitles(wanted: Wanted): Loading {
     return loading;
 }
 
-/** Connects early to the hosts of the posters, old and new, and of the lists behind the catalogue's redirect. */
+/**
+ * Connects early to the hosts of the posters, old and new, of the lists behind the catalogue's redirect, and of the
+ * ratings that are asked for once a list is in.
+ */
 function preconnect(): void {
     for (const [host, cors] of [
         ['https://images.metahub.space', false],
         ['https://live.metahub.space', false],
-        ['https://cinemeta-catalogs.strem.io', true]
+        ['https://cinemeta-catalogs.strem.io', true],
+        ['https://api.agregarr.org', true],
+        ['https://query.wikidata.org', true]
     ] as const) {
         if (document.head.querySelector(`link[rel="preconnect"][href="${host}"]`)) continue;
         const link = el('link');
@@ -120,14 +130,28 @@ function preconnect(): void {
     }
 }
 
-/** Five dots, as many filled as the rating and in its colour. */
-function dots(mine: number): HTMLElement {
-    const row = el('span', 'fs-dots');
-    row.dataset['score'] = String(mine);
-    row.setAttribute('role', 'img');
-    row.setAttribute('aria-label', `My rating: ${mine} of 5`);
-    for (let i = 1; i <= 5; i++) row.append(el('i', i <= mine ? 'is-filled' : undefined));
-    return row;
+const typeOf = (block: HTMLElement): Type => (block.dataset['type'] === 'series' ? 'series' : 'movie');
+
+/** IMDb's yellow badge and the rating. */
+const imdb = (rating: number | null): Node[] => [
+    el('i', 'fs-imdb', 'IMDb'),
+    document.createTextNode(rating?.toFixed(1) ?? '–')
+];
+
+/** A tomato and the percentage; under 60 it is rotten, and green. */
+function tomato(score: number): Node[] {
+    const icon = el('i', score < 60 ? 'fs-tomato is-rotten' : 'fs-tomato', '🍅');
+    icon.setAttribute('role', 'img');
+    icon.setAttribute('aria-label', 'Rotten Tomatoes');
+    return [icon, document.createTextNode(`${score}%`)];
+}
+
+function outside(name: string, href: string, className?: string): HTMLAnchorElement {
+    const link = el('a', className, name);
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    return link;
 }
 
 const backdropUrl = (id: string, size: 'small' | 'medium'): string =>
@@ -157,29 +181,57 @@ function backdrop(id: string): HTMLImageElement {
 }
 
 const warmed = new Set<string>();
+let warming: number | undefined;
 
-/** Fetches the picture of a title that is pointed at, so that it is there when the title is opened. */
-function warmBackdrop(event: Event): void {
+/** Fetches what the panel shows of a title that is pointed at, so that it is there when the title is opened. */
+function warm(event: Event, type: Type): void {
+    window.clearTimeout(warming);
     const id = (event.target as Element).closest<HTMLElement>('.fs-card')?.dataset['id'];
     if (!id || warmed.has(id) || savesData()) return;
-    warmed.add(id);
-    new Image().src = backdropUrl(id, 'small');
+    warming = window.setTimeout(() => {
+        warmed.add(id);
+        new Image().src = backdropUrl(id, 'small');
+        // One that fails is asked for again when the title is opened
+        void Promise.allSettled([fetchDetails(type, id), fetchOffers(type, id)]);
+    }, DWELL_MS);
 }
 
 const aboutLine = (title: Title): string =>
-    [
-        title.years,
-        title.rating === null ? '' : `IMDb ${title.rating.toFixed(1)}`,
-        title.runtime,
-        title.genres.join(', ')
-    ]
-        .filter(Boolean)
-        .join(' · ');
+    [title.years, title.runtime, title.genres.join(', ')].filter(Boolean).join(' · ');
 
-function card(title: Title, index: number, mine: number | undefined, line: string): HTMLElement {
-    const button = el('button', 'fs-card');
+/** Drawn, as the + and ✓ of a font do not sit in the middle of their line. */
+const icon = (path: string): string => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"></path></svg>`;
+const PLUS = icon('M12 5v14M5 12h14');
+const CHECK = icon('M5 12.5l4.5 4.5L19 7.5');
+
+function showWatching(button: Element, name: string, isWatching: boolean): void {
+    button.innerHTML = isWatching ? CHECK : PLUS;
+    button.setAttribute('aria-pressed', String(isWatching));
+    button.setAttribute('aria-label', `Watching ${name}`);
+    button.setAttribute('title', isWatching ? 'Remove from Watching' : 'Add to Watching');
+}
+
+/** What can change on a card without its poster having to load again. */
+function updateCard(box: HTMLElement, title: Title, line: string, isWatching: boolean): void {
+    const rating = el('span');
+    rating.append(...imdb(title.rating));
+    const ratings = [rating];
+    if (title.tomatoes !== null) {
+        const score = el('span');
+        score.append(...tomato(title.tomatoes));
+        ratings.push(score);
+    }
+    req('.fs-rating', box).replaceChildren(...ratings);
+    req('small', box).textContent = line;
+    const watch = box.querySelector('.fs-watch');
+    if (watch) showWatching(watch, title.name, isWatching);
+}
+
+function card(title: Title, index: number, type: Type): HTMLElement {
+    const box = el('div', 'fs-card');
+    box.dataset['id'] = title.id;
+    const button = el('button', 'fs-open');
     button.type = 'button';
-    button.dataset['id'] = title.id;
     button.draggable = false;
     // The name is cut to one line under the poster
     button.title = title.name;
@@ -195,20 +247,63 @@ function card(title: Title, index: number, mine: number | undefined, line: strin
     image.addEventListener('error', () => {
         image.remove();
     });
-    const rating = el('span', 'fs-rating');
-    rating.append(el('b', undefined, title.rating?.toFixed(1) ?? '–'), ' IMDb');
-    poster.append(image, rating);
-    button.append(poster, el('span', 'fs-name', title.name), el('small', undefined, line));
-
-    if (mine) {
-        button.classList.add('is-seen');
-        const check = el('span', 'fs-check', '✓');
-        check.setAttribute('role', 'img');
-        check.setAttribute('aria-label', 'Seen');
-        poster.append(check);
-        button.append(dots(mine));
+    poster.append(image, el('span', 'fs-rating'));
+    button.append(poster, el('span', 'fs-name', title.name), el('small'));
+    box.append(button);
+    if (type === 'series') {
+        const watch = el('button', 'fs-watch');
+        watch.type = 'button';
+        box.append(watch);
     }
-    return button;
+    return box;
+}
+
+/** The services that have it, each a link with its icon. */
+function offerList(label: string, offers: readonly Offer[]): HTMLElement {
+    const row = el('p', 'fs-offers');
+    row.append(el('span', undefined, label));
+    for (const { name, how, url, icon } of offers) {
+        const link = outside('', url, 'btn-action-pill');
+        link.title = how;
+        if (icon) {
+            const image = el('img');
+            image.src = icon;
+            image.alt = '';
+            image.addEventListener('error', () => {
+                image.remove();
+            });
+            link.append(image);
+        }
+        link.append(name);
+        row.append(link);
+    }
+    return row;
+}
+
+/** A season that folds out into its episodes. */
+function seasonBox({ season, about, episodes }: Season, isOpen: boolean, now: number): HTMLElement {
+    const box = el('details', 'fs-season');
+    box.open = isOpen;
+    const head = el('summary');
+    const label = el('span');
+    label.append(el('b', undefined, `Season ${season}`), el('small', undefined, about));
+    head.append(label);
+    const next = episodes.find(e => e.at !== null && e.at > now);
+    const list = el('ol');
+    for (const entry of episodes) {
+        const { episode, name, at } = entry;
+        const row = el('li');
+        if (entry === next) row.className = 'is-next';
+        else if (at !== null && at <= now) row.className = 'is-out';
+        row.append(
+            el('span', undefined, episode > 0 ? String(episode) : ''),
+            el('span', undefined, name || `Episode ${episode > 0 ? episode : ''}`),
+            el('span', undefined, at === null ? 'No date yet' : airText(at, now))
+        );
+        list.append(row);
+    }
+    box.append(head, list);
+    return box;
 }
 
 function loadMore(): HTMLElement {
@@ -229,12 +324,10 @@ export function initFilmsSeries(stage: HTMLElement): void {
     const genre = req<HTMLSelectElement>('#fs-genre', stage);
     const rating = req<HTMLSelectElement>('#fs-rating', stage);
     const year = req<HTMLSelectElement>('#fs-year', stage);
-    const hideSeen = req<HTMLSelectElement>('#fs-seen', stage);
     const split = req('.fs-split', stage);
     const panel = req('.fs-detail', stage);
-    let seen: Seen[] = readSeen();
     /** What the open panel is about, and the row it belongs to. */
-    let picked: { title: Title; type: Type; block: HTMLElement } | undefined;
+    let picked: { title: Title; block: HTMLElement } | undefined;
     /** Every title that has been on screen, to find the one a card stands for. */
     const known = new Map<string, Title>();
     const tabs = [...stage.querySelectorAll<HTMLButtonElement>('#fs-tabs > button')];
@@ -247,25 +340,17 @@ export function initFilmsSeries(stage: HTMLElement): void {
     /** Counts the fills of each row, so that an earlier one that is still waiting does not draw over a later one. */
     const turns = new Map<HTMLElement, number>();
 
-    /** Completes what was marked as seen before all of it was known. */
-    function learn(titles: readonly Title[]): void {
-        const completed = completeSeen(readSeen(), titles);
-        if (!completed) return;
-        seen = completed;
-        writeSeen(completed);
-    }
-
     async function fill(block: HTMLElement): Promise<void> {
-        const type: Type = block.dataset['type'] === 'series' ? 'series' : 'movie';
+        const type = typeOf(block);
         const list = req('.fs-strip', block);
         const more = req<HTMLButtonElement>('.fs-more', block);
         const asked = query ? 'search' : tab;
         const chosen = query ? '' : genre.value;
         const sources: Source[] = [];
         if (asked === 'search') sources.push('search');
-        else if (asked !== 'seen' && asked !== 'following') {
+        else if (asked !== 'following') {
             // New releases are also among the popular ones, which more often have a rating already
-            if (asked === 'new' || asked === 'you') sources.push('recent');
+            if (asked === 'new') sources.push('recent');
             sources.push('popular');
             // Of some genres the lists of everything hold only a few
             if (chosen) sources.push('genre');
@@ -296,32 +381,27 @@ export function initFilmsSeries(stage: HTMLElement): void {
             const arrived = wanted.flatMap(({ key }) => got.get(key) ?? []);
             for (const t of arrived) if (!byId.get(t.id)?.rating) byId.set(t.id, t);
             const titles = [...byId.values()];
-            const mine = new Map(seen.map(s => [s.id, s.mine]));
-            const followed = asked === 'following' ? bySoonest(readFollowing(), now) : [];
+            const following = readFollowing();
+            const watching = new Set(following.map(f => f.id));
+            const followed = asked === 'following' ? bySoonest(following, now) : [];
             const lines = new Map(followed.map(f => [f.id, nextLine(f, now)]));
             const ordered =
-                asked === 'seen'
-                    ? seen.filter(s => s.type === type).sort((a, b) => b.at - a.at)
-                    : asked === 'following'
-                      ? followed
-                      : asked === 'new'
-                        ? newest(titles, now)
-                        : asked === 'top'
-                          ? topRated(titles)
-                          : asked === 'you'
-                            ? recommend(titles, seen)
-                            : titles;
-            const browsing = !['seen', 'following', 'search'].includes(asked);
+                asked === 'following'
+                    ? followed
+                    : asked === 'new'
+                      ? newest(titles, now)
+                      : asked === 'top'
+                        ? topRated(titles)
+                        : titles;
+            const browsing = asked !== 'following' && asked !== 'search';
             // The top list is ordered by rating already, so there it is the age that is chosen
             const least = browsing && asked !== 'top' ? Number(rating.value) : 0;
             const since = asked === 'top' ? Number(year.value) : 0;
-            const hiding = browsing && hideSeen.value !== '';
             const found = ordered.filter(
                 t =>
                     (!chosen || t.genres.includes(chosen)) &&
                     (least < 0 || !least || (t.rating !== null && t.rating >= least)) &&
-                    (!since || Number.parseInt(t.years, 10) >= since) &&
-                    !(hiding && mine.has(t.id))
+                    (!since || Number.parseInt(t.years, 10) >= since)
             );
             const all = list.classList.contains('is-grid');
             const none = waiting
@@ -330,30 +410,30 @@ export function initFilmsSeries(stage: HTMLElement): void {
                   ? 'Nothing found.'
                   : asked === 'search'
                     ? 'Could not be fetched. Try again in a moment.'
-                    : asked === 'seen' && !ordered.length
-                      ? 'Nothing marked yet. Tap a poster and rate it.'
-                      : asked === 'following' && !ordered.length
-                        ? 'Nothing followed yet. Open a series and press Follow.'
-                        : browsing && !titles.length
-                          ? 'Could not be fetched. Try another tab and come back.'
-                          : asked === 'you' && !seen.some(s => s.mine > 3)
-                            ? 'Rate a few you liked 4 or 5, and picks will show up here.'
-                            : 'Nothing matches these filters.';
+                    : asked === 'following' && !ordered.length
+                      ? 'Nothing here yet. Press + on the poster of a series you are watching.'
+                      : browsing && !titles.length
+                        ? 'Could not be fetched. Try another tab and come back.'
+                        : 'Nothing matches these filters.';
             // A search knows only names and years, so it does not replace what another list told
-            for (const t of found) if (t.genres.length || !known.get(t.id)?.genres.length) known.set(t.id, t);
-            // A card that stays the same keeps its element, so that its poster does not blink
-            const before = new Map(
-                [...list.querySelectorAll<HTMLElement>('.fs-card')].map(c => [c.dataset['state'], c])
-            );
+            for (const t of found) {
+                const old = known.get(t.id);
+                known.set(t.id, {
+                    ...(old?.genres.length && !t.genres.length ? old : t),
+                    rating: t.rating ?? old?.rating ?? null,
+                    tomatoes: t.tomatoes ?? old?.tomatoes ?? null
+                });
+            }
+            const open = picked && known.get(picked.title.id);
+            if (open) showScores(open);
+            // A title that stays keeps its element, so that its poster does not blink
+            const before = new Map([...list.querySelectorAll<HTMLElement>('.fs-card')].map(c => [c.dataset['id'], c]));
             list.replaceChildren(
                 ...(found.length
                     ? found.map((t, i) => {
-                          // Among those followed it is the next episode that counts, seen or not
-                          const score = asked === 'following' ? undefined : mine.get(t.id);
-                          const line = lines.get(t.id) ?? t.years;
-                          const state = [t.id, t.rating, score, line].join();
-                          const element = before.get(state) ?? card(t, i, score, line);
-                          element.dataset['state'] = state;
+                          const element = before.get(t.id) ?? card(t, i, type);
+                          // Of a series being watched it is the next episode that counts
+                          updateCard(element, t, lines.get(t.id) ?? t.years, watching.has(t.id));
                           element.classList.toggle('is-picked', picked?.block === block && picked.title.id === t.id);
                           return element;
                       })
@@ -389,22 +469,28 @@ export function initFilmsSeries(stage: HTMLElement): void {
                 const { source, batch, key } = entry;
                 const add = (titles: Title[]): void => {
                     if (!got.has(key)) waiting--;
-                    got.set(key, titles);
-                    learn(titles);
+                    got.set(key, addTomatoes(titles));
                     if (source !== 'search' && batch === depth && titles.length) goesOn = true;
                     drawSoon();
                 };
                 const cached = readCache(key);
+                const addScores = async (titles: Title[]): Promise<void> => {
+                    if (await fetchTomatoes(titles)) add(titles);
+                };
                 if (cached) add(cached.titles);
-                if (cached && Date.now() - cached.at < FRESH_MS) return;
+                if (cached && Date.now() - cached.at < FRESH_MS) {
+                    await addScores(cached.titles);
+                    return;
+                }
                 try {
                     const { bare, rated } = fetchTitles(entry);
                     // While someone types, the matches matter more than their ratings
                     if (!cached && (!shown || source === 'search')) add(await bare);
                     const titles = await rated;
                     // Newer titles do not rearrange a row that someone is already in
-                    if (cached && (list.scrollLeft > 0 || picked?.block === block)) return;
-                    add(titles);
+                    const stays = cached && (list.scrollLeft > 0 || picked?.block === block);
+                    if (!stays) add(titles);
+                    await addScores(stays ? cached.titles : titles);
                 } catch {
                     if (got.has(key)) return;
                     // The other lists still show, and this one can be asked for again
@@ -433,97 +519,93 @@ export function initFilmsSeries(stage: HTMLElement): void {
         block.querySelector('.fs-card.is-picked')?.classList.remove('is-picked');
     }
 
-    /** Saves a rating, or with none takes the title off the seen list. */
-    async function rate(mine: number): Promise<void> {
-        if (!picked) return;
-        const { title, type, block } = picked;
-        const before = seen.find(s => s.id === title.id);
-        // Read again first, as another tab of the site may have added to it
-        seen = readSeen().filter(s => s.id !== title.id);
-        if (mine) seen.push({ ...title, type, mine, at: before?.at ?? Date.now() });
-        const saved = writeSeen(seen);
-        // What has left the list it was opened from has nothing to stay open beside
-        if (!mine && tab === 'seen' && !query) closeDetail();
-        else mark(saved ? '' : 'This browser could not save it, so it lasts only until you leave.');
-        await fill(block);
-    }
-
-    /** Starts or stops following the series in the open panel. */
-    async function follow(): Promise<void> {
-        const open = picked;
-        if (!open) return;
-        const { title, block } = open;
+    /** Puts a series among those being watched, or takes it off. */
+    async function toggleWatching(title: Title): Promise<void> {
         const before = readFollowing();
         const others = before.filter(f => f.id !== title.id);
         const stops = others.length < before.length;
         const saved = writeFollowing(stops ? others : [...before, { ...title, status: '', upcoming: [], checked: 0 }]);
         const isListed = tab === 'following' && !query;
-        // As with a rating that is taken back
-        if (stops && saved && isListed) closeDetail();
-        else mark(saved ? '' : 'This browser could not save it.');
-        if (saved && !stops) {
-            await refreshFollowing();
-            if (picked?.title.id === title.id) mark('');
-        }
-        if (isListed) await fill(block);
+        // What has left the list it was opened from has nothing to stay open beside
+        if (stops && saved && isListed && picked?.title.id === title.id) closeDetail();
+        else mark(title, saved ? '' : 'This browser could not save it.');
+        if (isListed) for (const block of blocks) if (!block.hidden) void fill(block);
+        // Its next episode is then on the dashboard at once
+        if (saved && !stops) await refreshFollowing();
     }
 
-    /** Shows in the open panel what the reader has made of its title. */
-    function mark(status: string): void {
-        if (!picked) return;
-        const mine = seen.find(s => s.id === picked?.title.id)?.mine ?? 0;
-        const scores = req('.fs-scores', panel);
-        scores.dataset['score'] = String(mine);
-        [...scores.children].forEach((button, i) => {
-            button.classList.toggle('is-filled', i < mine);
-            button.setAttribute('aria-pressed', String(i + 1 === mine));
-        });
-        req('.fs-unseen', panel).hidden = !mine;
-        const followed = readFollowing().find(f => f.id === picked?.title.id);
-        const toggle = req('.fs-follow button', panel);
-        toggle.textContent = followed ? '✓ Following' : '+ Follow';
-        toggle.title = followed ? 'Stop following' : '';
-        toggle.classList.toggle('highlight', !!followed);
-        req('.fs-follow span', panel).textContent = followed
-            ? nextLine(followed, Date.now())
-            : 'Shows its next episode on the dashboard';
+    /** Shows on its posters, and in the panel if it is open there, whether a series is being watched. */
+    function mark(title: Title, status = ''): void {
+        const isWatching = readFollowing().some(f => f.id === title.id);
+        for (const button of stage.querySelectorAll(`[data-id="${title.id}"] .fs-watch`)) {
+            showWatching(button, title.name, isWatching);
+        }
+        if (picked?.title.id !== title.id) return;
+        const toggle = req('.fs-actions button', panel);
+        toggle.textContent = isWatching ? '✓ Watching' : '+ Watching';
+        toggle.title = isWatching ? 'Remove from Watching' : 'Shows its next episode on the dashboard';
+        toggle.setAttribute('aria-pressed', String(isWatching));
+        toggle.classList.toggle('highlight', isWatching);
         req('[role="status"]', panel).textContent = status;
     }
 
-    function showDetails(
-        into: HTMLElement,
-        title: Title,
-        details: Pick<Details, 'facts' | 'seasons' | 'trailers'>
-    ): void {
-        const outside = (name: string, href: string): HTMLAnchorElement => {
-            const link = el('a', undefined, `${name} ↗`);
-            link.href = href;
-            link.target = '_blank';
-            link.rel = 'noopener';
-            return link;
-        };
-        const links = el('p', 'fs-links');
-        links.append(
-            ...details.trailers.map((id, i) =>
-                outside(i ? `Trailer ${i + 1}` : 'Trailer', `https://www.youtube.com/watch?v=${id}`)
-            ),
-            outside('Where to watch', `https://www.justwatch.com/se/search?q=${encodeURIComponent(title.name)}`)
-        );
-        const table = (rows: Details['facts']): HTMLElement => {
-            const list = el('dl');
-            for (const [name, value] of rows) list.append(el('dt', undefined, name), el('dd', undefined, value));
-            return list;
-        };
+    function showScores(title: Title): void {
+        const users = outside('', `https://www.imdb.com/title/${title.id}/`);
+        users.append(...imdb(title.rating), ' ↗');
+        const links = [users];
+        if (title.tomatoes !== null) {
+            const search = `https://www.rottentomatoes.com/search?search=${encodeURIComponent(title.name)}`;
+            const critics = outside('', search);
+            critics.append(...tomato(title.tomatoes), ' Rotten Tomatoes ↗');
+            links.push(critics);
+        }
+        req('.fs-scores', panel).replaceChildren(...links);
+    }
+
+    function showFacts(into: HTMLElement, facts: Details['facts']): void {
         into.replaceChildren(
-            links,
-            ...(details.seasons.length ? [el('h4', undefined, 'Seasons'), table(details.seasons)] : []),
-            table(details.facts)
+            ...facts.flatMap(([name, value]) => [el('dt', undefined, name), el('dd', undefined, value)])
         );
+    }
+
+    /** The newest season first; the one that is airing is open, or else the newest. */
+    function showSeasons(into: HTMLElement, seasons: readonly Season[]): void {
+        if (!seasons.length) return;
+        const now = Date.now();
+        const airing = seasons.find(s => s.episodes.some(e => e.at !== null && e.at > now)) ?? seasons.at(-1);
+        into.replaceChildren(
+            el('h4', undefined, 'Episodes'),
+            ...seasons.map(s => seasonBox(s, s === airing, now)).reverse()
+        );
+    }
+
+    function showOffers(into: HTMLElement, title: Title, type: Type): void {
+        const more = outside(
+            'More on JustWatch ↗',
+            `https://www.justwatch.com/se/search?q=${encodeURIComponent(title.name)}`,
+            'fs-note'
+        );
+        into.replaceChildren(el('p', 'fs-note', 'Looking for where to watch it…'), more);
+        void fetchOffers(type, title.id)
+            .then(offers => {
+                const included = offers.filter(o => o.included);
+                const paid = offers.filter(o => !o.included);
+                into.replaceChildren(
+                    ...(included.length ? [offerList('Available at:', included)] : []),
+                    ...(paid.length ? [offerList('Rent or buy:', paid)] : []),
+                    ...(offers.length ? [] : [el('p', 'fs-note', 'No streaming service has it in your country yet.')]),
+                    more
+                );
+            })
+            .catch(() => {
+                into.replaceChildren(more);
+            });
     }
 
     function showTitle(title: Title, block: HTMLElement): void {
         closeDetail();
-        picked = { title, type: block.dataset['type'] === 'series' ? 'series' : 'movie', block };
+        picked = { title, block };
+        const type = typeOf(block);
 
         const close = el('button', 'fs-close', '×');
         close.type = 'button';
@@ -536,58 +618,55 @@ export function initFilmsSeries(stage: HTMLElement): void {
         const plot = el('p', undefined, title.plot);
         const cast = title.people.filter(p => !title.directors.includes(p));
 
-        const scores = el('div', 'fs-scores');
-        scores.setAttribute('role', 'group');
-        scores.setAttribute('aria-label', 'Seen it? Rate it');
-        for (let i = 1; i <= 5; i++) {
-            const button = el('button', undefined, String(i));
-            button.type = 'button';
-            button.setAttribute('aria-label', `${i} of 5`);
-            button.addEventListener('click', () => {
-                void rate(i);
-            });
-            scores.append(button);
-        }
-        const unseen = el('button', 'fs-unseen', 'Not seen');
-        unseen.type = 'button';
-        unseen.addEventListener('click', () => {
-            void rate(0);
-        });
-
-        const link = el('a', undefined, 'Open on IMDb ↗');
-        link.href = `https://www.imdb.com/title/${title.id}/`;
-        link.target = '_blank';
-        link.rel = 'noopener';
-
         const status = el('p', 'fs-note');
         status.setAttribute('role', 'status');
 
-        const following = el('div', 'fs-follow');
-        following.hidden = picked.type !== 'series';
+        const actions = el('div', 'fs-actions');
         const toggle = el('button', 'btn-action-pill');
         toggle.type = 'button';
+        toggle.hidden = type !== 'series';
         toggle.addEventListener('click', () => {
-            void follow();
+            void toggleWatching(picked?.title ?? title);
         });
-        following.append(toggle, el('span', 'fs-note'));
+        actions.append(toggle);
+
+        const next = el('p', 'fs-next');
+        const offers = el('div', 'fs-where');
+        showOffers(offers, title, type);
+        const seasons = el('div', 'fs-seasons');
 
         // Until the rest arrives, what the list already said stands in for it
-        const more = el('div', 'fs-more-facts');
-        const facts: Details['facts'] = [
+        const facts = el('dl');
+        const told: Details['facts'] = [
             ['Director', title.directors.join(', ')],
             ['Cast', cast.join(', ')]
         ];
-        showDetails(more, title, { facts: facts.filter(([, value]) => value), seasons: [], trailers: [] });
-        void fetchDetails(picked.type, title.id)
+        showFacts(
+            facts,
+            told.filter(([, value]) => value)
+        );
+        void fetchDetails(type, title.id)
             .then(details => {
-                showDetails(more, title, details);
-                // A title found by searching came with little more than its name
-                const full = withDetails(title, details);
+                showFacts(facts, details.facts);
+                showSeasons(seasons, details.seasons);
+                actions.append(
+                    ...details.trailers.map((id, i) =>
+                        outside(
+                            i ? `▶ Trailer ${i + 1}` : '▶ Trailer',
+                            `https://www.youtube.com/watch?v=${id}`,
+                            'btn-action-pill'
+                        )
+                    )
+                );
+                if (type === 'series') next.textContent = nextLine({ ...details, checked: Date.now() }, Date.now());
+                // A title found by searching came with little more than its name, and ratings can arrive meanwhile
+                const full = withDetails(known.get(title.id) ?? title, details);
                 about.textContent = aboutLine(full);
                 plot.textContent = full.plot || 'No description yet.';
                 known.set(full.id, full);
-                learn([full]);
-                if (picked?.title.id === full.id) picked.title = full;
+                if (picked?.title.id !== full.id) return;
+                picked.title = full;
+                showScores(full);
             })
             .catch(() => {
                 // The panel keeps what it has
@@ -600,28 +679,31 @@ export function initFilmsSeries(stage: HTMLElement): void {
             backdrop(title.id),
             el('h3', undefined, title.name),
             about,
-            following,
-            el('p', 'fs-ask', 'Seen it? Rate it'),
-            scores,
+            el('div', 'fs-scores'),
+            actions,
             status,
-            plot
+            next,
+            plot,
+            offers,
+            facts,
+            seasons
         );
-        const actions = el('div', 'fs-actions');
-        actions.append(link, unseen);
-        body.append(more, actions);
 
         panel.replaceChildren(body);
         panel.setAttribute('aria-label', title.name);
         panel.inert = false;
         split.classList.add('is-open');
-        mark('');
+        showScores(title);
+        mark(title);
 
         const chosen = block.querySelector<HTMLElement>(`[data-id="${title.id}"]`);
         chosen?.classList.add('is-picked');
-        // Once the row has narrowed, the card that was tapped moves to its start
+        // Once the row has narrowed, it moves only if the panel took the card's place, and no further than it must
         window.setTimeout(() => {
-            if (picked?.title.id === title.id && !split.querySelector('.is-grid'))
-                chosen?.scrollIntoView({ block: 'nearest', inline: 'start', behavior: scrollBehavior() });
+            const list = req('.fs-strip', block);
+            if (!chosen || picked?.title.id !== title.id || list.classList.contains('is-grid')) return;
+            const covered = chosen.getBoundingClientRect().right + FADE_PX - list.getBoundingClientRect().right;
+            if (covered > 0) list.scrollBy({ left: covered, behavior: scrollBehavior() });
         }, 280);
     }
 
@@ -658,7 +740,7 @@ export function initFilmsSeries(stage: HTMLElement): void {
         stage.querySelectorAll<HTMLElement>('.fs-filters label[data-for]').forEach(label => {
             label.hidden = !label.dataset['for']?.split(' ').includes(tab);
         });
-        for (const control of [genre, rating, year, hideSeen]) control.disabled = query !== '';
+        for (const control of [genre, rating, year]) control.disabled = query !== '';
         for (const block of blocks) {
             block.hidden = !query && tab === 'following' && block.dataset['type'] !== 'series';
         }
@@ -680,10 +762,16 @@ export function initFilmsSeries(stage: HTMLElement): void {
         const list = req('.fs-strip', block);
         const more = req<HTMLButtonElement>('.fs-more', block);
         initStrip(list);
-        list.addEventListener('pointerover', warmBackdrop);
+        list.addEventListener('pointerover', event => {
+            warm(event, typeOf(block));
+        });
         list.addEventListener('click', event => {
             const chosen = (event.target as Element).closest<HTMLElement>('.fs-card');
             const title = known.get(chosen?.dataset['id'] ?? '');
+            if (title && (event.target as Element).closest('.fs-watch')) {
+                void toggleWatching(title);
+                return;
+            }
             if (title) {
                 holding(chosen, () => {
                     if (picked?.block === block && picked.title.id === title.id) closeDetail();
@@ -709,7 +797,7 @@ export function initFilmsSeries(stage: HTMLElement): void {
         const { block, title } = picked;
         const card = block.querySelector<HTMLElement>(`[data-id="${title.id}"]`);
         holding(card, closeDetail);
-        card?.focus({ preventScroll: true });
+        card?.querySelector<HTMLElement>('.fs-open')?.focus({ preventScroll: true });
     });
 
     // Anywhere but a poster or the panel itself shuts the panel, the gaps and the page around the tool included
@@ -743,7 +831,7 @@ export function initFilmsSeries(stage: HTMLElement): void {
 
     // Another genre has a list of its own to fetch, so its row starts over
     genre.addEventListener('change', render);
-    for (const control of [rating, year, hideSeen]) control.addEventListener('change', refill);
+    for (const control of [rating, year]) control.addEventListener('change', refill);
 
     render();
 }
