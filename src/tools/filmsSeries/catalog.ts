@@ -32,6 +32,13 @@ const NEW_FOR = 365 * 24 * 3600 * 1000;
 export const strings = (value: unknown): string[] =>
     Array.isArray(value) ? value.filter(v => typeof v === 'string') : [];
 
+/** Anime is animation made in Japan first of all; many Western films were only partly drawn there. */
+function genresOf(meta: Record<string, unknown> | null): string[] {
+    const genres = strings(meta?.['genres'] ?? meta?.['genre']);
+    const isAnime = genres.includes('Animation') && String(meta?.['country']).startsWith('Japan');
+    return isAnime ? [...genres, 'Anime'] : genres;
+}
+
 /** Keeps the entries of an answer that have an IMDb id and a name. */
 export function readTitles(data: unknown): Title[] {
     const metas = (data as { metas?: unknown } | null)?.metas;
@@ -43,7 +50,6 @@ export function readTitles(data: unknown): Title[] {
         if (typeof id !== 'string' || !/^tt\d+$/.test(id) || typeof name !== 'string') return [];
         const rating = Number(m?.['imdbRating']);
         const released = Date.parse(String(m?.['released']));
-        const genres = m?.['genres'] ?? m?.['genre'];
         const people = [...strings(m?.['director']), ...strings(m?.['cast']).slice(0, 4)];
         return [
             {
@@ -52,7 +58,7 @@ export function readTitles(data: unknown): Title[] {
                 years: typeof m?.['releaseInfo'] === 'string' ? m['releaseInfo'].replace(/–$/, '') : '',
                 rating: rating > 0 ? rating : null,
                 released: Number.isNaN(released) ? null : released,
-                genres: strings(genres),
+                genres: genresOf(m),
                 people: [...new Set(people)],
                 directors: strings(m?.['director']),
                 plot: typeof m?.['description'] === 'string' ? m['description'] : '',
@@ -135,8 +141,14 @@ const paged = (base: string, batch: number): string[] =>
         return `${base}${skip ? `${base.includes('=') ? '&' : '/'}skip=${skip}` : ''}.json`;
     });
 
-export function fetchPopular(type: Type, batch: number): Promise<List> {
-    return fetchPages(paged(`${type}/top`, batch));
+/** Of one genre, or of all with none given. The catalogue does not list Anime as one, but it knows it. */
+export function fetchPopular(type: Type, batch: number, genre = ''): Promise<List> {
+    return fetchPages(paged(`${type}/top${genre && `/genre=${genre}`}`, batch));
+}
+
+/** By name, best match first. It forgives typos and knows the names in other languages. */
+export function fetchSearch(type: Type, name: string): Promise<List> {
+    return fetchPages([`${type}/top/search=${encodeURIComponent(name)}.json`]);
 }
 
 export function fetchRecent(type: Type, batch: number): Promise<List> {

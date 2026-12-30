@@ -27,6 +27,23 @@
         font-size: 0.82rem;
     }
 
+    .fs-filters .fs-search {
+        border-radius: 8px;
+        font-size: 0.82rem;
+    }
+
+    /* iOS zooms into inputs smaller than 16px */
+    @media (pointer: coarse) {
+        .fs-filters .fs-search {
+            font-size: 16px;
+        }
+    }
+
+    .fs-filters .select-studio:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+    }
+
     .films-series section {
         min-width: 0;
     }
@@ -223,6 +240,11 @@
         overflow-anchor: none;
     }
 
+    /* With one row on its own, the panel still gets the height of two */
+    .fs-split:has(section[hidden]) {
+        min-height: min(620px, calc(100dvh - 280px));
+    }
+
     .fs-rows {
         display: flex;
         flex: 1;
@@ -288,7 +310,15 @@
         width: 100%;
         aspect-ratio: 16 / 9;
         object-fit: cover;
+        background: rgb(var(--shade) / 0.5);
         border-radius: 8px;
+    }
+
+    .fs-follow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
     }
 
     .fs-more-facts {

@@ -38,4 +38,13 @@ describe('films and series catalogue', () => {
     it('ranks by rating and drops the unrated', () => {
         expect(topRated(titles).map(t => t.id)).toEqual(['tt3', 'tt1']);
     });
+
+    it('calls only animation made in Japan first of all anime', () => {
+        const metas = [
+            { id: 'tt1', name: 'a', genres: ['Animation'], country: 'Japan, United States' },
+            { id: 'tt2', name: 'b', genres: ['Animation'], country: 'United States, Japan' },
+            { id: 'tt3', name: 'c', genres: ['Drama'], country: 'Japan' }
+        ];
+        expect(readTitles({ metas }).map(t => t.genres)).toEqual([['Animation', 'Anime'], ['Animation'], ['Drama']]);
+    });
 });

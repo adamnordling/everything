@@ -15,7 +15,8 @@ const ARRAY_KEYS = [
     'everything:deadlines:v1',
     'everything:tasks:v1',
     'everything:routines:v1',
-    'everything:films-series:seen:v1'
+    'everything:films-series:seen:v1',
+    'everything:films-series:following:v1'
 ];
 
 interface BackupGroup {
@@ -92,8 +93,8 @@ const GROUPS: BackupGroup[] = [
     },
     {
         label: toolName('films-series'),
-        desc: 'Seen films and series with your ratings',
-        keys: ['everything:films-series:seen:v1']
+        desc: 'Seen titles with your ratings, and followed series',
+        keys: ['everything:films-series:seen:v1', 'everything:films-series:following:v1']
     },
     {
         label: toolName('song-finder'),

@@ -13,17 +13,32 @@
             <button type="button" role="tab" aria-selected="false" data-section="popular">Popular</button>
             <button type="button" role="tab" aria-selected="false" data-section="top">Top rated</button>
             <button type="button" role="tab" aria-selected="false" data-section="you">For you</button>
+            <button type="button" role="tab" aria-selected="false" data-section="following">Following</button>
             <button type="button" role="tab" aria-selected="false" data-section="seen">Seen</button>
         </div>
     </div>
 
     <div class="fs-filters">
         <label>
+            <input
+                type="search"
+                class="handbook-input fs-search"
+                id="fs-search"
+                placeholder="Search"
+                aria-label="Search films and series"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="80"
+                enterkeyhint="search"
+            />
+        </label>
+        <label>
             <select class="select-studio" id="fs-genre" aria-label="Genre">
                 <option value="">All genres</option>
                 <option>Action</option>
                 <option>Adventure</option>
                 <option>Animation</option>
+                <option>Anime</option>
                 <option>Comedy</option>
                 <option>Crime</option>
                 <option>Documentary</option>
@@ -67,6 +82,9 @@
     </div>
 
     <p class="fs-note" data-pane="you" hidden>Picked from genres, directors and actors you have rated highly.</p>
+    <p class="fs-note" data-pane="following" hidden>
+        What airs next comes first. The next episodes are also listed under the calendar on the dashboard.
+    </p>
 
     <div class="fs-split">
         <div class="fs-rows">

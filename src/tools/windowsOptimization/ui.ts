@@ -1,5 +1,5 @@
 import { escapeHtml as esc } from '../../core/dom';
-import { jumpTo } from '../../core/sectionRail';
+import { jumpTo, spySections } from '../../core/sectionRail';
 import { type Profile } from './hardwareData';
 import { searchUrl } from './detect';
 
@@ -69,23 +69,26 @@ export function wireStepNav(view: HTMLElement, prefix: string): void {
             btn.classList.toggle('is-in-view', btn.dataset['woJump'] === id);
         });
     };
-    const observer = new IntersectionObserver(
-        entries => {
-            for (const entry of entries) {
-                if (entry.isIntersecting) setActive(entry.target.id.replace(`${prefix}-section-`, ''));
-            }
-        },
-        { rootMargin: '-25% 0px -60% 0px', threshold: 0.01 }
-    );
     const buttons = [...view.querySelectorAll<HTMLButtonElement>('[data-wo-jump]')];
-    const last = buttons.at(-1)?.dataset['woJump'];
+    // The rail and the pills name the same sections
+    const sections = [...new Set(buttons.map(btn => btn.dataset['woJump'] ?? ''))].flatMap(id => {
+        const target = el(`section-${id}`);
+        return target ? [{ id, target }] : [];
+    });
+    const spy = spySections(
+        view,
+        sections.map(s => s.target),
+        index => {
+            setActive(sections[index]?.id ?? '');
+        }
+    );
     buttons.forEach(btn => {
-        const id = btn.dataset['woJump'] ?? '';
-        const section = el(`section-${id}`);
-        if (section) observer.observe(section);
+        const index = sections.findIndex(s => s.id === btn.dataset['woJump']);
+        const section = sections[index];
+        if (!section) return;
         btn.addEventListener('click', () => {
-            setActive(id);
-            if (section) jumpTo(section, id === last);
+            spy.hold(index);
+            jumpTo(section.target, index === sections.length - 1);
         });
     });
 }

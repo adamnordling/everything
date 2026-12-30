@@ -1,6 +1,8 @@
 // src/tools/dashboard/ts/index.ts
 import { whenIdle } from '../../../core/dom';
 import { isDashboardActive } from '../../../core/router';
+import { readText } from '../../../core/storage';
+import { onDashboardReturn } from './visible';
 import { initAgendaScroll, initStripFade } from './agendaScroll';
 import { initClockAndConverter } from './clock';
 import { initSystemIntel } from './telemetry';
@@ -46,6 +48,19 @@ function whenFirstShown(task: () => void): void {
     else window.addEventListener('dashboard-shown', task, { once: true });
 }
 
+/** Loaded only for those who follow a series in Films & Series. */
+function showFollowedSeries(): void {
+    const box = document.getElementById('cal-series');
+    if (!box || !readText('everything:films-series:following:v1')) return;
+    whenIdle(() => {
+        void import('./followedSeries')
+            .then(m => m.showFollowedSeries(box))
+            .catch(() => {
+                // Tried again on the next look at the dashboard
+            });
+    });
+}
+
 export function initDashboard(): void {
     const agenda = document.querySelector<HTMLElement>('.dash-stage-right');
     if (agenda) initAgendaScroll(agenda);
@@ -62,6 +77,7 @@ export function initDashboard(): void {
         () => {
             refreshWater();
             calendar?.rollOver();
+            showFollowedSeries();
         }
     );
 
@@ -129,5 +145,7 @@ export function initDashboard(): void {
             whenFirstShown(initNews);
         }
     });
+    if (isDashboardActive()) showFollowedSeries();
+    onDashboardReturn(showFollowedSeries);
     loadBackupWhenNeeded();
 }

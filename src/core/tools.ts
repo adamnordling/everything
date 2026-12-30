@@ -66,10 +66,10 @@ export const TOOLS = [
         name: 'Coding Agent Setup',
         group: 'Developer',
         keywords:
-            'claude.md settings.json permissions context7 ctx7 karpathy ponytail adhd skills ai agent codex openai agents.md config.toml',
+            'claude.md settings.json permissions context7 ctx7 karpathy ponytail adhd skills ai agent codex openai agents.md config.toml gemini gemini.md',
         summary:
-            'Sets up Claude Code or Codex for all your projects: pick your instructions, click together the settings with every option explained, add Context7 docs and copy one install script.',
-        feature: 'Claude Code and Codex instructions, settings and skill installer',
+            'Sets up Claude Code, Codex or Gemini CLI for all your projects: pick your instructions, click together the settings with every option explained, add Context7 docs and copy one install script.',
+        feature: 'Claude Code, Codex and Gemini CLI instructions, settings and skill installer',
         style: 'round',
         icon: '<polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line>'
     },
@@ -101,7 +101,7 @@ export const TOOLS = [
         group: 'Developer',
         keywords: 'scaffold project docker comments developer handbook scaffolder',
         summary:
-            'Scaffolds new projects for web, backend, desktop, CLI and extension work, with your choice of language, linter, tests, Docker and CI.',
+            'Scaffolds new projects: web and full-stack apps, backends, desktop apps, CLIs, browser extensions, libraries and Python machine learning, with your choice of language, linter, tests, database, Docker and CI.',
         feature: 'project scaffolder for web, backend, desktop and CLI',
         icon: '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>'
     },
@@ -123,7 +123,7 @@ export const TOOLS = [
         keywords: 'music songs similar recommendations playlist spotify youtube discover new artists listenbrainz',
         summary:
             'Import your Spotify playlists and find new songs for each of them: listen, like and copy them back. New releases from your artists. No account here.',
-        feature: 'Similar-song finder with Spotify and YouTube imports',
+        feature: 'similar-song finder for your Spotify playlists, with new releases from your artists',
         icon: '<path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle>'
     },
     {
@@ -133,8 +133,8 @@ export const TOOLS = [
         keywords:
             'jobb jobs job ads annons platsbanken arbetsförmedlingen linkedin application apply career requirements skills salary compare resume cv',
         summary:
-            'Saves job ads from Platsbanken by link, or any ad you paste, and pulls out the requirements, work tasks, pay and company info. It shows which skills you still need to learn and lines your jobs up side by side. It also builds a CV and personal letter as a PDF.',
-        feature: 'job ad summaries, skill gaps, job comparison, CV and cover letter maker',
+            'Find jobs on Platsbanken by title and place, or add any ad by pasting it, and see its requirements, work tasks, pay and company info at a glance. Keeps track of how far each application got, the companies and the skills you still need to learn, and builds a CV and personal letter as a PDF.',
+        feature: 'job search, ad summaries, application tracking, skill gaps, CV and cover letter maker',
         icon: '<rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>'
     },
     {
@@ -143,17 +143,19 @@ export const TOOLS = [
         group: 'Home & life',
         keywords: 'tv guide tablå på tv ikväll idag svt tv4 kanal 5 film serier mtv discovery',
         summary:
-            'What is on Swedish TV now, tonight and tomorrow, channel by channel, with a filter for films and series.',
-        feature: 'Swedish TV listings with filters for films, series and time',
+            'What is on Swedish TV now, tonight and tomorrow, channel by channel, with a filter for films and series. Also the sport on TV in one list, and what is new on SVT Play.',
+        feature: 'Swedish TV listings with filters for films, series and time, sport on TV and new on SVT Play',
         icon: '<rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 3l4 4 4-4"></path>'
     },
     {
         id: 'films-series',
         name: 'Films & Series',
         group: 'Everyday tools',
-        keywords: 'films movies series tv shows new releases imdb rating top list filmer serier nya',
-        summary: 'New and popular films and series with their IMDb ratings, filtered by genre and rating.',
-        feature: 'new films and series with IMDb ratings',
+        keywords:
+            'films movies series tv shows new releases imdb rating top list filmer serier nya anime search follow episodes',
+        summary:
+            'Search films, series and anime, or browse what is new, popular and top rated, with IMDb ratings, trailers and season dates. Rate what you have seen to get picks that match your taste, and follow a series to see its next episode on the dashboard.',
+        feature: 'film, series and anime search with IMDb ratings, tips and next episodes of followed series',
         icon: '<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M7 12h10"></path>'
     },
     {
@@ -174,8 +176,9 @@ export const TOOLS = [
         group: 'Home & life',
         keywords:
             'salary after tax sweden lön efter skatt budget calculator skatteverket benefits bidrag bostadsbidrag a-kassa eligibility',
-        summary: 'Your Swedish salary after tax, a monthly budget and a check of which benefits you may get.',
-        feature: 'Swedish salary after tax, budget, benefit check, a-kassa and safety net guide',
+        summary:
+            'Your Swedish salary after tax, a monthly budget and a check of which benefits you may get, with guides to banks and index funds, a-kassa and losing your job, and earning money online.',
+        feature: 'Swedish salary after tax, budget, benefit check, saving and investing, a-kassa and safety net guide',
         style: 'cap',
         icon: '<rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M3 10h18"></path><path d="M16 14.5h2"></path>'
     },
@@ -248,7 +251,7 @@ export const TOOLS = [
         name: 'QR Code Generator',
         group: 'Home & life',
         summary:
-            'QR codes for links, Wi-Fi, contacts, email, phone and locations. Choose colours, dot and corner shapes, add a logo and export as PNG or SVG.',
+            'QR codes for links and text, Wi-Fi, contacts, email, phone, SMS and locations. Choose colours, dot and corner shapes, add a logo and export as PNG or SVG.',
         feature: 'URL, Wi-Fi, contact, email, SMS and location codes with styling, logo, PNG and SVG export',
         style: 'join',
         icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path>'
@@ -281,7 +284,7 @@ export const TOOLS = [
         group: 'Files & media',
         keywords: 'word count case diff lorem regex regular expression text toolkit',
         summary:
-            'Count words and keywords against length limits, convert between cases, clean up messy text, compare two versions line by line and generate Lorem Ipsum.',
+            'Count words and keywords against length limits, convert between cases, clean up messy text, compare two versions line by line, test regular expressions and generate Lorem Ipsum.',
         feature:
             'word and character counter, Lorem Ipsum generator, case converter, text cleanup and diff, and a regex tester',
         style: 'round',
@@ -314,7 +317,7 @@ export const TOOLS = [
         group: 'Security & network',
         keywords: 'checksum md5 sha csp hmac sha md5',
         summary:
-            'SHA-256, SHA-384, SHA-512, SHA-1, MD5 and CRC32 for text and for files as large as a Windows ISO. Verifies checksums, builds CSP and Subresource Integrity hashes, and signs with HMAC.',
+            'SHA-256, SHA-384, SHA-512, SHA-1, MD5 and CRC32 for text and for files as large as a Windows ISO. Verifies checksums, builds CSP and Subresource Integrity hashes, signs with HMAC and derives keys with PBKDF2.',
         feature: 'SHA-256/384/512, SHA-1, MD5 and CRC32 checksums, HMAC, PBKDF2, CSP hashes and SRI tokens',
         icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>'
     },
@@ -324,7 +327,7 @@ export const TOOLS = [
         group: 'Security & network',
         keywords: 'jwt password 2fa totp uuid key tokens secrets jwt 2fa',
         summary:
-            'Decode and verify JWTs, generate 2FA codes, create strong passwords and passphrases, and make keys and IDs. Nothing is saved.',
+            'Decode and verify JWTs, generate 2FA codes, create strong passwords and passphrases, check them against known leaks, and make keys and IDs. Nothing is saved.',
         feature:
             'JWT decoder and verifier, 2FA TOTP code generator, password and passphrase generator with breach check, keys, UUIDs and encoders',
         style: 'round',
@@ -445,7 +448,7 @@ export const TOOLS = [
         group: 'PC & devices',
         keywords: 'setup guide tuning playbook',
         summary:
-            'A step-by-step guide from a clean Windows install through BIOS settings, graphics drivers, WinUtil and latency tweaks, adjusted to your own hardware.',
+            'Scan your PC, then follow the steps in order: backup, BIOS settings, a clean Windows install, drivers, removing bloat with WinUtil, latency tweaks and clean-up, adjusted to your own hardware.',
         feature: 'Windows 10/11 clean install, driver, tweak and cleanup guide',
         style: 'filled',
         icon: '<path d="M3 5.479v5.771h7.714V3.125L3 5.479zm0 13.042l7.714 2.354V12.75H3v5.771zM11.857 3v8.25H21V1.75L11.857 3zm0 9.75V21L21 22.25V12.75h-9.143z" />'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Title } from './catalog';
-import { readSeen, recommend } from './seen';
+import { completeSeen, readSeen, recommend } from './seen';
 
 const title = (id: string, genre: string, people: string[] = [], rating = 7): Title => ({
     id,
@@ -34,5 +34,13 @@ describe('seen and recommended', () => {
             title('tt6', 'Crime', ['Ann'])
         ];
         expect(recommend(pool, seen).map(t => t.id)).toEqual(['tt6', 'tt5']);
+    });
+
+    it('completes what was saved with fewer genres, keeping the own rating', () => {
+        const fuller = { ...title('tt1', 'Crime'), genres: ['Crime', 'Anime'], rating: null };
+        const [first, second] = completeSeen(seen, [fuller, title('tt9', 'Crime')]) ?? [];
+        expect(first).toMatchObject({ genres: ['Crime', 'Anime'], rating: 7, mine: 5 });
+        expect(second).toEqual(seen[1]);
+        expect(completeSeen(seen, [title('tt1', 'Drama')])).toBeNull();
     });
 });

@@ -12,34 +12,52 @@ export interface Seen extends Title {
     at: number;
 }
 
-/** A restored backup can hold anything, so only whole entries are let through. */
+/** A saved title; null for one that is not whole, as a restored backup can hold anything. */
+export function storedTitle(s: Record<string, unknown>): Title | null {
+    const { id, name } = s;
+    if (typeof id !== 'string' || !/^tt\d+$/.test(id) || typeof name !== 'string') return null;
+    return {
+        id,
+        name,
+        years: typeof s['years'] === 'string' ? s['years'] : '',
+        rating: typeof s['rating'] === 'number' ? s['rating'] : null,
+        released: typeof s['released'] === 'number' ? s['released'] : null,
+        genres: strings(s['genres']),
+        people: strings(s['people']),
+        directors: strings(s['directors']),
+        plot: typeof s['plot'] === 'string' ? s['plot'] : '',
+        runtime: typeof s['runtime'] === 'string' ? s['runtime'] : ''
+    };
+}
+
 export function readSeen(list: readonly object[] = readList(SEEN_KEY)): Seen[] {
     return (list as Array<Record<string, unknown>>).flatMap(s => {
-        const { id, name, type, mine } = s;
-        if (typeof id !== 'string' || !/^tt\d+$/.test(id) || typeof name !== 'string') return [];
-        if ((type !== 'movie' && type !== 'series') || ![1, 2, 3, 4, 5].includes(mine as number)) return [];
-        return [
-            {
-                id,
-                name,
-                type,
-                mine: mine as number,
-                years: typeof s['years'] === 'string' ? s['years'] : '',
-                rating: typeof s['rating'] === 'number' ? s['rating'] : null,
-                released: typeof s['released'] === 'number' ? s['released'] : null,
-                genres: strings(s['genres']),
-                people: strings(s['people']),
-                directors: strings(s['directors']),
-                plot: typeof s['plot'] === 'string' ? s['plot'] : '',
-                runtime: typeof s['runtime'] === 'string' ? s['runtime'] : '',
-                at: typeof s['at'] === 'number' ? s['at'] : 0
-            }
-        ];
+        const title = storedTitle(s);
+        const { type, mine, at } = s;
+        if (!title || (type !== 'movie' && type !== 'series')) return [];
+        if (![1, 2, 3, 4, 5].includes(mine as number)) return [];
+        return [{ ...title, type, mine: mine as number, at: typeof at === 'number' ? at : 0 }];
     });
 }
 
 /** False when the browser could not save it. */
 export const writeSeen = (seen: readonly Seen[]): boolean => writeJson(SEEN_KEY, seen);
+
+/**
+ * Completes what was saved with fewer genres than are known now: a title rated straight from a search, or one from
+ * before anime was a genre. Null when there is nothing to change.
+ */
+export function completeSeen(seen: readonly Seen[], titles: readonly Title[]): Seen[] | null {
+    const known = new Map(titles.map(t => [t.id, t]));
+    let changed = false;
+    const list = seen.map(s => {
+        const full = known.get(s.id);
+        if (!full || full.genres.length <= s.genres.length) return s;
+        changed = true;
+        return { ...s, ...full, rating: full.rating ?? s.rating };
+    });
+    return changed ? list : null;
+}
 
 /** How far above or below a middling 3 each genre or person has been rated, held back while there is little to go on. */
 function liking(seen: readonly Seen[], of: (s: Seen) => string[], doubt: number): (name: string) => number {

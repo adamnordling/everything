@@ -30,4 +30,25 @@ describe('title details', () => {
             ['Season 3', '1 episode, no date yet']
         ]);
     });
+
+    it('lists the episodes to come, soonest first', () => {
+        const { upcoming } = readDetails(
+            {
+                meta: {
+                    videos: [
+                        { season: 2, episode: 2, firstAired: '2026-07-08T12:00:00Z' },
+                        { season: 2, number: 1, firstAired: '2026-07-01T12:00:00Z' },
+                        { season: 1, episode: 1, firstAired: '2025-07-01T12:00:00Z' },
+                        { season: 0, episode: 1, firstAired: '2026-07-01T12:00:00Z' },
+                        { season: 3, episode: 1 }
+                    ]
+                }
+            },
+            Date.parse('2026-06-01')
+        );
+        expect(upcoming).toEqual([
+            { season: 2, episode: 1, at: Date.parse('2026-07-01T12:00:00Z') },
+            { season: 2, episode: 2, at: Date.parse('2026-07-08T12:00:00Z') }
+        ]);
+    });
 });

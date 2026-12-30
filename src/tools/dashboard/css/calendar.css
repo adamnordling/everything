@@ -203,6 +203,42 @@
         flex-shrink: 0;
     }
 
+    /* Next episodes of the series followed in Films & Series */
+    .cal-series {
+        margin-top: 4px;
+        padding-top: 6px;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .cal-series a {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 3px 0;
+        color: var(--text-secondary);
+        text-decoration: none;
+    }
+
+    .cal-series a:hover {
+        color: var(--text-primary);
+    }
+
+    .cal-series a > * {
+        flex: none;
+    }
+
+    .cal-series .cal-series-name {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
     .cal-cell {
         background: transparent;
     }
