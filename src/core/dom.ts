@@ -21,17 +21,30 @@ export async function writeClipboard(text: string): Promise<boolean> {
     }
 }
 
-/** Copies and says so on the button, or says that it failed. */
+export const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** For scrolling that a script starts: smooth, unless the user asked for less motion. */
+export const scrollBehavior = (): ScrollBehavior => (reducedMotion() ? 'auto' : 'smooth');
+
+/** Copies and says so on the button, or says that it failed. The button keeps its width meanwhile. */
 export function copyText(text: string, buttonEl?: HTMLElement, feedbackText = '✓ Copied!'): void {
     if (!text.trim()) return;
     void writeClipboard(text).then(ok => {
         const message = ok ? feedbackText : 'Copy failed';
         // A second click while the message shows must not store it as the original label
-        if (!buttonEl || buttonEl.textContent === message) return;
-        const original = buttonEl.textContent;
+        if (!buttonEl || buttonEl.dataset['copied']) return;
+        // The nodes and not the text, so that an icon comes back too
+        const original = [...buttonEl.childNodes];
+        const width = buttonEl.offsetWidth;
+        buttonEl.dataset['copied'] = 'true';
+        buttonEl.style.minWidth = `${String(width)}px`;
         buttonEl.textContent = message;
+        // Too narrow for the words: just the checkmark, so nothing beside it moves
+        if (ok && buttonEl.offsetWidth > width + 1) buttonEl.textContent = '✓';
         setTimeout(() => {
-            buttonEl.textContent = original;
+            buttonEl.replaceChildren(...original);
+            buttonEl.style.minWidth = '';
+            delete buttonEl.dataset['copied'];
         }, 1400);
     });
 }

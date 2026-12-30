@@ -1,12 +1,9 @@
 /**
- * The page background: soft black or soft grey-white, after the theme on <html>, with a one-pixel grain.
+ * The page background: the colour the stylesheet gives the page, with a one-pixel grain.
  */
 import { createPrng } from './prng';
 
-/** The colour behind the grain in each theme as red, green and blue, and how far a grain pixel strays, all 0 to 255. */
-const DARK = [24, 24, 24] as const;
-// #dfe1e6: a cool light grey, so each channel needs its own value
-const LIGHT = [223, 225, 230] as const;
+/** How far a grain pixel strays from the page's colour, 0 to 255. */
 const GRAIN = 9;
 
 /** The grain is mixed into the tile itself: an overlay blend leaves black without any. */
@@ -21,14 +18,15 @@ function buildGrainTile(): HTMLCanvasElement {
     const img = ctx.createImageData(size, size);
     const data = img.data;
     const rand = createPrng(90210);
-    const base = document.documentElement.dataset['theme'] === 'light' ? LIGHT : DARK;
+    // Computed colours always read "rgb(r, g, b)"
+    const [r = 0, g = 0, b = 0] = getComputedStyle(document.body).backgroundColor.match(/\d+/g)?.map(Number) ?? [];
 
     for (let i = 0; i < data.length; i += 4) {
         // One shift for all three channels, so the grain stays grey instead of speckled with colour
         const shift = Math.round((rand() - 0.5) * 2 * GRAIN);
-        data[i] = base[0] + shift;
-        data[i + 1] = base[1] + shift;
-        data[i + 2] = base[2] + shift;
+        data[i] = r + shift;
+        data[i + 1] = g + shift;
+        data[i + 2] = b + shift;
         data[i + 3] = 255;
     }
 
@@ -82,6 +80,8 @@ export function initAmbientBackground(): void {
     };
     bgCanvas.addEventListener('contextrestored', repaint);
     new MutationObserver(repaint).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    // A mouse connected to a tablet changes the colour too
+    window.matchMedia('(pointer: coarse)').addEventListener('change', repaint);
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') repaint();
     });

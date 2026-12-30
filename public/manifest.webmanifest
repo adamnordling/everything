@@ -4,8 +4,8 @@
   "description": "Local-first utility suite and dashboard.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#181818",
-  "theme_color": "#181818",
+  "background_color": "#121212",
+  "theme_color": "#121212",
   "orientation": "any",
   "icons": [
     {

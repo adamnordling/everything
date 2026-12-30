@@ -1,4 +1,4 @@
-import { escapeHtml as esc } from './dom';
+import { escapeHtml as esc, scrollBehavior } from './dom';
 
 export interface RailSection {
     label: string;
@@ -17,11 +17,11 @@ function scroller(from: HTMLElement): HTMLElement {
 /** Scrolls to a section; the last one goes to the very end of the page, which may be below its top. */
 export function jumpTo(target: HTMLElement, toEnd: boolean): void {
     if (!toEnd) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
         return;
     }
     const box = scroller(target);
-    box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+    box.scrollTo({ top: box.scrollHeight, behavior: scrollBehavior() });
 }
 
 /**

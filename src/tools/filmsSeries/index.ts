@@ -1,4 +1,4 @@
-import { el, req } from '../../core/dom';
+import { el, req, scrollBehavior } from '../../core/dom';
 import { initStrip } from '../../core/scrollStrip';
 import { fetchDetails, type Details } from './details';
 import { fetchPopular, fetchRecent, newest, topRated, type Title, type Type } from './catalog';
@@ -411,7 +411,7 @@ export function initFilmsSeries(stage: HTMLElement): void {
         // Once the row has narrowed, the card that was tapped moves to its start
         window.setTimeout(() => {
             if (picked?.title.id === title.id && !split.querySelector('.is-grid'))
-                chosen?.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'smooth' });
+                chosen?.scrollIntoView({ block: 'nearest', inline: 'start', behavior: scrollBehavior() });
         }, 280);
     }
 

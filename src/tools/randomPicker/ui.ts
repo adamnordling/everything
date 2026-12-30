@@ -1,8 +1,6 @@
-import { button, el, wait } from '../../core/dom';
+import { button, el, reducedMotion, wait } from '../../core/dom';
 
 export { button, el, wait };
-
-export const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Numeric stepper: [-] value [+]. */
 export function stepper(

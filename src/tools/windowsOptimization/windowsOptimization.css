@@ -436,6 +436,28 @@
         flex-direction: column;
         gap: 0;
         min-width: 0;
+        interpolate-size: allow-keywords;
+        height: auto;
+        overflow: clip;
+        transition:
+            height var(--dur-open) var(--ease-out),
+            padding var(--dur-open) var(--ease-out),
+            visibility var(--dur-open);
+    }
+
+    /* Hidden as well, so that Tab skips what is closed */
+    .ctt-accordion-header:not(.open) + .ctt-accordion-body {
+        height: 0;
+        padding-block: 0;
+        visibility: hidden;
+    }
+
+    .ctt-accordion-header .acc-chevron {
+        transition: rotate var(--dur-open) var(--ease-out);
+    }
+
+    .ctt-accordion-header:not(.open) .acc-chevron {
+        rotate: -90deg;
     }
 
     .ctt-row-card {

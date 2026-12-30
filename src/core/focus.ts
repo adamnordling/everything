@@ -2,7 +2,8 @@
 // OVERLAYS: FOCUS MOVES IN, STAYS IN, AND COMES BACK; A CLICK OUTSIDE CLOSES
 // =============================================================================
 
-const OVERLAYS = '.modal-backdrop, .app-sidebar.drawer-open';
+// By the inline style, since a closed modal is still on screen while it fades out
+const OVERLAYS = '.modal-backdrop[style*="display: flex"], .app-sidebar.drawer-open';
 const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 
 const isShown = (node: Element): boolean => node.getClientRects().length > 0;

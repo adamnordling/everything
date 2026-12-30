@@ -12,6 +12,7 @@
 @import './readMore.css';
 @import './scrollStrip.css';
 @import './sectionRail.css';
+@import './motion.css';
 
 /* 3. Dashboard Tool Styles (Needed for initial view) */
 @import '../tools/dashboard/css/clock.css';

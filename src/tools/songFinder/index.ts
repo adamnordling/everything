@@ -1,4 +1,4 @@
-import { copyText, downloadBlob, el, req, writeClipboard } from '../../core/dom';
+import { copyText, downloadBlob, el, req, scrollBehavior, writeClipboard } from '../../core/dom';
 import {
     type Candidate,
     type Recommendation,
@@ -828,7 +828,7 @@ export function initSongFinder(view: HTMLElement): void {
             button.type = 'button';
             button.setAttribute('aria-label', `Scroll ${title} ${label}`);
             button.addEventListener('click', () => {
-                row.scrollBy({ left: way * row.clientWidth * 0.8, behavior: 'smooth' });
+                row.scrollBy({ left: way * row.clientWidth * 0.8, behavior: scrollBehavior() });
             });
             arrows.append(button);
         }

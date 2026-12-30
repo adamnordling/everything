@@ -50,6 +50,7 @@ export default defineConfig(
                     allowProperties: [
                         'accent-color',
                         'backdrop-filter',
+                        'interpolate-size',
                         'overflow-anchor',
                         'overflow-clip-margin',
                         'overscroll-behavior',
@@ -62,7 +63,17 @@ export default defineConfig(
                         'user-select',
                         'zoom'
                     ],
-                    allowSelectors: ['checkmark', 'fullscreen', 'picker', 'open', 'picker-icon', 'selection']
+                    allowSelectors: [
+                        'checkmark',
+                        'details-content',
+                        'fullscreen',
+                        'picker',
+                        'open',
+                        'picker-icon',
+                        'selection',
+                        'view-transition-new',
+                        'view-transition-old'
+                    ]
                 }
             ],
             // Files wrap themselves in a layer, so their @imports need none

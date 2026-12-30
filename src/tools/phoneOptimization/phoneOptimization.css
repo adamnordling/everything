@@ -75,8 +75,8 @@
         grid-template-rows: 0fr;
         visibility: hidden;
         transition:
-            grid-template-rows 0.25s ease,
-            visibility 0.25s;
+            grid-template-rows var(--dur-open) var(--ease-out),
+            visibility var(--dur-open);
     }
 
     .po-cell.is-open .po-drop {

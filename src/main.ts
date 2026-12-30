@@ -1,8 +1,10 @@
 // src/main.ts
 import { closeMobileDrawer, initRouter } from './core/router';
+import { scrollBehavior } from './core/dom';
 import { initOverlayFocus } from './core/focus';
 import { initTheme } from './core/theme';
 import { initReadMore } from './core/readMore';
+import { initReveal } from './core/reveal';
 import { initAmbientBackground } from './core/ambientBg';
 import { initDashboard } from './tools/dashboard/ts/index';
 import { initTooltips } from './tools/dashboard/ts/tooltips';
@@ -17,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTooltips(document.body);
     initDashboard();
     initReadMore();
+    initReveal();
 
     // The backup dialog these open would otherwise appear behind the drawer
     for (const mode of ['export', 'import']) {
@@ -31,8 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 const toTop = document.getElementById('btn-back-to-top');
 toTop?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    document.getElementById('main-stage')?.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
+    document.getElementById('main-stage')?.scrollTo({ top: 0, behavior: scrollBehavior() });
 });
 /** Space the button needs under the content: its height, its gap to the screen edge, and a little air. Stays under the 80px "at the end" slack. */
 const TO_TOP_ROOM = 74;

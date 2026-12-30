@@ -49,6 +49,7 @@
             }
 
             .tv-filters select:open::picker(select) {
+                animation: none;
                 opacity: 1;
                 translate: 0;
             }

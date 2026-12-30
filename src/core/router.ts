@@ -1,5 +1,5 @@
 import { readJson, readRecord, writeJson } from './storage';
-import { $, button, el, req } from './dom';
+import { $, button, el, req, scrollBehavior } from './dom';
 import { localDateKey } from './dates';
 import type { ToolId } from './tools';
 
@@ -387,7 +387,7 @@ function showActiveNavItem(): void {
     const box = lists.find(list => list && list.scrollHeight > list.clientHeight + 1);
     if (!box) return;
     const top = item.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
-    box.scrollTo({ top: top - (box.clientHeight - item.offsetHeight) / 2, behavior: 'smooth' });
+    box.scrollTo({ top: top - (box.clientHeight - item.offsetHeight) / 2, behavior: scrollBehavior() });
 }
 
 /** Filters the sidebar as you type; Enter opens the first match, Ctrl/Cmd+K jumps to the field. */

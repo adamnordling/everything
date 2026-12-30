@@ -35,8 +35,8 @@
         <meta name="twitter:image" content="https://everything.adamnordling.se/assets/og-image.png?v=2" />
         <meta name="twitter:image:alt" content="Everything: a local-first developer and utility suite" />
         <meta name="color-scheme" content="dark" />
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#dfe1e6" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#181818" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e7e6e3" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212" />
         <!-- Blocking on purpose: the theme has to be set before the first paint -->
         <script src="/theme-boot.js" vite-ignore></script>
         <link rel="icon" type="image/x-icon" href="/assets/favicons/favicon.ico?v=3" />
@@ -46,8 +46,8 @@
             :root {
                 /* What lines and fills are tinted with, and what shades behind them */
                 --ink: 255 255 255;
-                --shade: 24 24 24;
-                --canvas: #181818;
+                --shade: 34 34 34;
+                --canvas: #0e0e0e;
                 --text: #ffffff;
                 --text-sec: #dbe4f0;
                 --muted: #a8b7cc;
@@ -62,13 +62,23 @@
             /* The same light colours as src/styles/variables.css */
             :root[data-theme='light'] {
                 color-scheme: light;
-                --ink: 20 24 32;
-                --shade: 240 241 244;
-                --canvas: #dfe1e6;
-                --text: #15181e;
-                --text-sec: #2c313a;
-                --muted: #3f4651;
+                --ink: 28 27 24;
+                --shade: 248 247 245;
+                --canvas: #edece9;
+                --text: #1a1917;
+                --text-sec: #33312d;
+                --muted: #4a4742;
                 --accent: #2f4a73;
+            }
+
+            @media (pointer: coarse) {
+                :root {
+                    --canvas: #121212;
+                }
+
+                :root[data-theme='light'] {
+                    --canvas: #e7e6e3;
+                }
             }
 
             *,

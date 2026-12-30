@@ -1,4 +1,4 @@
-import { button, copyText, el, req } from '../../core/dom';
+import { button, copyText, el, req, scrollBehavior } from '../../core/dom';
 import {
     TIME_CLAIMS,
     analyze,
@@ -279,7 +279,7 @@ export function mountJwt(host: HTMLElement): void {
             input.value = signOut.value;
             keyIn.value = signSecret.value;
             decode();
-            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
         })
     );
 }

@@ -293,12 +293,8 @@ export function initWindowsOptimization(view: HTMLElement): void {
     });
 
     function setOpen(header: HTMLElement, open: boolean): void {
-        const body = el(header.dataset['target'] ?? '');
-        if (!body) return;
-        body.style.display = open ? 'flex' : 'none';
         header.classList.toggle('open', open);
-        const chevron = header.querySelector('.acc-chevron');
-        if (chevron) chevron.textContent = open ? '▾' : '▸';
+        header.setAttribute('aria-expanded', String(open));
     }
 
     view.addEventListener('click', e => {

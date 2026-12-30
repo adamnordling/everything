@@ -20,7 +20,8 @@
         transition:
             background-color 0.15s ease,
             border-color 0.15s ease,
-            color 0.15s ease;
+            color 0.15s ease,
+            scale 0.15s ease;
         white-space: nowrap;
         line-height: 1.25;
     }
@@ -150,6 +151,21 @@
                 border: 1px solid var(--border-bold);
                 border-radius: 6px;
                 box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+            }
+
+            @supports selector(:open) {
+                ::picker(select) {
+                    opacity: 0;
+                    transition:
+                        opacity var(--dur-pop-out) ease,
+                        overlay var(--dur-pop-out) allow-discrete,
+                        display var(--dur-pop-out) allow-discrete;
+                }
+
+                select:open::picker(select) {
+                    opacity: 1;
+                    animation: fade-in var(--dur-pop) ease;
+                }
             }
 
             option {
@@ -486,7 +502,9 @@
         padding: 3px 8px;
         border-radius: 6px;
         cursor: pointer;
-        transition: background-color 0.15s ease;
+        transition:
+            background-color 0.15s ease,
+            scale 0.15s ease;
         display: inline-flex;
         align-items: center;
         gap: 4px;
@@ -513,7 +531,8 @@
         cursor: pointer;
         transition:
             background-color 0.15s ease,
-            border-color 0.15s ease;
+            border-color 0.15s ease,
+            scale 0.15s ease;
         white-space: nowrap;
     }
 
@@ -553,7 +572,8 @@
         justify-content: center;
         transition:
             color 0.15s ease,
-            background-color 0.15s ease;
+            background-color 0.15s ease,
+            scale 0.15s ease;
     }
 
     .icon-action-btn:hover {

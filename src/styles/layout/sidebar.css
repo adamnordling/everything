@@ -168,7 +168,8 @@
         cursor: pointer;
         transition:
             background-color 0.15s ease,
-            color 0.15s ease;
+            color 0.15s ease,
+            scale 0.15s ease;
     }
 
     .side-actions button:hover {

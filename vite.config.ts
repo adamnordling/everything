@@ -10,6 +10,10 @@ function toolListPlugin(): Plugin {
     return { name: 'tool-list', transformIndexHtml: { order: 'pre', handler: fillToolMarkers } };
 }
 
+const HOVER_MEDIA = '(hover: hover) and (pointer: fine)';
+/** Hover rules that make something appear stay on touch screens, where a tap is the only way to see it. */
+const REVEALS = /^(opacity|visibility|display|--scroll-thumb|scrollbar-color)$/;
+
 const THEME_BOOT_TAG = '<script src="/theme-boot.js" vite-ignore></script>';
 
 /** Writes public/theme-boot.js into each page, so the theme is set before the first paint without a request. */
@@ -117,6 +121,31 @@ export default defineConfig({
     root: './',
     publicDir: 'public',
     plugins: [toolListPlugin(), inlineThemeBootPlugin(), inlineMainCssAndMinifyPlugin(), cspScriptHashPlugin()],
+    css: {
+        postcss: {
+            plugins: [
+                {
+                    // Every other :hover rule is for a mouse only, or it would stick after a tap
+                    postcssPlugin: 'hover-needs-mouse',
+                    Once(root, { AtRule }): void {
+                        root.walkRules(/:hover/, rule => {
+                            if (rule.some(node => node.type === 'decl' && REVEALS.test(node.prop))) return;
+                            // Already moved: the walk also visits what it has just added
+                            if (rule.parent instanceof AtRule && rule.parent.params === HOVER_MEDIA) return;
+                            const rest = rule.selectors.filter(selector => !selector.includes(':hover'));
+                            if (rest.length) rule.cloneBefore({ selectors: rest });
+                            const media = new AtRule({ name: 'media', params: HOVER_MEDIA });
+                            const hover = rule.clone({
+                                selectors: rule.selectors.filter(selector => selector.includes(':hover'))
+                            });
+                            media.append(hover);
+                            rule.replaceWith(media);
+                        });
+                    }
+                }
+            ]
+        }
+    },
     worker: {
         format: 'es'
     },

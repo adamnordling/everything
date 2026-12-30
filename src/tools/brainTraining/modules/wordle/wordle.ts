@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../../../core/dom';
+import { escapeHtml, scrollBehavior } from '../../../../core/dom';
 import { readJson, writeJson } from '../../../../core/storage';
 import { localDateKey } from '../../../../core/dates';
 import type { ModuleCallbacks, WordleDailyProgress } from '../../types';
@@ -196,7 +196,7 @@ export function mountWordle(
     // On touch the board and its keys are brought into view together
     function focusKeyboard(): void {
         arenaEl?.focus({ preventScroll: true });
-        if (isTouch()) arenaEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (isTouch()) arenaEl?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
     }
 
     function showReveal(won: boolean): void {

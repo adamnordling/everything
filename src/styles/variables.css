@@ -7,9 +7,9 @@
     }
 
     :root {
-        /* What lines, fills and text are tinted with, and what shades behind them */
+        /* What lines, fills and text are tinted with, and the cards: a step lighter than the page in both themes */
         --ink: 255 255 255;
-        --shade: 10 10 10;
+        --shade: 34 34 34;
 
         /* =========================================================
            OPACITY & LINE KNOBS (0.0 -> 1.0)
@@ -26,7 +26,7 @@
         --bg-mobile-drawer: rgb(var(--shade) / var(--op-mobile-drawer));
         --bg-mobile-bar: rgb(var(--shade) / var(--op-mobile-bar));
 
-        --bg-canvas: #181818;
+        --bg-canvas: #0e0e0e;
         /* Opaque popups: the page's colour and grain. ambientBg.ts sets --grain */
         --bg-pop: var(--grain, none) var(--bg-canvas);
         --glass-blur: blur(14px);
@@ -42,7 +42,7 @@
         --bg-base: rgb(var(--ink) / 0.055);
         --bg-elevated: rgb(var(--ink) / 0.085);
         --bg-subtle: rgb(var(--ink) / 0.04);
-        /* Dark fill behind anything typed into, so text stays readable over light patches */
+        /* Fill behind anything typed into, so text stays readable over light patches */
         --bg-field: rgb(var(--shade) / 0.34);
         --bg-hover: rgb(var(--ink) / 0.13);
 
@@ -79,18 +79,18 @@
         --card-shadow-hover: none;
     }
 
-    /* Light mode: a soft off-white, never pure white behind the page */
+    /* Light mode: a warm off-white, never pure white behind the page */
     :root[data-theme='light'] {
         color-scheme: light;
-        --ink: 20 24 32;
-        --shade: 240 241 244;
+        --ink: 28 27 24;
+        --shade: 248 247 245;
 
-        --bg-canvas: #dfe1e6;
+        --bg-canvas: #edece9;
         --op-inner-glass: 0.045;
 
-        --text-primary: #15181e;
-        --text-secondary: #2c313a;
-        --text-muted: #3f4651;
+        --text-primary: #1a1917;
+        --text-secondary: #33312d;
+        --text-muted: #4a4742;
 
         --accent-brand: #2f4a73;
         --accent-brand-hover: #1c3253;
@@ -107,6 +107,28 @@
         --accent-rose: #9f1239;
         --accent-red: #991b1b;
         --accent-violet: #7e22ce;
+    }
+
+    /* Phones and tablets, by touch and not by width. public/theme-boot.js names the same colours */
+    @media (pointer: coarse) {
+        :root {
+            --bg-canvas: #121212;
+        }
+
+        :root[data-theme='light'] {
+            --bg-canvas: #e7e6e3;
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        :root,
+        :root[data-theme='light'] {
+            --op-layout-lines: 0.4;
+            --border-subtle: rgb(var(--ink) / 0.5);
+            --border-bold: rgb(var(--ink) / 0.8);
+            --text-secondary: var(--text-primary);
+            --text-muted: rgb(var(--ink) / 0.9);
+        }
     }
 
     .text-accessible-green {

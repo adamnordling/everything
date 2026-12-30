@@ -1,6 +1,7 @@
 import { randFloat, randInt, shuffle } from '../../core/rng';
 import { initStrip } from '../../core/scrollStrip';
-import { button, confetti, el, reducedMotion } from './ui';
+import { reducedMotion } from '../../core/dom';
+import { button, confetti, el } from './ui';
 
 const PRESETS: [string, string[]][] = [
     ['Yes / No', ['Yes', 'No']],

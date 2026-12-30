@@ -1,6 +1,6 @@
 import template from './brainTrainingView.html?raw';
 import { localDateKey } from '../../core/dates';
-import { escapeHtml } from '../../core/dom';
+import { escapeHtml, scrollBehavior } from '../../core/dom';
 import { isSpaceOnButton } from '../../core/focus';
 import { jumpTo } from '../../core/sectionRail';
 import { confetti } from '../codingFlashcards/confetti';
@@ -277,7 +277,7 @@ export function initBrainTraining(stage: HTMLElement): void {
         if (nextPending) {
             scrollToModule(nextPending);
         } else {
-            stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            stage.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
         }
     };
 
@@ -463,7 +463,7 @@ export function initBrainTraining(stage: HTMLElement): void {
                 window.clearTimeout(runCtrl.advanceTimer);
                 runCtrl.advanceTimer = window.setTimeout(() => {
                     if (allDone) {
-                        stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        stage.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
                     } else if (runCtrl.dailyRunActive) {
                         scrollToNextPending(id);
                     }
@@ -529,7 +529,7 @@ export function initBrainTraining(stage: HTMLElement): void {
         if (allDone) {
             runCtrl.dailyRunActive = false;
             syncHud();
-            stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            stage.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
             return;
         }
 

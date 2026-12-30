@@ -14,7 +14,7 @@ export function initTheme(): void {
         button?.setAttribute('title', next);
         // One tag per system setting; a choice made here overrules both
         document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
-            meta.setAttribute('content', light ? '#dfe1e6' : '#181818');
+            meta.setAttribute('content', getComputedStyle(document.body).backgroundColor);
         });
     };
 
@@ -32,6 +32,13 @@ export function initTheme(): void {
         const light = document.documentElement.dataset['theme'] !== 'light';
         chosen = light ? 'light' : 'dark';
         writeText(KEY, chosen);
-        apply(light);
+        if ('startViewTransition' in document) {
+            // Crossfades; a second press during the fade skips the rest of it, which is not an error
+            document
+                .startViewTransition(() => {
+                    apply(light);
+                })
+                .ready.catch(() => undefined);
+        } else apply(light);
     });
 }

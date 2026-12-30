@@ -20,6 +20,19 @@
         z-index: 10000;
         padding: 16px;
         box-sizing: border-box;
+        /* Fades out before display: none takes hold, and lets clicks through meanwhile */
+        opacity: 0;
+        pointer-events: none;
+        transition:
+            opacity var(--dur-pop-out) ease,
+            display var(--dur-pop-out) allow-discrete;
+    }
+
+    /* Opened by scripts, with an inline style */
+    .modal-backdrop[style*='display: flex'] {
+        opacity: 1;
+        pointer-events: auto;
+        animation: fade-in var(--dur-pop) ease;
     }
 
     /* Blurring the whole page behind a draggable map makes panning stutter */
@@ -44,6 +57,23 @@
         flex-direction: column;
         gap: 14px;
         box-sizing: border-box;
+    }
+
+    .modal-backdrop .modal-dialog,
+    dialog.modal-dialog[open] {
+        animation: pop-in var(--dur-pop) var(--ease-out);
+    }
+
+    dialog.modal-dialog {
+        opacity: 0;
+        transition:
+            opacity var(--dur-pop-out) ease,
+            overlay var(--dur-pop-out) allow-discrete,
+            display var(--dur-pop-out) allow-discrete;
+    }
+
+    dialog.modal-dialog[open] {
+        opacity: 1;
     }
 
     /* A tool that failed to load */
