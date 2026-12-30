@@ -81,6 +81,12 @@ export function whenIdle(task: () => void, timeout = 1500): void {
     else setTimeout(task, 200); // Safari has no requestIdleCallback
 }
 
+/** True when the visitor asked for less data or is on a very slow line: nothing is then fetched ahead. */
+export function savesData(): boolean {
+    const { connection } = navigator as { connection?: { saveData?: boolean; effectiveType?: string } };
+    return connection?.saveData === true || /2g$/.test(connection?.effectiveType ?? '');
+}
+
 /** Redraws `box`, then puts the keyboard focus back on the same control, found by its `data-key`. */
 export function keepFocus(box: HTMLElement, redraw: () => void): void {
     const keyed = (): HTMLElement[] => [...box.querySelectorAll<HTMLElement>('[data-key]')];

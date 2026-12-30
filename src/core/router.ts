@@ -1,5 +1,5 @@
 import { readJson, readRecord, writeJson } from './storage';
-import { $, button, el, req, scrollBehavior } from './dom';
+import { $, button, el, req, savesData, scrollBehavior, whenIdle } from './dom';
 import { localDateKey } from './dates';
 import type { ToolId } from './tools';
 
@@ -305,12 +305,26 @@ function holdScroll(top: number): void {
 
 const prefetchedViews = new Set<string>();
 
-function preloadView(targetView: string): void {
+async function preloadView(targetView: string): Promise<void> {
     if (targetView === 'dashboard' || prefetchedViews.has(targetView)) return;
     prefetchedViews.add(targetView);
 
     // Opening the tool reports a failure; here it only has to be possible to try again
-    VIEWS.get(targetView)?.().catch(() => prefetchedViews.delete(targetView));
+    await VIEWS.get(targetView)?.().catch(() => prefetchedViews.delete(targetView));
+}
+
+/** Fetches the code of every tool while nothing else is going on, one at a time, those opened today first. */
+function preloadAllViews(): void {
+    if (savesData()) return;
+    const queue = [...new Set([...Object.keys(navState.scrollY), ...VIEWS.keys()])].filter(view => VIEWS.has(view));
+    const next = (): void => {
+        const view = queue.shift();
+        if (!view) return;
+        void preloadView(view).then(() => {
+            whenIdle(next, 5000);
+        });
+    };
+    whenIdle(next, 5000);
 }
 
 /** Puts keyboard users inside the view they just opened, not back at the top of the menu. */
@@ -466,7 +480,7 @@ export function initRouter(): void {
     navButtons.forEach(btn => {
         const triggerPreload = (): void => {
             const target = btn.getAttribute('data-view');
-            if (target) preloadView(target);
+            if (target) void preloadView(target);
         };
         btn.addEventListener('pointerenter', triggerPreload, { once: true, passive: true });
         btn.addEventListener('touchstart', triggerPreload, { once: true, passive: true });
@@ -619,6 +633,8 @@ export function initRouter(): void {
     // A deep link beats the remembered view
     const opened = location.hash !== '' && openHashTarget(!isNewVisit);
     if (!opened) void switchView(isNewVisit ? navState.view : 'dashboard', true);
+    // After the page's own files, so that it never competes with what is on screen
+    window.addEventListener('load', preloadAllViews, { once: true });
 
     if (!isNewVisit) return;
     const view = activeView;

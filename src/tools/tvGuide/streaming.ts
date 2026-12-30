@@ -13,6 +13,8 @@ const QUERY = `{selectionById(id:"latest_start"){items{heading subHeading item{
     ... on Clip{validFrom urls{svtplay}}
 }}}}`;
 
+export const RELEASES_URL = `https://api.svt.se/contento/graphql?query=${encodeURIComponent(QUERY)}`;
+
 /** Keeps the entries of an answer that have a title and a page on SVT Play, in the order given. */
 export function readReleases(data: unknown): Release[] {
     const items = (data as { data?: { selectionById?: { items?: unknown } | null } } | null)?.data?.selectionById
@@ -38,13 +40,4 @@ export function readReleases(data: unknown): Release[] {
             }
         ];
     });
-}
-
-export async function fetchReleases(): Promise<Release[]> {
-    const url = `https://api.svt.se/contento/graphql?query=${encodeURIComponent(QUERY)}`;
-    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error(`${response.status}`);
-    const releases = readReleases(await response.json());
-    if (!releases.length) throw new Error('empty');
-    return releases;
 }

@@ -37,6 +37,8 @@ export interface Outcome {
     ad: boolean;
     ms: number;
     error?: string;
+    /** Set while some of the answers are still on their way. */
+    isPartial?: boolean;
 }
 
 export function fmtTtl(s: number): string {
@@ -46,23 +48,39 @@ export function fmtTtl(s: number): string {
     return `${s}s`;
 }
 
-/** Runs several record types against one resolver and merges the answers. */
-export async function runSet(resolver: Resolver, name: string, types: RecordType[]): Promise<Outcome> {
-    const settled = await Promise.allSettled(types.map(t => resolve(resolver, name, RECORD_TYPES[t])));
-    const ok = settled.filter(
-        (r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof resolve>>> => r.status === 'fulfilled'
+type Answer = Awaited<ReturnType<typeof resolve>>;
+
+/** Runs several record types against one resolver and merges the answers. `onPart` gets what has arrived so far. */
+export async function runSet(
+    resolver: Resolver,
+    name: string,
+    types: RecordType[],
+    onPart?: (outcome: Outcome) => void
+): Promise<Outcome> {
+    const arrived: Answer[] = [];
+    const settled = await Promise.allSettled(
+        types.map(async t => {
+            const answer = await resolve(resolver, name, RECORD_TYPES[t]);
+            arrived.push(answer);
+            if (arrived.length < types.length) onPart?.({ ...merge(resolver, arrived), isPartial: true });
+            return answer;
+        })
     );
-    const first = ok.at(0);
-    if (!first) {
+    const ok = settled.flatMap(r => (r.status === 'fulfilled' ? [r.value] : []));
+    if (!ok.length) {
         const failed = settled.find((r): r is PromiseRejectedResult => r.status === 'rejected');
         const reason: unknown = failed?.reason;
         const message = reason instanceof Error ? reason.message : 'Request failed.';
         return { resolver, records: [], rcode: -1, ad: false, ms: 0, error: message };
     }
+    return merge(resolver, ok);
+}
+
+function merge(resolver: Resolver, answers: Answer[]): Outcome {
     const seen = new Set<string>();
     const records: DnsRecord[] = [];
-    for (const r of ok) {
-        for (const rec of r.value.response.answers) {
+    for (const { response } of answers) {
+        for (const rec of response.answers) {
             const key = `${rec.name}|${rec.type}|${rec.data}`;
             if (!seen.has(key)) {
                 seen.add(key);
@@ -73,9 +91,9 @@ export async function runSet(resolver: Resolver, name: string, types: RecordType
     return {
         resolver,
         records,
-        rcode: first.value.response.rcode,
-        ad: ok.some(r => r.value.response.ad),
-        ms: Math.max(...ok.map(r => r.value.ms))
+        rcode: answers[0]?.response.rcode ?? -1,
+        ad: answers.some(a => a.response.ad),
+        ms: Math.max(...answers.map(a => a.ms))
     };
 }
 
@@ -132,10 +150,12 @@ function summary(o: Outcome): HTMLElement {
     row.appendChild(chip(`${Math.round(o.ms)} ms`, 'info'));
     if (o.ad) row.appendChild(chip('DNSSEC validated', 'ok'));
     row.appendChild(chip(`${o.records.length} record${o.records.length === 1 ? '' : 's'}`, 'info'));
+    if (o.isPartial) row.appendChild(chip('Asking for more…', 'info'));
     return row;
 }
 
-function render(out: HTMLElement, name: string, outcomes: Outcome[]): void {
+/** `asked` is how many resolvers were asked; some of them may not have answered yet. */
+function render(out: HTMLElement, name: string, outcomes: Outcome[], asked: number): void {
     out.replaceChildren();
     const head = el('div', 'dl-result-head');
     head.appendChild(el('h3', 'dl-result-title font-mono', name));
@@ -148,7 +168,8 @@ function render(out: HTMLElement, name: string, outcomes: Outcome[]): void {
     }
     out.appendChild(head);
 
-    if (outcomes.length > 1) {
+    const isDone = outcomes.length === asked && !outcomes.some(o => o.isPartial);
+    if (asked > 1 && isDone) {
         const ok = outcomes.filter(o => !o.error);
         const same = new Set(ok.map(signature)).size <= 1;
         const verdict = el('div', `dl-verdict ${same ? 'dl-ok' : 'dl-warn'}`);
@@ -158,11 +179,12 @@ function render(out: HTMLElement, name: string, outcomes: Outcome[]): void {
         out.appendChild(verdict);
     }
 
-    const grid = el('div', outcomes.length > 1 ? 'dl-cols' : 'dl-single');
+    const grid = el('div', asked > 1 ? 'dl-cols' : 'dl-single');
     for (const o of outcomes) {
         const card = el('div', 'dl-card');
         card.appendChild(summary(o));
-        card.appendChild(o.records.length > 0 ? recordTable(o.records) : el('p', 'dl-empty', emptyNote(o)));
+        if (o.records.length > 0) card.appendChild(recordTable(o.records));
+        else if (!o.isPartial) card.appendChild(el('p', 'dl-empty', emptyNote(o)));
         grid.appendChild(card);
     }
     out.appendChild(grid);
@@ -236,9 +258,28 @@ export function mountLookup(host: HTMLElement, goHealth: (domain: string) => voi
         const resolvers = select.value === 'compare' ? READABLE : READABLE.filter(r => r.id === select.value);
         const id = ++run;
         out.replaceChildren(el('p', 'dl-empty', 'Asking…'));
-        void Promise.all(resolvers.map(r => runSet(r, name, types))).then(outcomes => {
+        const title = isIp ? `${target}  →  ${name}` : name;
+        const parts = new Map<Resolver, Outcome>();
+        let frame = 0;
+        /** Answers come in bursts, so they are drawn together. */
+        const arrive = (outcome: Outcome): void => {
+            parts.set(outcome.resolver, outcome);
+            frame ||= requestAnimationFrame(() => {
+                frame = 0;
+                if (id !== run) return;
+                const soFar = resolvers.flatMap(r => parts.get(r) ?? []);
+                render(out, title, soFar, resolvers.length);
+            });
+        };
+        const asking = resolvers.map(async r => {
+            const outcome = await runSet(r, name, types, arrive);
+            if (resolvers.length > 1) arrive(outcome);
+            return outcome;
+        });
+        void Promise.all(asking).then(outcomes => {
+            cancelAnimationFrame(frame);
             if (id !== run) return;
-            render(out, isIp ? `${target}  →  ${name}` : name, outcomes);
+            render(out, title, outcomes, resolvers.length);
             if (!isIp) {
                 const more = button('Run full health check for this domain', 'btn-action-pill', () => {
                     goHealth(target);

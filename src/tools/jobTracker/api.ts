@@ -1,5 +1,6 @@
 // Platsbanken's open job-ad API (JobTech): no key, and it answers browsers. Ads are removed once they close.
 import { remember } from '../../core/remember';
+import { openCache, savedAt, stamped } from '../../core/timedCache';
 import { extractAd } from './extract';
 import { findSkills } from './skills';
 import { type Job, today } from './types';
@@ -40,13 +41,17 @@ export const PAGE = 25;
  */
 export async function browse(
     queries: string[][],
-    page: number
+    page: number,
+    /** Gets the jobs of each search as soon as it answers. */
+    onPart: (jobs: Job[]) => void
 ): Promise<{ total: number; jobs: Job[]; more: boolean; missed: number }> {
     const ask = async (query: string): Promise<Rec> => {
         const [, filter = '', q = query] = /^#(\S+)\s*(.*)$/.exec(query) ?? [];
         const params = `limit=${String(PAGE)}&offset=${String(page * PAGE)}&q=${encodeURIComponent(q)}`;
         return obj(await getJson(`/search?${params}${filter ? `&${filter}` : ''}`));
     };
+    const jobsIn = (data: Rec): Job[] =>
+        (Array.isArray(data['hits']) ? data['hits'] : []).map(hit => adOnce(obj(hit)));
     // Each search lists looser wordings to fall back to, used only while the stricter one finds nothing
     const settled = await Promise.allSettled(
         queries.map(async alternatives => {
@@ -55,6 +60,7 @@ export async function browse(
                 data = await ask(q);
                 if (Number(obj(data['total'])['value']) > 0) break;
             }
+            onPart(jobsIn(data));
             return data;
         })
     );
@@ -71,12 +77,40 @@ export async function browse(
         const found = Number(obj(data['total'])['value']) || 0;
         total += found;
         more ||= found > (page + 1) * PAGE;
-        for (const hit of Array.isArray(data['hits']) ? data['hits'] : []) {
-            const job = fromAd(obj(hit));
-            byId.set(job.id, job);
-        }
+        for (const job of jobsIn(data)) byId.set(job.id, job);
     }
     return { total, jobs: [...byId.values()], more, missed: settled.length - answers.length };
+}
+
+/** Ads by their answer, since several searches and every redraw meet the same ones. */
+const readAds = new WeakMap<Rec, Job>();
+
+function adOnce(ad: Rec): Job {
+    const known = readAds.get(ad);
+    if (known) return known;
+    const job = fromAd(ad);
+    readAds.set(ad, job);
+    return job;
+}
+
+const FEED_STORE = 'everything-job-feed-v1';
+const FEED_URL = '/job-tracker/feed';
+const FEED_MS = 3 * 86_400_000;
+/** Enough to fill the list; the whole of a wide search would be several megabytes. */
+const FEED_KEPT = 60;
+
+/** The jobs the same search found on an earlier visit, to show while it is made again. */
+export async function savedFeed(search: string): Promise<unknown[]> {
+    const answer = await (await openCache(FEED_STORE))?.match(FEED_URL);
+    if (!answer || Date.now() - savedAt(answer) > FEED_MS) return [];
+    const feed = obj(await answer.json().catch(() => null));
+    return feed['search'] === search && Array.isArray(feed['jobs']) ? feed['jobs'] : [];
+}
+
+export async function saveFeed(search: string, jobs: Job[]): Promise<void> {
+    const body = JSON.stringify({ search, jobs: jobs.slice(0, FEED_KEPT) });
+    // Without room the next visit just starts empty
+    await (await openCache(FEED_STORE))?.put(FEED_URL, stamped(body)).catch(() => undefined);
 }
 
 /** The ad's contacts, with union representatives left out of the one you would write to. */

@@ -107,13 +107,17 @@ export const savePrefs = (prefs: Prefs): boolean => writeJson(STORAGE_KEY, prefs
 
 const FOUND_CACHE = 'everything:song-finder:for-you:v1';
 const FOUND_URL = '/song-finder/for-you';
-const FOUND_FRESH_MS = 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** What listeners play beside a song changes slowly, but not never. */
+const FOUND_FRESH_MS = 3 * DAY_MS;
 
 /** What For you has read, so that the next visit need not ask for it all again. */
 export interface Found {
     /** When the oldest of it was read. */
     at: number;
-    /** The songs picked to go by, by source and how many. */
+    /** When the first of the samples was picked. */
+    sampledAt: number;
+    /** The songs picked to go by, by source and how many. Others are picked after a day, for something new. */
     samples: Array<[string, Candidate[]]>;
     /** Each song's match by artist and title; null when it has none. */
     matches: Array<[string, Candidate | null]>;
@@ -138,15 +142,18 @@ function pairs<T>(list: unknown, read: (value: unknown) => T | undefined): Array
     });
 }
 
-/** Null when nothing was saved, or it is more than a day old. */
+/** Null when nothing was saved, or it is more than three days old. */
 export async function readFound(): Promise<Found | null> {
     const answer = await (await openCache(FOUND_CACHE))?.match(FOUND_URL);
     const saved = (await answer?.json().catch(() => null)) as Record<string, unknown> | null | undefined;
     const at = saved?.['at'];
     if (!saved || typeof at !== 'number' || Date.now() - at > FOUND_FRESH_MS) return null;
+    const sampledAt = typeof saved['sampledAt'] === 'number' ? saved['sampledAt'] : at;
+    const samples = Date.now() - sampledAt < DAY_MS ? saved['samples'] : [];
     return {
         at,
-        samples: pairs(saved['samples'], v => (Array.isArray(v) ? v.filter(isCandidate) : undefined)),
+        sampledAt,
+        samples: pairs(samples, v => (Array.isArray(v) ? v.filter(isCandidate) : undefined)),
         matches: pairs(saved['matches'], v => (v === null || isCandidate(v) ? v : undefined)),
         recs: pairs(saved['recs'], v => (Array.isArray(v) ? v.filter(isRecommendation) : undefined)),
         stoodIn: pairs(saved['stoodIn'], v => (v === 'all' || v === 'artists' ? v : undefined))

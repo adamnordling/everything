@@ -1,5 +1,5 @@
 /** Hockey, basketball, American football, Formula 1, UFC, and championships. */
-import type { Game, League, Row, Side, Table } from './data';
+import type { Game, League, OnPart, Row, Side, Table } from './data';
 import { readRecord, writeJson } from '../../core/storage';
 import { day, getJson, season } from './http';
 
@@ -54,21 +54,28 @@ function heading(table: Element): string {
     return '';
 }
 
+/** Matches and standings often read the same long page, so it is taken apart once. */
+const parsed = new Map<string, { text: string; tables: WikiTable[] }>();
+
 export async function wikiTables(page: string): Promise<WikiTable[]> {
     const { parse } = await getJson<{ parse?: { text?: string } }>(
         `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(page)}&prop=text&format=json&formatversion=2&origin=*&redirects=1`
     );
     if (!parse?.text) throw new Error('No such page');
+    const known = parsed.get(page);
+    if (known?.text === parse.text) return known.tables;
     // A parsed document runs nothing, and only its text is read
     const doc = new DOMParser().parseFromString(parse.text, 'text/html');
     // Hidden style rules would otherwise count as text
     doc.querySelectorAll('style, sup').forEach(node => {
         node.remove();
     });
-    return [...doc.querySelectorAll('table')].flatMap(table => {
+    const tables = [...doc.querySelectorAll('table')].flatMap(table => {
         const [first, ...rows] = [...table.rows].map(row => [...row.cells].map(read));
         return first ? [{ title: heading(table), head: first.map(cell => cell.text), rows }] : [];
     });
+    parsed.set(page, { text: parse.text, tables });
+    return tables;
 }
 
 /**
@@ -229,10 +236,11 @@ const article = (url: string | undefined): string | undefined => {
     return title ? decodeURIComponent(title).replaceAll('_', ' ') : undefined;
 };
 
-async function f1Games(league: League): Promise<Game[]> {
+async function f1Games(league: League, onPart?: OnPart): Promise<Game[]> {
     // One after another: the service allows only a few requests a second
     const calendar = (await getJson<F1Answer>(`${F1}.json`)).MRData?.RaceTable?.Races ?? [];
     const podium = new Map<string, string[]>();
+    onPart?.(raceGames(calendar, podium, league));
     for (const place of [1, 2, 3]) {
         const answer = await getJson<F1Answer>(`${F1}/results/${place}.json?limit=40`);
         for (const race of answer.MRData?.RaceTable?.Races ?? []) {
@@ -244,6 +252,10 @@ async function f1Games(league: League): Promise<Game[]> {
             ]);
         }
     }
+    return raceGames(calendar, podium, league);
+}
+
+function raceGames(calendar: Race[], podium: Map<string, string[]>, league: League): Game[] {
     return calendar.flatMap((race): Game[] => {
         const at = new Date(`${race.date ?? ''}T${race.time ?? '12:00:00Z'}`);
         if (!race.raceName || Number.isNaN(at.getTime())) return [];

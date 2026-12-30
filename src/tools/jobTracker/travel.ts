@@ -43,9 +43,21 @@ const DESK =
 const DESK_TITLE =
     /utvecklare|programmerare|systemingenjör|mjukvaru|developer|software|data (?:engineer|scientist|analyst)|analytiker|administratör|ekonom|designer/i;
 
+/** Reading an ad is slow and a list asks again each time it is drawn. An edited job is read anew. */
+const readAds = new WeakMap<Job, { words: string; travel: Travel }>();
+
 export function travelOf(job: Job): Travel {
     const duties = [...job.duties, ...job.requirements].join('\n');
     const all = [job.text, duties, job.merits.join('\n'), job.licence, job.title, job.employment].join('\n');
+    const words = `${all}\n${job.workplace}`;
+    const known = readAds.get(job);
+    if (known?.words === words) return known.travel;
+    const travel = readAd(job, duties, all);
+    readAds.set(job, { words, travel });
+    return travel;
+}
+
+function readAd(job: Job, duties: string, all: string): Travel {
     const why: string[] = [];
     let score = 0;
     const add = (weight: number, reason: string): void => {

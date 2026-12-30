@@ -28,7 +28,11 @@ export function initAiModels(stage: HTMLElement): void {
     const pane = (tab: Tab): HTMLElement => req(`[data-pane="${tab}"]`, stage);
 
     let active: Tab = 'board';
+    /** Built when their tab is first opened. */
     let panes: Partial<Record<Tab, Pane>> = {};
+    let build: ((tab: Tab) => Pane) | undefined;
+    /** Set once the page is used, after which newer data must not redraw it. */
+    let isUsed = false;
     let pins = ((): string[] => {
         const saved = readJson(PINS_KEY);
         return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : [];
@@ -40,6 +44,7 @@ export function initAiModels(stage: HTMLElement): void {
             b.classList.toggle('active', b.dataset['tab'] === tab);
         });
         for (const t of TABS) pane(t).hidden = t !== tab;
+        if (build) panes[tab] ??= build(tab);
         panes[tab]?.refresh();
     }
 
@@ -67,7 +72,7 @@ export function initAiModels(stage: HTMLElement): void {
             categories: categoriesFor(list),
             pins,
             show: (tab, preset) => {
-                if (preset) board.apply(preset);
+                if (preset) board().apply(preset);
                 showTab(tab);
             },
             togglePin: id => {
@@ -82,14 +87,17 @@ export function initAiModels(stage: HTMLElement): void {
         };
 
         for (const t of TABS) pane(t).replaceChildren();
-        const board = mountBoard(pane('board'), hub);
-        panes = {
+        let mounted: ReturnType<typeof mountBoard> | undefined;
+        const board = (): ReturnType<typeof mountBoard> => (mounted ??= mountBoard(pane('board'), hub));
+        const builders: Record<Tab, () => Pane> = {
             board,
-            new: mountFresh(pane('new'), hub),
-            cost: mountCost(pane('cost'), hub),
-            free: mountFree(pane('free'), hub),
-            compare: mountCompare(pane('compare'), hub, updateCount)
+            new: () => mountFresh(pane('new'), hub),
+            cost: () => mountCost(pane('cost'), hub),
+            free: () => mountFree(pane('free'), hub),
+            compare: () => mountCompare(pane('compare'), hub, updateCount)
         };
+        panes = {};
+        build = (tab): Pane => builders[tab]();
 
         status.textContent = `${String(list.length)} models · ${data.stale ? 'offline copy from' : 'updated'} ${ago(data.savedAt)}`;
         showTab(active);
@@ -98,6 +106,8 @@ export function initAiModels(stage: HTMLElement): void {
     function failed(message: string): void {
         status.textContent = '';
         for (const t of TABS) pane(t).replaceChildren();
+        panes = {};
+        build = undefined;
         pane('board').append(node('p', 'am-empty', message, ' Check your connection and press Refresh.'));
         showTab('board');
     }
@@ -106,7 +116,11 @@ export function initAiModels(stage: HTMLElement): void {
         refreshButton.disabled = true;
         status.textContent = 'Loading models…';
         try {
-            mount(await loadModels(force));
+            mount(
+                await loadModels(force, () => {
+                    if (!isUsed) void start(false);
+                })
+            );
         } catch {
             failed('The model list could not be loaded.');
         } finally {
@@ -117,5 +131,10 @@ export function initAiModels(stage: HTMLElement): void {
     refreshButton.addEventListener('click', () => {
         void start(true);
     });
+    for (const type of ['pointerdown', 'keydown']) {
+        stage.addEventListener(type, () => {
+            isUsed = true;
+        });
+    }
     void start(false);
 }

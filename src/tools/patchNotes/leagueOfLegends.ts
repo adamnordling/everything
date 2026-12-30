@@ -1,6 +1,6 @@
 import { chromaColor } from './chroma';
 import { classifyLine, verdictOf } from './classify';
-import { LIST_MS, SETTLED_MS, getJson, isRecord, listOf, str } from './fetch';
+import { LIST_MS, SETTLED_MS, getJson, getLater, isRecord, listOf, str } from './fetch';
 import type {
     Change,
     Chroma,
@@ -332,7 +332,7 @@ function readCosmetics(part: Element, into: Cosmetics): void {
     }
 }
 
-/** Splash pictures for the skins, by file title. Pictures are a bonus: a failure only leaves them out. */
+/** Splash pictures for the skins, by file title. Pictures are a bonus: the notes never wait for them. */
 async function skinPictures(skins: { champion: string; skin: string }[]): Promise<Map<string, string>> {
     const pictures = new Map<string, string>();
     const files = [...new Set(skins.map(skinFile))];
@@ -340,7 +340,8 @@ async function skinPictures(skins: { champion: string; skin: string }[]): Promis
     try {
         const titles = encodeURIComponent(files.join('|'));
         const query = `action=query&prop=imageinfo&iiprop=url&iiurlwidth=420&formatversion=2&titles=${titles}`;
-        const data = await getJson(`${WIKI_API}?${query}&format=json&origin=*`, SETTLED_MS);
+        const answer = await getLater(`${WIKI_API}?${query}&format=json&origin=*`, SETTLED_MS);
+        const data = JSON.parse(answer ?? 'null') as unknown;
         const pages = isRecord(data) && isRecord(data['query']) ? listOf(data['query']['pages']) : [];
         for (const page of pages) {
             if (!isRecord(page) || page['missing'] === true) continue;

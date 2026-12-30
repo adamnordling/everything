@@ -56,10 +56,12 @@ function deadlineText(deadline: string): string {
     return `${deadline} (${left === 0 ? 'today' : left === 1 ? '1 day left' : `${String(left)} days left`})`;
 }
 
+const dayAndMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+
 /** "3 Dec": enough to read a timeline at a glance. */
 function shortDate(iso: string): string {
     const date = new Date(`${iso}T12:00:00`);
-    return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    return Number.isNaN(date.getTime()) ? iso : dayAndMonth.format(date);
 }
 
 const linkBtn = (href: string, text: string, cls: string): string =>
@@ -112,19 +114,20 @@ export const renderSuggestions = (attr: string, values: string[]): string =>
 /** The one choice offered before any place is picked. */
 export const ANYWHERE = bubble('data-city', '', 'Anywhere in Sweden', true, '✓');
 
-export function renderFeed(jobs: Job[], selected: string, saved: Set<string>, known: Set<string>): string {
+export function renderFeed(jobs: Job[], saved: Set<string>, known: Set<string>): string {
     return jobs
         .map(job => {
             const match = matchOf(job, known);
             const left = daysLeft(job.deadline);
-            return `<li><button type="button" class="jt-item${job.id === selected ? ' is-selected' : ''}" data-feed="${esc(job.id)}">
+            const travel = travelOf(job);
+            return `<li><button type="button" class="jt-item" data-feed="${esc(job.id)}">
                 <span class="jt-item-title">${esc(job.title || 'Untitled job')}${saved.has(job.id) ? '<span class="jt-saved">✓ Saved</span>' : ''}</span>
                 <span class="jt-item-sub">${esc(place(job))}</span>
                 <span class="jt-item-meta">
                     ${job.posted ? `<span>Posted ${esc(shortDate(job.posted))}</span>` : ''}
                     ${left !== null ? `<span class="${left >= 0 && left <= 5 ? 'is-soon' : ''}">${left < 0 ? 'Closed' : `${String(left)}d left`}</span>` : ''}
                     ${job.workplace ? `<span>${esc(job.workplace)}</span>` : ''}
-                    ${travelOf(job).short ? `<span class="${travelOf(job).level === 'none' ? 'is-desk' : 'is-road'}">${esc(travelOf(job).short)}</span>` : ''}
+                    ${travel.short ? `<span class="${travel.level === 'none' ? 'is-desk' : 'is-road'}">${esc(travel.short)}</span>` : ''}
                     ${match.pct !== null && known.size ? `<span>${String(match.pct)}% match</span>` : ''}
                 </span>
             </button></li>`;

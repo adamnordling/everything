@@ -105,21 +105,21 @@ function dmarcCheck(records: DnsRecord[]): Check {
 
 export async function runHealth(domain: string): Promise<Check[]> {
     const keys = ['A', 'AAAA', 'NS', 'MX', 'TXT', 'CAA', 'DS', 'SOA'] as const;
-    const base = await Promise.all(keys.map(k => ask(domain, k).catch(() => null)));
-    const get = (k: (typeof keys)[number]): { records: DnsRecord[]; ad: boolean; rcode: number } | null =>
-        base.at(keys.indexOf(k)) ?? null;
-    const [dmarc, mtaSts, tlsRpt] = await Promise.all([
+    const [base, dmarc, mtaSts, tlsRpt, dkim] = await Promise.all([
+        Promise.all(keys.map(k => ask(domain, k).catch(() => null))),
         ask(`_dmarc.${domain}`, 'TXT').catch(() => null),
         ask(`_mta-sts.${domain}`, 'TXT').catch(() => null),
-        ask(`_smtp._tls.${domain}`, 'TXT').catch(() => null)
-    ]);
-    const dkim = await Promise.all(
-        DKIM_SELECTORS.map(s =>
-            ask(`${s}._domainkey.${domain}`, 'TXT')
-                .then(r => ({ s, hit: r.records.some(x => /v=dkim1|p=/i.test(x.data)) }))
-                .catch(() => ({ s, hit: false }))
+        ask(`_smtp._tls.${domain}`, 'TXT').catch(() => null),
+        Promise.all(
+            DKIM_SELECTORS.map(s =>
+                ask(`${s}._domainkey.${domain}`, 'TXT')
+                    .then(r => ({ s, hit: r.records.some(x => /v=dkim1|p=/i.test(x.data)) }))
+                    .catch(() => ({ s, hit: false }))
+            )
         )
-    );
+    ]);
+    const get = (k: (typeof keys)[number]): { records: DnsRecord[]; ad: boolean; rcode: number } | null =>
+        base.at(keys.indexOf(k)) ?? null;
 
     const checks: Check[] = [];
     const a = get('A');

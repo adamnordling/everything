@@ -1,5 +1,6 @@
 // Public, key-free sources: ListenBrainz labs (matching and "listeners also play"), Apple's catalogue for
 // previews, and Spotify's oEmbed endpoint to check that a link still works.
+import { pool } from '../../core/pool';
 import { remember } from '../../core/remember';
 import type { Query } from './parse';
 
@@ -50,20 +51,6 @@ const rows = (data: unknown): Array<Record<string, unknown>> =>
     Array.isArray(data) ? data.filter((r): r is Record<string, unknown> => typeof r === 'object' && r !== null) : [];
 
 const str = (value: unknown): string => (typeof value === 'string' ? value : '');
-
-/** Runs `fn` over `items`, a few at a time, keeping the order of the results. */
-export async function pool<T, R>(items: T[], size: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
-    const out: R[] = new Array<R>(items.length);
-    let next = 0;
-    const worker = async (): Promise<void> => {
-        while (next < items.length) {
-            const i = next++;
-            out[i] = await fn(items[i] as T, i);
-        }
-    };
-    await Promise.all(Array.from({ length: Math.min(size, items.length) }, worker));
-    return out;
-}
 
 /** Lowercase, accent-free, letters and digits of any script only, so "Nights (Remastered)" and "nights" can match. */
 export function normalise(text: string): string {

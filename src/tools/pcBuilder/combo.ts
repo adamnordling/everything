@@ -3,7 +3,7 @@
  * under it, and typing narrows the whole catalogue.
  */
 import { el } from '../../core/dom';
-import { RECOMMENDED, findParts, isLoaded } from './search';
+import { RECOMMENDED, findParts, isLoaded, preloadParts } from './search';
 import type { Parts, Slot } from './data';
 
 type Part = Parts[Slot];
@@ -128,7 +128,11 @@ export function attachPartSearch(
     };
 
     input.addEventListener('input', () => void update());
+    input.addEventListener('pointerenter', () => {
+        preloadParts(slot);
+    });
     input.addEventListener('focus', () => {
+        preloadParts(slot);
         input.select();
         void update();
     });

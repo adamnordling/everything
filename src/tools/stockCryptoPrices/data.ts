@@ -28,8 +28,8 @@ export interface Asset {
     low?: number | undefined;
     ath?: number | undefined;
     logo?: string | undefined;
-    open?: number;
-    previous?: number;
+    open?: number | undefined;
+    previous?: number | undefined;
 }
 
 interface CoinRow {
@@ -105,6 +105,22 @@ export async function fetchCoins(money: Money): Promise<Asset[]> {
 
 const percent = (from: number, to: number): number => ((to - from) / from) * 100;
 
+/** `series` is what one unit cost on each bank day, oldest first. */
+function rateAsset(code: string, rank: number, series: number[]): Asset {
+    const last = series.at(-1) ?? 0;
+    return {
+        kind: 'fx',
+        id: code,
+        rank,
+        name: CURRENCIES[code] as string,
+        symbol: code,
+        price: last,
+        day: percent(series.at(-2) ?? last, last),
+        period: percent(series[0] ?? last, last),
+        series
+    };
+}
+
 /** What one unit of each currency costs in `money`, over roughly the last month of bank days. */
 export async function fetchRates(money: Money): Promise<Asset[]> {
     const codes = Object.keys(CURRENCIES).filter(code => code !== money);
@@ -113,22 +129,50 @@ export async function fetchRates(money: Money): Promise<Asset[]> {
         `${FRANKFURTER}/${since}..?base=${money}&symbols=${codes.join(',')}`
     );
     const days = Object.keys(rates).sort();
-    return codes.map((code, i): Asset => {
+    return codes.map((code, i) =>
         // The service says how much of `code` one `money` buys, so turn it around
-        const series = days.map(day => 1 / ((rates[day] as Record<string, number>)[code] as number));
-        const last = series[series.length - 1] as number;
-        return {
-            kind: 'fx',
-            id: code,
-            rank: i + 1,
-            name: CURRENCIES[code] as string,
-            symbol: code,
-            price: last,
-            day: percent(series.at(-2) ?? last, last),
-            period: percent(series[0] as number, last),
-            series
-        };
-    });
+        rateAsset(
+            code,
+            i + 1,
+            days.map(day => 1 / ((rates[day] as Record<string, number>)[code] as number))
+        )
+    );
+}
+
+/** The same prices in another currency, from `rates` in the old one. Nothing without a rate for the new one. */
+export function convert(assets: Asset[], rates: Asset[], from: Money, to: Money): Asset[] | undefined {
+    const target = rates.find(rate => rate.id === to);
+    if (!target?.price) return undefined;
+    if (assets === rates) {
+        const old = new Map(rates.map(rate => [rate.id, rate.series]));
+        old.set(
+            from,
+            target.series.map(() => 1)
+        );
+        return Object.keys(CURRENCIES)
+            .filter(code => code !== to)
+            .map((code, i) =>
+                rateAsset(
+                    code,
+                    i + 1,
+                    (old.get(code) ?? []).map((value, day) => value / (target.series[day] ?? target.price))
+                )
+            );
+    }
+    const scaled = (value: number | undefined): number | undefined =>
+        value === undefined ? undefined : value / target.price;
+    return assets.map(a => ({
+        ...a,
+        price: a.price / target.price,
+        series: a.series.map(value => value / target.price),
+        cap: scaled(a.cap),
+        volume: scaled(a.volume),
+        high: scaled(a.high),
+        low: scaled(a.low),
+        ath: scaled(a.ath),
+        open: scaled(a.open),
+        previous: scaled(a.previous)
+    }));
 }
 
 const FINNHUB = 'https://finnhub.io/api/v1';
@@ -172,8 +216,10 @@ interface Profile {
 const finnhub = <T>(path: string, key: string): Promise<T> =>
     getJson<T>(`${FINNHUB}/${path}&token=${encodeURIComponent(key)}`);
 
-async function fetchProfiles(symbols: string[], key: string): Promise<Profiles> {
+/** Fetches the logos and sizes that are missing or old. True when there is something new for `withProfiles`. */
+export async function fetchProfiles(symbols: string[], key: string): Promise<boolean> {
     const profiles = readRecord(PROFILE_KEY) as Profiles;
+    let isNew = false;
     const stale = symbols.filter(symbol => !(Date.now() - (profiles[symbol]?.at ?? 0) < PROFILE_MS));
     // In small batches: all at once would pass the free limit of calls per second
     for (let i = 0; i < stale.length; i += 5) {
@@ -185,18 +231,28 @@ async function fetchProfiles(symbols: string[], key: string): Promise<Profiles> 
                         key
                     );
                     profiles[symbol] = { at: Date.now(), logo: p.logo, cap: p.marketCapitalization };
+                    isNew = true;
                 } catch {
                     // Shown without a logo or size for now, and asked for again next time
                 }
             })
         );
     }
-    if (stale.length) writeJson(PROFILE_KEY, profiles);
-    return profiles;
+    if (isNew) writeJson(PROFILE_KEY, profiles);
+    return isNew;
+}
+
+/** Adds the saved logos and sizes. `rate` is what one dollar costs in the money of the prices. */
+export function withProfiles(assets: Asset[], rate: number): Asset[] {
+    const profiles = readRecord(PROFILE_KEY) as Profiles;
+    return assets.map(a => {
+        const { logo, cap } = profiles[a.symbol] ?? {};
+        return { ...a, logo, cap: cap ? cap * 1e6 * rate : undefined };
+    });
 }
 
 /** `rate` is what one dollar costs in the chosen money; Finnhub answers in dollars. */
-export async function fetchStocks(names: Record<string, string>, key: string, rate: number): Promise<Asset[]> {
+export async function fetchStocks(names: Record<string, string>, key: string, rate: Promise<number>): Promise<Asset[]> {
     const results = await Promise.allSettled(
         Object.entries(names).map(async ([symbol, name], i): Promise<Asset> => {
             const q = await finnhub<{ c: number; dp: number | null; h: number; l: number; o: number; pc: number }>(
@@ -205,35 +261,28 @@ export async function fetchStocks(names: Record<string, string>, key: string, ra
             );
             // An unknown symbol is answered with zeroes rather than an error
             if (!q.c) throw new Error('unknown');
+            const usd = await rate;
             return {
                 kind: 'stock',
                 id: `stock:${symbol}`,
                 rank: i + 1,
                 name,
                 symbol,
-                price: q.c * rate,
+                price: q.c * usd,
                 day: q.dp ?? 0,
                 period: q.o ? percent(q.o, q.c) : 0,
                 series: [],
-                high: q.h * rate,
-                low: q.l * rate,
-                open: q.o * rate,
-                previous: q.pc * rate
+                high: q.h * usd,
+                low: q.l * usd,
+                open: q.o * usd,
+                previous: q.pc * usd
             };
         })
     );
     const assets = results.flatMap(r => (r.status === 'fulfilled' ? [r.value] : []));
     const failed = results.find(r => r.status === 'rejected');
     if (!assets.length && failed) throw failed.reason;
-
-    const profiles = await fetchProfiles(
-        assets.map(a => a.symbol),
-        key
-    );
-    return assets.map(a => {
-        const { logo, cap } = profiles[a.symbol] ?? {};
-        return { ...a, logo, cap: cap ? cap * 1e6 * rate : undefined };
-    });
+    return withProfiles(assets, await rate);
 }
 
 export async function searchStocks(query: string, key: string): Promise<Array<{ symbol: string; name: string }>> {

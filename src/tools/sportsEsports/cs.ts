@@ -1,5 +1,5 @@
 /** Counter-Strike: Valve's official team ranking from GitHub, and tournament finals from Wikipedia. */
-import type { Game, League, Side, Table } from './data';
+import type { Game, League, OnPart, Side, Table } from './data';
 import { getJson, getText } from './http';
 import { countTitles, wikiTables } from './more';
 
@@ -198,19 +198,24 @@ const CATEGORY = 'https://www.twitch.tv/directory/category/counter-strike';
 const short = (name: string): string => name.replace(/^Team | (Gaming|Esports|Clan)$/g, '');
 
 /** Every tournament's finals that have a date, under one roof. */
-async function latestFinals(): Promise<Game[]> {
+async function latestFinals(_: League, onPart?: OnPart): Promise<Game[]> {
+    const soFar: Game[] = [];
     const answers = await Promise.allSettled(
-        TOURNAMENTS.map(league => (league.games as NonNullable<League['games']>)(league))
+        TOURNAMENTS.map(async league => {
+            const games = (await (league.games as NonNullable<League['games']>)(league))
+                .filter(game => !game.undated)
+                .map(game => ({
+                    ...game,
+                    home: { ...game.home, name: short(game.home.name) },
+                    away: { ...game.away, name: short(game.away.name) }
+                }));
+            soFar.push(...games);
+            onPart?.(soFar);
+            return games;
+        })
     );
     if (answers.every(a => a.status === 'rejected')) throw new Error('No finals found');
-    return answers
-        .flatMap(a => (a.status === 'fulfilled' ? a.value : []))
-        .filter(game => !game.undated)
-        .map(game => ({
-            ...game,
-            home: { ...game.home, name: short(game.home.name) },
-            away: { ...game.away, name: short(game.away.name) }
-        }));
+    return answers.flatMap(a => (a.status === 'fulfilled' ? a.value : []));
 }
 
 const TOURNAMENTS: readonly League[] = [

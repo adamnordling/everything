@@ -1,6 +1,7 @@
 import { el, req } from '../../core/dom';
 import { readRecord, writeJson } from '../../core/storage';
 import { glance } from './glance';
+import { whenUpdated } from './fetch';
 import { closeDetail } from './popover';
 import { PRODUCTS, type Notes, type Product, type Version } from './sources';
 import './patchNotes.css';
@@ -10,6 +11,12 @@ const SECTIONS = ['games', 'programming'] as const;
 const STORAGE_KEY = 'everything:patch-notes:v1';
 /** How often a new release is looked for; the saved lists are only asked for again once they are an hour old. */
 const CHECK_MS = 15 * 60_000;
+/** For this long after opening, a patch that turns out to be newer takes the place of the one on screen. */
+const SETTLE_MS = 10_000;
+/** A load that is faster than this is not announced. */
+const SLOW_MS = 150;
+/** How long a version is pointed at before its notes are fetched ahead. */
+const POINT_MS = 120;
 
 interface Saved {
     section: (typeof SECTIONS)[number];
@@ -72,8 +79,12 @@ export function initPatchNotes(view: HTMLElement): void {
     let versions: Version[] = [];
     let open: { product: Product; version: Version } | undefined;
     let list: HTMLElement | undefined;
+    let openedAt = 0;
+    let sayTimer: number | undefined;
+    let pointTimer: number | undefined;
 
     const say = (text: string, retry?: () => void): void => {
+        window.clearTimeout(sayTimer);
         status.hidden = !text;
         status.textContent = text;
         if (text && retry) {
@@ -82,6 +93,14 @@ export function initPatchNotes(view: HTMLElement): void {
             again.addEventListener('click', retry);
             status.append(' ', again);
         }
+    };
+
+    /** Not said for what is saved on the device, which is there before anyone could read it. */
+    const sayIfSlow = (text: string): void => {
+        window.clearTimeout(sayTimer);
+        sayTimer = window.setTimeout(() => {
+            say(text);
+        }, SLOW_MS);
     };
 
     const save = (change: Partial<Saved>): void => {
@@ -129,6 +148,15 @@ export function initPatchNotes(view: HTMLElement): void {
                     save({ version: v.id });
                     void showVersion(product, v);
                 });
+                button.addEventListener('pointerenter', () => {
+                    window.clearTimeout(pointTimer);
+                    pointTimer = window.setTimeout(() => {
+                        void product.notes(v, v === versions[0]).catch(() => undefined);
+                    }, POINT_MS);
+                });
+                button.addEventListener('pointerleave', () => {
+                    window.clearTimeout(pointTimer);
+                });
                 return button;
             })
         );
@@ -141,14 +169,16 @@ export function initPatchNotes(view: HTMLElement): void {
 
     async function showVersion(product: Product, version: Version): Promise<void> {
         const mine = ++turn;
+        const isSame = open?.product === product && open.version.id === version.id;
         open = { product, version };
-        renderVersions(product, version);
-        main.setAttribute('aria-busy', 'true');
-        say(`Loading ${version.label}…`);
+        if (!isSame) {
+            renderVersions(product, version);
+            main.setAttribute('aria-busy', 'true');
+        }
+        sayIfSlow(`Loading ${version.label}…`);
         try {
             const notes = await product.notes(version, version === versions[0]);
             if (mine !== turn) return;
-            closeDetail();
             // Some summaries hold every note; the others are followed by the full text
             const text = el('div', 'pn-text');
             if (notes.body) text.append(notes.body);
@@ -158,8 +188,13 @@ export function initPatchNotes(view: HTMLElement): void {
             link.target = '_blank';
             link.rel = 'noopener';
             source.append('Read it on ', link, '.');
-            main.replaceChildren(banner(product, notes), glance(notes) ?? '', ...(notes.body ? [text] : []), source);
             say('');
+            const page = document.createElement('div');
+            page.append(banner(product, notes), glance(notes) ?? '', ...(notes.body ? [text] : []), source);
+            // A newer answer often says the same, and must not disturb someone who is reading
+            if (page.innerHTML === main.innerHTML) return;
+            closeDetail();
+            main.replaceChildren(...page.childNodes);
         } catch (error) {
             if (mine !== turn) return;
             main.replaceChildren();
@@ -173,17 +208,18 @@ export function initPatchNotes(view: HTMLElement): void {
         const product = renderMenus();
         const mine = ++turn;
         versions = [];
+        openedAt = Date.now();
+        open = undefined;
         versionsBox.replaceChildren();
         main.replaceChildren();
         if (product.pending) {
             say('');
-            open = undefined;
             const card = el('section', 'pn-soon');
             card.append(el('h3', undefined, `${product.name} is coming`), el('p', undefined, product.pending));
             main.append(card);
             return;
         }
-        say(`Loading ${product.name}…`);
+        sayIfSlow(`Loading ${product.name}…`);
         try {
             const found = await product.versions();
             if (mine !== turn) return;
@@ -225,6 +261,22 @@ export function initPatchNotes(view: HTMLElement): void {
         }
     }
 
+    /** Draws what is open again from the newer answers that have come in. */
+    async function refresh(): Promise<void> {
+        if (!open) return;
+        const { product, version } = open;
+        const mine = turn;
+        const found = await product.versions().catch(() => versions);
+        if (mine !== turn) return;
+        const isNew = !saved.version && Date.now() - openedAt < SETTLE_MS;
+        const next = (isNew ? found[0] : undefined) ?? found.find(v => v.id === version.id) ?? version;
+        const isLonger = found[0]?.id !== versions[0]?.id;
+        versions = found;
+        if (isLonger) renderVersions(product, next);
+        await showVersion(product, next);
+    }
+
+    whenUpdated(() => void refresh());
     window.setInterval(() => void checkForNew(), CHECK_MS);
     window.addEventListener('resize', () => {
         if (list) fade(list);

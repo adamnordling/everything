@@ -29,6 +29,9 @@ export interface Link {
     url: string;
 }
 
+/** Gets the matches known so far while the rest are still on their way. */
+export type OnPart = (games: Game[]) => void;
+
 export interface League {
     id: string;
     name: string;
@@ -49,7 +52,7 @@ export interface League {
     /** Its season, where that is not the running club season. */
     season?: number;
     /** How a league from another source is fetched. */
-    games?: (league: League) => Promise<Game[]>;
+    games?: (league: League, onPart?: OnPart) => Promise<Game[]>;
     tables?: (league: League) => Promise<Table[]>;
 }
 
@@ -158,7 +161,7 @@ export const LEAGUES: readonly League[] = [
         sport: 'hockey',
         columns: [],
         watch: { label: 'NHL scores', url: 'https://www.nhl.com/scores' },
-        games: () => latestOf('hockey')
+        games: (_, onPart) => latestOf('hockey', onPart)
     },
     {
         id: 'tennis-latest',
@@ -167,7 +170,7 @@ export const LEAGUES: readonly League[] = [
         sport: 'tennis',
         columns: [],
         watch: { label: 'ATP Tour', url: 'https://www.atptour.com' },
-        games: () => latestOf('tennis')
+        games: (_, onPart) => latestOf('tennis', onPart)
     },
     {
         id: 'dota-pro',
@@ -184,7 +187,7 @@ export const LEAGUES: readonly League[] = [
         sport: 'football',
         columns: [],
         watch: { label: 'Football scores', url: 'https://www.bbc.com/sport/football/scores-fixtures' },
-        games: () => latestOf('football')
+        games: (_, onPart) => latestOf('football', onPart)
     },
     {
         id: 'allsvenskan',
@@ -371,16 +374,19 @@ interface LogoAnswer {
     };
 }
 
-/** Team name to logo address. The wiki refuses guessed addresses, so it is asked for them, 50 at a time. */
-async function lolLogos(matches: LolMatch[]): Promise<Map<string, string>> {
-    const stored = readRecord(LOGO_KEY) as Record<string, string>;
-    const teams = [...new Set(matches.flatMap(m => [m.t1 ?? '', m.t2 ?? '']))]
-        .filter(name => name && name !== 'TBD' && !stored[name])
-        .sort();
+const savedLogos = (): Record<string, string> => readRecord(LOGO_KEY) as Record<string, string>;
+
+/** Fills in the teams' logos. The wiki refuses guessed addresses, so it is asked for them, 50 at a time. */
+export async function fillLolLogos(items: Array<{ name: string; logo?: string | undefined }>): Promise<boolean> {
+    const missing = items.filter(item => !item.logo && item.name !== 'TBD');
+    const stored = savedLogos();
+    const teams = [...new Set(missing.map(item => item.name))].filter(name => !stored[name]).sort();
     const file = (team: string): string => `File:${team}logo square.png`;
-    try {
-        for (let i = 0; i < teams.length; i += 50) {
-            const batch = teams.slice(i, i + 50);
+    const batches = Array.from({ length: Math.ceil(teams.length / 50) }, (_, i) => teams.slice(i * 50, i * 50 + 50));
+    const found: Record<string, string> = {};
+    // Initials stand in for the logos of a batch that failed
+    await Promise.allSettled(
+        batches.map(async batch => {
             const query = new URLSearchParams({
                 action: 'query',
                 format: 'json',
@@ -391,28 +397,29 @@ async function lolLogos(matches: LolMatch[]): Promise<Map<string, string>> {
                 redirects: '1',
                 titles: batch.map(file).join('|')
             });
-            const { query: found } = await getJson<LogoAnswer>(`https://lol.fandom.com/api.php?${query.toString()}`);
+            const { query: answer } = await getJson<LogoAnswer>(`https://lol.fandom.com/api.php?${query.toString()}`);
             const renamed = new Map(
-                [...(found?.normalized ?? []), ...(found?.redirects ?? [])].map(r => [r.from, r.to])
+                [...(answer?.normalized ?? []), ...(answer?.redirects ?? [])].map(r => [r.from, r.to])
             );
-            const urls = new Map(Object.values(found?.pages ?? {}).map(p => [p.title, p.imageinfo?.[0]?.thumburl]));
+            const urls = new Map(Object.values(answer?.pages ?? {}).map(p => [p.title, p.imageinfo?.[0]?.thumburl]));
             for (const team of batch) {
                 // A title may be tidied first and then redirected
                 let title = file(team);
                 title = renamed.get(title) ?? title;
                 title = renamed.get(title) ?? title;
                 const url = urls.get(title);
-                if (url) stored[team] = url;
+                if (url) found[team] = url;
             }
-        }
-        writeJson(LOGO_KEY, stored);
-    } catch {
-        // Initials stand in until the wiki answers again
-    }
-    return new Map(Object.entries(stored));
+        })
+    );
+    // Read again, as another league's logos may have been saved meanwhile
+    const logos = { ...savedLogos(), ...found };
+    if (Object.keys(found).length) writeJson(LOGO_KEY, logos);
+    for (const item of missing) item.logo = logos[item.name];
+    return missing.some(item => item.logo);
 }
 
-function lolGame(m: LolMatch, league: League, logos: Map<string, string>): Game | undefined {
+function lolGame(m: LolMatch, league: League, logos: Record<string, string>): Game | undefined {
     const at = new Date(`${(m.start ?? '').replace(' ', 'T')}Z`);
     if (!m.t1 || !m.t2 || Number.isNaN(at.getTime())) return undefined;
     const done = m.winner === '1' || m.winner === '2';
@@ -421,7 +428,7 @@ function lolGame(m: LolMatch, league: League, logos: Map<string, string>): Game 
     if (!done && age > 6 * 3_600_000) return undefined;
     const side = (name: string, score: string | undefined, number: string): Side => ({
         name,
-        logo: logos.get(name),
+        logo: logos[name],
         score: score ?? '',
         winner: m.winner === number
     });
@@ -537,7 +544,7 @@ function stageFacts(matches: LolMatch[], page: string, facts: LolFact[], placed:
 /** Counted from the latest edition's matches; Leaguepedia's own tiebreakers are not applied. */
 async function lolTable(league: League): Promise<Table[]> {
     const matches = await lolMatches(league);
-    const logos = await lolLogos(matches);
+    const logos = savedLogos();
     const played = matches.flatMap(m => (m.winner && m.page ? [m.page] : []));
     // Newest first, so this is the latest regular season, or the event's main stage
     const main = played.find(page => !SIDE_STAGE.test(page)) ?? played[0];
@@ -567,7 +574,7 @@ async function lolTable(league: League): Promise<Table[]> {
             .sort((a, b) => rank(a.name) - rank(b.name) || b.wins - a.wins || a.losses - b.losses)
             .map(({ name, wins, losses }) => ({
                 name,
-                logo: logos.get(name),
+                logo: logos[name],
                 place: of(name)?.placing,
                 prize:
                     rank(name) <= 5 && amountOf(of(name)?.prize)
@@ -606,6 +613,11 @@ interface DotaMatch {
     league_name?: string;
 }
 
+interface DotaTeam {
+    team_id?: number;
+    logo_url?: string | null;
+}
+
 const DOTA = 'https://api.opendota.com/api';
 
 interface Series extends Game {
@@ -614,7 +626,7 @@ interface Series extends Game {
 }
 
 /** The last few hundred games, a hundred at a time. */
-async function dotaMatches(): Promise<DotaMatch[]> {
+async function dotaMatches(onPart?: (matches: DotaMatch[]) => void): Promise<DotaMatch[]> {
     const all: DotaMatch[] = [];
     for (let page = 0; page < 3; page++) {
         const before = all.at(-1)?.match_id;
@@ -626,17 +638,24 @@ async function dotaMatches(): Promise<DotaMatch[]> {
             if (!page) throw error;
             break;
         }
+        if (!page) onPart?.(all);
     }
     return all;
 }
 
 /** The source lists single games, so those of one series are put back together. */
-async function dotaSeries(): Promise<Series[]> {
+async function dotaSeries(onPart?: OnPart): Promise<Series[]> {
     const [matches, teams] = await Promise.all([
-        dotaMatches(),
+        dotaMatches(part => {
+            onPart?.(seriesOf(part, []));
+        }),
         // Only the logos come from here, so the matches show without it
-        getJson<Array<{ team_id?: number; logo_url?: string | null }>>(`${DOTA}/teams`).catch(() => [])
+        getJson<DotaTeam[]>(`${DOTA}/teams`).catch(() => [])
     ]);
+    return seriesOf(matches, teams);
+}
+
+function seriesOf(matches: DotaMatch[], teams: DotaTeam[]): Series[] {
     const logos = new Map(teams.map(t => [t.team_id, t.logo_url ?? undefined]));
     const series = new Map<number, DotaMatch[]>();
     for (const m of matches) {
@@ -942,7 +961,8 @@ async function wikiTable(year: number): Promise<Array<{ name: string; values: st
 
 /** Wikipedia for every team; the free sports source, which only gives five, for their logos. */
 async function sdbTable(league: League): Promise<Table[]> {
-    const [{ year, table }, games] = await Promise.all([sdbStandings(), sdbGames(league)]);
+    const { year, table } = await sdbStandings();
+    const [games, full] = await Promise.all([sdbGames(league), wikiTable(year).catch(() => [])]);
     const logos = new Map<string, string | undefined>([
         ...games.flatMap(g => [g.home, g.away]).map(side => [side.name, side.logo] as const),
         ...table.map(t => [t.strTeam ?? '', t.strBadge] as const)
@@ -955,7 +975,6 @@ async function sdbTable(league: League): Promise<Table[]> {
             return !!a && !!b && (a.includes(b) || b.includes(a));
         }) ?? name;
 
-    const full = await wikiTable(year).catch(() => []);
     const source = full.length
         ? full
         : table.map(t => ({
@@ -970,14 +989,18 @@ async function sdbTable(league: League): Promise<Table[]> {
 }
 
 /** Every competition of one sport, two weeks each way, each match named after its own. */
-async function latestOf(sport: SportId): Promise<Game[]> {
+async function latestOf(sport: SportId, onPart?: OnPart): Promise<Game[]> {
     const leagues = LEAGUES.filter(l => l.sport === sport && !l.id.endsWith('-latest'));
+    const soFar: Game[] = [];
     const answers = await Promise.allSettled(
-        leagues.map(async league =>
-            (await fetchGames(league))
+        leagues.map(async league => {
+            const games = (await fetchGames(league))
                 .filter(g => Math.abs(+g.at - Date.now()) < 14 * 86_400_000)
-                .map(g => ({ ...g, info: [league.name, ...g.info] }))
-        )
+                .map(g => ({ ...g, info: [league.name, ...g.info] }));
+            soFar.push(...games);
+            onPart?.(soFar);
+            return games;
+        })
     );
     if (answers.every(a => a.status === 'rejected')) throw new Error('No source answered');
     return answers.flatMap(a => (a.status === 'fulfilled' ? a.value : []));
@@ -1083,17 +1106,17 @@ async function mlbTable(): Promise<Table[]> {
     }));
 }
 
-export function fetchGames(league: League): Promise<Game[]> {
-    if (league.games) return league.games(league);
+export function fetchGames(league: League, onPart?: OnPart): Promise<Game[]> {
+    if (league.games) return league.games(league, onPart);
     // Some have only a table
     if (league.tables) return Promise.resolve([]);
     if (league.sport === 'lol') {
-        return lolMatches(league).then(async matches => {
-            const logos = await lolLogos(matches);
+        return lolMatches(league).then(matches => {
+            const logos = savedLogos();
             return matches.flatMap(m => lolGame(m, league, logos) ?? []);
         });
     }
-    if (league.sport === 'dota') return dotaSeries();
+    if (league.sport === 'dota') return dotaSeries(onPart);
     if (league.sport === 'football') return league.liga ? ligaGames(league) : sdbGames(league);
     return mlbGames();
 }

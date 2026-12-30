@@ -1,3 +1,5 @@
+import { pool } from '../../core/pool';
+
 export type TranslationEnginePreference = 'auto' | 'on-device' | 'cloud';
 
 export interface HumanLangOption {
@@ -206,25 +208,27 @@ function splitForRequest(text: string): { parts: string[]; glue: string } {
     return { parts, glue: '' };
 }
 
+/** Translations asked for at the same time. */
+const AT_ONCE = 4;
+
 async function translateViaMyMemory(text: string, sourceLang: string, targetLang: string): Promise<string> {
     const encodedLen = new TextEncoder().encode(text).length;
     if (encodedLen > 450) {
         const { parts, glue } = splitForRequest(text);
-        const translatedParts: string[] = [];
+        const requests: string[] = [];
         let buffer = '';
         for (const part of parts) {
             const candidate = buffer ? `${buffer}${glue}${part}` : part;
             if (new TextEncoder().encode(candidate).length > 420 && buffer) {
-                translatedParts.push(await translateViaMyMemory(buffer, sourceLang, targetLang));
+                requests.push(buffer);
                 buffer = part;
             } else {
                 buffer = candidate;
             }
         }
-        if (buffer) {
-            translatedParts.push(await translateViaMyMemory(buffer, sourceLang, targetLang));
-        }
-        return translatedParts.join(glue);
+        if (buffer) requests.push(buffer);
+        const translated = await pool(requests, AT_ONCE, part => translateViaMyMemory(part, sourceLang, targetLang));
+        return translated.join(glue);
     }
 
     const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(
@@ -296,41 +300,32 @@ export async function translateCommentBatch(
         );
     }
 
-    const cache = new Map<string, string>();
-    const results: string[] = new Array<string>(texts.length);
+    /** The same comment twice is translated once. */
+    const cache = new Map<string, Promise<string>>();
     const engineUsed: 'browser-ai' | 'mymemory' = browserTranslator ? 'browser-ai' : 'mymemory';
+    let done = 0;
+
+    const translate = async (raw: string): Promise<string> => {
+        const { masked, tokens } = protectTokens ? protectCodeTokens(raw) : { masked: raw, tokens: [] };
+        const translated = browserTranslator
+            ? await browserTranslator.translate(masked)
+            : await translateViaMyMemory(masked, sourceLang, targetLang);
+        return tokens.length > 0 ? restoreCodeTokens(translated, tokens) : translated;
+    };
 
     try {
-        for (let i = 0; i < texts.length; i++) {
-            const raw = texts[i] as string;
-            if (!raw.trim()) {
-                results[i] = raw;
-                continue;
-            }
-
-            const cached = cache.get(raw);
-            if (cached !== undefined) {
-                results[i] = cached;
-                onProgress?.(i + 1, texts.length, `Translating ${i + 1} / ${texts.length}...`);
-                continue;
-            }
-
-            const { masked, tokens } = protectTokens ? protectCodeTokens(raw) : { masked: raw, tokens: [] };
-            let translated = browserTranslator
-                ? await browserTranslator.translate(masked)
-                : await translateViaMyMemory(masked, sourceLang, targetLang);
-
-            if (protectTokens && tokens.length > 0) {
-                translated = restoreCodeTokens(translated, tokens);
-            }
-
-            cache.set(raw, translated);
-            results[i] = translated;
-            onProgress?.(i + 1, texts.length, `Translating ${i + 1} / ${texts.length}...`);
-        }
+        // The browser's own translator takes one text at a time anyway
+        const translations = await pool(texts, browserTranslator ? 1 : AT_ONCE, async raw => {
+            if (!raw.trim()) return raw;
+            const running = cache.get(raw) ?? translate(raw);
+            cache.set(raw, running);
+            const translated = await running;
+            done++;
+            onProgress?.(done, texts.length, `Translating ${done} / ${texts.length}...`);
+            return translated;
+        });
+        return { translations, engineUsed };
     } finally {
         browserTranslator?.destroy?.();
     }
-
-    return { translations: results, engineUsed };
 }

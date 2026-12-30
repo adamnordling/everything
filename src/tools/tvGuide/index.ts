@@ -1,5 +1,6 @@
 import { el, req } from '../../core/dom';
 import { createSectionRail } from '../../core/sectionRail';
+import { dropOld, openCache, savedFirst, type SavedText } from '../../core/timedCache';
 import {
     DAY_STARTS,
     GROUPS,
@@ -12,37 +13,43 @@ import {
     type Kind,
     type Programme
 } from './guide';
-import { fetchReleases } from './streaming';
+import { RELEASES_URL, readReleases, type Release } from './streaming';
 import './tvGuide.css';
 import template from './tvGuideView.html?raw';
 
 const API = 'https://tvprogramidag.se/api/public/v1/channel/';
-/** Kept for the tab, so that reloading does not run into the service's limit of 60 requests a minute. */
-const CACHE_KEY = 'everything:tv-guide:cache:';
+/** Kept between visits, so that the guide is there at once and stays within the service's 60 requests a minute. */
+const STORE = 'everything-tv-guide-v1';
 const FRESH_MS = 15 * 60 * 1000;
-const AT_A_TIME = 4;
+/** Listings reach about two days ahead, so for this long a saved one still holds today. */
+const USABLE_MS = 24 * 3600 * 1000;
 const SHOWN = 4;
 
 const date = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Stockholm', day: 'numeric', month: 'short' });
 const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm', hour: '2-digit', minute: '2-digit' });
 
-async function fetchChannel(slug: string): Promise<Programme[]> {
-    const key = CACHE_KEY + slug;
-    try {
-        const cached = JSON.parse(sessionStorage.getItem(key) ?? 'null') as { at: number; data: unknown } | null;
-        if (cached && Date.now() - cached.at < FRESH_MS) return readProgrammes(cached.data);
-    } catch {
-        // A broken or blocked cache only means fetching again
-    }
-    const response = await fetch(API + slug, { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error(`${response.status}`);
-    const data: unknown = await response.json();
-    try {
-        sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), data }));
-    } catch {
-        // Storage is full or blocked
-    }
-    return readProgrammes(data);
+let opened: Promise<Cache | undefined> | undefined;
+
+async function open(): Promise<Cache | undefined> {
+    const store = await openCache(STORE);
+    if (store) void dropOld(store, USABLE_MS).catch(() => undefined);
+    return store;
+}
+
+const ask = async (url: string, check: (text: string) => unknown): Promise<SavedText> =>
+    savedFirst(await (opened ??= open()), url, {
+        maxAgeMs: FRESH_MS,
+        usableMs: USABLE_MS,
+        timeoutMs: 15_000,
+        check
+    });
+
+const programmesIn = (text: string): Programme[] => readProgrammes(JSON.parse(text));
+
+function releasesIn(text: string): Release[] {
+    const releases = readReleases(JSON.parse(text));
+    if (!releases.length) throw new Error('empty');
+    return releases;
 }
 
 export function initTvGuide(stage: HTMLElement): void {
@@ -173,10 +180,8 @@ export function initTvGuide(stage: HTMLElement): void {
         setRail(groups.map(target => ({ label: target.querySelector('h2')?.textContent ?? '', target })));
     }
 
-    function render(): void {
-        cards.forEach((_, slug) => {
-            renderChannel(slug);
-        });
+    function render(slugs: Iterable<string> = cards.keys()): void {
+        for (const slug of slugs) renderChannel(slug);
         req('#tv-groups', stage)
             .querySelectorAll<HTMLElement>('section')
             .forEach(group => {
@@ -186,24 +191,45 @@ export function initTvGuide(stage: HTMLElement): void {
         updateRail();
     }
 
+    /** Channels that have come in since the last frame: drawing them together keeps the page quick. */
+    const arrived = new Set<string>();
+
+    function arrive(slug: string, programmes: Programme[] | null): void {
+        listings.set(slug, programmes);
+        if (!arrived.size) {
+            requestAnimationFrame(() => {
+                const slugs = [...arrived];
+                arrived.clear();
+                render(slugs);
+            });
+        }
+        arrived.add(slug);
+    }
+
+    function renderReleases(releases: Release[]): void {
+        streaming.replaceChildren(
+            ...releases.map(r => {
+                const link = el('a', 'tv-stream');
+                link.href = r.url;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                const added = r.added === null ? '' : date.format(r.added);
+                const about = [added, r.episode, 'svtplay.se ↗'].filter(Boolean);
+                link.append(el('strong', undefined, r.title), el('span', undefined, about.join(' · ')));
+                return link;
+            })
+        );
+    }
+
     async function loadReleases(): Promise<void> {
         if (Date.now() - releasedAt < FRESH_MS) return;
         releasedAt = Date.now();
         if (!streaming.querySelector('a')) streaming.replaceChildren(el('p', 'tv-empty', 'Loading…'));
         try {
-            const releases = await fetchReleases();
-            streaming.replaceChildren(
-                ...releases.map(r => {
-                    const link = el('a', 'tv-stream');
-                    link.href = r.url;
-                    link.target = '_blank';
-                    link.rel = 'noopener';
-                    const added = r.added === null ? '' : date.format(r.added);
-                    const about = [added, r.episode, 'svtplay.se ↗'].filter(Boolean);
-                    link.append(el('strong', undefined, r.title), el('span', undefined, about.join(' · ')));
-                    return link;
-                })
-            );
+            const { text, newer } = await ask(RELEASES_URL, releasesIn);
+            renderReleases(releasesIn(text));
+            const found = await newer;
+            if (found !== undefined && found !== text) renderReleases(releasesIn(found));
         } catch {
             // Tried again when the tab is next opened
             releasedAt = 0;
@@ -269,25 +295,29 @@ export function initTvGuide(stage: HTMLElement): void {
         if (loading) return;
         loading = true;
         loadedAt = Date.now();
-        const waiting = [...cards.keys()];
-        const work = async (): Promise<void> => {
-            for (let slug = waiting.shift(); slug; slug = waiting.shift()) {
-                try {
-                    listings.set(slug, await fetchChannel(slug));
-                } catch {
-                    // Keeps what was shown before, if anything was
-                    if (!listings.get(slug)) listings.set(slug, null);
-                }
-                render();
+        const loadChannel = async (slug: string): Promise<void> => {
+            try {
+                const { text, newer } = await ask(API + slug, programmesIn);
+                arrive(slug, programmesIn(text));
+                const found = await newer;
+                if (found !== undefined) arrive(slug, programmesIn(found));
+            } catch {
+                // Keeps what was shown before, if anything was
+                if (!listings.get(slug)) arrive(slug, null);
             }
         };
-        await Promise.all(Array.from({ length: AT_A_TIME }, work));
+        // All together: the browser itself holds a site to a few requests at a time
+        await Promise.all([...cards.keys()].map(loadChannel));
         loading = false;
         const failed = [...listings.values()].filter(l => l === null).length;
         status.textContent = failed === cards.size ? 'The listings could not be fetched. Try again in a minute.' : '';
     }
 
-    for (const control of [day, kind, sport]) control.addEventListener('change', render);
+    for (const control of [day, kind, sport]) {
+        control.addEventListener('change', () => {
+            render();
+        });
+    }
     for (const tab of tabs) {
         tab.addEventListener('click', () => {
             show(tab.dataset['section'] ?? 'channels');

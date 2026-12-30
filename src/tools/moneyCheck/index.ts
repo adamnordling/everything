@@ -118,6 +118,8 @@ export function initMoneyCheck(root: HTMLElement): void {
 
     const rates = new Map<number, Municipalities>();
     const tables = new Map<string, TaxRow[]>();
+    /** What the two lists hold now, so that typing a salary does not fill them again. */
+    let listed: { all: Municipalities; municipality: string } | undefined;
     /** Take-home pay of the salary shown, once the tables have arrived. */
     let net: number | null = null;
     let request = 0;
@@ -125,9 +127,18 @@ export function initMoneyCheck(root: HTMLElement): void {
     const persist = (): void => {
         writeJson(STORAGE_KEY, saved);
     };
+    let sayTimer: number | undefined;
     const say = (text: string): void => {
+        window.clearTimeout(sayTimer);
         status.textContent = text;
         status.hidden = !text;
+    };
+    /** Not said for saved rates, which are there before anyone could read it. */
+    const sayIfSlow = (text: string): void => {
+        window.clearTimeout(sayTimer);
+        sayTimer = window.setTimeout(() => {
+            say(text);
+        }, 150);
     };
 
     // ---- salary ----
@@ -162,7 +173,7 @@ export function initMoneyCheck(root: HTMLElement): void {
         try {
             let all = rates.get(chosenYear);
             if (!all) {
-                say('Fetching tax rates from Skatteverket…');
+                sayIfSlow('Fetching tax rates from Skatteverket…');
                 all = await fetchMunicipalities(chosenYear);
                 if (all.size) rates.set(chosenYear, all);
                 // A newer choice was made while this one loaded
@@ -174,10 +185,15 @@ export function initMoneyCheck(root: HTMLElement): void {
                 return;
             }
             if (!all.has(saved.municipality)) saved.municipality = 'Stockholm';
-            municipality.replaceChildren(...[...all.keys()].map(name => new Option(name, name)));
+            if (listed?.all !== all) {
+                municipality.replaceChildren(...[...all.keys()].map(name => new Option(name, name)));
+            }
             municipality.value = saved.municipality;
-            const parishes = all.get(saved.municipality) ?? [];
-            parish.replaceChildren(...parishes.map(p => new Option(p.name, p.name)));
+            if (listed?.all !== all || listed.municipality !== saved.municipality) {
+                const parishes = all.get(saved.municipality) ?? [];
+                parish.replaceChildren(...parishes.map(p => new Option(p.name, p.name)));
+                listed = { all, municipality: saved.municipality };
+            }
             const picked = chosenParish(all);
             if (picked) parish.value = picked.name;
             req('#mc-parish-field', root).hidden = !saved.church;
@@ -189,7 +205,7 @@ export function initMoneyCheck(root: HTMLElement): void {
             const id = `${chosenYear}:${number}`;
             let table = tables.get(id);
             if (!table) {
-                say('Fetching the tax table…');
+                sayIfSlow('Fetching the tax table…');
                 table = await fetchTaxTable(chosenYear, number);
                 tables.set(id, table);
             }

@@ -3,7 +3,7 @@
  * carries Artificial Analysis indices and Design Arena ratings for the models they have tested.
  */
 
-import { openCache, savedAt, stamped } from '../../core/timedCache';
+import { openCache, savedFirst } from '../../core/timedCache';
 
 const URL = 'https://openrouter.ai/api/v1/models';
 const STORE = 'ai-models-v1';
@@ -202,23 +202,16 @@ function parse(text: string): RawModel[] {
     return body.data as RawModel[];
 }
 
-/** The model list, from the cache when it is under an hour old, and from the cache as a last resort. */
-export async function loadModels(force = false): Promise<Dataset> {
-    const store = await openCache(STORE);
-    const hit = await store?.match(URL);
-    const saved = savedAt(hit);
-    if (hit && !force && Date.now() - saved < FRESH_MS) {
-        return { models: build(parse(await hit.text())), savedAt: saved, stale: false };
-    }
-    try {
-        const res = await fetch(URL, { signal: AbortSignal.timeout(20_000) });
-        if (!res.ok) throw new Error(String(res.status));
-        const text = await res.text();
-        const models = build(parse(text));
-        await store?.put(URL, stamped(text)).catch(() => undefined);
-        return { models, savedAt: Date.now(), stale: false };
-    } catch (error) {
-        if (!hit) throw error;
-        return { models: build(parse(await hit.text())), savedAt: saved, stale: true };
-    }
+/** The saved list at once. When it is over an hour old, `onNewer` runs as soon as a new one is saved. */
+export async function loadModels(force: boolean, onNewer: () => void): Promise<Dataset> {
+    const { text, at, stale, newer } = await savedFirst(await openCache(STORE), URL, {
+        maxAgeMs: FRESH_MS,
+        timeoutMs: 20_000,
+        force,
+        check: parse
+    });
+    void newer?.then(found => {
+        if (found !== undefined) onNewer();
+    });
+    return { models: build(parse(text)), savedAt: at, stale };
 }

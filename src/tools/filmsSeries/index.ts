@@ -1,12 +1,13 @@
 import { el, req, scrollBehavior } from '../../core/dom';
 import { initStrip } from '../../core/scrollStrip';
+import { writeJson } from '../../core/storage';
 import { fetchDetails, type Details } from './details';
-import { fetchPopular, fetchRecent, newest, topRated, type Title, type Type } from './catalog';
+import { fetchPopular, fetchRecent, fillRatings, newest, topRated, type Title, type Type } from './catalog';
 import { readSeen, recommend, writeSeen, type Seen } from './seen';
 import './filmsSeries.css';
 import template from './filmsSeriesView.html?raw';
 
-/** Kept between visits: films and series are not released by the hour. */
+/** Kept between visits and shown at once; after 12 hours a new list is fetched behind the saved one. */
 const CACHE_KEY = 'everything:films-series:cache:v4:';
 const FRESH_MS = 12 * 60 * 60 * 1000;
 /** This many posters of a row are fetched at once, the rest as they come near. */
@@ -19,7 +20,13 @@ interface Cached {
     titles: Title[];
 }
 
-const pending = new Map<string, Promise<Title[]>>();
+/** A list on its way: first as the catalogue has it, then with the ratings it lacks. */
+interface Loading {
+    bare: Promise<Title[]>;
+    rated: Promise<Title[]>;
+}
+
+const pending = new Map<string, Loading>();
 
 function readCache(key: string): Cached | null {
     try {
@@ -31,32 +38,25 @@ function readCache(key: string): Cached | null {
     }
 }
 
-/** One fetch per list in 12 hours: Popular and Top rated share theirs. */
-function titlesOf(source: Source, type: Type, batch: number): Promise<Title[]> {
-    const key = `${CACHE_KEY}${source}:${type}:${batch}`;
-    const cached = readCache(key);
-    if (cached && Date.now() - cached.at < FRESH_MS) return Promise.resolve(cached.titles);
+/** Popular and Top rated share theirs. */
+function fetchTitles(key: string, source: Source, type: Type, batch: number): Loading {
     const waiting = pending.get(key);
     if (waiting) return waiting;
-    const fetching = (source === 'recent' ? fetchRecent : fetchPopular)(type, batch)
-        .then(({ titles, complete }) => {
-            if (complete) {
-                try {
-                    localStorage.setItem(key, JSON.stringify({ at: Date.now(), titles }));
-                } catch {
-                    // Storage is full or blocked
-                }
-            }
-            return titles;
-        })
-        .catch((error: unknown) => {
-            // An old list is better than none
-            if (cached) return cached.titles;
-            throw error;
-        })
-        .finally(() => pending.delete(key));
-    pending.set(key, fetching);
-    return fetching;
+    const list = (source === 'recent' ? fetchRecent : fetchPopular)(type, batch);
+    const loading = {
+        bare: list.then(({ titles }) => titles),
+        rated: list
+            .then(async ({ titles, complete }) => {
+                const rated = await fillRatings(titles);
+                if (complete) writeJson(key, { at: Date.now(), titles: rated });
+                return rated;
+            })
+            .finally(() => pending.delete(key))
+    };
+    // Not every caller waits for both, and each reports a failure to the one that does
+    for (const step of Object.values(loading)) step.catch(() => undefined);
+    pending.set(key, loading);
+    return loading;
 }
 
 /** Connects early to the hosts of the posters and of the lists behind the catalogue's redirect. */
@@ -148,6 +148,8 @@ export function initFilmsSeries(stage: HTMLElement): void {
     let tab = 'new';
     /** How many times each row has been asked for more. */
     const depths = new Map<HTMLElement, number>();
+    /** Counts the fills of each row, so that an earlier one that is still waiting does not draw over a later one. */
+    const turns = new Map<HTMLElement, number>();
 
     async function fill(block: HTMLElement): Promise<void> {
         const type: Type = block.dataset['type'] === 'series' ? 'series' : 'movie';
@@ -157,10 +159,18 @@ export function initFilmsSeries(stage: HTMLElement): void {
         // New releases are also among the popular ones, which more often have a rating already
         const sources: Source[] =
             asked === 'seen' ? [] : asked === 'new' || asked === 'you' ? ['recent', 'popular'] : ['popular'];
-        const got: Title[] = [];
+        const depth = depths.get(block) ?? 0;
         const wanted = sources.flatMap(source =>
-            Array.from({ length: (depths.get(block) ?? 0) + 1 }, (_, batch) => ({ source, batch }))
+            Array.from({ length: depth + 1 }, (_, batch) => ({
+                source,
+                batch,
+                key: `${CACHE_KEY}${source}:${type}:${batch}`
+            }))
         );
+        /** The lists that are in, by key. */
+        const got = new Map<string, Title[]>();
+        const turn = (turns.get(block) ?? 0) + 1;
+        turns.set(block, turn);
         let waiting = wanted.length;
         /** Whether the last step found anything, so that there may be more after it. */
         let goesOn = false;
@@ -169,7 +179,8 @@ export function initFilmsSeries(stage: HTMLElement): void {
 
         const draw = (): void => {
             const byId = new Map<string, Title>();
-            for (const t of got) if (!byId.get(t.id)?.rating) byId.set(t.id, t);
+            const arrived = wanted.flatMap(({ key }) => got.get(key) ?? []);
+            for (const t of arrived) if (!byId.get(t.id)?.rating) byId.set(t.id, t);
             const titles = [...byId.values()];
             const mine = new Map(seen.map(s => [s.id, s.mine]));
             const ordered =
@@ -198,17 +209,24 @@ export function initFilmsSeries(stage: HTMLElement): void {
                 ? 'Loading…'
                 : asked === 'seen' && !ordered.length
                   ? 'Nothing marked yet. Tap a poster and rate it.'
-                  : asked !== 'seen' && !got.length
+                  : asked !== 'seen' && !titles.length
                     ? 'Could not be fetched. Try another tab and come back.'
                     : asked === 'you' && !seen.some(s => s.mine > 3)
                       ? 'Rate a few you liked 4 or 5, and picks will show up here.'
                       : 'Nothing matches these filters.';
             for (const t of found) known.set(t.id, t);
+            // A card that stays the same keeps its element, so that its poster does not blink
+            const before = new Map(
+                [...list.querySelectorAll<HTMLElement>('.fs-card')].map(c => [c.dataset['state'], c])
+            );
             list.replaceChildren(
                 ...(found.length
                     ? found.map((t, i) => {
-                          const element = card(t, i, mine.get(t.id));
-                          if (picked?.block === block && picked.title.id === t.id) element.classList.add('is-picked');
+                          const score = mine.get(t.id);
+                          const state = [t.id, t.rating, score].join();
+                          const element = before.get(state) ?? card(t, i, score);
+                          element.dataset['state'] = state;
+                          element.classList.toggle('is-picked', picked?.block === block && picked.title.id === t.id);
                           return element;
                       })
                     : [el('p', 'fs-note', none)])
@@ -227,20 +245,41 @@ export function initFilmsSeries(stage: HTMLElement): void {
             more.hidden = true;
             list.replaceChildren(el('p', 'fs-note', 'Loading…'));
         }
-        const depth = depths.get(block) ?? 0;
+        let queued = false;
+        /** Lists that arrive together are drawn together. */
+        const drawSoon = (): void => {
+            if (queued || (shown && waiting)) return;
+            queued = true;
+            requestAnimationFrame(() => {
+                queued = false;
+                if (turns.get(block) === turn) draw();
+            });
+        };
         await Promise.all(
-            wanted.map(async ({ source, batch }) => {
-                try {
-                    const titles = await titlesOf(source, type, batch);
-                    got.push(...titles);
+            wanted.map(async ({ source, batch, key }) => {
+                const add = (titles: Title[]): void => {
+                    if (!got.has(key)) waiting--;
+                    got.set(key, titles);
                     if (batch === depth && titles.length) goesOn = true;
+                    drawSoon();
+                };
+                const cached = readCache(key);
+                if (cached) add(cached.titles);
+                if (cached && Date.now() - cached.at < FRESH_MS) return;
+                try {
+                    const { bare, rated } = fetchTitles(key, source, type, batch);
+                    if (!cached && !shown) add(await bare);
+                    const titles = await rated;
+                    // Newer titles do not rearrange a row that someone is already in
+                    if (cached && (list.scrollLeft > 0 || picked?.block === block)) return;
+                    add(titles);
                 } catch {
+                    if (got.has(key)) return;
                     // The other lists still show, and this one can be asked for again
+                    waiting--;
                     goesOn = true;
+                    drawSoon();
                 }
-                waiting--;
-                // Another tab may have been opened while this was on its way
-                if (asked === tab && (!shown || !waiting)) draw();
             })
         );
     }

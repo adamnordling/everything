@@ -5,10 +5,12 @@ import {
     SPORTS,
     fetchGames,
     fetchStandings,
+    fillLolLogos,
     forget,
     type Game,
     type League,
     type Link,
+    type Row,
     type Side,
     type Table
 } from './data';
@@ -43,6 +45,8 @@ interface Saved {
 const STORAGE_KEY = 'everything:sports-esports:v1';
 /** A list longer than this is cut; it scrolls long before. */
 const MOST = 80;
+/** Wait before drawing part of the matches. Saved ones are all in by then. */
+const PART_MS = 80;
 
 function loadSaved(): Saved {
     const raw = readRecord(STORAGE_KEY);
@@ -76,6 +80,12 @@ const leaguesOf = (sport: string | undefined): League[] => {
     const rank = (l: League): number => (FRONT.test(l.id) ? -2 : FOOTBALL.indexOf(l.id));
     return LEAGUES.filter(l => l.sport === sport).sort((x, y) => rank(x) - rank(y));
 };
+
+/** Everyone a picture can be found for. */
+const named = (games: Game[], tables: Table[]): Array<Side | Row> => [
+    ...games.flatMap(g => [g.home, g.away]),
+    ...tables.flatMap(t => t.rows)
+];
 
 /** The same team always gets the same colour. */
 const hue = (name: string): number => Array.from(name).reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 360, 0);
@@ -416,8 +426,10 @@ export function initSportsEsports(view: HTMLElement): void {
             const answers = Promise.allSettled([fetchGames(league), fetchStandings(league)]);
             setUpdating(true);
             const [matches, table] = await answers;
-            if (matches.status === 'fulfilled' && table.status === 'fulfilled' && !kept.has(league.id))
+            if (matches.status === 'fulfilled' && table.status === 'fulfilled' && !kept.has(league.id)) {
                 kept.set(league.id, { games: matches.value, tables: table.value });
+                if (league.sport === 'lol') await fillLolLogos(named(matches.value, table.value));
+            }
             // Saved answers come at once and cost the services nothing
             const gap = PRELOAD_GAP_MS[lane] ?? 0;
             if (gap && Date.now() - began > 200) await new Promise(resolve => setTimeout(resolve, gap));
@@ -463,8 +475,20 @@ export function initSportsEsports(view: HTMLElement): void {
         const show = (): void => {
             if (mine === turn) draw(league, true);
         };
+        const isFirst = !games.length;
+        let soon: ReturnType<typeof setTimeout> | undefined;
+        /** Matches known so far. They often come close together, so they are drawn together. */
+        const onPart = (part: Game[]): void => {
+            if (mine !== turn || !isFirst) return;
+            games = part;
+            soon ??= setTimeout(() => {
+                soon = undefined;
+                show();
+            }, PART_MS);
+        };
         const answers = Promise.allSettled([
-            fetchGames(league).then(found => {
+            fetchGames(league, onPart).then(found => {
+                clearTimeout(soon);
                 if (mine !== turn) return;
                 games = found;
                 show();
@@ -487,9 +511,9 @@ export function initSportsEsports(view: HTMLElement): void {
         show();
 
         // Pictures arrive afterwards, so that they never hold up the matches
-        if (league.sport === 'lol' || league.sport === 'dota') return;
-        const items = [...games.flatMap(g => [g.home, g.away]), ...tables.flatMap(t => t.rows)];
-        const found = await fillLogos(items).catch(() => false);
+        if (league.sport === 'dota') return;
+        const fill = league.sport === 'lol' ? fillLolLogos : fillLogos;
+        const found = await fill(named(games, tables)).catch(() => false);
         if (found) show();
     }
 

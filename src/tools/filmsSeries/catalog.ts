@@ -85,22 +85,28 @@ export function addRatings(titles: readonly Title[], data: unknown): Title[] {
 }
 
 /** New titles often have a rating on IMDb long before the catalogue does. */
-async function fillRatings(titles: Title[]): Promise<Title[]> {
+export async function fillRatings(titles: Title[]): Promise<Title[]> {
     const ids = titles.filter(t => t.rating === null).map(t => t.id);
-    let filled = titles;
-    for (let from = 0; from < ids.length; from += RATINGS_PAGE) {
-        const query = ids.slice(from, from + RATINGS_PAGE).map(id => `id=${id}`);
-        try {
-            const response = await fetch(`${RATINGS_API}?${query.join('&')}`, { signal: AbortSignal.timeout(8000) });
-            if (response.ok) filled = addRatings(filled, await response.json());
-        } catch {
-            // The list is still worth showing without them
-        }
-    }
-    return filled;
+    const pages = Array.from({ length: Math.ceil(ids.length / RATINGS_PAGE) }, (_, i) =>
+        ids.slice(i * RATINGS_PAGE, (i + 1) * RATINGS_PAGE)
+    );
+    const answers = await Promise.all(
+        pages.map(async (page): Promise<unknown> => {
+            const query = page.map(id => `id=${id}`).join('&');
+            try {
+                const response = await fetch(`${RATINGS_API}?${query}`, { signal: AbortSignal.timeout(8000) });
+                return response.ok ? await response.json() : null;
+            } catch {
+                // The list is still worth showing without them
+                return null;
+            }
+        })
+    );
+    return answers.reduce<Title[]>(addRatings, titles);
 }
 
 export interface List {
+    /** Some of the new ones still lack a rating that `fillRatings` knows. */
     titles: Title[];
     /** False when a page failed, so that the gap is not kept. */
     complete: boolean;
@@ -118,7 +124,7 @@ async function fetchPages(paths: readonly string[]): Promise<List> {
     if (pages.every(page => page.status === 'rejected')) throw new Error('unreachable');
     const titles = pages.flatMap(page => (page.status === 'fulfilled' ? page.value : []));
     return {
-        titles: await fillRatings([...new Map(titles.map(t => [t.id, t])).values()]),
+        titles: [...new Map(titles.map(t => [t.id, t])).values()],
         complete: pages.every(page => page.status === 'fulfilled')
     };
 }

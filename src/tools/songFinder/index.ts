@@ -1,4 +1,5 @@
 import { copyText, downloadBlob, el, req, scrollBehavior, writeClipboard } from '../../core/dom';
+import { pool } from '../../core/pool';
 import {
     type Candidate,
     type Recommendation,
@@ -11,7 +12,6 @@ import {
     leadArtist,
     matchSong,
     normalise,
-    pool,
     popularity,
     previewUrl,
     similarSongs,
@@ -26,6 +26,10 @@ import './songFinder.css';
 import template from './songFinderView.html?raw';
 
 const PAGE = 30;
+/** Songs being read at the same time. */
+const AT_ONCE = 6;
+/** How often the results are drawn while more are being read. */
+const SOON_MS = 400;
 
 interface Song extends Candidate {
     art: string;
@@ -33,6 +37,9 @@ interface Song extends Candidate {
     /** The playlist it was found for. */
     from?: string;
 }
+
+/** A song by name, or already with its id in the listening data. */
+type Seed = Candidate | { title: string; artist: string };
 
 const songKey = (c: Candidate): string => `${leadArtist(c.artist)}|${normalise(c.title)}`;
 const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -159,10 +166,13 @@ export function initSongFinder(view: HTMLElement): void {
     const matches = new Map<string, Candidate | null>();
     /** When the oldest of what is kept was read: it all expires together. */
     let readAt = Date.now();
+    /** When the songs to go by were picked: others take their place the next day. */
+    let sampledAt = readAt;
     const restored = readFound().then(
         found => {
             if (!found) return;
             readAt = found.at;
+            if (found.samples.length) sampledAt = found.sampledAt;
             for (const [key, songs] of found.samples) if (songs.length) sampled.set(key, songs);
             for (const [key, match] of found.matches) matches.set(key, match);
             for (const [key, recs] of found.recs) cache.set(key, recs);
@@ -173,6 +183,7 @@ export function initSongFinder(view: HTMLElement): void {
     const keep = (): void => {
         void saveFound({
             at: readAt,
+            sampledAt,
             samples: [...sampled],
             matches: [...matches],
             recs: [...cache],
@@ -211,21 +222,27 @@ export function initSongFinder(view: HTMLElement): void {
     }
     for (const event of ['play', 'pause', 'ended']) audio.addEventListener(event, syncPlay);
 
+    async function findPreview(song: Candidate): Promise<string> {
+        const known = previews.get(song.mbid);
+        if (known !== undefined) return known;
+        const url = await previewUrl(song);
+        previews.set(song.mbid, url);
+        return url;
+    }
+
     async function play(song: Candidate): Promise<void> {
         const id = song.mbid;
         // The last song stops at once, also when this one turns out to have no preview
         audio.pause();
-        if (!previews.has(id)) {
-            try {
-                previews.set(id, await previewUrl(song));
-            } catch {
-                say('Could not load a preview: check your connection.');
-                return;
-            }
+        let url: string;
+        try {
+            url = await findPreview(song);
+        } catch {
+            say('Could not load a preview: check your connection.');
+            return;
         }
         // Its button is gone when another song was chosen while this one was looked up
         if (!view.querySelector(`[data-play="${CSS.escape(id)}"]`)) return;
-        const url = previews.get(id);
         syncPlay();
         if (!url) return;
         playingId = id;
@@ -443,7 +460,11 @@ export function initSongFinder(view: HTMLElement): void {
             today,
             searchLinks(song)
         ]);
-        void play(song);
+        void play(song).then(() => {
+            // The next song's preview is looked up ahead, so that it plays without a pause
+            const next = tab === 'you' && openKey === song.mbid ? after(song.mbid) : undefined;
+            if (next) findPreview(next).catch(() => undefined);
+        });
     }
 
     async function showRelease(release: Release): Promise<void> {
@@ -526,14 +547,11 @@ export function initSongFinder(view: HTMLElement): void {
     /** What a pick of songs is kept under. */
     const sampleKey = (): string => `${prefs.source}:${String(prefs.depth)}`;
 
-    /** Some of the source's songs, pinned to the ids the listening data goes by. */
-    async function seeds(): Promise<Candidate[]> {
+    /** Some of the source's songs. A liked one has its id in the listening data; the others are still to be matched. */
+    function seeds(): Seed[] {
         const { source, depth } = prefs;
-        const key = sampleKey();
-        const known = sampled.get(key);
-        if (known) return [...known, ...steer];
         const likes = prefs.liked.filter(l => !l.mbid.startsWith('it:'));
-        if (source === 'liked') return [...likes.slice(-depth), ...steer];
+        if (source === 'liked') return likes.slice(-depth);
 
         const lists = library.playlists().filter(p => source === 'all' || `pl:${p.id}` === source);
         // With everything chosen, each playlist has its say
@@ -542,34 +560,34 @@ export function initSongFinder(view: HTMLElement): void {
             lists.flatMap(p => sample(p.tracks, share)),
             depth
         );
-        const found = new Map<string, Candidate>(
-            source === 'all' ? likes.slice(-5).map((l): [string, Candidate] => [l.mbid, l]) : []
-        );
-        let done = 0;
-        let failed = 0;
-        await pool(picked, 3, async track => {
-            // Something else was chosen: the rest are not needed
-            if (key !== sampleKey()) {
-                failed++;
-                return;
-            }
-            say(`Reading your songs… ${String(done)} of ${String(picked.length)}`);
-            try {
-                const id = `${track.artist}\n${track.title}`;
-                let match = matches.get(id);
-                if (match === undefined) {
-                    match = await matchSong(track);
-                    matches.set(id, match);
-                }
-                if (match) found.set(match.mbid, match);
-            } catch {
-                failed++;
-            }
-            done++;
-        });
-        const matched = [...found.values()];
-        if (!failed && matched.length && key === sampleKey()) sampled.set(key, matched);
-        return [...matched, ...steer];
+        return [...(source === 'all' ? likes.slice(-5) : []), ...picked];
+    }
+
+    /** Pins a song to the id the listening data goes by; null when it has none. */
+    async function matchOf(song: Seed): Promise<Candidate | null> {
+        const id = `${song.artist}\n${song.title}`;
+        let match = matches.get(id);
+        if (match === undefined) {
+            match = await matchSong(song);
+            matches.set(id, match);
+        }
+        return match;
+    }
+
+    /** Reads what listeners play beside a song, falling back on older data and then on similar artists. */
+    async function readRecs(song: Candidate, style: Style): Promise<void> {
+        const key = `${style}:${song.mbid}`;
+        if (cache.has(key)) return;
+        let recs = await similarSongs(song.mbid, style);
+        if (!recs.length && style !== 'all') {
+            recs = await similarSongs(song.mbid, 'all');
+            if (recs.length) stoodIn.set(key, 'all');
+        }
+        if (!recs.length) {
+            recs = await artistSongs(song);
+            if (recs.length) stoodIn.set(key, 'artists');
+        }
+        cache.set(key, recs);
     }
 
     const signatureOf = (wanted: readonly Candidate[]): string =>
@@ -599,6 +617,8 @@ export function initSongFinder(view: HTMLElement): void {
         renderNote(named);
 
         if (!ranked.length) {
+            // Still reading: something may yet come
+            if (busy && !genre) return;
             grid.replaceChildren(
                 el(
                     'p',
@@ -610,9 +630,13 @@ export function initSongFinder(view: HTMLElement): void {
             );
             return;
         }
-        grid.replaceChildren(...ranked.slice(start, start + shown).map(r => songCard(r, () => asSong(r))));
+        // A song that stays keeps its card, so that its cover does not blink
+        const before = new Map([...grid.children].map(card => [(card as HTMLElement).dataset['key'], card]));
+        const cardOf = (r: Ranked): Element =>
+            before.get(r.mbid) ?? songCard(r, () => asSong(ranked.find(now => now.mbid === r.mbid) ?? r));
+        grid.replaceChildren(...ranked.slice(start, start + shown).map(cardOf));
         markCards();
-        preloadCovers(ranked.slice(start + shown, start + shown + PAGE));
+        if (!busy) preloadCovers(ranked.slice(start + shown, start + shown + PAGE));
     }
 
     /** One short line on what the results go by; which songs fell short is in its tooltip. */
@@ -647,61 +671,86 @@ export function initSongFinder(view: HTMLElement): void {
         }
     }
 
+    /** Takes over what has been read. What is already in the source, or liked for it, is not a find. */
+    function settle(next: Pick[]): void {
+        picks = next;
+        const own = sourceSongs();
+        const name = playlist()?.name;
+        const taken = name ? prefs.liked.filter(l => l.from === name) : prefs.liked;
+        likedThen = new Set([...own, ...taken].map(s => songKey({ ...s, mbid: '', release: '' })));
+        ownArtists = new Set(own.map(s => leadArtist(s.artist)));
+    }
+
     async function findAll(): Promise<void> {
         if (genre || busy) return;
-        busy = true;
         const source = sampleKey();
-        const wanted = await seeds();
-        const style = prefs.style;
-        const niche = prefs.niche;
-        const signature = signatureOf(wanted);
-        // Another source was chosen while its songs were being read
-        if (source !== sampleKey()) {
-            busy = false;
-            if (tab === 'you') void findAll();
-            return;
-        }
-        if (signature === workedOut) {
-            busy = false;
+        const { style, niche } = prefs;
+        const known = sampled.get(source);
+        const base = known ?? seeds();
+        const songs: Seed[] = [...base, ...steer];
+        /** The songs that have an id, by their place in the list. */
+        const pinned = new Map<number, Candidate>();
+        songs.forEach((song, i) => {
+            if ('mbid' in song) pinned.set(i, song);
+        });
+        const wanted = (end = songs.length): Candidate[] => {
+            const found = songs.slice(0, end).flatMap((_, i) => pinned.get(i) ?? []);
+            return [...new Map(found.map(song => [song.mbid, song])).values()];
+        };
+        const read = (): Pick[] => wanted().map(seed => ({ seed, recs: cache.get(`${style}:${seed.mbid}`) ?? [] }));
+        if (pinned.size === songs.length && signatureOf(wanted()) === workedOut) {
             say('');
             renderResults();
             return;
         }
+        busy = true;
         shown = PAGE;
         start = 0;
-        grid.replaceChildren();
         notes.replaceChildren();
         refresh.hidden = true;
+        const isCurrent = (): boolean => source === sampleKey() && style === prefs.style && !genre;
+
+        let timer: number | undefined;
+        /** Shows what there is so far, unless a song is open: the covers stay put then until all is read. */
+        const showSome = (): void => {
+            timer = undefined;
+            if (!isCurrent() || openKey) return;
+            settle(read());
+            renderResults();
+        };
         let failed = 0;
         let done = 0;
         // Asserted, because the lint does not see the assignment inside the callback below
         let cut = false as boolean;
-        await pool(wanted, 3, async song => {
-            if (source !== sampleKey() || style !== prefs.style) {
+        await pool(songs, AT_ONCE, async (song, i) => {
+            // Something else was chosen: the rest are not needed
+            if (!isCurrent()) {
                 cut = true;
                 return;
             }
-            say(`Reading what listeners play next… ${String(done)} of ${String(wanted.length)}`);
-            const key = `${style}:${song.mbid}`;
-            if (!cache.has(key)) {
-                try {
-                    let recs = await similarSongs(song.mbid, style);
-                    if (!recs.length && style !== 'all') {
-                        recs = await similarSongs(song.mbid, 'all');
-                        if (recs.length) stoodIn.set(key, 'all');
-                    }
-                    if (!recs.length) {
-                        recs = await artistSongs(song);
-                        if (recs.length) stoodIn.set(key, 'artists');
-                    }
-                    cache.set(key, recs);
-                } catch {
-                    failed++;
+            try {
+                const seed = pinned.get(i) ?? (await matchOf(song));
+                if (seed) {
+                    pinned.set(i, seed);
+                    await readRecs(seed, style);
                 }
+            } catch {
+                failed++;
             }
             done++;
+            if (!isCurrent()) return;
+            say(`Reading what listeners play next… ${String(done)} of ${String(songs.length)}`);
+            // Judging how well known a song is takes all of them
+            if (!NICHE[niche]?.exponent) timer ??= window.setTimeout(showSome, SOON_MS);
         });
-        const next = wanted.map(seed => ({ seed, recs: cache.get(`${style}:${seed.mbid}`) ?? [] }));
+        window.clearTimeout(timer);
+        const found = wanted(base.length);
+        if (!known && !failed && !cut && found.length && !source.startsWith('liked:')) {
+            if (!sampled.size) sampledAt = Date.now();
+            sampled.set(source, found);
+        }
+        const signature = signatureOf(wanted());
+        const next = read();
         // What did load is kept, so that only the rest is asked for next time
         keep();
         // Lesser-known filtering needs play counts for the strongest candidates only
@@ -727,12 +776,7 @@ export function initSongFinder(view: HTMLElement): void {
         // A failed lookup is tried again next time
         const stale = cut || source !== sampleKey() || style !== prefs.style;
         workedOut = failed || stale ? '' : signature;
-        picks = next;
-        // What is already in the source, or liked for it, is not a find
-        const name = playlist()?.name;
-        const taken = name ? prefs.liked.filter(l => l.from === name) : prefs.liked;
-        likedThen = new Set([...sourceSongs(), ...taken].map(s => songKey({ ...s, mbid: '', release: '' })));
-        ownArtists = new Set(sourceSongs().map(s => leadArtist(s.artist)));
+        settle(next);
         // A genre was picked while this was on its way
         if (genre) return;
         // The choices changed meanwhile

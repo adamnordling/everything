@@ -403,7 +403,7 @@
                     </a>
                     <div class="header-info">
                         <h1>Privacy, Cookies, Terms &amp; Accessibility</h1>
-                        <p>Last updated 21 December 2026</p>
+                        <p>Last updated 30 December 2026</p>
                     </div>
                 </div>
                 <a href="/" class="header-close-btn" aria-label="Close and return to Everything Suite">&times;</a>
@@ -468,27 +468,29 @@
                         <li>
                             <strong>The League of Legends Wiki</strong>, <strong>GitHub</strong>,
                             <strong>the TypeScript blog</strong> and <strong>raw.githubusercontent.com</strong>: opening
-                            Patch Notes fetches the public list of versions and the notes for the one you open. Which
-                            game or tool and version you look at is visible in those requests. Answers are saved in your
-                            browser to load faster, and patch pictures come from the League of Legends Wiki.
+                            Patch Notes fetches the public list of versions and the notes for the one you open or point
+                            at. Which game or tool and version you look at is visible in those requests. Answers are
+                            saved in your browser to load faster, and patch pictures come from the League of Legends
+                            Wiki.
                         </li>
                         <li>
                             <strong>OpenRouter</strong>: opening AI Model Radar fetches OpenRouter&apos;s public list of
                             models, prices and benchmark scores. No key or account is used, and your filters, usage
                             numbers and compared models stay in your browser and are not sent. The list is saved in your
-                            browser for one hour.
+                            browser and fetched again when it is more than an hour old.
                         </li>
                         <li>
                             <strong>tvprogramidag.se</strong>: opening TV Guide fetches the listings of the channels
-                            shown, and their logos from Wikimedia. Your filter choices are not sent. The answers are
-                            kept in the tab until you close it. Opening its Streaming tab asks
-                            <strong>api.svt.se</strong> what is new on SVT Play.
+                            shown, and their logos from Wikimedia. Your filter choices are not sent. Opening its
+                            Streaming tab asks <strong>api.svt.se</strong> what is new on SVT Play. The answers are
+                            saved in your browser and fetched again when they are out of date.
                         </li>
                         <li>
                             <strong>Cinemeta</strong> (strem.io): opening Films &amp; Series fetches its lists of new
                             and popular titles, the details of a title you open, and pictures from images.metahub.space.
-                            Your filter choices are not sent. The lists are saved in your browser for 12 hours. What you
-                            mark as seen, and your ratings, stay in your browser.
+                            Your filter choices are not sent. The lists are saved in your browser and fetched again when
+                            they are more than 12 hours old. What you mark as seen, and your ratings, stay in your
+                            browser.
                         </li>
                         <li>
                             <strong>api.agregarr.org</strong>: Films &amp; Series asks it for the IMDb ratings the lists
@@ -497,7 +499,7 @@
                         <li>
                             <strong>Skatteverket</strong> (salary calculator): fetches public tax rates and tables. Your
                             salary and budget stay in your browser and are not sent. The rates are saved in your browser
-                            for a week.
+                            and fetched again when they are more than a week old.
                         </li>
                         <li>
                             <strong>Open-Meteo</strong>: the dashboard sends your saved coordinates (Stockholm by
@@ -568,7 +570,8 @@
                         <li>
                             <strong>Arbetsförmedlingen</strong> (Job Tracker, <code>jobsearch.api.jobtechdev.se</code>):
                             the job titles, places and filters you search for, and the ID of an ad you save by link.
-                            Your saved jobs and CV are not sent.
+                            Your saved jobs and CV are not sent. The latest ads found are kept in your browser for up to
+                            three days.
                         </li>
                         <li>
                             <strong>Google Fonts</strong> (image maker and CV maker): the names of the fonts to load.

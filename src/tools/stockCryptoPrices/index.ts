@@ -3,11 +3,14 @@ import { button, debounce, el, req } from '../../core/dom';
 import {
     CURRENCIES,
     POPULAR_STOCKS,
+    convert,
     fetchCoins,
     fetchMarketOpen,
+    fetchProfiles,
     fetchRates,
     fetchStocks,
     searchStocks,
+    withProfiles,
     type Asset,
     type Kind,
     type Money
@@ -35,15 +38,17 @@ interface Entry {
     open?: boolean | undefined;
     /** When the prices were fetched, if `at` is only when the market was last seen closed. */
     pricedAt?: number;
+    /** Converted from another currency to have something to show: to be fetched as soon as possible. */
+    isRough?: boolean;
 }
 
 const STORAGE_KEY = 'everything:stock-crypto-prices:v1';
 /** Kept apart from the settings so that the key never ends up in a backup file. */
 const API_KEY = 'everything:stock-crypto-prices:finnhub-key:v1';
-/** How old prices may get; the free services also limit how often they can be asked. */
-/** The last heatmap prices, so a new visit has something to draw while it fetches. */
+/** The last prices, so a new visit has something to draw while it fetches. */
 const SNAPSHOT_KEY = 'everything:stock-crypto-prices:snapshot:v1';
-const SNAPSHOT_MS = 24 * 60 * 60_000;
+const SNAPSHOT_MS = 7 * 24 * 60 * 60_000;
+/** How old prices may get; the free services also limit how often they can be asked. */
 const REFRESH_MS = 5 * 60_000;
 const RATES_MS = 60 * 60_000;
 /** Prices stand still while the market is closed. */
@@ -116,6 +121,14 @@ const money = (value: number, currency: Money, compact = false): string => {
     }
     return formatter.format(value);
 };
+
+/** The time, and the date too unless it was today. */
+function updatedText(at: number): string {
+    const when = new Date(at);
+    const time = when.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+    if (when.toDateString() === new Date().toDateString()) return time;
+    return `${when.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} ${time}`;
+}
 
 /** Arrow as well as colour, so up and down read without colour vision. */
 const change = (value: number): HTMLElement =>
@@ -216,11 +229,43 @@ export function initStockCryptoPrices(root: HTMLElement): void {
 
     // ---- loading ----
 
+    async function dollarIn(wanted: Money): Promise<number> {
+        if (wanted === 'USD') return 1;
+        const usd = (await get('fx', wanted, false)).assets.find(a => a.id === 'USD')?.price;
+        if (!usd) throw new Error('no rate');
+        return usd;
+    }
+
+    /** Logos and company sizes come after the prices, which do not wait for them. */
+    async function addProfiles(id: string, assets: Asset[], rate: number, version: number): Promise<void> {
+        const symbols = assets.map(a => a.symbol);
+        const isNew = await fetchProfiles(symbols, apiKey);
+        const hit = cache.get(id);
+        if (!isNew || !hit || version !== stockVersion) return;
+        cache.set(id, { ...hit, assets: withProfiles(hit.assets, rate) });
+        saveSnapshot(cache, saved.money);
+        if (id.endsWith(`:${saved.money}`)) render();
+    }
+
+    /** Has the prices at hand stand in for those of a newly chosen currency. */
+    function convertAll(from: Money, to: Money): void {
+        const rates = cache.get(`fx:${from}`)?.assets;
+        if (!rates) return;
+        for (const kind of ['stock', 'crypto', 'fx'] as const) {
+            const hit = cache.get(`${kind}:${from}`);
+            if (!hit || cache.has(`${kind}:${to}`)) continue;
+            const assets = convert(hit.assets, rates, from, to);
+            // Stocks are priced in dollars and converted anyway; only crypto has prices of its own in each currency
+            if (assets) cache.set(`${kind}:${to}`, { ...hit, assets, isRough: kind === 'crypto' });
+        }
+    }
+
     /** The cached entry while it is fresh, otherwise one shared request for a new one. */
     function get(kind: Kind, wanted: Money, force: boolean): Promise<Entry> {
         const id = `${kind}:${wanted}`;
         const hit = cache.get(id);
-        if (!force && hit && Date.now() - hit.at < (kind === 'fx' ? RATES_MS : REFRESH_MS)) return Promise.resolve(hit);
+        const isFresh = hit && !hit.isRough && Date.now() - hit.at < (kind === 'fx' ? RATES_MS : REFRESH_MS);
+        if (!force && isFresh) return Promise.resolve(hit);
         const running = pending.get(id);
         if (running) return running;
 
@@ -240,14 +285,15 @@ export function initStockCryptoPrices(root: HTMLElement): void {
                 // One question instead of one for each stock
                 next = { ...hit, at: Date.now(), pricedAt: hit.pricedAt ?? hit.at };
             } else {
-                const usd =
-                    wanted === 'USD' ? 1 : (await get('fx', wanted, false)).assets.find(a => a.id === 'USD')?.price;
-                if (!usd) throw new Error('no rate');
+                const rate = dollarIn(wanted);
+                // Reported by fetchStocks, unless something else fails there first
+                rate.catch(() => undefined);
                 const [assets, isOpen] = await Promise.all([
-                    fetchStocks(saved.stocks, apiKey, usd),
+                    fetchStocks(saved.stocks, apiKey, rate),
                     fetchMarketOpen(apiKey).catch(() => undefined)
                 ]);
                 next = { at: Date.now(), assets, open: isOpen };
+                void addProfiles(id, assets, await rate, version);
             }
             if (kind === 'stock' && version !== stockVersion) return next;
             cache.set(id, next);
@@ -483,7 +529,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
 
         const loaded = kinds().flatMap(kind => entry(kind) ?? []);
         req('#scp-updated', root).textContent = loaded.length
-            ? `Updated ${new Date(Math.min(...loaded.map(e => e.at))).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}`
+            ? `Updated ${updatedText(Math.min(...loaded.map(e => e.at)))}`
             : '';
         const messages = kinds().flatMap(kind => failed.get(kind) ?? []);
         status.textContent = messages.join(' ') || (loaded.length < kinds().length ? 'Loading prices…' : '');
@@ -641,6 +687,7 @@ export function initStockCryptoPrices(root: HTMLElement): void {
     });
 
     currency.addEventListener('change', () => {
+        convertAll(saved.money, currency.value);
         saved.money = currency.value;
         persist();
         void load();

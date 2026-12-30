@@ -1,7 +1,7 @@
 import { localDateKey } from '../../core/dates';
 import { req } from '../../core/dom';
 import { readJson, readRecord, readText, writeJson, writeText } from '../../core/storage';
-import { MAX_TEXT, adId, browse, fetchAd } from './api';
+import { MAX_TEXT, adId, browse, fetchAd, saveFeed, savedFeed } from './api';
 import { extractAd } from './extract';
 import { mountCv } from './cv/cv';
 import './jobTracker.css';
@@ -150,8 +150,11 @@ export function initJobTracker(view: HTMLElement): void {
     let feedPage = 0;
     let run = 0;
     let feedSelected = '';
+    let isPicked = false;
     let busy = false;
     let feedLoading = false;
+    /** The feed of the last visit is only looked for once. */
+    let isRestored = false;
 
     const roleInput = req<HTMLInputElement>('#jt-role', view);
     const placeInput = req<HTMLInputElement>('#jt-place', view);
@@ -233,11 +236,13 @@ export function initJobTracker(view: HTMLElement): void {
                 profile.cities.length ? renderSuggestions('data-city', nearby(profile.cities)) : ANYWHERE,
                 profile.cities.length ? 'Nearby' : ''
             );
-            req('#jt-feed', view).innerHTML = renderFeed(feed, feedSelected, savedIds(), set);
+            paint('#jt-feed', renderFeed(feed, savedIds(), set));
+            for (const item of view.querySelectorAll<HTMLElement>('#jt-feed .jt-item'))
+                item.classList.toggle('is-selected', item.dataset['feed'] === feedSelected);
             const what = profile.roles.length ? profile.roles.join(', ') : 'any job';
             const where = profile.cities.length ? ` in ${profile.cities.join(', ')}` : '';
             req('#jt-total', view).textContent = feed.length
-                ? `${String(feed.length)}${feedMore ? '+' : ''} jobs: ${what}${where}`
+                ? `${String(feed.length)}${feedMore || feedLoading ? '+' : ''} jobs: ${what}${where}`
                 : feedLoading
                   ? 'Looking for jobs…'
                   : searchable()
@@ -290,10 +295,31 @@ export function initJobTracker(view: HTMLElement): void {
         return titles.flatMap(terms => places.map(p => terms.map(t => `${t} ${p}`.trim()))).slice(0, 18);
     };
 
+    let isQueued = false;
+    /** Searches that answer together are drawn together. */
+    const drawSoon = (): void => {
+        if (isQueued) return;
+        isQueued = true;
+        requestAnimationFrame(() => {
+            isQueued = false;
+            draw();
+        });
+    };
+
+    const byDate = (found: Job[]): Job[] =>
+        [...new Map(found.map(j => [j.id, j])).values()].sort((a, b) => b.posted.localeCompare(a.posted));
+
+    /** Keeps the job being read, while the list still has it; until one is picked that is the newest. */
+    const show = (found: Job[]): void => {
+        feed = found;
+        if (!isPicked || !feed.some(j => j.id === feedSelected)) feedSelected = feed[0]?.id ?? '';
+    };
+
     async function loadFeed(reset: boolean): Promise<void> {
         const mine = ++run;
         if (reset) {
             feed = [];
+            isPicked = false;
             feedPage = 0;
             feedMore = false;
         }
@@ -301,17 +327,32 @@ export function initJobTracker(view: HTMLElement): void {
         say('');
         refresh();
         if (!feedLoading) return;
+        const asked = queries();
+        const search = JSON.stringify(asked);
+        const before = feed;
+        if (!isRestored) {
+            isRestored = true;
+            const old = (await savedFeed(search)).map(revive).filter((j): j is Job => j !== null);
+            if (mine !== run) return;
+            show(old.filter(j => !j.deadline || j.deadline >= today()));
+            if (feed.length) draw();
+        }
+        // The last visit's jobs stay until all the new ones are in, so that the list does not shrink first
+        const isOld = reset && feed.length > 0;
+        const parts: Job[] = [];
         try {
-            const found = await browse(queries(), reset ? 0 : feedPage + 1);
+            const found = await browse(asked, reset ? 0 : feedPage + 1, jobsFound => {
+                if (mine !== run || !reset || isOld) return;
+                parts.push(...jobsFound);
+                show(byDate(parts));
+                drawSoon();
+            });
             if (mine !== run) return;
             if (!reset) feedPage += 1;
-            const have = new Set(feed.map(j => j.id));
-            feed = [...feed, ...found.jobs.filter(j => !have.has(j.id))].sort((a, b) =>
-                b.posted.localeCompare(a.posted)
-            );
+            show(byDate([...before, ...found.jobs]));
             feedMore = found.more;
             if (found.missed) say('Some searches did not answer, so a few ads may be missing. Try again in a moment.');
-            if (reset) feedSelected = feed[0]?.id ?? '';
+            if (reset && !found.missed) void saveFeed(search, feed);
         } catch (e) {
             if (mine !== run) return;
             say(e instanceof Error ? e.message : 'Could not load jobs. Check your connection.', true);
@@ -325,7 +366,7 @@ export function initJobTracker(view: HTMLElement): void {
     const research = (): void => {
         refresh();
         window.clearTimeout(timer);
-        timer = window.setTimeout(() => void loadFeed(true), 350);
+        timer = window.setTimeout(() => void loadFeed(true), 200);
     };
     const toggle = (items: string[], value: string): void => {
         const at = items.findIndex(i => i.toLowerCase() === value.toLowerCase());
@@ -505,6 +546,7 @@ export function initJobTracker(view: HTMLElement): void {
         const feedId = t.closest<HTMLElement>('[data-feed]')?.dataset['feed'];
         if (feedId) {
             feedSelected = feedId;
+            isPicked = true;
             draw();
             return;
         }
@@ -569,7 +611,8 @@ export function initJobTracker(view: HTMLElement): void {
             return;
         }
         if (t.closest('#jt-save') && target && !target.isSaved) {
-            put(target.job);
+            // A copy, since the feed can show the same ad again later
+            put(structuredClone(target.job));
             return;
         }
         if (t.closest('#jt-delete') && target?.isSaved) {

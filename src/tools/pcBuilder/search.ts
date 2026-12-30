@@ -1,7 +1,8 @@
 /**
  * Every part type, searched in catalogue files made from BuildCores OpenDB (CC BY-NC-SA 4.0) by
- * catalogue/build.mts. The files hold specs and no prices, and each is downloaded at its first search.
+ * catalogue/build.mts. The files hold specs and no prices, and each is downloaded when its field is first used.
  */
+import { savesData } from '../../core/dom';
 import { CURRENT_CHIP, PARTS, SLOTS, cardOf, type CardRow, type Parts, type Row, type Size, type Slot } from './data';
 import gpuUrl from './catalogue/gpu.json?url';
 import cpuUrl from './catalogue/cpu.json?url';
@@ -249,19 +250,33 @@ const loaded = new Set<Slot>();
 /** Whether a search of this kind answers at once. */
 export const isLoaded = (slot: Slot): boolean => loaded.has(slot);
 
-/** The first matches, and how many there are in all. */
-export async function findParts(slot: Slot, typed: string): Promise<{ parts: Part[]; total: number }> {
+/** Every part of a kind, fetched once. */
+function entriesOf(slot: Slot): Promise<Entry[]> {
     let entries = loading.get(slot);
     if (!entries) {
-        entries = load(slot).catch((error: unknown) => {
-            loading.delete(slot); // so that the next search tries again
-            throw error;
-        });
+        entries = load(slot)
+            .then(all => {
+                loaded.add(slot);
+                return all;
+            })
+            .catch((error: unknown) => {
+                loading.delete(slot); // so that the next search tries again
+                throw error;
+            });
         loading.set(slot, entries);
     }
+    return entries;
+}
+
+/** Fetches a kind ahead, so that the first search answers at once. */
+export function preloadParts(slot: Slot): void {
+    if (!savesData()) entriesOf(slot).catch(() => undefined);
+}
+
+/** The first matches, and how many there are in all. */
+export async function findParts(slot: Slot, typed: string): Promise<{ parts: Part[]; total: number }> {
     const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
-    const all = await entries;
-    loaded.add(slot);
+    const all = await entriesOf(slot);
     const found = all.filter(entry => words.every(word => entry.text.includes(word)));
     return { parts: found.slice(0, SHOWN).map(entry => entry.part), total: found.length };
 }
