@@ -26,7 +26,7 @@ const byId = <T extends HTMLElement = HTMLElement>(id: string): T => {
 /** One workspace for any number of files; what only makes sense for several is hidden for one. */
 export function initConverterView(): ConverterView {
     let batchItems: BatchItem[] = [];
-    const batchGlobalSettings: MediaConversionSettings = createDefaultSettings();
+    const batchGlobalSettings = createDefaultSettings();
 
     const dropzone = byId('ip-dropzone');
     const fileInput = byId<HTMLInputElement>('ip-file-input');

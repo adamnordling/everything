@@ -23,7 +23,7 @@ import {
     rollOverDay,
     saveBrainTrainingState
 } from './storage';
-import type { BrainTrainingState, ModuleCallbacks, ModuleId } from './types';
+import type { ModuleCallbacks, ModuleId } from './types';
 import './brainTraining.css';
 const MODULE_LABELS: Record<ModuleId, string> = {
     zetamac: '01 · Zetamac',
@@ -49,7 +49,7 @@ interface StandardDrillHandle {
 export function initBrainTraining(stage: HTMLElement): void {
     stage.innerHTML = template;
 
-    const state: BrainTrainingState = loadBrainTrainingState();
+    const state = loadBrainTrainingState();
 
     const streakBadge = document.getElementById('bt-streak-badge');
     const progressBadge = document.getElementById('bt-progress-badge');

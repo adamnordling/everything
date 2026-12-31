@@ -94,11 +94,11 @@ export function spySections(
     sizes.observe(host);
 
     return {
-        hold: index => {
+        hold: (index): void => {
             show(index);
             holdFor(300);
         },
-        stop: () => {
+        stop: (): void => {
             stopped.abort();
             sizes.disconnect();
         }

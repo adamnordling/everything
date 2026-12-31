@@ -71,9 +71,7 @@ const daysUntil = (at: number, now: number): number => Math.round((midnight(at) 
 
 /** What came out in the past two days, or else what comes first. */
 export function nextOf({ upcoming }: Pick<Followed, 'upcoming'>, now: number): Next | null {
-    const dated = upcoming
-        .map(e => ({ ...e, days: daysUntil(e.at, now) }))
-        .sort((a, b) => a.at - b.at);
+    const dated = upcoming.map(e => ({ ...e, days: daysUntil(e.at, now) })).sort((a, b) => a.at - b.at);
     const found = dated.filter(e => e.days <= 0 && e.days >= -2).at(-1) ?? dated.find(e => e.days > 0);
     if (!found) return null;
     const { season, at, days } = found;

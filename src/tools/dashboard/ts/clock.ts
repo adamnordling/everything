@@ -102,7 +102,7 @@ export function initClockAndConverter(): () => void {
     let targetYear = today.getFullYear();
     let targetMonth = today.getMonth() + 1;
     let targetDay = today.getDate();
-    let targetUtcTimestamp: number = Date.now();
+    let targetUtcTimestamp = Date.now();
 
     let cachedFormatTz = '';
     let clockFormatters: ClockFormatters | null = null;

@@ -100,7 +100,7 @@ function gfMultiply(x: number, y: number): number {
 }
 
 function rsDivisor(degree: number): number[] {
-    const result: number[] = new Array<number>(degree).fill(0);
+    const result = new Array<number>(degree).fill(0);
     result[degree - 1] = 1;
     let root = 1;
     for (let i = 0; i < degree; i++) {

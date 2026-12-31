@@ -50,8 +50,7 @@ export async function browse(
         const params = `limit=${String(PAGE)}&offset=${String(page * PAGE)}&q=${encodeURIComponent(q)}`;
         return obj(await getJson(`/search?${params}${filter ? `&${filter}` : ''}`));
     };
-    const jobsIn = (data: Rec): Job[] =>
-        (Array.isArray(data['hits']) ? data['hits'] : []).map(hit => adOnce(obj(hit)));
+    const jobsIn = (data: Rec): Job[] => (Array.isArray(data['hits']) ? data['hits'] : []).map(hit => adOnce(obj(hit)));
     // Each search lists looser wordings to fall back to, used only while the stricter one finds nothing
     const settled = await Promise.allSettled(
         queries.map(async alternatives => {
@@ -104,7 +103,7 @@ export async function savedFeed(search: string): Promise<unknown[]> {
     const answer = await (await openCache(FEED_STORE))?.match(FEED_URL);
     if (!answer || Date.now() - savedAt(answer) > FEED_MS) return [];
     const feed = obj(await answer.json().catch(() => null));
-    return feed['search'] === search && Array.isArray(feed['jobs']) ? feed['jobs'] : [];
+    return feed['search'] === search && Array.isArray(feed['jobs']) ? (feed['jobs'] as unknown[]) : [];
 }
 
 export async function saveFeed(search: string, jobs: Job[]): Promise<void> {

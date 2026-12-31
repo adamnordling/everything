@@ -182,7 +182,7 @@ export function renderSocialFeedPreview(
     const desc = escapeHtml(state.ogDescription.trim() || state.subtitle.trim());
     const host = escapeHtml(extractDomainHost(state.ogUrl, state.domain));
     const siteName = escapeHtml(state.ogSiteName.trim() || state.brandName.trim() || host);
-    const imgSrc = previewUrl || '';
+    const imgSrc = previewUrl;
 
     if (platform === 'linkedin') {
         return `

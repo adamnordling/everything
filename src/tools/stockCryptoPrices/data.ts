@@ -219,7 +219,7 @@ const finnhub = <T>(path: string, key: string): Promise<T> =>
 /** Fetches the logos and sizes that are missing or old. True when there is something new for `withProfiles`. */
 export async function fetchProfiles(symbols: string[], key: string): Promise<boolean> {
     const profiles = readRecord(PROFILE_KEY) as Profiles;
-    let isNew = false;
+    let fetched = 0;
     const stale = symbols.filter(symbol => !(Date.now() - (profiles[symbol]?.at ?? 0) < PROFILE_MS));
     // In small batches: all at once would pass the free limit of calls per second
     for (let i = 0; i < stale.length; i += 5) {
@@ -231,15 +231,15 @@ export async function fetchProfiles(symbols: string[], key: string): Promise<boo
                         key
                     );
                     profiles[symbol] = { at: Date.now(), logo: p.logo, cap: p.marketCapitalization };
-                    isNew = true;
+                    fetched++;
                 } catch {
                     // Shown without a logo or size for now, and asked for again next time
                 }
             })
         );
     }
-    if (isNew) writeJson(PROFILE_KEY, profiles);
-    return isNew;
+    if (fetched > 0) writeJson(PROFILE_KEY, profiles);
+    return fetched > 0;
 }
 
 /** Adds the saved logos and sizes. `rate` is what one dollar costs in the money of the prices. */

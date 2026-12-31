@@ -30,7 +30,8 @@ export function readTomatoes(data: unknown): Map<string, number> {
         const id = String(row?.['id']?.value);
         // The average grade, such as 8.0/10, is among them too
         const score = Number(/^(\d{1,3})\s?%$/.exec(String(row?.['score']?.value))?.[1] ?? NaN);
-        const at = String(row?.['at']?.value ?? '');
+        const date = row?.['at']?.value;
+        const at = typeof date === 'string' ? date : '';
         if (score <= 100 && at >= (scores.get(id)?.at ?? '')) scores.set(id, { score, at });
     }
     return new Map([...scores].map(([id, { score }]) => [id, score]));

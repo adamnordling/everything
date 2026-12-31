@@ -50,7 +50,7 @@ export function initUnitConverter(stage: HTMLElement): void {
     const toSelect = req<HTMLSelectElement>('#uc-to', stage);
     const all = req('#uc-all', stage);
     const chips = req('#uc-categories', stage);
-    let category: Category = CATEGORIES[0] as Category;
+    let category = CATEGORIES[0] as Category;
 
     const unit = (id: string): Unit => category.units.find(x => x.id === id) ?? (category.units[0] as Unit);
 

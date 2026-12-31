@@ -37,7 +37,7 @@ const IMAGES_NOT_SAVED = 'The images are too large to keep in this browser. Add 
 export function initOpenGraphMaker(stage: HTMLElement): void {
     stage.innerHTML = template;
 
-    let state: OpenGraphMakerState = loadState();
+    let state = loadState();
     let activePlatform: OgSocialPreviewPlatform = 'linkedin';
     let feedPreviewUrl = '';
     let renderToken = 0;

@@ -68,7 +68,7 @@ function htmlToText(html: string): string {
     doc.querySelectorAll('p, pre, br, li, blockquote').forEach(node => {
         node.before('\n\n');
     });
-    return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+    return doc.body.textContent.replace(/\n{3,}/g, '\n\n').trim();
 }
 
 /** Only web links are followed; anything else falls back. */

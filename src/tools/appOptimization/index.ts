@@ -43,7 +43,7 @@ function pick(kind: string, value: string, os: Profile['os']): Partial<Profile> 
 
 function loadProfile(): Profile {
     const profile: Profile = { ...EMPTY_PROFILE };
-    const saved: Record<string, unknown> = readRecord(STORAGE_KEY);
+    const saved = readRecord(STORAGE_KEY);
     // Only accept known options: the value may come from an imported backup
     for (const key of ['os', 'gpu', 'ram', 'app'] as const) {
         Object.assign(profile, pick(key, String(saved[key]), profile.os));
