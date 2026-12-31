@@ -76,7 +76,7 @@ async function encodePngWithOptions(imageData: ImageData, settings: MediaConvers
         // Copied only when the pixels are part of a larger buffer, as a copy takes up to 160 MB
         const rgba = byteLength === buffer.byteLength ? buffer : buffer.slice(byteOffset, byteOffset + byteLength);
         const colors = Math.max(4, Math.min(256, Math.round(settings.pngColors)));
-        const quantized = upng.encode([rgba],imageData.width, imageData.height, colors);
+        const quantized = upng.encode([rgba], imageData.width, imageData.height, colors);
         return await optimise(quantized, {
             level: Math.max(1, Math.min(6, settings.pngOxipngLevel)),
             interlace: settings.pngInterlace,
