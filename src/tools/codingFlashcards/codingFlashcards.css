@@ -107,12 +107,10 @@
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .cf-deck-btn,
-        .cf-deck-btn.just-done {
-            animation: none;
-            transition: none;
-        }
+    :where(:root[data-motion='off']) .cf-deck-btn,
+    :where(:root[data-motion='off']) .cf-deck-btn.just-done {
+        animation: none;
+        transition: none;
     }
 
     /* STAGE HEADER */

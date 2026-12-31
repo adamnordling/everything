@@ -1,5 +1,5 @@
 import { readRecord, readText, removeKey, writeJson, writeText } from '../../core/storage';
-import { button, debounce, el, req } from '../../core/dom';
+import { button, debounce, el, req, savesData } from '../../core/dom';
 import {
     CURRENCIES,
     POPULAR_STOCKS,
@@ -719,5 +719,11 @@ export function initStockCryptoPrices(root: HTMLElement): void {
         if (document.visibilityState === 'visible' && root.offsetParent) void load(false, true);
     }, 60_000);
 
-    void load();
+    void load().then(() => {
+        if (savesData()) return;
+        // For the other tabs, so that they are there when opened. One that fails is asked for again then
+        for (const kind of ['stock', 'crypto', 'fx'] as const) {
+            if (kind !== 'stock' || apiKey) void get(kind, saved.money, false).catch(() => undefined);
+        }
+    });
 }

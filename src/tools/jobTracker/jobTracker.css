@@ -1060,10 +1060,8 @@
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .jt-bub {
-            animation: none;
-        }
+    :where(:root[data-motion='off']) .jt-bub {
+        animation: none;
     }
 
     .jt-bub i {

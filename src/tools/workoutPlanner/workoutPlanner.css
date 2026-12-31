@@ -482,20 +482,18 @@
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .wp-exercise .wp-photos {
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            max-width: 480px;
-        }
+    :where(:root[data-motion='off']) .wp-exercise .wp-photos {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        max-width: 480px;
+    }
 
-        .wp-exercise .wp-photos img {
-            grid-area: auto;
-        }
+    :where(:root[data-motion='off']) .wp-exercise .wp-photos img {
+        grid-area: auto;
+    }
 
-        .wp-photos img + img {
-            animation: none;
-        }
+    :where(:root[data-motion='off']) .wp-photos img + img {
+        animation: none;
     }
 
     .wp-tier {

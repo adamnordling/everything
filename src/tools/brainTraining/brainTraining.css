@@ -178,10 +178,8 @@
         color: var(--accent-rose);
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .bt-container .bt-daily-btn {
-            transition: none;
-        }
+    :where(:root[data-motion='off']) .bt-container .bt-daily-btn {
+        transition: none;
     }
 
     /* ============================================================================

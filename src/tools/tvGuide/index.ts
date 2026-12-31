@@ -1,4 +1,4 @@
-import { el, req } from '../../core/dom';
+import { el, req, savesData } from '../../core/dom';
 import { createSectionRail } from '../../core/sectionRail';
 import { dropOld, openCache, savedFirst, type SavedText } from '../../core/timedCache';
 import {
@@ -341,5 +341,8 @@ export function initTvGuide(stage: HTMLElement): void {
     }, 60_000);
 
     render();
-    void load();
+    void load().then(() => {
+        // For the Streaming tab, so that it is there when opened
+        if (!savesData()) void loadReleases();
+    });
 }

@@ -746,18 +746,16 @@
         color: var(--accent-red);
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .is-rolling .rp-die,
-        .is-rolling .rp-coin,
-        .is-rolling .rp-spinner,
-        .rp-eight.is-shaking {
-            animation: none;
-        }
+    :where(:root[data-motion='off']) .is-rolling .rp-die,
+    :where(:root[data-motion='off']) .is-rolling .rp-coin,
+    :where(:root[data-motion='off']) .is-rolling .rp-spinner,
+    :where(:root[data-motion='off']) .rp-eight.is-shaking {
+        animation: none;
+    }
 
-        .rp-cube,
-        .rp-coin-body {
-            transition-duration: 0.01s;
-        }
+    :where(:root[data-motion='off']) .rp-cube,
+    :where(:root[data-motion='off']) .rp-coin-body {
+        transition-duration: 0.01s;
     }
 
     @media (max-width: 900px) {

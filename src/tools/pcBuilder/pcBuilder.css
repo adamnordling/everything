@@ -733,15 +733,13 @@
         color: #12151d;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .pc-scene {
-            transition: none;
-        }
+    :where(:root[data-motion='off']) .pc-scene {
+        transition: none;
+    }
 
-        .pc-stage.is-on .pc-fan,
-        .pc-stage.is-on .pc-fan i {
-            animation: none;
-        }
+    :where(:root[data-motion='off']) .pc-stage.is-on .pc-fan,
+    :where(:root[data-motion='off']) .pc-stage.is-on .pc-fan i {
+        animation: none;
     }
 
     .pc-total {

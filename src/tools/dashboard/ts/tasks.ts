@@ -1,5 +1,5 @@
 import { localDateKey } from '../../../core/dates';
-import { copyText, keepFocus } from '../../../core/dom';
+import { copyText, keepFocus, scrollBehavior } from '../../../core/dom';
 import { readList, writeJson } from '../../../core/storage';
 import { burstConfetti, routineStreak } from './routineReward';
 import { isDashboardVisible, onDashboardReturn } from './visible';
@@ -651,8 +651,7 @@ export function initTasks(
 
         // The rebuild reset the scroll; start where it was so the move up is seen
         hStream.scrollTop = prevTop;
-        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        hStream.scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
+        hStream.scrollTo({ top, behavior: scrollBehavior() });
         updateRoutineFade();
     }
 

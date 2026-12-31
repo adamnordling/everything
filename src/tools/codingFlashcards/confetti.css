@@ -22,9 +22,7 @@
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .cf-confetti {
-            display: none;
-        }
+    :where(:root[data-motion='off']) .cf-confetti {
+        display: none;
     }
 }

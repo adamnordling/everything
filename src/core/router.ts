@@ -449,15 +449,22 @@ function navigate(view: string): Promise<void> {
 
 const SIDEBAR_KEY = 'everything:sidebar:v1';
 
-/** Scrolls the list of tools to the one that is open, which a search or an earlier scroll may have left out of sight. */
+/** Rows of the menu that stay visible past the open tool. */
+const ROWS_AROUND = 3;
+
+/** Scrolls the list of tools only when the open one is out of sight or close to an edge, and no further than needed. */
 function showActiveNavItem(): void {
     const item = document.querySelector<HTMLElement>('.sidebar-nav .nav-item.active');
     if (!item || item.offsetParent === null) return;
     const lists = ['.sidebar-nav', '.app-sidebar'].map(selector => document.querySelector<HTMLElement>(selector));
     const box = lists.find(list => list && list.scrollHeight > list.clientHeight + 1);
     if (!box) return;
-    const top = item.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
-    box.scrollTo({ top: top - (box.clientHeight - item.offsetHeight) / 2, behavior: scrollBehavior() });
+    const top = item.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    const below = box.clientHeight - top - item.offsetHeight;
+    // On a very low screen the tool goes in the middle instead
+    const room = Math.min(ROWS_AROUND * item.offsetHeight, (box.clientHeight - item.offsetHeight) / 2);
+    const by = below < room ? room - below : Math.min(0, top - room);
+    if (by) box.scrollBy({ top: by, behavior: scrollBehavior() });
 }
 
 /** Filters the sidebar as you type; Enter opens the first match, Ctrl/Cmd+K jumps to the field. */

@@ -2,6 +2,7 @@
 import { closeMobileDrawer, initRouter, preloadTools } from './core/router';
 import { scrollBehavior } from './core/dom';
 import { initOverlayFocus } from './core/focus';
+import { initMotion } from './core/motion';
 import { initTheme } from './core/theme';
 import { initReadMore } from './core/readMore';
 import { initReveal } from './core/reveal';
@@ -11,6 +12,7 @@ import { initTooltips } from './tools/dashboard/ts/tooltips';
 
 // Before anything is drawn, so that a saved light mode does not start out dark
 initTheme();
+initMotion();
 
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Core routing and initial UI

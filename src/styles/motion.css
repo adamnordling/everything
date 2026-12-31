@@ -94,33 +94,33 @@
     }
 }
 
-/* Nothing slides, grows or loops; fades and colour changes stay */
+/* Nothing slides, grows or loops; fades and colour changes stay.
+   core/motion.ts sets data-motion from the system or the button; :where keeps it from adding weight */
 @layer overrides {
-    @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-            animation-duration: 0.01ms;
-            animation-delay: 0s;
-            animation-iteration-count: 1;
-            transition-property: opacity, color, background-color, border-color, visibility, display, overlay;
-            scroll-behavior: auto;
-        }
+    :where(:root[data-motion='off']) *,
+    :where(:root[data-motion='off']) *::before,
+    :where(:root[data-motion='off']) *::after {
+        animation-duration: 0.01ms;
+        animation-delay: 0s;
+        animation-iteration-count: 1;
+        transition-property: opacity, color, background-color, border-color, visibility, display, overlay;
+        scroll-behavior: auto;
+    }
 
-        details::details-content {
-            transition: none;
-        }
+    :where(:root[data-motion='off']) details::details-content {
+        transition: none;
+    }
 
-        .view-enter,
-        .modal-backdrop,
-        .modal-dialog {
-            animation-name: fade-in;
-            animation-duration: var(--dur-pop-out);
-        }
+    :where(:root[data-motion='off']) .view-enter,
+    :where(:root[data-motion='off']) .modal-backdrop,
+    :where(:root[data-motion='off']) .modal-dialog {
+        animation-name: fade-in;
+        animation-duration: var(--dur-pop-out);
+    }
 
+    :where(:root[data-motion='off'])
         :is(.btn-action-pill, .btn-action-primary, .btn-text-link, .icon-action-btn, .mobile-menu-btn):active,
-        .side-actions button:active {
-            scale: none;
-        }
+    :where(:root[data-motion='off']) .side-actions button:active {
+        scale: none;
     }
 }

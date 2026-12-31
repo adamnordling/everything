@@ -234,10 +234,8 @@
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .wd-reveal-tile {
-            animation: none;
-        }
+    :where(:root[data-motion='off']) .wd-reveal-tile {
+        animation: none;
     }
 
     /* The next letter goes here */

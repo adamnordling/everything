@@ -131,9 +131,7 @@
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .po-drop {
-            transition: none;
-        }
+    :where(:root[data-motion='off']) .po-drop {
+        transition: none;
     }
 }

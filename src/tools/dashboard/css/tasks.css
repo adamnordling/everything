@@ -419,11 +419,9 @@
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .habit-item-card.is-just-done,
-        .routine-summary-bar.is-complete::after {
-            animation: none;
-        }
+    :where(:root[data-motion='off']) .habit-item-card.is-just-done,
+    :where(:root[data-motion='off']) .routine-summary-bar.is-complete::after {
+        animation: none;
     }
 
     /* DEADLINE 2-ROW FORM & URGENCY WARNINGS */

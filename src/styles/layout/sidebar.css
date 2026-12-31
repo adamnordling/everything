@@ -151,7 +151,7 @@
 
     .side-actions {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         gap: 6px;
         margin: 6px 14px 0;
     }
@@ -180,6 +180,11 @@
     /* The sun in dark mode, the moon in light */
     :root:not([data-theme='light']) .icon-moon,
     :root[data-theme='light'] .icon-sun {
+        display: none;
+    }
+
+    /* Crossed out while animations are off */
+    :root:not([data-motion='off']) .icon-off {
         display: none;
     }
 

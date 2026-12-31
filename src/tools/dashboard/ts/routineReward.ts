@@ -1,5 +1,6 @@
 // The reward for finishing the routine: confetti, and the number of days in a row.
 import { localDateKey } from '../../../core/dates';
+import { reducedMotion } from '../../../core/dom';
 import type { RoutineHabit } from './tasks';
 
 const PIECES = 70;
@@ -20,7 +21,7 @@ export function routineStreak(habits: RoutineHabit[], today = new Date()): numbe
 
 /** A burst of confetti out of `origin`; none for those who ask for less motion. */
 export function burstConfetti(origin: HTMLElement): void {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reducedMotion()) return;
     const box = origin.getBoundingClientRect();
     const layer = document.createElement('div');
     layer.className = 'routine-confetti';

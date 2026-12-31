@@ -121,10 +121,8 @@
         opacity: 0.5;
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-        .sc-new {
-            animation: scIn 0.35s ease-out;
-        }
+    :where(:root:not([data-motion='off'])) .sc-new {
+        animation: scIn 0.35s ease-out;
     }
 
     @keyframes scIn {

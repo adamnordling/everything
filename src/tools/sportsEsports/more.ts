@@ -569,7 +569,9 @@ export async function fillLogos(items: Pictured[]): Promise<boolean> {
             if (url) stored[title] = url;
         }
     }
-    writeJson(IMAGES_KEY, stored);
-    for (const item of missing) item.logo = stored[item.page ?? item.name];
+    // Read again, as another league's pictures may have been saved meanwhile
+    const images = { ...(readRecord(IMAGES_KEY) as Record<string, string>), ...stored };
+    writeJson(IMAGES_KEY, images);
+    for (const item of missing) item.logo = images[item.page ?? item.name];
     return missing.some(item => item.logo);
 }

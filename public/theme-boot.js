@@ -1,11 +1,14 @@
-// The saved choice, or else the system's. The button and live system changes are in src/core/theme.ts
+// The saved choices, or else the system's. The buttons and live system changes are in src/core/theme.ts and motion.ts
 {
-    let saved = null;
-    try {
-        saved = localStorage.getItem('everything:theme:v1');
-    } catch {
-        // Storage is blocked: the system's setting decides
-    }
+    const read = key => {
+        try {
+            return localStorage.getItem(key);
+        } catch {
+            // Storage is blocked: the system's setting decides
+            return null;
+        }
+    };
+    const saved = read('everything:theme:v1');
     const light =
         saved === 'light' || (saved !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches);
     const touch = window.matchMedia('(pointer: coarse)').matches;
@@ -16,4 +19,9 @@
     document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
         meta.setAttribute('content', colour);
     });
+
+    const motion = read('everything:motion:v1');
+    const still =
+        motion === 'off' || (motion !== 'on' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    document.documentElement.dataset.motion = still ? 'off' : 'on';
 }

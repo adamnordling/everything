@@ -1,5 +1,6 @@
 /** Fetching shared by all the sources. Answers are kept, so a new visit is quick. */
 
+import { wait } from '../../core/dom';
 import { dropOld, openCache, savedAt, stamped } from '../../core/timedCache';
 
 const STORE = 'everything-sports-esports-v1';
@@ -14,6 +15,27 @@ const TABLES_MS = 60 * 60_000;
 const TABLES = /getbltable|lookuptable\.php|\/standings\?|(driver|constructor)standings/;
 /** Until then a saved answer is shown at once while a newer one is fetched; older ones are thrown out. */
 const DROP_MS = 7 * 86_400_000;
+
+/** TheSportsDB refuses more than about 30 requests a minute. Fetching ahead leaves some of them for the visitor. */
+const LIMITED = 'https://www.thesportsdb.com/';
+const MINUTE_MOST = 28;
+const MINUTE_AHEAD = 22;
+/** When the requests of the last minute were sent, oldest first. */
+const sent: number[] = [];
+/** Addresses that only fetching ahead has asked for so far. */
+const ahead = new Set<string>();
+
+/** Waits until the source takes another request. */
+async function takeTurn(url: string): Promise<void> {
+    if (!url.startsWith(LIMITED)) return;
+    for (;;) {
+        while (Date.now() - (sent[0] ?? Infinity) > 60_000) sent.shift();
+        // Looked up each time, as the visitor may open what was being fetched ahead
+        if (sent.length < (ahead.has(url) ? MINUTE_AHEAD : MINUTE_MOST)) break;
+        await wait(300);
+    }
+    sent.push(Date.now());
+}
 
 /** Requests under way, so that two parts asking for the same thing send one. */
 const pending = new Map<string, Promise<string>>();
@@ -49,6 +71,7 @@ async function open(): Promise<Cache | undefined> {
 }
 
 async function download(url: string, store: Cache | undefined): Promise<{ body: string; isSaved: boolean }> {
+    await takeTurn(url);
     const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
     if (!res.ok) throw new Error(String(res.status));
     const body = await res.text();
@@ -106,8 +129,13 @@ async function load(url: string): Promise<string> {
 
 export function getText(url: string): Promise<string> {
     const running = pending.get(url);
+    if (updating) ahead.delete(url);
+    else if (!running) ahead.add(url);
     if (running) return running;
-    const request = load(url).finally(() => pending.delete(url));
+    const request = load(url).finally(() => {
+        pending.delete(url);
+        ahead.delete(url);
+    });
     pending.set(url, request);
     return request;
 }

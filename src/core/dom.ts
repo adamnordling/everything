@@ -21,7 +21,8 @@ export async function writeClipboard(text: string): Promise<boolean> {
     }
 }
 
-export const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** The visitor's choice, or else the system's; motion.ts keeps it up to date. */
+export const reducedMotion = (): boolean => document.documentElement.dataset['motion'] === 'off';
 
 /** For scrolling that a script starts: smooth, unless the user asked for less motion. */
 export const scrollBehavior = (): ScrollBehavior => (reducedMotion() ? 'auto' : 'smooth');

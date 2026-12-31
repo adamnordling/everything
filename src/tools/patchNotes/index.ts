@@ -1,4 +1,4 @@
-import { el, req } from '../../core/dom';
+import { el, req, savesData, whenIdle } from '../../core/dom';
 import { readRecord, writeJson } from '../../core/storage';
 import { glance } from './glance';
 import { whenUpdated } from './fetch';
@@ -17,6 +17,8 @@ const SETTLE_MS = 10_000;
 const SLOW_MS = 150;
 /** How long a version is pointed at before its notes are fetched ahead. */
 const POINT_MS = 120;
+/** How many of each product's versions are fetched before anyone points at them. */
+const AHEAD = 10;
 
 interface Saved {
     section: (typeof SECTIONS)[number];
@@ -282,10 +284,26 @@ export function initPatchNotes(view: HTMLElement): void {
         await showVersion(product, next);
     }
 
+    /** Fetches the newest notes of every product, so that switching between them is instant. */
+    async function preload(): Promise<void> {
+        if (savesData()) return;
+        for (const product of PRODUCTS) {
+            if (product.pending) continue;
+            const found = await product.versions().catch(() => []);
+            for (const version of found.slice(0, AHEAD)) {
+                await new Promise<void>(resolve => {
+                    whenIdle(resolve);
+                });
+                // One that fails is asked for again when it is opened
+                await product.notes(version, version === found[0]).catch(() => undefined);
+            }
+        }
+    }
+
     whenUpdated(() => void refresh());
     window.setInterval(() => void checkForNew(), CHECK_MS);
     window.addEventListener('resize', () => {
         if (list) fade(list);
     });
-    void load();
+    void load().then(preload);
 }

@@ -1,4 +1,4 @@
-import { el, req, savesData } from '../../core/dom';
+import { el, req, savesData, wait } from '../../core/dom';
 import { readRecord, writeJson } from '../../core/storage';
 import {
     LEAGUES,
@@ -26,15 +26,32 @@ const SECTIONS = ['sports', 'esports'] as const;
 const FRONT = /-latest$|^cs-ranking$|^dota-pro$/;
 /** Football's leagues come from two lists: home first, the big leagues, then the cups. */
 const FOOTBALL = ['allsvenskan', 'pl', 'laliga', 'seriea', 'bl1', 'bl2', 'dfb', 'ucl', 'uel', 'wm'];
-/** Pause between leagues fetched ahead from one source, so that its free limit is left for the visitor. */
-const PRELOAD_GAP_MS: Record<string, number> = { sdb: 15_000, lol: 3000 };
+/** Pause between League of Legends' leagues fetched ahead, so that the wiki's free limit is left for the visitor. */
+const LOL_GAP_MS = 3000;
+/** A league that failed is asked for once more after this. */
+const RETRY_MS = 60_000;
+
+/** A front page put together from every league of its sport. */
+const isCombined = (league: League): boolean => /-latest$/.test(league.id) && !!league.games;
 
 /** Leagues in the same lane share a source's limit and are fetched ahead one at a time. */
-const laneOf = (league: League): string => {
-    // A front page asks for every league of its sport, and allsvenskan is on TheSportsDB too
-    if (league.sdb || league.id === 'allsvenskan' || /-latest$/.test(league.id)) return 'sdb';
-    return league.sport;
-};
+const laneOf = (league: League): string =>
+    // Allsvenskan is on TheSportsDB too, whose limit http.ts keeps to
+    league.sdb || league.id === 'allsvenskan' || isCombined(league) ? 'sdb' : league.sport;
+
+/** Resolves once the site is on screen, at once if it is. */
+const whenSeen = (): Promise<void> =>
+    new Promise(resolve => {
+        if (!document.hidden) resolve();
+        else
+            document.addEventListener(
+                'visibilitychange',
+                () => {
+                    resolve();
+                },
+                { once: true }
+            );
+    });
 
 interface Saved {
     section: (typeof SECTIONS)[number];
@@ -416,10 +433,16 @@ export function initSportsEsports(view: HTMLElement): void {
 
     async function preloadLane(lane: string, leagues: League[]): Promise<void> {
         busy.add(lane);
-        for (const league of leagues) {
-            // Nobody is looking at the site: stop, and take it up again on the next load
-            if (document.hidden) break;
+        // The second time round is for those that failed
+        const queue = [...leagues, undefined, ...leagues];
+        for (const league of queue) {
+            if (!league) {
+                if (leagues.every(l => kept.has(l.id))) break;
+                await wait(RETRY_MS);
+                continue;
+            }
             if (kept.has(league.id)) continue;
+            await whenSeen();
             const began = Date.now();
             // Only around the calls themselves: lanes run side by side with what the visitor opens
             setUpdating(false);
@@ -428,11 +451,12 @@ export function initSportsEsports(view: HTMLElement): void {
             const [matches, table] = await answers;
             if (matches.status === 'fulfilled' && table.status === 'fulfilled' && !kept.has(league.id)) {
                 kept.set(league.id, { games: matches.value, tables: table.value });
-                if (league.sport === 'lol') await fillLolLogos(named(matches.value, table.value));
+                const fill = league.sport === 'lol' ? fillLolLogos : fillLogos;
+                // Without them, initials are shown
+                if (league.sport !== 'dota') await fill(named(matches.value, table.value)).catch(() => false);
             }
             // Saved answers come at once and cost the services nothing
-            const gap = PRELOAD_GAP_MS[lane] ?? 0;
-            if (gap && Date.now() - began > 200) await new Promise(resolve => setTimeout(resolve, gap));
+            if (lane === 'lol' && Date.now() - began > 200) await wait(LOL_GAP_MS);
         }
         busy.delete(lane);
     }
@@ -442,7 +466,7 @@ export function initSportsEsports(view: HTMLElement): void {
         if (savesData()) return;
         const all = SPORTS.flatMap(s => leaguesOf(s.id));
         // Front pages last: by then the leagues they are made of are saved
-        const rank = (l: League): number => (/-latest$/.test(l.id) ? 2 : l.sport === open.sport ? 0 : 1);
+        const rank = (l: League): number => (isCombined(l) ? 2 : l.sport === open.sport ? 0 : 1);
         all.sort((x, y) => rank(x) - rank(y));
         for (const lane of new Set(all.map(laneOf))) {
             if (!busy.has(lane))
