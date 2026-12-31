@@ -1,6 +1,7 @@
 /**
- * Where a title can be watched, from Stremio's WatchHub: JustWatch's data, for the country the visitor is in.
- * JustWatch's own API does not let other sites read it.
+ * Where a title can be watched, from Stremio's WatchHub: JustWatch's data, for the country the visitor is in. It lags
+ * behind, so that it has nothing on a title does not mean that no service has it. JustWatch's own API does not let
+ * other sites read it.
  */
 
 import type { Type } from './catalog';
@@ -46,9 +47,9 @@ const ICONS: Record<string, string> = {
     youtubepremium: '70189310/s100/youtubered'
 };
 
-const CHANNEL = / Amazon Channel$/;
+const CHANNEL = / (Amazon Channel|Kids)$/;
 
-/** What is included first. A service that is also sold as a channel within Amazon is listed once. */
+/** What is included first. A service that is also sold as a channel within Amazon, or for kids, is listed once. */
 export function readOffers(data: unknown): Offer[] {
     const streams = (data as { streams?: unknown } | null)?.streams;
     const offers = new Map<string, Offer>();

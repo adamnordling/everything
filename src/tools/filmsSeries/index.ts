@@ -1,4 +1,4 @@
-import { debounce, el, req, savesData, scrollBehavior } from '../../core/dom';
+import { debounce, el, req, savesData, scrollBehavior, whenIdle } from '../../core/dom';
 import { initStrip } from '../../core/scrollStrip';
 import { writeJson } from '../../core/storage';
 import { fetchOffers, type Offer } from './available';
@@ -227,6 +227,27 @@ function updateCard(box: HTMLElement, title: Title, line: string, isWatching: bo
     if (watch) showWatching(watch, title.name, isWatching);
 }
 
+const posterUrl = (id: string): string => `https://images.metahub.space/poster/small/${id}/img`;
+
+const preloaded = new Set<string>();
+
+/** Fetches the first posters of every tab once the lists are in, so that they are there when a tab is opened. */
+function preloadPosters(type: Type): void {
+    if (preloaded.has(type) || savesData()) return;
+    const [popular, recent] = (['popular', 'recent'] as const).map(
+        source => readCache(`${CACHE_KEY}${source}:${type}:0`)?.titles ?? []
+    );
+    // Saved only when complete, so before that there is nothing to go by yet
+    if (!popular?.length) return;
+    preloaded.add(type);
+    const shown = [popular, topRated(popular), newest([...(recent ?? []), ...popular], Date.now())];
+    for (const id of new Set(shown.flatMap(titles => titles.slice(0, EAGER).map(t => t.id)))) {
+        const image = new Image();
+        image.fetchPriority = 'low';
+        image.src = posterUrl(id);
+    }
+}
+
 function card(title: Title, index: number, type: Type): HTMLElement {
     const box = el('div', 'fs-card');
     box.dataset['id'] = title.id;
@@ -236,7 +257,9 @@ function card(title: Title, index: number, type: Type): HTMLElement {
 
     const poster = el('span', 'fs-poster');
     const image = el('img');
-    image.src = `https://images.metahub.space/poster/small/${title.id}/img`;
+    // Before the address, or the request is already on its way without it
+    if (index < EAGER) image.fetchPriority = 'high';
+    image.src = posterUrl(title.id);
     // The name under it says the same
     image.alt = '';
     image.loading = index < EAGER ? 'eager' : 'lazy';
@@ -442,6 +465,12 @@ export function initFilmsSeries(stage: HTMLElement): void {
             else if (!waiting && goesOn) list.append(loadMore());
             more.hidden = !found.length;
             more.textContent = all ? 'Show less' : `Show all (${found.length})`;
+            // After the posters on screen
+            if (!waiting) {
+                whenIdle(() => {
+                    preloadPosters(type);
+                });
+            }
         };
 
         if (!wanted.length) {
@@ -610,7 +639,7 @@ export function initFilmsSeries(stage: HTMLElement): void {
                 into.replaceChildren(
                     ...(included.length ? [offerList('Available at:', included)] : []),
                     ...(paid.length ? [offerList('Rent or buy:', paid)] : []),
-                    ...(offers.length ? [] : [el('p', 'fs-note', 'No streaming service has it in your country yet.')]),
+                    ...(offers.length ? [] : [el('p', 'fs-note', 'No information here. JustWatch may know:')]),
                     more
                 );
             })

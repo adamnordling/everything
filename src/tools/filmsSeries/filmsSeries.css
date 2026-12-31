@@ -482,12 +482,21 @@
         white-space: nowrap;
     }
 
-    /* No room for the two side by side */
+    /* On a small poster the two ratings shrink with it, so that they still fit side by side */
     @container (max-width: 130px) {
-        .fs-rating {
-            flex-direction: column;
-            gap: 0;
-            padding-inline: 5px;
+        .fs-rating:has(.fs-tomato) {
+            gap: 0.4em;
+            padding: 4px 0.3em;
+            font-size: clamp(7px, 9.6cqi, 0.75rem);
+        }
+
+        .fs-rating:has(.fs-tomato) .fs-imdb {
+            margin-right: 0.25em;
+            padding: 0 0.2em;
+        }
+
+        .fs-rating .fs-tomato {
+            margin-right: 0.15em;
         }
     }
 
