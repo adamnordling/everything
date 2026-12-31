@@ -61,7 +61,9 @@ function showFollowedSeries(): void {
     });
 }
 
-export function initDashboard(): void {
+/** Settles once the blocks on screen have their first data, or failed to get it. */
+export function initDashboard(): Promise<unknown> {
+    const loading: Promise<void>[] = [];
     const agenda = document.querySelector<HTMLElement>('.dash-stage-right');
     if (agenda) initAgendaScroll(agenda);
     const hourly = document.getElementById('hourly-strip');
@@ -138,14 +140,23 @@ export function initDashboard(): void {
         weather: () => {
             // An idle moment, so first input is not blocked by the setup
             whenFirstShown(() => {
-                whenIdle(initWeather);
+                loading.push(
+                    new Promise(resolve => {
+                        whenIdle(() => {
+                            resolve(initWeather());
+                        });
+                    })
+                );
             });
         },
         news: () => {
-            whenFirstShown(initNews);
+            whenFirstShown(() => {
+                loading.push(initNews());
+            });
         }
     });
     if (isDashboardActive()) showFollowedSeries();
     onDashboardReturn(showFollowedSeries);
     loadBackupWhenNeeded();
+    return Promise.allSettled(loading);
 }

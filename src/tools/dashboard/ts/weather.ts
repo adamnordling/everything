@@ -176,7 +176,8 @@ declare const L: LeafletGlobal | undefined;
 /** Stands in the name field while a place is looked up. */
 const LOCATING = 'Locating...';
 
-export function initWeather(): void {
+/** Settles once the first forecast is in, or failed to load. */
+export function initWeather(): Promise<void> {
     const tempEl = document.getElementById('wx-temp');
     const condLabel = document.getElementById('wx-condition-label');
     const condPill = document.getElementById('wx-condition-pill');
@@ -507,15 +508,17 @@ export function initWeather(): void {
     }
 
     // A dashboard left open would otherwise keep showing the forecast from page load
+    const isStale = (): boolean => Date.now() - lastLoadedAt > FORECAST_MS;
     const refreshIfStale = (): void => {
-        if (Date.now() - lastLoadedAt > FORECAST_MS) void fetchForecast();
+        if (isStale()) void fetchForecast();
     };
     showSavedForecast();
-    refreshIfStale();
+    const loaded = isStale() ? fetchForecast() : Promise.resolve();
     window.setInterval(() => {
         if (isDashboardVisible()) refreshIfStale();
     }, 60000);
     onDashboardReturn(refreshIfStale);
+    return loaded;
 }
 
 function getConditionInfo(code: number, isDay = true): { name: string; svg: string } {

@@ -281,6 +281,10 @@ export function initJobTracker(view: HTMLElement): void {
             .sort((a, b) => lastUpdate(b).localeCompare(lastUpdate(a)) || b.added - a.added);
         req('#jt-counts', view).innerHTML = renderCounts(jobs, filter);
         req('#jt-table', view).innerHTML = renderTable(shown, jobs, open, set);
+        showLatestSteps();
+    }
+
+    function showLatestSteps(): void {
         for (const w of view.querySelectorAll<HTMLElement>('.jt-path')) w.scrollTop = w.scrollHeight;
     }
 
@@ -724,6 +728,15 @@ export function initJobTracker(view: HTMLElement): void {
         }
         draw();
     });
+
+    // Drawn while out of sight, the lists had no height to scroll by
+    const table = req('#jt-table', view);
+    const shownFirst = new ResizeObserver(() => {
+        if (!table.clientWidth) return;
+        shownFirst.disconnect();
+        showLatestSteps();
+    });
+    shownFirst.observe(table);
 
     setTab(tab);
 }

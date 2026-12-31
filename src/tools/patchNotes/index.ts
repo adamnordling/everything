@@ -161,10 +161,16 @@ export function initPatchNotes(view: HTMLElement): void {
             })
         );
         versionsBox.replaceChildren(el('h2', 'pn-versions-title', 'Versions'), box);
-        // Only the list scrolls, never the page
-        const active = box.querySelector<HTMLElement>('.active');
-        if (active) box.scrollTop = active.offsetTop - box.clientHeight / 2 + active.offsetHeight / 2;
-        fade(box);
+        // Once it has a height: the tool is also opened ahead, out of sight
+        const shown = new ResizeObserver(() => {
+            if (!box.clientHeight) return;
+            shown.disconnect();
+            // Only the list scrolls, never the page
+            const active = box.querySelector<HTMLElement>('.active');
+            if (active) box.scrollTop = active.offsetTop - box.clientHeight / 2 + active.offsetHeight / 2;
+            fade(box);
+        });
+        shown.observe(box);
     }
 
     async function showVersion(product: Product, version: Version): Promise<void> {

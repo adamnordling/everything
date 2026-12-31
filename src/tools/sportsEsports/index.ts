@@ -417,8 +417,8 @@ export function initSportsEsports(view: HTMLElement): void {
     async function preloadLane(lane: string, leagues: League[]): Promise<void> {
         busy.add(lane);
         for (const league of leagues) {
-            // Nobody is looking: stop, and take it up again on the next visit
-            if (document.hidden || !view.offsetParent) break;
+            // Nobody is looking at the site: stop, and take it up again on the next load
+            if (document.hidden) break;
             if (kept.has(league.id)) continue;
             const began = Date.now();
             // Only around the calls themselves: lanes run side by side with what the visitor opens
@@ -540,6 +540,9 @@ export function initSportsEsports(view: HTMLElement): void {
         entries.forEach(entry => {
             reveal(entry.target as HTMLElement);
         });
+        // Drawn while out of sight, the boxes had no height to go by, and newer answers may have come since
+        out.querySelectorAll<HTMLElement>('.spe-scroll').forEach(fade);
+        follow();
     });
     view.querySelectorAll<HTMLElement>('.spe-chips').forEach(row => {
         resized.observe(row);

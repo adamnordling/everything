@@ -274,12 +274,13 @@ function renderStory(source: Source, story: Story, list: HTMLElement): HTMLLIEle
     return item;
 }
 
-export function initNews(): void {
+/** Settles once the first headlines are in. */
+export function initNews(): Promise<void> {
     const list = document.getElementById('news-list');
     const tabs = document.getElementById('news-tabs');
     const refreshBtn = document.getElementById('news-refresh') as HTMLButtonElement | null;
     const homeLink = document.getElementById('news-home') as HTMLAnchorElement | null;
-    if (!list || !tabs) return;
+    if (!list || !tabs) return Promise.resolve();
 
     const block = list.closest<HTMLElement>('.news-block');
     const mobileMedia = window.matchMedia(COMPACT_LAYOUT);
@@ -416,4 +417,5 @@ export function initNews(): void {
     mobileMedia.addEventListener('change', () => {
         if (!mobileMedia.matches && !active) void show(preferred());
     });
+    return ready;
 }

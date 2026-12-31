@@ -1050,7 +1050,14 @@ export function mountCv(root: HTMLElement): { setJobs: (jobs: Job[]) => void } {
         draw();
     });
     frame.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${FONT_STYLESHEET}"><style>${DOCUMENT_CSS}</style></head><body></body></html>`;
-    new ResizeObserver(fit).observe(wrap);
+    let wasShown = false;
+    new ResizeObserver(() => {
+        fit();
+        if (wasShown || !plain || !wrap.clientWidth) return;
+        wasShown = true;
+        // Drawn while out of sight, the lines had no size for the check to read them by
+        runParser();
+    }).observe(wrap);
 
     return {
         setJobs: (next: Job[]): void => {

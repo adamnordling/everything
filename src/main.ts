@@ -1,5 +1,5 @@
 // src/main.ts
-import { closeMobileDrawer, initRouter } from './core/router';
+import { closeMobileDrawer, initRouter, preloadTools } from './core/router';
 import { scrollBehavior } from './core/dom';
 import { initOverlayFocus } from './core/focus';
 import { initTheme } from './core/theme';
@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initRouter();
     initOverlayFocus();
     initTooltips(document.body);
-    initDashboard();
+    preloadTools(initDashboard());
     initReadMore();
     initReveal();
 

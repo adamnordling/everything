@@ -58,6 +58,21 @@ const LOADERS: Record<Exclude<ToolId, 'dashboard'>, () => Promise<Mount>> = {
 const VIEWS = new Map(Object.entries(LOADERS).map(([id, load]) => [`tool-${id}`, load]));
 const mounted = new Set<string>();
 
+/** Tools with live data. They are also opened ahead, out of sight, so that they fetch and draw it before the visit. */
+const LIVE: readonly ToolId[] = [
+    'ai-models',
+    'films-series',
+    'job-tracker',
+    'money-check',
+    'patch-notes',
+    'song-finder',
+    'sports-esports',
+    'stock-crypto-prices',
+    'tv-guide',
+    'workout-planner'
+];
+const LIVE_VIEWS = new Set(LIVE.map(id => `tool-${id}`));
+
 const VALID_VIEWS = new Set(['dashboard', ...VIEWS.keys()]);
 
 /** Dashboard blocks that can be linked to directly, e.g. /#water */
@@ -194,6 +209,23 @@ function showTitleIcon(panel: HTMLElement, view: string): void {
     panel.querySelector('h1')?.prepend(icon);
 }
 
+/** Builds a tool in its panel, once. False when that failed. */
+function mountView(view: string, mount: Mount): boolean {
+    if (mounted.has(view)) return true;
+    const panel = getPanels()[view] as HTMLElement;
+    try {
+        mount(panel);
+        mounted.add(view);
+        showTitleIcon(panel, view);
+        return true;
+    } catch (err) {
+        // Emptied, so that another try starts from scratch
+        panel.replaceChildren();
+        console.error(`"${view}" failed to start:`, err);
+        return false;
+    }
+}
+
 export async function switchView(targetView: string, restoreScroll = false, animate = true): Promise<void> {
     closeMobileDrawer();
 
@@ -244,19 +276,7 @@ export async function switchView(targetView: string, restoreScroll = false, anim
     (panels[mount ? safeView : 'dashboard'] as HTMLElement).classList.toggle('view-enter', shouldAnimate);
     if (mount) {
         (panels[safeView] as HTMLElement).style.display = 'flex';
-        if (!mounted.has(safeView)) {
-            const panel = panels[safeView] as HTMLElement;
-            try {
-                mount(panel);
-                mounted.add(safeView);
-                showTitleIcon(panel, safeView);
-            } catch (err) {
-                // Emptied, so that another try starts from scratch
-                panel.replaceChildren();
-                console.error(`"${safeView}" failed to start:`, err);
-                showLoadError(safeView);
-            }
-        }
+        if (!mountView(safeView, mount)) showLoadError(safeView);
     } else {
         // Cleared, not set: the stylesheet decides (block, or a flex column on phones)
         (panels.dashboard as HTMLElement).style.display = '';
@@ -313,39 +333,54 @@ async function preloadView(targetView: string): Promise<void> {
     await VIEWS.get(targetView)?.().catch(() => prefetchedViews.delete(targetView));
 }
 
+const idle = (): Promise<void> =>
+    new Promise(resolve => {
+        whenIdle(resolve);
+    });
+
+/** Opens a live tool out of sight. What it fetched on an earlier visit is only asked for again once it is too old. */
+async function openAhead(view: string): Promise<void> {
+    const mount = await VIEWS.get(view)?.().catch(() => undefined);
+    // The tool on screen is opened by `switchView`, which also reports a failure
+    if (mount && view !== activeView) mountView(view, mount);
+}
+
 /**
- * Fetches the code of every tool while nothing else is going on, one at a time: those opened today first, then from
- * the top of the menu down, as the first ones there are the likeliest to be clicked.
+ * Loads every tool while nothing else is going on, one at a time and live data included: those opened today first,
+ * then from the top of the menu down, as the first ones there are the likeliest to be clicked.
  */
-function preloadAllViews(): void {
+async function preloadAllViews(): Promise<void> {
     if (savesData()) return;
     const menu = [...document.querySelectorAll('.sidebar-nav .nav-item')].map(
         item => item.getAttribute('data-view') ?? ''
     );
     const queue = [...new Set([...Object.keys(navState.scrollY), ...menu])].filter(view => VIEWS.has(view));
-    const next = (): void => {
-        const view = queue.shift();
-        if (!view) return;
-        void preloadView(view).then(() => {
-            whenIdle(next, 5000);
-        });
-    };
-    whenIdle(next, 5000);
+    for (const view of queue) {
+        await idle();
+        await preloadView(view);
+        if (!LIVE_VIEWS.has(view)) continue;
+        await idle();
+        await openAhead(view);
+    }
 }
 
 /**
- * Preloading waits for the first sign of a visitor, so that it never slows down opening the site.
+ * Preloading starts once the dashboard has its data, or at the first sign of a visitor if that comes sooner.
  * No scroll event among them, as putting back an earlier scroll position fires one too.
  */
-function preloadOnFirstUse(): void {
+export function preloadTools(dashboardLoaded: Promise<unknown>): void {
     const signs = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown'];
+    let hasStarted = false;
     const start = (): void => {
+        if (hasStarted) return;
+        hasStarted = true;
         for (const type of signs) window.removeEventListener(type, start);
         // After the page's own files, so that it never competes with what is on screen
-        if (document.readyState === 'complete') preloadAllViews();
-        else window.addEventListener('load', preloadAllViews, { once: true });
+        if (document.readyState === 'complete') void preloadAllViews();
+        else window.addEventListener('load', () => void preloadAllViews(), { once: true });
     };
     for (const type of signs) window.addEventListener(type, start, { passive: true });
+    void dashboardLoaded.then(start);
 }
 
 /** Puts keyboard users inside the view they just opened, not back at the top of the menu. */
@@ -654,7 +689,6 @@ export function initRouter(): void {
     // A deep link beats the remembered view
     const opened = location.hash !== '' && openHashTarget(!isNewVisit);
     if (!opened) void switchView(isNewVisit ? navState.view : 'dashboard', true);
-    preloadOnFirstUse();
 
     if (!isNewVisit) return;
     const view = activeView;
