@@ -378,20 +378,10 @@
         background: #eef2f8;
     }
 
-    .spe-logo img {
-        /* Out of the way until it has loaded, but still rendered so that it does */
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        opacity: 0;
-    }
-
     .spe-logo.has-logo img {
-        position: static;
         width: 30px;
         height: 22px;
         object-fit: contain;
-        opacity: 1;
     }
 
     .spe-standings {

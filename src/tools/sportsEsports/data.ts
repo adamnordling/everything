@@ -767,8 +767,21 @@ interface LigaMatch {
     }>;
 }
 
-/** Logos come as plain http from some contributors. */
-const secure = (url: string | undefined): string | undefined => url?.replace(/^http:/, 'https:');
+/** Where contributors' logos may come from: the hosts in public/_headers, which blocks every other. */
+const LOGO_HOSTS =
+    /^https:\/\/(upload\.wikimedia\.org|img\.uefa\.com|(mediadb|derivates)\.kicker\.de|assets\.dfb\.de|api\.fifa\.com|i\.imgur\.com)\//;
+/** English Wikipedia's articles for those it does not find by their German name. */
+const LOGO_PAGES: Record<string, string | undefined> = {
+    'Ferencváros Budapest': 'Ferencvárosi TC',
+    'Sparta Prag': 'AC Sparta Prague',
+    Südafrika: 'South Africa'
+};
+
+/** The logo if it can be shown; without one it is looked up on Wikipedia. Some come as plain http. */
+function ligaLogo(team: LigaTeam | undefined): Pick<Side, 'logo' | 'page'> {
+    const url = team?.teamIconUrl?.replace(/^http:/, 'https:');
+    return { logo: url && LOGO_HOSTS.test(url) ? url : undefined, page: LOGO_PAGES[team?.teamName ?? ''] };
+}
 
 async function ligaGames(league: League): Promise<Game[]> {
     const matches = await getJson<LigaMatch[]>(`${LIGA}/getmatchdata/${league.liga}/${league.season ?? season()}`);
@@ -787,7 +800,7 @@ async function ligaGames(league: League): Promise<Game[]> {
         const b = state === 'pre' ? undefined : result?.pointsTeam2;
         const side = (name: string, team: LigaTeam | undefined, own?: number, other?: number): Side => ({
             name,
-            logo: secure(team?.teamIconUrl),
+            ...ligaLogo(team),
             score: own === undefined ? '' : String(own),
             winner: done && own !== undefined && other !== undefined && own > other
         });
@@ -829,7 +842,7 @@ async function ligaTable(league: League): Promise<Table[]> {
     ]);
     const rows = teams.map(t => ({
         name: t.teamName ?? '?',
-        logo: secure(t.teamIconUrl),
+        ...ligaLogo(t),
         values: [t.matches, t.won, t.draw, t.lost, t.goalDiff, t.points].map(v => String(v ?? '-')),
         form: formOf(games, t.teamName ?? '')
     }));

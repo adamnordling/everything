@@ -15,7 +15,7 @@ import {
     type Table
 } from './data';
 import { iconSvg, leagueIcon, type Icon } from './icons';
-import { fillLogos } from './more';
+import { fillLogos, useSavedLogos } from './more';
 import { SCORES_LATE_MS, SCORES_MS, setUpdating, whenUpdated } from './http';
 import './sportsEsports.css';
 import template from './sportsEsportsView.html?raw';
@@ -107,31 +107,52 @@ const named = (games: Game[], tables: Table[]): Array<Side | Row> => [
 /** The same team always gets the same colour. */
 const hue = (name: string): number => Array.from(name).reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 360, 0);
 
-/** The team's logo on its colour, or its initials when there is no logo. */
+/** Logos fetched ahead, held so that the browser keeps them ready to draw. */
+const heldLogos = new Map<string, HTMLImageElement>();
+/** Logos that did not load, so that a redraw goes straight to the initials. */
+const brokenLogos = new Set<string>();
+
+function preloadLogos(items: Array<Side | Row>): void {
+    for (const { logo } of items) {
+        if (!logo?.startsWith('https://') || heldLogos.has(logo)) continue;
+        const img = new Image();
+        img.referrerPolicy = 'no-referrer';
+        img.fetchPriority = 'low';
+        img.src = logo;
+        heldLogos.set(logo, img);
+    }
+}
+
+/** The team's logo, or its initials on its colour when there is none. Never first one and then the other. */
 function badge(name: string, logo: string | undefined): HTMLElement {
     const box = el('span', 'spe-logo');
     box.style.setProperty('--team', String(hue(name)));
     box.setAttribute('aria-hidden', 'true');
-    box.textContent = name
-        .split(/\s+/)
-        .map(word => word[0] ?? '')
-        .join('')
-        .slice(0, 3)
-        .toUpperCase();
-    if (logo?.startsWith('https://')) {
-        const img = el('img');
-        img.alt = '';
-        img.referrerPolicy = 'no-referrer';
-        img.addEventListener('load', () => {
-            box.replaceChildren(img);
-            box.classList.add('has-logo');
-        });
-        img.addEventListener('error', () => {
-            img.remove();
-        });
-        img.src = logo;
-        box.append(img);
+    const showInitials = (): void => {
+        box.classList.remove('has-logo');
+        box.textContent = name
+            .split(/\s+/)
+            .map(word => word[0] ?? '')
+            .join('')
+            .slice(0, 3)
+            .toUpperCase();
+    };
+    if (!logo?.startsWith('https://') || brokenLogos.has(logo)) {
+        showInitials();
+        return box;
     }
+    const img = el('img');
+    img.alt = '';
+    img.referrerPolicy = 'no-referrer';
+    // Drawn together with the page when it is there already
+    img.decoding = 'sync';
+    img.addEventListener('error', () => {
+        brokenLogos.add(logo);
+        showInitials();
+    });
+    img.src = logo;
+    box.classList.add('has-logo');
+    box.append(img);
     return box;
 }
 
@@ -453,7 +474,9 @@ export function initSportsEsports(view: HTMLElement): void {
                 kept.set(league.id, { games: matches.value, tables: table.value });
                 const fill = league.sport === 'lol' ? fillLolLogos : fillLogos;
                 // Without them, initials are shown
-                if (league.sport !== 'dota') await fill(named(matches.value, table.value)).catch(() => false);
+                const teams = named(matches.value, table.value);
+                if (league.sport !== 'dota') await fill(teams).catch(() => false);
+                preloadLogos(teams);
             }
             // Saved answers come at once and cost the services nothing
             if (lane === 'lol' && Date.now() - began > 200) await wait(LOL_GAP_MS);
@@ -496,7 +519,10 @@ export function initSportsEsports(view: HTMLElement): void {
 
         // Whichever of the two arrives first is shown without waiting for the other
         const show = (): void => {
-            if (mine === turn) draw(league, true);
+            if (mine !== turn) return;
+            // The others have logos of their own
+            if (league.sport !== 'lol' && league.sport !== 'dota') useSavedLogos(named(games, tables));
+            draw(league, true);
         };
         const isFirst = !games.length;
         let soon: ReturnType<typeof setTimeout> | undefined;

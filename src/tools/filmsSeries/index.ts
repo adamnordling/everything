@@ -23,8 +23,10 @@ const CACHES = 'everything:films-series:cache:';
 /** Kept between visits and shown at once; after 12 hours a new list is fetched behind the saved one. */
 const CACHE_KEY = `${CACHES}v7:`;
 const FRESH_MS = 12 * 60 * 60 * 1000;
-/** This many posters of a row are fetched at once, the rest as they come near. About as many as a wide screen shows. */
+/** This many posters of a row are fetched first, the rest as they come near. */
 const EAGER = 10;
+/** This many of every tab's rows are fetched ahead: more than a wide screen shows, for a start on scrolling too. */
+const AHEAD = 24;
 /** The mouse has to rest this long on a poster before its details are fetched ahead. */
 const DWELL_MS = 80;
 /** The faded end of a row, which a card has to be clear of to be seen. */
@@ -229,22 +231,22 @@ function updateCard(box: HTMLElement, title: Title, line: string, isWatching: bo
 
 const posterUrl = (id: string): string => `https://images.metahub.space/poster/small/${id}/img`;
 
-const preloaded = new Set<string>();
+/** Posters fetched ahead, by title. Held so that the browser keeps them ready to draw. */
+const posters = new Map<string, HTMLImageElement>();
 
-/** Fetches the first posters of every tab once the lists are in, so that they are there when a tab is opened. */
-function preloadPosters(type: Type): void {
-    if (preloaded.has(type) || savesData()) return;
-    const [popular, recent] = (['popular', 'recent'] as const).map(
-        source => readCache(`${CACHE_KEY}${source}:${type}:0`)?.titles ?? []
-    );
-    // Saved only when complete, so before that there is nothing to go by yet
-    if (!popular?.length) return;
-    preloaded.add(type);
-    const shown = [popular, topRated(popular), newest([...(recent ?? []), ...popular], Date.now())];
-    for (const id of new Set(shown.flatMap(titles => titles.slice(0, EAGER).map(t => t.id)))) {
+/**
+ * Fetches the first posters of every tab once the lists are in, so that they are there when a tab is opened. Called
+ * again when ratings come in, as those change which titles are first.
+ */
+function preloadPosters(popular: readonly Title[], recent: readonly Title[]): void {
+    if (savesData()) return;
+    const shown = [popular, topRated(popular), newest([...recent, ...popular], Date.now())];
+    for (const { id } of shown.flatMap(titles => titles.slice(0, AHEAD))) {
+        if (posters.has(id)) continue;
         const image = new Image();
         image.fetchPriority = 'low';
         image.src = posterUrl(id);
+        posters.set(id, image);
     }
 }
 
@@ -259,11 +261,13 @@ function card(title: Title, index: number, type: Type): HTMLElement {
     const image = el('img');
     // Before the address, or the request is already on its way without it
     if (index < EAGER) image.fetchPriority = 'high';
+    const held = posters.get(title.id);
+    image.loading = index < EAGER || held ? 'eager' : 'lazy';
+    // One that is there already is drawn together with its card
+    image.decoding = held?.complete ? 'sync' : 'async';
     image.src = posterUrl(title.id);
     // The name under it says the same
     image.alt = '';
-    image.loading = index < EAGER ? 'eager' : 'lazy';
-    image.decoding = 'async';
     image.draggable = false;
     image.addEventListener('error', () => {
         image.remove();
@@ -468,7 +472,8 @@ export function initFilmsSeries(stage: HTMLElement): void {
             // After the posters on screen
             if (!waiting) {
                 whenIdle(() => {
-                    preloadPosters(type);
+                    const first = (source: Source): Title[] => got.get(`${CACHE_KEY}${source}:${type}:0`) ?? [];
+                    preloadPosters(first('popular'), first('recent'));
                 });
             }
         };

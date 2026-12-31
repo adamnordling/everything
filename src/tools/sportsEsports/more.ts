@@ -540,6 +540,12 @@ interface Pictured {
     page?: string | undefined;
 }
 
+/** Fills in the pictures `fillLogos` has found before, so that they are there from the first drawing. */
+export function useSavedLogos(items: Pictured[]): void {
+    const stored = readRecord(IMAGES_KEY) as Record<string, string>;
+    for (const item of items) item.logo ??= stored[item.page ?? item.name];
+}
+
 /** Fills in the picture at the head of each one's Wikipedia article: a club's logo, a driver's photo, a flag. */
 export async function fillLogos(items: Pictured[]): Promise<boolean> {
     const missing = items.filter(item => !item.logo && item.name && item.name !== 'TBD');
