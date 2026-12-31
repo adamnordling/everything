@@ -18,13 +18,21 @@ export function initRegex(stage: HTMLElement): void {
     const marked = req('#tt-re-marked', stage);
     const list = req('#tt-re-matches', stage);
     const replaced = req<HTMLTextAreaElement>('#tt-re-out', stage);
+    /** Kept between runs, and replaced only when it is stuck on a pattern or broken. */
     let worker: Worker | null = null;
+    let isReady = false;
+    let isBusy = false;
+    /** The newest job, while the worker still loads. */
+    let waiting: RegexJob | null = null;
     let timer = 0;
 
     const stop = (): void => {
         window.clearTimeout(timer);
         worker?.terminate();
         worker = null;
+        isReady = false;
+        isBusy = false;
+        waiting = null;
     };
 
     const clear = (message: string): void => {
@@ -63,25 +71,43 @@ export function initRegex(stage: HTMLElement): void {
         );
     };
 
-    const run = (): void => {
-        stop();
-        if (!pattern.value) {
-            clear('TYPE A PATTERN');
-            return;
-        }
-        worker = new Worker(new URL('./regexWorker.ts', import.meta.url), { type: 'module' });
-        worker.onmessage = (event: MessageEvent<RegexAnswer>): void => {
-            stop();
-            show(event.data);
-        };
-        worker.onerror = (): void => {
-            stop();
-            clear('The pattern checker could not run. Check your connection and try again.');
-        };
+    const send = (to: Worker, job: RegexJob): void => {
+        isBusy = true;
         timer = window.setTimeout(() => {
             stop();
             clear('Stopped: this pattern takes too long on this text (often nested repeats such as (a+)+).');
         }, TIMEOUT_MS);
+        to.postMessage(job);
+    };
+
+    const start = (): Worker => {
+        const started = new Worker(new URL('./regexWorker.ts', import.meta.url), { type: 'module' });
+        started.onmessage = (event: MessageEvent<RegexAnswer | 'ready'>): void => {
+            if (event.data === 'ready') {
+                isReady = true;
+                if (waiting) send(started, waiting);
+                waiting = null;
+                return;
+            }
+            window.clearTimeout(timer);
+            isBusy = false;
+            show(event.data);
+        };
+        started.onerror = (): void => {
+            stop();
+            clear('The pattern checker could not run. Check your connection and try again.');
+        };
+        return started;
+    };
+
+    const run = (): void => {
+        // Still on an older pattern, whose answer is no longer wanted
+        if (isBusy) stop();
+        waiting = null;
+        if (!pattern.value) {
+            clear('TYPE A PATTERN');
+            return;
+        }
         const job: RegexJob = {
             pattern: pattern.value,
             flags: flags
@@ -91,7 +117,9 @@ export function initRegex(stage: HTMLElement): void {
             text: text.value,
             replacement: replacement.value
         };
-        worker.postMessage(job);
+        worker ??= start();
+        if (isReady) send(worker, job);
+        else waiting = job;
     };
 
     const soon = debounce(run, 150);

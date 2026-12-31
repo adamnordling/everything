@@ -313,10 +313,16 @@ async function preloadView(targetView: string): Promise<void> {
     await VIEWS.get(targetView)?.().catch(() => prefetchedViews.delete(targetView));
 }
 
-/** Fetches the code of every tool while nothing else is going on, one at a time, those opened today first. */
+/**
+ * Fetches the code of every tool while nothing else is going on, one at a time: those opened today first, then from
+ * the top of the menu down, as the first ones there are the likeliest to be clicked.
+ */
 function preloadAllViews(): void {
     if (savesData()) return;
-    const queue = [...new Set([...Object.keys(navState.scrollY), ...VIEWS.keys()])].filter(view => VIEWS.has(view));
+    const menu = [...document.querySelectorAll('.sidebar-nav .nav-item')].map(
+        item => item.getAttribute('data-view') ?? ''
+    );
+    const queue = [...new Set([...Object.keys(navState.scrollY), ...menu])].filter(view => VIEWS.has(view));
     const next = (): void => {
         const view = queue.shift();
         if (!view) return;

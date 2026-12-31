@@ -33,8 +33,34 @@ const STREAMS: Record<HashAlgoId, () => DigestStream> = {
     sha512: () => new Sha512Stream('512')
 };
 
+/** The browser's own digests: much faster, but they need the whole file in memory. */
+const NATIVE: Partial<Record<HashAlgoId, string>> = {
+    sha1: 'SHA-1',
+    sha256: 'SHA-256',
+    sha384: 'SHA-384',
+    sha512: 'SHA-512'
+};
+/** Every worker holds the file, so larger ones are read in chunks instead. */
+const MAX_NATIVE_BYTES = 64 * 1024 * 1024;
+
 const CHUNK_SIZE = 4 * 1024 * 1024;
 const workerScope = self as unknown as DedicatedWorkerGlobalScope;
+
+async function digestWhole(file: File, algos: HashAlgoId[]): Promise<Partial<DigestSet>> {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const digests: Partial<DigestSet> = {};
+    for (const algo of algos) {
+        const native = NATIVE[algo];
+        if (native) {
+            digests[algo] = new Uint8Array(await crypto.subtle.digest(native, bytes));
+        } else {
+            const stream = STREAMS[algo]();
+            stream.update(bytes);
+            digests[algo] = stream.digest();
+        }
+    }
+    return digests;
+}
 
 const send = (message: FileHashWorkerMessage): void => {
     workerScope.postMessage(message);
@@ -46,6 +72,13 @@ workerScope.addEventListener('message', (event: MessageEvent<FileHashWorkerReque
         const t0 = performance.now();
 
         try {
+            // Browsers offer the native digests on secure pages only
+            if (file.size <= MAX_NATIVE_BYTES && workerScope.isSecureContext) {
+                const digests = await digestWhole(file, algos);
+                send({ type: 'done', elapsedMs: Math.round(performance.now() - t0), digests });
+                return;
+            }
+
             const streams = algos.map(algo => ({ algo, stream: STREAMS[algo]() }));
 
             const total = file.size;

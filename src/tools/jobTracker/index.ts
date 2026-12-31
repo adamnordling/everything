@@ -469,7 +469,10 @@ export function initJobTracker(view: HTMLElement): void {
                     .map(line => line.split('|'));
                 return [...new Set([...TITLES, ...groups.flat()])];
             })
-            .catch(() => TITLES));
+            .catch(() => {
+                titles = undefined; // so that the next use tries again
+                return TITLES;
+            }));
     // Saved picks need the groups for their neighbours
     if (profile.roles.length) void allTitles().then(draw);
     for (const [input, items, source] of [

@@ -41,3 +41,6 @@ self.onmessage = (event: MessageEvent<RegexJob>): void => {
     }
     self.postMessage(answer);
 };
+
+// The time limit on a pattern must not include loading this file
+self.postMessage('ready');
