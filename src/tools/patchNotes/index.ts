@@ -1,4 +1,5 @@
-import { el, req, savesData, whenIdle } from '../../core/dom';
+import { el, req, savesData, whenIdle, whenShown } from '../../core/dom';
+import { preloadImages } from '../../core/preloadImages';
 import { readRecord, writeJson } from '../../core/storage';
 import { glance } from './glance';
 import { whenUpdated } from './fetch';
@@ -19,6 +20,8 @@ const SLOW_MS = 150;
 const POINT_MS = 120;
 /** How many of each product's versions are fetched before anyone points at them. */
 const AHEAD = 10;
+/** Of these the pictures too, before the tool is opened; the others' follow then, as each version has hundreds. */
+const WITH_PICTURES = 3;
 
 interface Saved {
     section: (typeof SECTIONS)[number];
@@ -63,6 +66,21 @@ function banner(product: Product, notes: Notes): HTMLElement {
     hero.append(text);
     return hero;
 }
+
+const within = (part: DocumentFragment | undefined): string[] =>
+    [...(part?.querySelectorAll('img') ?? [])].map(icon => icon.src);
+
+/** The addresses of the pictures a version shows, in the order of the page. */
+const picturesIn = ({ image, summary }: Notes): string[] =>
+    [
+        image,
+        ...summary.groups.flatMap(g => [...g.changes.map(c => c.icon), ...g.notes.flatMap(n => within(n.line))]),
+        ...[...summary.skins, ...summary.chromas, ...summary.collections.flatMap(c => c.items)].map(s => s.image)
+    ].filter(url => url !== undefined);
+
+/** Those that only show when something is pointed at. */
+const hoverPicturesIn = ({ summary }: Notes): string[] =>
+    summary.groups.flatMap(g => [...g.changes, ...g.notes].flatMap(entry => within(entry.detail)));
 
 /** Fades the top and bottom edge of a list while there is more to scroll to. */
 function fade(box: HTMLElement): void {
@@ -287,17 +305,27 @@ export function initPatchNotes(view: HTMLElement): void {
     /** Fetches the newest notes of every product, so that switching between them is instant. */
     async function preload(): Promise<void> {
         if (savesData()) return;
-        for (const product of PRODUCTS) {
-            if (product.pending) continue;
-            const found = await product.versions().catch(() => []);
-            for (const version of found.slice(0, AHEAD)) {
+        const opened = whenShown(view);
+        const preloadProduct = async (product: Product): Promise<void> => {
+            const found = (await product.versions().catch(() => [])).slice(0, AHEAD);
+            // Twice, as the addresses of the skins' pictures only come after the notes; the notes are saved by then
+            for (const [i, version] of [...found.entries(), ...found.entries()]) {
                 await new Promise<void>(resolve => {
                     whenIdle(resolve);
                 });
                 // One that fails is asked for again when it is opened
-                await product.notes(version, version === found[0]).catch(() => undefined);
+                const notes = await product.notes(version, i === 0).catch(() => undefined);
+                if (!notes) continue;
+                const isEarly = i < WITH_PICTURES;
+                const add = (): void => {
+                    preloadImages(picturesIn(notes), isEarly ? 'first' : 'rest', 'patch-notes');
+                    preloadImages(hoverPicturesIn(notes), 'rest', 'patch-notes');
+                };
+                if (isEarly) add();
+                else void opened.then(add);
             }
-        }
+        };
+        await Promise.all(PRODUCTS.filter(p => !p.pending).map(preloadProduct));
     }
 
     whenUpdated(() => void refresh());

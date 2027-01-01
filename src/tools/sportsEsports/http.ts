@@ -1,6 +1,7 @@
 /** Fetching shared by all the sources. Answers are kept, so a new visit is quick. */
 
 import { wait } from '../../core/dom';
+import { readJson, writeJson } from '../../core/storage';
 import { dropOld, openCache, savedAt, stamped } from '../../core/timedCache';
 
 const STORE = 'everything-sports-esports-v1';
@@ -19,22 +20,70 @@ const DROP_MS = 7 * 86_400_000;
 /** TheSportsDB refuses more than about 30 requests a minute. Fetching ahead leaves some of them for the visitor. */
 const LIMITED = 'https://www.thesportsdb.com/';
 const MINUTE_MOST = 28;
-const MINUTE_AHEAD = 22;
-/** When the requests of the last minute were sent, oldest first. */
-const sent: number[] = [];
+const MINUTE_AHEAD = 26;
+/** It has also refused after ten in a few seconds, so they are spread out. */
+const BURST_MOST = 8;
+const BURST_MS = 10_000;
+/** Saved, as the source goes on counting when the page is reloaded or open in two tabs. */
+const SENT_KEY = 'everything:sports-esports:sent:v1';
+let sent: number[] = [];
+/** After a refusal it refuses everything for two minutes. */
+const REFUSED_MS = 122_000;
+const RETRIES = 2;
+let refusedUntil = 0;
+
+/** When the requests of the last minute were sent. */
+function recentlySent(): number[] {
+    const saved = readJson(SENT_KEY);
+    const now = Date.now();
+    // Without storage, at least those of this visit count
+    return (Array.isArray(saved) ? (saved as unknown[]) : sent).filter(
+        (at): at is number => typeof at === 'number' && at <= now && now - at < 60_000
+    );
+}
+
 /** Addresses that only fetching ahead has asked for so far. */
 const ahead = new Set<string>();
+
+/** Waiting for their turn: what the visitor opened last goes first, then what is fetched ahead, in order. */
+const line: string[] = [];
+
+function mayGo(url: string): boolean {
+    const now = Date.now();
+    if (line[0] !== url || now < refusedUntil) return false;
+    const recent = recentlySent();
+    return (
+        recent.filter(at => now - at < BURST_MS).length < BURST_MOST &&
+        // Looked up each time, as the visitor may open what was being fetched ahead
+        recent.length < (ahead.has(url) ? MINUTE_AHEAD : MINUTE_MOST)
+    );
+}
 
 /** Waits until the source takes another request. */
 async function takeTurn(url: string): Promise<void> {
     if (!url.startsWith(LIMITED)) return;
-    for (;;) {
-        while (Date.now() - (sent[0] ?? Infinity) > 60_000) sent.shift();
-        // Looked up each time, as the visitor may open what was being fetched ahead
-        if (sent.length < (ahead.has(url) ? MINUTE_AHEAD : MINUTE_MOST)) break;
-        await wait(300);
+    if (ahead.has(url)) line.push(url);
+    else line.unshift(url);
+    while (!mayGo(url)) await wait(100);
+    line.shift();
+    sent = [...recentlySent(), Date.now()];
+    writeJson(SENT_KEY, sent);
+}
+
+/** Asks again when TheSportsDB refuses, which a browser may only see as a failed request. */
+async function ask(url: string): Promise<Response> {
+    for (let left = url.startsWith(LIMITED) ? RETRIES : 0; ; left--) {
+        await takeTurn(url);
+        try {
+            const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+            if (res.status !== 429 || left <= 0) return res;
+        } catch (error) {
+            const isTimeout = error instanceof DOMException && error.name === 'TimeoutError';
+            if (left <= 0 || !navigator.onLine || isTimeout) throw error;
+        }
+        // The others wait it out too: asking meanwhile only gets more refusals
+        refusedUntil = Date.now() + REFUSED_MS;
     }
-    sent.push(Date.now());
 }
 
 /** Requests under way, so that two parts asking for the same thing send one. */
@@ -71,8 +120,7 @@ async function open(): Promise<Cache | undefined> {
 }
 
 async function download(url: string, store: Cache | undefined): Promise<{ body: string; isSaved: boolean }> {
-    await takeTurn(url);
-    const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+    const res = await ask(url);
     if (!res.ok) throw new Error(String(res.status));
     const body = await res.text();
     // Some refusals arrive as a success holding an error, which must not be kept
@@ -129,8 +177,11 @@ async function load(url: string): Promise<string> {
 
 export function getText(url: string): Promise<string> {
     const running = pending.get(url);
-    if (updating) ahead.delete(url);
-    else if (!running) ahead.add(url);
+    if (updating) {
+        ahead.delete(url);
+        const place = line.indexOf(url);
+        if (place > 0) line.unshift(...line.splice(place, 1));
+    } else if (!running) ahead.add(url);
     if (running) return running;
     const request = load(url).finally(() => {
         pending.delete(url);

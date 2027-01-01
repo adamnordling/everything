@@ -104,6 +104,7 @@ let activeView = 'dashboard';
 
 /** False as soon as a tool is chosen, also while it still loads. */
 export const isDashboardActive = (): boolean => activeView === 'dashboard';
+export const isToolActive = (id: ToolId): boolean => activeView === `tool-${id}`;
 
 let navState: NavState = {
     view: 'dashboard',
@@ -364,8 +365,13 @@ async function preloadAllViews(): Promise<void> {
     }
 }
 
+/** How long the dashboard's own data still goes first after the first sign of a visitor. */
+const SIGN_WAIT_MS = 2500;
+/** Preloading starts after this even if the dashboard's data has not come. */
+const MOST_WAIT_MS = 10_000;
+
 /**
- * Preloading starts once the dashboard has its data, or at the first sign of a visitor if that comes sooner.
+ * Preloading starts once the dashboard has its data, or a moment after the first sign of a visitor if that data is slow.
  * No scroll event among them, as putting back an earlier scroll position fires one too.
  */
 export function preloadTools(dashboardLoaded: Promise<unknown>): void {
@@ -374,12 +380,20 @@ export function preloadTools(dashboardLoaded: Promise<unknown>): void {
     const start = (): void => {
         if (hasStarted) return;
         hasStarted = true;
-        for (const type of signs) window.removeEventListener(type, start);
+        stopListening();
         // After the page's own files, so that it never competes with what is on screen
         if (document.readyState === 'complete') void preloadAllViews();
         else window.addEventListener('load', () => void preloadAllViews(), { once: true });
     };
-    for (const type of signs) window.addEventListener(type, start, { passive: true });
+    const onSign = (): void => {
+        stopListening();
+        window.setTimeout(start, SIGN_WAIT_MS);
+    };
+    const stopListening = (): void => {
+        for (const type of signs) window.removeEventListener(type, onSign);
+    };
+    for (const type of signs) window.addEventListener(type, onSign, { passive: true });
+    window.setTimeout(start, MOST_WAIT_MS);
     void dashboardLoaded.then(start);
 }
 

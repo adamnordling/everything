@@ -1,4 +1,5 @@
-import { el, req, savesData, wait } from '../../core/dom';
+import { el, req, savesData, wait, whenShown } from '../../core/dom';
+import { preloadImages } from '../../core/preloadImages';
 import { readRecord, writeJson } from '../../core/storage';
 import {
     LEAGUES,
@@ -107,21 +108,8 @@ const named = (games: Game[], tables: Table[]): Array<Side | Row> => [
 /** The same team always gets the same colour. */
 const hue = (name: string): number => Array.from(name).reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 360, 0);
 
-/** Logos fetched ahead, held so that the browser keeps them ready to draw. */
-const heldLogos = new Map<string, HTMLImageElement>();
 /** Logos that did not load, so that a redraw goes straight to the initials. */
 const brokenLogos = new Set<string>();
-
-function preloadLogos(items: Array<Side | Row>): void {
-    for (const { logo } of items) {
-        if (!logo?.startsWith('https://') || heldLogos.has(logo)) continue;
-        const img = new Image();
-        img.referrerPolicy = 'no-referrer';
-        img.fetchPriority = 'low';
-        img.src = logo;
-        heldLogos.set(logo, img);
-    }
-}
 
 /** The team's logo, or its initials on its colour when there is none. Never first one and then the other. */
 function badge(name: string, logo: string | undefined): HTMLElement {
@@ -449,11 +437,10 @@ export function initSportsEsports(view: HTMLElement): void {
     let loadedAt = 0;
     /** What each league last showed, so that going back to it draws at once. */
     const kept = new Map<string, { games: Game[]; tables: Table[] }>();
-    /** Lanes being fetched ahead right now. */
-    const busy = new Set<string>();
+    /** Lanes being fetched ahead right now, each with a promise for its main leagues. */
+    const busy = new Map<string, Promise<void>>();
 
-    async function preloadLane(lane: string, leagues: League[]): Promise<void> {
-        busy.add(lane);
+    async function fetchAhead(lane: string, leagues: League[], order: 'first' | 'rest'): Promise<void> {
         // The second time round is for those that failed
         const queue = [...leagues, undefined, ...leagues];
         for (const league of queue) {
@@ -476,28 +463,47 @@ export function initSportsEsports(view: HTMLElement): void {
                 // Without them, initials are shown
                 const teams = named(matches.value, table.value);
                 if (league.sport !== 'dota') await fill(teams).catch(() => false);
-                preloadLogos(teams);
+                preloadImages(
+                    teams.flatMap(t => t.logo ?? []),
+                    order,
+                    'sports-esports'
+                );
             }
             // Saved answers come at once and cost the services nothing
             if (lane === 'lol' && Date.now() - began > 200) await wait(LOL_GAP_MS);
         }
-        busy.delete(lane);
     }
 
-    /** Fetches every league ahead, the open sport first, so that switching menus is instant. */
-    function preload(open: League): void {
+    /**
+     * Fetches the leagues ahead, so that switching menus is instant: what each sport opens with at once, the rest when
+     * the tool is on screen. Resolves when the first of these are in.
+     */
+    async function preload(open: League): Promise<void> {
         if (savesData()) return;
         const all = SPORTS.flatMap(s => leaguesOf(s.id));
+        const main = new Set([
+            ...(isCombined(open) ? [] : [open]),
+            ...SPORTS.flatMap(s => {
+                const inSport = leaguesOf(s.id);
+                const own = inSport.filter(l => !isCombined(l));
+                // A combined front page needs more than one, and football's has too many to fetch them all
+                return own.slice(0, own.length < inSport.length ? 2 : 1);
+            }),
+            ...all.filter(l => isCombined(l) && l.sport !== 'football')
+        ]);
         // Front pages last: by then the leagues they are made of are saved
-        const rank = (l: League): number => (isCombined(l) ? 2 : l.sport === open.sport ? 0 : 1);
-        all.sort((x, y) => rank(x) - rank(y));
+        const others = all.filter(l => !main.has(l)).sort((x, y) => Number(isCombined(x)) - Number(isCombined(y)));
         for (const lane of new Set(all.map(laneOf))) {
-            if (!busy.has(lane))
-                void preloadLane(
-                    lane,
-                    all.filter(l => laneOf(l) === lane)
-                );
+            if (busy.has(lane)) continue;
+            const inLane = (l: League): boolean => laneOf(l) === lane;
+            const mainIn = fetchAhead(lane, [...main].filter(inLane), 'first');
+            busy.set(lane, mainIn);
+            void mainIn
+                .then(() => whenShown(view))
+                .then(() => fetchAhead(lane, others.filter(inLane), 'rest'))
+                .finally(() => busy.delete(lane));
         }
+        await Promise.all(busy.values());
     }
 
     /** `quiet` refreshes what is on screen without blanking it. */
@@ -549,7 +555,7 @@ export function initSportsEsports(view: HTMLElement): void {
             })
         ]);
         // After the open league's own requests, so that those are first in line
-        preload(league);
+        void preload(league);
         const [matches, table] = await answers;
         if (mine !== turn) return;
         loadedAt = Date.now();
@@ -605,5 +611,7 @@ export function initSportsEsports(view: HTMLElement): void {
         kept.clear();
         void load();
     });
-    void load();
+    // Out of sight, the main leagues go before the rest of what the front page is made of
+    if (view.offsetParent) void load();
+    else void Promise.race([whenShown(view), preload(renderMenus())]).then(() => load());
 }

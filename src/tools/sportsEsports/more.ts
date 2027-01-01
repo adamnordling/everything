@@ -145,10 +145,8 @@ const events = async (path: string): Promise<SdbEvent[]> =>
 const sdbGames =
     (id: number, by: 'round' | 'day') =>
     async (league: League): Promise<Game[]> => {
-        const [past, next] = await Promise.all([
-            events(`eventspastleague.php?id=${id}`),
-            events(`eventsnextleague.php?id=${id}`)
-        ]);
+        const askLast = (): Promise<SdbEvent[]> => events(`eventspastleague.php?id=${id}`);
+        const past = by === 'round' ? await askLast() : [];
         const round = Number(past[0]?.intRound);
         const paths =
             by === 'round' && round
@@ -157,12 +155,12 @@ const sdbGames =
                   )
                 : [-3, -2, -1, 0, 1, 2].map(n => `eventsday.php?d=${day(n)}&l=${id}`);
         const answers = await Promise.allSettled(paths.map(events));
-        const all = new Map(
-            [...past, ...next, ...answers.flatMap(a => (a.status === 'fulfilled' ? a.value : []))].map(e => [
-                e.idEvent,
-                e
-            ])
-        );
+        const found = [...past, ...answers.flatMap(a => (a.status === 'fulfilled' ? a.value : []))];
+        const isAhead = (e: SdbEvent): boolean => Date.parse(`${e.strTimestamp ?? ''}Z`) > Date.now();
+        // The last match and the next are one each, so they are only asked for when nothing else holds any
+        if (found.every(isAhead)) found.push(...(await askLast()));
+        if (!found.some(isAhead)) found.push(...(await events(`eventsnextleague.php?id=${id}`)));
+        const all = new Map(found.map(e => [e.idEvent, e]));
         return [...all.values()].flatMap((e): Game[] => {
             const at = new Date(`${e.strTimestamp ?? ''}Z`);
             if (!e.strHomeTeam || !e.strAwayTeam || Number.isNaN(at.getTime())) return [];

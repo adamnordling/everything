@@ -51,10 +51,11 @@ function copyClean(node: Node, into: Node): void {
         if (!src || !(size > 0 && size <= 64)) return;
         const icon = document.createElement('img');
         icon.className = 'pn-icon';
-        icon.src = src;
         icon.alt = node.getAttribute('alt') ?? '';
         icon.loading = 'lazy';
         icon.referrerPolicy = 'no-referrer';
+        // Last: some browsers start on it at once, and most of these icons are never shown
+        icon.src = src;
         into.appendChild(icon);
         return;
     }

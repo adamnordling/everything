@@ -1,4 +1,5 @@
-import { debounce, el, req, savesData, scrollBehavior, whenIdle } from '../../core/dom';
+import { debounce, el, req, savesData, scrollBehavior } from '../../core/dom';
+import { isPreloaded, preloadImages } from '../../core/preloadImages';
 import { initStrip } from '../../core/scrollStrip';
 import { writeJson } from '../../core/storage';
 import { fetchOffers, type Offer } from './available';
@@ -23,8 +24,8 @@ const CACHES = 'everything:films-series:cache:';
 /** Kept between visits and shown at once; after 12 hours a new list is fetched behind the saved one. */
 const CACHE_KEY = `${CACHES}v7:`;
 const FRESH_MS = 12 * 60 * 60 * 1000;
-/** This many posters of a row are fetched first, the rest as they come near. */
-const EAGER = 10;
+/** This many posters of a row are fetched first, the rest as they come near. About as many as a wide screen shows. */
+const EAGER = 12;
 /** This many of every tab's rows are fetched ahead: more than a wide screen shows, for a start on scrolling too. */
 const AHEAD = 24;
 /** The mouse has to rest this long on a poster before its details are fetched ahead. */
@@ -229,25 +230,25 @@ function updateCard(box: HTMLElement, title: Title, line: string, isWatching: bo
     if (watch) showWatching(watch, title.name, isWatching);
 }
 
-const posterUrl = (id: string): string => `https://images.metahub.space/poster/small/${id}/img`;
-
-/** Posters fetched ahead, by title. Held so that the browser keeps them ready to draw. */
-const posters = new Map<string, HTMLImageElement>();
+/** Shared out over the catalogue's two hosts, as a browser only fetches six pictures at a time from each. */
+const posterUrl = (id: string): string =>
+    `https://${Number(id.slice(2)) % 2 ? 'live' : 'images'}.metahub.space/poster/small/${id}/img`;
 
 /**
- * Fetches the first posters of every tab once the lists are in, so that they are there when a tab is opened. Called
- * again when ratings come in, as those change which titles are first.
+ * Fetches the first posters of every tab, so that they are there when a tab is opened: what each shows at once, then
+ * what comes in on scrolling. Called again when ratings come in, as those change which titles are first.
  */
 function preloadPosters(popular: readonly Title[], recent: readonly Title[]): void {
-    if (savesData()) return;
-    const shown = [popular, topRated(popular), newest([...recent, ...popular], Date.now())];
-    for (const { id } of shown.flatMap(titles => titles.slice(0, AHEAD))) {
-        if (posters.has(id)) continue;
-        const image = new Image();
-        image.fetchPriority = 'low';
-        image.src = posterUrl(id);
-        posters.set(id, image);
-    }
+    const urls = (titles: readonly Title[], from: number, to: number): string[] =>
+        titles.slice(from, to).map(t => posterUrl(t.id));
+    const top = topRated(popular);
+    preloadImages([...urls(top, 0, EAGER), ...urls(popular, 0, EAGER)], 'first', 'films-series');
+    const fresh = newest([...recent, ...popular], Date.now());
+    preloadImages(
+        [fresh, top, popular].flatMap(titles => urls(titles, EAGER, AHEAD)),
+        'rest',
+        'films-series'
+    );
 }
 
 function card(title: Title, index: number, type: Type): HTMLElement {
@@ -261,11 +262,12 @@ function card(title: Title, index: number, type: Type): HTMLElement {
     const image = el('img');
     // Before the address, or the request is already on its way without it
     if (index < EAGER) image.fetchPriority = 'high';
-    const held = posters.get(title.id);
-    image.loading = index < EAGER || held ? 'eager' : 'lazy';
+    const url = posterUrl(title.id);
+    const isReady = isPreloaded(url);
+    image.loading = index < EAGER || isReady ? 'eager' : 'lazy';
     // One that is there already is drawn together with its card
-    image.decoding = held?.complete ? 'sync' : 'async';
-    image.src = posterUrl(title.id);
+    image.decoding = isReady ? 'sync' : 'async';
+    image.src = url;
     // The name under it says the same
     image.alt = '';
     image.draggable = false;
@@ -469,13 +471,10 @@ export function initFilmsSeries(stage: HTMLElement): void {
             else if (!waiting && goesOn) list.append(loadMore());
             more.hidden = !found.length;
             more.textContent = all ? 'Show less' : `Show all (${found.length})`;
-            // After the posters on screen
-            if (!waiting) {
-                whenIdle(() => {
-                    const first = (source: Source): Title[] => got.get(`${CACHE_KEY}${source}:${type}:0`) ?? [];
-                    preloadPosters(first('popular'), first('recent'));
-                });
-            }
+            // After the posters on screen. The other tabs only need the popular list, so nothing else is waited for
+            const first = (source: Source): Title[] => got.get(`${CACHE_KEY}${source}:${type}:0`) ?? [];
+            const popular = first('popular');
+            if (popular.length) preloadPosters(popular, first('recent'));
         };
 
         if (!wanted.length) {

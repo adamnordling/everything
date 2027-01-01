@@ -2,7 +2,7 @@
 // NEWS DATA: IN-MEMORY FEEDS AND THREADS, BACKGROUND PRELOAD, CACHE BETWEEN RELOADS
 // =============================================================================
 
-import { COMPACT_LAYOUT, savesData } from '../../../core/dom';
+import { COMPACT_LAYOUT, savesData, wait } from '../../../core/dom';
 import { SOURCES, type Source, type Story, type Thread } from './newsSources';
 
 export interface Feed {
@@ -13,6 +13,8 @@ export interface Feed {
 }
 
 export const SESSION_MS = 60 * 60 * 1000;
+/** Pauses before headlines that failed are asked for again. */
+const RETRY_AFTER_MS = [1500, 5000];
 
 const CACHE_NAME = 'everything-news';
 const CACHE_URL = '/news-session.json';
@@ -87,9 +89,16 @@ export function loadPage(source: Source): Promise<Feed> {
     return pending;
 }
 
-export function getFeed(source: Source): Promise<Feed> {
-    const feed = feeds.get(source.id);
-    return feed ? Promise.resolve(feed) : loadPage(source);
+/** The headlines so far, or the first page. A source that does not answer is asked twice more before giving up. */
+export async function getFeed(source: Source): Promise<Feed> {
+    for (const pause of RETRY_AFTER_MS) {
+        try {
+            return feeds.get(source.id) ?? (await loadPage(source));
+        } catch {
+            await wait(pause);
+        }
+    }
+    return feeds.get(source.id) ?? loadPage(source);
 }
 
 /** Swaps a feed for today's headlines; the old one stays until the new one is here. */

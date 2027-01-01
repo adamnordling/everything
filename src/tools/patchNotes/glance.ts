@@ -16,10 +16,10 @@ const LABELS = Object.fromEntries(LANES.map(l => [l.verdict, l.label]));
 
 function picture(src: string): HTMLImageElement {
     const icon = el('img', 'pn-icon');
-    icon.src = src;
     icon.alt = '';
     icon.loading = 'lazy';
     icon.referrerPolicy = 'no-referrer';
+    icon.src = src;
     return icon;
 }
 

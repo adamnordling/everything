@@ -1,6 +1,8 @@
 /** Photos from yuhonas/free-exercise-db (start and end position), and form tips for every exercise. */
 
 import { savesData } from '../../core/dom';
+import { pool } from '../../core/pool';
+import { preloadWith } from '../../core/preloadImages';
 
 const BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises';
 
@@ -156,7 +158,7 @@ const PHOTOS: Record<string, string> = {
 const CACHE = 'everything-workout-photos-v1';
 /** Photos already held in memory, by their address. */
 const held = new Map<string, string>();
-let loading: Promise<void> | undefined;
+let hasStarted = false;
 
 const addresses = (id: string): string[] => [`${BASE}/${id}/0.jpg`, `${BASE}/${id}/1.jpg`];
 
@@ -184,32 +186,37 @@ export function meter(name: string, letter: string): string {
     return `<span class="wp-meter is-${letter.replace('+', 'plus').toLowerCase()}" role="img" aria-label="${name}: ${String(dots)} of 5"><span>${name}</span><b>${'●'.repeat(dots)}</b><i>${'●'.repeat(5 - dots)}</i></span>`;
 }
 
-async function keep(store: Cache | undefined, url: string): Promise<void> {
-    let answer = await store?.match(url);
-    if (!answer) {
-        answer = await fetch(url);
-        if (!answer.ok) return;
-        await store?.put(url, answer.clone()).catch(() => undefined);
-    }
+async function hold(url: string, answer: Response): Promise<void> {
     held.set(url, URL.createObjectURL(await answer.blob()));
 }
 
-async function loadAll(): Promise<void> {
-    // No storage, as in some private windows: the photos are then only held for this visit
-    const store = await caches.open(CACHE).catch(() => undefined);
-    const queue = [...new Set(Object.values(PHOTOS).flatMap(addresses))];
-    // A few at a time, so the ones on screen are not left waiting behind the rest
-    const worker = async (): Promise<void> => {
-        for (let url = queue.shift(); url; url = queue.shift()) {
-            await keep(store, url).catch(() => undefined);
-        }
-    };
-    await Promise.all(Array.from({ length: 6 }, worker));
+async function fetchPhoto(store: Cache | undefined, url: string): Promise<void> {
+    const answer = await fetch(url, { priority: 'low' });
+    if (!answer.ok) return;
+    await store?.put(url, answer.clone()).catch(() => undefined);
+    await hold(url, answer);
 }
 
-/** Fetches every photo once and keeps it, so later visits show them at once. Not done when saving data. */
-export function preloadPhotos(): void {
-    if (!savesData()) loading ??= loadAll();
+async function loadAll(shown: readonly string[]): Promise<void> {
+    // No storage, as in some private windows: the photos are then only held for this visit
+    const store = await caches.open(CACHE).catch(() => undefined);
+    const every = Object.values(PHOTOS).flatMap(addresses);
+    const urls = [...new Set([...shown.filter(url => every.includes(url)), ...every])];
+    await pool(urls, 6, async url => {
+        const saved = await store?.match(url).catch(() => undefined);
+        if (saved) await hold(url, saved).catch(() => undefined);
+        else preloadWith(url, 'rest', 'workout-planner', () => fetchPhoto(store, url));
+    });
+}
+
+/**
+ * Fetches every photo once and keeps it, so later visits show them at once. Those already `shown` go first.
+ * Not done when saving data.
+ */
+export function preloadPhotos(shown: readonly string[]): void {
+    if (hasStarted || savesData()) return;
+    hasStarted = true;
+    void loadAll(shown);
 }
 
 export const videoOf = (name: string): string =>

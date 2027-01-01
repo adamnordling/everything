@@ -87,6 +87,17 @@ export function whenIdle(task: () => void, timeout = 1500): void {
     else setTimeout(task, 200); // Safari has no requestIdleCallback
 }
 
+/** Resolves once a tool is on screen: those with live data are also opened ahead, out of sight. */
+export const whenShown = (view: HTMLElement): Promise<void> =>
+    new Promise(resolve => {
+        const observer = new ResizeObserver(() => {
+            if (!view.offsetParent) return;
+            observer.disconnect();
+            resolve();
+        });
+        observer.observe(view);
+    });
+
 /** True when the visitor asked for less data or is on a very slow line: nothing is then fetched ahead. */
 export function savesData(): boolean {
     const { connection } = navigator as { connection?: { saveData?: boolean; effectiveType?: string } };

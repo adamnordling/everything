@@ -603,5 +603,5 @@ export function initWorkoutPlanner(view: HTMLElement): void {
         render();
         showMode();
     });
-    preloadPhotos();
+    preloadPhotos([...view.querySelectorAll<HTMLImageElement>('.wp-photos img')].map(image => image.src));
 }

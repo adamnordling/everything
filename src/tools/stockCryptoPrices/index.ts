@@ -1,5 +1,6 @@
 import { readRecord, readText, removeKey, writeJson, writeText } from '../../core/storage';
 import { button, debounce, el, req, savesData } from '../../core/dom';
+import { preloadImages } from '../../core/preloadImages';
 import {
     CURRENCIES,
     POPULAR_STOCKS,
@@ -179,6 +180,17 @@ const stat = (label: string, ...value: Array<Node | string>): HTMLElement => {
     return box;
 };
 
+/** More than the maps have room for; both lists start with the largest. */
+const MAP_LOGOS = 40;
+
+const preloadLogos = (assets: readonly Asset[]): void => {
+    preloadImages(
+        assets.slice(0, MAP_LOGOS).flatMap(a => a.logo ?? []),
+        'first',
+        'stock-crypto-prices'
+    );
+};
+
 export function initStockCryptoPrices(root: HTMLElement): void {
     root.innerHTML = template;
 
@@ -242,7 +254,9 @@ export function initStockCryptoPrices(root: HTMLElement): void {
         const isNew = await fetchProfiles(symbols, apiKey);
         const hit = cache.get(id);
         if (!isNew || !hit || version !== stockVersion) return;
-        cache.set(id, { ...hit, assets: withProfiles(hit.assets, rate) });
+        const complete = withProfiles(hit.assets, rate);
+        cache.set(id, { ...hit, assets: complete });
+        preloadLogos(complete);
         saveSnapshot(cache, saved.money);
         if (id.endsWith(`:${saved.money}`)) render();
     }
@@ -723,7 +737,12 @@ export function initStockCryptoPrices(root: HTMLElement): void {
         if (savesData()) return;
         // For the other tabs, so that they are there when opened. One that fails is asked for again then
         for (const kind of ['stock', 'crypto', 'fx'] as const) {
-            if (kind !== 'stock' || apiKey) void get(kind, saved.money, false).catch(() => undefined);
+            if (kind === 'stock' && !apiKey) continue;
+            void get(kind, saved.money, false)
+                .then(({ assets }) => {
+                    preloadLogos(assets);
+                })
+                .catch(() => undefined);
         }
     });
 }
